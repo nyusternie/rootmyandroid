@@ -1052,29 +1052,48 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   `$STATE_DIR/audit.log` (0600, 5 MiB rollover) records every decision.
   A heartbeat thread posts the free `/v1/harness/heartbeat` snapshot every
   60 s for rootzd's OWN device row (HarnessHeartbeat.kt parity; thermal is
-  zone-mapped — documented divergence). Public documentation lives at
+  zone-mapped — documented divergence; readings over 120 °C are SKIPPED
+  as implausible: the redfin `soc` zone is a dummy reporting a fixed
+  274 °C, measured 2026-11-28). **WS tunnel keepalive (v26.11.30):**
+  the session loop sends a protocol Ping every 25 s and re-dials after
+  70 s of inbound silence — a half-open tunnel after a network flap
+  otherwise looks "up" locally while the relay reports the device
+  offline (measured on the guest-Wi-Fi flap); Cloudflare's runtime
+  answers protocol pings with Pongs (verified live, 740 ms RTT).
+  Public documentation lives at
   **`/command-guard`** (content page, zero-JS, FAQPage schema mirroring
   the visible FAQ). The abandoned 2026-11-10 rootzd identity was revoked
   from its test account (HTTP 204, permanent).
+- **Build/toolchain facts learned the hard way (2026-11-28):** the
+  blackhost runner's Rust predates std abstract sockets + peer_cred
+  (use filesystem sockets + inode permissions); tungstenite 0.30's
+  `Message::Ping` takes `Bytes` (`Vec::new().into()`); version
+  convention: after 26.11.30 comes **26.12.1 — never 26.11.31**
+  (app build.gradle comment is authoritative); `cmd notification`
+  posts but has NO remove/cancel subcommand (same-tag posts replace).
 - **Interactive device-holder approval (v26.12.1, owner order
-  2026-11-28 — design + wire texts in
-  `docs/HANDOFF-2026-11-28-interactive-approval.md`):** gated
-  relay-lane lines are now HELD PENDING, not refused — the device
-  holder decides on the phone and the remote operator NEVER can.
-  rootzd: `approvals.rs` — `rootzd pending | approve <id> [always] |
-  deny <id>` over an abstract unix socket (SO_PEERCRED, uid 0 only),
-  `cmd notification post` holder notice (text-only, one self-updating
-  card), approval re-feeds the held line through the session stdin
-  channel (the guard stays the single choke point), 180 s TTL,
-  `$STATE_DIR/approvals` persists `always` grants. App:
+  2026-11-28 — ALL VERIFIED LIVE same day on BOTH daemons, evidence in
+  `docs/HANDOFF-2026-11-28-interactive-approval.md` §5):** gated
+  relay-lane lines are HELD PENDING, not refused — the device holder
+  decides on the phone and the remote operator NEVER can. rootzd:
+  `approvals.rs` — `rootzd pending | approve <id> [always] |
+  deny <id>` over a unix socket at `$STATE_DIR/approvals.sock` (mode
+  0600 — the socket FILE is the root-only gate: connecting requires
+  write on the inode; the runner's Rust toolchain predates std
+  abstract sockets/peer_cred), `cmd notification post` holder notice
+  (text-only, no actions in the shell cmd — verified; one fixed-tag
+  self-updating card), approval re-feeds the held line through the
+  session stdin channel so the guard stays the single choke point,
+  180 s TTL, `$STATE_DIR/approvals` persists `always` grants. App:
   `ApprovalNotifier` (IMPORTANCE_HIGH notification, tap = the
-  decision; exported=false receiver on purpose) onto the existing
-  CommandGuard recordRunOnce/recordAlways stores. DESTRUCTIVE is
-  NEVER approvable on either daemon (new shared refusal text);
-  DANGEROUS has no once-path. New inner frame `approval_required`
-  (daemon→client only) documented in e2e-protocol.md §3.2; /command-guard
-  page copy updated ("The device holder decides"). Offer contract
-  pinned by ApprovalOfferTest.
+  decision; receiver exported=false ON PURPOSE — an exported receiver
+  would let any local app approve gated commands) onto the existing
+  CommandGuard recordRunOnce/recordAlways stores; offer contract
+  (CAUTION: once/always/deny; DANGEROUS: always/deny only) pinned by
+  ApprovalOfferTest. DESTRUCTIVE is NEVER approvable on either daemon
+  (new shared refusal text); DANGEROUS has no once-path. New inner
+  frame `approval_required` (daemon→client only) in e2e-protocol.md
+  §3.2; /command-guard page copy updated ("The device holder decides").
 - **Open items:** no device-list endpoint yet (`/terminal` takes the
   device_id manually — API-team handoff still open,
   `apps/rootzd/docs/relay-api-todo-2026-11-10.md`); an operator-facing
@@ -1082,11 +1101,62 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   audit log shipped in v26.11.29); the daemon silently drops undecodable
   inner frames — a one-line diagnostic log is PROPOSED, awaiting owner
   ruling (do not add unruled); a real PTY (forkpty) replaces the piped sh
-  in a later release; the interactive approval flow for relay lanes (the
-  dialog equivalent for gated commands) is the roadmap item for BOTH
-  daemons. The app's parked-403 copy ("unpair it in account settings to
-  reuse this identity", `RelayDaemon.kt`) contradicts the
+  in a later release. The app's parked-403 copy ("unpair it in account
+  settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
+
+## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
+
+Three product features ordered at session end; design in the next
+  session, honoring the constraints below (full brief in
+  `docs/HANDOFF-2026-11-28-SESSION-END.md`):
+
+1. **App Manager** — installed-app inventory (names, sizes, versions,
+   permissions). Constraints: `pm uninstall` is DESTRUCTIVE in
+   CommandGuard (never approvable on the relay lane) and
+   `pm disable-user` is DANGEROUS — destructive actions, if the design
+   wants them at all, live in the LOCAL app UI with the holder's tap,
+   never through the relay lane; repo rule 6 (never wipe third-party
+   app data) applies unconditionally.
+2. **Firewall and Package Control** — per-app network control + package
+   state management. Root tier = iptables via rootzd (verify on-device
+   behavior first — rule 3); non-root tier = VpnService-based. Constraints:
+   `iptables` is NOT currently a gated verb — if the firewall feature
+   executes iptables from any agent-driven lane, the guard table needs a
+   new rule first; the firewall must NEVER be able to cut the device's
+   own relay/heartbeat routes (relay.rootmyandroid.com +
+   rootmyandroid.com) — a self-lockout would brick remote support.
+3. **Disk Cleanup Utility** — cache/redundant-file analysis and
+   cleanup. Constraints: `pm clear` is DESTRUCTIVE (rule 6 — never);
+   `pm trim-caches` is CAUTION (approvable); a cleanup UI that offers
+   per-app CACHE clearing must stay strictly on the cache side of the
+   cache/data line, with the boundary stated in the UI copy.
+
+Each rides the existing patterns: pure logic in fixture-tested
+  functions, the tier model (root/rootzd vs shell/app), CommandGuard +
+  the interactive approval for any gated verb, and the audit log. Ask
+  the owner the open scoping questions BEFORE building (which surface:
+  Rootz app UI vs rootzd terminal commands vs web /harness; which
+  tier(s); free vs paid lanes).
+
+## External evaluations (2026-11-28)
+
+- **Google AI Edge Gallery:** `docs/AI-EDGE-GALLERY-EVAL-2026-11-28.md`
+  — no direct feature adoption (their stack: MediaPipe/LiteRT GPU,
+  HF-OAuth downloads, public-URL MCP — all against our rules); two
+  shelved ideas (MediaPipe GPU small-model lane; prefill/decode TPS
+  split in the harness snapshot); their tool-permission UX
+  independently validates CommandGuard's approval semantics.
+- **AppFunctions (Android MCP):** `docs/APPFUNCTIONS-EVAL-2026-11-28.md`
+  — Rootz ruled OUT (never on Play; owner ruling 2026-11-28);
+  com.rootmyandroid will implement a read-only trio
+  (getDeviceStatus / checkRootReadiness / getBackupAuditStatus)
+  FOLDED INTO THE PLAY-PUSH TRAIN — trigger: Play push scheduled OR a
+  v16 device in hand; androidx.appfunctions is 1.0.0-stable (2026-11-18),
+  needs KSP wiring (Kotlin 2.2.0); live registration verify
+  (`cmd app_function list-app-functions`) gates any Play/preview
+  submission, not the dark code landing. Never expose account
+  numbers/backup upload/QR pairing as functions.
 
 ## On-device LLM agent harness (Lane B — demo stage, 2026-11-12)
 
