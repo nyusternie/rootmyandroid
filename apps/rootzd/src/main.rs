@@ -32,6 +32,7 @@
 //! `rootzd pending | approve <id> [always] | deny <id>` CLI over an
 //! SO_PEERCRED-gated abstract unix socket; docs/e2e-protocol.md §5).
 
+mod apps;
 mod approvals;
 mod audit;
 mod e2e;
@@ -84,12 +85,20 @@ fn tier() -> Tier {
 }
 
 fn main() {
-    // CLI mode (approvals.rs): the device holder decides on pending
-    // gated commands from any root shell — `rootzd pending | approve <id>
-    // [always] | deny <id>`. Never starts the daemon.
+    // CLI mode: local subcommands answered without starting the daemon.
+    // approvals.rs — the device holder decides on pending gated commands
+    // from any root shell: `rootzd pending | approve <id> [always] |
+    // deny <id>`. apps.rs — read-only App Manager inventory (owner order
+    // 2026-11-28; local-only, never wired into the relay lane).
     let args: Vec<String> = std::env::args().collect();
-    if args.len() >= 2 && matches!(args[1].as_str(), "approve" | "deny" | "pending") {
-        std::process::exit(approvals::cli(&args[1..]));
+    if args.len() >= 2 {
+        match args[1].as_str() {
+            "apps" => std::process::exit(apps::cli(&args[2..])),
+            "approve" | "deny" | "pending" => {
+                std::process::exit(approvals::cli(&args[1..]))
+            }
+            _ => {}
+        }
     }
 
     let t = tier();
