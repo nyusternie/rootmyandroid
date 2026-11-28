@@ -81,15 +81,35 @@ by module.prop alone.
   device — but a rootzd-side guard + audit log remain OPEN (PROPOSED,
   awaiting owner ruling).
 
-## 5. Verification status
+## 5. Verification status — ALL LIVE 2026-11-28 on redfin
 
-- CI: cargo tests auto-ran on the push (host target, blackhost) — the new
-  harness + scanner suites are pure/unit-tested; no local builds (rule).
-- Live (planned at deploy): dispatch `rootzd.yml` → install the
-  `rootzd-magisk-module-v26.11.28.zip` from `rootzd-preview` → reboot →
-  with NO env the lane must come up (`device_id=` + `relay tunnel up` in
-  the service log) → `e2e-probe.mjs --device <id> --account <acct> --cmd id`
-  must return `uid=0(root)` → `--cmd '__harness_model__{...}'` must start
-  llama-server on demand and return model content. The 2026-11-10
-  both-tier live verification (`uid=0(root) context=u:r:magisk:s0`)
-  remains the standing precedent for the relay path itself.
+- CI: cargo tests green on the push (25 tests; one test-expectation fix
+  landed after the first red run — the assertion now builds its expected
+  prompt from the same SYSTEM_PROMPT constant). Full build dispatched:
+  `rootzd-magisk-module-v26.11.28.zip` on `rootzd-preview`, sha256
+  verified before install. No local builds (rule).
+- **Fresh-identity account switch (§3) executed as documented:** old
+  state dir archived (`rootzd.pre-20261128`, old identity was paired to
+  the 2026-11-10 test account), one bootstrap start with the env → new
+  identity `4a53a0d1262d…`, paired to the account, marker written, lane
+  up.
+- **Root lane over the relay:** `id` → `uid=0(root) context=u:r:magisk:s0`,
+  session_info `Pixel 5 / tier=root / v26.11.28`, clean `exit 0`
+  round-trip.
+- **Model chat over the relay:** with llama-server NOT running
+  beforehand, `__harness_model__` started it on demand (progress stderr
+  visible to the client) and returned
+  `"I am running on an Android device."` with `exit{0}`.
+- **Boot path (the deliverable):** after a plain reboot the module's
+  service.sh started rootzd (pid 1538, uid 0) with **zero** env vars —
+  the paired-marker fallback armed the lane (3 socket fds vs the parked
+  binary's 1) — and the host probe over the production relay returned
+  `BOOT-LANE-OK / Pixel 5`, exit 0. llama-server was NOT running after
+  reboot (on-demand ruling in effect at boot).
+- Evidence: `apps/rootzd/tools/results/rootzd-boot-agent-20261128.log`.
+- Remaining follow-ups (not blocking): a rootzd heartbeat writer for its
+  own `/harness` row (PROPOSED — its card shows SAMPLE until then; the
+  chat itself works via the device picker today); a rootzd-side
+  CommandGuard + audit log (PROPOSED, awaiting owner ruling); the old
+  identity on the old account is abandoned — revoke it there if that
+  account is still in use.

@@ -968,18 +968,27 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 `apps/rootzd/docs/e2e-protocol.md` (v1); the web client is
 `apps/web/src/lib/e2e.ts`, served at `/terminal` (`src/scripts/terminal.ts`).
 
-- **Boot lane + model chat (v26.11.28, owner rulings 2026-11-27/28):**
+- **Boot lane + model chat (v26.11.28, owner rulings 2026-11-27/28;
+  VERIFIED LIVE on redfin 2026-11-28, including the reboot path —
+  `docs/HANDOFF-2026-11-28-rootzd-boot-agent.md` §5):**
   `ROOTZD_ACCOUNT` is now the bootstrap/dev override only — with it unset,
   rootzd reads the account from the state-dir `paired` marker (enforced
   0600), so a paired device boots straight onto the relay with zero setup
-  (`relay.rs` `paired_account`). Switching accounts = a FRESH identity
-  (archive/clear the state dir, pair once with the env) — server-side
-  revoke is PERMANENT (owner ruling 2026-11-09), not an un-pair. The
-  `__harness_model__` chat extension is implemented in Rust (`harness.rs`),
-  1:1 with the app's execModel (caps, ChatML, exit codes), plus root-only
-  on-demand llama-server: NOT loaded at boot; the first model request
-  starts it (bench-parity command, 180 s health poll, stderr progress
-  lines), then it stays resident (no auto-stop in v1).
+  (`relay.rs` `paired_account`; proven: post-reboot module start with 0
+  env vars → lane up → host probe `uid=0(root)`, `BOOT-LANE-OK`).
+  Switching accounts = a FRESH identity (archive/clear the state dir,
+  pair once with the env) — server-side revoke is PERMANENT (owner ruling
+  2026-11-09), not an un-pair; executed live 2026-11-28 (old identity
+  archived to `rootzd.pre-20261128`, new identity `4a53a0d1262d…` paired
+  to the owner's account). The `__harness_model__` chat extension is
+  implemented in Rust (`harness.rs`), 1:1 with the app's execModel (caps,
+  ChatML, exit codes), plus root-only on-demand llama-server: NOT loaded
+  at boot (verified: absent after reboot); the first model request starts
+  it (bench-parity command, 180 s health poll, stderr progress lines),
+  then it stays resident (no auto-stop in v1). Verified: model content
+  + `exit{0}` through the relay with llama-server started by the request.
+  The probe grew `--hard-timeout <secs>` for such long protocol commands
+  (default 30 s unchanged).
 - **Stale-module discovery (2026-11-28):** the module installed on redfin
   (binary dated 2026-11-08 23:24, `module.prop` claiming v26.11.9) PREDATES
   the relay lane (commit `0bdb69c`, 2026-11-09) — zero occurrences of

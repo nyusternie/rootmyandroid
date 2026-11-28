@@ -1,0 +1,6 @@
+[rootzd boot-agent verification 2026-11-28 — device Pixel 5 (redfin), module v26.11.28 versionCode 4]
+[1] bootstrap (fresh identity, env one time): paired to the account, marker written, "relay tunnel up (device 4a53a0d1262d)"
+[2] host probe pre-reboot: id -> uid=0(root) context=u:r:magisk:s0; session_info Pixel 5/root/26.11.28
+[3] model chat through the relay: {"ok":true,"code":0,"stdout":"I am running on an Android device.","stderr":"llama-server: starting on demand (cold model load — up to 180 s)\\n","name":"Pixel 5","tier":"root","version":"26.11.28"} — llama-server was NOT running before the call (pid appeared after), on-demand ruling verified
+[4] REBOOT, env-free: module service.sh started rootzd pid 1538 uid 0, 0 ROOTZD_ACCOUNT in environ, 3 socket fds (listener + relay tunnel); probe: BOOT-LANE-OK / Pixel 5, exit 0, FULL E2E ROUND-TRIP OK
+[5] llama-server NOT running after reboot — nothing loads the model at boot; the next model request restarts it
