@@ -448,7 +448,7 @@ fn session_loop(
         // timeout is treated as dead and re-dialed (backoff handles the
         // pacing).
         if last_ping.elapsed() >= PING_INTERVAL {
-            if let Err(e) = ws.send(Message::Ping(Vec::new())) {
+            if let Err(e) = ws.send(Message::Ping(Vec::new().into())) {
                 eprintln!("rootzd: relay ping send failed: {e}");
                 return Outcome::Retry;
             }
