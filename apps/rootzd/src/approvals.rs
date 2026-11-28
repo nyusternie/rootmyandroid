@@ -18,11 +18,11 @@
 //!         rootzd approve <id> always   (persisted: CAUTION / DANGEROUS)
 //!         rootzd deny <id>
 //!
-//! The decision channel is an abstract-domain unix socket guarded by
-//! SO_PEERCRED (std peer_cred): only uid 0 may decide. rootzd's approver
-//! is the root-holding device holder — anyone with root on the device
-//! does not need rootzd's permission to run commands anyway, so uid 0
-//! IS the holder's authority class here.
+//! The decision channel is a unix socket at `$STATE_DIR/approvals.sock`
+//! (mode 0600, root-owned): connecting requires write permission on
+//! the socket inode, so only the root-holding device holder can decide.
+//! Anyone with root on the device does not need rootzd's permission to
+//! run commands anyway — root IS the holder's authority class here.
 //!
 //! On approval the held line is re-fed through the session's stdin
 //! channel — it re-enters the guard (the single choke point), now finds
@@ -36,7 +36,7 @@ use crate::session::Outbound;
 use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::PermissionsExt;
-use std::os::unix::net::{SocketAddr, UnixListener, UnixStream};
+use std::os::unix::net::{UnixListener, UnixStream};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::SyncSender;
 use std::sync::{Mutex, OnceLock};
@@ -52,7 +52,7 @@ pub const APPROVAL_TTL: Duration = Duration::from_secs(180);
 /// re-posts ONE self-updating card that always lists the current queue
 /// (same-tag posts replace — NotificationManager semantics).
 const NOTICE_TAG: &str = "rootzd";
-const SOCK: &str = "rootzd_approvals";
+const SOCK_FILE: &str = "approvals.sock";
 const APPROVALS_FILE: &str = "approvals";
 
 struct Pending {
@@ -91,8 +91,12 @@ fn always_store() -> &'static Mutex<HashSet<String>> {
 /// Store-aware decision — decide() over the live stores. This replaces
 /// the old fail-closed decision_for() on every guarded line.
 pub fn evaluate(cmd: &str) -> Decision {
-    let session = session_store().lock().unwrap();
-    let always = always_store().lock().unwrap();
+    // decide() borrows its key sets (&HashSet<&str>); the live stores
+    // own Strings — snapshot into borrowed views per call (tiny sets).
+    let session: std::collections::HashSet<&str> =
+        session_store().lock().unwrap().iter().map(|s| s.as_str()).collect();
+    let always: std::collections::HashSet<&str> =
+        always_store().lock().unwrap().iter().map(|s| s.as_str()).collect();
     guard::decide(&guard::classify(cmd), &session, &always)
 }
 
@@ -303,27 +307,30 @@ pub fn run_sweeper() {
     }
 }
 
-/// The decision listener: abstract-domain unix socket, SO_PEERCRED —
-/// only uid 0 decides (see the module doc for the authority model).
+/// The decision listener: a unix socket at `$STATE_DIR/approvals.sock`,
+/// mode 0600 — connecting to a unix socket requires WRITE permission
+/// on the socket inode, so the 0600 root-owned file IS the authority
+/// gate (the runner's toolchain predates std's peer_cred/abstract
+/// sockets, so the filesystem permission is the mechanism; a non-root
+/// process cannot connect even though the state dir is 0755).
 pub fn run_listener() {
-    let addr = match SocketAddr::from_abstract_name(SOCK.as_bytes()) {
-        Ok(a) => a,
-        Err(e) => {
-            eprintln!("rootzd: approvals socket name invalid ({e}) — CLI decisions disabled");
-            return;
-        }
-    };
-    let listener = match UnixListener::bind(&addr) {
+    let dir = state_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join(SOCK_FILE);
+    // A stale socket file from a crash blocks bind — remove and rebind
+    // (the daemon is the only listener).
+    if path.exists() {
+        let _ = std::fs::remove_file(&path);
+    }
+    let listener = match UnixListener::bind(&path) {
         Ok(l) => l,
         Err(e) => {
-            // A second daemon instance (manual restart alongside the
-            // boot instance) loses the socket — decisions go to the
-            // instance that owns it.
             eprintln!("rootzd: approvals socket unavailable ({e}) — CLI decisions go to the other daemon instance");
             return;
         }
     };
-    eprintln!("rootzd: approvals socket @{SOCK} (decisions: uid 0 only)");
+    let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+    eprintln!("rootzd: approvals socket at {} (decisions: root only)", path.display());
     for conn in listener.incoming() {
         match conn {
             Ok(stream) => {
@@ -335,18 +342,10 @@ pub fn run_listener() {
 }
 
 fn handle_conn(mut stream: UnixStream) {
-    // Authority check FIRST: peer credential is fixed at connect time.
-    let uid = match stream.peer_cred() {
-        Ok(c) => c.uid(),
-        Err(e) => {
-            let _ = writeln!(stream, "ERR peer credential unavailable: {e}");
-            return;
-        }
-    };
-    if uid != 0 {
-        let _ = writeln!(stream, "ERR decisions are uid 0 only (device holder via root shell)");
-        return;
-    }
+    // The 0600 socket file already gated the connection to uid 0 (see
+    // run_listener); no per-connection credential check is possible on
+    // this toolchain, and none is needed — the connect itself required
+    // root.
     let reader = BufReader::new(match stream.try_clone() {
         Ok(s) => s,
         Err(_) => return,
@@ -395,14 +394,8 @@ pub fn cli(args: &[String]) -> i32 {
             return 2;
         }
     };
-    let addr = match SocketAddr::from_abstract_name(SOCK.as_bytes()) {
-        Ok(a) => a,
-        Err(_) => {
-            eprintln!("rootzd: socket name invalid");
-            return 1;
-        }
-    };
-    let mut stream = match UnixStream::connect(&addr) {
+    let path = state_dir().join(SOCK_FILE);
+    let mut stream = match UnixStream::connect(&path) {
         Ok(s) => s,
         Err(_) => {
             eprintln!("rootzd: daemon not reachable (is rootzd running?)");

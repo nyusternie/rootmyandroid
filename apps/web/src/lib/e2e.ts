@@ -128,6 +128,11 @@ export function encodeInner(inner: Inner): Uint8Array {
       return new TextEncoder().encode(
         JSON.stringify({ type: 'session_info', name: inner.name, tier: inner.tier, version: inner.version }),
       )
+    default:
+      // approval_required is daemon → client only; the client never
+      // encodes it (the exhaustive-switch check stays honest via this
+      // fallthrough, which no reachable member hits).
+      throw new Error(`encodeInner: unencodable inner kind: ${(inner as { kind: string }).kind}`)
   }
 }
 
