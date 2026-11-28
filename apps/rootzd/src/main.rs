@@ -36,10 +36,12 @@ mod apps;
 mod approvals;
 mod audit;
 mod e2e;
+mod firewall;
 mod guard;
 mod harness;
 mod heartbeat;
 mod identity;
+mod pkg;
 mod proto;
 mod relay;
 mod session;
@@ -90,10 +92,15 @@ fn main() {
     // from any root shell: `rootzd pending | approve <id> [always] |
     // deny <id>`. apps.rs — read-only App Manager inventory (owner order
     // 2026-11-28; local-only, never wired into the relay lane).
+    // firewall.rs / pkg.rs — the Firewall and Package Control dedicated
+    // operations (owner order 2026-11-28; boundary-checked writers for
+    // the DANGEROUS iptables/pm verbs; local-only).
     let args: Vec<String> = std::env::args().collect();
     if args.len() >= 2 {
         match args[1].as_str() {
             "apps" => std::process::exit(apps::cli(&args[2..])),
+            "firewall" => std::process::exit(firewall::cli(&args[2..])),
+            "pkg" => std::process::exit(pkg::cli(&args[2..])),
             "approve" | "deny" | "pending" => {
                 std::process::exit(approvals::cli(&args[1..]))
             }
@@ -122,6 +129,15 @@ fn main() {
 
     if t == Tier::Shell {
         eprintln!("rootzd: shell tier cannot persist across reboots (restart via adb)");
+    }
+
+    // Firewall reapplied from the persisted block list at every daemon
+    // start (owner order 2026-11-28): kernel rules die on reboot, the
+    // state file survives. Root tier only — reconciles uid drift and
+    // drops rules for uninstalled packages (uids get reused). Never
+    // fatal: a firewall failure must not take the daemon down.
+    if t == Tier::Root {
+        firewall::reapply();
     }
 
     // Primary transport: relay tunnel client (docs/relay-handoff.md,
