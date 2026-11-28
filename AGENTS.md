@@ -1056,6 +1056,25 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   **`/command-guard`** (content page, zero-JS, FAQPage schema mirroring
   the visible FAQ). The abandoned 2026-11-10 rootzd identity was revoked
   from its test account (HTTP 204, permanent).
+- **Interactive device-holder approval (v26.12.1, owner order
+  2026-11-28 — design + wire texts in
+  `docs/HANDOFF-2026-11-28-interactive-approval.md`):** gated
+  relay-lane lines are now HELD PENDING, not refused — the device
+  holder decides on the phone and the remote operator NEVER can.
+  rootzd: `approvals.rs` — `rootzd pending | approve <id> [always] |
+  deny <id>` over an abstract unix socket (SO_PEERCRED, uid 0 only),
+  `cmd notification post` holder notice (text-only, one self-updating
+  card), approval re-feeds the held line through the session stdin
+  channel (the guard stays the single choke point), 180 s TTL,
+  `$STATE_DIR/approvals` persists `always` grants. App:
+  `ApprovalNotifier` (IMPORTANCE_HIGH notification, tap = the
+  decision; exported=false receiver on purpose) onto the existing
+  CommandGuard recordRunOnce/recordAlways stores. DESTRUCTIVE is
+  NEVER approvable on either daemon (new shared refusal text);
+  DANGEROUS has no once-path. New inner frame `approval_required`
+  (daemon→client only) documented in e2e-protocol.md §3.2; /command-guard
+  page copy updated ("The device holder decides"). Offer contract
+  pinned by ApprovalOfferTest.
 - **Open items:** no device-list endpoint yet (`/terminal` takes the
   device_id manually — API-team handoff still open,
   `apps/rootzd/docs/relay-api-todo-2026-11-10.md`); an operator-facing

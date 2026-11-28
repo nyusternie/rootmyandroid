@@ -324,6 +324,15 @@ document.addEventListener('DOMContentLoaded', () => {
               infoTier.textContent = inner.tier
               infoVersion.textContent = `v${inner.version}`
               return
+            case 'approval_required':
+              // A gated line is held on the device awaiting the device
+              // holder's on-phone decision — the remote client can never
+              // decide; it renders the waiting state (v26.12.1).
+              appendMarker(
+                `⏳ approval required (id ${inner.id}, risk ${inner.risk}) — the device holder decides on the phone (${inner.ttlSecs}s)`,
+              )
+              appendLog(`${inner.command}\n— waiting for the device holder…\n`, 'text-warn')
+              return
             case 'exit':
               appendMarker(`— shell exited (code ${inner.code ?? 'unknown'}) —`)
               setStatus('Connected — session ended; the next command starts a fresh session.', 'ok')

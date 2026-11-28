@@ -73,11 +73,14 @@ pub fn spawn(
     crate::audit::event(&format!("session open tier={tier_name} version={version}"));
 
     // client stdin -> shell — model lines are intercepted en route
-    // (docs/e2e-protocol.md §3.1) and never reach the shell.
+    // (docs/e2e-protocol.md §3.1) and never reach the shell. A clone of
+    // to_stdin rides along: an approved pending line is re-fed through
+    // it, so the LineGuard re-classifies the grant (single choke point).
     let stdin_sid = sid.clone();
     let stdin_tx = outbound.clone();
+    let stdin_feed = to_stdin.clone();
     let stdin_done = done.clone();
-    thread::spawn(move || stdin_loop(stdin_rx, &mut shell_in, stdin_sid, stdin_tx, stdin_done));
+    thread::spawn(move || stdin_loop(stdin_rx, &mut shell_in, stdin_sid, stdin_tx, stdin_done, stdin_feed));
 
     // shell stdout/stderr -> outbound queue (backpressure: sync_channel blocks)
     let out_sid = sid.clone();
@@ -216,14 +219,20 @@ const MAX_GUARD_LINE: usize = 1024 * 1024;
 /// session to RAW MODE: bytes then flow unexamined for the rest of the
 /// session, and the transition is audit-logged. Defense-in-depth for a
 /// persistent shell, honestly documented on /command-guard: the app's
-/// one-shot line execution is the stronger mode by construction, and the
-/// interactive approval flow for relay lanes is a later build for BOTH
-/// daemons (the app's relay lane is fail-closed the same way today).
+/// one-shot line execution is the stronger mode by construction. Every
+/// complete line is classified: SAFE forwards, DESTRUCTIVE is refused
+/// outright (never approvable — app parity), and uncovered
+/// CAUTION/DANGEROUS lines are held PENDING for the device holder's
+/// interactive decision (approvals.rs, owner order 2026-11-28) —
+/// interactive approval shipped on BOTH daemons in v26.12.1.
 struct LineGuard {
     raw: bool,
     line: Vec<u8>,
     sid: Vec<u8>,
     outbound: SyncSender<Outbound>,
+    /// Clone of the session's stdin channel: an approved pending line is
+    /// re-fed through it so the guard stays the single choke point.
+    stdin_tx: SyncSender<Vec<u8>>,
 }
 
 enum GuardScan {
@@ -237,8 +246,8 @@ enum GuardScan {
 }
 
 impl LineGuard {
-    fn new(sid: Vec<u8>, outbound: SyncSender<Outbound>) -> Self {
-        LineGuard { raw: false, line: Vec::new(), sid, outbound }
+    fn new(sid: Vec<u8>, outbound: SyncSender<Outbound>, stdin_tx: SyncSender<Vec<u8>>) -> Self {
+        LineGuard { raw: false, line: Vec::new(), sid, outbound, stdin_tx }
     }
 
     fn feed(&mut self, byte: u8) -> GuardScan {
@@ -250,7 +259,7 @@ impl LineGuard {
             // allowed lines forward verbatim including their terminator.
             let line = std::mem::take(&mut self.line);
             let text = String::from_utf8_lossy(&line);
-            let decision = crate::guard::decision_for(&text);
+            let decision = crate::approvals::evaluate(&text);
             if decision.allow {
                 crate::audit::event(&format!(
                     "guard allow risk={} :: {}",
@@ -260,7 +269,7 @@ impl LineGuard {
                 let mut forward = line;
                 forward.push(byte);
                 GuardScan::Forward(forward)
-            } else {
+            } else if decision.risk == crate::guard::Risk::Destructive {
                 let worst = decision
                     .findings
                     .iter()
@@ -273,13 +282,25 @@ impl LineGuard {
                     worst,
                     text.trim_end()
                 ));
-                // The app's exact refusal text (RelayDaemon.kt execLine).
-                let message = format!(
-                    "blocked by on-device CommandGuard (risk: {}) — gated \
-                     commands need the device holder's interactive approval (a later build)\n",
-                    decision.risk.label()
-                );
+                // The app's exact refusal text (RelayDaemon.kt execLine) —
+                // DESTRUCTIVE is the one class interactive approval can
+                // never unlock (app parity: decide() ignores the stores).
+                let message = "blocked by on-device CommandGuard (risk: DESTRUCTIVE) — destructive commands are never approvable over the relay lane\n";
                 let _ = self.outbound.try_send((self.sid.clone(), Inner::stderr(message.as_bytes())));
+                GuardScan::Refused
+            } else {
+                // Uncovered CAUTION/DANGEROUS: hold the line for the
+                // device holder's interactive decision (approvals.rs).
+                // The queue owns the bytes; register() answers the remote
+                // client itself (approval_required frame + stderr note).
+                crate::approvals::register(
+                    line,
+                    decision.risk,
+                    decision.findings.clone(),
+                    self.sid.clone(),
+                    self.outbound.clone(),
+                    self.stdin_tx.clone(),
+                );
                 GuardScan::Refused
             }
         } else if byte >= 0x20 && byte != 0x7f {
@@ -317,9 +338,10 @@ fn stdin_loop(
     sid: Vec<u8>,
     outbound: SyncSender<Outbound>,
     done: Arc<AtomicBool>,
+    stdin_feed: SyncSender<Vec<u8>>,
 ) {
     let mut scanner = ModelLineScanner::new();
-    let mut line_guard = LineGuard::new(sid.clone(), outbound.clone());
+    let mut line_guard = LineGuard::new(sid.clone(), outbound.clone(), stdin_feed);
     // Pass-through bytes batched per relay chunk — raw forwarding stays
     // whole-chunk writes in the common case (no per-byte pipe syscalls).
     let mut passthrough: Vec<u8> = Vec::new();

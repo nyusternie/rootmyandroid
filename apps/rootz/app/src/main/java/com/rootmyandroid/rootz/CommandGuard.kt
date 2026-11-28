@@ -33,6 +33,22 @@ import android.content.Context
 /** Risk classes, ordered SAFE < CAUTION < DANGEROUS < DESTRUCTIVE. */
 enum class Risk { SAFE, CAUTION, DANGEROUS, DESTRUCTIVE }
 
+/** Resolution vocabulary for the interactive approval of gated
+ *  relay-lane lines (owner order 2026-11-28). */
+enum class ApprovalChoice { ONCE, ALWAYS, DENY }
+
+/** The OFFER contract for interactive approval — pinned by
+ *  ApprovalOfferTest. ONCE is never offered for DANGEROUS because
+ *  recordRunOnce covers CAUTION keys only (the app asks again every
+ *  time); DESTRUCTIVE never reaches approval at all. rootzd parity:
+ *  approvals.rs rejects once-approvals for DANGEROUS the same way. */
+fun offeredApprovalChoices(risk: Risk): List<ApprovalChoice> =
+    when (risk) {
+        Risk.CAUTION -> listOf(ApprovalChoice.ONCE, ApprovalChoice.ALWAYS, ApprovalChoice.DENY)
+        Risk.DANGEROUS -> listOf(ApprovalChoice.ALWAYS, ApprovalChoice.DENY)
+        else -> listOf(ApprovalChoice.DENY)
+    }
+
 /** Closed receipt-code vocabulary for the scrollback audit trail. */
 enum class ReceiptCode(val tag: String) {
     SAFE_AUTO("safe"),

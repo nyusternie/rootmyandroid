@@ -177,7 +177,7 @@ rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
   `closing`; rootzd EOFs the shell and marks the session done) — the
   client re-handshakes for the next turn, per §4.
 
-### 3.2 rootzd stdin guard + audit (v26.11.29, owner order 2026-11-28)
+### 3.2 rootzd stdin guard + audit (v26.11.29, owner order 2026-11-28; interactive approval v26.12.1)
 
 - Every COMPLETE stdin line is classified through `guard.rs` — the 1:1
   port of the app's CommandGuard.kt (splitSegments, env-assignment
@@ -185,10 +185,23 @@ rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
   The `__harness_model__` line (§3.1) is intercepted first and never
   reaches the guard or the shell (protocol command; same ordering as the
   app's execLine).
-- **Fail-closed:** rootzd has no interactive approval surface, so every
-  gated line (CAUTION and up) is REFUSED with the app's exact stderr
-  text; the line is dropped and the session continues. Public docs:
-  https://rootmyandroid.com/command-guard.
+- **Interactive device-holder approval (v26.12.1, owner order
+  2026-11-28):** SAFE executes; DESTRUCTIVE is refused outright
+  (never approvable — app parity: decide() ignores both stores for that
+  class); an uncovered CAUTION/DANGEROUS line is held PENDING and both
+  principals are told — the remote client receives an
+  `approval_required` inner frame (`{type:"approval_required", id, risk,
+  command, ttl_secs}` — daemon→client only; the client can never decide)
+  plus a stderr note, and the device holder decides on the phone:
+  `rootzd pending | approve <id> [always] | deny <id>` over an
+  abstract-domain unix socket guarded by SO_PEERCRED (uid 0 only), with
+  a system notification announcing the pending id. An approval re-feeds
+  the held line through the session's stdin channel so the guard stays
+  the single choke point; a denial or an expired 180 s TTL answers with
+  the refusal on stderr. `once` covers CAUTION only (session store,
+  process-lifetime); `always` persists to `$STATE_DIR/approvals` (0600).
+  DANGEROUS has NO once-path (app parity — recordRunOnce records CAUTION
+  keys only). Public docs: https://rootmyandroid.com/command-guard.
 - **Raw mode:** the first control byte (anything below 0x20 except `\n`/
   `\r`, plus 0x7f) — Ctrl+C, escape sequences, tabs — or a forming line
   over 1 MiB flushes the buffer and switches the session to raw

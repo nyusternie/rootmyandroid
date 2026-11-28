@@ -234,6 +234,18 @@ internal object E2eSession {
         JSONObject().put("type", "exit").put("code", code ?: JSONObject.NULL)
             .toString().toByteArray(Charsets.UTF_8)
 
+    /** Daemon → client: a gated line is held PENDING for the device
+     *  holder's interactive decision (rootzd approvals.rs parity — the
+     *  web client renders the waiting state; it can never decide). */
+    fun encodeInnerApprovalRequired(id: String, risk: String, command: String, ttlSecs: Long): ByteArray =
+        JSONObject()
+            .put("type", "approval_required")
+            .put("id", id)
+            .put("risk", risk)
+            .put("command", command)
+            .put("ttl_secs", ttlSecs)
+            .toString().toByteArray(Charsets.UTF_8)
+
     /** Inner-frame parser, both roles' vocabulary (proto.rs parse_inner) — the
      *  daemon lane ACTS on stdin/close only. Data frames with a missing or
      *  undecodable `d` map to Other (proto.rs None parity). */

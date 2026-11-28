@@ -53,11 +53,11 @@ const faq = [
   },
   {
     q: 'Can I turn CommandGuard off?',
-    a: 'No. It is part of how the Rootz terminal and the rootzd daemon handle commands, not an optional mode. Approvals you grant are remembered (reversible changes for the session, or always, at your choice) — but wipes are re-confirmed every single time by design. A remote session with no dialog available fails closed: gated commands are refused instead of silently run.',
+    a: 'No. It is part of how the Rootz terminal and the rootzd daemon handle commands, not an optional mode. Approvals you grant are remembered (reversible changes for the session, or always, at your choice) — but wipes are re-confirmed every single time by design. If a decision never arrives — nobody taps the phone, nobody runs the decide command — the pending command is refused when its 180-second window expires. Gated commands are never silently run.',
   },
   {
     q: 'What happens when a command is blocked on a remote session?',
-    a: 'The command never runs. You get the exact refusal text back on the error channel — for example: "blocked by on-device CommandGuard (risk: DESTRUCTIVE) — gated commands need the device holder\'s interactive approval (a later build)". On rootzd every decision, allowed or refused, is also written to a local audit log on the device itself; nothing about your commands leaves the device for logging purposes.',
+    a: 'DESTRUCTIVE commands never run and can never be approved — you get the exact refusal text back on the error channel: "blocked by on-device CommandGuard (risk: DESTRUCTIVE) — destructive commands are never approvable over the relay lane". Everything else gated is held pending while the device holder decides on the phone; a denial or an expired 180-second window answers with the reason, and on rootzd every decision, allowed or refused, is also written to a local audit log on the device itself; nothing about your commands leaves the device for logging purposes.',
   },
   {
     q: 'Why do unknown commands pass as SAFE?',
@@ -65,7 +65,7 @@ const faq = [
   },
   {
     q: 'Where exactly does CommandGuard run?',
-    a: 'In the Rootz app (the relay daemon lane on non-rooted phones — every remote command, running as the unprivileged shell user) and, since rootzd v26.11.29, in the rootzd daemon on rooted phones. On rootzd the persistent shell means lines are checked as they are typed; the moment interactive control input appears (Ctrl+C, escape sequences), the session switches to raw pass-through and that switch is recorded in the audit log — interactive terminals cannot be line-guarded without breaking them, and we say so rather than pretend otherwise.',
+    a: 'In the Rootz app (the relay daemon lane on non-rooted phones — every remote command, running as the unprivileged shell user) and, since rootzd v26.11.29, in the rootzd daemon on rooted phones; the interactive device-holder approval for remote sessions shipped in v26.12.1 on both. On rootzd the persistent shell means lines are checked as they are typed; the moment interactive control input appears (Ctrl+C, escape sequences), the session switches to raw pass-through and that switch is recorded in the audit log — interactive terminals cannot be line-guarded without breaking them, and we say so rather than pretend otherwise.',
   },
 ]
 
@@ -82,7 +82,7 @@ const faqSchema = {
 
 <Base
   title="CommandGuard — the Safety Layer That Screens Every Root Command"
-  description="CommandGuard inspects every shell command before it runs — in the Rootz terminal, the rootzd daemon, and the on-device AI agent. Wipes and destructive commands need your explicit confirmation; remote sessions fail closed. The full gated-verb table and risk classes, documented."
+  description="CommandGuard inspects every shell command before it runs — in the Rootz terminal, the rootzd daemon, and the on-device AI agent. Wipes and destructive commands need your explicit confirmation; on remote sessions the device holder decides interactively — never the remote operator. The full gated-verb table and risk classes, documented."
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
@@ -217,20 +217,35 @@ const faqSchema = {
   </section>
 
   <section class="container pb-8">
-    <h2>Remote sessions fail closed</h2>
+    <h2>Remote sessions: the device holder decides</h2>
     <div class="grid-2 mt-6">
       <div class="panel">
-        <h3>No dialog? No execution.</h3>
+        <h3>The device holder decides.</h3>
         <p class="muted">
           A command typed into a web page reaches the device over an
-          end-to-end-encrypted relay. There is no confirmation dialog on that
-          path yet — so instead of silently running a gated command, the
-          device refuses it and answers with the exact reason:
-          <em>"blocked by on-device CommandGuard — gated commands need the
-          device holder's interactive approval (a later build)."</em>
-          An interactive approval flow for relay sessions is on the roadmap
-          for both daemons.
+          end-to-end-encrypted relay — and a gated command stops there.
+          It is held on the phone, and the person holding the phone
+          decides interactively:
         </p>
+        <ul class="muted mt-2 list-disc pl-5 space-y-1">
+          <li>On the <strong>Rootz app</strong>, a high-priority
+          notification with the exact command appears: the holder taps
+          <em>Allow once</em> (reversible changes), <em>Always allow</em>,
+          or <em>Deny</em>.
+          <li>On <strong>rootzd</strong> (rooted phones), a system
+          notification announces the pending command and the holder
+          decides from any root shell they hold:
+          <code>rootzd pending</code>,
+          <code>rootzd approve &lt;id&gt;</code>,
+          <code>rootzd approve &lt;id&gt; always</code>,
+          <code>rootzd deny &lt;id&gt;</code> — the decision channel is
+          restricted to the device's root user by design.</li>
+          <li>Nothing is decided remotely: the remote operator can never
+          approve their own command. If the holder does not decide within
+          180 seconds, the command is refused.</li>
+          <li><strong>DESTRUCTIVE commands are never approvable</strong> —
+          no tap, no flag, no exception; wipes are refused outright.</li>
+        </ul>
       </div>
       <div class="panel">
         <h3>The audit trail</h3>

@@ -1,0 +1,553 @@
+//! src/approvals.rs — interactive device-holder approval for gated
+//! relay-lane commands (owner order 2026-11-28: "YES! please proceed").
+//!
+//! The approval model mirrors CommandGuard.kt's stores exactly:
+//!   - SAFE lines pass untouched (guard).
+//!   - DESTRUCTIVE lines are NEVER approvable — parity with the app:
+//!     decide() ignores both stores for that class and recordAlways()
+//!     refuses it. No interactive path exists, ever.
+//!   - CAUTION / DANGEROUS lines that the stores do not cover enter the
+//!     PENDING queue: the line is held (never reaches the shell), the
+//!     remote client receives an `approval_required` inner frame plus a
+//!     stderr note, and a system notification (cmd notification post —
+//!     text-only, no actions; verified live on redfin) tells the device
+//!     holder how to decide from any root shell they hold:
+//!
+//!         rootzd pending
+//!         rootzd approve <id>          (CAUTION: once — session store)
+//!         rootzd approve <id> always   (persisted: CAUTION / DANGEROUS)
+//!         rootzd deny <id>
+//!
+//! The decision channel is an abstract-domain unix socket guarded by
+//! SO_PEERCRED (std peer_cred): only uid 0 may decide. rootzd's approver
+//! is the root-holding device holder — anyone with root on the device
+//! does not need rootzd's permission to run commands anyway, so uid 0
+//! IS the holder's authority class here.
+//!
+//! On approval the held line is re-fed through the session's stdin
+//! channel — it re-enters the guard (the single choke point), now finds
+//! the grant, and executes. Denials and TTL expiries (180 s) answer the
+//! remote client with the app-parity refusal texts.
+
+use crate::guard::{self, Decision, Finding, Risk};
+use crate::identity::state_dir;
+use crate::proto::Inner;
+use crate::session::Outbound;
+use std::collections::{HashMap, HashSet};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::os::unix::fs::PermissionsExt;
+use std::os::unix::net::{SocketAddr, UnixListener, UnixStream};
+use std::process::{Command, Stdio};
+use std::sync::mpsc::SyncSender;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+/// How long a gated line waits for the device holder's decision before
+/// it is refused (audited EXPIRED). App parity: the app's approval
+/// notification uses the same 180 s ceiling.
+pub const APPROVAL_TTL: Duration = Duration::from_secs(180);
+
+/// One fixed notice tag: the shell's `cmd notification` has no cancel
+/// subcommand (verified on redfin 2026-11-28), so every state change
+/// re-posts ONE self-updating card that always lists the current queue
+/// (same-tag posts replace — NotificationManager semantics).
+const NOTICE_TAG: &str = "rootzd";
+const SOCK: &str = "rootzd_approvals";
+const APPROVALS_FILE: &str = "approvals";
+
+struct Pending {
+    /// The held line WITHOUT its terminator — re-fed with '\n' on
+    /// approval so it re-enters the guard like fresh input.
+    line: Vec<u8>,
+    command: String,
+    risk: Risk,
+    findings: Vec<Finding>,
+    sid: Vec<u8>,
+    outbound: SyncSender<Outbound>,
+    to_stdin: SyncSender<Vec<u8>>,
+    created: Instant,
+}
+
+fn pending() -> &'static Mutex<HashMap<String, Pending>> {
+    static P: OnceLock<Mutex<HashMap<String, Pending>>> = OnceLock::new();
+    P.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// CAUTION "run once" grants — in-memory, so they live exactly as long
+/// as the daemon process (parity: the app's sessionApproved set lives as
+/// long as the app process).
+fn session_store() -> &'static Mutex<HashSet<String>> {
+    static S: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    S.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+/// "Always allow" grants — persisted in `$STATE_DIR/approvals` (0600,
+/// one pattern key per line) so they survive reboots.
+fn always_store() -> &'static Mutex<HashSet<String>> {
+    static A: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    A.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+/// Store-aware decision — decide() over the live stores. This replaces
+/// the old fail-closed decision_for() on every guarded line.
+pub fn evaluate(cmd: &str) -> Decision {
+    let session = session_store().lock().unwrap();
+    let always = always_store().lock().unwrap();
+    guard::decide(&guard::classify(cmd), &session, &always)
+}
+
+/// Boot hook: load persisted "always" grants.
+pub fn load() {
+    let path = state_dir().join(APPROVALS_FILE);
+    if let Ok(text) = std::fs::read_to_string(&path) {
+        let mut count = 0usize;
+        let mut a = always_store().lock().unwrap();
+        for line in text.lines() {
+            if !line.is_empty() {
+                a.insert(line.to_string());
+                count += 1;
+            }
+        }
+        if count > 0 {
+            eprintln!("rootzd: {count} persisted approval(s) loaded");
+        }
+    }
+}
+
+fn persist_always() {
+    let dir = state_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join(APPROVALS_FILE);
+    let a = always_store().lock().unwrap();
+    let body: String = a.iter().map(|k| format!("{k}\n")).collect();
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).write(true).truncate(true).open(&path) {
+        let _ = file.write_all(body.as_bytes());
+    }
+    let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+}
+
+/// 6-hex id from /dev/urandom.
+fn new_id() -> String {
+    let mut buf = [0u8; 3];
+    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
+        let _ = f.read_exact(&mut buf);
+    }
+    buf.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Hold a gated line and surface it to both principals. Returns the id.
+pub fn register(
+    line: Vec<u8>,
+    risk: Risk,
+    findings: Vec<Finding>,
+    sid: Vec<u8>,
+    outbound: SyncSender<Outbound>,
+    to_stdin: SyncSender<Vec<u8>>,
+) -> String {
+    let command = String::from_utf8_lossy(&line).trim_end().to_string();
+    let id = new_id();
+    {
+        let mut p = pending().lock().unwrap();
+        p.insert(
+            id.clone(),
+            Pending { line, command: command.clone(), risk, findings, sid: sid.clone(), outbound, to_stdin, created: Instant::now() },
+        );
+    }
+    crate::audit::event(&format!("guard PENDING id={id} risk={} :: {}", risk.label(), command));
+    let _ = outbound.try_send((
+        sid.clone(),
+        Inner::ApprovalRequired { id: id.clone(), risk: risk.label().to_string(), command: command.clone(), ttl_secs: APPROVAL_TTL.as_secs() },
+    ));
+    let _ = outbound.try_send((
+        sid,
+        Inner::stderr(
+            format!(
+                "approval required (id {id}, risk {}) — the device holder decides on the phone; {} s to decide\n",
+                risk.label(),
+                APPROVAL_TTL.as_secs()
+            )
+            .as_bytes(),
+        ),
+    ));
+    post_notice();
+    id
+}
+
+/// One self-updating system notice listing the current queue.
+fn post_notice() {
+    let mut text = String::from("Rootz daemon: no pending approvals");
+    {
+        let p = pending().lock().unwrap();
+        if !p.is_empty() {
+            text = format!("Rootz daemon: {} gated command(s) awaiting YOUR approval:", p.len());
+            for (id, req) in p.iter() {
+                let left = APPROVAL_TTL.saturating_sub(req.created.elapsed()).as_secs();
+                text.push_str(&format!("\n• [{}] {} ({}s left) — rootzd approve {id} | rootzd deny {id}", req.risk.label(), req.command, left));
+            }
+        }
+    }
+    // Fire-and-forget: never block a session thread on systemui.
+    let _ = Command::new("cmd")
+        .args(["notification", "post", NOTICE_TAG, &text])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+}
+
+/// Device-holder decision (CLI / approvals socket). Kotlin parity:
+/// recordRunOnce records only CAUTION keys in the session store;
+/// recordAlways persists every non-SAFE key. DANGEROUS has NO once-path
+/// (the app asks again every time) — once-approving it is an error.
+pub fn approve(id: &str, always: bool) -> Result<String, String> {
+    let (line, to_stdin, keys, risk) = {
+        let mut p = pending().lock().unwrap();
+        let req = p.get(id).ok_or_else(|| "unknown id".to_string())?;
+        if req.risk == Risk::Dangerous && !always {
+            return Err("DANGEROUS approvals must be `always` (app parity: no once-path)".into());
+        }
+        if req.risk == Risk::Destructive {
+            return Err("DESTRUCTIVE commands are never approvable".into());
+        }
+        (req.line.clone(), req.to_stdin.clone(), req.findings.clone(), req.risk)
+    };
+    if always {
+        {
+            let mut a = always_store().lock().unwrap();
+            for f in &keys {
+                if f.risk != Risk::Safe && f.risk != Risk::Destructive {
+                    a.insert(f.pattern_key.to_string());
+                }
+            }
+        }
+        persist_always();
+    } else {
+        let mut s = session_store().lock().unwrap();
+        for f in &keys {
+            if f.risk == Risk::Caution {
+                s.insert(f.pattern_key.to_string());
+            }
+        }
+    }
+    // Resolve FIRST (drop from the queue + refresh the notice), then
+    // re-feed — the re-fed line re-enters the guard on the session's
+    // stdin thread and must not re-register as pending.
+    resolve(id);
+    crate::audit::event(&format!("guard APPROVED id={id} risk={} ({})", risk.label(), if always { "always" } else { "once" }));
+    let mut feed = line;
+    feed.push(b'\n');
+    let _ = to_stdin.send(feed);
+    Ok(format!("approved id={id} ({})", if always { "always" } else { "once" }))
+}
+
+pub fn deny(id: &str) -> Result<String, String> {
+    // Emit the refusal to the remote session, then forget the request.
+    let (sid, outbound) = {
+        let mut p = pending().lock().unwrap();
+        if !p.contains_key(id) {
+            return Err("unknown id".to_string());
+        }
+        let req = p.remove(id).unwrap();
+        crate::audit::event(&format!("guard DENIED id={id}"));
+        (req.sid, req.outbound)
+    };
+    let _ = outbound.try_send((sid, Inner::stderr(format!("denied by the device holder (id {id})\n").as_bytes())));
+    post_notice();
+    Ok(format!("denied id={id}"))
+}
+
+/// TTL expiry — same effect as deny, different words.
+fn expire(id: &str) {
+    let (sid, outbound) = {
+        let mut p = pending().lock().unwrap();
+        match p.remove(id) {
+            Some(req) => (req.sid, req.outbound),
+            None => return,
+        }
+    };
+    crate::audit::event(&format!("guard EXPIRED id={id} (no decision within {} s)", APPROVAL_TTL.as_secs()));
+    let _ = outbound.try_send((
+        sid,
+        Inner::stderr(format!("approval expired — no decision from the device holder within {} s (id {id})\n", APPROVAL_TTL.as_secs()).as_bytes()),
+    ));
+}
+
+/// Remove a pending entry WITHOUT answering the session (used by
+/// approve — the re-fed line produces its own frames).
+fn resolve(id: &str) {
+    pending().lock().unwrap().remove(id);
+    post_notice();
+}
+
+/// Sweeper: refuse whatever outlived the TTL. Runs every 5 s.
+pub fn expire_due() {
+    let due: Vec<String> = {
+        let p = pending().lock().unwrap();
+        p.iter()
+            .filter(|(_, req)| req.created.elapsed() > APPROVAL_TTL)
+            .map(|(id, _)| id.clone())
+            .collect()
+    };
+    for id in due {
+        expire(&id);
+    }
+    if !pending().lock().unwrap().is_empty() {
+        post_notice(); // keep the countdown in the notice fresh
+    }
+}
+
+pub fn run_sweeper() {
+    loop {
+        std::thread::sleep(Duration::from_secs(5));
+        expire_due();
+    }
+}
+
+/// The decision listener: abstract-domain unix socket, SO_PEERCRED —
+/// only uid 0 decides (see the module doc for the authority model).
+pub fn run_listener() {
+    let addr = match SocketAddr::from_abstract_name(SOCK.as_bytes()) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("rootzd: approvals socket name invalid ({e}) — CLI decisions disabled");
+            return;
+        }
+    };
+    let listener = match UnixListener::bind(&addr) {
+        Ok(l) => l,
+        Err(e) => {
+            // A second daemon instance (manual restart alongside the
+            // boot instance) loses the socket — decisions go to the
+            // instance that owns it.
+            eprintln!("rootzd: approvals socket unavailable ({e}) — CLI decisions go to the other daemon instance");
+            return;
+        }
+    };
+    eprintln!("rootzd: approvals socket @{SOCK} (decisions: uid 0 only)");
+    for conn in listener.incoming() {
+        match conn {
+            Ok(stream) => {
+                std::thread::spawn(move || handle_conn(stream));
+            }
+            Err(e) => eprintln!("rootzd: approvals accept failed: {e}"),
+        }
+    }
+}
+
+fn handle_conn(mut stream: UnixStream) {
+    // Authority check FIRST: peer credential is fixed at connect time.
+    let uid = match stream.peer_cred() {
+        Ok(c) => c.uid(),
+        Err(e) => {
+            let _ = writeln!(stream, "ERR peer credential unavailable: {e}");
+            return;
+        }
+    };
+    if uid != 0 {
+        let _ = writeln!(stream, "ERR decisions are uid 0 only (device holder via root shell)");
+        return;
+    }
+    let reader = BufReader::new(match stream.try_clone() {
+        Ok(s) => s,
+        Err(_) => return,
+    });
+    for line in reader.lines().map_while(|l| l.ok()) {
+        let parts: Vec<&str> = line.trim().split_whitespace().collect();
+        let reply = match parts.as_slice() {
+            ["PENDING"] => {
+                let p = pending().lock().unwrap();
+                if p.is_empty() {
+                    "OK no pending approvals".to_string()
+                } else {
+                    let mut out = format!("OK {} pending:", p.len());
+                    for (id, req) in p.iter() {
+                        let left = APPROVAL_TTL.saturating_sub(req.created.elapsed()).as_secs();
+                        out.push_str(&format!("\n{id} {} {left}s {}", req.risk.label(), req.command));
+                    }
+                    out
+                }
+            }
+            ["ALLOW", id] => approve(id, false).unwrap_or_else(|e| format!("ERR {e}")),
+            ["ALLOW", id, "ALWAYS" | "always"] => approve(id, true).unwrap_or_else(|e| format!("ERR {e}")),
+            ["DENY", id] => deny(id).unwrap_or_else(|e| format!("ERR {e}")),
+            _ => "ERR usage: PENDING | ALLOW <id> [ALWAYS] | DENY <id>".to_string(),
+        };
+        let _ = writeln!(stream, "{reply}");
+        let _ = stream.flush();
+        // One command per connection: half-close so the CLI can read the
+        // reply block to EOF without guessing its length.
+        let _ = stream.shutdown(std::net::Shutdown::Write);
+        return;
+    }
+    let _ = stream;
+}
+
+/// CLI client — `rootzd pending | approve <id> [always] | deny <id>`.
+/// Runs in the same binary (main() dispatches argv before daemon boot).
+pub fn cli(args: &[String]) -> i32 {
+    let line = match args {
+        [cmd] if cmd == "pending" => "PENDING".to_string(),
+        [cmd, id] if cmd == "approve" => format!("ALLOW {id}"),
+        [cmd, id, mode] if cmd == "approve" && mode == "always" => format!("ALLOW {id} ALWAYS"),
+        [cmd, id] if cmd == "deny" => format!("DENY {id}"),
+        _ => {
+            eprintln!("usage: rootzd pending | rootzd approve <id> [always] | rootzd deny <id>");
+            return 2;
+        }
+    };
+    let addr = match SocketAddr::from_abstract_name(SOCK.as_bytes()) {
+        Ok(a) => a,
+        Err(_) => {
+            eprintln!("rootzd: socket name invalid");
+            return 1;
+        }
+    };
+    let mut stream = match UnixStream::connect(&addr) {
+        Ok(s) => s,
+        Err(_) => {
+            eprintln!("rootzd: daemon not reachable (is rootzd running?)");
+            return 1;
+        }
+    };
+    if let Err(e) = stream.write_all(format!("{line}\n").as_bytes()) {
+        eprintln!("rootzd: send failed: {e}");
+        return 1;
+    }
+    // The daemon half-closes after one reply block — read to EOF.
+    let mut buf = String::new();
+    if let Err(e) = stream.read_to_string(&mut buf) {
+        eprintln!("rootzd: read failed: {e}");
+        return 1;
+    }
+    print!("{buf}");
+    let _ = std::io::stdout().flush();
+    0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc::sync_channel;
+
+    /// Unique per-test commands: the stores are process-global and
+    /// cargo runs tests in parallel — distinct pattern keys keep them
+    /// from poisoning each other.
+    fn chan() -> (SyncSender<Outbound>, std::sync::mpsc::Receiver<Outbound>, SyncSender<Vec<u8>>, std::sync::mpsc::Receiver<Vec<u8>>) {
+        let (otx, orx) = sync_channel(16);
+        let (itx, irx) = sync_channel(16);
+        (otx, orx, itx, irx)
+    }
+
+    #[test]
+    fn new_ids_are_six_hex() {
+        let a = new_id();
+        assert_eq!(a.len(), 6);
+        assert!(a.chars().all(|c| c.is_ascii_hexdigit()));
+        assert_ne!(a, new_id());
+    }
+
+    #[test]
+    fn caution_once_grant_covers_the_session_store_only() {
+        // appops set is a CAUTION key no other test uses.
+        let cmd = "appops set com.example.t1 android:test_perm allow";
+        let decision = evaluate(cmd);
+        assert_eq!(decision.risk, Risk::Caution);
+        assert!(decision.needs_ask);
+
+        let (otx, _orx, itx, irx) = chan();
+        let id = register(cmd.as_bytes().to_vec(), decision.risk, decision.findings.clone(), vec![1], otx, itx);
+        assert!(evaluate(cmd).needs_ask); // pending alone grants nothing
+
+        // DANGEROUS parity guard: a DANGEROUS line rejects once.
+        // (different key: pm disable-user)
+        assert!(approve(&id, false).is_ok());
+        // The held line is re-fed through the session stdin channel.
+        let fed = irx.recv_timeout(Duration::from_secs(2)).expect("re-fed");
+        assert_eq!(fed, format!("{cmd}\n").into_bytes());
+        // Now covered by the session store.
+        let after = evaluate(cmd);
+        assert!(after.allow, "session grant must cover the same line");
+    }
+
+    #[test]
+    fn dangerous_has_no_once_path() {
+        // kill is a DANGEROUS key no other test uses.
+        let cmd = "kill 4242";
+        let decision = evaluate(cmd);
+        assert_eq!(decision.risk, Risk::Dangerous);
+
+        let (otx, _orx, itx, _irx) = chan();
+        let id = register(cmd.as_bytes().to_vec(), decision.risk, decision.findings.clone(), vec![2], otx, itx);
+        assert!(approve(&id, false).is_err(), "once must be rejected for DANGEROUS");
+        let (otx, _orx, itx, irx) = chan();
+        let id2 = register(cmd.as_bytes().to_vec(), decision.risk, decision.findings.clone(), vec![2], otx, itx);
+        assert!(approve(&id2, true).is_ok(), "always covers DANGEROUS");
+        let fed = irx.recv_timeout(Duration::from_secs(2)).expect("re-fed");
+        assert_eq!(fed, format!("{cmd}\n").into_bytes());
+        assert!(evaluate(cmd).allow, "always grant covers the line");
+    }
+
+    #[test]
+    fn destructive_is_never_approvable_and_never_pends() {
+        // dd of= is a DESTRUCTIVE key no other test uses.
+        let cmd = "dd of=/dev/block/testdevx if=/dev/zero";
+        let decision = evaluate(cmd);
+        assert_eq!(decision.risk, Risk::Destructive);
+        assert!(!decision.allow);
+        // The session stores never cover DESTRUCTIVE even when stuffed.
+        session_store().lock().unwrap().insert("dd of=".to_string());
+        always_store().lock().unwrap().insert("dd of=".to_string());
+        let stuffed = evaluate(cmd);
+        assert!(!stuffed.allow, "decide() ignores both stores for DESTRUCTIVE");
+        session_store().lock().unwrap().remove("dd of=");
+        always_store().lock().unwrap().remove("dd of=");
+    }
+
+    #[test]
+    fn deny_answers_the_remote_session() {
+        // setprop is a CAUTION key no other test uses.
+        let cmd = "setprop persist.t2.testprop 1";
+        let decision = evaluate(cmd);
+        let (otx, orx, itx, _irx) = chan();
+        let id = register(cmd.as_bytes().to_vec(), decision.risk, decision.findings.clone(), vec![3], otx, itx);
+        // Drain register's own two frames (approval_required + stderr note)
+        // so the next frame really is the denial.
+        let _ = orx.recv_timeout(Duration::from_secs(2)).expect("register frame 1");
+        let _ = orx.recv_timeout(Duration::from_secs(2)).expect("register frame 2");
+        assert!(deny(&id).is_ok());
+        let (sid, inner) = orx.recv_timeout(Duration::from_secs(2)).expect("refusal frame");
+        match inner {
+            Inner::Stderr { d } => {
+                let text = String::from_utf8(crate::proto::b64d(&d).unwrap()).unwrap();
+                assert!(text.contains("denied by the device holder"));
+            }
+            other => panic!("expected stderr, got {other:?}"),
+        }
+        assert_eq!(sid, vec![3]);
+        // After denial the store grants nothing.
+        assert!(evaluate(cmd).needs_ask);
+    }
+
+    #[test]
+    fn approval_frame_carries_id_risk_and_ttl() {
+        // device_config put is a CAUTION key no other test uses.
+        let cmd = "device_config put activity_manager t3_max 99";
+        let decision = evaluate(cmd);
+        let (otx, orx, itx, _irx) = chan();
+        let id = register(cmd.as_bytes().to_vec(), decision.risk, decision.findings.clone(), vec![4], otx, itx);
+        let (_sid, inner) = orx.recv_timeout(Duration::from_secs(2)).expect("frames");
+        // Roundtrip through the wire codec proves the frame is parseable
+        // by an updated client (serde tag + field names are the contract).
+        let (inner, _d) = crate::proto::parse_inner(&crate::proto::encode_inner(&inner)).expect("roundtrip");
+        match inner {
+            Inner::ApprovalRequired { id: fid, risk, command, ttl_secs } => {
+                assert_eq!(fid, id);
+                assert_eq!(risk, "CAUTION");
+                assert_eq!(command, cmd);
+                assert_eq!(ttl_secs, APPROVAL_TTL.as_secs());
+            }
+            other => panic!("expected ApprovalRequired first, got {other:?}"),
+        }
+        let _ = deny(&id);
+    }
+}

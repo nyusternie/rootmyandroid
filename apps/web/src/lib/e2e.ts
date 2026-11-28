@@ -53,6 +53,7 @@ export type Inner =
   | { kind: 'exit'; code: number | null }
   | { kind: 'close' }
   | { kind: 'session_info'; name: string | null; tier: string; version: string }
+  | { kind: 'approval_required'; id: string; risk: string; command: string; ttlSecs: number }
 
 export function encodeFrame(frame: Frame): string {
   switch (frame.kind) {
@@ -156,6 +157,18 @@ export function parseInner(plaintext: Uint8Array): Inner | null {
         name: typeof p.name === 'string' ? p.name : null,
         tier: typeof p.tier === 'string' ? p.tier : '',
         version: typeof p.version === 'string' ? p.version : '',
+      }
+    case 'approval_required':
+      // Daemon → client only: a gated line is held PENDING for the
+      // device holder's on-device decision; the remote client can never
+      // decide — it renders the waiting state (v26.12.1, e2e-protocol §3.1).
+      if (typeof p.id !== 'string' || typeof p.risk !== 'string' || typeof p.command !== 'string') return null
+      return {
+        kind: 'approval_required',
+        id: p.id,
+        risk: p.risk,
+        command: p.command,
+        ttlSecs: typeof p.ttl_secs === 'number' ? p.ttl_secs : 0,
       }
     default:
       return null

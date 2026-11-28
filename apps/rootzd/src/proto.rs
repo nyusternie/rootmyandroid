@@ -202,6 +202,11 @@ pub enum Inner {
     Exit { code: Option<i32> },
     Close,
     SessionInfo { name: Option<String>, tier: String, version: String },
+    /// Device-holder approval request (owner order 2026-11-28): a gated
+    /// line is held pending on the daemon; this frame tells the remote
+    /// client which command, at what risk, and for how long. Daemon →
+    /// client only; clients that predate it ignore the unknown type.
+    ApprovalRequired { id: String, risk: String, command: String, ttl_secs: u64 },
 }
 
 impl Inner {

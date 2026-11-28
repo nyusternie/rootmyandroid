@@ -2,6 +2,7 @@
 package com.rootmyandroid.rootz
 
 import android.content.Context
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -44,10 +45,14 @@ import javax.net.ssl.HttpsURLConnection
  * one-shot text (no shell-grammar parsing, rule 3).
  *
  * CommandGuard (A6): every inbound SHELL line passes guard.decisionFor
- * BEFORE execution. allow → execute; anything gated is REFUSED with an
- * stderr frame + an on-device receipt line — interactive approval of remote
- * commands is a later build (repo rule 6: the guard never executes a gated
- * command without the device holder).
+ * BEFORE execution. allow → execute; DESTRUCTIVE is refused outright
+ * (never approvable — decide() ignores the stores for that class); uncovered
+ * CAUTION/DANGEROUS lines are held PENDING for the device holder's
+ * notification tap — ApprovalNotifier actions resolve via
+ * [resolveApproval] onto the guard's own recordRunOnce/recordAlways stores
+ * (owner order 2026-11-28; rootzd approvals.rs parity, 180 s TTL).
+ * Repo rule 6: the guard never executes a gated command without the
+ * device holder's decision.
  *
  * Model chat extension: a stdin line starting with `__harness_model__` is a
  * protocol command, not a shell line. It is handled BEFORE the guard and
@@ -119,6 +124,18 @@ internal class RelayDaemon(
     /** Label of the device evicted by the last successful pair, if any. */
     @Volatile private var evictedDeviceName: String? = null
 
+    // --- interactive approval (owner order 2026-11-28) ----------------------------
+
+    private class PendingApproval(
+        val id: String,
+        val line: String,
+        val sidKey: String,
+        val decision: CommandGuard.Decision,
+        val createdAtMs: Long,
+    )
+
+    private val pendingApprovals = java.util.concurrent.ConcurrentHashMap<String, PendingApproval>()
+
     // --- lifecycle ---------------------------------------------------------------
 
     fun start() {
@@ -127,6 +144,7 @@ internal class RelayDaemon(
         stopped = false
         parked = false
         backoffMs = BACKOFF_INIT_MS
+        activeInstance = this
         val loop = Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r).apply { isDaemon = true; name = "relay-daemon" }
         }
@@ -146,7 +164,13 @@ internal class RelayDaemon(
         if (!started) return
         stopped = true
         started = false
+        // A stop kills every pending approval — the remote clients get no
+        // resolution (session teardown ends their waits anyway).
+        for ((id, _) in pendingApprovals) ApprovalNotifier.cancel(context, id)
+        pendingApprovals.clear()
+        if (activeInstance === this) activeInstance = null
         teardownTunnel()
+        approvalExecutor.shutdownNow()
         executor?.shutdown()
         executor = null
     }
@@ -376,16 +400,22 @@ internal class RelayDaemon(
         }
         val decision = guard.decisionFor(line)
         if (!decision.allow) {
-            enqueueInner(
-                sidKey,
-                E2eSession.encodeInnerStderr(
-                    (
-                        "blocked by on-device CommandGuard (risk: ${decision.risk}) — gated " +
-                            "commands need the device holder's interactive approval (a later build)\n"
-                        ).toByteArray(Charsets.UTF_8),
-                ),
-            )
-            onReceipt("! relay-daemon blocked: $line")
+            if (decision.risk == CommandGuard.Risk.DESTRUCTIVE) {
+                enqueueInner(
+                    sidKey,
+                    E2eSession.encodeInnerStderr(
+                        (
+                            "blocked by on-device CommandGuard (risk: DESTRUCTIVE) — destructive " +
+                                "commands are never approvable over the relay lane\n"
+                            ).toByteArray(Charsets.UTF_8),
+                    ),
+                )
+                onReceipt("! relay-daemon blocked: $line")
+                return
+            }
+            // Uncovered CAUTION/DANGEROUS: hold PENDING for the device
+            // holder's notification tap (owner order 2026-11-28).
+            requestApproval(sidKey, line, decision)
             return
         }
         if (line.trim() == "exit") { // owner ruling 2026-11-11 — see class doc
@@ -585,11 +615,117 @@ internal class RelayDaemon(
         if (now - lastSweepMs >= SWEEP_INTERVAL_MS) {
             lastSweepMs = now
             sessions.entries.removeIf { now - it.value.lastActiveMs > IDLE_REAP_MS }
+            expireApprovals()
         }
     }
 
     private fun enqueueInner(sidKey: String, innerJson: ByteArray) {
         synchronized(outbound) { outbound.addLast(sidKey to innerJson) }
+    }
+
+    // --- interactive approval flow (owner order 2026-11-28) ------------------------
+
+    /** Hold a gated line for the device holder: notify with actions,
+     *  tell the remote client, expire after the TTL (rootzd approvals.rs
+     *  parity: 180 s). */
+    private fun requestApproval(sidKey: String, line: String, decision: CommandGuard.Decision) {
+        val id = newApprovalId()
+        pendingApprovals[id] = PendingApproval(id, line, sidKey, decision, SystemClock.elapsedRealtime())
+        enqueueInner(sidKey, E2eSession.encodeInnerApprovalRequired(id, decision.risk.name, line, APPROVAL_TTL_S))
+        enqueueInner(
+            sidKey,
+            E2eSession.encodeInnerStderr(
+                (
+                    "approval required (id $id, risk ${decision.risk}) — the device holder decides " +
+                        "on the phone; ${APPROVAL_TTL_S} s to decide\n"
+                    ).toByteArray(Charsets.UTF_8),
+            ),
+        )
+        ApprovalNotifier.post(context, id, line, decision.risk)
+        onReceipt("? approval $id asked: $line")
+    }
+
+    /** The notification tap. Resolves on the daemon's approval executor;
+     *  an allowed choice re-runs execLine — the grant now covers it, and
+     *  the guard stays the single choke point (rootzd re-feed parity). */
+    fun resolveApproval(id: String, choice: ApprovalChoice) {
+        approvalExecutor.execute {
+            val pending = pendingApprovals.remove(id) ?: return@execute
+            ApprovalNotifier.cancel(context, id)
+            val sidKey = pending.sidKey
+            val line = pending.line
+            when (choice) {
+                ApprovalChoice.ONCE -> {
+                    // recordRunOnce covers CAUTION keys only (Kotlin
+                    // parity); the notification never offers ONCE for
+                    // DANGEROUS, so a stray broadcast lands as a refusal.
+                    guard.recordRunOnce(pending.decision)
+                    if (guard.decisionFor(line).allow) {
+                        onReceipt("! approval $id allowed (once): $line")
+                        execLine(sidKey, line)
+                    } else {
+                        enqueueInner(
+                            sidKey,
+                            E2eSession.encodeInnerStderr(
+                                "denied by the device holder (id $id) — once-approval does not cover DANGEROUS\n".toByteArray(Charsets.UTF_8),
+                            ),
+                        )
+                        onReceipt("! approval $id denied: $line")
+                    }
+                }
+                ApprovalChoice.ALWAYS -> {
+                    guard.recordAlways(pending.decision)
+                    if (guard.decisionFor(line).allow) {
+                        onReceipt("! approval $id allowed (always): $line")
+                        execLine(sidKey, line)
+                    } else {
+                        enqueueInner(
+                            sidKey,
+                            E2eSession.encodeInnerStderr(
+                                "denied by the device holder (id $id) — destructive commands are never approvable\n".toByteArray(Charsets.UTF_8),
+                            ),
+                        )
+                        onReceipt("! approval $id denied: $line")
+                    }
+                }
+                ApprovalChoice.DENY -> {
+                    enqueueInner(
+                        sidKey,
+                        E2eSession.encodeInnerStderr(
+                            "denied by the device holder (id $id)\n".toByteArray(Charsets.UTF_8),
+                        ),
+                    )
+                    onReceipt("! approval $id denied: $line")
+                }
+            }
+        }
+    }
+
+    /** TTL sweep — rides the existing drain sweep (rootzd parity: the
+     *  remote client gets an explicit expiry, never silence). */
+    private fun expireApprovals() {
+        val now = SystemClock.elapsedRealtime()
+        val it = pendingApprovals.entries.iterator()
+        while (it.hasNext()) {
+            val (id, pending) = it.next()
+            if (now - pending.createdAtMs > APPROVAL_TTL_S * 1000) {
+                it.remove()
+                ApprovalNotifier.cancel(context, id)
+                enqueueInner(
+                    pending.sidKey,
+                    E2eSession.encodeInnerStderr(
+                        ("approval expired — no decision from the device holder within ${APPROVAL_TTL_S} s (id $id)\n").toByteArray(Charsets.UTF_8),
+                    ),
+                )
+                onReceipt("! approval $id expired: ${pending.line}")
+            }
+        }
+    }
+
+    private fun newApprovalId(): String {
+        val bytes = ByteArray(3)
+        random.nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     /** Queue an already-complete (unencrypted) wire frame — the session-limit
@@ -693,6 +829,17 @@ internal class RelayDaemon(
     private fun nowMs(): Long = System.currentTimeMillis()
 
     companion object {
+        /** Notification-receiver entry: the device holder's tap. The
+         *  receiver lives in the same process as the running daemon. */
+        @Volatile var activeInstance: RelayDaemon? = null
+
+        /** rootzd approvals.rs parity — 180 s decision window. */
+        const val APPROVAL_TTL_S = 180L
+
+        fun resolveFromNotification(id: String, choice: ApprovalChoice) {
+            activeInstance?.resolveApproval(id, choice)
+        }
+
         private const val API_BASE = "https://rootmyandroid.com/v1"
         private const val RELAY_HOST = "relay.rootmyandroid.com"
         private const val HARNESS_MODEL_PREFIX = "__harness_model__"

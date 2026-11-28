@@ -24,10 +24,15 @@
 //! Terminal: piped /system/bin/sh per connection/session (since v26.11.8).
 //! A real PTY (libc forkpty) lands in a later release (was planned for
 //! v0.2/v26.11.9 — deferred). Remaining security-pass items NOT in this
-//! build: the audit log, and an operator-facing revoke path (the kill
-//! switch itself IS honored — docs/e2e-protocol.md §5 — but the API
-//! endpoint is still open: docs/relay-api-todo-2026-11-10.md).
+//! build: an operator-facing revoke path (the kill switch itself IS
+//! honored — docs/e2e-protocol.md §5 — but the API endpoint is still
+//! open: docs/relay-api-todo-2026-11-10.md). The audit log SHIPPED in
+//! v26.11.29 (audit.rs), and interactive device-holder approval for
+//! gated relay-lane commands shipped in v26.12.1 (approvals.rs: the
+//! `rootzd pending | approve <id> [always] | deny <id>` CLI over an
+//! SO_PEERCRED-gated abstract unix socket; docs/e2e-protocol.md §5).
 
+mod approvals;
 mod audit;
 mod e2e;
 mod guard;
@@ -79,8 +84,17 @@ fn tier() -> Tier {
 }
 
 fn main() {
+    // CLI mode (approvals.rs): the device holder decides on pending
+    // gated commands from any root shell — `rootzd pending | approve <id>
+    // [always] | deny <id>`. Never starts the daemon.
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() >= 2 && matches!(args[1].as_str(), "approve" | "deny" | "pending") {
+        std::process::exit(approvals::cli(&args[1..]));
+    }
+
     let t = tier();
     eprintln!("rootzd: starting, tier={t:?}");
+    approvals::load();
 
     // Device identity (v26.11.9): Ed25519 keypair persisted in the state
     // dir; its derived device_id is the pairing + relay address.
@@ -111,6 +125,12 @@ fn main() {
         let cfg = relay::RelayConfig::from_env();
         thread::spawn(move || relay::run(cfg, id, t.as_str(), env!("CARGO_PKG_VERSION")));
     }
+
+    // Interactive approval lane (owner order 2026-11-28): decision
+    // socket (uid 0 only, SO_PEERCRED) + TTL sweeper. Works for both
+    // transports — the guard is per-session, not per-lane.
+    thread::spawn(approvals::run_listener);
+    thread::spawn(approvals::run_sweeper);
 
     // Fallback transport (dev / no-network): plain TCP shell, same bridge as
     // the relay sessions.

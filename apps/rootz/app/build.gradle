@@ -13,8 +13,8 @@ android {
         // Date-based versioning (owner rule 10): versionName YY.M.D,
         // versionCode YYYYMMDD. 26.11.30 is followed by 26.12.1 /
         // 20261201 — never 26.11.31.
-        versionCode 20261126
-        versionName "26.11.26"
+        versionCode 20261201
+        versionName "26.12.1"
     }
 
     buildTypes {

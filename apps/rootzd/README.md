@@ -56,8 +56,8 @@ connection. Artifacts land in `apps/rootzd/dist/` (gitignored).
 Owner ruling 2026-11-09. Package + verify on device:
 
     scripts/package-rootzd-module.sh    # needs the built binary in dist/
-    adb push apps/rootzd/dist/rootzd-magisk-module-v26.11.30.zip /data/local/tmp/
-    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.11.30.zip'"
+    adb push apps/rootzd/dist/rootzd-magisk-module-v26.12.1.zip /data/local/tmp/
+    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.12.1.zip'"
     adb reboot                          # Magisk finalizes module installs at boot
 
 Module source files live in `module/` (`module.prop`, `service.sh`,
@@ -67,6 +67,23 @@ second bind to 127.0.0.1:7357 collides). Customers install by tapping
 "Install from storage" in the Magisk app; enable/disable/uninstall is then
 one tap, and the module survives OTAs via Magisk's own mechanism.
 Verified on redfin 2026-11-09 (RS-44; v26.11.8 EOF fix RS-45).
+
+## Interactive approval (device holder decides gated commands)
+
+The CommandGuard holds gated relay-lane lines (CAUTION / DANGEROUS)
+PENDING on the device — they never reach the shell until the device
+holder decides from any root shell they hold:
+
+    rootzd pending
+    rootzd approve ab12cd          # CAUTION once (session grant)
+    rootzd approve ab12cd always   # persisted grant (CAUTION/DANGEROUS)
+    rootzd deny ab12cd
+
+Decisions travel an abstract-domain unix socket guarded by SO_PEERCRED
+(uid 0 only). Pending lines expire (refused) after 180 s. DESTRUCTIVE
+commands are never approvable — app parity (CommandGuard.kt decide()
+ignores the approval stores for that class). See
+https://rootmyandroid.com/command-guard.
 
 ## Usage (dev, shell tier — no root needed)
 

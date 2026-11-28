@@ -261,6 +261,10 @@ function live({ device, account, cmd, json, doneMarker }) {
           version: inner.version ?? null,
         }
         log(`probe: session_info — name=${inner.name} tier=${inner.tier} version=v${inner.version}`)
+      } else if (inner.type === 'approval_required') {
+        // v26.12.1: the gated line is held on the device awaiting the
+        // device holder's decision — surfaced, never decided, remotely.
+        log(`probe: approval_required — id=${inner.id} risk=${inner.risk} ttl=${inner.ttl_secs}s :: ${inner.command}`)
       } else if (inner.type === 'stdout') {
         const text = dec.decode(b64d(inner.d), { stream: true })
         if (json) {

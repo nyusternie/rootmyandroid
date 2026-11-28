@@ -52,6 +52,13 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- CommandGuard approval actions (notification taps). Exported
+             FALSE on purpose: the decision is the device holder's tap, and
+             an exported receiver would let any local app approve gated
+             commands. -->
+        <receiver
+            android:name=".ApprovalReceiver"
+            android:exported="false" />
         <!-- Inline-reply target for notification-based same-device pairing.
              Exported so adb shell can also drive it directly (development
              hook: am broadcast with a pair_code string extra — pairs
