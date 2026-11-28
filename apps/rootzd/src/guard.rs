@@ -48,7 +48,7 @@ impl Risk {
 
 /// One classified command segment (a single simple command after the
 /// input is split on shell operators).
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Finding {
     pub segment: String,
     pub risk: Risk,

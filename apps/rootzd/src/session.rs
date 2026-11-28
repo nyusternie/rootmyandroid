@@ -595,8 +595,8 @@ mod tests {
         // Ctrl+C after typed text: the buffered bytes flush unguarded and
         // the session goes raw (subsequent destructive text flows through
         // — documented escape hatch, audit-logged in production).
-        let (forwarded, _) = guard_all(b"ls\u{3}rm -rf /data\n");
-        assert_eq!(forwarded, b"ls\u{3}rm -rf /data\n".to_vec());
+        let (forwarded, _) = guard_all(b"ls\x03rm -rf /data\n");
+        assert_eq!(forwarded, b"ls\x03rm -rf /data\n".to_vec());
     }
 
     #[test]
