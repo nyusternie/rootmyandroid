@@ -213,8 +213,10 @@ mod tests {
 
     #[test]
     fn parse_du_ignores_malformed() {
-        // Not du output (partial writes, CR line endings) → skipped.
-        let rows = parse_du("garbage\n\r\n9\tno-prefix\n");
+        // Not du output: no tab, non-numeric KiB field, empty fields,
+        // CR junk — none produce rows. (A bare "9\t<name>" IS valid du
+        // output and must parse — the fixture proves the real format.)
+        let rows = parse_du("garbage\n\r\nnine\tcom.example\n\t\n");
         assert!(rows.is_empty());
     }
 

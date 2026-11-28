@@ -420,6 +420,18 @@ pub fn cli(args: &[String]) -> i32 {
 
 #[cfg(test)]
 pub(crate) mod test_support {
+    /// Serializes tests that hold a LIVE pending in the global queue.
+    /// cargo runs tests in parallel; a deny_all_for_tests() drain from
+    /// a concurrently-finishing test can deny a pending another test
+    /// is still asserting on (seen live in CI run 46186712179: the
+    /// held-CAUTION session test received a second, foreign "denied"
+    /// stderr frame and counted 2 refusals). Hold this lock for the
+    /// whole register→assert→drain window.
+    pub(crate) fn queue_lock() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     /// Guard tests (session.rs) create real pendings — this drains the
     /// queue so parallel tests never see each other's held lines.
     pub(crate) fn deny_all_for_tests() {
@@ -458,6 +470,7 @@ mod tests {
 
     #[test]
     fn caution_once_grant_covers_the_session_store_only() {
+        let _queue = test_support::queue_lock();
         // appops set is a CAUTION key no other test uses.
         let cmd = "appops set com.example.t1 android:test_perm allow";
         let decision = evaluate(cmd);
@@ -481,6 +494,7 @@ mod tests {
 
     #[test]
     fn dangerous_has_no_once_path() {
+        let _queue = test_support::queue_lock();
         // kill is a DANGEROUS key no other test uses.
         let cmd = "kill 4242";
         let decision = evaluate(cmd);
@@ -515,6 +529,7 @@ mod tests {
 
     #[test]
     fn deny_answers_the_remote_session() {
+        let _queue = test_support::queue_lock();
         // setprop is a CAUTION key no other test uses.
         let cmd = "setprop persist.t2.testprop 1";
         let decision = evaluate(cmd);
@@ -540,6 +555,7 @@ mod tests {
 
     #[test]
     fn approval_frame_carries_id_risk_and_ttl() {
+        let _queue = test_support::queue_lock();
         // device_config put is a CAUTION key no other test uses.
         let cmd = "device_config put activity_manager t3_max 99";
         let decision = evaluate(cmd);

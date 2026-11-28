@@ -543,6 +543,11 @@ mod tests {
     /// Feed `input` through a LineGuard with a live outbound channel;
     /// returns (forwarded bytes, refusal frames seen).
     fn guard_all(input: &[u8]) -> (Vec<u8>, Vec<String>) {
+        // The pump→collect→drain window holds a live pending in the
+        // GLOBAL queue — serialize against every other queue-holding
+        // test (a foreign drain inserts a denial frame into this
+        // channel; seen live in CI run 46186712179).
+        let _queue = crate::approvals::test_support::queue_lock();
         let (tx, rx) = sync_channel::<Outbound>(64);
         let (stdin_tx, _stdin_rx) = sync_channel::<Vec<u8>>(16);
         let mut guard = LineGuard::new(b"sid".to_vec(), tx.clone(), stdin_tx);
