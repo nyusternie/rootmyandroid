@@ -188,10 +188,14 @@ mod tests {
     #[test]
     fn parse_launcher_edge_shapes() {
         // Trailing whitespace/newlines must not defeat the component line.
+        // Real Android package names always contain a dot — the dotted
+        // form parses, and the dot-less one is rejected below.
         assert_eq!(
-            parse_launcher("priority=0 x=y\npkg/.Activity\n\n"),
-            Some("pkg".to_string())
+            parse_launcher("priority=0 x=y\ncom.pkg/.Activity\n\n"),
+            Some("com.pkg".to_string())
         );
+        // Dot-less garbage on the component line must NOT become a launcher.
+        assert_eq!(parse_launcher("priority=0 x=y\npkg/.Activity\n"), None);
         // Resolution with no component line → None (fail closed).
         assert_eq!(parse_launcher("priority=0 preferredOrder=0\n"), None);
         assert_eq!(parse_launcher(""), None);
