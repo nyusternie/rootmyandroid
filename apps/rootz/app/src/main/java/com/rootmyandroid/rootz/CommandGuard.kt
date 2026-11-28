@@ -178,6 +178,9 @@ private val RULES = listOf(
     Rule(Risk.DANGEROUS, "mount", "MOUNTS/REMOUNTS a filesystem — system modification. (Bare `mount` with no arguments only lists mounts and is NOT gated.)") { t, v ->
         v == "mount" && t.size > 1
     },
+    Rule(Risk.DANGEROUS, "iptables", "REWRITES the device firewall — a bad rule can cut the device's network. (Remembered for ALL rules if approved always.)") { _, v ->
+        v == "iptables"
+    },
     // --- CAUTION: reversible, session-scoped approval is enough ---
     Rule(Risk.CAUTION, "settings put", "CHANGES a system setting (reversible by writing the old value back).") { t, v ->
         v == "settings" && t.getOrNull(1) == "put"

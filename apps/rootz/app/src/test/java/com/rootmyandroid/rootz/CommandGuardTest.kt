@@ -110,6 +110,8 @@ class CommandGuardTest {
             "pkill -9 com.example.app" to "kill",
             "mount -o remount,rw /system" to "mount",
             "mount /dev/block/x /mnt/tmp" to "mount",
+            "iptables -A INPUT -p tcp --dport 22 -j REJECT" to "iptables",
+            "iptables -F" to "iptables",
         )
         for ((cmd, key) in dangerous) {
             val findings = classify(cmd)

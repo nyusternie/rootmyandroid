@@ -188,6 +188,7 @@ const RULES: &[Rule] = &[
     Rule { risk: Risk::Dangerous, pattern_key: "pm disable-user", reason: "DISABLES the target app for this user — it vanishes from the launcher until re-enabled.", matches: |t, v| v == "pm" && (tok(t, 1) == "disable-user" || tok(t, 1) == "disable") },
     Rule { risk: Risk::Dangerous, pattern_key: "kill", reason: "SENDS a signal to a process — can kill apps or system services.", matches: |_, v| v == "kill" || v == "killall" || v == "pkill" },
     Rule { risk: Risk::Dangerous, pattern_key: "mount", reason: "MOUNTS/REMOUNTS a filesystem — system modification. (Bare `mount` with no arguments only lists mounts and is NOT gated.)", matches: |t, v| v == "mount" && t.len() > 1 },
+    Rule { risk: Risk::Dangerous, pattern_key: "iptables", reason: "REWRITES the device firewall — a bad rule can cut the device's network. (Remembered for ALL rules if approved always.)", matches: |_, v| v == "iptables" },
     // --- CAUTION: reversible, session-scoped approval is enough ---
     Rule { risk: Risk::Caution, pattern_key: "settings put", reason: "CHANGES a system setting (reversible by writing the old value back).", matches: |t, v| v == "settings" && tok(t, 1) == "put" },
     Rule { risk: Risk::Caution, pattern_key: "setprop", reason: "CHANGES a runtime system property.", matches: |_, v| v == "setprop" },
@@ -321,6 +322,8 @@ mod tests {
             "kill 1234",
             "pkill foo",
             "mount -o remount,rw /",
+            "iptables -A INPUT -j DROP",
+            "iptables -t nat -F",
         ] {
             assert_eq!(risk_of(cmd), Risk::Dangerous, "expected DANGEROUS for {cmd}");
         }
