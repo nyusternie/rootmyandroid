@@ -1041,7 +1041,7 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   Paper trail: `docs/HANDOFF-2026-11-10-relay-hibernation.md`,
   `docs/HANDOFF-REPLY-2026-11-10-relay-hibernation.md`,
   `docs/HANDOFF-2026-11-10-relay-hibernation-validation.md`.
-- **Guard + audit + heartbeat (v26.11.29, owner orders 2026-11-28 —
+- **Guard + audit + heartbeat (v26.11.29219230, owner orders 2026-11-28 —
   ALL VERIFIED LIVE 2026-11-28, evidence in
   `docs/HANDOFF-2026-11-28-rootzd-guard-heartbeat.md` §4):** rootzd
   sessions are now GUARDED —

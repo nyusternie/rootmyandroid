@@ -106,8 +106,27 @@ healing:
   demand (progress stderr visible) and returned the model answer with
   `exit{0}` — full round-trip on the guarded build.
 
-**Thermal fix (follow-up commit):** the first snapshots reported
+**Thermal fix (v26.11.29 asset update):** the first snapshots reported
 `thermal: "severe"` on an idle phone — the redfin `soc` thermal zone is a
 dummy reporting a fixed **274 °C** (measured). The zone scan now skips
 readings over 120 °C as implausible and the mapping is a tested pure
-function; the honest label for an idle redfin is `nominal`.
+function; verified live afterward: `thermal: nominal`.
+
+**Tunnel keepalive (v26.11.30, versionCode 6):** during the same session
+a guest-Wi-Fi flap left a HALF-OPEN tunnel — healthy locally (3 sockets),
+"device_offline" at the relay. The session loop now sends a protocol Ping
+every 25 s and re-dials after 70 s of inbound silence. Cloudflare's
+runtime was verified to answer protocol pings with Pongs BEFORE the
+design was trusted (740 ms RTT, live, through the app's tunnel DO).
+Final build battery on v26.11.30 (deployed + module staged for next
+boot): `pm uninstall` REFUSED with the exact text (`key=pm uninstall` in
+the audit log); tunnel alive across multiple ping/pong cycles with ZERO
+spurious keepalive expirations; heartbeat row shows `thermal: nominal`,
+`battery: 100`, and `status: running` while llama-server is resident —
+honest values throughout.
+
+**Deployed state at session end:** the module dir carries the v26.11.30
+binary + `versionCode=6`; the running instance is the same binary
+started manually for log visibility (`$STATE_DIR/manual.log` — service.sh
+sends stderr to /dev/null). A plain reboot brings it up via service.sh
+env-free, as verified on the earlier builds of the same lane.
