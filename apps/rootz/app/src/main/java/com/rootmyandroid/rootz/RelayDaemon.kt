@@ -130,11 +130,17 @@ internal class RelayDaemon(
         val id: String,
         val line: String,
         val sidKey: String,
-        val decision: CommandGuard.Decision,
+        val decision: Decision,
         val createdAtMs: Long,
     )
 
     private val pendingApprovals = java.util.concurrent.ConcurrentHashMap<String, PendingApproval>()
+
+    /** Approval actions resolve on the notification receiver's thread —
+     *  execLine re-entry then happens on this dedicated executor. */
+    private val approvalExecutor = Executors.newSingleThreadExecutor { r ->
+        Thread(r).apply { isDaemon = true; name = "relay-approval" }
+    }
 
     // --- lifecycle ---------------------------------------------------------------
 
@@ -400,7 +406,7 @@ internal class RelayDaemon(
         }
         val decision = guard.decisionFor(line)
         if (!decision.allow) {
-            if (decision.risk == CommandGuard.Risk.DESTRUCTIVE) {
+            if (decision.risk == Risk.DESTRUCTIVE) {
                 enqueueInner(
                     sidKey,
                     E2eSession.encodeInnerStderr(
@@ -628,7 +634,7 @@ internal class RelayDaemon(
     /** Hold a gated line for the device holder: notify with actions,
      *  tell the remote client, expire after the TTL (rootzd approvals.rs
      *  parity: 180 s). */
-    private fun requestApproval(sidKey: String, line: String, decision: CommandGuard.Decision) {
+    private fun requestApproval(sidKey: String, line: String, decision: Decision) {
         val id = newApprovalId()
         pendingApprovals[id] = PendingApproval(id, line, sidKey, decision, SystemClock.elapsedRealtime())
         enqueueInner(sidKey, E2eSession.encodeInnerApprovalRequired(id, decision.risk.name, line, APPROVAL_TTL_S))

@@ -39,7 +39,7 @@ object ApprovalNotifier {
     /** Stable per-pending id so re-posts replace and cancel removes. */
     private fun notifId(id: String): Int = id.hashCode()
 
-    fun post(context: Context, id: String, command: String, risk: CommandGuard.Risk) {
+    fun post(context: Context, id: String, command: String, risk: Risk) {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.rootz_notif)
             .setContentTitle("Rootz: gated command needs your approval")
@@ -47,7 +47,6 @@ object ApprovalNotifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText("[$risk] $command"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_CONFIRM)
         for (choice in offeredApprovalChoices(risk)) {
             val intent = Intent(context, ApprovalReceiver::class.java)
                 .putExtra(EXTRA_ID, id)
