@@ -82,28 +82,78 @@ their constraint and ours):
   is never exposed. (DESTRUCTIVE stays unapprovable, as everywhere.)
 - `startRelay`/`stopRelay` — CAUTION-class via the same approval flow.
 
-## Recommendation — yes, staged; do not rush code today
+## Owner ruling 2026-11-28 (post-evaluation): Rootz will NEVER be on Play
 
-- **Now (design-level)**: this doc + the guarded-function design above.
-  No code: the API is an experimental preview ("subject to change", with
-  a whole migration doc in their skill), we own zero Android 16 devices,
-  and nothing we ship could be live-verified — a violation of the
-  verify-before-push rule if we pretended otherwise.
-- **Beachhead (when we choose to enter)**: the read-only trio in Rootz,
-  androidx.appfunctions pinned exact (rule 8), inert below Android 16,
-  compile-verified in CI, live registration verified via
-  `cmd app_function list-app-functions` on any 16+ device we can borrow
-  or the emulator on blackhost. Zero security surface; gets us into the
-  ecosystem and the AppFunctions sample gallery early.
-- **The differentiator (after the API stabilizes past rc)**:
-  `runCommand` through CommandGuard + interactive approval — "the
-  agent asks, the device holder decides" as an OS-registered function
-  is a genuinely distinctive, on-brand feature no other terminal app
-  will match.
-- **Owner decisions needed** (not ours to assume): join the Connected
-  Apps Platform preview? Which package carries AppFunctions (Rootz on
-  Play, or the Android-edition app)? Both are product/GoI-to-market
-  calls.
+The Rootz lane is DEAD — confirmed non-starter: Gemini reach requires a
+Play bundle upload through the Connected Apps Platform preview, and the
+owner ruled Rootz stays sideloaded forever. `runCommand`-as-AppFunction
+(the guarded differentiator sketched above) dies with it; the guarded
+interactive approval remains our OWN agents' feature regardless.
+
+## Re-target: com.rootmyandroid (the Android-edition app, WILL be on Play)
+
+Owner follow-up: "is there ANY value at all in Root My Android
+implementing AppFunction?" Facts (verified 2026-11-28):
+
+- **The build gate is already met**: apps/android sits at compileSdk 37
+  / targetSdk 36 / minSdk 24 — exactly the skill's prerequisites — and
+  it already carries native Kotlin modules (QrScanModule, AuditModule,
+  MainApplication), so an `AppFunctionService` is native to this
+  codebase, not a new stack.
+- **The app's surface is the OPPOSITE of Rootz's**: read-only info
+  (scan snapshot, battery/storage, backup-audit status) + account/
+  backup plumbing. There is NO guarded terminal here to expose — so the
+  security tension that shaped the Rootz design does not exist. Only
+  read-only functions apply, which is exactly what their skill's own
+  constraint demands.
+- **F-Droid-clean**: androidx.appfunctions is an Apache-2.0 Jetpack
+  artifact on public Maven — no proprietary blobs, no Play-services
+  dependency (the registry is the Android 16 platform itself). The
+  fdroid flavor can carry it inert below Android 16 without touching
+  the fdroid gating (0 Guru chips, everything-free copy stays intact —
+  AppFunctions adds no UI and no billing).
+
+### The value, honestly
+
+1. **Gemini-driven discovery of the free core** — "Hey Gemini, can my
+   phone be rooted?" answered from OUR function, leading to the scan
+   product. Modest, real, zero-risk.
+2. **Early-ecosystem visibility** in the Android-dev / open-source
+   community we deliberately court (the F-Droid review lane is proof we
+   play there); being a well-behaved early AppFunctions app is cheap
+   credibility.
+3. **Forward position**: AppFunctions is the MCP-for-Android direction;
+   a read-only trio keeps us on-ramp while the API stabilizes.
+
+The value is REAL but CONDITIONAL and NOT urgent: it materializes only
+  after (a) the Play listing ships, (b) Google accepts us into the
+  Connected Apps Platform preview, and (c) Android 16+ penetration grows.
+  None are near-term; the API is still rc.
+
+### What com.rootmyandroid would expose (design pinned now)
+
+- `getDeviceStatus` — the free scan snapshot (model, Android version,
+  battery, storage) — read-only.
+- `checkRootReadiness` — the app's existing root-detection status
+  (Magisk/su presence) — read-only.
+- `getBackupAuditStatus` — allow_backup audit state — read-only.
+
+NEVER exposed: account creation/linking (the 16-digit account number is
+  a credential — repo rule 3a and their own sensitive-data constraint),
+  encrypted backup upload (write path carrying credentials), QR
+  pairing. Read-only status only.
+
+### Recommendation
+
+**Yes — implement, but as part of the Play-push release train, not
+now.** Fold a read-only trio into the same release that first lists the
+app on Play (it shares the preview application anyway); exact-pin
+androidx.appfunctions + compiler (rule 8); inert below 16; live-verify
+registration with `adb shell cmd app_function list-app-functions --
+package com.rootmyandroid` on an Android 16 device (borrowed or
+blackhost emulator) BEFORE the listing ships — the
+verify-before-push rule applies, and none of our fleet (redfin 14,
+blueline 12) can exercise it today.
 
 License note: the AppFunctions skill is Google-authored with its own
 LICENSE.txt (check before copying any of its text into our repo);
