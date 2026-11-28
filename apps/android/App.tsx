@@ -23,6 +23,7 @@
 import './global.css';
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   DeviceEventEmitter,
   Linking,
   Modal,
@@ -55,15 +56,21 @@ import {
 // App Manager pure logic (apps.ts): types + fixture-tested rootzd JSON
 // parsers, search/sort/summary/uninstall-eligibility helpers.
 import {
+  NEVER_DISABLE_SYSTEM,
+  canDisable,
   canUninstall,
   dataBytesOf,
   filterApps,
+  isBlocked,
+  isFamily,
   parseRootzdAppsJson,
   parseRootzdDetailJson,
+  parseRootzdFirewallList,
   sortAppsByLabel,
   summarizeApps,
   type AppDetail,
   type AppEntry,
+  type FirewallBlocked,
   type RootzdDetail,
   type RootzdSizes,
 } from './apps';
@@ -625,7 +632,8 @@ const RootzInstallerModule = NativeModules.RootzInstallerModule as
 
 // Native module (android/app/.../AppsModule.kt): App Manager — installed
 // inventory (read-only PackageManager), system App Info/uninstall intents,
-// and the rootzd su lane (dedicated read-only operations, never raw shell
+// and the rootzd su lane (dedicated operations — read-only apps queries,
+// the boundary-checked firewall/package-control writers, never raw shell
 // lines — owner ruling 2026-11-28). Undefined under jest; every call is
 // optional-chained.
 const AppsModule = NativeModules.AppsModule as
@@ -636,6 +644,12 @@ const AppsModule = NativeModules.AppsModule as
       uninstallApp(pkg: string): Promise<boolean>;
       rootzdApps(): Promise<string>;
       rootzdAppDetail(pkg: string): Promise<string>;
+      defaultLauncher(): Promise<string | null>;
+      rootzdFirewallList(): Promise<string>;
+      rootzdFirewallBlock(pkg: string): Promise<string>;
+      rootzdFirewallAllow(pkg: string): Promise<string>;
+      rootzdPkgDisable(pkg: string): Promise<string>;
+      rootzdPkgEnable(pkg: string): Promise<string>;
     }
   | undefined;
 
@@ -1353,6 +1367,39 @@ function AppsScreen() {
     loadSizes();
   }, []);
 
+  // Root-tier firewall state (rootzd firewall list): which packages are
+  // blocked from the network. Same su lane — rides the same Magisk-prompt
+  // situation as loadSizes, so the retry row re-runs both.
+  const [fwTried, setFwTried] = useState(false);
+  const [fw, setFw] = useState<FirewallBlocked[] | null>(null);
+  const [fwOk, setFwOk] = useState(false);
+  const loadFw = () => {
+    setFwTried(true);
+    Promise.resolve(AppsModule?.rootzdFirewallList?.())
+      .then((out) => {
+        const parsed = parseRootzdFirewallList(String(out ?? ''));
+        if (parsed) {
+          setFw(parsed);
+          setFwOk(true);
+        }
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    loadFw();
+  }, []);
+
+  // Default launcher (HOME category, plain PackageManager query — no
+  // root needed): the Package Control boundary never disables it.
+  const [launcher, setLauncher] = useState<string | null>(null);
+  useEffect(() => {
+    Promise.resolve(AppsModule?.defaultLauncher?.())
+      .then((p) => {
+        if (typeof p === 'string' && p.length > 0) setLauncher(p);
+      })
+      .catch(() => {});
+  }, []);
+
   const closeDetail = () => {
     setSelected(null);
     reload(); // a system uninstall may have removed a package meanwhile
@@ -1385,6 +1432,48 @@ function AppsScreen() {
     reload();
   };
 
+  // Firewall and Package Control (owner order 2026-11-28, root tier):
+  // every action goes through the DEDICATED rootzd operations — never a
+  // raw iptables/pm line (both DANGEROUS in the CommandGuard). The
+  // holder's tap here is the confirmation; rootzd re-checks every
+  // boundary server-side (family / launcher / core system / reserved uids).
+  const blockApp = async (a: AppEntry, block: boolean) => {
+    const call = block
+      ? AppsModule?.rootzdFirewallBlock?.(a.package)
+      : AppsModule?.rootzdFirewallAllow?.(a.package);
+    await Promise.resolve(call).catch(() => {});
+    loadFw();
+  };
+
+  const disableApp = (a: AppEntry) => {
+    Alert.alert(
+      `Disable ${a.label}?`,
+      'The app disappears from the launcher and stops running. Features, notifications and accounts tied to it stop working. You can re-enable it from this screen at any time.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Disable',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              await Promise.resolve(AppsModule?.rootzdPkgDisable?.(a.package)).catch(
+                () => {},
+              );
+              setSelected(null);
+              reload();
+            })();
+          },
+        },
+      ],
+    );
+  };
+
+  const enableApp = async (a: AppEntry) => {
+    await Promise.resolve(AppsModule?.rootzdPkgEnable?.(a.package)).catch(() => {});
+    setSelected(null);
+    reload();
+  };
+
   const summary = apps ? summarizeApps(apps) : null;
   const visible = apps ? sortAppsByLabel(filterApps(apps, query)) : [];
 
@@ -1405,13 +1494,16 @@ function AppsScreen() {
           {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
         </View>
       ) : null}
-      {!sizesOk && sizesTried ? (
+      {!sizesOk && !fwOk && sizesTried && fwTried ? (
         <TouchableOpacity
           className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
-          onPress={loadSizes}
+          onPress={() => {
+            loadSizes();
+            loadFw();
+          }}
         >
           <Text className="text-[13px] text-accent">
-            Retry loading data sizes with root (rootzd)
+            Retry loading data sizes + firewall state with root (rootzd)
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -1450,6 +1542,11 @@ function AppsScreen() {
                 <Text className="ml-3 text-[13px] text-muted">
                   {dataBytes !== null ? fmtBytes(dataBytes) : '—'}
                 </Text>
+                {isBlocked(a.package, fw) ? (
+                  <View className="ml-2">
+                    <Badge label="blocked" />
+                  </View>
+                ) : null}
                 <Text className="ml-1 text-[22px] text-faint">›</Text>
               </TouchableOpacity>
             );
@@ -1552,6 +1649,58 @@ function AppsScreen() {
                       </Text>
                     )}
                   </Panel>
+                  <Panel title="Network">
+                    <Row
+                      label="Blocked"
+                      value={isBlocked(sel.package, fw) ? 'yes (IPv4 + IPv6)' : 'no'}
+                    />
+                    {fwOk ? (
+                      isFamily(sel.package) ? (
+                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                          The Root My Android app family is never blockable —
+                          blocking it would cut this app's own API, backup and
+                          relay routes (self-lockout invariant; enforced in
+                          rootzd, not just hidden here).
+                        </Text>
+                      ) : (
+                        <TouchableOpacity
+                          className="mt-2 items-center rounded-[10px] border py-3"
+                          style={{
+                            borderColor: isBlocked(sel.package, fw)
+                              ? colors.accent
+                              : colors.danger,
+                          }}
+                          onPress={() => {
+                            void blockApp(sel, !isBlocked(sel.package, fw));
+                          }}
+                          accessibilityLabel={
+                            isBlocked(sel.package, fw)
+                              ? `Remove network block for ${sel.label}`
+                              : `Block network for ${sel.label}`
+                          }
+                        >
+                          <Text
+                            className="text-base font-semibold"
+                            style={{
+                              color: isBlocked(sel.package, fw)
+                                ? colors.accent
+                                : colors.danger,
+                            }}
+                          >
+                            {isBlocked(sel.package, fw)
+                              ? 'Remove network block'
+                              : 'Block all network access'}
+                          </Text>
+                        </TouchableOpacity>
+                      )
+                    ) : (
+                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        Network blocking needs root with the rootzd module
+                        installed. The block is a uid-scoped REJECT on both
+                        IPv4 and IPv6 and survives reboots.
+                      </Text>
+                    )}
+                  </Panel>
                   <Panel title={`Declared permissions (${det.declared_permissions.length})`}>
                     {det.declared_permissions.length === 0 ? (
                       <Text className="py-1 text-sm text-muted">No permissions declared.</Text>
@@ -1573,6 +1722,62 @@ function AppsScreen() {
                       void Promise.resolve(AppsModule?.openAppInfo?.(sel.package)).catch(() => {});
                     }}
                   />
+                  {fwOk ? (
+                    !sel.enabled ? (
+                      <>
+                        <TouchableOpacity
+                          className="mt-3 items-center rounded-[10px] border py-3.5"
+                          style={{ borderColor: colors.accent }}
+                          onPress={() => {
+                            void enableApp(sel);
+                          }}
+                          accessibilityLabel={`Re-enable ${sel.label}`}
+                        >
+                          <Text className="text-base font-semibold text-accent">
+                            Re-enable this app
+                          </Text>
+                        </TouchableOpacity>
+                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                          pm enable through the rootzd operation — the
+                          recovery path is never refused.
+                        </Text>
+                      </>
+                    ) : canDisable(sel, launcher) ? (
+                      <>
+                        <TouchableOpacity
+                          className="mt-3 items-center rounded-[10px] border py-3.5"
+                          style={{ borderColor: colors.danger }}
+                          onPress={() => {
+                            disableApp(sel);
+                          }}
+                          accessibilityLabel={`Disable ${sel.label}`}
+                        >
+                          <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                            Disable this app…
+                          </Text>
+                        </TouchableOpacity>
+                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                          pm disable-user through the rootzd operation, with
+                          your tap here as the confirmation. The Root My
+                          Android family, the current launcher and core system
+                          components are never disableable.
+                        </Text>
+                      </>
+                    ) : (
+                      <Text className="mt-3 text-xs leading-[17px] text-faint">
+                        {isFamily(sel.package)
+                          ? 'The Root My Android app family is never disableable.'
+                          : NEVER_DISABLE_SYSTEM.includes(sel.package)
+                            ? 'Core system components (framework, System UI, telephony) are never disableable.'
+                            : 'The current default launcher is never disableable.'}
+                      </Text>
+                    )
+                  ) : (
+                    <Text className="mt-3 text-xs leading-[17px] text-faint">
+                      Package control (disable/enable) needs root with the
+                      rootzd module installed.
+                    </Text>
+                  )}
                   {canUninstall(sel) ? (
                     <>
                       <TouchableOpacity

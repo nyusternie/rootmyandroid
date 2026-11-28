@@ -9,11 +9,17 @@
 import fixtureJson from './fixtures/apps/rootzd-apps-redfin-2026-11-28.json';
 
 import {
+  FAMILY_PACKAGES,
+  NEVER_DISABLE_SYSTEM,
+  canDisable,
   canUninstall,
   dataBytesOf,
   filterApps,
+  isBlocked,
+  isFamily,
   parseRootzdAppsJson,
   parseRootzdDetailJson,
+  parseRootzdFirewallList,
   sortAppsByLabel,
   summarizeApps,
   type AppEntry,
@@ -150,4 +156,99 @@ test('dataBytesOf joins the rootzd map honestly', () => {
   expect(dataBytesOf(magisk, sizes)).toBe(312320);
   expect(dataBytesOf(unknown, sizes)).toBeNull();
   expect(dataBytesOf(magisk, null)).toBeNull();
+});
+
+// ---- Firewall + Package Control (owner order 2026-11-28) ----
+
+// The live `rootzd firewall list --json` shape, as the daemon emits it
+// (apps/rootzd/src/firewall.rs list()): package + uid + per-stack rule
+// presence. These entry values are the redfin measurements (evonext
+// uid 10263; magisk data dir uid 10258).
+const FW_JSON = JSON.stringify({
+  blocked: [
+    { package: 'app.evonext.debug', uid: 10263, rules_v4: true, rules_v6: true },
+    { package: 'com.topjohnwu.magisk', uid: 10258, rules_v4: true, rules_v6: false },
+  ],
+});
+
+test('parseRootzdFirewallList parses the live shape', () => {
+  const fw = parseRootzdFirewallList(FW_JSON)!;
+  expect(fw).toHaveLength(2);
+  expect(fw[0]).toEqual({
+    package: 'app.evonext.debug',
+    uid: 10263,
+    rules_v4: true,
+    rules_v6: true,
+  });
+});
+
+test('parseRootzdFirewallList: empty blocked list is a real answer, not an error', () => {
+  expect(parseRootzdFirewallList(JSON.stringify({ blocked: [] }))).toEqual([]);
+});
+
+test('parseRootzdFirewallList: contract deviations → null, never invented rules', () => {
+  expect(parseRootzdFirewallList('')).toBeNull();
+  expect(parseRootzdFirewallList('not json')).toBeNull();
+  expect(parseRootzdFirewallList(JSON.stringify({}))).toBeNull();
+  expect(parseRootzdFirewallList(JSON.stringify({ blocked: 'nope' }))).toBeNull();
+  // Malformed entries are skipped, valid ones survive.
+  const mixed = parseRootzdFirewallList(
+    JSON.stringify({
+      blocked: [
+        { package: 'ok.app', uid: 5, rules_v4: true, rules_v6: false },
+        { package: 7, uid: 5, rules_v4: true, rules_v6: false },
+        { package: 'bad.uid', uid: -3, rules_v4: true, rules_v6: false },
+        { package: 'no.uid', rules_v4: true, rules_v6: false },
+        null,
+        'garbage',
+      ],
+    }),
+  )!;
+  expect(mixed).toHaveLength(1);
+  expect(mixed[0].package).toBe('ok.app');
+});
+
+test('isBlocked reads the live state, null-safe', () => {
+  const fw = parseRootzdFirewallList(FW_JSON)!;
+  expect(isBlocked('app.evonext.debug', fw)).toBe(true);
+  expect(isBlocked('com.android.egg', fw)).toBe(false);
+  expect(isBlocked('anything', null)).toBe(false);
+});
+
+test('canDisable: the boundary mirrors rootzd exactly', () => {
+  const launcher = 'com.google.android.apps.nexuslauncher';
+  // Family — disabling our own app strands the phone's re-enable surface.
+  expect(canDisable(app({ package: 'com.rootmyandroid' }), launcher)).toBe(false);
+  expect(canDisable(app({ package: 'com.rootmyandroid.rootz' }), launcher)).toBe(false);
+  // Core system trio.
+  expect(canDisable(app({ package: 'android' }), launcher)).toBe(false);
+  expect(canDisable(app({ package: 'com.android.systemui' }), launcher)).toBe(false);
+  expect(canDisable(app({ package: 'com.android.phone' }), launcher)).toBe(false);
+  // The launcher itself (2026-10-19 incident rule).
+  expect(canDisable(app({ package: launcher }), launcher)).toBe(false);
+  // Already-disabled apps get the Enable button instead.
+  expect(canDisable(app({ package: 'com.example.app', enabled: false }), launcher)).toBe(false);
+  // Everything else: the holder's choice, reversible via enable.
+  expect(canDisable(app({ package: 'com.android.egg' }), launcher)).toBe(true);
+  expect(canDisable(app({ package: 'com.example.app' }), launcher)).toBe(true);
+  // Launcher unresolved (extraordinary) — family/system still refuse.
+  expect(canDisable(app({ package: 'com.android.egg' }), null)).toBe(true);
+  expect(canDisable(app({ package: 'com.rootmyandroid' }), null)).toBe(false);
+});
+
+test('isFamily lists exactly the four Root My Android packages', () => {
+  // The self-lockout invariant mirror — keep 1:1 with NEVER_BLOCK_PKGS /
+  // NEVER_DISABLE_PKGS in apps/rootzd/src/firewall.rs + pkg.rs.
+  expect(FAMILY_PACKAGES).toHaveLength(4);
+  expect(isFamily('com.rootmyandroid')).toBe(true);
+  expect(isFamily('com.rootmyandroid.preview')).toBe(true);
+  expect(isFamily('com.rootmyandroid.guardian_angel')).toBe(true);
+  expect(isFamily('com.rootmyandroid.rootz')).toBe(true);
+  expect(isFamily('com.topjohnwu.magisk')).toBe(false);
+  // The core system trio mirror (pkg.rs NEVER_DISABLE_SYSTEM).
+  expect(NEVER_DISABLE_SYSTEM).toEqual([
+    'android',
+    'com.android.systemui',
+    'com.android.phone',
+  ]);
 });

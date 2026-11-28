@@ -179,6 +179,72 @@ class AppsModule(reactContext: ReactApplicationContext) :
   }
 
   /**
+   * The currently resolved default launcher (HOME category) — the
+   * Package Control boundary never disables it (the 2026-10-19
+   * launcher incident rule). Read-only PackageManager query, no root.
+   * Resolves null when no home activity resolves (extraordinary).
+   */
+  @ReactMethod
+  fun defaultLauncher(promise: Promise) {
+    try {
+      val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+      val resolved = reactApplicationContext.packageManager.resolveActivity(home, 0)
+      promise.resolve(resolved?.resolvePackageName ?: resolved?.activityInfo?.packageName)
+    } catch (e: Exception) {
+      promise.resolve(null)
+    }
+  }
+
+  /** `rootzd firewall list --json` — the blocked-package list. */
+  @ReactMethod
+  fun rootzdFirewallList(promise: Promise) {
+    suRootzd("firewall list --json", promise)
+  }
+
+  /** `rootzd firewall block <p>` — dedicated op (iptables DANGEROUS in
+   * the guard; rootzd is the boundary-checked single writer). */
+  @ReactMethod
+  fun rootzdFirewallBlock(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("firewall block $pkg", promise)
+  }
+
+  /** `rootzd firewall allow <p>` — remove the block. */
+  @ReactMethod
+  fun rootzdFirewallAllow(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("firewall allow $pkg", promise)
+  }
+
+  /** `rootzd pkg disable <p>` — holder's tap, pm disable-user via the
+   * dedicated op (never a raw line; rootzd refuses family/launcher/
+   * core system). */
+  @ReactMethod
+  fun rootzdPkgDisable(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("pkg disable $pkg", promise)
+  }
+
+  /** `rootzd pkg enable <p>` — the recovery path, never refused. */
+  @ReactMethod
+  fun rootzdPkgEnable(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("pkg enable $pkg", promise)
+  }
+
+  /**
    * Run `su -c "rootzd <args>"` and resolve with rootzd's stdout. A 10 s
    * watchdog stops a never-answered superuser prompt from hanging the
    * promise forever: the process is destroyed, the streams close, and

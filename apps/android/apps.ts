@@ -46,6 +46,102 @@ export interface AppDetail {
   declared_permissions: string[];
 }
 
+/** One blocked package from `rootzd firewall list --json` (rootzd's
+ * own state file — the live rule presence is verified per stack). */
+export interface FirewallBlocked {
+  package: string;
+  uid: number;
+  rules_v4: boolean;
+  rules_v6: boolean;
+}
+
+/** The Root My Android package family — the self-lockout invariant.
+ * BOTH the firewall and package control refuse it, at rootzd AND in this
+ * UI (defense in depth): the family carries the app UI, the API lane,
+ * backups, the heartbeat and the Rootz relay daemon. Mirrors
+ * NEVER_BLOCK_PKGS / NEVER_DISABLE_PKGS in apps/rootzd (1:1 — keep in
+ * sync across all mirrors). */
+export const FAMILY_PACKAGES: string[] = [
+  'com.rootmyandroid',
+  'com.rootmyandroid.preview',
+  'com.rootmyandroid.guardian_angel',
+  'com.rootmyandroid.rootz',
+];
+
+/** The core system trio rootzd never disables (framework/SystemUI/
+ * telephony). Mirrors NEVER_DISABLE_SYSTEM in apps/rootzd/src/pkg.rs. */
+export const NEVER_DISABLE_SYSTEM: string[] = [
+  'android',
+  'com.android.systemui',
+  'com.android.phone',
+];
+
+export function isFamily(pkg: string): boolean {
+  return FAMILY_PACKAGES.includes(pkg);
+}
+
+/**
+ * Parse `rootzd firewall list --json` stdout into the blocked list.
+ * Same posture as parseRootzdAppsJson: any contract deviation → null
+ * (the UI then says "unavailable", never invents rules); malformed
+ * entries are skipped; zero valid entries is a real (empty) list — an
+ * unblocked phone — not an error.
+ */
+export function parseRootzdFirewallList(text: string): FirewallBlocked[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const blocked = (parsed as { blocked?: unknown }).blocked;
+  if (!Array.isArray(blocked)) return null;
+  const out: FirewallBlocked[] = [];
+  for (const e of blocked) {
+    if (typeof e !== 'object' || e === null) continue;
+    const b = e as { package?: unknown; uid?: unknown; rules_v4?: unknown; rules_v6?: unknown };
+    if (
+      typeof b.package === 'string' &&
+      b.package.length > 0 &&
+      typeof b.uid === 'number' &&
+      Number.isFinite(b.uid) &&
+      b.uid >= 0 &&
+      typeof b.rules_v4 === 'boolean' &&
+      typeof b.rules_v6 === 'boolean'
+    ) {
+      out.push({
+        package: b.package,
+        uid: b.uid,
+        rules_v4: b.rules_v4,
+        rules_v6: b.rules_v6,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Can the holder disable this package from the local UI (root tier,
+ * `rootzd pkg disable`)? NEVER for the family, the currently resolved
+ * default launcher (the 2026-10-19 launcher incident rule), the core
+ * system trio — and only for packages that are currently ENABLED
+ * (an already-disabled package gets the Enable button instead).
+ * `pm disable-user` is DANGEROUS in the CommandGuard: it runs only
+ * through the dedicated rootzd operation, with the holder's tap.
+ */
+export function canDisable(a: AppEntry, launcherPkg: string | null): boolean {
+  if (isFamily(a.package)) return false;
+  if (NEVER_DISABLE_SYSTEM.includes(a.package)) return false;
+  if (launcherPkg !== null && a.package === launcherPkg) return false;
+  return a.enabled;
+}
+
+/** Is this package blocked from the network (rootzd firewall state)? */
+export function isBlocked(pkg: string, fw: FirewallBlocked[] | null): boolean {
+  return fw !== null && fw.some((b) => b.package === pkg);
+}
+
 /**
  * Parse `rootzd apps --json` stdout into the sizes map. Any deviation
  * from the contract (non-JSON, non-object, missing "sizes", non-numeric
