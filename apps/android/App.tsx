@@ -36,7 +36,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-type Tab = 'scan' | 'devices' | 'backups' | 'tools';
+type Tab = 'scan' | 'devices' | 'apps' | 'backups' | 'tools';
 
 // Shared Rootz/Guardian palette (packages/shared/src/theme.ts) — single
 // source of truth for app + web colors (dynamic props only; static styling
@@ -52,6 +52,21 @@ import {
   parseGetprop,
   type ScanResult,
 } from './scan';
+// App Manager pure logic (apps.ts): types + fixture-tested rootzd JSON
+// parsers, search/sort/summary/uninstall-eligibility helpers.
+import {
+  canUninstall,
+  dataBytesOf,
+  filterApps,
+  parseRootzdAppsJson,
+  parseRootzdDetailJson,
+  sortAppsByLabel,
+  summarizeApps,
+  type AppDetail,
+  type AppEntry,
+  type RootzdDetail,
+  type RootzdSizes,
+} from './apps';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
 import { BrandIcon, NavIcon, QrIcon, UserIcon, type NavIconName } from './icons';
@@ -242,7 +257,11 @@ function App() {
             )}
             <TouchableOpacity
               className="p-2"
-              onPress={openQrScan}
+              // Never pass the handler directly: the press EVENT would land
+              // in `pairing` (truthy) and silently switch this header button
+              // into save-as-device mode. Show-only here (pre-existing bug,
+              // caught by tsc on an ungated tree, fixed 2026-11-28).
+              onPress={() => { void openQrScan(); }}
               accessibilityLabel="Scan QR to sync with web"
             >
               <QrIcon color={colors.accent} size={20} />
@@ -266,6 +285,7 @@ function App() {
               onRemove={removeDevice}
             />
           )}
+          {tab === 'apps' && <AppsScreen />}
           {tab === 'backups' && <BackupsScreen accountNumber={accountNumber} />}
           {tab === 'tools' && (
             <ToolsScreen
@@ -278,6 +298,7 @@ function App() {
         <View className="flex-row border-t border-border bg-panel">
           <TabButton label="Scan" icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label="Devices" icon="devices" active={tab === 'devices'} onPress={() => setTab('devices')} />
+          <TabButton label="Apps" icon="apps" active={tab === 'apps'} onPress={() => setTab('apps')} />
           <TabButton label="Backups" icon="backups" active={tab === 'backups'} onPress={() => setTab('backups')} />
           <TabButton label="Tools" icon="tools" active={tab === 'tools'} onPress={() => setTab('tools')} />
         </View>
@@ -599,6 +620,22 @@ const RootzInstallerModule = NativeModules.RootzInstallerModule as
       }>;
       downloadAndInstall(): Promise<string>;
       openRootz(): Promise<boolean>;
+    }
+  | undefined;
+
+// Native module (android/app/.../AppsModule.kt): App Manager — installed
+// inventory (read-only PackageManager), system App Info/uninstall intents,
+// and the rootzd su lane (dedicated read-only operations, never raw shell
+// lines — owner ruling 2026-11-28). Undefined under jest; every call is
+// optional-chained.
+const AppsModule = NativeModules.AppsModule as
+  | {
+      listApps(): Promise<AppEntry[]>;
+      getAppDetail(pkg: string): Promise<AppDetail>;
+      openAppInfo(pkg: string): Promise<boolean>;
+      uninstallApp(pkg: string): Promise<boolean>;
+      rootzdApps(): Promise<string>;
+      rootzdAppDetail(pkg: string): Promise<string>;
     }
   | undefined;
 
@@ -1251,6 +1288,314 @@ const openSite = (path: string) => () => {
     // No browser available — the row stays inert.
   });
 };
+
+/**
+ * App Manager (owner order 2026-11-28 — first of the three next-build
+ * features; ALL features live in the MAIN app, the Rootz app stays
+ * minimal). Read-only inventory of every installed package from
+ * PackageManager; per-app data/cache sizes come from rootzd over `su -c`
+ * when root is available (rootzd `apps` subcommand — dedicated read-only
+ * operation; the cleanup sibling arrives with the Disk Cleanup build).
+ * Nothing is paywalled (owner ruling 2026-11-28) and no billing chip
+ * renders here.
+ *
+ * Actions ride SYSTEM intents only: App Info opens the OS page, and
+ * Uninstall opens the OS's own confirmation dialog — this app never
+ * removes a package itself (repo rule 6 + CommandGuard: `pm uninstall`
+ * is DESTRUCTIVE and this UI is the only sanctioned place an uninstall
+ * can start, via the system dialog).
+ */
+function AppsScreen() {
+  const [apps, setApps] = useState<AppEntry[] | null>(null);
+  const [listFailed, setListFailed] = useState(false);
+  const [sizes, setSizes] = useState<RootzdSizes | null>(null);
+  const [sizesOk, setSizesOk] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<AppEntry | null>(null);
+  const [detail, setDetail] = useState<AppDetail | null>(null);
+  const [detailSizes, setDetailSizes] = useState<RootzdDetail | null>(null);
+
+  // Inventory: read-only PackageManager listing (Kotlin runs it on its
+  // own thread). Reload also serves as the post-uninstall refresh.
+  const reload = () => {
+    Promise.resolve(AppsModule?.listApps?.())
+      .then((list) => {
+        if (Array.isArray(list)) {
+          setApps(list);
+          setListFailed(false);
+        }
+      })
+      .catch(() => setListFailed(true));
+  };
+  useEffect(() => {
+    reload();
+  }, []);
+
+  // Root-tier sizes: one rootzd read-only call on mount. No root or no
+  // rootzd → honest "unknown" sizes everywhere, never invented numbers.
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(AppsModule?.rootzdApps?.())
+      .then((out) => {
+        if (!alive) return;
+        const parsed = parseRootzdAppsJson(String(out ?? ''));
+        if (parsed) {
+          setSizes(parsed);
+          setSizesOk(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const closeDetail = () => {
+    setSelected(null);
+    reload(); // a system uninstall may have removed a package meanwhile
+  };
+
+  const openDetail = (a: AppEntry) => {
+    setSelected(a);
+    setDetail(null);
+    setDetailSizes(null);
+    Promise.resolve(AppsModule?.getAppDetail?.(a.package))
+      .then((d) => {
+        if (d) setDetail(d);
+      })
+      .catch(() => {});
+    if (sizesOk) {
+      Promise.resolve(AppsModule?.rootzdAppDetail?.(a.package))
+        .then((out) => {
+          const parsed = parseRootzdDetailJson(String(out ?? ''));
+          if (parsed) setDetailSizes(parsed);
+        })
+        .catch(() => {});
+    }
+  };
+
+  // Owner ruling 2026-11-28: uninstall via the SYSTEM intent — the OS
+  // dialog is the holder's confirmation.
+  const uninstall = async (a: AppEntry) => {
+    await Promise.resolve(AppsModule?.uninstallApp?.(a.package)).catch(() => {});
+    setSelected(null);
+    reload();
+  };
+
+  const summary = apps ? summarizeApps(apps) : null;
+  const visible = apps ? sortAppsByLabel(filterApps(apps, query)) : [];
+
+  return (
+    <View>
+      <ScreenTitle title="App Manager" animation={toolsTitle} />
+      <Text className="mb-4 text-sm leading-5 text-muted">
+        Every installed app on this phone, read-only.{' '}
+        {sizesOk
+          ? 'App data sizes are read once via rootzd (root).'
+          : 'Per-app data sizes need root with the rootzd module installed.'}
+      </Text>
+      {summary ? (
+        <View className="mb-4 flex-row flex-wrap gap-2">
+          <Badge label={`${summary.total} installed`} />
+          <Badge label={`${summary.user} user`} />
+          <Badge label={`${summary.system} system`} />
+          {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
+        </View>
+      ) : null}
+      <TextInput
+        className="mb-3 rounded-lg border border-border px-3 py-2.5 text-[13px] text-text"
+        placeholder="Search apps…"
+        placeholderTextColor={colors.faint}
+        autoCapitalize="none"
+        autoCorrect={false}
+        value={query}
+        onChangeText={setQuery}
+      />
+      <Panel>
+        {apps === null ? (
+          <Text className="py-2 text-sm text-muted">
+            {listFailed ? 'Installed apps could not be read on this device.' : 'Reading installed apps…'}
+          </Text>
+        ) : (
+          visible.map((a) => {
+            const dataBytes = dataBytesOf(a, sizes);
+            return (
+              <TouchableOpacity
+                key={a.package}
+                className="flex-row items-center py-2"
+                onPress={() => openDetail(a)}
+                accessibilityLabel={`Details for ${a.label}`}
+              >
+                <View className="flex-1">
+                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                    {a.label}
+                  </Text>
+                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                    {a.package}
+                  </Text>
+                </View>
+                <Text className="ml-3 text-[13px] text-muted">
+                  {dataBytes !== null ? fmtBytes(dataBytes) : '—'}
+                </Text>
+                <Text className="ml-1 text-[22px] text-faint">›</Text>
+              </TouchableOpacity>
+            );
+          })
+        )}
+        {apps !== null && visible.length === 0 ? (
+          <Text className="py-2 text-sm text-muted">No apps match “{query}”.</Text>
+        ) : null}
+      </Panel>
+
+      {/* Detail sheet: per-app facts + the two system-intent actions. */}
+      <Modal visible={selected !== null} animationType="slide" onRequestClose={closeDetail}>
+        <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
+          <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-5">
+            <Text className="flex-1 pr-3 text-xl font-bold text-text" numberOfLines={1}>
+              {selected?.label ?? ''}
+            </Text>
+            <TouchableOpacity className="rounded-lg border border-accent px-3 py-1.5" onPress={closeDetail}>
+              <Text className="text-sm font-semibold text-accent">Done</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+            {(() => {
+              const sel = selected;
+              const det = detail;
+              if (!sel || !det) {
+                return <Text className="text-sm text-muted">Reading app details…</Text>;
+              }
+              const dataBytes = detailSizes?.data_bytes ?? dataBytesOf(sel, sizes);
+              const cacheBytes = detailSizes?.cache_bytes;
+              const codeCacheBytes = detailSizes?.code_cache_bytes;
+              return (
+                <>
+                  <Panel title="Package">
+                    <Row label="Package" value={sel.package} wide />
+                    <Row
+                      label="Version"
+                      value={det.version_name ? `${det.version_name} (${det.version_code})` : 'unknown'}
+                    />
+                    <Row
+                      label="Installed"
+                      value={sel.first_install_ms > 0 ? new Date(sel.first_install_ms).toLocaleDateString() : '—'}
+                    />
+                    <Row
+                      label="Updated"
+                      value={sel.last_update_ms > 0 ? new Date(sel.last_update_ms).toLocaleDateString() : '—'}
+                    />
+                    <Row label="Installer" value={sel.installer || 'sideloaded / unknown'} />
+                    <Row label="Target SDK" value={det.target_sdk > 0 ? String(det.target_sdk) : '—'} />
+                    <Row
+                      label="Flags"
+                      value={
+                        [
+                          sel.system_app
+                            ? sel.updated_system_app
+                              ? 'updated system'
+                              : 'system'
+                            : 'user',
+                          sel.enabled ? '' : 'disabled',
+                          sel.own_app ? 'this app' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || '—'
+                      }
+                    />
+                  </Panel>
+                  <Panel title="Sizes">
+                    <Row label="APK" value={sel.apk_size_bytes >= 0 ? fmtBytes(sel.apk_size_bytes) : '—'} />
+                    <Row
+                      label="App data"
+                      value={dataBytes !== null && dataBytes !== undefined ? fmtBytes(dataBytes) : 'unknown (no root)'}
+                    />
+                    <Row
+                      label="Cache"
+                      value={
+                        cacheBytes !== null && cacheBytes !== undefined
+                          ? fmtBytes(cacheBytes)
+                          : sizesOk
+                            ? 'none'
+                            : 'unknown (no root)'
+                      }
+                    />
+                    <Row
+                      label="Code cache"
+                      value={
+                        codeCacheBytes !== null && codeCacheBytes !== undefined
+                          ? fmtBytes(codeCacheBytes)
+                          : sizesOk
+                            ? 'none'
+                            : 'unknown (no root)'
+                      }
+                    />
+                    {sizesOk ? null : (
+                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        Data, cache and code-cache sizes are read through the
+                        rootzd module (root). Without root an app cannot see
+                        another app's private storage — the OS allows no API
+                        for it, so these fields stay unknown rather than
+                        estimated.
+                      </Text>
+                    )}
+                  </Panel>
+                  <Panel title={`Declared permissions (${det.declared_permissions.length})`}>
+                    {det.declared_permissions.length === 0 ? (
+                      <Text className="py-1 text-sm text-muted">No permissions declared.</Text>
+                    ) : (
+                      det.declared_permissions.map((p) => (
+                        <Text key={p} className="py-0.5 text-[13px] text-muted" selectable>
+                          {p}
+                        </Text>
+                      ))
+                    )}
+                    <Text className="mt-2 text-xs leading-[17px] text-faint">
+                      Manifest-declared only — whether an app was actually
+                      granted a permission is not readable by another app.
+                    </Text>
+                  </Panel>
+                  <PrimaryButton
+                    label="Open system App Info"
+                    onPress={() => {
+                      void Promise.resolve(AppsModule?.openAppInfo?.(sel.package)).catch(() => {});
+                    }}
+                  />
+                  {canUninstall(sel) ? (
+                    <>
+                      <TouchableOpacity
+                        className="mt-3 items-center rounded-[10px] border py-3.5"
+                        style={{ borderColor: colors.danger }}
+                        onPress={() => {
+                          void uninstall(sel);
+                        }}
+                        accessibilityLabel={`Uninstall ${sel.label}`}
+                      >
+                        <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                          Uninstall…
+                        </Text>
+                      </TouchableOpacity>
+                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        Opens the system's uninstall dialog — you confirm (or
+                        cancel) there. This app never removes a package by
+                        itself.
+                      </Text>
+                    </>
+                  ) : (
+                    <Text className="mt-3 text-xs leading-[17px] text-faint">
+                      {sel.own_app
+                        ? 'This is the Root My Android app itself.'
+                        : 'System apps cannot be uninstalled from here; “Open system App Info” shows every option the OS offers.'}
+                    </Text>
+                  )}
+                </>
+              );
+            })()}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+    </View>
+  );
+}
 
 function ToolsScreen({ onOpenStorage, onOpenScan }: { onOpenStorage: () => void; onOpenScan: () => void }) {
   const storage = useStorage();

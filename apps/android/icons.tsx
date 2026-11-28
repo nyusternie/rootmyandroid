@@ -37,7 +37,7 @@ export function BrandIcon({ size = 26 }: { size?: number }) {
   );
 }
 
-export type NavIconName = 'scan' | 'devices' | 'backups' | 'tools';
+export type NavIconName = 'scan' | 'devices' | 'apps' | 'backups' | 'tools';
 
 /** Stroke glyphs — 24 viewBox, strokeWidth 2, same shapes as the web
  * footer icons; `color` carries the theme (active/inactive). */
@@ -64,6 +64,14 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
       )}
       {name === 'backups' && (
         <Path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.7 4.5 4.5 0 0 0 7 18z" {...stroke} />
+      )}
+      {name === 'apps' && (
+        <>
+          <Rect x={3} y={3} width={7.5} height={7.5} rx={1.5} {...stroke} />
+          <Rect x={13.5} y={3} width={7.5} height={7.5} rx={1.5} {...stroke} />
+          <Rect x={3} y={13.5} width={7.5} height={7.5} rx={1.5} {...stroke} />
+          <Rect x={13.5} y={13.5} width={7.5} height={7.5} rx={1.5} {...stroke} />
+        </>
       )}
       {name === 'tools' && (
         <>

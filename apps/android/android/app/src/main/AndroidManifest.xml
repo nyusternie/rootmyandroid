@@ -1,10 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The backup audit reads backup participation for every installed app;
-         Android 11+ package visibility would otherwise hide most of them.
-         Not used for any other purpose. -->
+    <!-- The backup audit reads backup participation for every installed app
+         and the App Manager reads the installed-package inventory; Android 11+
+         package visibility would otherwise hide most of them. Read-only. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <!-- App Manager uninstall: opens the SYSTEM uninstall dialog for the
+         chosen app; the user confirms in the OS dialog. This app never
+         removes a package itself. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- The QR scanner (pair with web / alt clients) reads the camera locally;
          frames never leave the device. -->
