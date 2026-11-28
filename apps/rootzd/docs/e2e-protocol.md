@@ -204,6 +204,12 @@ rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
 
 - One piped `/system/bin/sh` per session (same bridge as the v26.11.8
   TCP terminal).
+- **Tunnel keepalive (v26.11.30):** the daemon sends a protocol Ping
+  every 25 s and treats 70 s of inbound silence as a dead tunnel
+  (re-dial with backoff) — a half-open tunnel after a network flap
+  otherwise looks "up" locally while the relay reports the device
+  offline. Cloudflare's runtime answers protocol pings with Pongs
+  (verified live, 740 ms RTT, 2026-11-28).
 - Daemon caps: 8 concurrent sessions; sessions idle for 600 s (no
   inbound `enc`) are reaped (same mechanics as `close`).
 - Daemon outbound pacing: ≤ 90 frames/s aggregate (under the relay's

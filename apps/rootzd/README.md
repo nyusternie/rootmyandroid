@@ -56,8 +56,8 @@ connection. Artifacts land in `apps/rootzd/dist/` (gitignored).
 Owner ruling 2026-11-09. Package + verify on device:
 
     scripts/package-rootzd-module.sh    # needs the built binary in dist/
-    adb push apps/rootzd/dist/rootzd-magisk-module-v26.11.28.zip /data/local/tmp/
-    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.11.28.zip'"
+    adb push apps/rootzd/dist/rootzd-magisk-module-v26.11.30.zip /data/local/tmp/
+    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.11.30.zip'"
     adb reboot                          # Magisk finalizes module installs at boot
 
 Module source files live in `module/` (`module.prop`, `service.sh`,

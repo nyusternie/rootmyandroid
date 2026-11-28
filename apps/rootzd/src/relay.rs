@@ -34,6 +34,14 @@ const DEFAULT_API: &str = "https://rootmyandroid.com/v1";
 const DEFAULT_RELAY: &str = "wss://relay.rootmyandroid.com/tunnel";
 const MAX_SESSIONS: usize = 8;
 const READ_TIMEOUT: Duration = Duration::from_millis(50);
+/// WS keepalive (2026-11-28): a half-open tunnel after a network flap
+/// otherwise looks "up" locally while the relay sees the device offline
+/// (measured on redfin, captive-portal flap). Protocol Ping every 25 s;
+/// no inbound traffic for 70 s → reconnect. Verified live: Cloudflare's
+/// Workers runtime answers protocol pings with Pongs (740 ms RTT, tested
+/// through the app's tunnel DO 2026-11-28).
+const PING_INTERVAL: Duration = Duration::from_secs(25);
+const PONG_TIMEOUT: Duration = Duration::from_secs(70);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
 /// Stay under the relay's 100 frames/s/socket cap (tunnel.js).
 const SEND_PACE_PER_SEC: u32 = 90;
@@ -408,24 +416,47 @@ fn session_loop(
     let mut last_sweep = Instant::now();
     let mut window_start = Instant::now();
     let mut sent_in_window: u32 = 0;
+    let mut last_ping = Instant::now();
+    let mut last_alive = Instant::now();
 
     loop {
-        // Inbound.
+        // Inbound. Any inbound frame proves the tunnel is alive.
         match ws.read() {
             Ok(Message::Text(text)) => {
+                last_alive = Instant::now();
                 handle_frame(&text, identity, &mut sessions, &out_tx, ws, tier_name, version, device_name);
+            }
+            Ok(Message::Pong(_)) => {
+                last_alive = Instant::now();
             }
             Ok(Message::Close(frame)) => {
                 eprintln!("rootzd: relay closed (code {:?})", frame.map(|f| u16::from(f.code)));
                 return Outcome::Retry;
             }
-            Ok(_) => {}
+            Ok(_) => {
+                last_alive = Instant::now();
+            }
             Err(tungstenite::Error::Io(e))
                 if e.kind() == std::io::ErrorKind::WouldBlock || e.kind() == std::io::ErrorKind::TimedOut => {}
             Err(e) => {
                 eprintln!("rootzd: relay read failed: {e}");
                 return Outcome::Retry;
             }
+        }
+
+        // Keepalive: ping on the interval; a silent tunnel past the pong
+        // timeout is treated as dead and re-dialed (backoff handles the
+        // pacing).
+        if last_ping.elapsed() >= PING_INTERVAL {
+            if let Err(e) = ws.send(Message::Ping(Vec::new())) {
+                eprintln!("rootzd: relay ping send failed: {e}");
+                return Outcome::Retry;
+            }
+            last_ping = Instant::now();
+        }
+        if last_alive.elapsed() > PONG_TIMEOUT {
+            eprintln!("rootzd: relay keepalive expired (no inbound for {} s) — reconnecting", PONG_TIMEOUT.as_secs());
+            return Outcome::Retry;
         }
 
         // Outbound (pace-capped; docs/e2e-protocol.md §4).
