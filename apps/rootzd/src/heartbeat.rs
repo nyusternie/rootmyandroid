@@ -320,8 +320,10 @@ mod tests {
 
     #[test]
     fn unknown_model_reports_zeros_not_invented_numbers() {
+        // Kotlin parity: substringBeforeLast('.') strips only the file
+        // extension — "some-model.Q8_0.gguf" -> "some-model.Q8_0".
         let profile = profile_for("some-model.Q8_0.gguf", "Q8_0");
-        assert_eq!(profile.name, "some-model");
+        assert_eq!(profile.name, "some-model.Q8_0");
         assert_eq!(profile.quantization, "Q8_0");
         assert_eq!(profile.parameters_b, 0.0);
         assert_eq!(profile.resident_gib, 0.0);

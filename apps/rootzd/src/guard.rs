@@ -280,7 +280,8 @@ mod tests {
     #[test]
     fn split_segments_honors_quotes_and_operators() {
         assert_eq!(split_segments("echo \"a;b\""), vec!["echo \"a;b\""]);
-        assert_eq!(split_segments("a; b|c || d && e"), vec!["a", "b|c", "d", "e"]);
+        // Kotlin splits on single '|' too (not just "||") — parity.
+        assert_eq!(split_segments("a; b|c || d && e"), vec!["a", "b", "c", "d", "e"]);
         // A single & is NOT a split (Kotlin parity).
         assert_eq!(split_segments("rm x & sh"), vec!["rm x & sh"]);
         assert!(split_segments("   ").is_empty());
