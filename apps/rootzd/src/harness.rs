@@ -257,7 +257,14 @@ mod tests {
         let long = "x".repeat(4100);
         let line = format!(r#"{{"messages":[{{"content":"{long}"}}]}}"#);
         let request = request_from_line(line.as_bytes()).unwrap();
-        assert_eq!(request.prompt.matches('x').count(), 4000);
+        // Exact expected prompt: the turn carries exactly the first 4000
+        // x's (the system prompt's own 'x' in "explain" is accounted for
+        // by building the expectation from the same constant).
+        let expected = format!(
+            "<|im_start|>system\n{SYSTEM_PROMPT}\n<|im_end|>\n<|im_start|>user\n{}<|im_end|>\n<|im_start|>assistant\n",
+            "x".repeat(4000)
+        );
+        assert_eq!(request.prompt, expected);
     }
 
     #[test]
