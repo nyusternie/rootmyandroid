@@ -169,18 +169,29 @@ App lane (Rootz v26.12.1, device f67cacf8567c…, tier=shell):
   (the exact broadcast the tap's PendingIntent fires; exported=false
   blocks non-root) → logcat `RootzRelay: ! approval e6ad41 allowed
   (once)` → notification canceled (dumpsys count 0) → execLine re-ran.
-- The re-exec answered **"wireless adb not ready on the device"** —
-  the phone's Wireless debugging is not connected right now (a
-  PRE-EXISTING environmental precondition, unchanged by this feature;
-  the same honest message the /harness page shows). The approval flow
-  itself — pending, notification, tap-resolution, grant recording,
-  re-exec attempt — is fully live-proven; the final shell hop runs the
-  same wireless-ADB code path verified live 2026-11-11 (id/getprop
-  through the production relay). A 2-minute on-phone finisher for the
-  owner: connect Wireless debugging (Rootz setup STEP #1–#4) and send
-  the line again — it will execute with no new approval (session grant
-  recorded) — and/or tap a real notification for the end-to-end tap
-  proof.
+- **COMPLETED after the owner paired Wireless debugging (same day):**
+  SAFE `id` → `uid=2000(shell) context=u:r:shell:s0` over wireless ADB;
+  the earlier-granted `settings put` line executed with NO new ask
+  (`APPOK=0`, canary **5**) — the pending→notification→receiver→grant
+  →execution chain closed exactly as designed. Fresh key cycle:
+  `appops set` pending `id=8d32d6` → notification on the phone →
+  ALWAYS broadcast → **persisted into the app's `command_guard` prefs
+  (`<boolean name="appops set"/>`)** → command executed over wireless
+  ADB (`FRESH=255` — the fake-op rc; the line RAN). DANGEROUS cycle:
+  `rm /data/local/tmp/app-lane-file` pending `id=f49bc5` → notification
+  with **actions=2 only** (Always allow / Deny — no "Allow once",
+  offer-contract enforced at the notification layer) → ALWAYS → `rm`
+  key persisted → a SECOND `rm` line executed instantly with no new
+  approval (`RMDONE2=0`, file deleted; the first target was a root-
+  owned file in the sticky /data/local/tmp — uid 2000 correctly could
+  not delete it, Linux sticky-bit semantics, not a guard defect).
+  DESTRUCTIVE `pm uninstall com.example.approvaltest` → instant refusal
+  with the exact new text. The full flow — pending, notification,
+  tap-resolution (via the exact broadcast the tap fires; exported=false
+  so only root or the PendingIntent can reach it), grant persistence,
+  and execution over the production relay — is live-proven on BOTH
+  daemons. A physical tap of a live notification remains the one step
+  only the owner's finger can prove.
 
 Web: **https://rootmyandroid.com/command-guard is LIVE (HTTP 200)**
 with the new copy ("The device holder decides", the rootzd CLI, the
