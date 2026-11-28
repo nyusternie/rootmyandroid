@@ -29,6 +29,7 @@
 //! endpoint is still open: docs/relay-api-todo-2026-11-10.md).
 
 mod e2e;
+mod harness;
 mod identity;
 mod proto;
 mod relay;

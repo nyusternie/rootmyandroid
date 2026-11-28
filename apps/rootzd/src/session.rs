@@ -69,8 +69,12 @@ pub fn spawn(
         Inner::SessionInfo { name: device_name, tier: tier_name.to_string(), version: version.to_string() },
     ));
 
-    // client stdin -> shell
-    thread::spawn(move || stdin_loop(stdin_rx, &mut shell_in));
+    // client stdin -> shell — model lines are intercepted en route
+    // (docs/e2e-protocol.md §3.1) and never reach the shell.
+    let stdin_sid = sid.clone();
+    let stdin_tx = outbound.clone();
+    let stdin_done = done.clone();
+    thread::spawn(move || stdin_loop(stdin_rx, &mut shell_in, stdin_sid, stdin_tx, stdin_done));
 
     // shell stdout/stderr -> outbound queue (backpressure: sync_channel blocks)
     let out_sid = sid.clone();
@@ -101,13 +105,262 @@ pub fn spawn(
     SessionHandle { to_stdin, last_active, done }
 }
 
-fn stdin_loop(rx: Receiver<Vec<u8>>, shell_in: &mut impl std::io::Write) {
-    while let Ok(bytes) = rx.recv() {
-        if shell_in.write_all(&bytes).is_err() {
-            break; // shell died — watchdog reaps
+/// Cap on one captured model line. The relay's 64 KiB frame cap is per
+/// frame — a line can span frames, so the cap here is line-level (the
+/// request caps inside harness.rs are what actually bound a valid request;
+/// this only stops unbounded buffering in root memory). Divergence from
+/// the app daemon (which has no line cap) is deliberate and documented in
+/// e2e-protocol.md §3.1.
+const MAX_MODEL_LINE: usize = 256 * 1024;
+
+/// Stdin router: forwards bytes to the shell unchanged EXCEPT lines that
+/// begin `__harness_model__` (docs/e2e-protocol.md §3.1), which are
+/// captured whole and never reach the shell. Everything else keeps raw
+/// byte forwarding — interactive terminal behavior is unchanged; at most
+/// the first 17 bytes of a line are held while they still match the marker
+/// prefix (flushed verbatim on mismatch).
+struct ModelLineScanner {
+    /// Bytes matching a marker prefix — forwarded verbatim on mismatch.
+    held: Vec<u8>,
+    /// Full marker seen — accumulating the JSON line.
+    in_model: bool,
+    line: Vec<u8>,
+}
+
+enum Scan {
+    /// Byte consumed, nothing to forward yet (still matching / capturing).
+    Hold,
+    /// Forward these bytes to the shell verbatim.
+    Pass(Vec<u8>),
+    /// Complete model line captured (marker and `\n` stripped; a
+    /// trailing `\r` is kept — JSON allows trailing whitespace).
+    ModelLine(Vec<u8>),
+    /// Model line exceeded MAX_MODEL_LINE before a newline.
+    ModelLineOverflow,
+}
+
+impl ModelLineScanner {
+    fn new() -> Self {
+        ModelLineScanner { held: Vec::new(), in_model: false, line: Vec::new() }
+    }
+
+    fn feed(&mut self, byte: u8) -> Scan {
+        if self.in_model {
+            if byte == b'\n' {
+                self.in_model = false;
+                Scan::ModelLine(std::mem::take(&mut self.line))
+            } else {
+                self.line.push(byte);
+                if self.line.len() > MAX_MODEL_LINE {
+                    self.in_model = false;
+                    self.line.clear();
+                    Scan::ModelLineOverflow
+                } else {
+                    Scan::Hold
+                }
+            }
+        } else if self.held.len() < crate::harness::MARKER.len() {
+            if byte == crate::harness::MARKER[self.held.len()] {
+                self.held.push(byte);
+                Scan::Hold
+            } else {
+                let mut flush = std::mem::take(&mut self.held);
+                flush.push(byte);
+                Scan::Pass(flush)
+            }
+        } else {
+            // The held bytes completed the marker; this byte starts the
+            // JSON line. An immediate '\n' is an empty (invalid) request —
+            // Kotlin parity (empty jsonText fails to parse).
+            self.held.clear();
+            self.line.clear();
+            if byte == b'\n' {
+                Scan::ModelLine(Vec::new())
+            } else {
+                self.in_model = true;
+                self.line.push(byte);
+                Scan::Hold
+            }
+        }
+    }
+}
+
+fn stdin_loop(
+    rx: Receiver<Vec<u8>>,
+    shell_in: &mut impl std::io::Write,
+    sid: Vec<u8>,
+    outbound: SyncSender<Outbound>,
+    done: Arc<AtomicBool>,
+) {
+    let mut scanner = ModelLineScanner::new();
+    // Pass-through bytes batched per relay chunk — raw forwarding stays
+    // whole-chunk writes in the common case (no per-byte pipe syscalls).
+    let mut passthrough: Vec<u8> = Vec::new();
+    'outer: while let Ok(bytes) = rx.recv() {
+        for &byte in &bytes {
+            match scanner.feed(byte) {
+                Scan::Hold => {}
+                Scan::Pass(chunk) => passthrough.extend_from_slice(&chunk),
+                Scan::ModelLine(line) => {
+                    // Flush anything buffered first (best effort — the chat
+                    // itself does not need the shell), then handle the chat.
+                    if !passthrough.is_empty() {
+                        let _ = shell_in.write_all(&passthrough);
+                        passthrough.clear();
+                    }
+                    handle_model_line(&sid, &outbound, &line);
+                    // Kotlin parity (execModel sets closing): the model
+                    // chat ENDS the session. The watchdog still reaps the
+                    // shell (it queues its own exit frame after ours — the
+                    // client closes on the first one; duplicate is harmless).
+                    done.store(true, Ordering::Relaxed);
+                    return; // dropping shell_in here EOFs the shell
+                }
+                Scan::ModelLineOverflow => {
+                    if !passthrough.is_empty() {
+                        let _ = shell_in.write_all(&passthrough);
+                        passthrough.clear();
+                    }
+                    let _ = outbound.try_send((sid.clone(), Inner::stderr(b"model request line too long\n")));
+                    let _ = outbound.try_send((sid.clone(), Inner::Exit { code: Some(2) }));
+                    done.store(true, Ordering::Relaxed);
+                    return;
+                }
+            }
+        }
+        if !passthrough.is_empty() {
+            if shell_in.write_all(&passthrough).is_err() {
+                break 'outer; // shell died — watchdog reaps
+            }
+            passthrough.clear();
         }
     }
     // rx closed (reap/teardown): dropping shell_in here EOFs the shell.
+}
+
+/// One `__harness_model__` request (docs/e2e-protocol.md §3.1). Blocking
+/// with a 300 s ceiling (llama-server read timeout — Kotlin parity); runs
+/// on the session's stdin thread, which then ends the session. Exit codes:
+/// request problems exit{2}, model-server problems exit{1}, success
+/// exit{0} — exactly the app daemon's execModel contract.
+fn handle_model_line(sid: &[u8], outbound: &SyncSender<Outbound>, line: &[u8]) {
+    let stderr = |text: String| {
+        let _ = outbound.try_send((sid.to_vec(), Inner::stderr(text.as_bytes())));
+    };
+    let exit = |code: i32| {
+        let _ = outbound.try_send((sid.to_vec(), Inner::Exit { code: Some(code) }));
+    };
+
+    let request = match crate::harness::request_from_line(line) {
+        Ok(request) => request,
+        Err(message) => {
+            stderr(format!("{message}\n"));
+            exit(2);
+            return;
+        }
+    };
+    // Owner ruling 2026-11-27: the model is started on demand, not at boot.
+    if let Err(message) = crate::harness::ensure_llama_running(|progress| stderr(format!("{progress}\n"))) {
+        stderr(format!("{message}\n"));
+        exit(1);
+        return;
+    }
+    match crate::harness::complete(&request) {
+        Ok(content) => {
+            let bytes = content.as_bytes();
+            let mut offset = 0;
+            while bytes.len() - offset > 0 {
+                let end = (offset + crate::proto::MAX_INNER_CHUNK).min(bytes.len());
+                let _ = outbound.try_send((sid.to_vec(), Inner::stdout(&bytes[offset..end])));
+                offset = end;
+            }
+            exit(0);
+        }
+        Err(message) => {
+            stderr(format!("{message}\n"));
+            exit(1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Feed `input` through a fresh scanner; returns (passed-through bytes,
+    /// captured model lines).
+    fn scan_all(input: &[u8]) -> (Vec<u8>, Vec<Vec<u8>>) {
+        let mut passthrough = Vec::new();
+        let mut models = Vec::new();
+        let mut scanner = ModelLineScanner::new();
+        for &byte in input {
+            match scanner.feed(byte) {
+                Scan::Hold => {}
+                Scan::Pass(data) => passthrough.extend_from_slice(&data),
+                Scan::ModelLine(line) => models.push(line),
+                Scan::ModelLineOverflow => {}
+            }
+        }
+        (passthrough, models)
+    }
+
+    #[test]
+    fn plain_command_passes_through_verbatim() {
+        let (out, models) = scan_all(b"id; printf 'hi\\n'\n");
+        assert_eq!(out, b"id; printf 'hi\\n'\n".to_vec());
+        assert!(models.is_empty());
+    }
+
+    #[test]
+    fn marker_prefix_mismatch_flushes_held_bytes() {
+        let (out, models) = scan_all(b"__harnX\n");
+        assert_eq!(out, b"__harnX\n".to_vec());
+        assert!(models.is_empty());
+    }
+
+    #[test]
+    fn model_line_is_captured_without_marker_or_newline() {
+        let (out, models) = scan_all(b"__harness_model__{\"messages\":[]}\n");
+        assert!(out.is_empty());
+        assert_eq!(models, vec![b"{\"messages\":[]}".to_vec()]);
+    }
+
+    #[test]
+    fn incomplete_model_line_is_held_not_forwarded() {
+        let (out, models) = scan_all(b"__harness_model__{\"messages\":");
+        assert!(out.is_empty());
+        assert!(models.is_empty());
+    }
+
+    #[test]
+    fn scanner_survives_a_model_line_for_unit_purposes() {
+        // stdin_loop RETURNS at the first model line (the chat ends the
+        // session); the scanner itself is stateless-safe afterwards.
+        let (out, models) = scan_all(b"echo one\n__harness_model__{}\necho two\n");
+        assert_eq!(out, b"echo one\necho two\n".to_vec());
+        assert_eq!(models, vec![b"{}".to_vec()]);
+    }
+
+    #[test]
+    fn crlf_model_line_keeps_the_carriage_return() {
+        let (_out, models) = scan_all(b"__harness_model__{}\r\n");
+        assert_eq!(models, vec![b"{}\r".to_vec()]);
+    }
+
+    #[test]
+    fn immediate_newline_after_marker_is_an_empty_model_line() {
+        let (_out, models) = scan_all(b"__harness_model__\n");
+        assert_eq!(models, vec![Vec::<u8>::new()]);
+    }
+
+    #[test]
+    fn oversized_model_line_overflows() {
+        let mut input = b"__harness_model__".to_vec();
+        input.extend(std::iter::repeat(b'x').take(MAX_MODEL_LINE + 1));
+        let (out, models) = scan_all(&input);
+        assert!(out.is_empty());
+        assert!(models.is_empty());
+    }
 }
 
 fn pump_loop(

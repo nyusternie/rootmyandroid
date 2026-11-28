@@ -8,7 +8,12 @@ Analysis ($15 / 365 days) — attach to this daemon. Mascot: **Colonel Su**
 Rootz PRO applies to BOTH the Rootz APK product and this daemon (owner
 ruling 2026-11-08).
 
-Status: **v1 in progress** (daemon team) — v26.11.9: the relay tunnel
+Status: **v1 in progress** (daemon team) — v26.11.28: boot-self-sufficient
+relay lane (with `ROOTZD_ACCOUNT` unset the state-dir `paired` marker is
+the account — no env, no manual steps after the first pair) + the
+`__harness_model__` chat extension with on-demand llama-server (owner
+rulings 2026-11-27/28: the model is NOT loaded at boot; the first model
+request starts it). v26.11.9: the relay tunnel
 client + E2E-encrypted sessions landed (docs/relay-handoff.md §2,
 docs/e2e-protocol.md — pairing, challenge, `wss` dial-out, per-session
 piped `/system/bin/sh` multiplex; env `ROOTZD_ACCOUNT` arms the lane).
@@ -51,8 +56,8 @@ connection. Artifacts land in `apps/rootzd/dist/` (gitignored).
 Owner ruling 2026-11-09. Package + verify on device:
 
     scripts/package-rootzd-module.sh    # needs the built binary in dist/
-    adb push apps/rootzd/dist/rootzd-magisk-module-v26.11.9.zip /data/local/tmp/
-    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.11.9.zip'"
+    adb push apps/rootzd/dist/rootzd-magisk-module-v26.11.28.zip /data/local/tmp/
+    adb shell "su -c 'magisk --install-module /data/local/tmp/rootzd-magisk-module-v26.11.28.zip'"
     adb reboot                          # Magisk finalizes module installs at boot
 
 Module source files live in `module/` (`module.prop`, `service.sh`,

@@ -11,6 +11,7 @@
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::sync::Arc;
@@ -71,10 +72,16 @@ enum Outcome {
 pub fn run(cfg: RelayConfig, identity: Identity, tier_name: &'static str, version: &'static str) {
     let account = match &cfg.account {
         Some(a) => a.clone(),
-        None => {
-            eprintln!("rootzd: ROOTZD_ACCOUNT not set — relay tunnel disabled, LAN only");
-            park();
-        }
+        None => match paired_account() {
+            Some(a) => {
+                eprintln!("rootzd: ROOTZD_ACCOUNT unset — using the paired account from the state dir");
+                a
+            }
+            None => {
+                eprintln!("rootzd: ROOTZD_ACCOUNT not set and no paired marker — relay tunnel disabled, LAN only");
+                park();
+            }
+        },
     };
     let device_name = device_model();
     let mut backoff = BACKOFF_INIT;
@@ -242,6 +249,22 @@ fn post_json(cfg: &RelayConfig, path: &str, body: &serde_json::Value) -> Result<
     }
 }
 
+/// Fallback account source (owner ruling 2026-11-27): with ROOTZD_ACCOUNT
+/// unset, the paired marker written by [ensure_paired] IS the account —
+/// boots are self-sufficient, no env needed at start. Env stays the dev
+/// and first-bootstrap override. The marker holds the account number (the
+/// relay credential), so it is enforced to 0600 whenever we touch it.
+fn paired_account() -> Option<String> {
+    let marker = identity::state_dir().join("paired");
+    let contents = std::fs::read_to_string(&marker).ok()?;
+    let account = contents.trim().to_string();
+    if account.len() != 16 || !account.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let _ = std::fs::set_permissions(&marker, std::fs::Permissions::from_mode(0o600));
+    Some(account)
+}
+
 /// Paired-marker: the state dir holds `paired` containing the account
 /// number this key was paired to (docs/e2e-protocol.md §5). Returns
 /// Some(outcome) when pairing is needed and failed.
@@ -261,6 +284,7 @@ fn ensure_paired(cfg: &RelayConfig, identity: &Identity, account: &str) -> Optio
             if let Err(e) = std::fs::write(&marker, format!("{account}\n")) {
                 eprintln!("rootzd: paired marker write failed ({e}) — will re-pair next dial");
             } else {
+                let _ = std::fs::set_permissions(&marker, std::fs::Permissions::from_mode(0o600));
                 eprintln!("rootzd: paired to account (marker written)");
             }
             None

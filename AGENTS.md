@@ -968,6 +968,30 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 `apps/rootzd/docs/e2e-protocol.md` (v1); the web client is
 `apps/web/src/lib/e2e.ts`, served at `/terminal` (`src/scripts/terminal.ts`).
 
+- **Boot lane + model chat (v26.11.28, owner rulings 2026-11-27/28):**
+  `ROOTZD_ACCOUNT` is now the bootstrap/dev override only — with it unset,
+  rootzd reads the account from the state-dir `paired` marker (enforced
+  0600), so a paired device boots straight onto the relay with zero setup
+  (`relay.rs` `paired_account`). Switching accounts = a FRESH identity
+  (archive/clear the state dir, pair once with the env) — server-side
+  revoke is PERMANENT (owner ruling 2026-11-09), not an un-pair. The
+  `__harness_model__` chat extension is implemented in Rust (`harness.rs`),
+  1:1 with the app's execModel (caps, ChatML, exit codes), plus root-only
+  on-demand llama-server: NOT loaded at boot; the first model request
+  starts it (bench-parity command, 180 s health poll, stderr progress
+  lines), then it stays resident (no auto-stop in v1).
+- **Stale-module discovery (2026-11-28):** the module installed on redfin
+  (binary dated 2026-11-08 23:24, `module.prop` claiming v26.11.9) PREDATES
+  the relay lane (commit `0bdb69c`, 2026-11-09) — zero occurrences of
+  `relay tunnel`/`ROOTZD_ACCOUNT` in the shipped binary. No root-tier relay
+  lane has EVER run at boot; the 2026-11-10 verification ran a newer
+  binary outside the module. The v26.11.28 module (versionCode 4) is the
+  first correct boot install. Verify a deployed module by checking the
+  binary itself (`su -c "grep -ac 'relay tunnel'
+  /data/adb/modules/rootzd/rootzd"` — 0 on the stale binary, >0 on a
+  relay-capable one) or the startup `device_id=` log line, never by
+  `module.prop` alone.
+
 - **Tiers** (from own uid, `src/main.rs`): root (uid 0, via `su`,
   persistable), shell (uid 2000, via `adb shell`, not persistable), app
   (embedded fallback). The tier label rides in `session_info`; the relay
@@ -1014,7 +1038,14 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   operator-facing revoke endpoint are NOT in this build (`src/main.rs`
   header); the daemon silently drops undecodable inner frames — a one-line
   diagnostic log is PROPOSED, awaiting owner ruling (do not add unruled);
-  a real PTY (forkpty) replaces the piped sh in a later release.
+  a real PTY (forkpty) replaces the piped sh in a later release; rootzd
+  sessions are an UNGUARDED root shell (CommandGuard is app-only) — a
+  rootzd-side guard is PROPOSED, awaiting owner ruling; a rootzd heartbeat
+  writer for its own `/harness` row (the app writes only its own device_id)
+  is PROPOSED, awaiting owner ruling. The app's parked-403 copy
+  ("unpair it in account settings to reuse this identity",
+  `RelayDaemon.kt`) contradicts the permanent-revoke ruling — flag, not
+  fixed.
 
 ## On-device LLM agent harness (Lane B — demo stage, 2026-11-12)
 

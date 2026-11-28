@@ -127,11 +127,12 @@ Daemon → client:
 - `exit` ends the session daemon-side; the client re-handshakes (fresh
   `hello`, fresh sid) before the next command.
 
-### 3.1 Model chat extension (Rootz app daemon, v1)
+### 3.1 Model chat extension (both daemons; rootzd since v26.11.28)
 
-The Rootz app daemon (the APK daemon on non-rooted phones) handles a stdin
-line beginning `__harness_model__` BEFORE CommandGuard. The remainder is one
-JSON object:
+Both daemons handle a stdin line beginning `__harness_model__` before any
+guard or shell. In the Rootz app daemon it runs before CommandGuard; in
+rootzd it is intercepted in the session's stdin pump and never reaches the
+shell. The remainder is one JSON object:
 
 ```json
 {
@@ -150,10 +151,31 @@ The daemon builds a ChatML prompt, calls the on-device llama-server
 protocol command, not a shell command: no shell is executed, and the model
 cannot run commands from this chat.
 
-The Rust `rootzd` daemon does not implement this extension yet; the web
-`/harness` chat requires the Rootz app build with it. The line is
-newline-terminated like any stdin line; `messages` is capped at 20 and the
-prompt at 12,000 characters.
+Both daemons cap `messages` at 20 and the prompt at 12,000 characters;
+the line is newline-terminated like any stdin line.
+
+rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
+
+- **On-demand llama-server.** The model is NOT loaded at boot. On the first
+  model request rootzd (root tier, uid 0) starts llama-server itself — the
+  same verified bench command (`taskset ff`, 8 threads, ctx 4096, loopback
+  8399) — and polls `/health` up to 180 s (a cold load is announced to the
+  client as stderr progress lines). It stays resident afterwards; no
+  auto-stop in v1. The app daemon cannot do this (it is unprivileged) and
+  only reports the llama-server state it finds.
+- **Blocking completion call.** rootzd issues one non-streaming
+  `POST /completion` with a 300 s ceiling (the app's `readTimeout`
+  parity) and streams the whole assistant content as `stdout` frames,
+  then `exit{0}`. Request problems (bad JSON, message count, prompt
+  cap) are `stderr` + `exit{2}`; model-server problems are `stderr` +
+  `exit{1}` — identical texts and codes in both daemons.
+- **Line cap divergence.** rootzd refuses a model line longer than
+  256 KiB before its newline (`stderr` + `exit{2}`); the app has no line
+  cap. A line can span relay frames, so the cap is line-level, not
+  frame-level.
+- **The chat ends the session** in both daemons (the app marks it
+  `closing`; rootzd EOFs the shell and marks the session done) — the
+  client re-handshakes for the next turn, per §4.
 
 ## 4. Session lifecycle
 
@@ -175,8 +197,20 @@ prompt at 12,000 characters.
   `device_id` is also written to `device_id` (text) for `cat`-able
   display, and logged at startup.
 - Pairing (`POST /v1/relay/devices`) happens once per account and is
-  remembered in `$ROOTZD_STATE_DIR/paired` (contains the account number);
-  re-presenting the same key is idempotent server-side (handoff §1).
+  remembered in `$ROOTZD_STATE_DIR/paired` (contains the account number,
+  mode 0600 — it is a credential); re-presenting the same key is
+  idempotent server-side (handoff §1).
+- **Account at boot (owner ruling 2026-11-27):** `ROOTZD_ACCOUNT` is the
+  bootstrap/dev override; when it is unset, rootzd reads the account from
+  the `paired` marker, so a paired device boots straight onto the relay
+  with no environment and no manual steps.
+- **Switching accounts = a fresh identity.** Server-side, a pubkey binds to
+  exactly one account, and revoke is PERMANENT by design (owner ruling
+  2026-11-09 — a revoked key can never re-pair). So to move rootzd to a
+  different account: archive/clear the state dir (a new keypair = a new
+  device_id), then start once with `ROOTZD_ACCOUNT` set to pair + write
+  the new marker. Revocation (`DELETE /v1/relay/devices/<id>`) is for
+  lost/compromised keys, not for switching.
 - A 409 (`device_already_paired` — key bound to a DIFFERENT account)
   disables the relay lane until the state dir is cleared or the key is
   revoked and re-paired. A 403 (revoked kill switch) or a 4403 tunnel
