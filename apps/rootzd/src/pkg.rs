@@ -126,12 +126,12 @@ fn set_state(pkg: &str, disable: bool) -> i32 {
         return 1;
     }
     let (ok, msg) = if disable {
-        run_pm(&["disable-user", "--user", "0", pkg.as_str()])
+        run_pm(&["disable-user", "--user", "0", pkg])
     } else {
         // Enable only ever targets packages this op disabled (or any
         // disabled-user package the holder re-enables); no boundary —
         // ENABLING is the recovery path and must never be refused.
-        run_pm(&["enable", pkg.as_str()])
+        run_pm(&["enable", pkg])
     };
     if !ok {
         eprintln!("rootzd: pm said: {msg}");

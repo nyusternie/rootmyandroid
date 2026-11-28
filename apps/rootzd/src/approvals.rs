@@ -206,7 +206,7 @@ fn post_notice() {
 /// (the app asks again every time) — once-approving it is an error.
 pub fn approve(id: &str, always: bool) -> Result<String, String> {
     let (line, to_stdin, keys, risk) = {
-        let mut p = pending().lock().unwrap();
+        let p = pending().lock().unwrap();
         let req = p.get(id).ok_or_else(|| "unknown id".to_string())?;
         if req.risk == Risk::Dangerous && !always {
             return Err("DANGEROUS approvals must be `always` (app parity: no once-path)".into());
