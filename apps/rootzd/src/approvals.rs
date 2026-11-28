@@ -93,10 +93,11 @@ fn always_store() -> &'static Mutex<HashSet<String>> {
 pub fn evaluate(cmd: &str) -> Decision {
     // decide() borrows its key sets (&HashSet<&str>); the live stores
     // own Strings — snapshot into borrowed views per call (tiny sets).
-    let session: std::collections::HashSet<&str> =
-        session_store().lock().unwrap().iter().map(|s| s.as_str()).collect();
-    let always: std::collections::HashSet<&str> =
-        always_store().lock().unwrap().iter().map(|s| s.as_str()).collect();
+    // The guards bind first so the borrows outlive the statement.
+    let session_guard = session_store().lock().unwrap();
+    let session: std::collections::HashSet<&str> = session_guard.iter().map(|s| s.as_str()).collect();
+    let always_guard = always_store().lock().unwrap();
+    let always: std::collections::HashSet<&str> = always_guard.iter().map(|s| s.as_str()).collect();
     guard::decide(&guard::classify(cmd), &session, &always)
 }
 
@@ -154,7 +155,7 @@ pub fn register(
         let mut p = pending().lock().unwrap();
         p.insert(
             id.clone(),
-            Pending { line, command: command.clone(), risk, findings, sid: sid.clone(), outbound, to_stdin, created: Instant::now() },
+            Pending { line, command: command.clone(), risk, findings, sid: sid.clone(), outbound: outbound.clone(), to_stdin: to_stdin.clone(), created: Instant::now() },
         );
     }
     crate::audit::event(&format!("guard PENDING id={id} risk={} :: {}", risk.label(), command));
@@ -418,9 +419,25 @@ pub fn cli(args: &[String]) -> i32 {
 }
 
 #[cfg(test)]
+pub(crate) mod test_support {
+    /// Guard tests (session.rs) create real pendings — this drains the
+    /// queue so parallel tests never see each other's held lines.
+    pub(crate) fn deny_all_for_tests() {
+        let ids: Vec<String> = super::pending().lock().unwrap().keys().cloned().collect();
+        for id in ids {
+            let _ = super::deny(&id);
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::sync::mpsc::sync_channel;
+
+    // NOTE: guard tests in session.rs call test_support::deny_all_for_tests();
+    // both modules share the global queue — distinct pattern keys per
+    // test keep store pollution out of the assertions.
 
     /// Unique per-test commands: the stores are process-global and
     /// cargo runs tests in parallel — distinct pattern keys keep them

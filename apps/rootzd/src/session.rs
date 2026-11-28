@@ -544,7 +544,8 @@ mod tests {
     /// returns (forwarded bytes, refusal frames seen).
     fn guard_all(input: &[u8]) -> (Vec<u8>, Vec<String>) {
         let (tx, rx) = sync_channel::<Outbound>(64);
-        let mut guard = LineGuard::new(b"sid".to_vec(), tx.clone());
+        let (stdin_tx, _stdin_rx) = sync_channel::<Vec<u8>>(16);
+        let mut guard = LineGuard::new(b"sid".to_vec(), tx.clone(), stdin_tx);
         let mut forwarded = Vec::new();
         for &byte in input {
             match guard.feed(byte) {
@@ -563,6 +564,9 @@ mod tests {
                 }
             }
         }
+        // Guard tests create REAL pendings in the global queue — clean up
+        // so parallel tests never see each other's held lines.
+        crate::approvals::test_support::deny_all_for_tests();
         (forwarded, refusals)
     }
 
@@ -582,11 +586,15 @@ mod tests {
     }
 
     #[test]
-    fn caution_is_fail_closed_like_the_app_relay_lane() {
+    fn caution_is_held_pending_for_the_device_holder() {
+        // v26.12.1: an uncovered CAUTION line is no longer refused — it
+        // is held PENDING (approvals.rs) and the client gets the note.
         let (forwarded, refusals) = guard_all(b"reboot\n");
         assert!(forwarded.is_empty());
         assert_eq!(refusals.len(), 1);
-        assert!(refusals[0].contains("risk: CAUTION"));
+        assert!(refusals[0].contains("approval required"));
+        assert!(refusals[0].contains("risk CAUTION"));
+        assert!(refusals[0].contains("the device holder decides on the phone"));
     }
 
     #[test]
