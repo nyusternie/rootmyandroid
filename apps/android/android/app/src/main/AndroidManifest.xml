@@ -20,6 +20,12 @@
          app never installs silently. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Non-root firewall tier (owner order 2026-11-28): the VPN foreground
+         service (specialUse type, subtype declared on the service) drops
+         traffic of exactly the apps the holder blocked. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
@@ -52,5 +58,17 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+        <!-- Non-root firewall tier: captures ONLY the blocked packages
+             (allowed-application list) and drops their packets in the TUN;
+             everything else bypasses the VPN untouched. The system VPN
+             consent dialog is the holder's consent for this tier. -->
+        <service
+            android:name=".BlockedTrafficVpnService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn_firewall: drops traffic of apps the device holder blocked" />
+        </service>
     </application>
 </manifest>

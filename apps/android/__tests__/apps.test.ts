@@ -16,10 +16,13 @@ import {
   dataBytesOf,
   filterApps,
   isBlocked,
+  isBlockedVpn,
   isFamily,
   parseRootzdAppsJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
+  parseVpnBlockedJson,
+  parseVpnStatsJson,
   sortAppsByLabel,
   summarizeApps,
   type AppEntry,
@@ -145,6 +148,52 @@ test('summary counts system/updated-system/user', () => {
     app({ package: 'c', label: 'c', system_app: true, updated_system_app: true }),
   ]);
   expect(summary).toEqual({ total: 3, user: 1, system: 2, updatedSystem: 1 });
+});
+
+// ---- NON-ROOT VPN tier (VpnFirewallModule contracts) ----
+
+test('parseVpnBlockedJson parses, dedupes and rejects honestly', () => {
+  const ok = parseVpnBlockedJson('{"blocked":["a.app","b.app"]}')!;
+  expect(ok).toEqual(['a.app', 'b.app']);
+  // Empty list is a REAL answer (VPN stopped, nothing blocked).
+  expect(parseVpnBlockedJson('{"blocked":[]}')).toEqual([]);
+  // Contract deviations → null.
+  expect(parseVpnBlockedJson('')).toBeNull();
+  expect(parseVpnBlockedJson('oops')).toBeNull();
+  expect(parseVpnBlockedJson('{"blocked":"nope"}')).toBeNull();
+  // Non-string entries skipped, duplicates dropped.
+  expect(
+    parseVpnBlockedJson('{"blocked":["a.app",7,null,"a.app",""]}'),
+  ).toEqual(['a.app']);
+});
+
+test('parseVpnStatsJson parses the module contract', () => {
+  const s = parseVpnStatsJson(
+    '{"running":true,"blocked_count":2,"dropped_packets":57,"dropped_bytes":8123,"error":null}',
+  )!;
+  expect(s).toEqual({
+    running: true,
+    blocked_count: 2,
+    dropped_packets: 57,
+    dropped_bytes: 8123,
+    error: null,
+  });
+  const err = parseVpnStatsJson(
+    '{"running":false,"blocked_count":0,"dropped_packets":0,"dropped_bytes":0,"error":"VPN permission was not granted"}',
+  )!;
+  expect(err.error).toBe('VPN permission was not granted');
+  expect(err.running).toBe(false);
+  // Deviations → null.
+  expect(parseVpnStatsJson('{"running":"yes"}')).toBeNull();
+  expect(parseVpnStatsJson('{"running":true}')).toBeNull();
+  expect(parseVpnStatsJson('not json')).toBeNull();
+});
+
+test('isBlockedVpn reads the non-root list, null-safe', () => {
+  expect(isBlockedVpn('a.app', ['a.app', 'b.app'])).toBe(true);
+  expect(isBlockedVpn('c.app', ['a.app', 'b.app'])).toBe(false);
+  expect(isBlockedVpn('a.app', null)).toBe(false);
+  expect(isBlockedVpn('a.app', [])).toBe(false);
 });
 
 // ---- dataBytesOf (the root-join) ----

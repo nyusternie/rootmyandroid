@@ -62,10 +62,13 @@ import {
   dataBytesOf,
   filterApps,
   isBlocked,
+  isBlockedVpn,
   isFamily,
   parseRootzdAppsJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
+  parseVpnBlockedJson,
+  parseVpnStatsJson,
   sortAppsByLabel,
   summarizeApps,
   type AppDetail,
@@ -73,6 +76,7 @@ import {
   type FirewallBlocked,
   type RootzdDetail,
   type RootzdSizes,
+  type VpnStats,
 } from './apps';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
@@ -650,6 +654,20 @@ const AppsModule = NativeModules.AppsModule as
       rootzdFirewallAllow(pkg: string): Promise<string>;
       rootzdPkgDisable(pkg: string): Promise<string>;
       rootzdPkgEnable(pkg: string): Promise<string>;
+    }
+  | undefined;
+
+// Native module (android/app/.../VpnFirewallModule.kt): the NON-ROOT
+// firewall tier (owner order 2026-11-28). Persists the blocked list in
+// app-private prefs, starts/stops the BlockedTrafficVpnService, reports
+// live drain counters. String contracts parsed by the pure functions in
+// apps.ts. Undefined under jest; every call is optional-chained.
+const VpnFirewallModule = NativeModules.VpnFirewallModule as
+  | {
+      setBlocked(packages: string[]): Promise<boolean>;
+      getBlocked(): Promise<string>;
+      isRunning(): Promise<boolean>;
+      stats(): Promise<string>;
     }
   | undefined;
 
@@ -1400,6 +1418,35 @@ function AppsScreen() {
       .catch(() => {});
   }, []);
 
+  // NON-ROOT firewall tier (owner order 2026-11-28): the VpnService
+  // blocklist. Used when the rootzd lane is unavailable (no root) — a
+  // local VPN captures ONLY the blocked packages and drops their
+  // packets. Read-only loads; all writes go through blockApp.
+  const [vpnBlocked, setVpnBlocked] = useState<string[] | null>(null);
+  const [vpnStats, setVpnStats] = useState<VpnStats | null>(null);
+  const loadVpn = () => {
+    Promise.resolve(VpnFirewallModule?.getBlocked?.())
+      .then((out) => {
+        const parsed = parseVpnBlockedJson(String(out ?? ''));
+        if (parsed) setVpnBlocked(parsed);
+      })
+      .catch(() => {});
+    Promise.resolve(VpnFirewallModule?.stats?.())
+      .then((out) => {
+        const parsed = parseVpnStatsJson(String(out ?? ''));
+        if (parsed) setVpnStats(parsed);
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    loadVpn();
+  }, []);
+
+  // Which tier answers "is this package blocked?": the root lane when the
+  // rootzd module answered, else the VPN lane.
+  const blockedNow = (pkg: string) =>
+    fwOk ? isBlocked(pkg, fw) : isBlockedVpn(pkg, vpnBlocked);
+
   const closeDetail = () => {
     setSelected(null);
     reload(); // a system uninstall may have removed a package meanwhile
@@ -1438,11 +1485,25 @@ function AppsScreen() {
   // holder's tap here is the confirmation; rootzd re-checks every
   // boundary server-side (family / launcher / core system / reserved uids).
   const blockApp = async (a: AppEntry, block: boolean) => {
-    const call = block
-      ? AppsModule?.rootzdFirewallBlock?.(a.package)
-      : AppsModule?.rootzdFirewallAllow?.(a.package);
-    await Promise.resolve(call).catch(() => {});
-    loadFw();
+    if (fwOk) {
+      const call = block
+        ? AppsModule?.rootzdFirewallBlock?.(a.package)
+        : AppsModule?.rootzdFirewallAllow?.(a.package);
+      await Promise.resolve(call).catch(() => {});
+      loadFw();
+    } else {
+      // Non-root tier: upsert the VPN blocklist; the module persists it,
+      // starts the foreground VPN (the system VPN consent dialog asks
+      // the FIRST time) or stops it when the list empties.
+      const current = vpnBlocked ?? [];
+      const next = block
+        ? current.includes(a.package)
+          ? current
+          : [...current, a.package]
+        : current.filter((p) => p !== a.package);
+      await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(() => {});
+      loadVpn();
+    }
   };
 
   const disableApp = (a: AppEntry) => {
@@ -1542,7 +1603,7 @@ function AppsScreen() {
                 <Text className="ml-3 text-[13px] text-muted">
                   {dataBytes !== null ? fmtBytes(dataBytes) : '—'}
                 </Text>
-                {isBlocked(a.package, fw) ? (
+                {blockedNow(a.package) ? (
                   <View className="ml-2">
                     <Badge label="blocked" />
                   </View>
@@ -1652,29 +1713,29 @@ function AppsScreen() {
                   <Panel title="Network">
                     <Row
                       label="Blocked"
-                      value={isBlocked(sel.package, fw) ? 'yes (IPv4 + IPv6)' : 'no'}
+                      value={blockedNow(sel.package) ? 'yes (IPv4 + IPv6)' : 'no'}
                     />
-                    {fwOk ? (
-                      isFamily(sel.package) ? (
-                        <Text className="mt-2 text-xs leading-[17px] text-faint">
-                          The Root My Android app family is never blockable —
-                          blocking it would cut this app's own API, backup and
-                          relay routes (self-lockout invariant; enforced in
-                          rootzd, not just hidden here).
-                        </Text>
-                      ) : (
+                    {isFamily(sel.package) ? (
+                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        The Root My Android app family is never blockable —
+                        blocking it would cut this app's own API, backup and
+                        relay routes (self-lockout invariant; enforced in
+                        every tier, not just hidden here).
+                      </Text>
+                    ) : (
+                      <>
                         <TouchableOpacity
                           className="mt-2 items-center rounded-[10px] border py-3"
                           style={{
-                            borderColor: isBlocked(sel.package, fw)
+                            borderColor: blockedNow(sel.package)
                               ? colors.accent
                               : colors.danger,
                           }}
                           onPress={() => {
-                            void blockApp(sel, !isBlocked(sel.package, fw));
+                            void blockApp(sel, !blockedNow(sel.package));
                           }}
                           accessibilityLabel={
-                            isBlocked(sel.package, fw)
+                            blockedNow(sel.package)
                               ? `Remove network block for ${sel.label}`
                               : `Block network for ${sel.label}`
                           }
@@ -1682,23 +1743,29 @@ function AppsScreen() {
                           <Text
                             className="text-base font-semibold"
                             style={{
-                              color: isBlocked(sel.package, fw)
+                              color: blockedNow(sel.package)
                                 ? colors.accent
                                 : colors.danger,
                             }}
                           >
-                            {isBlocked(sel.package, fw)
+                            {blockedNow(sel.package)
                               ? 'Remove network block'
                               : 'Block all network access'}
                           </Text>
                         </TouchableOpacity>
-                      )
-                    ) : (
-                      <Text className="mt-2 text-xs leading-[17px] text-faint">
-                        Network blocking needs root with the rootzd module
-                        installed. The block is a uid-scoped REJECT on both
-                        IPv4 and IPv6 and survives reboots.
-                      </Text>
+                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                          {fwOk
+                            ? 'Runs the purpose-built rootzd firewall operation (root): a uid-scoped REJECT on both IPv4 and IPv6. The block survives reboots.'
+                            : 'Runs a local VPN on this phone (no root needed): blocked apps traffic is routed into this app tunnel and dropped there. Android shows a VPN key while blocking is on; the first block asks for VPN permission in a system dialog.'}
+                        </Text>
+                        {!fwOk && vpnStats?.running ? (
+                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                            VPN lane active: {vpnStats.blocked_count} blocked,
+                            {vpnStats.dropped_packets} packet
+                            {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
+                          </Text>
+                        ) : null}
+                      </>
                     )}
                   </Panel>
                   <Panel title={`Declared permissions (${det.declared_permissions.length})`}>

@@ -21,6 +21,7 @@ class MainApplication : Application(), ReactApplication {
           add(QrScanPackage())
           add(ScanPackage())
           add(RootzInstallerPackage())
+          add(VpnFirewallPackage())
         },
     )
   }

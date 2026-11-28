@@ -142,6 +142,76 @@ export function isBlocked(pkg: string, fw: FirewallBlocked[] | null): boolean {
   return fw !== null && fw.some((b) => b.package === pkg);
 }
 
+/** Live counters for the NON-ROOT VPN tier (VpnFirewallModule.stats()). */
+export interface VpnStats {
+  running: boolean;
+  blocked_count: number;
+  dropped_packets: number;
+  dropped_bytes: number;
+  error: string | null;
+}
+
+/**
+ * Parse VpnFirewallModule.getBlocked() — the app-private persisted list
+ * of VPN-blocked packages: '{"blocked": ["pkg", …]}'. Same posture as
+ * the rootzd parsers: contract deviation → null (never invented);
+ * non-string entries skipped; an empty array is a REAL answer (nothing
+ * blocked — the VPN is stopped).
+ */
+export function parseVpnBlockedJson(text: string): string[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const blocked = (parsed as { blocked?: unknown }).blocked;
+  if (!Array.isArray(blocked)) return null;
+  const out: string[] = [];
+  for (const e of blocked) {
+    if (typeof e === 'string' && e.length > 0 && !out.includes(e)) out.push(e);
+  }
+  return out;
+}
+
+/** Parse VpnFirewallModule.stats() — null on any contract deviation. */
+export function parseVpnStatsJson(text: string): VpnStats | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const s = parsed as {
+    running?: unknown;
+    blocked_count?: unknown;
+    dropped_packets?: unknown;
+    dropped_bytes?: unknown;
+    error?: unknown;
+  };
+  const num = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+  if (typeof s.running !== 'boolean') return null;
+  const packets = num(s.dropped_packets);
+  const bytes = num(s.dropped_bytes);
+  const count = num(s.blocked_count);
+  if (packets === null || bytes === null || count === null) return null;
+  return {
+    running: s.running,
+    blocked_count: count,
+    dropped_packets: packets,
+    dropped_bytes: bytes,
+    error: typeof s.error === 'string' ? s.error : null,
+  };
+}
+
+/** Is this package blocked in the NON-ROOT VPN tier? */
+export function isBlockedVpn(pkg: string, list: string[] | null): boolean {
+  return list !== null && list.includes(pkg);
+}
+
 /**
  * Parse `rootzd apps --json` stdout into the sizes map. Any deviation
  * from the contract (non-JSON, non-object, missing "sizes", non-numeric
