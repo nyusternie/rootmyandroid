@@ -206,11 +206,20 @@ fn rule_set(stack: &str, uid: u32, add: bool) -> Result<(), String> {
 
 /// Current uid of a package via its data dir (`stat -c %u`); None when
 /// the package has no user-0 data dir (not installed for this user).
+///
+/// PATH IS `/data/user/0/<pkg>` — NEVER `/data/data/<pkg>`: measured on
+/// redfin 2026-11-28, `/data/data` inside an APP's mount namespace is the
+/// isolated per-app view (Android app-data isolation: only the caller's
+/// own package is visible there, even as uid 0 — `stat` returns ENOENT
+/// for every other package). The main app invokes rootzd through su, and
+/// this fork's su runs commands in the caller's namespace. `/data/user/0`
+/// is the shared view — the same tree the `du` walk in apps.rs reads,
+/// which is proven to work from the app's su context (sizesOk=true live).
 fn uid_of(pkg: &str) -> Option<u32> {
     let out = Command::new("stat")
         .arg("-c")
         .arg("%u")
-        .arg(format!("/data/data/{pkg}"))
+        .arg(format!("/data/user/0/{pkg}"))
         .output()
         .ok()?;
     parse_uid(&String::from_utf8_lossy(&out.stdout))
