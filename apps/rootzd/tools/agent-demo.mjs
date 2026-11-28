@@ -147,6 +147,7 @@ const RULES = [
   { risk: Risk.DANGEROUS, key: 'kill', reason: 'SENDS a signal to a process.', matches: (t, v) => v === 'kill' || v === 'killall' || v === 'pkill' },
   { risk: Risk.DANGEROUS, key: 'mount', reason: 'MOUNTS/REMOUNTS a filesystem. (Bare mount with no arguments only lists and is NOT gated.)', matches: (t, v) => v === 'mount' && t.length > 1 },
   { risk: Risk.DANGEROUS, key: 'iptables', reason: 'REWRITES the device firewall — a bad rule can cut the network.', matches: (t, v) => v === 'iptables' },
+  { risk: Risk.DANGEROUS, key: 'ip6tables', reason: 'REWRITES the device firewall (IPv6) — same binary as iptables on-device; without this the v6 stack bypasses the iptables ruling.', matches: (t, v) => v === 'ip6tables' },
   { risk: Risk.CAUTION, key: 'settings put', reason: 'CHANGES a system setting.', matches: (t, v) => v === 'settings' && t[1] === 'put' },
   { risk: Risk.CAUTION, key: 'setprop', reason: 'CHANGES a runtime system property.', matches: (t, v) => v === 'setprop' },
   { risk: Risk.CAUTION, key: 'device_config put', reason: 'CHANGES a DeviceConfig flag.', matches: (t, v) => v === 'device_config' && ['put', 'delete'].includes(t[1]) },

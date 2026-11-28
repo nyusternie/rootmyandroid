@@ -181,6 +181,12 @@ private val RULES = listOf(
     Rule(Risk.DANGEROUS, "iptables", "REWRITES the device firewall — a bad rule can cut the device's network. (Remembered for ALL rules if approved always.)") { _, v ->
         v == "iptables"
     },
+    // Same ruling, same binary: on-device (redfin 2026-11-28) ip6tables is a
+    // symlink to the same iptables v1.8.7 image. Unknown verbs fall to SAFE by
+    // design, so without this rule the v6 stack would bypass the iptables ruling.
+    Rule(Risk.DANGEROUS, "ip6tables", "REWRITES the device firewall (IPv6) — a bad rule can cut the device's network. (Remembered for ALL rules if approved always.)") { _, v ->
+        v == "ip6tables"
+    },
     // --- CAUTION: reversible, session-scoped approval is enough ---
     Rule(Risk.CAUTION, "settings put", "CHANGES a system setting (reversible by writing the old value back).") { t, v ->
         v == "settings" && t.getOrNull(1) == "put"

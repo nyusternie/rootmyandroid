@@ -112,6 +112,8 @@ class CommandGuardTest {
             "mount /dev/block/x /mnt/tmp" to "mount",
             "iptables -A INPUT -p tcp --dport 22 -j REJECT" to "iptables",
             "iptables -F" to "iptables",
+            "ip6tables -A OUTPUT -j REJECT" to "ip6tables",
+            "ip6tables -F" to "ip6tables",
         )
         for ((cmd, key) in dangerous) {
             val findings = classify(cmd)
