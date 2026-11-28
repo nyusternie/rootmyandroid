@@ -252,10 +252,19 @@ class AppsModule(reactContext: ReactApplicationContext) :
    * block on a full pipe.
    */
   private fun suRootzd(args: String, promise: Promise) {
+    // Canonical module path, NOT a bare name: `su -c "rootzd …"` fails
+    // with "rootzd: not found" even after the grant — the root shell's
+    // PATH does not include /data/adb (measured on redfin 2026-11-28:
+    // the same bare-name call through su 10269 fails; the full path runs).
+    // /data/adb/modules/rootzd/rootzd is the Magisk module layout this
+    // app's own docs (AGENTS.md) and CI module zip ship — stable across
+    // module updates.
     Thread {
       var process: Process? = null
       try {
-        process = Runtime.getRuntime().exec(arrayOf("su", "-c", "rootzd $args"))
+        process =
+          Runtime.getRuntime()
+            .exec(arrayOf("su", "-c", "/data/adb/modules/rootzd/rootzd $args"))
         val timedOut = booleanArrayOf(false)
         val held = process
         val watchdog = Thread {
