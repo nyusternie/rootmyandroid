@@ -1333,11 +1333,14 @@ function AppsScreen() {
 
   // Root-tier sizes: one rootzd read-only call on mount. No root or no
   // rootzd → honest "unknown" sizes everywhere, never invented numbers.
-  useEffect(() => {
-    let alive = true;
+  // `sizesTried` gates the retry row: the first su call pops Magisk's
+  // superuser prompt with a 10 s watchdog — if the holder grants after
+  // the watchdog fired, the retry row re-runs the read-only query.
+  const [sizesTried, setSizesTried] = useState(false);
+  const loadSizes = () => {
+    setSizesTried(true);
     Promise.resolve(AppsModule?.rootzdApps?.())
       .then((out) => {
-        if (!alive) return;
         const parsed = parseRootzdAppsJson(String(out ?? ''));
         if (parsed) {
           setSizes(parsed);
@@ -1345,9 +1348,9 @@ function AppsScreen() {
         }
       })
       .catch(() => {});
-    return () => {
-      alive = false;
-    };
+  };
+  useEffect(() => {
+    loadSizes();
   }, []);
 
   const closeDetail = () => {
@@ -1401,6 +1404,16 @@ function AppsScreen() {
           <Badge label={`${summary.system} system`} />
           {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
         </View>
+      ) : null}
+      {!sizesOk && sizesTried ? (
+        <TouchableOpacity
+          className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
+          onPress={loadSizes}
+        >
+          <Text className="text-[13px] text-accent">
+            Retry loading data sizes with root (rootzd)
+          </Text>
+        </TouchableOpacity>
       ) : null}
       <TextInput
         className="mb-3 rounded-lg border border-border px-3 py-2.5 text-[13px] text-text"
