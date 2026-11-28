@@ -69,16 +69,45 @@ product name untranslated).
   (`com.rootmyandroid.rootz`, Kotlin; uid 2000 wireless-ADB lane,
   CommandGuard lives there); rootzd = the Rust root-tier daemon (uid 0).
 
-## 4. Verification plan for the deploy
+## 4. Verification — ALL PASSED LIVE 2026-11-28 on redfin
 
-1. CI cargo tests (auto-run on push) — the guard port, scanner
-   line-start fix, LineGuard machine, and heartbeat pure parts are
-   unit-tested; web CI gates the page.
-2. Dispatch `rootzd.yml` → install `rootzd-magisk-module-v26.11.29.zip`
-   → reboot → the boot lane must come up env-free (v26.11.28 precedent).
-3. Live: (a) the `/harness` page must show rootzd's row LIVE (heartbeat
-   arriving — check `POST /v1/harness/agents/list`); (b) a DESTRUCTIVE
-   probe line (`rm -rf /data/local/tmp/…`) must be REFUSED with the
-   app-parity text and never execute; (c) `$STATE_DIR/audit.log` must
-   carry the decision lines; (d) a SAFE probe line still executes as
-   root; (e) the model chat still works end-to-end.
+CI: 50 tests green (the guard port, scanner line-start fix, LineGuard
+machine, heartbeat pure parts — plus two test-expectation corrections
+where the Kotlin parity was on the implementation side, not the test
+side). Web CI green; **https://rootmyandroid.com/command-guard is live
+(HTTP 200)** with the footer link in all four locales.
+
+Deployed `rootzd-magisk-module-v26.11.29.zip` (sha256-verified) and
+rebooted: the module started rootzd uid 0 with **zero env vars** (the
+earlier boot-lane precedent held). One environmental note: the phone was
+on a captive-portal guest Wi-Fi for a while — the heartbeat and lane
+armed correctly and retried cleanly ("connection reset" loops, exactly
+the designed failure mode), then landed within one cycle of the network
+healing:
+
+- **Heartbeat:** `heartbeat posted (200)`; `POST /v1/harness/agents/list`
+  returns rootzd's own row LIVE — Pixel 5 (redfin), Android 14, Rootz
+  Agent, and an HONEST snapshot: `status: stopped`, `model: unknown`,
+  `resident: 0` (llama-server was not running; on-demand), no invented
+  numbers.
+- **Relay lane:** `relay tunnel up (device 4a53a0d1262d)`.
+- **Guard, SAFE:** `id` → `uid=0(root) context=u:r:magisk:s0`, full
+  round-trip `exit 0`.
+- **Guard, DESTRUCTIVE:** `rm -rf /data/local/tmp/guard-canary-dir` →
+  refused with the exact app text — "blocked by on-device CommandGuard
+  (risk: DESTRUCTIVE) — gated commands need the device holder's
+  interactive approval (a later build)"; nothing executed.
+- **Guard, CAUTION canary:** `settings put global guard_canary_test 1` →
+  refused (risk: CAUTION); the read-back `settings get …` returns
+  **null** — proof the write never happened.
+- **Audit log:** `$STATE_DIR/audit.log` carries session opens, both
+  refusals (`key=rm -r/-f`, `key=settings put`) and the SAFE allows.
+- **Model chat:** llama-server was NOT running; the request started it on
+  demand (progress stderr visible) and returned the model answer with
+  `exit{0}` — full round-trip on the guarded build.
+
+**Thermal fix (follow-up commit):** the first snapshots reported
+`thermal: "severe"` on an idle phone — the redfin `soc` thermal zone is a
+dummy reporting a fixed **274 °C** (measured). The zone scan now skips
+readings over 120 °C as implausible and the mapping is a tested pure
+function; the honest label for an idle redfin is `nominal`.

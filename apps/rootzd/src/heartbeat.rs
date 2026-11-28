@@ -109,17 +109,30 @@ fn thermal_label() -> String {
             let path = entry.path().join("temp");
             if let Ok(text) = std::fs::read_to_string(&path) {
                 if let Ok(milli) = text.trim().parse::<i64>() {
-                    hottest = Some(hottest.map_or(milli, |h| h.max(milli)));
+                    // Skip implausible readings: dummy zones exist (the
+                    // redfin `soc` zone reports a fixed 274 °C — measured
+                    // 2026-11-28); anything over 120 °C is treated as
+                    // sensor garbage, not a real temperature.
+                    if (0..=120_000).contains(&milli) {
+                        hottest = Some(hottest.map_or(milli, |h| h.max(milli)));
+                    }
                 }
             }
         }
     }
+    thermal_from_hottest(hottest).into()
+}
+
+/// The zone-millidegrees → label mapping, pure for tests. Thresholds are
+/// rootzd's own (documented divergence from the app's framework labels —
+/// a plain Linux process has no PowerManager).
+fn thermal_from_hottest(hottest: Option<i64>) -> &'static str {
     match hottest {
-        Some(milli) if milli >= 70_000 => "severe".into(),
-        Some(milli) if milli >= 60_000 => "moderate".into(),
-        Some(milli) if milli >= 45_000 => "light".into(),
-        Some(_) => "nominal".into(),
-        None => "unknown".into(),
+        Some(milli) if milli >= 70_000 => "severe",
+        Some(milli) if milli >= 60_000 => "moderate",
+        Some(milli) if milli >= 45_000 => "light",
+        Some(_) => "nominal",
+        None => "unknown",
     }
 }
 
@@ -327,6 +340,15 @@ mod tests {
         assert_eq!(profile.quantization, "Q8_0");
         assert_eq!(profile.parameters_b, 0.0);
         assert_eq!(profile.resident_gib, 0.0);
+    }
+
+    #[test]
+    fn thermal_mapping_thresholds() {
+        assert_eq!(thermal_from_hottest(Some(74_000)), "severe");
+        assert_eq!(thermal_from_hottest(Some(65_000)), "moderate");
+        assert_eq!(thermal_from_hottest(Some(50_000)), "light");
+        assert_eq!(thermal_from_hottest(Some(36_100)), "nominal");
+        assert_eq!(thermal_from_hottest(None), "unknown");
     }
 
     #[test]

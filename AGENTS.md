@@ -1042,7 +1042,9 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   `docs/HANDOFF-REPLY-2026-11-10-relay-hibernation.md`,
   `docs/HANDOFF-2026-11-10-relay-hibernation-validation.md`.
 - **Guard + audit + heartbeat (v26.11.29, owner orders 2026-11-28 —
-  all VERIFIED on the shipped build):** rootzd sessions are now GUARDED —
+  ALL VERIFIED LIVE 2026-11-28, evidence in
+  `docs/HANDOFF-2026-11-28-rootzd-guard-heartbeat.md` §4):** rootzd
+  sessions are now GUARDED —
   `guard.rs` is the 1:1 port of the app's CommandGuard.kt (same segments,
   same gated-verb table, same decide), hooked per complete stdin line in
   the session pump; fail-closed refusals carry the app's exact stderr
