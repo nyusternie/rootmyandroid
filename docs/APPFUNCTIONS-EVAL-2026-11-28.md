@@ -143,17 +143,53 @@ NEVER exposed: account creation/linking (the 16-digit account number is
   encrypted backup upload (write path carrying credentials), QR
   pairing. Read-only status only.
 
-### Recommendation
+### Decision record (owner, 2026-11-28): agreed — implement in Root My
+Android, folded into the Play-push train.
 
-**Yes — implement, but as part of the Play-push release train, not
-now.** Fold a read-only trio into the same release that first lists the
-app on Play (it shares the preview application anyway); exact-pin
-androidx.appfunctions + compiler (rule 8); inert below 16; live-verify
-registration with `adb shell cmd app_function list-app-functions --
-package com.rootmyandroid` on an Android 16 device (borrowed or
-blackhost emulator) BEFORE the listing ships — the
-verify-before-push rule applies, and none of our fleet (redfin 14,
-blueline 12) can exercise it today.
+### Fresh facts from the same day's sizing pass
+
+- **androidx.appfunctions hit `1.0.0` STABLE on 2026-11-18** (Google
+  Maven metadata; the docs page still labels the platform API
+  "experimental preview"). The churn objection weakened; the pin
+  target is `1.0.0`.
+- **apps/android has NO KSP plugin yet** (Kotlin 2.2.0,
+  kotlin-gradle-plugin classpath only). The appfunctions schema
+  generator is a KSP processor (`appfunctions-compiler`), so the wiring
+  is a build-system change, not just new deps: add the KSP gradle plugin
+  version-matched to Kotlin 2.2.0 (KSP releases are Kotlin-coupled),
+  then exact-pin `androidx.appfunctions:appfunctions` and
+  `…:appfunctions-compiler` at 1.0.0.
+- F-Droid impact: mid-review perturbation is the reason NOT to rush —
+  MR !58486 is live and "mostly ready" (linsui note 4304345948); a new
+  dep tree would force the next fdroiddata recipe cycle + full rule-13a
+  preflight for a feature that is inert everywhere today.
+
+### Trigger + gates (the answer to "anything to do now?")
+
+**Trigger: the Play push being scheduled, OR a v16 device landing in
+our hands — whichever comes first.** Not before: the code is ~a day's
+work with the design already pinned here, and their pi-style agent
+skill (license-check its LICENSE.txt before committing any of its text)
+automates discovery/KDoc/testing when we start.
+
+The full gate for that task, in order:
+1. Kotlin: `AppFunctionService` + the read-only trio + KDoc + exact
+   pins (KSP plugin matched to 2.2.0, appfunctions 1.0.0).
+2. CI: both flavors compile; fdroid gating untouched (0 Guru chips,
+   no UI, no billing).
+3. fdroid preflight (repo rule 13a): scanner ERROR count 0 with the
+   new dep tree; recipe + scanignore re-checked for the next release.
+4. redfin (14): non-regression smoke — app works normally, the
+   functions are provably inert (`cmd app_function` does not even exist
+   on 14).
+5. Android 16 device/emulator: `adb shell cmd app_function
+   list-app-functions --package com.rootmyandroid` shows the trio
+   registered — THE live-verify gate; must pass BEFORE any Play /
+   preview submission, not before the code lands dark.
+
+Until the trigger fires: nothing further to build. The design, pins,
+and gates live here so whoever picks it up starts at step 1, not at
+research.
 
 License note: the AppFunctions skill is Google-authored with its own
 LICENSE.txt (check before copying any of its text into our repo);
