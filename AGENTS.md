@@ -1041,20 +1041,31 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   Paper trail: `docs/HANDOFF-2026-11-10-relay-hibernation.md`,
   `docs/HANDOFF-REPLY-2026-11-10-relay-hibernation.md`,
   `docs/HANDOFF-2026-11-10-relay-hibernation-validation.md`.
+- **Guard + audit + heartbeat (v26.11.29, owner orders 2026-11-28 —
+  all VERIFIED on the shipped build):** rootzd sessions are now GUARDED —
+  `guard.rs` is the 1:1 port of the app's CommandGuard.kt (same segments,
+  same gated-verb table, same decide), hooked per complete stdin line in
+  the session pump; fail-closed refusals carry the app's exact stderr
+  text; the first control byte degrades the session to raw mode (audited).
+  `$STATE_DIR/audit.log` (0600, 5 MiB rollover) records every decision.
+  A heartbeat thread posts the free `/v1/harness/heartbeat` snapshot every
+  60 s for rootzd's OWN device row (HarnessHeartbeat.kt parity; thermal is
+  zone-mapped — documented divergence). Public documentation lives at
+  **`/command-guard`** (content page, zero-JS, FAQPage schema mirroring
+  the visible FAQ). The abandoned 2026-11-10 rootzd identity was revoked
+  from its test account (HTTP 204, permanent).
 - **Open items:** no device-list endpoint yet (`/terminal` takes the
   device_id manually — API-team handoff still open,
-  `apps/rootzd/docs/relay-api-todo-2026-11-10.md`); the audit log and an
-  operator-facing revoke endpoint are NOT in this build (`src/main.rs`
-  header); the daemon silently drops undecodable inner frames — a one-line
-  diagnostic log is PROPOSED, awaiting owner ruling (do not add unruled);
-  a real PTY (forkpty) replaces the piped sh in a later release; rootzd
-  sessions are an UNGUARDED root shell (CommandGuard is app-only) — a
-  rootzd-side guard is PROPOSED, awaiting owner ruling; a rootzd heartbeat
-  writer for its own `/harness` row (the app writes only its own device_id)
-  is PROPOSED, awaiting owner ruling. The app's parked-403 copy
-  ("unpair it in account settings to reuse this identity",
-  `RelayDaemon.kt`) contradicts the permanent-revoke ruling — flag, not
-  fixed.
+  `apps/rootzd/docs/relay-api-todo-2026-11-10.md`); an operator-facing
+  revoke endpoint is NOT in this build (`src/main.rs` header — the local
+  audit log shipped in v26.11.29); the daemon silently drops undecodable
+  inner frames — a one-line diagnostic log is PROPOSED, awaiting owner
+  ruling (do not add unruled); a real PTY (forkpty) replaces the piped sh
+  in a later release; the interactive approval flow for relay lanes (the
+  dialog equivalent for gated commands) is the roadmap item for BOTH
+  daemons. The app's parked-403 copy ("unpair it in account settings to
+  reuse this identity", `RelayDaemon.kt`) contradicts the
+  permanent-revoke ruling — flag, not fixed.
 
 ## On-device LLM agent harness (Lane B — demo stage, 2026-11-12)
 

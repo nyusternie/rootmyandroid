@@ -20,6 +20,7 @@ const common: typeof en = {
   footerLegal: 'Правовая информация',
   footerScan: 'Сканирование',
   footerGuides: 'Гайды',
+  footerCommandGuard: 'CommandGuard',
   footerWhy: 'Зачем рутировать?',
   footerRoms: 'Прошивки',
   footerDevices: 'Устройства',

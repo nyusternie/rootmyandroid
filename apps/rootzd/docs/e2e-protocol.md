@@ -177,6 +177,29 @@ rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
   `closing`; rootzd EOFs the shell and marks the session done) — the
   client re-handshakes for the next turn, per §4.
 
+### 3.2 rootzd stdin guard + audit (v26.11.29, owner order 2026-11-28)
+
+- Every COMPLETE stdin line is classified through `guard.rs` — the 1:1
+  port of the app's CommandGuard.kt (splitSegments, env-assignment
+  stripping, the gated-verb table, decide) — BEFORE it reaches the shell.
+  The `__harness_model__` line (§3.1) is intercepted first and never
+  reaches the guard or the shell (protocol command; same ordering as the
+  app's execLine).
+- **Fail-closed:** rootzd has no interactive approval surface, so every
+  gated line (CAUTION and up) is REFUSED with the app's exact stderr
+  text; the line is dropped and the session continues. Public docs:
+  https://rootmyandroid.com/command-guard.
+- **Raw mode:** the first control byte (anything below 0x20 except `\n`/
+  `\r`, plus 0x7f) — Ctrl+C, escape sequences, tabs — or a forming line
+  over 1 MiB flushes the buffer and switches the session to raw
+  pass-through for its remainder: interactive input cannot be
+  line-guarded without breaking the terminal. The transition is
+  audit-logged.
+- **Audit log:** `$STATE_DIR/audit.log` (mode 0600), one line per
+  session open, every guard decision (allow and refused, with risk +
+  pattern key), and every raw-mode transition. Rollover at 5 MiB to
+  `audit.log.1`. Local to the device; it never leaves it.
+
 ## 4. Session lifecycle
 
 - One piped `/system/bin/sh` per session (same bridge as the v26.11.8
@@ -204,6 +227,14 @@ rootzd-specific behavior (v26.11.28, owner rulings 2026-11-27/28):
   bootstrap/dev override; when it is unset, rootzd reads the account from
   the `paired` marker, so a paired device boots straight onto the relay
   with no environment and no manual steps.
+- **Harness heartbeat (owner order 2026-11-28):** a daemon thread posts
+  the registry snapshot to `POST /v1/harness/heartbeat` every 60 s (free
+  route; field parity with the app's HarnessHeartbeat.kt) whenever an
+  account is resolved. Divergence: the app reads the framework's
+  PowerManager thermal status; rootzd maps the hottest
+  `/sys/class/thermal` zone (m°C) conservatively (>70 severe, >60
+  moderate, >45 light, else nominal; unreadable → unknown) — documented,
+  not framework parity.
 - **Switching accounts = a fresh identity.** Server-side, a pubkey binds to
   exactly one account, and revoke is PERMANENT by design (owner ruling
   2026-11-09 — a revoked key can never re-pair). So to move rootzd to a

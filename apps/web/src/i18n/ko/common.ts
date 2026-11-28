@@ -19,6 +19,7 @@ const common: typeof en = {
   footerLegal: '법적 정보',
   footerScan: '스캔',
   footerGuides: '가이드',
+  footerCommandGuard: 'CommandGuard',
   footerWhy: '왜 루팅하나요?',
   footerRoms: '롬',
   footerDevices: '기기',

@@ -18,6 +18,7 @@ const common: typeof en = {
   footerLegal: '法律信息',
   footerScan: '扫描',
   footerGuides: '指南',
+  footerCommandGuard: 'CommandGuard',
   footerWhy: '为什么要 root？',
   footerRoms: 'ROM',
   footerDevices: '设备',

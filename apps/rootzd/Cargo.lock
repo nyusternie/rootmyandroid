@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "rootzd"
-version = "26.11.28"
+version = "26.11.29"
 dependencies = [
  "base64",
  "chacha20poly1305",

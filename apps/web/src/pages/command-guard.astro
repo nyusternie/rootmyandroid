@@ -1,0 +1,266 @@
+---
+// src/pages/command-guard.astro — public documentation for CommandGuard,
+// the on-device command safety layer (owner order 2026-11-28: "We MUST
+// document CommandGuard"). CONTENT page: zero JavaScript (AGENTS.md rule 4).
+// Everything on this page is sourced from the shipped code — the gated-verb
+// table, risk classes, approval model and refusal texts are verbatim from
+// apps/rootz/app/src/main/java/com/rootmyandroid/rootz/CommandGuard.kt (the
+// source of truth) and its rootzd port apps/rootzd/src/guard.rs. Do not
+// edit this page's behavior claims without changing the code first.
+import Base from '../layouts/Base.astro'
+
+const cellClass = 'border border-line px-3 py-[0.6rem] align-top'
+const headClass = 'border border-line bg-raise px-3 py-[0.6rem] align-top text-left'
+
+const destructive = [
+  ['pm clear', 'Erases all data of the target app — settings, accounts, files. This is a wipe.'],
+  ['pm uninstall', 'Removes the target app and its data from the device.'],
+  ['rm with -r/-R/-f', 'Deletes files recursively and/or with force. Gone means gone.'],
+  ['dd of=', 'Raw block-level write. Can overwrite partitions and brick the device.'],
+  ['mkfs', 'Formats a filesystem. Irreversible.'],
+  ['wipe', 'Wipes device data partitions.'],
+  ['fastboot', 'Bootloader-level flash/unlock — unlock wipes the device.'],
+  ['recovery --wipe_data', 'Boots into recovery to wipe user data.'],
+]
+
+const dangerous = [
+  ['rm (plain)', 'Deletes the named file(s).'],
+  ['am force-stop', 'Force-kills the target app — unsaved state in it is lost.'],
+  ['pm disable-user / disable', 'Disables the target app until re-enabled.'],
+  ['kill / killall / pkill', 'Sends a signal to a process — can kill apps or system services.'],
+  ['mount (with arguments)', 'Mounts/remounts a filesystem — system modification. Bare `mount` only lists mounts and is not gated.'],
+]
+
+const caution = [
+  ['settings put', 'Changes a system setting (reversible by writing the old value back).'],
+  ['setprop', 'Changes a runtime system property.'],
+  ['device_config put/delete', 'Changes a DeviceConfig flag.'],
+  ['appops set', 'Changes an AppOps permission for an app.'],
+  ['pm enable', 'Re-enables a disabled app.'],
+  ['pm suspend/unsuspend/trim-caches', 'Changes package state.'],
+  ['svc', 'Toggles radios/services (wifi, data, bluetooth…).'],
+  ['reboot', 'Reboots the device (or into a named mode).'],
+  ['logcat -c / --clear', 'Clears the log buffer — destroys log evidence.'],
+  ['input', 'Injects keys/taps into the foreground app — acts on your behalf.'],
+  ['su', 'Requests privilege escalation — may trigger the root-manager prompt.'],
+  ['sh / bash / *.sh', 'Runs an arbitrary script — the guard cannot see inside it.'],
+]
+
+const faq = [
+  {
+    q: 'What is CommandGuard?',
+    a: 'A safety layer that runs inside our own software on your device. Before any shell command executes — whether you type it in the Rootz terminal or our on-device AI agent proposes it — CommandGuard splits the line into individual commands, classifies each against a small table of known-risky verbs, and either lets it run, asks for your confirmation, or refuses it. Data-wiping commands are never allowed without a fresh, explicit confirmation that names the exact consequence.',
+  },
+  {
+    q: 'Can I turn CommandGuard off?',
+    a: 'No. It is part of how the Rootz terminal and the rootzd daemon handle commands, not an optional mode. Approvals you grant are remembered (reversible changes for the session, or always, at your choice) — but wipes are re-confirmed every single time by design. A remote session with no dialog available fails closed: gated commands are refused instead of silently run.',
+  },
+  {
+    q: 'What happens when a command is blocked on a remote session?',
+    a: 'The command never runs. You get the exact refusal text back on the error channel — for example: "blocked by on-device CommandGuard (risk: DESTRUCTIVE) — gated commands need the device holder\'s interactive approval (a later build)". On rootzd every decision, allowed or refused, is also written to a local audit log on the device itself; nothing about your commands leaves the device for logging purposes.',
+  },
+  {
+    q: 'Why do unknown commands pass as SAFE?',
+    a: 'Because a terminal cannot enumerate the world: no finite list covers every binary and script on every device, and nagging with a confirmation dialog on every unfamiliar command trains people to click through without reading. CommandGuard gates the verbs that are known-dangerous on Android — the wipes, the format tools, the raw block writes — and deliberately stays small. The trade-off is stated openly: an unusual destructive command is not in the table; the confirmation dialog and the audit trail are the next layers, not a substitute for your own judgment.',
+  },
+  {
+    q: 'Where exactly does CommandGuard run?',
+    a: 'In the Rootz app (the relay daemon lane on non-rooted phones — every remote command, running as the unprivileged shell user) and, since rootzd v26.11.29, in the rootzd daemon on rooted phones. On rootzd the persistent shell means lines are checked as they are typed; the moment interactive control input appears (Ctrl+C, escape sequences), the session switches to raw pass-through and that switch is recorded in the audit log — interactive terminals cannot be line-guarded without breaking them, and we say so rather than pretend otherwise.',
+  },
+]
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+---
+
+<Base
+  title="CommandGuard — the Safety Layer That Screens Every Root Command"
+  description="CommandGuard inspects every shell command before it runs — in the Rootz terminal, the rootzd daemon, and the on-device AI agent. Wipes and destructive commands need your explicit confirmation; remote sessions fail closed. The full gated-verb table and risk classes, documented."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container relative">
+      <h1>CommandGuard <span class="hl text-accent">— every command, screened.</span></h1>
+      <p class="lede mt-4 max-w-3xl">
+        Root access means a shell can do anything — including erasing things you
+        meant to keep. CommandGuard is the safety layer inside our own software
+        that inspects every shell command before it runs: in the Rootz
+        terminal, in the rootzd daemon on rooted phones, and in front of our
+        on-device AI agent. Wipes never run without a fresh confirmation that
+        names the exact consequence.
+      </p>
+      <div class="row mt-7">
+        <a class="btn btn-primary" href="/rootz">The Rootz terminal</a>
+        <a class="btn" href="/harness">The on-device agent</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pt-10 pb-8">
+    <h2>How a command is judged</h2>
+    <div class="grid-3 mt-6">
+      <div class="panel">
+        <h3>1 · Split</h3>
+        <p class="muted">
+          Your line is split into individual commands on shell operators —
+          <code>; &amp;&amp; || |</code> — with quotes respected, so
+          <code>echo "a;b"</code> stays one command. Leading
+          <code>VAR=value</code> assignments are stripped so the real verb is
+          what gets classified.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>2 · Classify</h3>
+        <p class="muted">
+          Each command is matched against a small, deliberate table of
+          known-risky verbs (below). The riskiest segment of the line is the
+          one that decides — a safe read piped into a wipe is a wipe.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>3 · Decide</h3>
+        <p class="muted">
+          Safe commands run. Known-risky ones ask first. Wipes are never
+          remembered — every one is re-confirmed, every time, even if you
+          approved the same command before.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <h2>The four risk classes</h2>
+    <div class="grid-2 mt-6">
+      <div class="panel">
+        <h3 class="text-ok">SAFE</h3>
+        <p class="muted">
+          Reads and ordinary commands — <code>getprop</code>,
+          <code>ls</code>, <code>cat</code>. Auto-allowed. Anything the table
+          does not recognize lands here by design (see the FAQ for why).
+        </p>
+      </div>
+      <div class="panel">
+        <h3 class="text-accent">CAUTION</h3>
+        <p class="muted">
+          Reversible system changes — <code>setprop</code>,
+          <code>svc</code>, <code>reboot</code>. Approved once, remembered for
+          the session; "always allow" is offered.
+        </p>
+      </div>
+      <div class="panel">
+        <h3 class="text-warn">DANGEROUS</h3>
+        <p class="muted">
+          Significant but recoverable state changes — plain
+          <code>rm</code>, <code>am force-stop</code>, <code>mount</code>.
+          Needs "always allow" (persisted) to stop asking.
+        </p>
+      </div>
+      <div class="panel">
+        <h3 class="text-danger">DESTRUCTIVE</h3>
+        <p class="muted">
+          Irreversible loss — <code>pm clear</code>, <code>rm -rf</code>,
+          <code>dd of=</code>, <code>mkfs</code>, bootloader unlock.
+          Never auto-allowed, never remembered.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <h2>The gated-verb table</h2>
+    <p class="muted mt-3 max-w-3xl">
+      The exact verbs CommandGuard gates, with the consequence text the
+      confirmation dialog shows. This table lives in the shipped code
+      (<code>CommandGuard.kt</code> in the Rootz app, mirrored in the rootzd
+      daemon and in our agent driver) — this page documents it, it does not
+      define it.
+    </p>
+
+    <div class="panel mt-6 overflow-x-auto">
+      <table class="w-full border-collapse text-[0.9rem]">
+        <thead>
+          <tr>
+            <th class={headClass}>Command</th>
+            <th class={headClass}>Why it is gated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {destructive.map(([cmd, reason]) => (
+            <tr>
+              <td class={cellClass}><code class="text-danger">{cmd}</code></td>
+              <td class={cellClass}>{reason}</td>
+            </tr>
+          ))}
+          {dangerous.map(([cmd, reason]) => (
+            <tr>
+              <td class={cellClass}><code class="text-warn">{cmd}</code></td>
+              <td class={cellClass}>{reason}</td>
+            </tr>
+          ))}
+          {caution.map(([cmd, reason]) => (
+            <tr>
+              <td class={cellClass}><code class="text-accent">{cmd}</code></td>
+              <td class={cellClass}>{reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <h2>Remote sessions fail closed</h2>
+    <div class="grid-2 mt-6">
+      <div class="panel">
+        <h3>No dialog? No execution.</h3>
+        <p class="muted">
+          A command typed into a web page reaches the device over an
+          end-to-end-encrypted relay. There is no confirmation dialog on that
+          path yet — so instead of silently running a gated command, the
+          device refuses it and answers with the exact reason:
+          <em>"blocked by on-device CommandGuard — gated commands need the
+          device holder's interactive approval (a later build)."</em>
+          An interactive approval flow for relay sessions is on the roadmap
+          for both daemons.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>The audit trail</h3>
+        <p class="muted">
+          On rootzd (rooted phones), every decision — allowed or refused —
+          and every transition to raw pass-through is appended to a local
+          audit log on the device, owner-readable only. It records what was
+          asked and what was decided; it never leaves the device.
+        </p>
+      </div>
+    </div>
+    <p class="muted mt-4 max-w-3xl">
+      One honest limitation, stated plainly: rootzd gives you a real
+      interactive shell, and interactive input (control keys, escape
+      sequences) cannot be line-checked without breaking the terminal. Lines
+      are guarded as you type them; the first control key switches that
+      session to raw pass-through, the switch is written to the audit log,
+      and the strongest mode remains the app's one-shot line execution,
+      where each line is fully classified before it ever runs.
+    </p>
+  </section>
+
+  <section class="container pb-14">
+    <h2>Questions</h2>
+    <div class="mt-6 flex flex-col gap-3">
+      {faq.map((f) => (
+        <details class="panel">
+          <summary class="cursor-pointer font-semibold">{f.q}</summary>
+          <p class="muted mt-3">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>

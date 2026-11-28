@@ -44,16 +44,16 @@ const JITTER_MS: u64 = 250;
 pub struct RelayConfig {
     api_base: String,
     relay_ws: String,
-    account: Option<String>,
 }
 
 impl RelayConfig {
-    /// Env overrides for dev (ROOTZD_API / ROOTZD_RELAY / ROOTZD_ACCOUNT).
+    /// Env overrides for dev (ROOTZD_API / ROOTZD_RELAY). The account is
+    /// resolved separately via [resolve_account] (ROOTZD_ACCOUNT env,
+    /// else the paired marker — owner ruling 2026-11-27).
     pub fn from_env() -> RelayConfig {
         RelayConfig {
             api_base: std::env::var("ROOTZD_API").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| DEFAULT_API.to_string()),
             relay_ws: std::env::var("ROOTZD_RELAY").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| DEFAULT_RELAY.to_string()),
-            account: std::env::var("ROOTZD_ACCOUNT").ok().filter(|v| !v.is_empty()),
         }
     }
 }
@@ -70,18 +70,12 @@ enum Outcome {
 
 /// The relay lane: runs forever; every failure path loops or parks.
 pub fn run(cfg: RelayConfig, identity: Identity, tier_name: &'static str, version: &'static str) {
-    let account = match &cfg.account {
-        Some(a) => a.clone(),
-        None => match paired_account() {
-            Some(a) => {
-                eprintln!("rootzd: ROOTZD_ACCOUNT unset — using the paired account from the state dir");
-                a
-            }
-            None => {
-                eprintln!("rootzd: ROOTZD_ACCOUNT not set and no paired marker — relay tunnel disabled, LAN only");
-                park();
-            }
-        },
+    let account = match resolve_account() {
+        Some(a) => a,
+        None => {
+            eprintln!("rootzd: ROOTZD_ACCOUNT not set and no paired marker — relay tunnel disabled, LAN only");
+            park();
+        }
     };
     let device_name = device_model();
     let mut backoff = BACKOFF_INIT;
@@ -247,6 +241,19 @@ fn post_json(cfg: &RelayConfig, path: &str, body: &serde_json::Value) -> Result<
             Err(Outcome::Retry)
         }
     }
+}
+
+/// The account for this daemon (owner ruling 2026-11-27): ROOTZD_ACCOUNT
+/// env (the bootstrap/dev override), else the paired marker written by
+/// [ensure_paired] — boots are self-sufficient, no env needed at start.
+/// Shared by the relay lane and the harness heartbeat thread.
+pub(crate) fn resolve_account() -> Option<String> {
+    if let Ok(account) = std::env::var("ROOTZD_ACCOUNT") {
+        if !account.is_empty() {
+            return Some(account);
+        }
+    }
+    paired_account()
 }
 
 /// Fallback account source (owner ruling 2026-11-27): with ROOTZD_ACCOUNT

@@ -68,6 +68,9 @@ pub fn spawn(
         sid.clone(),
         Inner::SessionInfo { name: device_name, tier: tier_name.to_string(), version: version.to_string() },
     ));
+    // Operator-side audit trail (audit.rs): one line per session open,
+    // every guard decision, and every raw-mode transition.
+    crate::audit::event(&format!("session open tier={tier_name} version={version}"));
 
     // client stdin -> shell — model lines are intercepted en route
     // (docs/e2e-protocol.md §3.1) and never reach the shell.
@@ -114,14 +117,18 @@ pub fn spawn(
 const MAX_MODEL_LINE: usize = 256 * 1024;
 
 /// Stdin router: forwards bytes to the shell unchanged EXCEPT lines that
-/// begin `__harness_model__` (docs/e2e-protocol.md §3.1), which are
-/// captured whole and never reach the shell. Everything else keeps raw
-/// byte forwarding — interactive terminal behavior is unchanged; at most
-/// the first 17 bytes of a line are held while they still match the marker
-/// prefix (flushed verbatim on mismatch).
+/// BEGIN `__harness_model__` (docs/e2e-protocol.md §3.1 — the app's
+/// `startsWith` parity: the marker only matches at a line START), which
+/// are captured whole and never reach the shell. Everything else keeps
+/// raw byte forwarding — interactive terminal behavior is unchanged; at
+/// most the first 17 bytes of a line are held while they still match the
+/// marker prefix (flushed verbatim on mismatch).
 struct ModelLineScanner {
     /// Bytes matching a marker prefix — forwarded verbatim on mismatch.
     held: Vec<u8>,
+    /// Next byte may start a new line (beginning of stream or after a
+    /// forwarded '\n'). Only when this is true may a marker match START.
+    line_start: bool,
     /// Full marker seen — accumulating the JSON line.
     in_model: bool,
     line: Vec<u8>,
@@ -141,46 +148,165 @@ enum Scan {
 
 impl ModelLineScanner {
     fn new() -> Self {
-        ModelLineScanner { held: Vec::new(), in_model: false, line: Vec::new() }
+        ModelLineScanner { held: Vec::new(), line_start: true, in_model: false, line: Vec::new() }
     }
 
     fn feed(&mut self, byte: u8) -> Scan {
         if self.in_model {
             if byte == b'\n' {
                 self.in_model = false;
+                self.line_start = true;
                 Scan::ModelLine(std::mem::take(&mut self.line))
             } else {
                 self.line.push(byte);
                 if self.line.len() > MAX_MODEL_LINE {
                     self.in_model = false;
+                    self.line_start = true;
                     self.line.clear();
                     Scan::ModelLineOverflow
                 } else {
                     Scan::Hold
                 }
             }
-        } else if self.held.len() < crate::harness::MARKER.len() {
-            if byte == crate::harness::MARKER[self.held.len()] {
-                self.held.push(byte);
-                Scan::Hold
-            } else {
-                let mut flush = std::mem::take(&mut self.held);
-                flush.push(byte);
-                Scan::Pass(flush)
-            }
-        } else {
+        } else if self.held.len() == crate::harness::MARKER.len() {
             // The held bytes completed the marker; this byte starts the
             // JSON line. An immediate '\n' is an empty (invalid) request —
             // Kotlin parity (empty jsonText fails to parse).
             self.held.clear();
             self.line.clear();
             if byte == b'\n' {
+                self.line_start = true;
                 Scan::ModelLine(Vec::new())
             } else {
                 self.in_model = true;
                 self.line.push(byte);
                 Scan::Hold
             }
+        } else if (self.line_start || !self.held.is_empty())
+            && self.held.len() < crate::harness::MARKER.len()
+            && byte == crate::harness::MARKER[self.held.len()]
+        {
+            // A marker prefix can only START at a line start (startsWith
+            // parity with the app); once started, continuation bytes extend
+            // it until match, mismatch (flush verbatim) or completion.
+            self.held.push(byte);
+            self.line_start = false;
+            Scan::Hold
+        } else if self.held.is_empty() {
+            self.line_start = byte == b'\n';
+            Scan::Pass(vec![byte])
+        } else {
+            let mut flush = std::mem::take(&mut self.held);
+            flush.push(byte);
+            self.line_start = byte == b'\n';
+            Scan::Pass(flush)
+        }
+    }
+}
+
+/// Cap on one guarded line before it is flushed and the session degrades to
+/// raw mode — a "line" this size is stream/binary usage, not a typed
+/// command (same rationale as MAX_MODEL_LINE).
+const MAX_GUARD_LINE: usize = 1024 * 1024;
+
+/// Per-session stdin line guard (owner order 2026-11-28): every COMPLETE
+/// line is classified through guard.rs BEFORE it reaches the shell, and
+/// refusals are answered with the app's exact stderr text. The first
+/// control byte (Ctrl+C, ESC sequences, tabs — 0x7f DEL) switches the
+/// session to RAW MODE: bytes then flow unexamined for the rest of the
+/// session, and the transition is audit-logged. Defense-in-depth for a
+/// persistent shell, honestly documented on /command-guard: the app's
+/// one-shot line execution is the stronger mode by construction, and the
+/// interactive approval flow for relay lanes is a later build for BOTH
+/// daemons (the app's relay lane is fail-closed the same way today).
+struct LineGuard {
+    raw: bool,
+    line: Vec<u8>,
+    sid: Vec<u8>,
+    outbound: SyncSender<Outbound>,
+}
+
+enum GuardScan {
+    /// Byte consumed into the forming line — nothing to forward yet.
+    Hold,
+    /// Forward these bytes to the shell verbatim.
+    Forward(Vec<u8>),
+    /// The completed line was REFUSED — the bytes must NOT reach the
+    /// shell; the client gets the app-parity refusal on stderr.
+    Refused,
+}
+
+impl LineGuard {
+    fn new(sid: Vec<u8>, outbound: SyncSender<Outbound>) -> Self {
+        LineGuard { raw: false, line: Vec::new(), sid, outbound }
+    }
+
+    fn feed(&mut self, byte: u8) -> GuardScan {
+        if self.raw {
+            return GuardScan::Forward(vec![byte]);
+        }
+        if byte == b'\n' || byte == b'\r' {
+            // Complete line: classify the CONTENT (terminator excluded);
+            // allowed lines forward verbatim including their terminator.
+            let line = std::mem::take(&mut self.line);
+            let text = String::from_utf8_lossy(&line);
+            let decision = crate::guard::decision_for(&text);
+            if decision.allow {
+                crate::audit::event(&format!(
+                    "guard allow risk={} :: {}",
+                    decision.risk.label(),
+                    text.trim_end()
+                ));
+                let mut forward = line;
+                forward.push(byte);
+                GuardScan::Forward(forward)
+            } else {
+                let worst = decision
+                    .findings
+                    .iter()
+                    .find(|f| f.risk == decision.risk)
+                    .map(|f| f.pattern_key)
+                    .unwrap_or("");
+                crate::audit::event(&format!(
+                    "guard REFUSED risk={} key={} :: {}",
+                    decision.risk.label(),
+                    worst,
+                    text.trim_end()
+                ));
+                // The app's exact refusal text (RelayDaemon.kt execLine).
+                let message = format!(
+                    "blocked by on-device CommandGuard (risk: {}) — gated \
+                     commands need the device holder's interactive approval (a later build)\n",
+                    decision.risk.label()
+                );
+                let _ = self.outbound.try_send((self.sid.clone(), Inner::stderr(message.as_bytes())));
+                GuardScan::Refused
+            }
+        } else if byte >= 0x20 && byte != 0x7f {
+            self.line.push(byte);
+            if self.line.len() > MAX_GUARD_LINE {
+                // Stream/binary usage — flush the buffer and degrade.
+                crate::audit::event("guard raw-mode: line exceeded 1 MiB (stream usage) — guard off for this session");
+                self.raw = true;
+                let mut forward = std::mem::take(&mut self.line);
+                forward.push(byte);
+                GuardScan::Forward(forward)
+            } else {
+                GuardScan::Hold
+            }
+        } else {
+            // Control byte (Ctrl+C, ESC, tab, DEL…): flush the forming
+            // line unguarded and degrade to raw mode for the session —
+            // interactive input cannot be line-guarded (documented on
+            // /command-guard; the audit trail records the transition).
+            crate::audit::event(&format!(
+                "guard raw-mode: control byte 0x{byte:02x}, {} buffered bytes flushed — guard off for this session",
+                self.line.len()
+            ));
+            self.raw = true;
+            let mut forward = std::mem::take(&mut self.line);
+            forward.push(byte);
+            GuardScan::Forward(forward)
         }
     }
 }
@@ -193,6 +319,7 @@ fn stdin_loop(
     done: Arc<AtomicBool>,
 ) {
     let mut scanner = ModelLineScanner::new();
+    let mut line_guard = LineGuard::new(sid.clone(), outbound.clone());
     // Pass-through bytes batched per relay chunk — raw forwarding stays
     // whole-chunk writes in the common case (no per-byte pipe syscalls).
     let mut passthrough: Vec<u8> = Vec::new();
@@ -200,7 +327,18 @@ fn stdin_loop(
         for &byte in &bytes {
             match scanner.feed(byte) {
                 Scan::Hold => {}
-                Scan::Pass(chunk) => passthrough.extend_from_slice(&chunk),
+                Scan::Pass(chunk) => {
+                    for &guard_byte in &chunk {
+                        match line_guard.feed(guard_byte) {
+                            GuardScan::Hold => {}
+                            GuardScan::Forward(data) => passthrough.extend_from_slice(&data),
+                            GuardScan::Refused => {
+                                // The refused line is dropped; earlier
+                                // buffered bytes still flush at chunk end.
+                            }
+                        }
+                    }
+                }
                 Scan::ModelLine(line) => {
                     // Flush anything buffered first (best effort — the chat
                     // itself does not need the shell), then handle the chat.
@@ -360,6 +498,112 @@ mod tests {
         let (out, models) = scan_all(&input);
         assert!(out.is_empty());
         assert!(models.is_empty());
+    }
+
+    #[test]
+    fn mid_line_marker_is_not_captured_app_startswith_parity() {
+        // The app checks startsWith(HARNESS_MODEL_PREFIX) — a marker in
+        // the MIDDLE of a line is an ordinary shell command there, and the
+        // Rust scanner must agree.
+        let (out, models) = scan_all(b"echo; __harness_model__{}\n");
+        assert_eq!(out, b"echo; __harness_model__{}\n".to_vec());
+        assert!(models.is_empty());
+    }
+
+    #[test]
+    fn marker_match_resumes_after_a_newline() {
+        // A line-start marker after an ordinary command still captures.
+        let (out, models) = scan_all(b"id\n__harness_model__{}\n");
+        assert_eq!(out, b"id\n".to_vec());
+        assert_eq!(models, vec![b"{}".to_vec()]);
+    }
+
+    /// Feed `input` through a LineGuard with a live outbound channel;
+    /// returns (forwarded bytes, refusal frames seen).
+    fn guard_all(input: &[u8]) -> (Vec<u8>, Vec<String>) {
+        let (tx, rx) = sync_channel::<Outbound>(64);
+        let mut guard = LineGuard::new(b"sid".to_vec(), tx.clone());
+        let mut forwarded = Vec::new();
+        for &byte in input {
+            match guard.feed(byte) {
+                GuardScan::Hold => {}
+                GuardScan::Forward(data) => forwarded.extend_from_slice(&data),
+                GuardScan::Refused => {}
+            }
+        }
+        drop(tx);
+        let mut refusals = Vec::new();
+        while let Ok((_, frame)) = rx.try_recv() {
+            if let Inner::Stderr { d } = frame {
+                // `d` is base64 on the wire (proto.rs) — decode for asserts.
+                if let Some(bytes) = crate::proto::b64d(&d) {
+                    refusals.push(String::from_utf8_lossy(&bytes).to_string());
+                }
+            }
+        }
+        (forwarded, refusals)
+    }
+
+    #[test]
+    fn safe_line_forwards_verbatim() {
+        let (forwarded, refusals) = guard_all(b"getprop ro.product.model\n");
+        assert_eq!(forwarded, b"getprop ro.product.model\n".to_vec());
+        assert!(refusals.is_empty());
+    }
+
+    #[test]
+    fn destructive_line_is_refused_not_forwarded() {
+        let (forwarded, refusals) = guard_all(b"pm clear com.example\n");
+        assert!(forwarded.is_empty());
+        assert_eq!(refusals.len(), 1);
+        assert!(refusals[0].contains("blocked by on-device CommandGuard (risk: DESTRUCTIVE)"));
+    }
+
+    #[test]
+    fn caution_is_fail_closed_like_the_app_relay_lane() {
+        let (forwarded, refusals) = guard_all(b"reboot\n");
+        assert!(forwarded.is_empty());
+        assert_eq!(refusals.len(), 1);
+        assert!(refusals[0].contains("risk: CAUTION"));
+    }
+
+    #[test]
+    fn refusal_keeps_the_session_alive_for_later_lines() {
+        // The app refuses one line and the session continues; a SAFE line
+        // afterwards still forwards.
+        let (forwarded, refusals) = guard_all(b"rm -rf /data\nid\n");
+        assert_eq!(forwarded, b"id\n".to_vec());
+        assert_eq!(refusals.len(), 1);
+    }
+
+    #[test]
+    fn crlf_lines_forward_with_both_terminators() {
+        let (forwarded, refusals) = guard_all(b"id\r\n");
+        assert_eq!(forwarded, b"id\r\n".to_vec());
+        assert!(refusals.is_empty());
+    }
+
+    #[test]
+    fn bare_cr_terminates_a_line_like_a_netcat_enter() {
+        let (forwarded, refusals) = guard_all(b"id\r");
+        assert_eq!(forwarded, b"id\r".to_vec());
+        assert!(refusals.is_empty());
+    }
+
+    #[test]
+    fn control_byte_switches_to_raw_mode_and_flushes() {
+        // Ctrl+C after typed text: the buffered bytes flush unguarded and
+        // the session goes raw (subsequent destructive text flows through
+        // — documented escape hatch, audit-logged in production).
+        let (forwarded, _) = guard_all(b"ls\u{3}rm -rf /data\n");
+        assert_eq!(forwarded, b"ls\u{3}rm -rf /data\n".to_vec());
+    }
+
+    #[test]
+    fn empty_line_forwards_as_safe() {
+        let (forwarded, refusals) = guard_all(b"\n");
+        assert_eq!(forwarded, b"\n".to_vec());
+        assert!(refusals.is_empty());
     }
 }
 

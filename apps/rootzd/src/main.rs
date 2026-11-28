@@ -28,8 +28,11 @@
 //! switch itself IS honored — docs/e2e-protocol.md §5 — but the API
 //! endpoint is still open: docs/relay-api-todo-2026-11-10.md).
 
+mod audit;
 mod e2e;
+mod guard;
 mod harness;
+mod heartbeat;
 mod identity;
 mod proto;
 mod relay;
@@ -100,7 +103,11 @@ fn main() {
 
     // Primary transport: relay tunnel client (docs/relay-handoff.md,
     // docs/e2e-protocol.md). One thread; backoff/reconnect inside.
+    // The /harness heartbeat writer runs alongside it (owner order
+    // 2026-11-28) — free route, 60 s interval, its own device row.
     if let Some(id) = identity {
+        let heartbeat_device = id.device_id.clone();
+        thread::spawn(move || heartbeat::run(heartbeat_device, env!("CARGO_PKG_VERSION")));
         let cfg = relay::RelayConfig::from_env();
         thread::spawn(move || relay::run(cfg, id, t.as_str(), env!("CARGO_PKG_VERSION")));
     }
