@@ -1107,9 +1107,9 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 
 ## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
 
-Three product features ordered at session end; design in the next
-  session, honoring the constraints below (full brief in
-  `docs/HANDOFF-2026-11-28-SESSION-END.md`):
+Three product features ordered at session end (full brief in
+  `docs/HANDOFF-2026-11-28-SESSION-END.md`); SCOPING RULED 2026-11-28
+  (owner, same-session — rulings below the constraints):
 
 1. **App Manager** — installed-app inventory (names, sizes, versions,
    permissions). Constraints: `pm uninstall` is DESTRUCTIVE in
@@ -1121,9 +1121,10 @@ Three product features ordered at session end; design in the next
 2. **Firewall and Package Control** — per-app network control + package
    state management. Root tier = iptables via rootzd (verify on-device
    behavior first — rule 3); non-root tier = VpnService-based. Constraints:
-   `iptables` is NOT currently a gated verb — if the firewall feature
-   executes iptables from any agent-driven lane, the guard table needs a
-   new rule first; the firewall must NEVER be able to cut the device's
+   `iptables` IS a gated verb since 2026-11-28 (DANGEROUS, always/deny
+   only — added to all three guard mirrors + tests; ships in the next
+   daemon release; `ip6tables`/`nft` NOT yet ruled — ask before
+   extending); the firewall must NEVER be able to cut the device's
    own relay/heartbeat routes (relay.rootmyandroid.com +
    rootmyandroid.com) — a self-lockout would brick remote support.
 3. **Disk Cleanup Utility** — cache/redundant-file analysis and
@@ -1132,12 +1133,30 @@ Three product features ordered at session end; design in the next
    per-app CACHE clearing must stay strictly on the cache side of the
    cache/data line, with the boundary stated in the UI copy.
 
+Scoping rulings 2026-11-28 (owner, verbatim in effect):
+  - Order stands: App Manager → Firewall → Disk Cleanup.
+  - ALL features build into the MAIN app (`com.rootmyandroid`); the
+    Rootz app stays MINIMAL UI/UX (daemon/terminal only) — the main
+    app communicates with the Rootz app or `rootzd`; web endpoints
+    TBD.
+  - BOTH root and non-root supported; tiers vary by capability (the
+    proposed split was accepted: inventory = app + root tiers,
+    firewall = root/iptables via rootzd + non-root VpnService,
+    cleanup = `pm trim-caches` + per-app cache root-only).
+  - NOTHING paywalled yet — integrate the services first;
+    monetization is a later discussion.
+  - Local-UI actions allowed in App Manager (holder's tap; see the
+    constraint in item 1 — never through the relay lane).
+  - OPEN (ruling pending): the per-app cache-clear MECHANICS for the
+    cleanup utility — raw `rm -r` is DESTRUCTIVE and never
+    approvable on the relay, so it cannot be a raw shell line; a
+    purpose-built, audited rootzd operation is the working proposal
+    (re-asked in plain terms 2026-11-28, owner asked for the
+    explanation first).
+
 Each rides the existing patterns: pure logic in fixture-tested
   functions, the tier model (root/rootzd vs shell/app), CommandGuard +
-  the interactive approval for any gated verb, and the audit log. Ask
-  the owner the open scoping questions BEFORE building (which surface:
-  Rootz app UI vs rootzd terminal commands vs web /harness; which
-  tier(s); free vs paid lanes).
+  the interactive approval for any gated verb, and the audit log.
 
 ## External evaluations (2026-11-28)
 
