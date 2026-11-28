@@ -114,6 +114,10 @@ function parseArgs() {
     // Seconds of silence between handshake and stdin — exercises relay
     // restore-on-wake across a mid-session eviction (handoff 2026-11-10).
     else if (args[i] === '--idle-before-cmd') out.idleSec = Number(args[++i])
+    // Hard ceiling override for long-running protocol commands — the
+    // __harness_model__ chat can take minutes (on-demand llama-server cold
+    // load + prompt eval on-device). Default stays 30 s for shell commands.
+    else if (args[i] === '--hard-timeout') out.hardTimeoutSec = Number(args[++i])
   }
   return out
 }
@@ -149,9 +153,9 @@ function live({ device, account, cmd, json, doneMarker }) {
       if (errChunks.length) {
         console.error(`probe: buffered stderr: ${JSON.stringify(errChunks.join('').slice(0, 500))}`)
       }
-      fail(`session stalled after ${(args.idleSec ?? 0) + 30}s — no exit frame`)
+      fail(`session stalled after ${(args.idleSec ?? 0) + (args.hardTimeoutSec ?? 30)}s — no exit frame`)
     },
-    ((args.idleSec ?? 0) + 30) * 1000,
+    ((args.idleSec ?? 0) + (args.hardTimeoutSec ?? 30)) * 1000,
   )
 
   const finish = (code, stdoutOverride) => {
