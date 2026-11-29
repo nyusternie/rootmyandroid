@@ -16,5 +16,9 @@ blocked, disabled or force-stopped — enforced in code, not policy.
 Disk Cleanup: find the biggest caches on the phone and clear them
 per app — cache and code-cache only, never app data.
 
+CorpseFinder: see leftover data from apps you have uninstalled —
+private data, device-encrypted data, APK staging and external
+leftovers, sized. Read-only report; nothing is deleted from here.
+
 Every action now shows its busy state (buttons dim and say what they
 are doing) and pop-ups are all in-app sheets.

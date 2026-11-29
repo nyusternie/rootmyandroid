@@ -1115,6 +1115,26 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 
 ## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
 
+**PROGRESS 2026-11-29 (evening):** App Manager, Firewall and Package
+Control (BOTH tiers, incl. the full VPN-consent forensic chain —
+see `docs/HANDOFF-2026-11-29-vpn-consent-forensics.md`: three real
+bugs found — dialog-spam retry loop, missing `BIND_VPN_SERVICE` on
+the service manifest entry, missing `prepare()` re-arm at service
+start — all fixed; tunnel + enforcement + BOOT PERSISTENCE verified
+live on redfin with zero interaction), Disk Cleanup (incl. force
+stop, `-w 2`, external caches) — ALL SHIPPED + VERIFIED. CorpseFinder
+SHIPPED + LIVE (rootzd `corpses` read-only walk of five measured
+scopes, first-dash package split for /data/app inner dirs, family
+never listed; app panel rendering the real redfin Trichrome corpse;
+cargo 77/77, jest 37/37, gate-10 40/0). Version 26.12.2 + changelog
+committed (release tag pending). Owner UI rulings this session:
+`Alert.alert` banned forever (ConfirmSheet house pattern); async
+buttons disable AND dim (opacity 0.5) with Working…/Clearing…
+feedback. REMAINING of the big four: components manager (next),
+per-network rules (needs redfin interface measurements), tracker
+scanner (BLOCKED on owner's DB-sourcing call: Exodus Privacy standard
+source, bundled vs fetched, licensing).
+
 Three product features ordered at session end (full brief in
   `docs/HANDOFF-2026-11-28-SESSION-END.md`); SCOPING RULED 2026-11-28
   (owner, same-session — rulings below the constraints):
