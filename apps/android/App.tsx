@@ -1657,6 +1657,55 @@ function AppsScreen() {
           </Text>
         </TouchableOpacity>
       ) : null}
+      {/* Disk Cleanup (owner order 2026-11-28, third feature): the
+          cache-side utility, at the top of the tab — one glance shows the
+          reclaimable total and the biggest hogs. Analysis + writes both ride
+          the dedicated rootzd op — the cache/data line is structural there,
+          and stated here (owner requirement: the copy states the boundary). */}
+      <Panel title="Disk cleanup">
+        {cleanupOk ? (
+          <>
+            <Row
+              label="Cache, all apps"
+              value={fmtBytes(totalCacheBytes(cleanupList))}
+            />
+            {topCacheApps(cleanupList, apps, 5).map((c) => (
+              <TouchableOpacity
+                key={c.package}
+                className="flex-row items-center py-2"
+                onPress={() => clearCache(c.package, c.label, c.bytes)}
+                accessibilityLabel={`Clear cache for ${c.label}`}
+              >
+                <View className="flex-1">
+                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                    {c.label}
+                  </Text>
+                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                    {c.package}
+                  </Text>
+                </View>
+                <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
+                <Text className="ml-1 text-[22px] text-faint">›</Text>
+              </TouchableOpacity>
+            ))}
+            {cleanupNote ? (
+              <Text className="mt-2 text-[13px] text-accent">{cleanupNote}</Text>
+            ) : null}
+            <Text className="mt-2 text-xs leading-[17px] text-faint">
+              Only the contents of an app's cache and code-cache directories
+              are ever deleted — app data, settings, accounts and files are
+              never touched (never `pm clear`). The app rebuilds its cache
+              as it runs. Tap any row to clear that app's cache.
+            </Text>
+          </>
+        ) : (
+          <Text className="py-1 text-xs leading-[17px] text-faint">
+            Per-app cache clearing needs root with the rootzd module
+            installed. Without root an app cannot clear another app's cache;
+            Android's own path is App Info → Storage → Clear cache.
+          </Text>
+        )}
+      </Panel>
       <TextInput
         className="mb-3 rounded-lg border border-border px-3 py-2.5 text-[13px] text-text"
         placeholder="Search apps…"
@@ -1705,55 +1754,6 @@ function AppsScreen() {
         {apps !== null && visible.length === 0 ? (
           <Text className="py-2 text-sm text-muted">No apps match “{query}”.</Text>
         ) : null}
-      </Panel>
-
-      {/* Disk Cleanup (owner order 2026-11-28, third feature): the cache-side
-          utility. Analysis + writes both ride the dedicated rootzd op — the
-          cache/data line is structural there, and stated here (owner
-          requirement: the copy states the boundary). */}
-      <Panel title="Disk cleanup">
-        {cleanupOk ? (
-          <>
-            <Row
-              label="Cache, all apps"
-              value={fmtBytes(totalCacheBytes(cleanupList))}
-            />
-            {topCacheApps(cleanupList, apps, 5).map((c) => (
-              <TouchableOpacity
-                key={c.package}
-                className="flex-row items-center py-2"
-                onPress={() => clearCache(c.package, c.label, c.bytes)}
-                accessibilityLabel={`Clear cache for ${c.label}`}
-              >
-                <View className="flex-1">
-                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
-                    {c.label}
-                  </Text>
-                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
-                    {c.package}
-                  </Text>
-                </View>
-                <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
-                <Text className="ml-1 text-[22px] text-faint">›</Text>
-              </TouchableOpacity>
-            ))}
-            {cleanupNote ? (
-              <Text className="mt-2 text-[13px] text-accent">{cleanupNote}</Text>
-            ) : null}
-            <Text className="mt-2 text-xs leading-[17px] text-faint">
-              Only the contents of an app's cache and code-cache directories
-              are ever deleted — app data, settings, accounts and files are
-              never touched (never `pm clear`). The app rebuilds its cache
-              as it runs. Tap any row to clear that app's cache.
-            </Text>
-          </>
-        ) : (
-          <Text className="py-1 text-xs leading-[17px] text-faint">
-            Per-app cache clearing needs root with the rootzd module
-            installed. Without root an app cannot clear another app's cache;
-            Android's own path is App Info → Storage → Clear cache.
-          </Text>
-        )}
       </Panel>
 
       {/* Detail sheet: per-app facts + the two system-intent actions. */}
