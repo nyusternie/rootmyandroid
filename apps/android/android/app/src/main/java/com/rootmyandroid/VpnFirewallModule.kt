@@ -63,15 +63,28 @@ class VpnFirewallModule(reactContext: ReactApplicationContext) :
         reactApplicationContext.stopService(
           Intent(reactApplicationContext, BlockedTrafficVpnService::class.java),
         )
+        promise.resolve("stopped")
       } else {
-        val intent = Intent(reactApplicationContext, BlockedTrafficVpnService::class.java)
-        if (Build.VERSION.SDK_INT >= 26) {
-          reactApplicationContext.startForegroundService(intent)
+        // Android 10+ NEVER auto-shows the VPN consent dialog from
+        // establish() — the app MUST run VpnService.prepare() first and
+        // launch the returned intent (the holder's tap). Until that grant
+        // exists, establish() returns null and the service stops itself.
+        // "consent" tells the UI to wait for the grant and re-invoke.
+        val prep = android.net.VpnService.prepare(reactApplicationContext)
+        if (prep != null) {
+          prep.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          reactApplicationContext.startActivity(prep)
+          promise.resolve("consent")
         } else {
-          reactApplicationContext.startService(intent)
+          val intent = Intent(reactApplicationContext, BlockedTrafficVpnService::class.java)
+          if (Build.VERSION.SDK_INT >= 26) {
+            reactApplicationContext.startForegroundService(intent)
+          } else {
+            reactApplicationContext.startService(intent)
+          }
+          promise.resolve("started")
         }
       }
-      promise.resolve(true)
     } catch (e: Exception) {
       promise.reject("VPN_FW_ERROR", e.message, e)
     }

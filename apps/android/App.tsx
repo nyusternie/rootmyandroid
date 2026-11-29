@@ -664,7 +664,7 @@ const AppsModule = NativeModules.AppsModule as
 // apps.ts. Undefined under jest; every call is optional-chained.
 const VpnFirewallModule = NativeModules.VpnFirewallModule as
   | {
-      setBlocked(packages: string[]): Promise<boolean>;
+      setBlocked(packages: string[]): Promise<string>;
       getBlocked(): Promise<string>;
       isRunning(): Promise<boolean>;
       stats(): Promise<string>;
@@ -1493,15 +1493,30 @@ function AppsScreen() {
       loadFw();
     } else {
       // Non-root tier: upsert the VPN blocklist; the module persists it,
-      // starts the foreground VPN (the system VPN consent dialog asks
-      // the FIRST time) or stops it when the list empties.
+      // starts the foreground VPN — or, on FIRST use, launches the
+      // system VPN consent dialog and answers "consent". The holder
+      // taps OK there; the retry loop below re-invokes setBlocked until
+      // the grant lands and the service actually starts (up to ~16 s;
+      // a denial keeps the list armed but unenforced — the panel
+      // explains, nothing silently pretends).
       const current = vpnBlocked ?? [];
       const next = block
         ? current.includes(a.package)
           ? current
           : [...current, a.package]
         : current.filter((p) => p !== a.package);
-      await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(() => {});
+      let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+        () => null,
+      );
+      if (res === 'consent' && block) {
+        for (let i = 0; i < 8; i++) {
+          await new Promise<void>((r) => setTimeout(() => { r(); }, 2000));
+          res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+            () => null,
+          );
+          if (res !== 'consent') break;
+        }
+      }
       loadVpn();
     }
   };
@@ -1763,6 +1778,13 @@ function AppsScreen() {
                             VPN lane active: {vpnStats.blocked_count} blocked,
                             {vpnStats.dropped_packets} packet
                             {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
+                          </Text>
+                        ) : null}
+                        {!fwOk && (vpnBlocked ?? []).length > 0 && !vpnStats?.running ? (
+                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                            The blocked list is armed but the VPN is not
+                            enforcing — grant the VPN permission in the system
+                            dialog, then tap Block again.
                           </Text>
                         ) : null}
                       </>
