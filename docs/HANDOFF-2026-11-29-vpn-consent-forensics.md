@@ -117,6 +117,26 @@ honestly stops when it does not (`bd67976`). Full boot chain after
 this fix: receiver → service → prepare() re-arms → establish → tun0,
 no user interaction.
 
+## VERIFIED — all of it, live on redfin (2026-11-29 ~12:00–13:00)
+
+- On-demand establish: `Established by com.rootmyandroid on tun0`,
+  service FGS alive, blocked app's ping rc 1, unblocked rc 0.
+- **Boot persistence**: rebooted untouched → receiver fired
+  (12:56:25.172) → service started from BOOT_COMPLETED (…651) →
+  `Established by com.rootmyandroid on tun0` (…711) — with the
+  prepare() re-arm fix, zero interaction. Enforcement after boot:
+  blocked app cut off, allowed traffic fine, service alive, tun0 up.
+- One boot (12:52) had the BOOT_COMPLETED delivery deferred (no
+  receiver line at all) — a second, unchanged reboot delivered it in
+  seconds; noted as a broadcast-queue one-off, not a code issue.
+- EvoNext was uninstalled and reinstalled mid-test (fresh install has
+  no data dir until first launch — run-as probes fail until launched).
+- Final device state: `ACTIVATE_VPN: allow` + `ESTABLISH_VPN_SERVICE:
+  allow (running)`, prepared slot = com.rootmyandroid, rootzd firewall
+  list empty, Magisk policy for uid 10269 restored (policy 2), the
+  `always_on_vpn_app` test setting deleted. Blocklist left ARMED with
+  app.evonext.debug — owner disarms via "Remove network block".
+
 ## Verification recipe (when the `bd67976` APK is installed)
 
 The platform state at session end: prepared slot = com.rootmyandroid
