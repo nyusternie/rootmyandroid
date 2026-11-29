@@ -244,6 +244,25 @@ class AppsModule(reactContext: ReactApplicationContext) :
     suRootzd("pkg enable $pkg", promise)
   }
 
+  /** `rootzd cleanup list --json` — per-package reclaimable cache bytes
+   * (cache + code_cache; the Disk Cleanup analysis). */
+  @ReactMethod
+  fun rootzdCleanupList(promise: Promise) {
+    suRootzd("cleanup list --json", promise)
+  }
+
+  /** `rootzd cleanup clear <p>` — the dedicated cache-side writer: it can
+   * only ever delete the CONTENTS of the target's `cache` and
+   * `code_cache` directories (never `pm clear`, never data). */
+  @ReactMethod
+  fun rootzdCleanupClear(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("cleanup clear $pkg", promise)
+  }
+
   /**
    * Run `su -c "rootzd <args>"` and resolve with rootzd's stdout. A 10 s
    * watchdog stops a never-answered superuser prompt from hanging the

@@ -65,14 +65,19 @@ import {
   isBlockedVpn,
   isFamily,
   parseRootzdAppsJson,
+  parseRootzdCleanupListJson,
+  parseRootzdCleanupResultJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
   parseVpnBlockedJson,
   parseVpnStatsJson,
   sortAppsByLabel,
   summarizeApps,
+  topCacheApps,
+  totalCacheBytes,
   type AppDetail,
   type AppEntry,
+  type CleanupSizes,
   type FirewallBlocked,
   type RootzdDetail,
   type RootzdSizes,
@@ -654,6 +659,8 @@ const AppsModule = NativeModules.AppsModule as
       rootzdFirewallAllow(pkg: string): Promise<string>;
       rootzdPkgDisable(pkg: string): Promise<string>;
       rootzdPkgEnable(pkg: string): Promise<string>;
+      rootzdCleanupList(): Promise<string>;
+      rootzdCleanupClear(pkg: string): Promise<string>;
     }
   | undefined;
 
@@ -1442,6 +1449,30 @@ function AppsScreen() {
     loadVpn();
   }, []);
 
+  // Disk Cleanup (owner order 2026-11-28, the third feature): per-package
+  // reclaimable cache bytes from the dedicated rootzd analysis (cache +
+  // code_cache — the cache/data line is structural in the op itself).
+  // Same su lane as sizes + firewall; the retry row re-runs all three.
+  const [cleanupTried, setCleanupTried] = useState(false);
+  const [cleanupList, setCleanupList] = useState<CleanupSizes | null>(null);
+  const [cleanupOk, setCleanupOk] = useState(false);
+  const [cleanupNote, setCleanupNote] = useState('');
+  const loadCleanup = () => {
+    setCleanupTried(true);
+    Promise.resolve(AppsModule?.rootzdCleanupList?.())
+      .then((out) => {
+        const parsed = parseRootzdCleanupListJson(String(out ?? ''));
+        if (parsed) {
+          setCleanupList(parsed);
+          setCleanupOk(true);
+        }
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    loadCleanup();
+  }, []);
+
   // Which tier answers "is this package blocked?": the root lane when the
   // rootzd module answered, else the VPN lane.
   const blockedNow = (pkg: string) =>
@@ -1550,6 +1581,48 @@ function AppsScreen() {
     reload();
   };
 
+  // Disk Cleanup clear flow (owner order 2026-11-28): the confirm states
+  // the cache/data line (owner requirement — it lives in the UI copy),
+  // the dedicated rootzd op enforces it structurally (only cache/ and
+  // code_cache/ contents can ever be deleted; never `pm clear`). Works
+  // from both the cleanup panel rows and the detail sheet button.
+  const clearCache = (pkg: string, label: string, bytes: number) => {
+    Alert.alert(
+      `Clear ${label}'s cache?`,
+      `Frees ${fmtBytes(bytes)} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear cache',
+          onPress: () => {
+            void (async () => {
+              const out = await Promise.resolve(
+                AppsModule?.rootzdCleanupClear?.(pkg),
+              ).catch(() => null);
+              const parsed =
+                out === null ? null : parseRootzdCleanupResultJson(String(out));
+              if (parsed) {
+                setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
+              } else {
+                setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
+              }
+              loadCleanup();
+              // Refresh the open detail sheet's sizes if it is this app's.
+              if (selected?.package === pkg) {
+                Promise.resolve(AppsModule?.rootzdAppDetail?.(pkg))
+                  .then((d) => {
+                    const parsed2 = parseRootzdDetailJson(String(d ?? ''));
+                    if (parsed2) setDetailSizes(parsed2);
+                  })
+                  .catch(() => {});
+              }
+            })();
+          },
+        },
+      ],
+    );
+  };
+
   const summary = apps ? summarizeApps(apps) : null;
   const visible = apps ? sortAppsByLabel(filterApps(apps, query)) : [];
 
@@ -1570,16 +1643,17 @@ function AppsScreen() {
           {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
         </View>
       ) : null}
-      {!sizesOk && !fwOk && sizesTried && fwTried ? (
+      {!sizesOk && !fwOk && !cleanupOk && sizesTried && fwTried && cleanupTried ? (
         <TouchableOpacity
           className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
           onPress={() => {
             loadSizes();
             loadFw();
+            loadCleanup();
           }}
         >
           <Text className="text-[13px] text-accent">
-            Retry loading data sizes + firewall state with root (rootzd)
+            Retry loading data sizes, firewall and cache state with root (rootzd)
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -1631,6 +1705,55 @@ function AppsScreen() {
         {apps !== null && visible.length === 0 ? (
           <Text className="py-2 text-sm text-muted">No apps match “{query}”.</Text>
         ) : null}
+      </Panel>
+
+      {/* Disk Cleanup (owner order 2026-11-28, third feature): the cache-side
+          utility. Analysis + writes both ride the dedicated rootzd op — the
+          cache/data line is structural there, and stated here (owner
+          requirement: the copy states the boundary). */}
+      <Panel title="Disk cleanup">
+        {cleanupOk ? (
+          <>
+            <Row
+              label="Cache, all apps"
+              value={fmtBytes(totalCacheBytes(cleanupList))}
+            />
+            {topCacheApps(cleanupList, apps, 5).map((c) => (
+              <TouchableOpacity
+                key={c.package}
+                className="flex-row items-center py-2"
+                onPress={() => clearCache(c.package, c.label, c.bytes)}
+                accessibilityLabel={`Clear cache for ${c.label}`}
+              >
+                <View className="flex-1">
+                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                    {c.label}
+                  </Text>
+                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                    {c.package}
+                  </Text>
+                </View>
+                <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
+                <Text className="ml-1 text-[22px] text-faint">›</Text>
+              </TouchableOpacity>
+            ))}
+            {cleanupNote ? (
+              <Text className="mt-2 text-[13px] text-accent">{cleanupNote}</Text>
+            ) : null}
+            <Text className="mt-2 text-xs leading-[17px] text-faint">
+              Only the contents of an app's cache and code-cache directories
+              are ever deleted — app data, settings, accounts and files are
+              never touched (never `pm clear`). The app rebuilds its cache
+              as it runs. Tap any row to clear that app's cache.
+            </Text>
+          </>
+        ) : (
+          <Text className="py-1 text-xs leading-[17px] text-faint">
+            Per-app cache clearing needs root with the rootzd module
+            installed. Without root an app cannot clear another app's cache;
+            Android's own path is App Info → Storage → Clear cache.
+          </Text>
+        )}
       </Panel>
 
       {/* Detail sheet: per-app facts + the two system-intent actions. */}
@@ -1715,13 +1838,40 @@ function AppsScreen() {
                             : 'unknown (no root)'
                       }
                     />
+                    {sizesOk && ((cacheBytes ?? 0) > 0 || (codeCacheBytes ?? 0) > 0) ? (
+                      <>
+                        <TouchableOpacity
+                          className="mt-2 items-center rounded-[10px] border py-3"
+                          style={{ borderColor: colors.accent }}
+                          onPress={() => {
+                            clearCache(
+                              sel.package,
+                              sel.label,
+                              (cacheBytes ?? 0) + (codeCacheBytes ?? 0),
+                            );
+                          }}
+                          accessibilityLabel={`Clear cache for ${sel.label}`}
+                        >
+                          <Text className="text-base font-semibold text-accent">
+                            Clear cache (frees {fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0))})
+                          </Text>
+                        </TouchableOpacity>
+                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                          Deletes only the contents of this app's cache and
+                          code-cache directories (rootzd operation) — app
+                          data, settings, accounts and files are never
+                          touched. The app rebuilds its cache as it runs.
+                        </Text>
+                      </>
+                    ) : null}
                     {sizesOk ? null : (
                       <Text className="mt-2 text-xs leading-[17px] text-faint">
                         Data, cache and code-cache sizes are read through the
                         rootzd module (root). Without root an app cannot see
                         another app's private storage — the OS allows no API
                         for it, so these fields stay unknown rather than
-                        estimated.
+                        estimated. Android's own cache-clear path on a phone
+                        without root: App Info → Storage → Clear cache.
                       </Text>
                     )}
                   </Panel>

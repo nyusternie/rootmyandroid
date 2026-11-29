@@ -35,6 +35,7 @@
 mod apps;
 mod approvals;
 mod audit;
+mod cleanup;
 mod e2e;
 mod firewall;
 mod guard;
@@ -94,13 +95,17 @@ fn main() {
     // 2026-11-28; local-only, never wired into the relay lane).
     // firewall.rs / pkg.rs — the Firewall and Package Control dedicated
     // operations (owner order 2026-11-28; boundary-checked writers for
-    // the DANGEROUS iptables/pm verbs; local-only).
+    // the DANGEROUS iptables/pm verbs; local-only). cleanup.rs — the
+    // Disk Cleanup pair (owner order 2026-11-28: per-app cache analysis
+    // + a clear op that can only ever touch cache/ and code_cache/
+    // contents; the cache/data line is structural, not a list).
     let args: Vec<String> = std::env::args().collect();
     if args.len() >= 2 {
         match args[1].as_str() {
             "apps" => std::process::exit(apps::cli(&args[2..])),
             "firewall" => std::process::exit(firewall::cli(&args[2..])),
             "pkg" => std::process::exit(pkg::cli(&args[2..])),
+            "cleanup" => std::process::exit(cleanup::cli(&args[2..])),
             "approve" | "deny" | "pending" => {
                 std::process::exit(approvals::cli(&args[1..]))
             }

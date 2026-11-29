@@ -326,3 +326,106 @@ export function dataBytesOf(a: AppEntry, sizes: RootzdSizes | null): number | nu
   const v = sizes[a.package];
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
 }
+
+/** Per-package reclaimable cache bytes (cache + code_cache) from
+ * `rootzd cleanup list --json` — the Disk Cleanup analysis map. */
+export type CleanupSizes = { [pkg: string]: number };
+
+/** One package's clear result from `rootzd cleanup clear <p>` — exact
+ * bytes actually deleted (freed) plus the per-directory breakdown.
+ * `cache_bytes` / `code_cache_bytes` sum to `freed_bytes`. */
+export interface CleanupResult {
+  package: string;
+  freed_bytes: number;
+  cache_bytes: number;
+  code_cache_bytes: number;
+}
+
+/**
+ * Parse `rootzd cleanup list --json` stdout into the per-package cache
+ * map. Same honest-null posture as parseRootzdAppsJson: contract
+ * deviation → null; a successful live walk always has cache dirs (the
+ * platform creates them at install), so zero surviving entries means
+ * nothing was really measured, not "every cache on the phone is empty".
+ */
+export function parseRootzdCleanupListJson(text: string): CleanupSizes | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const caches = (parsed as { caches?: unknown }).caches;
+  if (typeof caches !== 'object' || caches === null || Array.isArray(caches)) return null;
+  const out: CleanupSizes = {};
+  for (const [pkg, bytes] of Object.entries(caches)) {
+    if (typeof bytes === 'number' && Number.isFinite(bytes) && bytes >= 0) {
+      out[pkg] = bytes;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Parse `rootzd cleanup clear <p>` stdout; null on any deviation. */
+export function parseRootzdCleanupResultJson(text: string): CleanupResult | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const r = parsed as {
+    package?: unknown;
+    freed_bytes?: unknown;
+    cache_bytes?: unknown;
+    code_cache_bytes?: unknown;
+  };
+  if (typeof r.package !== 'string' || r.package.length === 0) return null;
+  const num = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+  const freed = num(r.freed_bytes);
+  const cache = num(r.cache_bytes);
+  const codeCache = num(r.code_cache_bytes);
+  if (freed === null || cache === null || codeCache === null) return null;
+  if (cache + codeCache !== freed) return null; // the sum IS the freed total
+  return {
+    package: r.package,
+    freed_bytes: freed,
+    cache_bytes: cache,
+    code_cache_bytes: codeCache,
+  };
+}
+
+/** Total reclaimable cache across all apps (bytes). */
+export function totalCacheBytes(list: CleanupSizes | null): number {
+  if (!list) return 0;
+  let total = 0;
+  for (const bytes of Object.values(list)) {
+    if (typeof bytes === 'number' && Number.isFinite(bytes) && bytes >= 0) total += bytes;
+  }
+  return total;
+}
+
+/** The biggest cache hogs, joined with inventory labels, largest first.
+ * Packages without an inventory entry keep the raw package name as the
+ * label (never dropped — the bytes are real even if the row is gone). */
+export function topCacheApps(
+  list: CleanupSizes | null,
+  apps: AppEntry[] | null,
+  n: number,
+): Array<{ package: string; label: string; bytes: number }> {
+  if (!list) return [];
+  const labelOf = (pkg: string): string => {
+    const a = apps?.find((x) => x.package === pkg);
+    return a ? a.label : pkg;
+  };
+  return Object.entries(list)
+    .filter(([, bytes]) => typeof bytes === 'number' && Number.isFinite(bytes) && bytes >= 0)
+    .map(([pkg, bytes]) => ({ package: pkg, label: labelOf(pkg), bytes }))
+    .sort((x, y) =>
+      y.bytes !== x.bytes ? y.bytes - x.bytes : x.label.toLowerCase() < y.label.toLowerCase() ? -1 : 1,
+    )
+    .slice(0, n);
+}

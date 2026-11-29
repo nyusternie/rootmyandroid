@@ -19,12 +19,16 @@ import {
   isBlockedVpn,
   isFamily,
   parseRootzdAppsJson,
+  parseRootzdCleanupListJson,
+  parseRootzdCleanupResultJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
   parseVpnBlockedJson,
   parseVpnStatsJson,
   sortAppsByLabel,
   summarizeApps,
+  topCacheApps,
+  totalCacheBytes,
   type AppEntry,
 } from '../apps';
 
@@ -300,4 +304,96 @@ test('isFamily lists exactly the four Root My Android packages', () => {
     'com.android.systemui',
     'com.android.phone',
   ]);
+});
+
+// ---- Disk Cleanup (rootzd cleanup list/clear contracts) ----
+
+// The live shape captured on redfin 2026-11-29 — values mirror
+// apps/rootzd/tests/fixtures/du-caches-redfin-20261129.txt (du KiB × 1024,
+// cache + code_cache summed per package).
+const CLEANUP_LIST = JSON.stringify({
+  caches: {
+    'com.rootmyandroid': (13433 + 4) * 1024,
+    'com.google.android.apps.nexuslauncher': (4083 + 4) * 1024,
+    'com.topjohnwu.magisk': (286 + 4) * 1024,
+    'app.evonext.debug': 8 * 1024,
+  },
+});
+
+test('parseRootzdCleanupListJson parses the live shape', () => {
+  const list = parseRootzdCleanupListJson(CLEANUP_LIST);
+  expect(list).not.toBeNull();
+  expect(list!['com.rootmyandroid']).toBe((13433 + 4) * 1024);
+  expect(list!['app.evonext.debug']).toBe(8 * 1024);
+});
+
+test('parseRootzdCleanupListJson: empty caches map is unavailable, never zero', () => {
+  // A successful live walk always has cache dirs — zero surviving entries
+  // means nothing was measured (same posture as parseRootzdAppsJson).
+  expect(parseRootzdCleanupListJson('{"caches": {}}')).toBeNull();
+});
+
+test('parseRootzdCleanupListJson rejects contract deviations', () => {
+  expect(parseRootzdCleanupListJson('not json')).toBeNull();
+  expect(parseRootzdCleanupListJson('{"sizes": {"a.b": 1}}')).toBeNull(); // wrong key
+  expect(parseRootzdCleanupListJson('{"caches": []}')).toBeNull();
+  expect(parseRootzdCleanupListJson('{"caches": {"a.b": -5}}')).toBeNull(); // negative dropped
+  // Valid entries survive beside malformed ones (never invented).
+  const list = parseRootzdCleanupListJson('{"caches": {"a.b": 5, "c.d": "x", "e.f": 7}}');
+  expect(list).toEqual({ 'a.b': 5, 'e.f': 7 });
+});
+
+test('parseRootzdCleanupResultJson parses, and the sum must equal freed', () => {
+  expect(
+    parseRootzdCleanupResultJson(
+      '{"package":"app.evonext.debug","freed_bytes":4397056,"cache_bytes":4392960,"code_cache_bytes":4096}',
+    ),
+  ).toEqual({
+    package: 'app.evonext.debug',
+    freed_bytes: 4397056,
+    cache_bytes: 4392960,
+    code_cache_bytes: 4096,
+  });
+  // Broken arithmetic = broken contract — never a partial answer.
+  expect(
+    parseRootzdCleanupResultJson(
+      '{"package":"a.b","freed_bytes":100,"cache_bytes":60,"code_cache_bytes":30}',
+    ),
+  ).toBeNull();
+  expect(parseRootzdCleanupResultJson('garbage')).toBeNull();
+  expect(parseRootzdCleanupResultJson('{"package":"a.b","freed_bytes":-1,"cache_bytes":-1,"code_cache_bytes":1}')).toBeNull();
+});
+
+test('totalCacheBytes sums the map honestly', () => {
+  expect(totalCacheBytes(null)).toBe(0);
+  expect(totalCacheBytes(parseRootzdCleanupListJson(CLEANUP_LIST))).toBe(
+    (13433 + 4 + 4083 + 4 + 286 + 4 + 8) * 1024,
+  );
+});
+
+test('topCacheApps orders, joins labels, slices, and survives missing rows', () => {
+  const list = parseRootzdCleanupListJson(CLEANUP_LIST)!;
+  const apps = [
+    app({ package: 'com.rootmyandroid', label: 'Root My Android' }),
+    app({ package: 'com.topjohnwu.magisk', label: 'Magisk' }),
+  ];
+  const top = topCacheApps(list, apps, 3);
+  expect(top).toHaveLength(3);
+  // Largest first — our own app topped the real capture that day.
+  expect(top[0]).toEqual({
+    package: 'com.rootmyandroid',
+    label: 'Root My Android',
+    bytes: (13433 + 4) * 1024,
+  });
+  // Missing inventory rows keep the package as the label, never dropped.
+  expect(top[1]).toEqual({
+    package: 'com.google.android.apps.nexuslauncher',
+    label: 'com.google.android.apps.nexuslauncher',
+    bytes: (4083 + 4) * 1024,
+  });
+  expect(top[2].package).toBe('com.topjohnwu.magisk');
+  expect(top[2].label).toBe('Magisk');
+  // Slice respects n; empty list → empty rows.
+  expect(topCacheApps(list, apps, 1)).toHaveLength(1);
+  expect(topCacheApps(null, apps, 5)).toEqual([]);
 });
