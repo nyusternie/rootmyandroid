@@ -25,6 +25,9 @@
          traffic of exactly the apps the holder blocked. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- VPN tier boot persistence (owner approval 2026-11-29): restart the
+         blocked-traffic VPN after reboot when a blocklist is armed. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
       android:name=".MainApplication"
@@ -70,5 +73,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="vpn_firewall: drops traffic of apps the device holder blocked" />
         </service>
+        <!-- Restarts the VPN tier after reboot when a blocklist is armed
+             (exported=false: the system delivers BOOT_COMPLETED to
+             non-exported receivers; nothing else may trigger this). -->
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
