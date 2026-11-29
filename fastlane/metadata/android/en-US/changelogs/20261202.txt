@@ -1,0 +1,20 @@
+App Manager: every installed app at a glance — sizes, versions,
+permissions, search. Long-press actions: uninstall (through the
+system's own uninstaller), force stop and component-level controls
+on rooted phones.
+
+Firewall and Package Control: block an app's network access on the
+spot. Rooted phones get kernel-level rules (iptables, IPv4 + IPv6);
+phones without root get a local VPN that captures and drops only the
+blocked apps' traffic. New permissions this release: "receive boot
+completed" (restarts the blocking VPN after a reboot so an armed
+blocklist keeps enforcing) and "foreground service, special use"
+(keeps that VPN alive while it works). Apps from the same family as
+this one, the launcher and core system functions can never be
+blocked, disabled or force-stopped — enforced in code, not policy.
+
+Disk Cleanup: find the biggest caches on the phone and clear them
+per app — cache and code-cache only, never app data.
+
+Every action now shows its busy state (buttons dim and say what they
+are doing) and pop-ups are all in-app sheets.
