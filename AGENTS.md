@@ -853,6 +853,14 @@ the three real `/guides` pages) · audit sync (`POST /v1/device/audit`).
 Gate-10 checker: `node apps/android/tools/check-dead-controls.mjs`
 (24 controls, 0 dead) — run it after ANY UI change.
 
+**UI ruling 2026-11-29 (owner order, verbatim: "`Alert.alert` is UGLY!
+LET'S NEVER USE IT FOR ANYTHING!"): the main app NEVER uses React
+Native's `Alert` — every confirmation, popup or notice is custom UI.
+The house pattern is `ConfirmSheet` (App.tsx): a bottom-sheet Modal
+(slide, dimmed backdrop, backdrop-tap cancels) with Cancel + action
+buttons. OS dialogs stay reserved for OS actions (Uninstall stays the
+system's own dialog — that one is the OS's, not ours).**
+
 ## Rootz app (live)
 
 

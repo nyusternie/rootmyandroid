@@ -23,7 +23,6 @@
 import './global.css';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   DeviceEventEmitter,
   Linking,
   Modal,
@@ -456,6 +455,62 @@ function Row({ label, value, tone, wide }: { label: string; value: string; tone?
       <Text className="text-sm text-muted">{label}</Text>
       <Text className="text-sm font-medium" style={{ color: valueColor }}>{value}</Text>
     </View>
+  );
+}
+
+/**
+ * Bottom-sheet confirmation (owner request 2026-11-29: Root My Android's
+ * own confirmation dialogs are bottom sheets, never system alert popups —
+ * the OS dialogs remain reserved for the OS's own actions, like Uninstall).
+ * Backdrop tap and the back gesture both cancel. `destructive` colors the
+ * confirm button red; otherwise the accent green carries it.
+ */
+function ConfirmSheet({
+  title,
+  message,
+  confirmLabel,
+  destructive,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  destructive?: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const tone = destructive ? colors.danger : colors.accent;
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss confirmation" />
+        <SafeAreaView className="rounded-t-2xl border-t border-border bg-bg px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+          <Text className="text-lg font-bold text-text">{title}</Text>
+          <Text className="mt-2 text-sm leading-5 text-muted">{message}</Text>
+          <View className="mt-4 flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 items-center rounded-[10px] border border-border py-3"
+              onPress={onCancel}
+              accessibilityLabel="Cancel confirmation"
+            >
+              <Text className="text-base font-semibold text-muted">Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center rounded-[10px] border py-3"
+              style={{ borderColor: tone }}
+              onPress={onConfirm}
+              accessibilityLabel={confirmLabel}
+            >
+              <Text className="text-base font-semibold" style={{ color: tone }}>
+                {confirmLabel}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
   );
 }
 
@@ -1552,27 +1607,33 @@ function AppsScreen() {
     }
   };
 
+  // Bottom-sheet confirmation state (owner request 2026-11-29): our own
+  // confirms render as bottom sheets (ConfirmSheet), never Alert popups.
+  const [confirm, setConfirm] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    action: () => void;
+  } | null>(null);
+
   const disableApp = (a: AppEntry) => {
-    Alert.alert(
-      `Disable ${a.label}?`,
-      'The app disappears from the launcher and stops running. Features, notifications and accounts tied to it stop working. You can re-enable it from this screen at any time.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Disable',
-          style: 'destructive',
-          onPress: () => {
-            void (async () => {
-              await Promise.resolve(AppsModule?.rootzdPkgDisable?.(a.package)).catch(
-                () => {},
-              );
-              setSelected(null);
-              reload();
-            })();
-          },
-        },
-      ],
-    );
+    setConfirm({
+      title: `Disable ${a.label}?`,
+      message:
+        'The app disappears from the launcher and stops running. Features, notifications and accounts tied to it stop working. You can re-enable it from this screen at any time.',
+      confirmLabel: 'Disable',
+      destructive: true,
+      action: () => {
+        void (async () => {
+          await Promise.resolve(AppsModule?.rootzdPkgDisable?.(a.package)).catch(
+            () => {},
+          );
+          setSelected(null);
+          reload();
+        })();
+      },
+    });
   };
 
   const enableApp = async (a: AppEntry) => {
@@ -1587,40 +1648,35 @@ function AppsScreen() {
   // code_cache/ contents can ever be deleted; never `pm clear`). Works
   // from both the cleanup panel rows and the detail sheet button.
   const clearCache = (pkg: string, label: string, bytes: number) => {
-    Alert.alert(
-      `Clear ${label}'s cache?`,
-      `Frees ${fmtBytes(bytes)} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear cache',
-          onPress: () => {
-            void (async () => {
-              const out = await Promise.resolve(
-                AppsModule?.rootzdCleanupClear?.(pkg),
-              ).catch(() => null);
-              const parsed =
-                out === null ? null : parseRootzdCleanupResultJson(String(out));
-              if (parsed) {
-                setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
-              } else {
-                setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
-              }
-              loadCleanup();
-              // Refresh the open detail sheet's sizes if it is this app's.
-              if (selected?.package === pkg) {
-                Promise.resolve(AppsModule?.rootzdAppDetail?.(pkg))
-                  .then((d) => {
-                    const parsed2 = parseRootzdDetailJson(String(d ?? ''));
-                    if (parsed2) setDetailSizes(parsed2);
-                  })
-                  .catch(() => {});
-              }
-            })();
-          },
-        },
-      ],
-    );
+    setConfirm({
+      title: `Clear ${label}'s cache?`,
+      message: `Frees ${fmtBytes(bytes)} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.`,
+      confirmLabel: 'Clear cache',
+      action: () => {
+        void (async () => {
+          const out = await Promise.resolve(
+            AppsModule?.rootzdCleanupClear?.(pkg),
+          ).catch(() => null);
+          const parsed =
+            out === null ? null : parseRootzdCleanupResultJson(String(out));
+          if (parsed) {
+            setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
+          } else {
+            setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
+          }
+          loadCleanup();
+          // Refresh the open detail sheet's sizes if it is this app's.
+          if (selected?.package === pkg) {
+            Promise.resolve(AppsModule?.rootzdAppDetail?.(pkg))
+              .then((d) => {
+                const parsed2 = parseRootzdDetailJson(String(d ?? ''));
+                if (parsed2) setDetailSizes(parsed2);
+              })
+              .catch(() => {});
+          }
+        })();
+      },
+    });
   };
 
   const summary = apps ? summarizeApps(apps) : null;
@@ -2050,6 +2106,23 @@ function AppsScreen() {
           </ScrollView>
         </SafeAreaView>
       </Modal>
+
+      {/* Our own confirmation bottom sheet (owner ruling 2026-11-29: never
+          Alert.alert — every Root My Android popup is custom UI). */}
+      {confirm ? (
+        <ConfirmSheet
+          title={confirm.title}
+          message={confirm.message}
+          confirmLabel={confirm.confirmLabel}
+          destructive={confirm.destructive}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            const run = confirm.action;
+            setConfirm(null);
+            run();
+          }}
+        />
+      ) : null}
     </View>
   );
 }
