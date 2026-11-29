@@ -68,7 +68,8 @@
         <service
             android:name=".BlockedTrafficVpnService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="vpn_firewall: drops traffic of apps the device holder blocked" />
