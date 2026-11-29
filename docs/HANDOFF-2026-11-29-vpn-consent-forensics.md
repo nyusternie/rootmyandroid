@@ -93,7 +93,31 @@ death this session (boot receiver round 02:10, am-start rounds 02:11/
   "Clearing…"), and after owner feedback **the disabled state must
   also LOOK disabled**: opacity 0.5 while busy (`b996173`).
 
-## Verification recipe (when the `b996173` APK is installed)
+## Boot persistence — the third and final fix (`bd67976`)
+
+With the manifest fixed, the tunnel established on demand
+("Established by com.rootmyandroid on tun0", evonext ping dead,
+unblocked apps fine — measured 12:00:39). The reboot test then showed
+the receiver firing and the service starting, but no tunnel: **the
+prepared-package slot is in-memory state that every boot resets**
+(`mOwnerUID` back to system/1000 → establish dies at gate 1).
+
+How real VPN apps survive reboots (read from the decompiled
+`VpnService.java`): `VpnService.prepare()` is not just the dialog
+asker — for an app whose consent appop is ALLOWED, the framework's
+prepare path silently re-arms the slot (`prepareVpn(pkg, null)` →
+`prepareInternal(pkg)`, the "Switched" line) and returns null. The
+appop persists on disk; the slot re-arms on every `prepare()` call.
+Our service went straight to `builder.establish()` without ever
+calling `prepare()` — post-boot it could never pass the uid check.
+
+Fix: `onStartCommand` now calls `android.net.VpnService.prepare(this)`
+right after `startForeground` — re-arms the slot when consent exists,
+honestly stops when it does not (`bd67976`). Full boot chain after
+this fix: receiver → service → prepare() re-arms → establish → tun0,
+no user interaction.
+
+## Verification recipe (when the `bd67976` APK is installed)
 
 The platform state at session end: prepared slot = com.rootmyandroid
 (live, `dumpsys vpn_management` → `0: com.rootmyandroid`), appop
