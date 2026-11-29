@@ -107,6 +107,21 @@ class VpnFirewallModule(reactContext: ReactApplicationContext) :
     promise.resolve(BlockedTrafficVpnService.running)
   }
 
+  /**
+   * Consent status WITHOUT launching anything: prepare() alone has no
+   * side effects — the dialog only comes from startActivity(prep).
+   * "granted" | "needed" (owner bug report 2026-11-29: the old retry
+   * loop re-invoked setBlocked every 2 s, which RE-LAUNCHED the system
+   * dialog every 2 s — the stacked dialogs overwrote the holder's OK
+   * with a fresh rejection. The UI now launches the dialog exactly
+   * once and POLLS this method quietly until the grant lands).
+   */
+  @ReactMethod
+  fun vpnConsentStatus(promise: Promise) {
+    val prep = android.net.VpnService.prepare(reactApplicationContext)
+    promise.resolve(if (prep == null) "granted" else "needed")
+  }
+
   @ReactMethod
   fun stats(promise: Promise) {
     val svc = BlockedTrafficVpnService

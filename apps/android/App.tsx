@@ -732,6 +732,7 @@ const VpnFirewallModule = NativeModules.VpnFirewallModule as
       getBlocked(): Promise<string>;
       isRunning(): Promise<boolean>;
       stats(): Promise<string>;
+      vpnConsentStatus(): Promise<string>;
     }
   | undefined;
 
@@ -1567,45 +1568,67 @@ function AppsScreen() {
     reload();
   };
 
+  // Async-op busy state (owner order 2026-11-29: "after i click, you
+  // should DISABLE the button, to prevent double-clicks, as there is
+  // ZERO UI feedback that something is actually happening in the
+  // background"). One slot per package for cleanup clears, one global
+  // slot for the network toggle (it is per-sheet anyway).
+  const [clearBusy, setClearBusy] = useState<string | null>(null);
+  const [netBusy, setNetBusy] = useState(false);
+
   // Firewall and Package Control (owner order 2026-11-28, root tier):
   // every action goes through the DEDICATED rootzd operations — never a
   // raw iptables/pm line (both DANGEROUS in the CommandGuard). The
   // holder's tap here is the confirmation; rootzd re-checks every
   // boundary server-side (family / launcher / core system / reserved uids).
   const blockApp = async (a: AppEntry, block: boolean) => {
-    if (fwOk) {
-      const call = block
-        ? AppsModule?.rootzdFirewallBlock?.(a.package)
-        : AppsModule?.rootzdFirewallAllow?.(a.package);
-      await Promise.resolve(call).catch(() => {});
-      loadFw();
-    } else {
-      // Non-root tier: upsert the VPN blocklist; the module persists it,
-      // starts the foreground VPN — or, on FIRST use, launches the
-      // system VPN consent dialog and answers "consent". The holder
-      // taps OK there; the retry loop below re-invokes setBlocked until
-      // the grant lands and the service actually starts (up to ~16 s;
-      // a denial keeps the list armed but unenforced — the panel
-      // explains, nothing silently pretends).
-      const current = vpnBlocked ?? [];
-      const next = block
-        ? current.includes(a.package)
-          ? current
-          : [...current, a.package]
-        : current.filter((p) => p !== a.package);
-      let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
-        () => null,
-      );
-      if (res === 'consent' && block) {
-        for (let i = 0; i < 8; i++) {
-          await new Promise<void>((r) => setTimeout(() => { r(); }, 2000));
-          res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
-            () => null,
-          );
-          if (res !== 'consent') break;
+    setNetBusy(true);
+    try {
+      if (fwOk) {
+        const call = block
+          ? AppsModule?.rootzdFirewallBlock?.(a.package)
+          : AppsModule?.rootzdFirewallAllow?.(a.package);
+        await Promise.resolve(call).catch(() => {});
+        loadFw();
+      } else {
+        // Non-root tier: upsert the VPN blocklist; the module persists it,
+        // starts the foreground VPN — or, on FIRST use, launches the
+        // system VPN consent dialog exactly ONCE and answers "consent".
+        // Then this loop POLLS vpnConsentStatus quietly (prepare() has no
+        // side effects — the old loop re-invoked setBlocked every 2 s and
+        // re-launched the system dialog every 2 s; the stacked dialogs
+        // overwrote the holder's OK with a fresh rejection — owner bug
+        // report 2026-11-29, measured in logcat: 7 stacked ConfirmDialog
+        // tasks). When the grant lands, ONE more setBlocked starts the
+        // service. A denial keeps the list armed but unenforced — the
+        // panel explains, nothing silently pretends.
+        const current = vpnBlocked ?? [];
+        const next = block
+          ? current.includes(a.package)
+            ? current
+            : [...current, a.package]
+          : current.filter((p) => p !== a.package);
+        let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+          () => null,
+        );
+        if (res === 'consent' && block) {
+          for (let i = 0; i < 30; i++) {
+            await new Promise<void>((r) => setTimeout(() => { r(); }, 2000));
+            const status = await Promise.resolve(
+              VpnFirewallModule?.vpnConsentStatus?.(),
+            ).catch(() => 'needed');
+            if (status === 'granted') {
+              res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+                () => null,
+              );
+              break;
+            }
+          }
         }
+        loadVpn();
       }
-      loadVpn();
+    } finally {
+      setNetBusy(false);
     }
   };
 
@@ -1677,15 +1700,20 @@ function AppsScreen() {
       confirmLabel: 'Clear cache',
       action: () => {
         void (async () => {
-          const out = await Promise.resolve(
-            AppsModule?.rootzdCleanupClear?.(pkg),
-          ).catch(() => null);
-          const parsed =
-            out === null ? null : parseRootzdCleanupResultJson(String(out));
-          if (parsed) {
-            setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
-          } else {
-            setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
+          setClearBusy(pkg);
+          try {
+            const out = await Promise.resolve(
+              AppsModule?.rootzdCleanupClear?.(pkg),
+            ).catch(() => null);
+            const parsed =
+              out === null ? null : parseRootzdCleanupResultJson(String(out));
+            if (parsed) {
+              setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
+            } else {
+              setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
+            }
+          } finally {
+            setClearBusy(null);
           }
           loadCleanup();
           // Refresh the open detail sheet's sizes if it is this app's.
@@ -1753,6 +1781,7 @@ function AppsScreen() {
                 key={c.package}
                 className="flex-row items-center py-2"
                 onPress={() => clearCache(c.package, c.label, c.bytes)}
+                disabled={clearBusy !== null}
                 accessibilityLabel={`Clear cache for ${c.label}`}
               >
                 <View className="flex-1">
@@ -1763,7 +1792,9 @@ function AppsScreen() {
                     {c.package}
                   </Text>
                 </View>
-                <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
+                <Text className="ml-3 text-[13px] text-muted">
+                  {clearBusy === c.package ? 'Clearing…' : fmtBytes(c.bytes)}
+                </Text>
                 <Text className="ml-1 text-[22px] text-faint">›</Text>
               </TouchableOpacity>
             ))}
@@ -1929,10 +1960,13 @@ function AppsScreen() {
                               (cacheBytes ?? 0) + (codeCacheBytes ?? 0),
                             );
                           }}
+                          disabled={clearBusy !== null}
                           accessibilityLabel={`Clear cache for ${sel.label}`}
                         >
                           <Text className="text-base font-semibold text-accent">
-                            Clear cache (frees {fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0))})
+                            {clearBusy === sel.package
+                              ? 'Clearing…'
+                              : `Clear cache (frees ${fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0))})`}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-xs leading-[17px] text-faint">
@@ -1978,6 +2012,7 @@ function AppsScreen() {
                           onPress={() => {
                             void blockApp(sel, !blockedNow(sel.package));
                           }}
+                          disabled={netBusy}
                           accessibilityLabel={
                             blockedNow(sel.package)
                               ? `Remove network block for ${sel.label}`
@@ -1992,9 +2027,11 @@ function AppsScreen() {
                                 : colors.danger,
                             }}
                           >
-                            {blockedNow(sel.package)
-                              ? 'Remove network block'
-                              : 'Block all network access'}
+                            {netBusy
+                              ? 'Working…'
+                              : blockedNow(sel.package)
+                                ? 'Remove network block'
+                                : 'Block all network access'}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-xs leading-[17px] text-faint">
