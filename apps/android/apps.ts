@@ -137,6 +137,21 @@ export function canDisable(a: AppEntry, launcherPkg: string | null): boolean {
   return a.enabled;
 }
 
+/**
+ * Can the holder force-stop this package from the local UI (root tier,
+ * `rootzd pkg stop` — `am force-stop`)? Same boundary set as canDisable
+ * (family / core system trio / current launcher — force-stopping any of
+ * those is a self-DoS or a visible brick), but WITHOUT the enabled
+ * check: a disabled or already-stopped app can always be force-stopped
+ * again — the op is idempotent and harmless on a non-running target.
+ */
+export function canForceStop(a: AppEntry, launcherPkg: string | null): boolean {
+  if (isFamily(a.package)) return false;
+  if (NEVER_DISABLE_SYSTEM.includes(a.package)) return false;
+  if (launcherPkg !== null && a.package === launcherPkg) return false;
+  return true;
+}
+
 /** Is this package blocked from the network (rootzd firewall state)? */
 export function isBlocked(pkg: string, fw: FirewallBlocked[] | null): boolean {
   return fw !== null && fw.some((b) => b.package === pkg);

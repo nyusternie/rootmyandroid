@@ -1,6 +1,7 @@
-//! Package state control — `rootzd pkg disable|enable <package>` (owner
-//! order 2026-11-28: Firewall and Package Control — the Package Control
-//! half). LOCAL ONLY, root tier: `pm disable-user` / `pm enable` are
+//! Package state control — `rootzd pkg disable|enable|stop <package>`
+//! (owner order 2026-11-28: Firewall and Package Control — the Package
+//! Control half; `stop` = `am force-stop`, added by owner approval
+//! 2026-11-29 after the de1984 + Inure reviews). LOCAL ONLY, root tier: `pm disable-user` / `pm enable` are
 //! DANGEROUS verbs in CommandGuard — raw lines never run from the relay
 //! lane; this dedicated operation is the single boundary-checked writer,
 //! invoked by the MAIN app through `su -c rootzd …` with the holder's
@@ -145,10 +146,58 @@ fn set_state(pkg: &str, disable: bool) -> i32 {
     0
 }
 
-/// `rootzd pkg disable|enable <package>` — local CLI entry (main.rs).
+/// `rootzd pkg stop <package>` — `am force-stop` (de1984 + Inure parity,
+/// owner approval 2026-11-29). The raw `am force-stop` verb stays
+/// DANGEROUS in the CommandGuard (relay lane: FORCE-KILLS the target,
+/// unsaved state lost); THIS dedicated operation is the holder's local
+/// writer, with the holder's tap in the app UI as the confirmation.
+/// Same boundary as disable — force-stopping the family kills the very
+/// UI surface mid-tap (a self-DoS), the system trio breaks
+/// framework/SystemUI/telephony, and the launcher kills home rendering.
+/// Measured on redfin 2026-11-29: tips app launched via monkey →
+/// `am force-stop` rc 0 → process gone from ps (0 lines).
+fn force_stop(pkg: &str) -> i32 {
+    if !crate::apps::valid_pkg(pkg) {
+        eprintln!("rootzd: invalid package name {pkg:?}");
+        return 2;
+    }
+    let launcher = launcher_package();
+    if never_disable(pkg, launcher.as_deref()) {
+        let why = if NEVER_DISABLE_PKGS.contains(&pkg) {
+            "the Root My Android family"
+        } else if NEVER_DISABLE_SYSTEM.contains(&pkg) {
+            "core system function (framework/SystemUI/telephony)"
+        } else {
+            "the current default launcher"
+        };
+        eprintln!("rootzd: refusing to force-stop {pkg} — {why} is never force-stoppable");
+        return 1;
+    }
+    // `am force-stop` prints nothing on success; pm is not used here.
+    let out = std::process::Command::new("am")
+        .arg("force-stop")
+        .arg(pkg)
+        .output();
+    let ok = match out {
+        Ok(o) => o.status.success(),
+        Err(e) => {
+            eprintln!("rootzd: am failed to start: {e}");
+            return 1;
+        }
+    };
+    if !ok {
+        eprintln!("rootzd: am force-stop failed for {pkg}");
+        return 1;
+    }
+    audit::event(&format!("pkg stop {pkg}"));
+    println!("{pkg} stopped");
+    0
+}
+
+/// `rootzd pkg disable|enable|stop <package>` — local CLI entry (main.rs).
 pub fn cli(args: &[String]) -> i32 {
     let Some(op) = args.first() else {
-        eprintln!("rootzd: pkg needs disable|enable");
+        eprintln!("rootzd: pkg needs disable|enable|stop");
         return 2;
     };
     let pkg = match args.get(1) {
@@ -161,6 +210,7 @@ pub fn cli(args: &[String]) -> i32 {
     match op.as_str() {
         "disable" => set_state(pkg, true),
         "enable" => set_state(pkg, false),
+        "stop" => force_stop(pkg),
         other => {
             eprintln!("rootzd: unknown pkg op {other:?}");
             2

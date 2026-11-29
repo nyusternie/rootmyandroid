@@ -12,6 +12,7 @@ import {
   FAMILY_PACKAGES,
   NEVER_DISABLE_SYSTEM,
   canDisable,
+  canForceStop,
   canUninstall,
   dataBytesOf,
   filterApps,
@@ -287,6 +288,19 @@ test('canDisable: the boundary mirrors rootzd exactly', () => {
   // Launcher unresolved (extraordinary) — family/system still refuse.
   expect(canDisable(app({ package: 'com.android.egg' }), null)).toBe(true);
   expect(canDisable(app({ package: 'com.rootmyandroid' }), null)).toBe(false);
+});
+
+test('canForceStop: the boundary mirrors canDisable, minus the enabled check', () => {
+  // Same refusal set as canDisable — family, system trio, launcher.
+  expect(canForceStop(app({ package: 'com.rootmyandroid' }), null)).toBe(false);
+  expect(canForceStop(app({ package: 'com.android.systemui' }), null)).toBe(false);
+  expect(
+    canForceStop(app({ package: 'com.google.android.apps.nexuslauncher' }), 'com.google.android.apps.nexuslauncher'),
+  ).toBe(false);
+  // ...but a DISABLED or already-stopped app can still be force-stopped
+  // (idempotent on a non-running target).
+  expect(canForceStop(app({ package: 'com.android.egg', enabled: false }), null)).toBe(true);
+  expect(canForceStop(app({ package: 'com.topjohnwu.magisk' }), null)).toBe(true);
 });
 
 test('isFamily lists exactly the four Root My Android packages', () => {

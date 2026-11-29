@@ -244,6 +244,19 @@ class AppsModule(reactContext: ReactApplicationContext) :
     suRootzd("pkg enable $pkg", promise)
   }
 
+  /** `rootzd pkg stop <p>` — `am force-stop` via the dedicated operation
+   * (the raw verb is DANGEROUS in the guard; this is the holder's local
+   * writer, owner approval 2026-11-29). rootzd refuses the family, the
+   * core system trio and the current launcher. */
+  @ReactMethod
+  fun rootzdPkgStop(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    suRootzd("pkg stop $pkg", promise)
+  }
+
   /** `rootzd cleanup list --json` — per-package reclaimable cache bytes
    * (cache + code_cache; the Disk Cleanup analysis). */
   @ReactMethod

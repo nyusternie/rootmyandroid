@@ -57,6 +57,7 @@ import {
 import {
   NEVER_DISABLE_SYSTEM,
   canDisable,
+  canForceStop,
   canUninstall,
   dataBytesOf,
   filterApps,
@@ -714,6 +715,7 @@ const AppsModule = NativeModules.AppsModule as
       rootzdFirewallAllow(pkg: string): Promise<string>;
       rootzdPkgDisable(pkg: string): Promise<string>;
       rootzdPkgEnable(pkg: string): Promise<string>;
+      rootzdPkgStop(pkg: string): Promise<string>;
       rootzdCleanupList(): Promise<string>;
       rootzdCleanupClear(pkg: string): Promise<string>;
     }
@@ -1642,6 +1644,27 @@ function AppsScreen() {
     reload();
   };
 
+  // Force stop (owner approval 2026-11-29, de1984 + Inure parity):
+  // `am force-stop` through the dedicated rootzd op — the raw verb is
+  // DANGEROUS in the CommandGuard; the holder's tap here is the only
+  // sanctioned local writer. Same boundary as disable (family / core
+  // system trio / launcher are refused by rootzd itself).
+  const forceStopApp = (a: AppEntry) => {
+    setConfirm({
+      title: `Force stop ${a.label}?`,
+      message: `The app is killed immediately — any unsaved state in it is lost. It starts normally the next time you open it; nothing on disk is touched.`,
+      confirmLabel: 'Force stop',
+      destructive: true,
+      action: () => {
+        void (async () => {
+          await Promise.resolve(AppsModule?.rootzdPkgStop?.(a.package)).catch(() => {});
+          setSelected(null);
+          reload();
+        })();
+      },
+    });
+  };
+
   // Disk Cleanup clear flow (owner order 2026-11-28): the confirm states
   // the cache/data line (owner requirement — it lives in the UI copy),
   // the dedicated rootzd op enforces it structurally (only cache/ and
@@ -1979,6 +2002,19 @@ function AppsScreen() {
                             ? 'Runs the purpose-built rootzd firewall operation (root): a uid-scoped REJECT on both IPv4 and IPv6. The block survives reboots.'
                             : 'Runs a local VPN on this phone (no root needed): blocked apps traffic is routed into this app tunnel and dropped there. Android shows a VPN key while blocking is on; the first block asks for VPN permission in a system dialog.'}
                         </Text>
+                        <Text className="mt-1 text-xs leading-[17px] text-faint">
+                          Blocks apply per Linux user ID — apps that share a
+                          UID share one verdict (de1984 review lesson).
+                        </Text>
+                        {!fwOk ? (
+                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                            If Android's VPN settings show “Block connections
+                            without VPN” (lockdown) for this app, turn it OFF:
+                            this VPN routes only blocked apps through the
+                            tunnel, and lockdown would cut every allowed app
+                            instead.
+                          </Text>
+                        ) : null}
                         {!fwOk && vpnStats?.running ? (
                           <Text className="mt-1 text-xs leading-[17px] text-faint">
                             VPN lane active: {vpnStats.blocked_count} blocked,
@@ -2073,6 +2109,29 @@ function AppsScreen() {
                       rootzd module installed.
                     </Text>
                   )}
+                  {fwOk && canForceStop(sel, launcher) ? (
+                    <>
+                      <TouchableOpacity
+                        className="mt-3 items-center rounded-[10px] border py-3.5"
+                        style={{ borderColor: colors.danger }}
+                        onPress={() => {
+                          forceStopApp(sel);
+                        }}
+                        accessibilityLabel={`Force stop ${sel.label}`}
+                      >
+                        <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                          Force stop
+                        </Text>
+                      </TouchableOpacity>
+                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        am force-stop through the rootzd operation — kills the
+                        app now (unsaved state in it is lost); it starts fresh
+                        next time you open it. The Root My Android family, the
+                        current launcher and core system components are never
+                        force-stoppable.
+                      </Text>
+                    </>
+                  ) : null}
                   {canUninstall(sel) ? (
                     <>
                       <TouchableOpacity
