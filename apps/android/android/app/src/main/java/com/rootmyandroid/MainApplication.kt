@@ -22,6 +22,7 @@ class MainApplication : Application(), ReactApplication {
           add(ScanPackage())
           add(RootzInstallerPackage())
           add(VpnFirewallPackage())
+          add(SafFilesPackage())
         },
     )
   }

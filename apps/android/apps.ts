@@ -503,3 +503,219 @@ export function topCacheApps(
     )
     .slice(0, n);
 }
+
+// ---- File Explorer (rootzd fs contracts + pure preview helpers) ----
+// Owner order 2026-11-29, reference github.com/d4rken-org/butler (ideas
+// only — GPL code never copied). READ-ONLY v1: list + capped text
+// preview; the SAF lane (non-root) emits the SAME schema with null
+// mode/owner/group, so one parser serves both lanes.
+
+/** One listed filesystem entry (rootzd `fs list`; SAF emits the same
+ * shape with null mode/owner/group — DocumentsContract does not expose
+ * them, and we never invent values). */
+export interface FsEntry {
+  name: string;
+  path: string;
+  dir: boolean;
+  symlink: boolean;
+  size: number;
+  mtime_ms: number | null;
+  mode: string | null;
+  owner: string | null;
+  group: string | null;
+  symlink_target: string | null;
+}
+
+/**
+ * Parse `rootzd fs list --json` (and the SAF lane's identical schema).
+ * Honest-null on contract deviation; malformed ROWS are dropped, never
+ * guessed (same posture as the corpses parser — an empty entries array
+ * is a valid empty directory).
+ */
+export function parseFsListJson(text: string): { path: string; entries: FsEntry[] } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const obj = parsed as { path?: unknown; entries?: unknown; error?: unknown };
+  if (typeof obj.path !== 'string' || obj.path.length === 0) return null;
+  if (!Array.isArray(obj.entries)) return null;
+  const out: FsEntry[] = [];
+  for (const row of obj.entries) {
+    if (typeof row !== 'object' || row === null) continue;
+    const r = row as {
+      name?: unknown;
+      path?: unknown;
+      dir?: unknown;
+      symlink?: unknown;
+      size?: unknown;
+      mtime_ms?: unknown;
+      mode?: unknown;
+      owner?: unknown;
+      group?: unknown;
+      symlink_target?: unknown;
+    };
+    if (typeof r.name !== 'string' || r.name.length === 0) continue;
+    if (typeof r.path !== 'string' || r.path.length === 0) continue;
+    if (typeof r.dir !== 'boolean') continue;
+    if (typeof r.size !== 'number' || !Number.isFinite(r.size) || r.size < 0) continue;
+    const symlink = typeof r.symlink === 'boolean' ? r.symlink : false;
+    const mtime = typeof r.mtime_ms === 'number' && Number.isFinite(r.mtime_ms) ? r.mtime_ms : null;
+    const mode = typeof r.mode === 'string' ? r.mode : null;
+    const owner = typeof r.owner === 'string' ? r.owner : null;
+    const group = typeof r.group === 'string' ? r.group : null;
+    const target = typeof r.symlink_target === 'string' ? r.symlink_target : null;
+    out.push({
+      name: r.name,
+      path: r.path,
+      dir: r.dir,
+      symlink,
+      size: r.size,
+      mtime_ms: mtime,
+      mode,
+      owner,
+      group,
+      symlink_target: target,
+    });
+  }
+  return { path: obj.path, entries: out };
+}
+
+/** One capped read (`fs read`): the first bytes of a file, base64. */
+export interface FsRead {
+  path: string;
+  size: number;
+  truncated: boolean;
+  data_b64: string;
+}
+
+/** Parse `rootzd fs read --json` (and the SAF lane's identical schema). */
+export function parseFsReadJson(text: string): FsRead | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const r = parsed as { path?: unknown; size?: unknown; truncated?: unknown; data_b64?: unknown };
+  if (typeof r.path !== 'string' || r.path.length === 0) return null;
+  if (typeof r.size !== 'number' || !Number.isFinite(r.size) || r.size < 0) return null;
+  if (typeof r.truncated !== 'boolean') return null;
+  if (typeof r.data_b64 !== 'string') return null;
+  return { path: r.path, size: r.size, truncated: r.truncated, data_b64: r.data_b64 };
+}
+
+/**
+ * Strict standard-alphabet base64 decode (pure — Hermes has no
+ * guaranteed atob/TextDecoder, so nothing about the runtime is guessed:
+ * both helpers are fixture-tested here). Padding required, whitespace
+ * rejected (our emitters are machine-generated). null on any deviation.
+ */
+export function decodeBase64(text: string): Uint8Array | null {
+  if (text.length % 4 !== 0) return null;
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const lookup = new Map<string, number>();
+  for (let i = 0; i < alphabet.length; i++) lookup.set(alphabet[i], i);
+  const out: number[] = [];
+  let buffer = 0;
+  let bits = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '=') {
+      // Only legal as trailing padding: at the end, 1 or 2 chars.
+      const remaining = text.length - i;
+      if (remaining > 2) return null;
+      break;
+    }
+    const v = lookup.get(c);
+    if (v === undefined) return null;
+    buffer = (buffer << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((buffer >> bits) & 0xff);
+    }
+  }
+  return new Uint8Array(out);
+}
+
+/**
+ * UTF-8 decode with U+FFFD replacement (pure). Invalid sequences become
+ * the replacement character — the preview never pretends binary data is
+ * text; the caller checks looksBinary first.
+ */
+export function utf8Decode(bytes: Uint8Array): string {
+  let out = '';
+  let i = 0;
+  const append = (cp: number) => {
+    if (cp <= 0xffff) {
+      out += String.fromCharCode(cp);
+    } else {
+      // surrogate pair
+      const v = cp - 0x10000;
+      out += String.fromCharCode(0xd800 + (v >> 10), 0xdc00 + (v & 0x3ff));
+    }
+  };
+  while (i < bytes.length) {
+    const b = bytes[i];
+    if (b < 0x80) {
+      out += String.fromCharCode(b);
+      i++;
+      continue;
+    }
+    let len = 0;
+    let cp = 0;
+    if (b >= 0xc2 && b <= 0xdf) {
+      len = 1;
+      cp = b & 0x1f;
+    } else if (b >= 0xe0 && b <= 0xef) {
+      len = 2;
+      cp = b & 0x0f;
+    } else if (b >= 0xf0 && b <= 0xf4) {
+      len = 3;
+      cp = b & 0x07;
+    } else {
+      out += '\uFFFD';
+      i++;
+      continue;
+    }
+    // Truncated sequence at end-of-input: ONE replacement character for
+    // the whole maximal subpart (WHATWG UTF-8), consuming the rest.
+    if (i + len > bytes.length - 1) {
+      out += '\uFFFD';
+      i = bytes.length;
+      continue;
+    }
+    let ok = true;
+    for (let j = 1; j <= len; j++) {
+      const nb = bytes[i + j];
+      if (nb === undefined || (nb & 0xc0) !== 0x80) {
+        ok = false;
+        break;
+      }
+      cp = (cp << 6) | (nb & 0x3f);
+    }
+    if (!ok) {
+      out += '\uFFFD';
+      i++;
+      continue;
+    }
+    append(cp);
+    i += len + 1;
+  }
+  return out;
+}
+
+/** Binary sniff for previews: a NUL byte in the first 512 bytes means
+ * "not text" (deterministic; the preview states it, never guesses). */
+export function looksBinary(bytes: Uint8Array): boolean {
+  const n = Math.min(512, bytes.length);
+  for (let i = 0; i < n; i++) {
+    if (bytes[i] === 0) return true;
+  }
+  return false;
+}

@@ -285,6 +285,67 @@ class AppsModule(reactContext: ReactApplicationContext) :
     suRootzd("corpses --json", promise)
   }
 
+  /** File Explorer (owner order 2026-11-29): `rootzd fs list <path>
+   * --json` — directory listing with full file facts. READ-ONLY lane,
+   * local UI only, never the relay. The path charset gate below is the
+   * shell-injection defense: the string is interpolated into `su -c`,
+   * so every metacharacter (quotes, dollar, backtick, semicolon, pipes,
+   * redirects, parens, braces, newlines) is rejected before the su
+   * call — paths arrive from our own listings, but the gate is the
+   * structural guarantee. Spaces are legal (the command quotes them). */
+  @ReactMethod
+  fun rootzdFsList(path: String, promise: Promise) {
+    val safe = safeFsPath(path)
+    if (safe == null) {
+      promise.reject("APPS_ERROR", "invalid path")
+      return
+    }
+    suRootzd("fs list \"$safe\" --json", promise)
+  }
+
+  /** File Explorer: `rootzd fs read <path> --json` — capped text
+   * preview bytes (256 KiB), base64. Symlinks and directories are
+   * refused by rootzd itself; same charset gate as the listing. */
+  @ReactMethod
+  fun rootzdFsRead(path: String, promise: Promise) {
+    val safe = safeFsPath(path)
+    if (safe == null) {
+      promise.reject("APPS_ERROR", "invalid path")
+      return
+    }
+    suRootzd("fs read \"$safe\" --json", promise)
+  }
+
+  /** fs-path gate: absolute, reasonable length, no shell metacharacters
+   * (the su command interpolates it inside double quotes — anything that
+   * could close the quote or expand is rejected outright). */
+  private fun safeFsPath(path: String): String? {
+    if (!path.startsWith("/")) return null
+    if (path.length > 1024) return null
+    val forbidden =
+      charArrayOf(
+        '"',
+        '\'',
+        '`',
+        '$',
+        ';',
+        '\\',
+        '&',
+        '|',
+        '<',
+        '>',
+        '(',
+        ')',
+        '{',
+        '}',
+        '\n',
+        '\r',
+        '\u0000',
+      )
+    if (path.any { forbidden.contains(it) }) return null
+    return path
+  }
+
   /**
    * Run `su -c "rootzd <args>"` and resolve with rootzd's stdout. A 10 s
    * watchdog stops a never-answered superuser prompt from hanging the

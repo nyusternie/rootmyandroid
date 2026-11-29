@@ -20,5 +20,12 @@ CorpseFinder: see leftover data from apps you have uninstalled —
 private data, device-encrypted data, APK staging and external
 leftovers, sized. Read-only report; nothing is deleted from here.
 
+File Explorer: browse every path on this phone. The root tier reads
+system paths with full file facts (permissions, owner, size, date)
+through the rootzd module; without root, browse the storage tree you
+grant in Android's own picker. Text previews show the first 256 KiB
+of a file. Read-only — nothing is edited, moved or deleted, and the
+explorer never talks to other devices.
+
 Every action now shows its busy state (buttons dim and say what they
 are doing) and pop-ups are all in-app sheets.

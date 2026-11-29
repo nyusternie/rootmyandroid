@@ -8,6 +8,7 @@
  */
 import fixtureJson from './fixtures/apps/rootzd-apps-redfin-2026-11-28.json';
 import corpsesFixture from './fixtures/rootzd/corpses-redfin-20261129.json';
+import fsReadFixture from './fixtures/rootzd/fs-read-redfin-20261129.json';
 
 import {
   FAMILY_PACKAGES,
@@ -23,6 +24,10 @@ import {
   parseRootzdAppsJson,
   parseRootzdCleanupListJson,
   parseRootzdCorpsesJson,
+  parseFsListJson,
+  parseFsReadJson,
+  decodeBase64,
+  looksBinary,
   parseRootzdCleanupResultJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
@@ -33,6 +38,7 @@ import {
   topCacheApps,
   totalCacheBytes,
   totalCorpseBytes,
+  utf8Decode,
   type AppEntry,
 } from '../apps';
 
@@ -463,4 +469,114 @@ test('totalCorpseBytes sums and tolerates null', () => {
       { package: 'c.d', path: '/y', bytes: 23, scope: 'obb' },
     ]),
   ).toBe(123);
+});
+
+
+// ---- File Explorer (fs list/read contracts + pure preview helpers) ----
+
+test('parseFsListJson parses the rootzd schema and drops malformed rows', () => {
+  const text = JSON.stringify({
+    path: '/data',
+    entries: [
+      { name: 'app', path: '/data/app', dir: true, symlink: false, size: 4096,
+        mtime_ms: 1700000000000, mode: 'rwxrwx--x', owner: '0', group: '0', symlink_target: null },
+      { name: 'user', path: '/data/user', dir: true, symlink: true, size: 19,
+        mtime_ms: null, mode: 'rwxrwxrwx', owner: '0', group: '0', symlink_target: '/data/user_de' },
+      { name: '', path: '/data/x', dir: false, symlink: false, size: 1 }, // empty name dropped
+      { name: 'weird', path: '/data/weird', dir: 'yes' }, // non-bool dir dropped
+      'junk', // not an object
+    ],
+  });
+  const parsed = parseFsListJson(text);
+  expect(parsed).not.toBeNull();
+  expect(parsed!.path).toBe('/data');
+  expect(parsed!.entries).toHaveLength(2);
+  expect(parsed!.entries[1].symlink).toBe(true);
+  expect(parsed!.entries[1].symlink_target).toBe('/data/user_de');
+  expect(parsed!.entries[1].mode).toBe('rwxrwxrwx');
+  expect(parsed!.entries[1].mtime_ms).toBeNull();
+});
+
+test('parseFsListJson parses the SAF schema with null facts', () => {
+  const text = JSON.stringify({
+    path: '/Primary/Download',
+    entries: [
+      { name: 'a.txt', path: '/Primary/Download/a.txt', dir: false, symlink: false,
+        size: 12, mtime_ms: 1690000000000, mode: null, owner: null, group: null, symlink_target: null },
+    ],
+  });
+  const parsed = parseFsListJson(text);
+  expect(parsed!.entries[0].mode).toBeNull();
+  expect(parsed!.entries[0].owner).toBeNull();
+});
+
+test('parseFsListJson: empty directory is valid; contract deviations are null', () => {
+  expect(parseFsListJson('{"path":"/x","entries":[]}')).toEqual({ path: '/x', entries: [] });
+  expect(parseFsListJson('not json')).toBeNull();
+  expect(parseFsListJson('{"entries":[]}')).toBeNull(); // missing path
+  expect(parseFsListJson('{"path":"/x","entries":{}}')).toBeNull(); // entries not array
+});
+
+test('parseFsReadJson round-trips and rejects deviations', () => {
+  const ok = JSON.stringify({ path: '/x/a.txt', size: 11, truncated: false, data_b64: 'aGVsbG8gd29ybGQ=' });
+  const parsed = parseFsReadJson(ok);
+  expect(parsed!.size).toBe(11);
+  expect(parsed!.truncated).toBe(false);
+  expect(parsed!.data_b64).toBe('aGVsbG8gd29ybGQ=');
+  expect(parseFsReadJson('{"path":"/x"}')).toBeNull();
+  expect(parseFsReadJson('not json')).toBeNull();
+  const truncated = JSON.stringify({ path: '/x/big', size: 300000, truncated: true, data_b64: '' });
+  expect(parseFsReadJson(truncated)!.truncated).toBe(true);
+});
+
+test('decodeBase64: strict alphabet, padding, rejects garbage', () => {
+  expect(Array.from(decodeBase64('aGVsbG8=')!)).toEqual([104, 101, 108, 108, 111]);
+  // 'hello world' bytes
+  expect(Array.from(decodeBase64('aGVsbG8gd29ybGQ=')!)).toEqual([104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100]);
+  expect(Array.from(decodeBase64('/w==')!)).toEqual([255]);
+  expect(decodeBase64('a')).toBeNull(); // bad length
+  expect(decodeBase64('ab=cd')).toBeNull(); // padding mid-string
+  expect(decodeBase64('a=b=')).toBeNull(); // too much padding
+  expect(decodeBase64('!!')).toBeNull(); // bad alphabet
+});
+
+test('decodeBase64 empty string is valid and empty', () => {
+  const out = decodeBase64('');
+  expect(out).not.toBeNull();
+  expect(out!.length).toBe(0);
+});
+
+test('utf8Decode: ASCII, multibyte, invalid → U+FFFD', () => {
+  expect(utf8Decode(new Uint8Array([104, 105]))).toBe('hi');
+  // é = C3 A9, µ = C2 B5, € = E2 82 AC, emoji = F0 9F 92 A9
+  expect(utf8Decode(new Uint8Array([0xc3, 0xa9, 0xc2, 0xb5, 0xe2, 0x82, 0xac, 0xf0, 0x9f, 0x92, 0xa9]))).toBe('éµ€💩');
+  // invalid continuation + truncated sequence → replacement chars
+  expect(utf8Decode(new Uint8Array([0xff, 0x80]))).toBe('\uFFFD\uFFFD');
+  expect(utf8Decode(new Uint8Array([0xe2, 0x82]))).toBe('\uFFFD');
+});
+
+test('looksBinary: NUL in the first 512 bytes means binary', () => {
+  expect(looksBinary(new Uint8Array([65, 0, 66]))).toBe(true);
+  expect(looksBinary(new Uint8Array(new Array(600).fill(65)))).toBe(false);
+  // The sniff window is the first 512 bytes (indices 0-511): a NUL at
+  // index 511 is inside, a NUL at index 599 is outside.
+  const edge = new Uint8Array(600); edge.fill(65); edge[511] = 0;
+  expect(looksBinary(edge)).toBe(true);
+  const outside = new Uint8Array(600); outside.fill(65); outside[599] = 0;
+  expect(looksBinary(outside)).toBe(false);
+});
+
+
+test('parseFsReadJson parses the LIVE redfin capture (fs read fixture)', () => {
+  // Captured on-device 2026-11-29: rootzd fs read of a 12-byte test file
+  // (/data/local/tmp/fs-preview-test.txt, deleted right after capture).
+  const parsed = parseFsReadJson(JSON.stringify(fsReadFixture));
+  expect(parsed).not.toBeNull();
+  expect(parsed!.size).toBe(12);
+  expect(parsed!.truncated).toBe(false);
+  // base64 payload decodes to the known bytes
+  const bytes = decodeBase64(parsed!.data_b64);
+  expect(Array.from(bytes!)).toEqual(Array.from('fs-live-test').map((c) => c.charCodeAt(0)));
+  expect(looksBinary(bytes!)).toBe(false);
+  expect(utf8Decode(bytes!)).toBe('fs-live-test');
 });

@@ -466,6 +466,22 @@ export const AppsModule = NativeModules.AppsModule as
       rootzdCleanupList(): Promise<string>;
       rootzdCleanupClear(pkg: string): Promise<string>;
       rootzdCorpses(): Promise<string>;
+      rootzdFsList(path: string): Promise<string>;
+      rootzdFsRead(path: string): Promise<string>;
+    }
+  | undefined;
+
+// Native module (android/app/.../SafFilesModule.kt): the NON-ROOT File
+// Explorer lane (owner order 2026-11-29) — the Storage Access Framework
+// tree the holder picks once; the SAME JSON schemas as rootzd fs, with
+// null mode/owner/group. Undefined under jest; every call is
+// optional-chained.
+export const SafFilesModule = NativeModules.SafFilesModule as
+  | {
+      safHasTree(): Promise<boolean>;
+      safPickTree(): Promise<boolean>;
+      safList(path: string): Promise<string>;
+      safRead(path: string): Promise<string>;
     }
   | undefined;
 
