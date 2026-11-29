@@ -67,7 +67,7 @@ class SafFilesModule(private val ctx: ReactApplicationContext) :
   private fun persistedTree(): DocumentFile? {
     val uri = prefs().getString(PREF_TREE_URI, null) ?: return null
     return try {
-      val f = android.support.v4.provider.DocumentFile.fromTreeUri(ctx, Uri.parse(uri))
+      val f = DocumentFile.fromTreeUri(ctx, Uri.parse(uri))
       if (f != null && f.canRead()) f else null
     } catch (_: Exception) {
       null
