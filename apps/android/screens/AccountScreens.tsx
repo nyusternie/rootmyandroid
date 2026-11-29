@@ -1,0 +1,328 @@
+/**
+ * apps/android/screens/AccountScreens.tsx — the Account tab: the account
+ * panels (number, plan top-ups), the encrypted-backups section, and the
+ * paired-devices section, merged into one screen in the hub-shell split
+ * (owner order 2026-11-29). The header profile-button modal reuses
+ * AccountPanels; every moved body is verbatim from App.tsx (only the
+ * per-section ScreenTitles collapsed into the one tab title).
+ *
+ * @format
+ */
+
+import React, { useEffect, useState } from 'react';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { rootzColors as colors } from 'rootmyandroid-shared';
+import {
+  API_BASE,
+  AuditModule,
+  MOCK_PLANS,
+  Panel,
+  PairedDevice,
+  PrimaryButton,
+  GhostButton,
+  Row,
+  ScreenTitle,
+  fmtBytes,
+  formatAccount,
+  useStorage,
+} from '../shared';
+import { IS_FDROID_BUILD } from '../build-flavor';
+import backupsTitle from '../assets/backups-title.json';
+
+/** Row shape returned by POST /v1/backups/list (measured against the live
+ * API 2026-11-20: created_at, device_label, kind, r2_key, size_bytes — there
+ * is NO `id` field, so the R2 key is the list key). */
+type BackupRow = {
+  r2_key?: string;
+  device_label?: string | null;
+  kind?: string | null;
+  size_bytes: number;
+  created_at?: string;
+};
+
+export function AccountPanels({ accountNumber, onAccountChange }: { accountNumber: string; onAccountChange: (raw: string) => void }) {
+  const storage = useStorage();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [ok, setOk] = useState(false);
+
+  // Real account creation: POST /v1/accounts returns a fresh 16-digit
+  // number (no email, no personal data). The number is the only credential
+  // and cannot be recovered — it is stored on this device.
+  const createAccount = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const res = await fetch(`${API_BASE}/accounts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.account_number) {
+        onAccountChange(String(body.account_number).replace(/\s/g, ''));
+        setOk(true);
+        setMsg('Account created. Write the number down — it cannot be recovered.');
+      } else {
+        setOk(false);
+        setMsg(body?.error || 'Could not create an account. Try again.');
+      }
+    } catch {
+      setOk(false);
+      setMsg('Network error. Is the device online?');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Real payment surface: the site's /account page issues the invoices
+  // (crypto live). The app does not handle payment details.
+  const openTopUp = () => {
+    Linking.openURL('https://rootmyandroid.com/account').catch(() => {});
+  };
+
+  return (
+    <View>
+      <Text className="mb-4 text-sm leading-5 text-muted">
+        Mullvad-style: a 16-digit account number, no email, no personal data.
+      </Text>
+      <Panel title="Your account">
+        {/* Real stored number (or "—" when none exists yet) — never a
+            transplanted literal (F-Droid gates 5 + 9). */}
+        <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
+        <Row label="Device storage used" value={storage ? fmtBytes(storage.used_bytes) : '—'} />
+      </Panel>
+      <Text className="mb-3.5 mt-3.5 text-xs leading-[17px] text-faint">
+        {accountNumber
+          ? 'This number is the only credential — it cannot be recovered. It stays on this device.'
+          : 'No account connected yet. Create one below, or enter your 16-digit number when syncing an audit from the Scan tab.'}
+      </Text>
+      {msg ? (
+        <Text className="mb-3 text-xs leading-[17px]" style={{ color: ok ? colors.good : colors.warn }}>
+          {msg}
+        </Text>
+      ) : null}
+      {/* fdroid flavor: no billing surface at all — account facts only
+          (owner ruling 2026-11-13: everything free on the F-Droid build). */}
+      {IS_FDROID_BUILD ? (
+        <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+          Everything is free on this build — no billing, no upsell (F-Droid
+          edition).
+        </Text>
+      ) : (
+        <>
+          <Panel title="Plan time">
+            <Row label="Balance" value="—" />
+            <Row label="Renewal" value="None — top up anytime" />
+          </Panel>
+          {MOCK_PLANS.map((plan) => (
+            <Panel key={plan.id} title={`${plan.label} — ${plan.price} / ${plan.period}`}>
+              {plan.features.map((feature) => (
+                <Row key={feature} label="•" value={feature} />
+              ))}
+            </Panel>
+          ))}
+          <PrimaryButton label="Top up — from $5" onPress={openTopUp} />
+          <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={createAccount} />
+          <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+            Plans are top-up subscriptions: add time whenever you like — no
+            auto-renewal, no stored card. Your account number is the only
+            credential. Keep it safe — it cannot be recovered.
+          </Text>
+        </>
+      )}
+    </View>
+  );
+}
+
+/**
+ * Backups: the payload (the backup-audit snapshot) is serialized and
+ * encrypted with the Keystore-held AES-256-GCM key (AuditModule
+ * .encryptBackup) BEFORE it leaves the app; the API stores only the
+ * ciphertext in R2 (POST /v1/backups). The list comes back from
+ * POST /v1/backups/list.
+ */
+export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
+  const storage = useStorage();
+  const [backups, setBackups] = useState<BackupRow[]>([]);
+  const [used, setUsed] = useState<number | null>(null);
+  const [limit, setLimit] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [ok, setOk] = useState(false);
+
+  const refresh = async (account: string) => {
+    const res = await fetch(`${API_BASE}/backups/list`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ account_number: account }),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.ok && body?.ok) {
+      setBackups(Array.isArray(body.backups) ? body.backups : []);
+      setUsed(typeof body.used_bytes === 'number' ? body.used_bytes : null);
+      setLimit(typeof body.limit_bytes === 'number' ? body.limit_bytes : null);
+    }
+  };
+
+  useEffect(() => {
+    if (!/^\d{16}$/.test(accountNumber)) return;
+    refresh(accountNumber).catch(() => {});
+  }, [accountNumber]);
+
+  const runBackup = async () => {
+    if (busy) return;
+    const account = accountNumber.replace(/\s/g, '');
+    if (!/^\d{16}$/.test(account)) {
+      setOk(false);
+      setMsg('Create or enter an account number first (Account → Create new account).');
+      return;
+    }
+    setBusy(true);
+    setMsg('');
+    try {
+      const snapshot = await AuditModule.collectBackupAudit();
+      const plaintext = JSON.stringify({ kind: 'backup', captured_at: new Date().toISOString(), snapshot });
+      const enc = await AuditModule.encryptBackup(plaintext);
+      const res = await fetch(`${API_BASE}/backups`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          account_number: account,
+          device_label: await AuditModule.getDeviceName(),
+          kind: 'backup',
+          size_bytes: enc.size_bytes,
+          data: enc.data_b64,
+        }),
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok) {
+        setOk(true);
+        setMsg('Backup stored — encrypted on this device before upload.');
+        await refresh(account);
+      } else {
+        setOk(false);
+        setMsg(body?.error === 'storage_limit' ? 'Storage limit reached for this account.' : body?.error || 'Backup upload failed.');
+      }
+    } catch (e: any) {
+      setOk(false);
+      setMsg(e?.message || 'Backup failed on this device.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <Text className="mb-4 text-sm leading-5 text-muted">
+        Encrypted on this device with a key only you hold. We can't read or
+        recover them.
+      </Text>
+      <Panel title="Device storage">
+        {/* Real StatFs figures (AuditModule.getStorage) — "—" until the
+            read lands, never a transplanted placeholder (gate 5). */}
+        <Row label="Used" value={storage ? fmtBytes(storage.used_bytes) : '—'} />
+        <Row label="Free" value={storage ? fmtBytes(storage.free_bytes) : '—'} />
+        <Row label="Total" value={storage ? fmtBytes(storage.total_bytes) : '—'} />
+      </Panel>
+      <Panel title={`Backups (${backups.length})`}>
+        {used !== null ? (
+          <Row label="Account storage" value={`${fmtBytes(used)}${limit ? ` of ${fmtBytes(limit)}` : ''}`} />
+        ) : null}
+        {backups.length === 0 ? (
+          <Text className="py-1 text-sm text-muted">
+            No backups yet. Tap “New backup” to encrypt this device's audit
+            snapshot and store it on your account.
+          </Text>
+        ) : (
+          backups.map((b, i) => (
+            <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
+              <View className="flex-1">
+                <Text className="text-[15px] font-semibold text-text">
+                  {b.device_label || 'This device'}
+                </Text>
+                <Text className="mt-0.5 text-[13px] text-muted">
+                  {fmtBytes(b.size_bytes)} · encrypted
+                  {b.created_at ? ` · ${new Date(b.created_at).toLocaleDateString()}` : ''}
+                </Text>
+              </View>
+            </View>
+          ))
+        )}
+      </Panel>
+      <PrimaryButton label={busy ? 'Encrypting…' : 'New backup'} onPress={runBackup} />
+      {msg ? (
+        <Text className="mt-3.5 text-xs leading-[17px]" style={{ color: ok ? colors.good : colors.warn }}>
+          {msg}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDevice[]; onPair: () => void; onRemove: (id: string) => void }) {
+  return (
+    <View>
+      <Text className="mb-4 text-sm leading-5 text-muted">
+        Devices paired on this phone. A pairing code is scanned with the
+        camera and stored on the device — nothing is uploaded.
+      </Text>
+      <Panel title={`Paired devices (${devices.length})`}>
+        {devices.length === 0 ? (
+          <Text className="py-1 text-sm text-muted">
+            No devices paired yet. Tap “Pair a new device” and scan the code
+            shown by the device or web client.
+          </Text>
+        ) : (
+          devices.map((d) => (
+            <View key={d.id} className="flex-row items-center py-2">
+              <View className="flex-1">
+                <Text className="text-[15px] font-semibold text-text">{d.label}</Text>
+                <Text className="mt-0.5 text-[13px] text-muted">
+                  paired {new Date(d.paired_at).toLocaleDateString()}
+                </Text>
+              </View>
+              <TouchableOpacity className="px-2 py-1" onPress={() => onRemove(d.id)}>
+                <Text className="text-sm font-semibold" style={{ color: colors.warn }}>
+                  Remove
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))
+        )}
+      </Panel>
+      <PrimaryButton label="Pair a new device" onPress={onPair} />
+      <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+        Pairing stores the scanned code in this app only. Remove a device to
+        forget it.
+      </Text>
+    </View>
+  );
+}
+
+
+/** The Account tab: one title over the three sections (account + backups +
+ * paired devices). */
+export function AccountTabScreen({
+  accountNumber,
+  onAccountChange,
+  devices,
+  onPair,
+  onRemove,
+}: {
+  accountNumber: string;
+  onAccountChange: (raw: string) => void;
+  devices: PairedDevice[];
+  onPair: () => void;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <View>
+      <ScreenTitle title="Account" animation={backupsTitle} />
+      <AccountPanels accountNumber={accountNumber} onAccountChange={onAccountChange} />
+      <BackupsPanels accountNumber={accountNumber} />
+      <DevicesPanels devices={devices} onPair={onPair} onRemove={onRemove} />
+    </View>
+  );
+}

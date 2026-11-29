@@ -1,0 +1,684 @@
+/**
+ * apps/android/shared.tsx — the shared design system + native-module casts
+ * + app-wide hooks for every screen (owner order 2026-11-29: the hub-shell
+ * makeover — App.tsx split into screen files; this file is the common
+ * vocabulary: Panel/Row/Badge/ConfirmSheet/PrimaryButton/GhostButton/
+ * ToolRow/ScreenTitle/TabButton/BillingChip, the Audit/Apps/VpnFirewall/
+ * RootzInstaller/Scan module casts, useHealth/useStorage/useRootzInstaller/
+ * useFirewallLane, and the small pure helpers).
+ *
+ * Styled with NativeWind (tailwind.config.js ↔ rootzColors in
+ * packages/shared/src/theme.ts).
+ *
+ * @format
+ */
+
+import React, { useEffect, useState } from 'react';
+import { Linking, Modal, NativeModules, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { rootzColors as colors } from 'rootmyandroid-shared';
+import LottieView from 'lottie-react-native';
+import { NavIcon, type NavIconName } from './icons';
+// Build-flavor flag (owner ruling 2026-11-13 — F-Droid policy): the fdroid
+// flavor resolves this to IS_FDROID_BUILD=true via metro.config.js and the
+// billing/PRO surface below disappears (everything free). Appstore/sideload
+// builds keep the base module (false).
+import { IS_FDROID_BUILD } from './build-flavor';
+import {
+  isBlocked,
+  isBlockedVpn,
+  parseRootzdFirewallList,
+  parseVpnBlockedJson,
+  parseVpnStatsJson,
+  type AppDetail,
+  type AppEntry,
+  type FirewallBlocked,
+  type VpnStats,
+} from './apps';
+
+/** Bottom-nav destinations (owner order 2026-11-29: Scan · Device · Files ·
+ * Account — the fixed 4-tab hub shell; new features land as Device-hub
+ * tiles, never as new tabs). */
+export type Tab = 'scan' | 'device' | 'files' | 'account';
+
+/** Device-tab sub-screens: the hub grid opens any of these full screens;
+ * each carries its own "‹ Device" back row. */
+export type DeviceScreen = 'hub' | 'apps' | 'firewall' | 'cleanup' | 'corpses' | 'rootrom';
+
+/** Screen title with its subtle companion animation. The JSON import's
+ * inferred object type matches Lottie's AnimationObject shape; the cast
+ * keeps tsc happy without pulling the lib's internal types. */
+export function ScreenTitle({ title, animation }: { title: string; animation: object }) {
+  return (
+    <View className="mb-1.5 flex-row items-center gap-2">
+      <Text className="text-2xl font-bold text-text">{title}</Text>
+      <LottieView source={animation as never} autoPlay loop speed={0.6} style={{ width: 20, height: 20 }} />
+    </View>
+  );
+}
+
+/** Mock Guru Balance until billing is wired to the API — owner
+ * ruling 2026-11-13: billing is now inference-based, displayed unit-less
+ * with 6 decimals, last 4 superscript (value PEGGED TO USD). "Guru⚡"
+ * matches the site's established "Guru Balance" vocabulary (balanceUsd,
+ * pay-per-use with the price shown before each request). */
+export const MOCK_GURU_BALANCE_USD = '12.400000';
+
+/**
+ * Mock plan tiers (owner ruling 2026-11-05) until checkout is wired to the
+ * API. Server-side source of truth: the MCP list_subscription_plans tool
+ * and its REST equivalent. Guardian Angel features are cumulative — Pro
+ * includes everything in Lite; Rootz Pro is a separate lane (no switching).
+ */
+export const MOCK_PLANS = [
+  {
+    id: 'guardian-lite',
+    label: 'Guardian Angel Lite',
+    price: '$5',
+    period: '30 days',
+    features: ['Read apps', 'Read messages'],
+  },
+  {
+    id: 'guardian-pro',
+    label: 'Guardian Angel Pro',
+    price: '$15',
+    period: '30 days',
+    features: [
+      'Everything in Lite',
+      'Read call logs',
+      'View media',
+      'View camera / video',
+      'Real-time device monitoring',
+      '"Smart" triggers (API-gated)',
+    ],
+  },
+  {
+    id: 'rootz-pro',
+    label: 'Rootz Pro',
+    price: '$15',
+    period: '365 days',
+    features: ['Terminal Editor', 'Log Analysis'],
+  },
+];
+
+/** The Guru⚡ chip (owner rulings 2026-11-13: 6 decimals, last 4
+ * superscript AND RAISED — nested Text sits on the shared baseline
+ * (bottom-aligned), so the pair renders as a row View with items-start:
+ * both tops flush = the small digits ride at the top of the number. */
+export function BillingChip({ balance, onPress }: { balance: string; onPress: () => void }) {
+  const main = balance.slice(0, -4);
+  const sup = balance.slice(-4);
+  return (
+    <TouchableOpacity className="mx-3.5 flex-1 flex-row items-center justify-center" onPress={onPress}>
+      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-faint">Guru⚡</Text>
+      <View className="flex-row items-start">
+        <Text className="text-[13px] font-bold text-accent">{main}</Text>
+        <Text className="mt-[1px] text-[8px] font-bold text-accent">{sup}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+// Bottom-nav icons (owner request 2026-11-13: the text-only tabs were too
+// flat and hard to tap — vector SVG icons give each tab height and a
+// bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
+// shared theme colors).
+export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      className={`flex-1 items-center py-2 ${active ? 'border-t-2 border-accent' : ''}`}
+      onPress={onPress}
+    >
+      <NavIcon name={icon} color={active ? colors.accent : colors.muted} size={22} />
+      <Text className={`mt-0.5 text-[11px] font-medium ${active ? 'text-text' : 'text-muted'}`}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <View className="mb-4 rounded-xl border border-border bg-panel p-4">
+      {title ? <Text className="mb-2.5 text-[15px] font-semibold text-text">{title}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+export function Row({ label, value, tone, wide }: { label: string; value: string; tone?: 'good' | 'warn'; wide?: boolean }) {
+  const valueColor = tone === 'good' ? colors.good : tone === 'warn' ? colors.warn : colors.text;
+  // wide: full-width stacked label + value — for long values (fingerprints)
+  // that would wrap into a squeezed flex-row sliver.
+  if (wide) {
+    return (
+      <View className="py-1.5">
+        <Text className="text-sm text-muted">{label}</Text>
+        <Text className="mt-0.5 text-sm font-medium" style={{ color: valueColor }} selectable>
+          {value.replace(/([:/])/g, '$1\u200b')}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <View className="flex-row justify-between py-1.5">
+      <Text className="text-sm text-muted">{label}</Text>
+      <Text className="text-sm font-medium" style={{ color: valueColor }}>{value}</Text>
+    </View>
+  );
+}
+
+/**
+ * Bottom-sheet confirmation (owner request 2026-11-29: Root My Android's
+ * own confirmation dialogs are bottom sheets, never system alert popups —
+ * the OS dialogs remain reserved for the OS's own actions, like Uninstall).
+ * Backdrop tap and the back gesture both cancel. `destructive` colors the
+ * confirm button red; otherwise the accent green carries it.
+ */
+export function ConfirmSheet({
+  title,
+  message,
+  confirmLabel,
+  destructive,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  destructive?: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const tone = destructive ? colors.danger : colors.accent;
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss confirmation" />
+        <SafeAreaView className="rounded-t-2xl border-t border-border bg-bg px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+          <Text className="text-lg font-bold text-text">{title}</Text>
+          <Text className="mt-2 text-sm leading-5 text-muted">{message}</Text>
+          <View className="mt-4 flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 items-center rounded-[10px] border border-border py-3"
+              onPress={onCancel}
+              accessibilityLabel="Cancel confirmation"
+            >
+              <Text className="text-base font-semibold text-muted">Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center rounded-[10px] border py-3"
+              style={{ borderColor: tone }}
+              onPress={onConfirm}
+              accessibilityLabel={confirmLabel}
+            >
+              <Text className="text-base font-semibold" style={{ color: tone }}>
+                {confirmLabel}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
+/**
+ * Filled action button. F-Droid gate 10 (mezinster's recurring finding, twice
+ * on sidecoin): a control that renders tappable but does nothing is a review
+ * finding. A button without a handler renders inert (muted, bordered,
+ * non-pressable) and carries a note saying why.
+ */
+export function PrimaryButton({ label, onPress, note }: { label: string; onPress?: () => void; note?: string }) {
+  const inert = typeof onPress !== 'function';
+  return (
+    <View>
+      <TouchableOpacity
+        className={`mt-1 items-center rounded-[10px] py-3.5 ${inert ? 'border border-border bg-panel' : 'bg-accent'}`}
+        onPress={onPress}
+        disabled={inert}
+        accessibilityState={{ disabled: inert }}
+      >
+        <Text className={`text-base font-semibold ${inert ? 'text-muted' : 'text-white'}`}>{label}</Text>
+      </TouchableOpacity>
+      {note ? <Text className="mt-2 text-xs leading-[17px] text-faint">{note}</Text> : null}
+    </View>
+  );
+}
+
+/** Outlined secondary action — same inert rule as PrimaryButton. */
+export function GhostButton({ label, onPress, note }: { label: string; onPress?: () => void; note?: string }) {
+  const inert = typeof onPress !== 'function';
+  return (
+    <View>
+      <TouchableOpacity
+        className="mt-3 items-center rounded-[10px] border border-border py-3.5"
+        onPress={onPress}
+        disabled={inert}
+        accessibilityState={{ disabled: inert }}
+      >
+        <Text className={`text-base font-semibold ${inert ? 'text-muted' : 'text-text'}`}>{label}</Text>
+      </TouchableOpacity>
+      {note ? <Text className="mt-2 text-xs leading-[17px] text-faint">{note}</Text> : null}
+    </View>
+  );
+}
+
+export function Badge({ label, pro }: { label: string; pro?: boolean }) {
+  return (
+    <Text
+      className={`overflow-hidden rounded-md px-2 py-0.5 text-[11px] font-bold ${
+        pro ? 'bg-accentDim text-accent' : 'bg-border text-muted'
+      }`}
+    >
+      {label}
+    </Text>
+  );
+}
+
+/**
+ * Tool list row. F-Droid gate 10: a row without a handler renders disabled,
+ * loses its "›" chevron (which promises navigation) and carries a note.
+ */
+export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc: string; pro?: boolean; onPress?: () => void; note?: string }) {
+  const enabled = typeof onPress === 'function';
+  return (
+    <TouchableOpacity
+      className="flex-row items-center py-2.5"
+      onPress={onPress}
+      disabled={!enabled}
+      accessibilityState={{ disabled: !enabled }}
+    >
+      <View className="flex-1">
+        <View className="flex-row items-center gap-2">
+          <Text className={`text-[15px] font-semibold ${enabled ? 'text-text' : 'text-muted'}`}>{name}</Text>
+          {pro && !IS_FDROID_BUILD ? <Badge label="PRO" pro /> : null}
+        </View>
+        <Text className="mt-0.5 text-[13px] leading-[18px] text-muted">{desc}</Text>
+        {note ? <Text className="mt-0.5 text-[11px] leading-[15px] text-faint">{note}</Text> : null}
+      </View>
+      {enabled ? <Text className="ml-3 text-[22px] text-faint">›</Text> : null}
+    </TouchableOpacity>
+  );
+}
+
+/** Back row for Device sub-screens: returns to the hub grid. */
+export function BackRow({ label, onBack }: { label: string; onBack: () => void }) {
+  return (
+    <TouchableOpacity
+      className="mb-1.5 flex-row items-center gap-1 self-start"
+      onPress={onBack}
+      accessibilityLabel={`Back to ${label}`}
+    >
+      <Text className="text-[15px] font-semibold text-accent">‹</Text>
+      <Text className="text-[15px] font-semibold text-accent">{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+type AuditPackageEntry = {
+  package: string;
+  label: string;
+  allow_backup: boolean;
+  system_app: boolean;
+  target_sdk: number;
+};
+
+export type AuditSnapshot = {
+  os: string;
+  build_fingerprint: string;
+  counts: {
+    installed_total: number;
+    user_apps: number;
+    participating: number;
+    excluded: number;
+  };
+  packages: AuditPackageEntry[];
+};
+
+export type AuditSummary = {
+  participating: number;
+  excluded: number;
+  userApps: number;
+  excludedLabels: string[];
+};
+
+export type HealthInfo = { level_percent: number; temperature_c: number; voltage_mv: number; health: string };
+
+export type StorageInfo = { total_bytes: number; free_bytes: number; used_bytes: number };
+
+// Native module (android/app/.../AuditModule.kt): PackageManager backup
+// participation scan + persisted audit device id. Undefined under jest.
+export const AuditModule = NativeModules.AuditModule as {
+  collectBackupAudit(): Promise<AuditSnapshot>;
+  getDeviceId(): Promise<string>;
+  getDeviceName(): Promise<string>;
+  getStorage(): Promise<StorageInfo>;
+  getHealth(): Promise<HealthInfo>;
+  encryptBackup(plaintext: string): Promise<{ data_b64: string; size_bytes: number }>;
+  getPref(key: string): Promise<string | null>;
+  setPref(key: string, value: string): Promise<boolean>;
+};
+
+/** Preference keys (AuditModule SharedPreferences). */
+export const PREF_ACCOUNT = 'account_number';
+export const PREF_DEVICES = 'paired_devices';
+
+export type PairedDevice = { id: string; label: string; paired_at: string };
+
+/** "1327 3076 2982 9434" for display; the raw digits are what we store. */
+export function formatAccount(raw: string): string {
+  return raw.replace(/\s/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+/** Real battery snapshot for the Tools health row + a refresh action (the
+ * row is tappable and re-reads the sticky battery broadcast). */
+export function useHealth(): [HealthInfo | null, () => void] {
+  const [health, setHealth] = useState<HealthInfo | null>(null);
+  const read = () => {
+    Promise.resolve(AuditModule?.getHealth?.())
+      .then((h) => {
+        if (h) setHealth(h);
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    read();
+  }, []);
+  return [health, read];
+}
+
+/** Byte count → short human string (GB with one decimal, MB, then KB —
+ * a 43 KB encrypted snapshot must not render as "0 MB"). */
+export function fmtBytes(n: number): string {
+  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(1)} GB`;
+  if (n >= 1024 ** 2) return `${(n / 1024 ** 2).toFixed(1)} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
+}
+
+/** Real device storage (AuditModule.getStorage → StatFs). null until the
+ * first read lands; callers render "—", never a placeholder number. */
+export function useStorage(): StorageInfo | null {
+  const [storage, setStorage] = useState<StorageInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(AuditModule?.getStorage?.())
+      .then((s) => {
+        if (alive && s) setStorage(s);
+      })
+      .catch(() => {
+        // Unavailable (jest / older native module): panels stay at "—".
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return storage;
+}
+
+export type RootzStatus = {
+  installed: boolean;
+  versionName?: string | null;
+  versionCode?: number;
+  canInstall: boolean;
+};
+
+/** Tools → Rootz: download & install the separate relay APK. The native
+ *  module verifies the package + signer and opens the system installer; the
+ *  user confirms the install. */
+// Native module (android/app/.../RootzInstallerModule.kt): downloads the
+// separate Rootz APK, verifies its package + pinned signer, and hands it to
+// the system installer. Undefined under jest / older builds.
+export const RootzInstallerModule = NativeModules.RootzInstallerModule as
+  | {
+      getStatus(): Promise<{
+        installed: boolean;
+        versionName?: string | null;
+        versionCode?: number;
+        canInstall: boolean;
+      }>;
+      downloadAndInstall(): Promise<string>;
+      openRootz(): Promise<boolean>;
+    }
+  | undefined;
+
+// Native module (android/app/.../AppsModule.kt): App Manager — installed
+// inventory (read-only PackageManager), system App Info/uninstall intents,
+// and the rootzd su lane (dedicated operations — read-only apps queries,
+// the boundary-checked firewall/package-control writers, never raw shell
+// lines — owner ruling 2026-11-28). Undefined under jest; every call is
+// optional-chained.
+export const AppsModule = NativeModules.AppsModule as
+  | {
+      listApps(): Promise<AppEntry[]>;
+      getAppDetail(pkg: string): Promise<AppDetail>;
+      openAppInfo(pkg: string): Promise<boolean>;
+      uninstallApp(pkg: string): Promise<boolean>;
+      rootzdApps(): Promise<string>;
+      rootzdAppDetail(pkg: string): Promise<string>;
+      defaultLauncher(): Promise<string | null>;
+      rootzdFirewallList(): Promise<string>;
+      rootzdFirewallBlock(pkg: string): Promise<string>;
+      rootzdFirewallAllow(pkg: string): Promise<string>;
+      rootzdPkgDisable(pkg: string): Promise<string>;
+      rootzdPkgEnable(pkg: string): Promise<string>;
+      rootzdPkgStop(pkg: string): Promise<string>;
+      rootzdCleanupList(): Promise<string>;
+      rootzdCleanupClear(pkg: string): Promise<string>;
+      rootzdCorpses(): Promise<string>;
+    }
+  | undefined;
+
+// Native module (android/app/.../VpnFirewallModule.kt): the NON-ROOT
+// firewall tier (owner order 2026-11-28). Persists the blocked list in
+// app-private prefs, starts/stops the BlockedTrafficVpnService, reports
+// live drain counters. String contracts parsed by the pure functions in
+// apps.ts. Undefined under jest; every call is optional-chained.
+export const VpnFirewallModule = NativeModules.VpnFirewallModule as
+  | {
+      setBlocked(packages: string[]): Promise<string>;
+      getBlocked(): Promise<string>;
+      isRunning(): Promise<boolean>;
+      stats(): Promise<string>;
+      vpnConsentStatus(): Promise<string>;
+    }
+  | undefined;
+
+export function useRootzInstaller() {
+  const [status, setStatus] = useState<RootzStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const refresh = () => {
+    Promise.resolve(RootzInstallerModule?.getStatus?.())
+      .then((next) => {
+        if (next) setStatus(next);
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    refresh();
+  }, []);
+  const install = async () => {
+    if (!RootzInstallerModule) {
+      setMessage('The Rootz installer is not available in this build.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await RootzInstallerModule.downloadAndInstall();
+      setMessage(String(result));
+    } catch (e: any) {
+      setMessage(e?.message || 'Could not start the Rootz install.');
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+  const open = async () => {
+    try {
+      await RootzInstallerModule?.openRootz?.();
+    } catch (e: any) {
+      setMessage(e?.message || 'Rootz is not installed yet.');
+    }
+  };
+  return { status, busy, message, install, open, refresh };
+}
+
+// Native module (android/app/.../ScanModule.kt): raw device facts for the
+// scan.ts rules engine. Undefined under jest.
+export const ScanModule = NativeModules.ScanModule as {
+  collectScan(): Promise<{
+    getpropText: string;
+    suPath: string | null;
+    rootPackages: string[];
+  }>;
+};
+
+export const API_BASE = 'https://rootmyandroid.com/v1';
+
+/** Opens a public page on rootmyandroid.com (guides are real pages in
+ * apps/web/src/content/guides). */
+export const openSite = (path: string) => () => {
+  Linking.openURL(`https://rootmyandroid.com${path}`).catch(() => {
+    // No browser available — the row stays inert.
+  });
+};
+
+/**
+ * The firewall lane (owner order 2026-11-28, extracted 2026-11-29 for the
+ * hub-shell split): ONE shared implementation of the blocked-state reads +
+ * the writer used by both the App Manager per-app sheet and the Firewall
+ * screen. Root tier = rootzd firewall list over su; when that lane is
+ * unavailable the NON-ROOT VPN tier owns the verdict instead. The writer
+ * picks the tier the same way, and on the VPN lane's FIRST use launches
+ * the system VPN consent dialog exactly ONCE, then silently polls
+ * vpnConsentStatus (prepare() has no side effects — the old loop re-invoked
+ * setBlocked every 2 s and re-launched the system dialog every 2 s; the
+ * stacked dialogs overwrote the holder's OK with a fresh rejection — owner
+ * bug report 2026-11-29, measured in logcat: 7 stacked ConfirmDialog
+ * tasks). When the grant lands, ONE more setBlocked starts the service.
+ * A denial keeps the list armed but unenforced — the UI explains, nothing
+ * silently pretends.
+ */
+export function useFirewallLane() {
+  // Root-tier firewall state (rootzd firewall list): which packages are
+  // blocked from the network. Same su lane as sizes — rides the same
+  // Magisk-prompt situation as loadSizes, so retry rows re-run both.
+  const [fwTried, setFwTried] = useState(false);
+  const [fw, setFw] = useState<FirewallBlocked[] | null>(null);
+  const [fwOk, setFwOk] = useState(false);
+  const loadFw = () => {
+    setFwTried(true);
+    Promise.resolve(AppsModule?.rootzdFirewallList?.())
+      .then((out) => {
+        const parsed = parseRootzdFirewallList(String(out ?? ''));
+        if (parsed) {
+          setFw(parsed);
+          setFwOk(true);
+        }
+      })
+      .catch(() => {});
+  };
+
+  // NON-ROOT firewall tier (owner order 2026-11-28): the VpnService
+  // blocklist. Used when the rootzd lane is unavailable (no root) — a
+  // local VPN captures ONLY the blocked packages and drops their
+  // packets. Read-only loads; all writes go through setBlocked.
+  const [vpnBlocked, setVpnBlocked] = useState<string[] | null>(null);
+  const [vpnStats, setVpnStats] = useState<VpnStats | null>(null);
+  const loadVpn = () => {
+    Promise.resolve(VpnFirewallModule?.getBlocked?.())
+      .then((out) => {
+        const parsed = parseVpnBlockedJson(String(out ?? ''));
+        if (parsed) setVpnBlocked(parsed);
+      })
+      .catch(() => {});
+    Promise.resolve(VpnFirewallModule?.stats?.())
+      .then((out) => {
+        const parsed = parseVpnStatsJson(String(out ?? ''));
+        if (parsed) setVpnStats(parsed);
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadFw();
+    loadVpn();
+  }, []);
+
+  // Which tier answers "is this package blocked?": the root lane when the
+  // rootzd module answered, else the VPN lane.
+  const blockedNow = (pkg: string) =>
+    fwOk ? isBlocked(pkg, fw) : isBlockedVpn(pkg, vpnBlocked);
+
+  // Async-op busy state (owner order 2026-11-29: "after i click, you
+  // should DISABLE the button, to prevent double-clicks, as there is
+  // ZERO UI feedback that something is actually happening in the
+  // background"). One global slot — the toggle is per-sheet / per-row.
+  const [netBusy, setNetBusy] = useState(false);
+
+  // Firewall and Package Control (owner order 2026-11-28, root tier):
+  // every action goes through the DEDICATED rootzd operations — never a
+  // raw iptables/pm line (both DANGEROUS in the CommandGuard). The
+  // holder's tap here is the confirmation; rootzd re-checks every
+  // boundary server-side (family / launcher / core system / reserved uids).
+  const setBlocked = async (pkg: string, block: boolean) => {
+    setNetBusy(true);
+    try {
+      if (fwOk) {
+        const call = block
+          ? AppsModule?.rootzdFirewallBlock?.(pkg)
+          : AppsModule?.rootzdFirewallAllow?.(pkg);
+        await Promise.resolve(call).catch(() => {});
+        loadFw();
+      } else {
+        // Non-root tier: upsert the VPN blocklist; the module persists it,
+        // starts the foreground VPN — or, on FIRST use, launches the
+        // system VPN consent dialog exactly ONCE and answers "consent".
+        // Then this loop POLLS vpnConsentStatus quietly (see the doc
+        // comment above for the dialog-spam incident this fixed). When the
+        // grant lands, ONE more setBlocked starts the service.
+        const current = vpnBlocked ?? [];
+        const next = block
+          ? current.includes(pkg)
+            ? current
+            : [...current, pkg]
+          : current.filter((p) => p !== pkg);
+        let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+          () => null,
+        );
+        if (res === 'consent' && block) {
+          for (let i = 0; i < 30; i++) {
+            await new Promise<void>((r) => setTimeout(() => { r(); }, 2000));
+            const status = await Promise.resolve(
+              VpnFirewallModule?.vpnConsentStatus?.(),
+            ).catch(() => 'needed');
+            if (status === 'granted') {
+              res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+                () => null,
+              );
+              break;
+            }
+          }
+        }
+        loadVpn();
+      }
+    } finally {
+      setNetBusy(false);
+    }
+  };
+
+  return {
+    fw,
+    fwOk,
+    fwTried,
+    vpnBlocked,
+    vpnStats,
+    netBusy,
+    blockedNow,
+    setBlocked,
+    loadFw,
+    loadVpn,
+  };
+}

@@ -851,7 +851,10 @@ the Android Keystore, `POST /v1/backups`, list from
 number persisted) · Tools (live battery, real StatFs storage, links to
 the three real `/guides` pages) · audit sync (`POST /v1/device/audit`).
 Gate-10 checker: `node apps/android/tools/check-dead-controls.mjs`
-(24 controls, 0 dead) — run it after ANY UI change.
+(24 controls, 0 dead) — run it after ANY UI change. Since the hub-shell
+split (2026-11-29) the UI spans multiple files — pass the list:
+`node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
+screens/*.tsx` (51 controls, 0 dead at the split; run from apps/android).
 
 **UI ruling 2026-11-29 (owner order, verbatim: "`Alert.alert` is UGLY!
 LET'S NEVER USE IT FOR ANYTHING!"): the main app NEVER uses React
