@@ -1782,6 +1782,7 @@ function AppsScreen() {
                 className="flex-row items-center py-2"
                 onPress={() => clearCache(c.package, c.label, c.bytes)}
                 disabled={clearBusy !== null}
+                style={clearBusy !== null ? { opacity: 0.5 } : undefined}
                 accessibilityLabel={`Clear cache for ${c.label}`}
               >
                 <View className="flex-1">
@@ -1952,7 +1953,10 @@ function AppsScreen() {
                       <>
                         <TouchableOpacity
                           className="mt-2 items-center rounded-[10px] border py-3"
-                          style={{ borderColor: colors.accent }}
+                          style={[
+                            { borderColor: colors.accent },
+                            clearBusy !== null ? { opacity: 0.5 } : undefined,
+                          ]}
                           onPress={() => {
                             clearCache(
                               sel.package,
@@ -2004,11 +2008,14 @@ function AppsScreen() {
                       <>
                         <TouchableOpacity
                           className="mt-2 items-center rounded-[10px] border py-3"
-                          style={{
-                            borderColor: blockedNow(sel.package)
-                              ? colors.accent
-                              : colors.danger,
-                          }}
+                          style={[
+                            {
+                              borderColor: blockedNow(sel.package)
+                                ? colors.accent
+                                : colors.danger,
+                            },
+                            netBusy ? { opacity: 0.5 } : undefined,
+                          ]}
                           onPress={() => {
                             void blockApp(sel, !blockedNow(sel.package));
                           }}
