@@ -207,19 +207,20 @@ fn rule_set(stack: &str, uid: u32, add: bool) -> Result<(), String> {
 /// Current uid of a package via its data dir (`stat -c %u`); None when
 /// the package has no user-0 data dir (not installed for this user).
 ///
-/// PATH IS `/data/user/0/<pkg>` — NEVER `/data/data/<pkg>`: measured on
-/// redfin 2026-11-28, `/data/data` inside an APP's mount namespace is the
-/// isolated per-app view (Android app-data isolation: only the caller's
-/// own package is visible there, even as uid 0 — `stat` returns ENOENT
-/// for every other package). The main app invokes rootzd through su, and
-/// this fork's su runs commands in the caller's namespace. `/data/user/0`
-/// is the shared view — the same tree the `du` walk in apps.rs reads,
-/// which is proven to work from the app's su context (sizesOk=true live).
+/// PATH IS `/proc/1/root/data/user/0/<pkg>` — NEVER bare `/data/...`:
+/// measured on redfin 2026-11-28 (logging wrapper around the module
+/// binary, the main app's own su context), this Magisk build runs su
+/// commands in the CALLER's mount namespace and Android app-data
+/// isolation makes BOTH `/data/data` AND `/data/user/0` empty there
+/// (0 entries, stat ENOENT even as uid 0) — while init's view via
+/// /proc/1/root shows the full shared tree: `stat` resolved
+/// app.evonext.debug → 10263 and `ls` saw all 318 packages live from
+/// the app's own lane.
 fn uid_of(pkg: &str) -> Option<u32> {
     let out = Command::new("stat")
         .arg("-c")
         .arg("%u")
-        .arg(format!("/data/user/0/{pkg}"))
+        .arg(format!("/proc/1/root/data/user/0/{pkg}"))
         .output()
         .ok()?;
     parse_uid(&String::from_utf8_lossy(&out.stdout))

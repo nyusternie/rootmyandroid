@@ -55,8 +55,18 @@ pub(crate) fn valid_pkg(p: &str) -> bool {
 }
 
 fn data_dir(pkg: &str) -> String {
-    format!("/data/user/0/{pkg}")
+    format!("/proc/1/root/data/user/0/{pkg}")
 }
+
+/// WHY /proc/1/root: measured on redfin 2026-11-28 (wrapper log, the
+/// main app's own su context) — this Magisk build runs su commands in
+/// the CALLER's mount namespace, and Android app-data isolation makes
+/// both /data/data AND /data/user/0 EMPTY there (0 entries, even the
+/// caller's own package) — while init's namespace via /proc/1/root
+/// shows the full shared tree (318 dirs; stat uid 10263; the whole du
+/// walk). The boot lane runs in init's namespace where the prefix is
+/// a no-op view of the same tree.
+const DATA_ROOT: &str = "/proc/1/root/data/user/0";
 
 /// One `du -s` invocation over fixed paths (single traversal). Absent
 /// paths are reported by du on stderr and simply missing from stdout.
@@ -67,9 +77,13 @@ fn du(paths: &[String]) -> Vec<(String, u64)> {
     }
 }
 
-/// Package name of a `/data/user/0/<package>` du path.
+/// Package name of a du path — strips the /proc/1/root prefix (the
+/// runtime view) or the bare /data/user/0 prefix (fixture captures).
 fn pkg_of(path: &str) -> &str {
-    path.strip_prefix("/data/user/0/").unwrap_or(path)
+    let p = path
+        .strip_prefix("/proc/1/root/data/user/0/")
+        .unwrap_or(path);
+    p.strip_prefix("/data/user/0/").unwrap_or(p)
 }
 
 fn list(json: bool) -> i32 {
@@ -77,7 +91,7 @@ fn list(json: bool) -> i32 {
     // ever reaches this command line.
     let out = Command::new("sh")
         .arg("-c")
-        .arg("du -s /data/user/0/*")
+        .arg(format!("du -s {DATA_ROOT}/*"))
         .output();
     let out = match out {
         Ok(o) => o,
@@ -201,6 +215,20 @@ mod tests {
         assert!(rows
             .iter()
             .any(|(p, _)| p.ends_with("android.auto_generated_rro_product__")));
+    }
+
+    #[test]
+    fn pkg_of_strips_both_prefixes() {
+        // Fixture paths (bare /data/user/0) and the runtime view
+        // (/proc/1/root/data/user/0 — measured live from the app's
+        // isolated su namespace 2026-11-28) both reduce to the package.
+        assert_eq!(pkg_of("/data/user/0/a.b"), "a.b");
+        assert_eq!(pkg_of("/proc/1/root/data/user/0/a.b"), "a.b");
+        assert_eq!(pkg_of("/some/other/path"), "/some/other/path");
+        assert_eq!(
+            pkg_of("/proc/1/root/data/user/0/app.evonext.debug"),
+            "app.evonext.debug"
+        );
     }
 
     #[test]
