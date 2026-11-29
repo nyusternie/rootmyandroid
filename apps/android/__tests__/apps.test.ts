@@ -7,6 +7,7 @@
  * pattern per scan.test.ts — the RN tsconfig has no Node globals.
  */
 import fixtureJson from './fixtures/apps/rootzd-apps-redfin-2026-11-28.json';
+import corpsesFixture from './fixtures/rootzd/corpses-redfin-20261129.json';
 
 import {
   FAMILY_PACKAGES,
@@ -21,6 +22,7 @@ import {
   isFamily,
   parseRootzdAppsJson,
   parseRootzdCleanupListJson,
+  parseRootzdCorpsesJson,
   parseRootzdCleanupResultJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
@@ -30,6 +32,7 @@ import {
   summarizeApps,
   topCacheApps,
   totalCacheBytes,
+  totalCorpseBytes,
   type AppEntry,
 } from '../apps';
 
@@ -410,4 +413,54 @@ test('topCacheApps orders, joins labels, slices, and survives missing rows', () 
   // Slice respects n; empty list → empty rows.
   expect(topCacheApps(list, apps, 1)).toHaveLength(1);
   expect(topCacheApps(null, apps, 5)).toEqual([]);
+});
+
+// ---- CorpseFinder (rootzd corpses contract, owner order 2026-11-29) ----
+
+test('parseRootzdCorpsesJson parses the live redfin capture', () => {
+  const corpses = parseRootzdCorpsesJson(JSON.stringify(corpsesFixture));
+  expect(corpses).not.toBeNull();
+  expect(corpses).toHaveLength(3);
+  const total = totalCorpseBytes(corpses);
+  expect(total).toBe(11264 + 11264 + 82044928);
+  const scopes = corpses!.map((c) => c.scope).sort();
+  expect(scopes).toEqual(['app', 'data', 'de']);
+});
+
+test('parseRootzdCorpsesJson: empty corpses array is a VALID zero', () => {
+  // A clean phone has no leftovers — zero is a real answer (unlike the
+  // cleanup caches map, where zero surviving entries = not measured).
+  expect(parseRootzdCorpsesJson('{"corpses": []}')).toEqual([]);
+});
+
+test('parseRootzdCorpsesJson rejects contract deviations', () => {
+  expect(parseRootzdCorpsesJson('not json')).toBeNull();
+  expect(parseRootzdCorpsesJson('{"leftovers": []}')).toBeNull(); // wrong key
+  expect(parseRootzdCorpsesJson('{"corpses": {}}')).toBeNull(); // not an array
+});
+
+test('parseRootzdCorpsesJson drops malformed rows and unknown scopes', () => {
+  const text = JSON.stringify({
+    corpses: [
+      { package: 'a.b', path: '/x', bytes: 10, scope: 'data' },
+      { package: '', path: '/x', bytes: 10, scope: 'data' }, // empty pkg
+      { package: 'c.d', path: '/x', bytes: -1, scope: 'data' }, // negative
+      { package: 'e.f', path: '/x', bytes: 5, scope: 'nope' }, // unknown scope
+      { package: 'g.h', path: '', bytes: 5, scope: 'app' }, // empty path
+      'junk', // not an object
+    ],
+  });
+  expect(parseRootzdCorpsesJson(text)).toEqual([
+    { package: 'a.b', path: '/x', bytes: 10, scope: 'data' },
+  ]);
+});
+
+test('totalCorpseBytes sums and tolerates null', () => {
+  expect(totalCorpseBytes(null)).toBe(0);
+  expect(
+    totalCorpseBytes([
+      { package: 'a.b', path: '/x', bytes: 100, scope: 'data' },
+      { package: 'c.d', path: '/y', bytes: 23, scope: 'obb' },
+    ]),
+  ).toBe(123);
 });

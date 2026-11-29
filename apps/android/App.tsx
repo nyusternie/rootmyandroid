@@ -67,6 +67,7 @@ import {
   parseRootzdAppsJson,
   parseRootzdCleanupListJson,
   parseRootzdCleanupResultJson,
+  parseRootzdCorpsesJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
   parseVpnBlockedJson,
@@ -75,9 +76,11 @@ import {
   summarizeApps,
   topCacheApps,
   totalCacheBytes,
+  totalCorpseBytes,
   type AppDetail,
   type AppEntry,
   type CleanupSizes,
+  type CorpseEntry,
   type FirewallBlocked,
   type RootzdDetail,
   type RootzdSizes,
@@ -718,6 +721,7 @@ const AppsModule = NativeModules.AppsModule as
       rootzdPkgStop(pkg: string): Promise<string>;
       rootzdCleanupList(): Promise<string>;
       rootzdCleanupClear(pkg: string): Promise<string>;
+      rootzdCorpses(): Promise<string>;
     }
   | undefined;
 
@@ -1531,6 +1535,31 @@ function AppsScreen() {
     loadCleanup();
   }, []);
 
+  // CorpseFinder (owner order 2026-11-29, the fourth feature): leftover
+  // directories of UNINSTALLED apps, read-only, from the dedicated
+  // rootzd analysis. v1 is LIST ONLY — no delete op exists (rule 6:
+  // never wipe third-party app data; a future delete needs its own
+  // owner-scoped op + audit line). Zero corpses is a valid answer; a
+  // failed/absent rootzd call is "unavailable" (corpseOk false).
+  const [corpsesTried, setCorpsesTried] = useState(false);
+  const [corpseList, setCorpseList] = useState<CorpseEntry[] | null>(null);
+  const [corpseOk, setCorpseOk] = useState(false);
+  const loadCorpses = () => {
+    setCorpsesTried(true);
+    Promise.resolve(AppsModule?.rootzdCorpses?.())
+      .then((out) => {
+        const parsed = parseRootzdCorpsesJson(String(out ?? ''));
+        if (parsed) {
+          setCorpseList(parsed);
+          setCorpseOk(true);
+        }
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    loadCorpses();
+  }, []);
+
   // Which tier answers "is this package blocked?": the root lane when the
   // rootzd module answered, else the VPN lane.
   const blockedNow = (pkg: string) =>
@@ -1750,13 +1779,14 @@ function AppsScreen() {
           {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
         </View>
       ) : null}
-      {!sizesOk && !fwOk && !cleanupOk && sizesTried && fwTried && cleanupTried ? (
+      {!sizesOk && !fwOk && !cleanupOk && !corpseOk && sizesTried && fwTried && cleanupTried && corpsesTried ? (
         <TouchableOpacity
           className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
           onPress={() => {
             loadSizes();
             loadFw();
             loadCleanup();
+            loadCorpses();
           }}
         >
           <Text className="text-[13px] text-accent">
@@ -1814,6 +1844,61 @@ function AppsScreen() {
             Per-app cache clearing needs root with the rootzd module
             installed. Without root an app cannot clear another app's cache;
             Android's own path is App Info → Storage → Clear cache.
+          </Text>
+        )}
+      </Panel>
+      {/* CorpseFinder (owner order 2026-11-29, fourth feature):
+          leftover directories of UNINSTALLED apps. v1 LIST ONLY — no
+          delete exists; the copy says so plainly (a future delete op
+          gets its own owner scoping + audit line). */}
+      <Panel title="CorpseFinder">
+        {corpseOk ? (
+          <>
+            <Row
+              label="Leftovers, uninstalled apps"
+              value={`${corpseList?.length ?? 0} • ${fmtBytes(totalCorpseBytes(corpseList))}`}
+            />
+            {(corpseList ?? []).map((c) => (
+              <View key={c.path} className="py-2">
+                <View className="flex-row items-center">
+                  <View className="flex-1">
+                    <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                      {c.package}
+                    </Text>
+                    <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                      {c.path}
+                    </Text>
+                  </View>
+                  <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
+                </View>
+                <Text className="mt-0.5 text-[11px] uppercase tracking-wide text-faint">
+                  {c.scope === 'data'
+                    ? 'app data'
+                    : c.scope === 'de'
+                      ? 'device-encrypted data'
+                      : c.scope === 'app'
+                        ? 'APK staging'
+                        : c.scope === 'extdata'
+                          ? 'external data'
+                          : 'OBB expansions'}
+                </Text>
+              </View>
+            ))}
+            {(corpseList ?? []).length === 0 ? (
+              <Text className="py-1 text-sm text-muted">No leftovers — this phone is clean.</Text>
+            ) : null}
+            <Text className="mt-2 text-xs leading-[17px] text-faint">
+              Directories left behind by apps that are no longer installed
+              (app data, device-encrypted data, APK staging, external).
+              This is a read-only report for now — nothing is ever
+              deleted from here.
+            </Text>
+          </>
+        ) : (
+          <Text className="py-1 text-xs leading-[17px] text-faint">
+            Finding leftover data of uninstalled apps needs root with the
+            rootzd module installed. Without root an app cannot see other
+            apps' private storage or the app-staging directories.
           </Text>
         )}
       </Panel>

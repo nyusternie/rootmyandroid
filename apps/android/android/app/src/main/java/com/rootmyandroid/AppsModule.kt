@@ -276,6 +276,15 @@ class AppsModule(reactContext: ReactApplicationContext) :
     suRootzd("cleanup clear $pkg", promise)
   }
 
+  /** `rootzd corpses --json` — CorpseFinder (owner order 2026-11-29):
+   * leftover directories of UNINSTALLED apps, read-only listing with
+   * sizes. v1 has no delete op at all (rule 6: never wipe third-party
+   * app data; deletion needs its own owner-scoped op + audit line). */
+  @ReactMethod
+  fun rootzdCorpses(promise: Promise) {
+    suRootzd("corpses --json", promise)
+  }
+
   /**
    * Run `su -c "rootzd <args>"` and resolve with rootzd's stdout. A 10 s
    * watchdog stops a never-answered superuser prompt from hanging the

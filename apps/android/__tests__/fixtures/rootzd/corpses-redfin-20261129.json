@@ -1,0 +1,22 @@
+{
+  "corpses": [
+    {
+      "package": "com.google.android.trichromelibrary_567263633",
+      "path": "/proc/1/root/data/app/~~4lreET-34ywlX8YBkYQBkw==/com.google.android.trichromelibrary_567263633-h3JEXAY-RXIrz3SurPrk5w==",
+      "bytes": 82044928,
+      "scope": "app"
+    },
+    {
+      "package": "com.google.android.trichromelibrary_567263633",
+      "path": "/proc/1/root/data/user/0/com.google.android.trichromelibrary_567263633",
+      "bytes": 11264,
+      "scope": "data"
+    },
+    {
+      "package": "com.google.android.trichromelibrary_567263633",
+      "path": "/proc/1/root/data/user_de/0/com.google.android.trichromelibrary_567263633",
+      "bytes": 11264,
+      "scope": "de"
+    }
+  ]
+}

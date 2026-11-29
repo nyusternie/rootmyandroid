@@ -423,6 +423,65 @@ export function totalCacheBytes(list: CleanupSizes | null): number {
   return total;
 }
 
+/** One leftover directory of an uninstalled app, from
+ * `rootzd corpses --json` (CorpseFinder, owner order 2026-11-29).
+ * `scope` is where the dir lives: data (private app data), de
+ * (device-encrypted), app (APK staging), extdata/obb (external). */
+export interface CorpseEntry {
+  package: string;
+  path: string;
+  bytes: number;
+  scope: string;
+}
+
+/**
+ * Parse `rootzd corpses --json` stdout. Honest-null on any contract
+ * deviation — but an EMPTY corpses array is a valid, meaningful
+ * answer (a clean phone has no leftovers), so it parses to [] rather
+ * than null. Unavailable = the module call itself failed (rootzd
+ * missing / no root) — that surface belongs to the caller, not the
+ * parser. Scope labels are validated against the known set; a row
+ * with an unknown scope is dropped rather than guessed.
+ */
+export function parseRootzdCorpsesJson(text: string): CorpseEntry[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const corpses = (parsed as { corpses?: unknown }).corpses;
+  if (!Array.isArray(corpses)) return null;
+  const KNOWN_SCOPES = ['data', 'de', 'app', 'extdata', 'obb'];
+  const out: CorpseEntry[] = [];
+  for (const row of corpses) {
+    if (typeof row !== 'object' || row === null) continue;
+    const r = row as {
+      package?: unknown;
+      path?: unknown;
+      bytes?: unknown;
+      scope?: unknown;
+    };
+    if (typeof r.package !== 'string' || r.package.length === 0) continue;
+    if (typeof r.path !== 'string' || r.path.length === 0) continue;
+    if (typeof r.bytes !== 'number' || !Number.isFinite(r.bytes) || r.bytes < 0) continue;
+    if (typeof r.scope !== 'string' || !KNOWN_SCOPES.includes(r.scope)) continue;
+    out.push({ package: r.package, path: r.path, bytes: r.bytes, scope: r.scope });
+  }
+  return out;
+}
+
+/** Total bytes across all corpses (bytes). */
+export function totalCorpseBytes(corpses: CorpseEntry[] | null): number {
+  if (!corpses) return 0;
+  let total = 0;
+  for (const c of corpses) {
+    if (typeof c.bytes === 'number' && Number.isFinite(c.bytes) && c.bytes >= 0) total += c.bytes;
+  }
+  return total;
+}
+
 /** The biggest cache hogs, joined with inventory labels, largest first.
  * Packages without an inventory entry keep the raw package name as the
  * label (never dropped — the bytes are real even if the row is gone). */
