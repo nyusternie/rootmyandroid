@@ -135,8 +135,16 @@ pub(crate) fn parse_uid(stat_out: &str) -> Option<u32> {
 
 /// Thin executor for one iptables-family binary. Never surfaces raw
 /// command text to any relay lane — this is rootzd's own call.
+///
+/// `-w 2`: wait up to 2 s on the xtables lock before failing (de1984
+/// review adoption, owner approval 2026-11-29). Without it a concurrent
+/// iptables user (any other root app mid-apply) makes our call die with
+/// the lock error instead of waiting its turn. Measured on redfin
+/// 2026-11-29: iptables v1.8.7 (and its ip6tables symlink) accept -w.
 fn run_iptables(binary: &str, args: &[&str]) -> (bool, String) {
-    match Command::new(binary).args(args).output() {
+    let mut full: Vec<&str> = vec!["-w", "2"];
+    full.extend_from_slice(args);
+    match Command::new(binary).args(&full).output() {
         Ok(o) => (
             o.status.success(),
             String::from_utf8_lossy(&o.stderr).trim().to_string(),
