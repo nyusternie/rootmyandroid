@@ -114,6 +114,18 @@ class BlockedTrafficVpnService : VpnService() {
         return START_NOT_STICKY
       }
       startAsForeground(list.size)
+      // Re-arm the runtime slot before establishing. The consent appop
+      // persists across reboot, but the platform's prepared-package slot
+      // is in-memory state reset by every boot — calling prepare() here
+      // is what hands it back to us (framework prepareVpn → prepareInternal
+      // for an allowed appop; measured from the decompiled framework/services
+      // jars 2026-11-29: without this the post-boot establish dies silently
+      // at Vpn.establish's mOwnerUID check). null = consent genuinely missing.
+      if (android.net.VpnService.prepare(this) != null) {
+        lastError = "VPN permission was not granted"
+        stopSelf()
+        return START_NOT_STICKY
+      }
       val fd = builder.establish() // null = holder denied the VPN dialog
       if (fd == null) {
         lastError = "VPN permission was not granted"
