@@ -45,10 +45,32 @@ use crate::audit;
 /// Contents deleted; the directories themselves survive.
 pub(crate) const CACHE_SUBDIRS: [&str; 2] = ["cache", "code_cache"];
 
+/// The internal-data view root (see apps.rs /proc/1/root lesson).
+const DATA_ROOT: &str = "/proc/1/root/data/user/0";
+
+/// The external-cache view root. Measured on redfin 2026-11-29: external
+/// storage is NOT visible through /proc/1/root (init's namespace has no
+/// /storage/emulated mounts — du says No such file), but the PLAIN path
+/// IS readable from su. On this phone NO installed app currently has an
+/// external `cache/` dir (only `files/` — modern apps cache internally;
+/// scoped storage made the external cache dir rare), so today this lane
+/// reclaims 0 bytes here — it exists for devices where legacy/media apps
+/// do use it (the SD Maid SE AppCleaner parity the owner approved).
+/// From the app's own su namespace the plain path's visibility is not
+/// yet measured — a failed du simply reports nothing (honest no-op),
+/// never invented numbers.
+const EXTERNAL_ROOT: &str = "/storage/emulated/0/Android/data";
+
 /// The fixed path of one cache-side dir for a package. `valid_pkg` is
 /// enforced by the callers; the suffix is a constant, never input.
 fn sub_dir(pkg: &str, name: &str) -> String {
-    format!("/proc/1/root/data/user/0/{pkg}/{name}")
+    format!("{DATA_ROOT}/{pkg}/{name}")
+}
+
+/// The fixed path of the external cache dir for a package (the platform
+/// has no external code_cache — getExternalCacheDirs is cache-only).
+fn external_cache_dir(pkg: &str) -> String {
+    format!("{EXTERNAL_ROOT}/{pkg}/cache")
 }
 
 /// Parse the `du -s` output of the two-glob cache walk
@@ -73,7 +95,8 @@ pub(crate) fn parse_cleanup_du(output: &str) -> Vec<(String, u64)> {
             if let Some(p) = path.strip_suffix(&format!("/{sub}")) {
                 pkg = p
                     .strip_prefix("/proc/1/root/data/user/0/")
-                    .or_else(|| p.strip_prefix("/data/user/0/"));
+                    .or_else(|| p.strip_prefix("/data/user/0/"))
+                    .or_else(|| p.strip_prefix("/storage/emulated/0/Android/data/"));
                 break;
             }
         }
@@ -128,7 +151,7 @@ fn clear_contents(dir: &Path) -> u64 {
 fn list(json: bool) -> i32 {
     let out = std::process::Command::new("sh")
         .arg("-c")
-        .arg("du -s /proc/1/root/data/user/0/*/cache /proc/1/root/data/user/0/*/code_cache")
+        .arg("du -s /proc/1/root/data/user/0/*/cache /proc/1/root/data/user/0/*/code_cache /storage/emulated/0/Android/data/*/cache")
         .output();
     let out = match out {
         Ok(o) => o,
@@ -180,6 +203,9 @@ fn clear(pkg: &str) -> i32 {
             code_cache_bytes = freed;
         }
     }
+    // External cache (owner-approved SD Maid parity): same cache/data
+    // line — a FIXED path, contents only, dir kept.
+    cache_bytes += clear_contents(Path::new(&external_cache_dir(pkg)));
     let freed = cache_bytes + code_cache_bytes;
     audit::event(&format!("cleanup clear {pkg} freed={freed}"));
     println!(
@@ -261,14 +287,16 @@ mod tests {
                    9\t/proc/1/root/data/user/0/c.d/cache\n\
                    du: /data/user/0/x.y/cache: No such file or directory\n\
                    5\t/data/user/0/old.style/cache\n\
+                   11\t/storage/emulated/0/Android/data/a.b/cache\n\
                    3\t/proc/1/root/data/user/0/a.b/sneaky\n";
         let rows = parse_cleanup_du(out);
-        // a.b = 49 KiB, c.d = 9 KiB, old.style = 5 KiB (fixture-style bare
-        // prefix); the unknown suffix "sneaky" and du: errors never land.
+        // a.b = 49 + 11 external = 60 KiB, c.d = 9 KiB, old.style = 5 KiB
+        // (fixture-style bare prefix); the unknown suffix "sneaky" and du:
+        // errors never land. No external code_cache exists on the platform.
         assert_eq!(
             rows,
             vec![
-                ("a.b".to_string(), 49 * 1024),
+                ("a.b".to_string(), 60 * 1024),
                 ("c.d".to_string(), 9 * 1024),
                 ("old.style".to_string(), 5 * 1024),
             ]
@@ -284,6 +312,12 @@ mod tests {
         assert_eq!(
             sub_dir("com.rootmyandroid", "code_cache"),
             "/proc/1/root/data/user/0/com.rootmyandroid/code_cache"
+        );
+        // External lane: fixed prefix, cache-only (no platform external
+        // code_cache exists).
+        assert_eq!(
+            external_cache_dir("com.android.chrome"),
+            "/storage/emulated/0/Android/data/com.android.chrome/cache"
         );
     }
 
