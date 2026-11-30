@@ -93,10 +93,12 @@ interface argument + its own family/self-lockout tests.
 
 - android.yml is dispatch-only (`gh workflow run android.yml --ref
   master`); builds take 15–35 min on the single runner.
-- The last code head is `2d69357` (Kotlin fix 2); CI run 46327745035
-  must be green before any install. If it is red, read the compile log
-  FIRST (two rounds already taught: .kt errors are invisible to the
-  TS gates; docs/VIOLATIONS.md has the incident lines).
+- The pipeline is GREEN: run 46331575753 at head `32cc6bc` (Kotlin fix
+  round 3 — `ctx.currentActivity`, the framework-source fix). The APK
+  is on the `android-apk` release tag; download and install it when
+  the freeze lifts. If any future run is red, read the compile log
+  FIRST (.kt errors are invisible to the TS gates;
+  docs/VIOLATIONS.md has the incident lines and the audit gate).
 - After install: gate-10 walkthrough + the Files root lane uses the
   SAME Magisk-prompt cadence as the other root screens (first su call
   pops the prompt; the probe tolerates denial).
