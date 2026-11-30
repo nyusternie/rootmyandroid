@@ -1118,6 +1118,38 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 
 ## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
 
+**PROGRESS 2026-11-30 (night):** the HUB SHELL + ROOT FILE EXPLORER are
+SHIPPED. (1) Hub shell (commit 2584b84): the fixed 4-tab layout Scan ·
+Device · Files · Account; new features land as Device-hub tiles, never
+new tabs; App.tsx split into shared.tsx (design system + module casts +
+the useFirewallLane hook — one implementation of the firewall reads/
+writer shared by the App Manager sheet and the Firewall screen) +
+screens/* (9 screen files); gate-10 invocation now takes the file list:
+`node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
+screens/*.tsx` from apps/android). (2) Files v1 (commit 9b1f885 + the
+compile fixes 7cf9259/2d69357): rootzd `fs list`/`fs read` (fsbrowse.rs
+— lstat semantics, symlinks listed never followed, '..' rejected,
+/proc/1/root map only for the measured /data/user|user_de|app
+prefixes, 256 KiB read cap), rootzd ops VERIFIED LIVE on redfin before
+the freeze; app side = AppsModule fs bridge with a strict fs-path
+charset gate (the su -c injection defense), SafFilesModule (the SAF
+non-root lane, androidx.documentfile pinned 1.0.0, tree picker via
+ACTION_OPEN_DOCUMENT_TREE + persistable grant), FilesScreen (lane
+toggle, quick-jumps, hardware-back pops the stack, detail sheet,
+pure fixture-tested decodeBase64/utf8Decode/looksBinary — WHATWG
+replacement chars); NEVER relay-wired (owner confirmation). jest 46/46,
+cargo 83 tests, rootzd CI green. **PENDING until the phone frees**
+(see the adb freeze below): the 26.12.2 APK install + hub-shell +
+Files-UI live verification (the release APK is built by CI — verify
+from the android-apk release assets when allowed).
+
+**ADB FREEZE (owner order 2026-11-30): another team is using the
+redfin Pixel 5 for a few hours — DO NOT push, install, probe, or poke
+anything over adb (or ssh bridges to it) until the owner gives the
+all-clear. The rootzd daemon is running there (relay up, heartbeat
+healthy, identity 4a53a0d1262d…) and stays untouched. Applies to
+binary swaps, pm installs, uiautomator, and logcat.**
+
 **PROGRESS 2026-11-29 (evening):** App Manager, Firewall and Package
 Control (BOTH tiers, incl. the full VPN-consent forensic chain —
 see `docs/HANDOFF-2026-11-29-vpn-consent-forensics.md`: three real
