@@ -90,8 +90,11 @@ class SafFilesModule(private val ctx: ReactApplicationContext) :
    * [onTreeResult] and resolves the promise there). */
   @ReactMethod
   fun safPickTree(promise: Promise) {
-    val currentActivity = currentActivity
-    if (currentActivity == null) {
+    // The base class getter (getCurrentActivity) via Kotlin's synthetic
+    // property — do NOT name the local like the property (the shadowing
+    // is what broke pipeline round 2).
+    val activity = currentActivity
+    if (activity == null) {
       promise.reject("SAF_ERROR", "no activity")
       return
     }
@@ -103,7 +106,7 @@ class SafFilesModule(private val ctx: ReactApplicationContext) :
         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
     )
     try {
-      currentActivity.startActivityForResult(intent, REQUEST_TREE)
+      activity.startActivityForResult(intent, REQUEST_TREE)
     } catch (e: Exception) {
       pendingTreePromise = null
       promise.reject("SAF_ERROR", e.message ?: "picker unavailable")
