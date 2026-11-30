@@ -36,7 +36,10 @@ DONE before the adb freeze (rootzd side, on redfin):
 - Daemon restarted after the swaps: relay tunnel up, heartbeat 200,
   identity `4a53a0d1262d…` preserved.
 
-PENDING the adb freeze lift (APK was NOT installed — CI builds it):
+DONE in the 2026-11-30 post-freeze window (APK sha
+d9d4608f8dc81053fa90, installed + walked). Everything below was
+executed; the ONLY unexercised item is the SAF tree-picker grant
+(owner's finger). Historical checklist:
 1. `gh release download android-apk …` → `adb push` →
    `su -c 'pm install -r …'` (the standing install recipe;
    `/data/local/tmp` staging, never `/sdcard`).

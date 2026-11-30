@@ -1138,17 +1138,24 @@ ACTION_OPEN_DOCUMENT_TREE + persistable grant), FilesScreen (lane
 toggle, quick-jumps, hardware-back pops the stack, detail sheet,
 pure fixture-tested decodeBase64/utf8Decode/looksBinary — WHATWG
 replacement chars); NEVER relay-wired (owner confirmation). jest 46/46,
-cargo 83 tests, rootzd CI green. **PENDING until the phone frees**
-(see the adb freeze below): the 26.12.2 APK install + hub-shell +
-Files-UI live verification (the release APK is built by CI — verify
-from the android-apk release assets when allowed).
+cargo 83 tests, rootzd CI green. **LIVE-VERIFIED on redfin 2026-11-30 (post-freeze window):** APK
+sha `d9d4608f8dc81053fa90` installed; 4-tab bar renders (Scan ·
+Device · Files · Account); Device hub chips live (317 apps · root
+via rootzd · 90.5 GB free · battery 100%) and every tile opens
+(App Manager with root-tier sizes; Firewall root-tier status;
+Disk cleanup 123.5 MB; CorpseFinder 3 · 78.3 MB; Root & ROM);
+Files ROOT lane end-to-end: /, /data, /data/local/tmp listings
+with mode + owner:group, detail sheet (all facts), text preview
+renders the full rootzd audit.log, ↑ Up works, hardware back pops
+directories (/data/local/tmp → /data/local). NOT yet exercised:
+the SAF lane's tree-picker grant (needs the holder's finger on
+the system dialog — Android's own UI, per the OS-dialog ruling).
 
-**ADB FREEZE (owner order 2026-11-30): another team is using the
-redfin Pixel 5 for a few hours — DO NOT push, install, probe, or poke
-anything over adb (or ssh bridges to it) until the owner gives the
-all-clear. The rootzd daemon is running there (relay up, heartbeat
-healthy, identity 4a53a0d1262d…) and stays untouched. Applies to
-binary swaps, pm installs, uiautomator, and logcat.**
+**ADB freeze 2026-11-30 — LIFTED by the owner (30-minute window,
+used for the hub-shell + Files verification above; the window is
+now over — treat the device as busy again until the owner says
+otherwise). The rootzd daemon there is healthy (relay up,
+heartbeat, identity 4a53a0d1262d…).**
 
 **PROGRESS 2026-11-29 (evening):** App Manager, Firewall and Package
 Control (BOTH tiers, incl. the full VPN-consent forensic chain —
