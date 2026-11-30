@@ -81,3 +81,21 @@ violations of a gated class** — not zero mistakes overall. Rules live in
 - **Gate added:** Reports-tab review is now a standing release step
   (AGENTS.md, F-Droid submission section). First application fixed it:
   R8 enabled in v26.11.30, marker verified in the new pipeline's report.
+- **2026-11-30 — Uncompilable Kotlin pushed to CI twice (SafFilesModule,
+  pipelines 46320814972 + 46323875075).** Claimed: the SAF module was
+  ready; commit messages cited tsc/eslint/jest green. True: the module
+  had (1) one surviving `android.support.v4.provider.DocumentFile`
+  call the androidx migration missed, then (2) a local
+  `val currentActivity = currentActivity` that shadowed the base-class
+  synthetic property it was meant to read — both are COMPILE errors,
+  invisible to every TS-side gate. Root cause: no Android compile is
+  possible on the workstation (rule 7) and blackhost has no RN/gradle
+  environment, so the CI compile IS the only gate — at ~30 min a round.
+- **Gate that would have caught it:** an Android compile before the
+  push; none exists on any allowed host. The TS gates (tsc/eslint/
+  jest) were all green and irrelevant for .kt files.
+- **Gate added:** for Kotlin changes with no local compiler available:
+  a full manual API-signature audit of every changed line (imports vs
+  qualified names vs base-class properties) BEFORE pushing, committed
+  in the push turn; and one semantic change per push so a red pipeline
+  pins a single suspect. Audit applied round 3 (2d69357).
