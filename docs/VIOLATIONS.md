@@ -95,7 +95,11 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   push; none exists on any allowed host. The TS gates (tsc/eslint/
   jest) were all green and irrelevant for .kt files.
 - **Gate added:** for Kotlin changes with no local compiler available:
-  a full manual API-signature audit of every changed line (imports vs
-  qualified names vs base-class properties) BEFORE pushing, committed
-  in the push turn; and one semantic change per push so a red pipeline
-  pins a single suspect. Audit applied round 3 (2d69357).
+  (round 3, 2d69357) a manual audit of every changed line — and
+  (round 4, after 46327745035 failed the same call AGAIN: the audit had
+  missed that `getCurrentActivity()` on the module base class is
+  protected AND deprecated in RN 0.80+) the audit must CONSULT THE
+  FRAMEWORK SOURCE under node_modules/ for every base-class API used —
+  never signature recall. Round-4 fix cites
+  ReactContextBaseJavaModule.kt:31 + ReactContext.java:528 and uses
+  the context's own `currentActivity` property.

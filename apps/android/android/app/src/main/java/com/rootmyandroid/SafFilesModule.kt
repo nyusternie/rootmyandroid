@@ -90,10 +90,12 @@ class SafFilesModule(private val ctx: ReactApplicationContext) :
    * [onTreeResult] and resolves the promise there). */
   @ReactMethod
   fun safPickTree(promise: Promise) {
-    // The base class getter (getCurrentActivity) via Kotlin's synthetic
-    // property — do NOT name the local like the property (the shadowing
-    // is what broke pipeline round 2).
-    val activity = currentActivity
+    // RN 0.88: ReactContextBaseJavaModule.getCurrentActivity() is protected
+    // and deprecated — the framework's own ReplaceWith is
+    // `reactApplicationContext.currentActivity` (verified in
+    // node_modules/.../ReactContextBaseJavaModule.kt:31 and
+    // ReactContext.java:528). Use the context's property directly.
+    val activity = ctx.currentActivity
     if (activity == null) {
       promise.reject("SAF_ERROR", "no activity")
       return
