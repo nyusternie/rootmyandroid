@@ -125,7 +125,12 @@ export function BillingChip({ balance, onPress }: { balance: string; onPress: ()
   const main = balance.slice(0, -4);
   const sup = balance.slice(-4);
   return (
-    <TouchableOpacity className="mx-3.5 h-8 flex-1 flex-row items-center justify-center rounded-m3sm bg-secondaryContainer px-2" onPress={onPress}>
+    // Compact, content-sized tonal chip — NO flex-1: a growing chip makes
+    // the shrink-wrapped header container claim the whole bar and pushes
+    // the QR/profile icon buttons off the right edge (owner report
+    // 2026-12-01, pre-existing; measured: profile button clipped at the
+    // screen edge). Spacing comes from the container's gap-2 + mx-1.
+    <TouchableOpacity className="mx-1 h-8 flex-row items-center justify-center rounded-m3sm bg-secondaryContainer px-2" onPress={onPress}>
       <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-onSecondaryContainer">Guru⚡</Text>
       <View className="flex-row items-start">
         <Text className="text-[13px] font-bold text-onSecondaryContainer">{main}</Text>
