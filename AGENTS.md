@@ -1118,6 +1118,40 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
 
 ## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
 
+**NEXT SESSION — owner order 2026-12-01: a FULL UI/UX MAKEOVER of the
+app to Material 3 ("we need to do a FULL MAKEOVER TO
+https://m3.material.io/").** This supersedes the feature-queue ORDER
+(components manager etc. queue behind it). Scoping questions to ask the
+owner FIRST: (1) which surface(s) — the main app (RN 0.88, the shipped
+4-tab shell), the Rootz app (Material 2 terminal identity today), the
+web (Tailwind), or several at once; (2) fixed brand palette (Android
+green #3DDC84 + the current dark identity) vs M3 dynamic color — note
+the 2026-11-29 "no Material You redesign" ruling was scoped to the
+Rootz app's Butler evaluation and may or may not extend here; (3)
+component strategy in RN: hand-rolled M3 tokens on the existing
+primitives vs adding a library (react-native-paper v5 is the M3
+implementation, MIT) — a new npm dep changes the F-Droid recipe,
+scanignore surface, and byte-reproducibility pipeline (rule 8 pins,
+13a preflight if the fdroiddata recipe ever carries it); (4) light+
+dark schemes or dark-first only. The makeover RESTYLES — the 4-tab IA
+and hub-tile rule are FINAL (owner 2026-11-30) and must not be
+restructured. Gates unchanged: jest, tsc, eslint, gate-10 with the
+screens file list, and CI is the only Android compile gate (~30 min
+rounds; the SafFiles lesson: framework-source audit for any new
+Kotlin, docs/VIOLATIONS.md). Version 26.12.2 is still unreleased —
+the makeover can ride it.
+
+**SESSION STATE 2026-12-01:** the NOWPayments payout API key is
+stored two-copy per rule 11 (blackhost `/root/.nowpayments/api-key`,
+apecsdev `~/.config/nowpayments/api_key`, mode 600, byte-identical);
+operational record for its use lives with the key (OPERATIONS.md on
+the same paths, both hosts) — details stay off the public repo
+(rule 3a). The apecsdev host is a LOCAL VirtualBox VM (name
+"APECS", headless, ssh alias `apecsdev` → 127.0.0.1:2222; it was
+powered on 2026-12-01 and may still be running). The redfin window
+closed after the hub-shell + Files verification — treat the device
+as busy until the owner says otherwise.
+
 **PROGRESS 2026-11-30 (night):** the HUB SHELL + ROOT FILE EXPLORER are
 SHIPPED. (1) Hub shell (commit 2584b84): the fixed 4-tab layout Scan ·
 Device · Files · Account; new features land as Device-hub tiles, never
