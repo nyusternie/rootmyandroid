@@ -51,18 +51,18 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label="Device" onBack={onBack} />
       <ScreenTitle title="CorpseFinder" animation={toolsTitle} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Directories left behind by apps you have uninstalled — sized,
         read-only.
       </Text>
       {!corpseOk && corpsesTried ? (
         <TouchableOpacity
-          className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
+          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
           onPress={() => {
             loadCorpses();
           }}
         >
-          <Text className="text-[13px] text-accent">
+          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
             Retry the leftover scan with root (rootzd)
           </Text>
         </TouchableOpacity>
@@ -82,16 +82,16 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
               <View key={c.path} className="py-2">
                 <View className="flex-row items-center">
                   <View className="flex-1">
-                    <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                    <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
                       {c.package}
                     </Text>
-                    <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                    <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
                       {c.path}
                     </Text>
                   </View>
-                  <Text className="ml-3 text-[13px] text-muted">{fmtBytes(c.bytes)}</Text>
+                  <Text className="ml-3 text-bodySmall text-onSurfaceVariant">{fmtBytes(c.bytes)}</Text>
                 </View>
-                <Text className="mt-0.5 text-[11px] uppercase tracking-wide text-faint">
+                <Text className="mt-0.5 text-labelSmall text-outline">
                   {c.scope === 'data'
                     ? 'app data'
                     : c.scope === 'de'
@@ -105,9 +105,9 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
               </View>
             ))}
             {(corpseList ?? []).length === 0 ? (
-              <Text className="py-1 text-sm text-muted">No leftovers — this phone is clean.</Text>
+              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">No leftovers — this phone is clean.</Text>
             ) : null}
-            <Text className="mt-2 text-xs leading-[17px] text-faint">
+            <Text className="mt-2 text-bodySmall text-outline">
               Directories left behind by apps that are no longer installed
               (app data, device-encrypted data, APK staging, external).
               This is a read-only report for now — nothing is ever
@@ -115,7 +115,7 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
             </Text>
           </>
         ) : (
-          <Text className="py-1 text-xs leading-[17px] text-faint">
+          <Text className="py-1 text-bodySmall text-outline">
             Finding leftover data of uninstalled apps needs root with the
             rootzd module installed. Without root an app cannot see other
             apps' private storage or the app-staging directories.

@@ -1,0 +1,7 @@
+<resources>
+    <!-- Launch window background: the M3 light scheme surface
+         (packages/shared theme m3Light.surface), so a cold start opens
+         on the app's own surface color instead of a system flash. The
+         dark pair lives in values-night/colors.xml. -->
+    <color name="launch_bg">#F6FBF3</color>
+</resources>

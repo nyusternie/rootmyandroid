@@ -1,0 +1,4 @@
+<resources>
+    <!-- Launch window background, dark scheme (m3Dark.surface). -->
+    <color name="launch_bg">#101510</color>
+</resources>

@@ -11,7 +11,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { Linking, Text, TouchableOpacity, View } from 'react-native';
-import { rootzColors as colors } from 'rootmyandroid-shared';
 import {
   API_BASE,
   AuditModule,
@@ -24,6 +23,7 @@ import {
   ScreenTitle,
   fmtBytes,
   formatAccount,
+  useM3,
   useStorage,
 } from '../shared';
 import { IS_FDROID_BUILD } from '../build-flavor';
@@ -41,6 +41,7 @@ type BackupRow = {
 };
 
 export function AccountPanels({ accountNumber, onAccountChange }: { accountNumber: string; onAccountChange: (raw: string) => void }) {
+  const m3 = useM3(); // M3 scheme role values (tone colors)
   const storage = useStorage();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -84,7 +85,7 @@ export function AccountPanels({ accountNumber, onAccountChange }: { accountNumbe
 
   return (
     <View>
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Mullvad-style: a 16-digit account number, no email, no personal data.
       </Text>
       <Panel title="Your account">
@@ -93,20 +94,20 @@ export function AccountPanels({ accountNumber, onAccountChange }: { accountNumbe
         <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
         <Row label="Device storage used" value={storage ? fmtBytes(storage.used_bytes) : '—'} />
       </Panel>
-      <Text className="mb-3.5 mt-3.5 text-xs leading-[17px] text-faint">
+      <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
         {accountNumber
           ? 'This number is the only credential — it cannot be recovered. It stays on this device.'
           : 'No account connected yet. Create one below, or enter your 16-digit number when syncing an audit from the Scan tab.'}
       </Text>
       {msg ? (
-        <Text className="mb-3 text-xs leading-[17px]" style={{ color: ok ? colors.good : colors.warn }}>
+        <Text className="mb-3 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
       {/* fdroid flavor: no billing surface at all — account facts only
           (owner ruling 2026-11-13: everything free on the F-Droid build). */}
       {IS_FDROID_BUILD ? (
-        <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+        <Text className="mt-3.5 text-bodySmall text-outline">
           Everything is free on this build — no billing, no upsell (F-Droid
           edition).
         </Text>
@@ -125,7 +126,7 @@ export function AccountPanels({ accountNumber, onAccountChange }: { accountNumbe
           ))}
           <PrimaryButton label="Top up — from $5" onPress={openTopUp} />
           <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={createAccount} />
-          <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+          <Text className="mt-3.5 text-bodySmall text-outline">
             Plans are top-up subscriptions: add time whenever you like — no
             auto-renewal, no stored card. Your account number is the only
             credential. Keep it safe — it cannot be recovered.
@@ -144,6 +145,7 @@ export function AccountPanels({ accountNumber, onAccountChange }: { accountNumbe
  * POST /v1/backups/list.
  */
 export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
+  const m3 = useM3(); // M3 scheme role values (tone colors)
   const storage = useStorage();
   const [backups, setBackups] = useState<BackupRow[]>([]);
   const [used, setUsed] = useState<number | null>(null);
@@ -215,7 +217,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
 
   return (
     <View>
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Encrypted on this device with a key only you hold. We can't read or
         recover them.
       </Text>
@@ -231,7 +233,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
           <Row label="Account storage" value={`${fmtBytes(used)}${limit ? ` of ${fmtBytes(limit)}` : ''}`} />
         ) : null}
         {backups.length === 0 ? (
-          <Text className="py-1 text-sm text-muted">
+          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
             No backups yet. Tap “New backup” to encrypt this device's audit
             snapshot and store it on your account.
           </Text>
@@ -239,10 +241,10 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
           backups.map((b, i) => (
             <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
               <View className="flex-1">
-                <Text className="text-[15px] font-semibold text-text">
+                <Text className="text-bodyLarge font-medium text-onSurface">
                   {b.device_label || 'This device'}
                 </Text>
-                <Text className="mt-0.5 text-[13px] text-muted">
+                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
                   {fmtBytes(b.size_bytes)} · encrypted
                   {b.created_at ? ` · ${new Date(b.created_at).toLocaleDateString()}` : ''}
                 </Text>
@@ -253,7 +255,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
       </Panel>
       <PrimaryButton label={busy ? 'Encrypting…' : 'New backup'} onPress={runBackup} />
       {msg ? (
-        <Text className="mt-3.5 text-xs leading-[17px]" style={{ color: ok ? colors.good : colors.warn }}>
+        <Text className="mt-3.5 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
@@ -262,15 +264,16 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
 }
 
 export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDevice[]; onPair: () => void; onRemove: (id: string) => void }) {
+  const m3 = useM3(); // M3 scheme role values (tone colors)
   return (
     <View>
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Devices paired on this phone. A pairing code is scanned with the
         camera and stored on the device — nothing is uploaded.
       </Text>
       <Panel title={`Paired devices (${devices.length})`}>
         {devices.length === 0 ? (
-          <Text className="py-1 text-sm text-muted">
+          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
             No devices paired yet. Tap “Pair a new device” and scan the code
             shown by the device or web client.
           </Text>
@@ -278,13 +281,13 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
           devices.map((d) => (
             <View key={d.id} className="flex-row items-center py-2">
               <View className="flex-1">
-                <Text className="text-[15px] font-semibold text-text">{d.label}</Text>
-                <Text className="mt-0.5 text-[13px] text-muted">
+                <Text className="text-bodyLarge font-medium text-onSurface">{d.label}</Text>
+                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
                   paired {new Date(d.paired_at).toLocaleDateString()}
                 </Text>
               </View>
               <TouchableOpacity className="px-2 py-1" onPress={() => onRemove(d.id)}>
-                <Text className="text-sm font-semibold" style={{ color: colors.warn }}>
+                <Text className="text-labelLarge font-medium" style={{ color: m3.warn }}>
                   Remove
                 </Text>
               </TouchableOpacity>
@@ -293,7 +296,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label="Pair a new device" onPress={onPair} />
-      <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+      <Text className="mt-3.5 text-bodySmall text-outline">
         Pairing stores the scanned code in this app only. Remove a device to
         forget it.
       </Text>

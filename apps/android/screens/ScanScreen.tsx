@@ -10,7 +10,6 @@
 
 import React, { useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
-import { rootzColors as colors } from 'rootmyandroid-shared';
 import {
   analyzeScan,
   bootloaderLabel,
@@ -27,6 +26,7 @@ import {
   Row,
   ScreenTitle,
   formatAccount,
+  useM3,
   type AuditSnapshot,
   type AuditSummary,
 } from '../shared';
@@ -34,6 +34,7 @@ import { ScanModule } from '../shared';
 import scanSweep from '../assets/scan-sweep.json';
 
 export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: string; onAccountChange: (raw: string) => void }) {
+  const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
   const [result, setResult] = useState<ScanResult | null>(null);
@@ -164,7 +165,7 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
   return (
     <View>
       <ScreenTitle title="Device scan" animation={scanSweep} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Analyze this device to plan a root or upgrade. Scanning is free.
       </Text>
       <Panel title="Device">
@@ -177,7 +178,7 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
           tone={result ? bootloaderTone(result.bootloader) : undefined}
         />
         {result ? (
-          <Text className="mt-1.5 text-xs leading-[17px] text-faint">
+          <Text className="mt-1.5 text-bodySmall text-outline">
             verifiedbootstate={result.verifiedBootState}
             {result.oemUnlockAllowed === null
               ? ''
@@ -199,10 +200,10 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
           tone={result ? integrityTone(result.integrity) : undefined}
         />
         {result && result.rootedEvidence.length > 0 ? (
-          <Text className="mt-1.5 text-xs leading-[17px] text-faint">{result.rootedEvidence.join('\n')}</Text>
+          <Text className="mt-1.5 text-bodySmall text-outline">{result.rootedEvidence.join('\n')}</Text>
         ) : null}
         {result ? (
-          <Text className="mt-1.5 text-xs leading-[17px] text-faint">
+          <Text className="mt-1.5 text-bodySmall text-outline">
             Integrity is derived from bootloader state on-device — not a Play Integrity verdict.
           </Text>
         ) : null}
@@ -227,10 +228,10 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
         </Panel>
       ) : null}
       <PrimaryButton label={scanning ? 'Scanning…' : 'Run scan'} onPress={runScan} />
-      <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+      <Text className="mt-3.5 text-bodySmall text-outline">
         Scanning runs on-device. Nothing is sent until you choose to back up.
       </Text>
-      {scanError ? <Text className="mt-2 text-xs leading-[17px]" style={{ color: colors.warn }}>{scanError}</Text> : null}
+      {scanError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{scanError}</Text> : null}
       {result ? (
         <Panel
           title={
@@ -243,9 +244,9 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
               search + a formatting facelift — key left, value right-aligned,
               alternating row backgrounds. */}
           <TextInput
-            className="mb-2 rounded-lg border border-border px-3 py-2.5 font-mono text-[13px] text-text"
+            className="mb-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodySmall text-onSurface"
             placeholder="Filter properties…"
-            placeholderTextColor={colors.faint}
+            placeholderTextColor={m3.onSurfaceVariant}
             autoCapitalize="none"
             autoCorrect={false}
             value={propQuery}
@@ -257,54 +258,54 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
               outer ScrollView — without it Android swallows the scroll
               gestures. */}
           <ScrollView
-            className="border border-border bg-inset"
+            className="rounded-m3xs border border-outlineVariant bg-surfaceContainerLowest"
             nestedScrollEnabled
             style={{ height: 280 }}
           >
             {propKeys.map((k, i) => (
-              <View key={k} className={`flex-row items-start px-2 py-[4px] ${i % 2 === 1 ? 'bg-panel' : ''}`}>
-                <Text className="w-[45%] font-mono text-[10px] leading-[14px] text-faint" numberOfLines={1} selectable>
+              <View key={k} className={`flex-row items-start px-2 py-[4px] ${i % 2 === 1 ? 'bg-surfaceContainer' : ''}`}>
+                <Text className="w-[45%] font-mono text-[10px] leading-[14px] text-outline" numberOfLines={1} selectable>
                   {k}
                 </Text>
-                <Text className="flex-1 text-right font-mono text-[10px] leading-[14px] text-muted" selectable>
+                <Text className="flex-1 text-right font-mono text-[10px] leading-[14px] text-onSurfaceVariant" selectable>
                   {result.props[k]}
                 </Text>
               </View>
             ))}
             {propKeys.length === 0 ? (
-              <Text className="px-2 py-2 font-mono text-[10px] text-faint">No matching properties.</Text>
+              <Text className="px-2 py-2 font-mono text-[10px] text-outline">No matching properties.</Text>
             ) : null}
           </ScrollView>
-          <Text className="mt-2 text-xs leading-[17px] text-faint">
+          <Text className="mt-2 text-bodySmall text-outline">
             Full getprop dump, read-only from the device. Nothing here leaves the phone.
           </Text>
         </Panel>
       ) : null}
       <Panel title="Backup audit">
-        <Text className="mb-4 text-sm leading-5 text-muted">
+        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
           Which installed apps are covered by Android backup, and which opted
           out entirely. Read live from the OS — no root required.
         </Text>
         <PrimaryButton label={auditing ? 'Auditing…' : 'Run backup audit'} onPress={runAudit} />
-        {auditError ? <Text className="mt-3.5 text-xs leading-[17px]" style={{ color: colors.warn }}>{auditError}</Text> : null}
+        {auditError ? <Text className="mt-3.5 text-bodySmall" style={{ color: m3.warn }}>{auditError}</Text> : null}
         {audit ? (
           <View>
             <Row label="Participating in backup" value={String(audit.participating)} tone="good" />
             <Row label="Not covered at all" value={String(audit.excluded)} tone="warn" />
             <Row label="Third-party apps installed" value={String(audit.userApps)} />
             {audit.excludedLabels.length > 0 ? (
-              <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+              <Text className="mt-3.5 text-bodySmall text-outline">
                 Opted out of backup: {audit.excludedLabels.slice(0, 12).join(', ')}
                 {audit.excludedLabels.length > 12 ? ` +${audit.excludedLabels.length - 12} more` : ''}
               </Text>
             ) : null}
-            <Text className="mt-3.5 text-xs leading-[17px] text-faint">
+            <Text className="mt-3.5 text-bodySmall text-outline">
               Sync this audit to your account number to see it at rootmyandroid.com/audit.
             </Text>
             <TextInput
-              className="mb-1 mt-2 rounded-[10px] border border-border px-3.5 py-3 text-[15px] text-text"
+              className="mb-1 mt-2 rounded-m3xs border border-outline px-3.5 py-3 text-bodyLarge text-onSurface"
               placeholder="1234 5678 9012 3456"
-              placeholderTextColor={colors.faint}
+              placeholderTextColor={m3.onSurfaceVariant}
               keyboardType="number-pad"
               autoCapitalize="none"
               autoCorrect={false}
@@ -313,7 +314,7 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
             />
             <PrimaryButton label={syncing ? 'Syncing…' : 'Sync audit to account'} onPress={syncAudit} />
             {syncMsg ? (
-              <Text className="mt-3.5 text-xs leading-[17px]" style={{ color: syncOk ? colors.good : colors.warn }}>{syncMsg}</Text>
+              <Text className="mt-3.5 text-bodySmall" style={{ color: syncOk ? m3.primary : m3.warn }}>{syncMsg}</Text>
             ) : null}
           </View>
         ) : null}

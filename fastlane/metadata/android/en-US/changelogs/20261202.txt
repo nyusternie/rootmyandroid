@@ -29,3 +29,9 @@ explorer never talks to other devices.
 
 Every action now shows its busy state (buttons dim and say what they
 are doing) and pop-ups are all in-app sheets.
+
+Material 3 redesign: the whole app follows Material Design 3 now —
+light and dark, following your phone's dark-mode setting, with a color
+scheme generated from Android green. Cards, buttons, chips, dialogs,
+search fields and the navigation bar all follow the Material 3
+components and type scale.

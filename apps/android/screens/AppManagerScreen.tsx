@@ -21,7 +21,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { rootzColors as colors } from 'rootmyandroid-shared';
 import {
   NEVER_DISABLE_SYSTEM,
   canDisable,
@@ -51,10 +50,12 @@ import {
   ScreenTitle,
   fmtBytes,
   useFirewallLane,
+  useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 
 export function AppManagerScreen({ onBack }: { onBack: () => void }) {
+  const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
   const [apps, setApps] = useState<AppEntry[] | null>(null);
   const [listFailed, setListFailed] = useState(false);
   const [sizes, setSizes] = useState<RootzdSizes | null>(null);
@@ -276,7 +277,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label="Device" onBack={onBack} />
       <ScreenTitle title="App Manager" animation={toolsTitle} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Every installed app on this phone, read-only.{' '}
         {sizesOk
           ? 'App data sizes are read once via rootzd (root).'
@@ -292,22 +293,22 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       ) : null}
       {!sizesOk && !fwOk && sizesTried && fwTried ? (
         <TouchableOpacity
-          className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
+          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
           onPress={() => {
             loadSizes();
             loadFw();
             loadVpn();
           }}
         >
-          <Text className="text-[13px] text-accent">
+          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
             Retry loading data sizes and firewall state with root (rootzd)
           </Text>
         </TouchableOpacity>
       ) : null}
       <TextInput
-        className="mb-3 rounded-lg border border-border px-3 py-2.5 text-[13px] text-text"
+        className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
         placeholder="Search apps…"
-        placeholderTextColor={colors.faint}
+        placeholderTextColor={m3.onSurfaceVariant}
         autoCapitalize="none"
         autoCorrect={false}
         value={query}
@@ -315,7 +316,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       />
       <Panel>
         {apps === null ? (
-          <Text className="py-2 text-sm text-muted">
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
             {listFailed ? 'Installed apps could not be read on this device.' : 'Reading installed apps…'}
           </Text>
         ) : (
@@ -329,14 +330,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                 accessibilityLabel={`Details for ${a.label}`}
               >
                 <View className="flex-1">
-                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                  <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
                     {a.label}
                   </Text>
-                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
                     {a.package}
                   </Text>
                 </View>
-                <Text className="ml-3 text-[13px] text-muted">
+                <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
                   {dataBytes !== null ? fmtBytes(dataBytes) : '—'}
                 </Text>
                 {blockedNow(a.package) ? (
@@ -344,25 +345,25 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     <Badge label="blocked" />
                   </View>
                 ) : null}
-                <Text className="ml-1 text-[22px] text-faint">›</Text>
+                <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
               </TouchableOpacity>
             );
           })
         )}
         {apps !== null && visible.length === 0 ? (
-          <Text className="py-2 text-sm text-muted">No apps match “{query}”.</Text>
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">No apps match “{query}”.</Text>
         ) : null}
       </Panel>
 
       {/* Detail sheet: per-app facts + the two system-intent actions. */}
       <Modal visible={selected !== null} animationType="slide" onRequestClose={closeDetail}>
-        <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
-          <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-5">
-            <Text className="flex-1 pr-3 text-xl font-bold text-text" numberOfLines={1}>
+        <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+          <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+            <Text className="flex-1 pr-3 text-titleLarge text-onSurface" numberOfLines={1}>
               {selected?.label ?? ''}
             </Text>
-            <TouchableOpacity className="rounded-lg border border-accent px-3 py-1.5" onPress={closeDetail}>
-              <Text className="text-sm font-semibold text-accent">Done</Text>
+            <TouchableOpacity className="px-3 py-2" onPress={closeDetail}>
+              <Text className="text-labelLarge font-medium text-primary">Done</Text>
             </TouchableOpacity>
           </View>
           <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
@@ -370,7 +371,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
               const sel = selected;
               const det = detail;
               if (!sel || !det) {
-                return <Text className="text-sm text-muted">Reading app details…</Text>;
+                return <Text className="text-bodyMedium text-onSurfaceVariant">Reading app details…</Text>;
               }
               const dataBytes = detailSizes?.data_bytes ?? dataBytesOf(sel, sizes);
               const cacheBytes = detailSizes?.cache_bytes;
@@ -439,9 +440,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     {sizesOk && ((cacheBytes ?? 0) > 0 || (codeCacheBytes ?? 0) > 0) ? (
                       <>
                         <TouchableOpacity
-                          className="mt-2 items-center rounded-[10px] border py-3"
+                          className="mt-2 items-center rounded-full border py-2.5"
                           style={[
-                            { borderColor: colors.accent },
+                            { borderColor: m3.primary },
                             clearBusy !== null ? { opacity: 0.5 } : undefined,
                           ]}
                           onPress={() => {
@@ -454,25 +455,25 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           disabled={clearBusy !== null}
                           accessibilityLabel={`Clear cache for ${sel.label}`}
                         >
-                          <Text className="text-base font-semibold text-accent">
+                          <Text className="text-labelLarge font-medium text-primary">
                             {clearBusy === sel.package
                               ? 'Clearing…'
                               : `Clear cache (frees ${fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0))})`}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        <Text className="mt-2 text-bodySmall text-outline">
                           Deletes only the contents of this app's cache and
                           code-cache directories (rootzd operation) — app
                           data, settings, accounts and files are never
                           touched. The app rebuilds its cache as it runs.
                         </Text>
                         {detailNote ? (
-                          <Text className="mt-2 text-[13px] text-accent">{detailNote}</Text>
+                          <Text className="mt-2 text-bodySmall text-primary">{detailNote}</Text>
                         ) : null}
                       </>
                     ) : null}
                     {sizesOk ? null : (
-                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         Data, cache and code-cache sizes are read through the
                         rootzd module (root). Without root an app cannot see
                         another app's private storage — the OS allows no API
@@ -488,7 +489,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       value={blockedNow(sel.package) ? 'yes (IPv4 + IPv6)' : 'no'}
                     />
                     {isFamily(sel.package) ? (
-                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         The Root My Android app family is never blockable —
                         blocking it would cut this app's own API, backup and
                         relay routes (self-lockout invariant; enforced in
@@ -497,12 +498,12 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     ) : (
                       <>
                         <TouchableOpacity
-                          className="mt-2 items-center rounded-[10px] border py-3"
+                          className="mt-2 items-center rounded-full border py-2.5"
                           style={[
                             {
                               borderColor: blockedNow(sel.package)
-                                ? colors.accent
-                                : colors.danger,
+                                ? m3.primary
+                                : m3.error,
                             },
                             netBusy ? { opacity: 0.5 } : undefined,
                           ]}
@@ -517,11 +518,11 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           }
                         >
                           <Text
-                            className="text-base font-semibold"
+                            className="text-labelLarge font-medium"
                             style={{
                               color: blockedNow(sel.package)
-                                ? colors.accent
-                                : colors.danger,
+                                ? m3.primary
+                                : m3.error,
                             }}
                           >
                             {netBusy
@@ -531,17 +532,17 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                                 : 'Block all network access'}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        <Text className="mt-2 text-bodySmall text-outline">
                           {fwOk
                             ? 'Runs the purpose-built rootzd firewall operation (root): a uid-scoped REJECT on both IPv4 and IPv6. The block survives reboots.'
                             : 'Runs a local VPN on this phone (no root needed): blocked apps traffic is routed into this app tunnel and dropped there. Android shows a VPN key while blocking is on; the first block asks for VPN permission in a system dialog.'}
                         </Text>
-                        <Text className="mt-1 text-xs leading-[17px] text-faint">
+                        <Text className="mt-1 text-bodySmall text-outline">
                           Blocks apply per Linux user ID — apps that share a
                           UID share one verdict (de1984 review lesson).
                         </Text>
                         {!fwOk ? (
-                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                          <Text className="mt-1 text-bodySmall text-outline">
                             If Android's VPN settings show “Block connections
                             without VPN” (lockdown) for this app, turn it OFF:
                             this VPN routes only blocked apps through the
@@ -550,14 +551,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           </Text>
                         ) : null}
                         {!fwOk && vpnStats?.running ? (
-                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                          <Text className="mt-1 text-bodySmall text-outline">
                             VPN lane active: {vpnStats.blocked_count} blocked,
                             {vpnStats.dropped_packets} packet
                             {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
                           </Text>
                         ) : null}
                         {!fwOk && (vpnBlocked ?? []).length > 0 && !vpnStats?.running ? (
-                          <Text className="mt-1 text-xs leading-[17px] text-faint">
+                          <Text className="mt-1 text-bodySmall text-outline">
                             The blocked list is armed but the VPN is not
                             enforcing — grant the VPN permission in the system
                             dialog, then tap Block again.
@@ -568,15 +569,15 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   </Panel>
                   <Panel title={`Declared permissions (${det.declared_permissions.length})`}>
                     {det.declared_permissions.length === 0 ? (
-                      <Text className="py-1 text-sm text-muted">No permissions declared.</Text>
+                      <Text className="py-1 text-bodyMedium text-onSurfaceVariant">No permissions declared.</Text>
                     ) : (
                       det.declared_permissions.map((p) => (
-                        <Text key={p} className="py-0.5 text-[13px] text-muted" selectable>
+                        <Text key={p} className="py-0.5 text-bodySmall text-onSurfaceVariant" selectable>
                           {p}
                         </Text>
                       ))
                     )}
-                    <Text className="mt-2 text-xs leading-[17px] text-faint">
+                    <Text className="mt-2 text-bodySmall text-outline">
                       Manifest-declared only — whether an app was actually
                       granted a permission is not readable by another app.
                     </Text>
@@ -591,18 +592,18 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     !sel.enabled ? (
                       <>
                         <TouchableOpacity
-                          className="mt-3 items-center rounded-[10px] border py-3.5"
-                          style={{ borderColor: colors.accent }}
+                          className="mt-3 items-center rounded-full border py-2.5"
+                          style={{ borderColor: m3.primary }}
                           onPress={() => {
                             void enableApp(sel);
                           }}
                           accessibilityLabel={`Re-enable ${sel.label}`}
                         >
-                          <Text className="text-base font-semibold text-accent">
+                          <Text className="text-labelLarge font-medium text-primary">
                             Re-enable this app
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        <Text className="mt-2 text-bodySmall text-outline">
                           pm enable through the rootzd operation — the
                           recovery path is never refused.
                         </Text>
@@ -610,18 +611,18 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     ) : canDisable(sel, launcher) ? (
                       <>
                         <TouchableOpacity
-                          className="mt-3 items-center rounded-[10px] border py-3.5"
-                          style={{ borderColor: colors.danger }}
+                          className="mt-3 items-center rounded-full border py-2.5"
+                          style={{ borderColor: m3.error }}
                           onPress={() => {
                             disableApp(sel);
                           }}
                           accessibilityLabel={`Disable ${sel.label}`}
                         >
-                          <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                          <Text className="text-labelLarge font-medium text-error">
                             Disable this app…
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-xs leading-[17px] text-faint">
+                        <Text className="mt-2 text-bodySmall text-outline">
                           pm disable-user through the rootzd operation, with
                           your tap here as the confirmation. The Root My
                           Android family, the current launcher and core system
@@ -629,7 +630,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         </Text>
                       </>
                     ) : (
-                      <Text className="mt-3 text-xs leading-[17px] text-faint">
+                      <Text className="mt-3 text-bodySmall text-outline">
                         {isFamily(sel.package)
                           ? 'The Root My Android app family is never disableable.'
                           : NEVER_DISABLE_SYSTEM.includes(sel.package)
@@ -638,7 +639,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     )
                   ) : (
-                    <Text className="mt-3 text-xs leading-[17px] text-faint">
+                    <Text className="mt-3 text-bodySmall text-outline">
                       Package control (disable/enable) needs root with the
                       rootzd module installed.
                     </Text>
@@ -646,18 +647,18 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   {fwOk && canForceStop(sel, launcher) ? (
                     <>
                       <TouchableOpacity
-                        className="mt-3 items-center rounded-[10px] border py-3.5"
-                        style={{ borderColor: colors.danger }}
+                        className="mt-3 items-center rounded-full border py-2.5"
+                        style={{ borderColor: m3.error }}
                         onPress={() => {
                           forceStopApp(sel);
                         }}
                         accessibilityLabel={`Force stop ${sel.label}`}
                       >
-                        <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                        <Text className="text-labelLarge font-medium text-error">
                           Force stop
                         </Text>
                       </TouchableOpacity>
-                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         am force-stop through the rootzd operation — kills the
                         app now (unsaved state in it is lost); it starts fresh
                         next time you open it. The Root My Android family, the
@@ -669,25 +670,25 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   {canUninstall(sel) ? (
                     <>
                       <TouchableOpacity
-                        className="mt-3 items-center rounded-[10px] border py-3.5"
-                        style={{ borderColor: colors.danger }}
+                        className="mt-3 items-center rounded-full border py-2.5"
+                        style={{ borderColor: m3.error }}
                         onPress={() => {
                           void uninstall(sel);
                         }}
                         accessibilityLabel={`Uninstall ${sel.label}`}
                       >
-                        <Text className="text-base font-semibold" style={{ color: colors.danger }}>
+                        <Text className="text-labelLarge font-medium text-error">
                           Uninstall…
                         </Text>
                       </TouchableOpacity>
-                      <Text className="mt-2 text-xs leading-[17px] text-faint">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         Opens the system's uninstall dialog — you confirm (or
                         cancel) there. This app never removes a package by
                         itself.
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-3 text-xs leading-[17px] text-faint">
+                    <Text className="mt-3 text-bodySmall text-outline">
                       {sel.own_app
                         ? 'This is the Root My Android app itself.'
                         : 'System apps cannot be uninstalled from here; “Open system App Info” shows every option the OS offers.'}

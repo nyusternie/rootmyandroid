@@ -32,7 +32,7 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
     <View>
       <BackRow label="Device" onBack={onBack} />
       <ScreenTitle title="Root & ROM" animation={toolsTitle} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         {IS_FDROID_BUILD
           ? 'Advanced features. Everything is free on this build.'
           : 'Advanced features. PRO tools require time credit on your account.'}

@@ -1,4 +1,97 @@
-/* apps/android/global.css — NativeWind entry (imported once by App.tsx) */
+/* apps/android/global.css — NativeWind entry (imported once by App.tsx).
+ *
+ * The Material 3 token store (owner ruling 2026-12-01: full M3 makeover,
+ * hand-rolled tokens, fixed scheme — no react-native-paper, zero new
+ * dependencies). Every M3 color role is a CSS custom property under
+ * :root; the @media (prefers-color-scheme: dark) block flips the whole
+ * scheme — react-native-css-interop translates that media query into the
+ * native Appearance observable (runtime/native/conditions.js), so the
+ * tokens re-resolve LIVE when the system dark mode changes.
+ *
+ * Hexes generated with Google's own @material/material-color-utilities
+ * 0.4.0 (SchemeTonalSpot, contrast level 0) from the Android-green brand
+ * seed #3DDC84. Sources of truth: packages/shared/src/theme.ts (m3Light /
+ *  m3Dark — the JS-side values) and apps/android/tailwind.config.js (the
+ * var() → className mapping). Keep all three in sync.
+ *
+ * `warn` is the one custom role beyond the M3 spec: the app's legacy
+ * amber warning hue #D29922 run through the same tonal-spot algorithm. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --m3-primary: #2E6A44;
+  --m3-onPrimary: #FFFFFF;
+  --m3-primaryContainer: #B1F1C1;
+  --m3-onPrimaryContainer: #12512E;
+  --m3-secondary: #4F6353;
+  --m3-onSecondary: #FFFFFF;
+  --m3-secondaryContainer: #D2E8D4;
+  --m3-onSecondaryContainer: #384B3C;
+  --m3-tertiary: #3A646F;
+  --m3-onTertiary: #FFFFFF;
+  --m3-tertiaryContainer: #BEEAF6;
+  --m3-onTertiaryContainer: #214C57;
+  --m3-error: #BA1A1A;
+  --m3-onError: #FFFFFF;
+  --m3-errorContainer: #FFDAD6;
+  --m3-onErrorContainer: #93000A;
+  --m3-surface: #F6FBF3;
+  --m3-onSurface: #181D18;
+  --m3-surfaceDim: #D7DBD4;
+  --m3-surfaceBright: #F6FBF3;
+  --m3-surfaceContainerLowest: #FFFFFF;
+  --m3-surfaceContainerLow: #F0F5ED;
+  --m3-surfaceContainer: #EBEFE8;
+  --m3-surfaceContainerHigh: #E5EAE2;
+  --m3-surfaceContainerHighest: #DFE4DC;
+  --m3-surfaceVariant: #DDE5DB;
+  --m3-onSurfaceVariant: #414942;
+  --m3-inverseSurface: #2C322D;
+  --m3-onInverseSurface: #EDF2EB;
+  --m3-inversePrimary: #96D5A6;
+  --m3-outline: #717971;
+  --m3-outlineVariant: #C1C9BF;
+  --m3-scrim: #000000;
+  --m3-warn: #7B580D;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --m3-primary: #96D5A6;
+    --m3-onPrimary: #00391C;
+    --m3-primaryContainer: #12512E;
+    --m3-onPrimaryContainer: #B1F1C1;
+    --m3-secondary: #B6CCB8;
+    --m3-onSecondary: #223527;
+    --m3-secondaryContainer: #384B3C;
+    --m3-onSecondaryContainer: #D2E8D4;
+    --m3-tertiary: #A2CEDA;
+    --m3-onTertiary: #023640;
+    --m3-tertiaryContainer: #214C57;
+    --m3-onTertiaryContainer: #BEEAF6;
+    --m3-error: #FFB4AB;
+    --m3-onError: #690005;
+    --m3-errorContainer: #93000A;
+    --m3-onErrorContainer: #FFDAD6;
+    --m3-surface: #101510;
+    --m3-onSurface: #DFE4DC;
+    --m3-surfaceDim: #101510;
+    --m3-surfaceBright: #353A35;
+    --m3-surfaceContainerLowest: #0A0F0B;
+    --m3-surfaceContainerLow: #181D18;
+    --m3-surfaceContainer: #1C211C;
+    --m3-surfaceContainerHigh: #262B27;
+    --m3-surfaceContainerHighest: #313631;
+    --m3-surfaceVariant: #414942;
+    --m3-onSurfaceVariant: #C1C9BF;
+    --m3-inverseSurface: #DFE4DC;
+    --m3-onInverseSurface: #2C322D;
+    --m3-inversePrimary: #2E6A44;
+    --m3-outline: #8B938A;
+    --m3-outlineVariant: #414942;
+    --m3-scrim: #000000;
+    --m3-warn: #EEBF6D;
+  }
+}

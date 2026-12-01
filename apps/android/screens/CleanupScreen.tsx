@@ -118,18 +118,18 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label="Device" onBack={onBack} />
       <ScreenTitle title="Disk cleanup" animation={toolsTitle} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Reclaimable cache on this phone — per-app clears with the rootzd
         operation (root), cache-side only.
       </Text>
       {!cleanupOk && cleanupTried ? (
         <TouchableOpacity
-          className="mb-3 rounded-lg border border-border bg-panel px-3 py-2"
+          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
           onPress={() => {
             loadCleanup();
           }}
         >
-          <Text className="text-[13px] text-accent">
+          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
             Retry loading cache state with root (rootzd)
           </Text>
         </TouchableOpacity>
@@ -156,23 +156,23 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
                 accessibilityLabel={`Clear cache for ${c.label}`}
               >
                 <View className="flex-1">
-                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                  <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
                     {c.label}
                   </Text>
-                  <Text className="mt-0.5 text-[13px] text-muted" numberOfLines={1}>
+                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
                     {c.package}
                   </Text>
                 </View>
-                <Text className="ml-3 text-[13px] text-muted">
+                <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
                   {clearBusy === c.package ? 'Clearing…' : fmtBytes(c.bytes)}
                 </Text>
-                <Text className="ml-1 text-[22px] text-faint">›</Text>
+                <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
               </TouchableOpacity>
             ))}
             {cleanupNote ? (
-              <Text className="mt-2 text-[13px] text-accent">{cleanupNote}</Text>
+              <Text className="mt-2 text-bodySmall text-primary">{cleanupNote}</Text>
             ) : null}
-            <Text className="mt-2 text-xs leading-[17px] text-faint">
+            <Text className="mt-2 text-bodySmall text-outline">
               Only the contents of an app's cache and code-cache directories
               are ever deleted — app data, settings, accounts and files are
               never touched (never `pm clear`). The app rebuilds its cache
@@ -180,7 +180,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
             </Text>
           </>
         ) : (
-          <Text className="py-1 text-xs leading-[17px] text-faint">
+          <Text className="py-1 text-bodySmall text-outline">
             Per-app cache clearing needs root with the rootzd module
             installed. Without root an app cannot clear another app's cache;
             Android's own path is App Info → Storage → Clear cache.

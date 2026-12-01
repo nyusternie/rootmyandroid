@@ -75,7 +75,7 @@ export function DeviceHubScreen({
   return (
     <View>
       <ScreenTitle title="Device" animation={toolsTitle} />
-      <Text className="mb-4 text-sm leading-5 text-muted">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Everything about this phone's apps, storage and control — read-only
         facts, root-powered tools where they exist.
       </Text>

@@ -7,16 +7,20 @@
  * RootzInstaller/Scan module casts, useHealth/useStorage/useRootzInstaller/
  * useFirewallLane, and the small pure helpers).
  *
- * Styled with NativeWind (tailwind.config.js ↔ rootzColors in
- * packages/shared/src/theme.ts).
+ * Styled with NativeWind — FULL MATERIAL 3 MAKEOVER (owner ruling
+ * 2026-12-01: m3.material.io, hand-rolled tokens, fixed scheme seeded
+ * from the Android green #3DDC84, light + dark). The className side
+ * resolves through CSS custom properties in global.css; the JS side
+ * (icon strokes, tone colors) rides useM3() below — hex sets live in
+ * packages/shared/src/theme.ts (m3Light / m3Dark).
  *
  * @format
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, NativeModules, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Modal, NativeModules, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { rootzColors as colors } from 'rootmyandroid-shared';
+import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
 // Build-flavor flag (owner ruling 2026-11-13 — F-Droid policy): the fdroid
@@ -45,13 +49,25 @@ export type Tab = 'scan' | 'device' | 'files' | 'account';
  * each carries its own "‹ Device" back row. */
 export type DeviceScreen = 'hub' | 'apps' | 'firewall' | 'cleanup' | 'corpses' | 'rootrom';
 
+/**
+ * The active Material 3 scheme's role values — the JS side of the token
+ * system (icon strokes, tone colors, placeholder colors; every className
+ * resolves through the CSS custom properties in global.css instead).
+ * Flips live with the OS dark-mode setting; the hex sets live in
+ * packages/shared/src/theme.ts (m3Light / m3Dark).
+ */
+export function useM3(): M3Colors {
+  const scheme = useColorScheme();
+  return scheme === 'dark' ? m3Dark : m3Light;
+}
+
 /** Screen title with its subtle companion animation. The JSON import's
  * inferred object type matches Lottie's AnimationObject shape; the cast
  * keeps tsc happy without pulling the lib's internal types. */
 export function ScreenTitle({ title, animation }: { title: string; animation: object }) {
   return (
     <View className="mb-1.5 flex-row items-center gap-2">
-      <Text className="text-2xl font-bold text-text">{title}</Text>
+      <Text className="text-headlineSmall text-onSurface">{title}</Text>
       <LottieView source={animation as never} autoPlay loop speed={0.6} style={{ width: 20, height: 20 }} />
     </View>
   );
@@ -109,11 +125,11 @@ export function BillingChip({ balance, onPress }: { balance: string; onPress: ()
   const main = balance.slice(0, -4);
   const sup = balance.slice(-4);
   return (
-    <TouchableOpacity className="mx-3.5 flex-1 flex-row items-center justify-center" onPress={onPress}>
-      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-faint">Guru⚡</Text>
+    <TouchableOpacity className="mx-3.5 h-8 flex-1 flex-row items-center justify-center rounded-m3sm bg-secondaryContainer px-2" onPress={onPress}>
+      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-onSecondaryContainer">Guru⚡</Text>
       <View className="flex-row items-start">
-        <Text className="text-[13px] font-bold text-accent">{main}</Text>
-        <Text className="mt-[1px] text-[8px] font-bold text-accent">{sup}</Text>
+        <Text className="text-[13px] font-bold text-onSecondaryContainer">{main}</Text>
+        <Text className="mt-[1px] text-[8px] font-bold text-onSecondaryContainer">{sup}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -124,35 +140,47 @@ export function BillingChip({ balance, onPress }: { balance: string; onPress: ()
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
 // shared theme colors).
 export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
+  const m3 = useM3();
   return (
-    <TouchableOpacity
-      className={`flex-1 items-center py-2 ${active ? 'border-t-2 border-accent' : ''}`}
-      onPress={onPress}
-    >
-      <NavIcon name={icon} color={active ? colors.accent : colors.muted} size={22} />
-      <Text className={`mt-0.5 text-[11px] font-medium ${active ? 'text-text' : 'text-muted'}`}>{label}</Text>
+    <TouchableOpacity className="flex-1 items-center py-1.5" onPress={onPress}>
+      {/* M3 navigation-bar item: the active icon sits inside the 64x32dp
+          active-indicator pill (primaryContainer, fully rounded); inactive
+          icons render bare in onSurfaceVariant. Label rides below. */}
+      <View className={`h-8 w-16 items-center justify-center rounded-full ${active ? 'bg-primaryContainer' : ''}`}>
+        <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
+      </View>
+      <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
+/** M3 elevation level 1 for the elevated-card Panel (StyleSheet, not an
+ * inline literal — the react-native/no-inline-styles rule). */
+const styles = StyleSheet.create({
+  card: { elevation: 1 },
+});
+
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
+  // M3 elevated card: surfaceContainerLow container, 12dp (medium)
+  // corners, elevation 1 — no border (M3 separates by tone, not lines).
   return (
-    <View className="mb-4 rounded-xl border border-border bg-panel p-4">
-      {title ? <Text className="mb-2.5 text-[15px] font-semibold text-text">{title}</Text> : null}
+    <View className="mb-4 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
+      {title ? <Text className="mb-2.5 text-titleSmall font-medium text-onSurface">{title}</Text> : null}
       {children}
     </View>
   );
 }
 
 export function Row({ label, value, tone, wide }: { label: string; value: string; tone?: 'good' | 'warn'; wide?: boolean }) {
-  const valueColor = tone === 'good' ? colors.good : tone === 'warn' ? colors.warn : colors.text;
+  const m3 = useM3();
+  const valueColor = tone === 'good' ? m3.primary : tone === 'warn' ? m3.warn : m3.onSurface;
   // wide: full-width stacked label + value — for long values (fingerprints)
   // that would wrap into a squeezed flex-row sliver.
   if (wide) {
     return (
       <View className="py-1.5">
-        <Text className="text-sm text-muted">{label}</Text>
-        <Text className="mt-0.5 text-sm font-medium" style={{ color: valueColor }} selectable>
+        <Text className="text-bodyMedium text-onSurfaceVariant">{label}</Text>
+        <Text className="mt-0.5 text-bodyMedium font-medium" style={{ color: valueColor }} selectable>
           {value.replace(/([:/])/g, '$1\u200b')}
         </Text>
       </View>
@@ -160,8 +188,8 @@ export function Row({ label, value, tone, wide }: { label: string; value: string
   }
   return (
     <View className="flex-row justify-between py-1.5">
-      <Text className="text-sm text-muted">{label}</Text>
-      <Text className="text-sm font-medium" style={{ color: valueColor }}>{value}</Text>
+      <Text className="text-bodyMedium text-onSurfaceVariant">{label}</Text>
+      <Text className="text-bodyMedium font-medium" style={{ color: valueColor }}>{value}</Text>
     </View>
   );
 }
@@ -188,30 +216,36 @@ export function ConfirmSheet({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const tone = destructive ? colors.danger : colors.accent;
+  const m3 = useM3();
+  const tone = destructive ? m3.error : m3.primary;
+  const toneOn = destructive ? m3.onError : m3.onPrimary;
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss confirmation" />
-        <SafeAreaView className="rounded-t-2xl border-t border-border bg-bg px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-          <Text className="text-lg font-bold text-text">{title}</Text>
-          <Text className="mt-2 text-sm leading-5 text-muted">{message}</Text>
+        {/* M3 modal bottom sheet: surfaceContainerLow container, 28dp
+            (extraLarge) top corners, 32x4dp drag handle. */}
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">{title}</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{message}</Text>
           <View className="mt-4 flex-row gap-3">
+            {/* M3 button pair on the house layout: outlined Cancel +
+                filled confirm (filled error when destructive). */}
             <TouchableOpacity
-              className="flex-1 items-center rounded-[10px] border border-border py-3"
+              className="flex-1 items-center rounded-full border border-outline py-2.5"
               onPress={onCancel}
               accessibilityLabel="Cancel confirmation"
             >
-              <Text className="text-base font-semibold text-muted">Cancel</Text>
+              <Text className="text-labelLarge font-medium text-primary">Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-[10px] border py-3"
-              style={{ borderColor: tone }}
+              className="flex-1 items-center rounded-full py-2.5"
+              style={{ backgroundColor: tone }}
               onPress={onConfirm}
               accessibilityLabel={confirmLabel}
             >
-              <Text className="text-base font-semibold" style={{ color: tone }}>
+              <Text className="text-labelLarge font-medium" style={{ color: toneOn }}>
                 {confirmLabel}
               </Text>
             </TouchableOpacity>
@@ -232,15 +266,18 @@ export function PrimaryButton({ label, onPress, note }: { label: string; onPress
   const inert = typeof onPress !== 'function';
   return (
     <View>
+      {/* M3 filled button: primary container, fully rounded (pill),
+          labelLarge onPrimary label. Inert renders the M3 disabled look
+          (surfaceContainerHighest container, outline label). */}
       <TouchableOpacity
-        className={`mt-1 items-center rounded-[10px] py-3.5 ${inert ? 'border border-border bg-panel' : 'bg-accent'}`}
+        className={`mt-1 items-center rounded-full py-2.5 ${inert ? 'border border-outlineVariant bg-surfaceContainerHighest' : 'bg-primary'}`}
         onPress={onPress}
         disabled={inert}
         accessibilityState={{ disabled: inert }}
       >
-        <Text className={`text-base font-semibold ${inert ? 'text-muted' : 'text-white'}`}>{label}</Text>
+        <Text className={`text-labelLarge font-medium ${inert ? 'text-outline' : 'text-onPrimary'}`}>{label}</Text>
       </TouchableOpacity>
-      {note ? <Text className="mt-2 text-xs leading-[17px] text-faint">{note}</Text> : null}
+      {note ? <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{note}</Text> : null}
     </View>
   );
 }
@@ -250,24 +287,29 @@ export function GhostButton({ label, onPress, note }: { label: string; onPress?:
   const inert = typeof onPress !== 'function';
   return (
     <View>
+      {/* M3 outlined button: outline stroke, fully rounded, labelLarge
+          primary label. Inert renders the M3 disabled look. */}
       <TouchableOpacity
-        className="mt-3 items-center rounded-[10px] border border-border py-3.5"
+        className="mt-3 items-center rounded-full border border-outline py-2.5"
         onPress={onPress}
         disabled={inert}
         accessibilityState={{ disabled: inert }}
       >
-        <Text className={`text-base font-semibold ${inert ? 'text-muted' : 'text-text'}`}>{label}</Text>
+        <Text className={`text-labelLarge font-medium ${inert ? 'text-outline' : 'text-primary'}`}>{label}</Text>
       </TouchableOpacity>
-      {note ? <Text className="mt-2 text-xs leading-[17px] text-faint">{note}</Text> : null}
+      {note ? <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{note}</Text> : null}
     </View>
   );
 }
 
 export function Badge({ label, pro }: { label: string; pro?: boolean }) {
+  // M3 chip: 8dp (small) corners, labelSmall label. Default renders the
+  // assist-chip look (outline stroke, onSurfaceVariant label); `pro`
+  // renders the selected/tonal filter-chip look (secondaryContainer).
   return (
     <Text
-      className={`overflow-hidden rounded-md px-2 py-0.5 text-[11px] font-bold ${
-        pro ? 'bg-accentDim text-accent' : 'bg-border text-muted'
+      className={`overflow-hidden rounded-m3sm px-2 py-0.5 text-labelSmall font-medium ${
+        pro ? 'bg-secondaryContainer text-onSecondaryContainer' : 'border border-outline text-onSurfaceVariant'
       }`}
     >
       {label}
@@ -290,13 +332,13 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
     >
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
-          <Text className={`text-[15px] font-semibold ${enabled ? 'text-text' : 'text-muted'}`}>{name}</Text>
+          <Text className={`text-bodyLarge font-medium ${enabled ? 'text-onSurface' : 'text-outline'}`}>{name}</Text>
           {pro && !IS_FDROID_BUILD ? <Badge label="PRO" pro /> : null}
         </View>
-        <Text className="mt-0.5 text-[13px] leading-[18px] text-muted">{desc}</Text>
-        {note ? <Text className="mt-0.5 text-[11px] leading-[15px] text-faint">{note}</Text> : null}
+        <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{desc}</Text>
+        {note ? <Text className="mt-0.5 text-labelSmall text-outline">{note}</Text> : null}
       </View>
-      {enabled ? <Text className="ml-3 text-[22px] text-faint">›</Text> : null}
+      {enabled ? <Text className="ml-3 text-[22px] text-onSurfaceVariant">›</Text> : null}
     </TouchableOpacity>
   );
 }
@@ -309,8 +351,8 @@ export function BackRow({ label, onBack }: { label: string; onBack: () => void }
       onPress={onBack}
       accessibilityLabel={`Back to ${label}`}
     >
-      <Text className="text-[15px] font-semibold text-accent">‹</Text>
-      <Text className="text-[15px] font-semibold text-accent">{label}</Text>
+      <Text className="text-labelLarge font-medium text-primary">‹</Text>
+      <Text className="text-labelLarge font-medium text-primary">{label}</Text>
     </TouchableOpacity>
   );
 }

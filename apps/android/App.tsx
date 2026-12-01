@@ -2,9 +2,11 @@
  * Root My Android (Android edition) — device scan, paired Guardian devices,
  * encrypted backups, root-powered device tools and the file explorer.
  *
- * Dark, minimal UI matching rootmyandroid.com. Talks to the API at
- * rootmyandroid.com/v1. Backups are encrypted client-side with a user-held
- * key before upload; the API only ever sees ciphertext.
+ * Material 3 UI (m3.material.io — owner ruling 2026-12-01: FULL M3
+ * makeover, hand-rolled tokens, fixed scheme seeded from the Android
+ * green #3DDC84, light + dark following the OS setting). Talks to the
+ * API at rootmyandroid.com/v1. Backups are encrypted client-side with a
+ * user-held key before upload; the API only ever sees ciphertext.
  *
  * HUB SHELL (owner order 2026-11-29): the fixed 4-tab layout — Scan ·
  * Device · Files · Account. New features land as tiles of the Device hub
@@ -20,8 +22,10 @@
  * casts and hooks live in ./shared.tsx (split out of this file in the
  * hub-shell makeover — same components, same logic).
  *
- * Styled with NativeWind (tailwind.config.js ↔ rootzColors in
- * packages/shared/src/theme.ts).
+ * Styled with NativeWind — M3 tokens: classNames resolve through the
+ * CSS custom properties in global.css (scheme flips live with the OS);
+ * the JS-side role values come from useM3() in shared.tsx (hex sets in
+ * packages/shared/src/theme.ts, m3Light/m3Dark).
  *
  * @format
  */
@@ -36,13 +40,10 @@ import {
   StatusBar,
   Text,
   TouchableOpacity,
+  useColorScheme,
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-// Shared Rootz/Guardian palette (packages/shared/src/theme.ts) — single
-// source of truth for app + web colors (dynamic props only; static styling
-// lives in NativeWind classes).
-import { rootzColors as colors } from 'rootmyandroid-shared';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
 import { BrandIcon, QrIcon, UserIcon } from './icons';
@@ -62,6 +63,7 @@ import {
   PREF_DEVICES,
   PrimaryButton,
   TabButton,
+  useM3,
   type DeviceScreen,
   type PairedDevice,
   type Tab,
@@ -80,6 +82,11 @@ import { AccountTabScreen, AccountPanels } from './screens/AccountScreens';
 import { AuditModule } from './shared';
 
 function App() {
+  // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
+  // dark setting; useM3 gives the JS-side role values (status bar tint,
+  // header icon strokes).
+  const scheme = useColorScheme();
+  const m3 = useM3();
   const [tab, setTab] = useState<Tab>('scan');
   const [accountOpen, setAccountOpen] = useState(false);
   // QR scanner (owner request 2026-11-13 — "wire-up qr scanning; we will
@@ -176,9 +183,11 @@ function App() {
   return (
     <SafeAreaProvider>
       {/* RN 0.88 types omit StatusBar's Android-only backgroundColor; spread-cast keeps the runtime behavior. */}
-      <StatusBar barStyle="light-content" {...({ backgroundColor: colors.bg } as object)} />
-      <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
-        <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-5">
+      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} {...({ backgroundColor: m3.surface } as object)} />
+      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+        {/* M3 top app bar: a surfaceContainer band — M3 separates by
+            tone, not by lines. */}
+        <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
           {/* Owner ruling 2026-11-13: the header shows the SU-robot brand
               icon instead of the wordmark — LARGER per owner follow-up. */}
           <BrandIcon size={36} />
@@ -202,14 +211,14 @@ function App() {
               onPress={() => { void openQrScan(); }}
               accessibilityLabel="Scan QR to sync with web"
             >
-              <QrIcon color={colors.accent} size={20} />
+              <QrIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
             <TouchableOpacity
               className="p-2"
               onPress={() => setAccountOpen(true)}
               accessibilityLabel="Account"
             >
-              <UserIcon color={colors.accent} size={20} />
+              <UserIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
           </View>
         </View>
@@ -252,7 +261,8 @@ function App() {
         {/* The FIXED 4-tab shell (owner order 2026-11-29): Scan · Device ·
             Files · Account — new features become Device-hub tiles, never
             new tabs. */}
-        <View className="flex-row border-t border-border bg-panel">
+        {/* M3 navigation-bar band: surfaceContainer, no top border. */}
+        <View className="flex-row bg-surfaceContainer">
           <TabButton label="Scan" icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label="Device" icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label="Files" icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
@@ -264,14 +274,14 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
-            <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-5">
-              <Text className="text-xl font-bold text-text">Account</Text>
+          <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="text-titleLarge text-onSurface">Account</Text>
               <TouchableOpacity
-                className="rounded-lg border border-accent px-3 py-1.5"
+                className="px-3 py-2"
                 onPress={() => setAccountOpen(false)}
               >
-                <Text className="text-sm font-semibold text-accent">Done</Text>
+                <Text className="text-labelLarge font-medium text-primary">Done</Text>
               </TouchableOpacity>
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
@@ -288,41 +298,41 @@ function App() {
             (owner report 2026-11-15: "top of the camera screen is bleeding
             into the system's UI"). */}
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
-          <SafeAreaView className="flex-1 bg-bg" edges={['top', 'bottom']}>
-            <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-5">
-              <Text className="text-xl font-bold text-text">
+          <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="text-titleLarge text-onSurface">
                 {qrPairing ? 'Pair a device' : 'Scan to sync with web'}
               </Text>
-              <TouchableOpacity className="px-3 py-1.5" onPress={() => setQrOpen(false)}>
-                <Text className="text-sm font-semibold text-accent">Close</Text>
+              <TouchableOpacity className="px-3 py-2" onPress={() => setQrOpen(false)}>
+                <Text className="text-labelLarge font-medium text-primary">Close</Text>
               </TouchableOpacity>
             </View>
             <View className="flex-1">
               <RQrScanView style={{ flex: 1 }} />
             </View>
-            <View className="border-t border-border bg-panel p-5">
+            <View className="bg-surfaceContainer p-5">
               {qrResult ? (
                 <>
-                  <Text className="text-xs uppercase tracking-[0.14em] text-faint">Scanned</Text>
-                  <Text className="mt-1 font-mono text-sm text-text" selectable>
+                  <Text className="text-labelSmall text-onSurfaceVariant">Scanned</Text>
+                  <Text className="mt-1 font-mono text-bodySmall text-onSurface" selectable>
                     {qrResult}
                   </Text>
                   {qrPairing ? (
                     <>
                       <PrimaryButton label="Save as paired device" onPress={pairDevice} />
-                      <Text className="mt-2 text-xs leading-[17px] text-muted">
+                      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
                         The device is stored on this phone. Nothing is uploaded.
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-2 text-xs leading-[17px] text-muted">
+                    <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
                       Decoded on-device. Use Account → Pair a new device to save a code as a
                       paired device.
                     </Text>
                   )}
                 </>
               ) : (
-                <Text className="text-sm leading-5 text-muted">
+                <Text className="text-bodyMedium text-onSurfaceVariant">
                   Point the camera at the QR code shown by the web client.
                 </Text>
               )}
