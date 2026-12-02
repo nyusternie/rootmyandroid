@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- apps/rootz/app/src/main/res/drawable/rootz_grass.xml -->
+<!-- The header band's thin grass layer (owner order 2026-12-01, seventh
+     round — a conscious extension of the brand canon's "no plant motifs"
+     default, which governs the robot-character art): two blade layers,
+     the taller back layer in the classic Rootz terminal green, the
+     shorter front layer in the M3 primary. Renders 18dp tall, stretched
+     fitXY across the full header width. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="18dp"
+    android:viewportWidth="240"
+    android:viewportHeight="18">
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M-2.6,18 L-1.1,12.0 L2.6,18 Z M4.9,18 L6.2,11.6 L10.1,18 Z M13.2,18 L14.5,6.5 L16.8,18 Z M20.1,18 L23.5,6.8 L24.9,18 Z M28.3,18 L30.8,8.6 L31.7,18 Z M35.3,18 L38.9,7.0 L39.7,18 Z M42.8,18 L46.0,10.7 L47.2,18 Z M50.0,18 L52.8,11.2 L55.0,18 Z M57.9,18 L60.2,8.9 L62.1,18 Z M65.2,18 L66.9,12.8 L69.8,18 Z M72.5,18 L73.6,7.0 L77.5,18 Z M80.7,18 L82.5,8.6 L84.3,18 Z M87.4,18 L90.4,11.9 L92.6,18 Z M95.2,18 L98.6,10.7 L99.8,18 Z M103.2,18 L105.5,11.5 L106.8,18 Z M110.0,18 L113.5,8.4 L115.0,18 Z M117.9,18 L118.9,6.8 L122.1,18 Z M125.6,18 L127.4,6.1 L129.4,18 Z M133.1,18 L135.4,12.7 L136.9,18 Z M140.1,18 L143.6,12.5 L144.9,18 Z M147.6,18 L150.6,8.2 L152.4,18 Z M155.7,18 L156.3,10.7 L159.3,18 Z M162.8,18 L164.8,8.1 L167.2,18 Z M170.3,18 L171.6,11.2 L174.7,18 Z M177.9,18 L179.3,8.1 L182.1,18 Z M185.7,18 L187.5,11.8 L189.3,18 Z M193.2,18 L195.7,12.8 L196.8,18 Z M199.9,18 L201.3,8.3 L205.1,18 Z M207.7,18 L210.5,6.4 L212.3,18 Z M215.4,18 L218.2,7.1 L219.6,18 Z M222.5,18 L224.2,12.0 L227.5,18 Z M230.6,18 L232.6,12.3 L234.4,18 Z" />
+    <path
+        android:fillColor="#96D5A6"
+        android:pathData="M1.7,18 L4.2,13.1 L5.8,18 Z M9.1,18 L11.3,12.1 L13.4,18 Z M16.7,18 L18.6,12.3 L20.8,18 Z M24.3,18 L25.9,13.4 L28.2,18 Z M31.6,18 L33.3,13.4 L35.9,18 Z M39.4,18 L40.6,13.9 L43.1,18 Z M46.3,18 L47.6,10.8 L51.2,18 Z M54.4,18 L55.8,14.4 L58.1,18 Z M61.9,18 L64.2,12.7 L65.6,18 Z M68.8,18 L72.1,12.3 L73.7,18 Z M77.0,18 L79.5,11.2 L80.5,18 Z M83.8,18 L87.3,13.0 L88.7,18 Z M91.2,18 L93.5,11.0 L96.3,18 Z M99.2,18 L102.0,10.2 L103.3,18 Z M106.8,18 L109.5,12.1 L110.7,18 Z M114.5,18 L115.1,11.3 L118.0,18 Z M122.1,18 L123.7,14.0 L125.4,18 Z M129.1,18 L131.3,11.4 L133.4,18 Z M136.3,18 L139.7,10.0 L141.2,18 Z M144.3,18 L147.0,12.4 L148.2,18 Z M151.2,18 L153.4,12.8 L156.3,18 Z M159.5,18 L160.3,10.3 L163.0,18 Z M166.7,18 L168.5,11.8 L170.8,18 Z M174.1,18 L177.2,12.3 L178.4,18 Z M182.0,18 L183.3,13.1 L185.5,18 Z M189.3,18 L192.1,12.9 L193.2,18 Z M196.8,18 L199.0,11.0 L200.7,18 Z M204.5,18 L207.2,10.6 L208.0,18 Z M211.3,18 L212.9,10.5 L216.2,18 Z M218.9,18 L220.6,13.5 L223.6,18 Z M226.3,18 L229.0,11.4 L231.2,18 Z M233.9,18 L235.8,11.6 L238.6,18 Z" />
+</vector>

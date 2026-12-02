@@ -555,41 +555,69 @@ class MainActivity : AppCompatActivity() {
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(0xFF16301D.toInt(), 0xFF12592E.toInt()),
         ).apply { cornerRadius = dp(12).toFloat() }
+        // Thin grass layer at the band's bottom edge (owner order
+        // 2026-12-01, seventh round — a conscious extension of the brand
+        // canon's "no plant motifs" default, which governs the
+        // robot-character art): two blade tones, full-bleed beneath the
+        // padded content column so it reads against the scrolling area.
+        val grass = ImageView(this).apply {
+            setImageResource(R.drawable.rootz_grass)
+            scaleType = ImageView.ScaleType.FIT_XY
+            contentDescription = null // decorative
+        }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
             background = headerGradient
             elevation = dp(1).toFloat()
-            addView(brandRow)
             addView(
-                statusRow(relayCell, wifiCell),
+                // Labeled receiver: inside the header's apply block, `this`
+                // is the header — the content column needs the Activity.
+                LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(16), dp(12), dp(16), dp(12))
+                    addView(brandRow)
+                    addView(
+                        statusRow(relayCell, wifiCell),
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(8) },
+                    )
+                    addView(
+                        statusRow(daemonCell, null),
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(6) },
+                    )
+                    // Account on its OWN line, directly above the device id
+                    // (owner order 2026-12-01, fifth round).
+                    addView(
+                        statusRow(accountCell, null),
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(6) },
+                    )
+                    addView(
+                        relayDevice,
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(6) },
+                    )
+                },
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(8) },
+                ),
             )
             addView(
-                statusRow(daemonCell, null),
+                grass,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(6) },
-            )
-            // Account on its OWN line, directly above the device id
-            // (owner order 2026-12-01, fifth round).
-            addView(
-                statusRow(accountCell, null),
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(6) },
-            )
-            addView(
-                relayDevice,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(6) },
+                    dp(18),
+                ),
             )
         }
 
