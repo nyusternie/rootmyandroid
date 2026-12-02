@@ -549,7 +549,10 @@ class MainActivity : AppCompatActivity() {
             cardElevation = dp(1).toFloat()
             useCompatPadding = true
             addView(
-                LinearLayout(this).apply {
+                // Labeled receiver: inside the card's apply block, `this`
+                // is the MaterialCardView — the inner column needs the
+                // Activity context.
+                LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(16), dp(12), dp(16), dp(12))
                     addView(brandRow)
