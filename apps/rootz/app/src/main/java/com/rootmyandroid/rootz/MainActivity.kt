@@ -382,7 +382,7 @@ class MainActivity : AppCompatActivity() {
         if (ready) {
             setStepState(step4State, "✓ Ready — relay up and wireless ADB paired.", done = true)
         } else {
-            setStepState(step4State, "Waiting for ${missing.joinToString(" and “)}.", done = false)
+            setStepState(step4State, "Waiting for ${missing.joinToString(" and ")}.", done = false)
         }
 
         // Header dots (owner order 2026-12-01, fourth round): green = on,
