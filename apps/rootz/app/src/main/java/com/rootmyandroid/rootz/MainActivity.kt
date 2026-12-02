@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -16,7 +17,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
@@ -41,11 +41,12 @@ import kotlin.concurrent.thread
  * SHELL-tier RELAY daemon runs IN the app (RelayDaemon.kt — owner
  * ruling 2026-11-11: the APK is the daemon on non-rooted phones).
  *
- * No command surface (owner order 2026-11-24): the screen is a FIXED
- * top status strip (identity + account/sync state — owner order
- * 2026-12-01: at most 1/3 of the screen, no buttons, tight lines) over
- * the scrolling setup cards — Account pairing (QR + 16-digit account),
- * Wireless debugging (6-digit ADB pairing).
+ * No command surface (owner order 2026-11-24): the screen is a UNIFIED
+ * fixed header (owner order 2026-12-01, fourth round: the brand row and
+ * the status dashboard merged into ONE surface — state lines only, NO
+ * instructions, on/off status dots, no buttons) over the scrolling setup
+ * cards — Account pairing (QR + 16-digit account), Wireless debugging
+ * (6-digit ADB pairing).
  * Every shell session runs through a CLIENT (web /terminal, the Root My
  * Android apps, Desktop) over the relay; runCommand below is used only
  * for the silent startup status probe.
@@ -79,6 +80,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var relayButton: MaterialButton
     private lateinit var accountDisplay: TextView
     private lateinit var accountSetupDisplay: TextView
+    /** Header dashboard (owner order 2026-12-01, fourth round): on/off
+     *  dots, the account cell, and the RAW relay message — the header
+     *  shows a short label derived from it; refreshSetupState parses the
+     *  raw (the bus messages stay full-length for the step logic). */
+    private lateinit var relayDot: View
+    private lateinit var accountDot: View
+    private lateinit var wifiDot: View
+    private lateinit var daemonDot: View
+    private lateinit var accountCell: View
+    private var relayRaw: String = ""
     private lateinit var pairLayout: TextInputLayout
     private lateinit var pairButton: MaterialButton
     private lateinit var armButton: MaterialButton
@@ -193,6 +204,55 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    /** A 10dp status dot for the header dashboard (owner order
+     *  2026-12-01, fourth round: on/off indicators). Gray until state
+     *  arrives; setDot re-colors (green = on, red = fault). */
+    private fun statusDot(): View = View(this).apply {
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0xFF8B938A.toInt())
+        }
+    }
+
+    private fun setDot(dot: View, on: Boolean, failed: Boolean = false) {
+        dot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(
+                when {
+                    on -> 0xFF96D5A6.toInt()
+                    failed -> 0xFFFFB4AB.toInt()
+                    else -> 0xFF8B938A.toInt()
+                },
+            )
+        }
+    }
+
+    /** One header cell: 10dp dot + single-line label, horizontally
+     *  weighted for the 2-column dashboard grid. */
+    private fun statusCell(dot: View, label: TextView): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = android.view.Gravity.CENTER_VERTICAL
+        addView(dot, LinearLayout.LayoutParams(dp(10), dp(10)).apply { setMargins(0, 0, dp(8), 0) })
+        addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+    }
+
+    /** Store the RAW relay message (refreshSetupState parses it) and
+     *  render the SHORT header label — state only, no instructions (owner
+     *  order 2026-12-01, fourth round). */
+    private fun setRelayStatus(raw: String) {
+        relayRaw = raw
+        relayStatus.text = when {
+            raw.startsWith("relay: up") -> "relay: up"
+            raw.contains("starting") -> "relay: starting…"
+            raw.contains("idle") -> "relay: idle"
+            raw.contains("disconnected") -> "relay: off"
+            raw.contains("enter the 16-digit") -> "relay: no account"
+            listOf("failed", "error", "dropped", "revoked", "fatal").any { raw.contains(it, ignoreCase = true) } ->
+                "relay: error"
+            else -> raw.substringBefore(" —")
+        }
+    }
+
     private fun setPairStatus(text: String) {
         pairStatus.text = text
         refreshSetupState()
@@ -224,7 +284,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun refreshSetupState() {
         val wifi = wifiStatus.text.toString()
-        val relay = relayStatus.text.toString()
+        val relay = relayRaw
         val pair = pairStatus.text.toString()
         val adb = status.text.toString()
         val saved = getSharedPreferences(PREFS_RELAY, MODE_PRIVATE)
@@ -234,7 +294,7 @@ class MainActivity : AppCompatActivity() {
 
         val wirelessOn = wifi.startsWith("wireless adb: ready")
         val wirelessOff = wifi.startsWith("wireless adb: off")
-        val wirelessNotAdvertised = wifi.startsWith("wireless adb: on but not advertised")
+        val wirelessNotAdvertised = wifi.startsWith("wireless adb: on — not advertised")
         val paired = pair.startsWith("pairing: SUCCESS") || adb.startsWith("adb: wireless (")
         val pairFailed = pair.startsWith("pairing: FAILED")
         val relayUp = relay.startsWith("relay: up")
@@ -288,7 +348,7 @@ class MainActivity : AppCompatActivity() {
         // second round: the fixed strip carries NO buttons) — visible
         // once an account is saved.
         relayDisconnect.visibility = if (accountSaved) View.VISIBLE else View.GONE
-        accountDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        accountCell.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.text = saved?.let { "account: " + formatAccount(it) }.orEmpty()
         accountSetupDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountSetupDisplay.text = saved?.let { formatAccount(it) }.orEmpty()
@@ -300,7 +360,7 @@ class MainActivity : AppCompatActivity() {
             )
             accountSaved && relayFailed -> setStepState(
                 step3State,
-                "✗ Account saved — relay is not up. Disconnect on the Device card, then re-enter the account.",
+                "✗ Account saved — relay is not up. Disconnect in this card, then re-enter the account.",
                 done = false,
                 failed = true,
             )
@@ -322,8 +382,20 @@ class MainActivity : AppCompatActivity() {
         if (ready) {
             setStepState(step4State, "✓ Ready — relay up and wireless ADB paired.", done = true)
         } else {
-            setStepState(step4State, "Waiting for ${missing.joinToString(" and ")}.", done = false)
+            setStepState(step4State, "Waiting for ${missing.joinToString(" and “)}.", done = false)
         }
+
+        // Header dots (owner order 2026-12-01, fourth round): green = on,
+        // red = fault, gray = off.
+        setDot(relayDot, on = relayUp, failed = relayFailed)
+        setDot(accountDot, on = accountSaved)
+        setDot(wifiDot, on = wirelessOn, failed = wirelessNotAdvertised)
+        val daemonLine = status.text.toString()
+        setDot(
+            daemonDot,
+            on = daemonLine.startsWith("daemon: connected") || daemonLine.startsWith("adb: wireless ("),
+            failed = daemonLine.contains("failed") || daemonLine.contains("not running"),
+        )
     }
 
     /** Plain status line: M3 bodyLarge sizing (16sp — keeps the
@@ -408,53 +480,103 @@ class MainActivity : AppCompatActivity() {
                 ),
             )
         }
-        val toolbar = MaterialToolbar(this).apply {
-            addView(
-                brandRow,
-                androidx.appcompat.widget.Toolbar.LayoutParams(
-                    androidx.appcompat.widget.Toolbar.LayoutParams.WRAP_CONTENT,
-                    androidx.appcompat.widget.Toolbar.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-        }
-
-        // Section 1 — DEVICE: identity + the current account/sync state.
+        // UNIFIED header dashboard (owner order 2026-12-01, fourth round:
+        // the dashboard merged into the title & icon space as ONE surface,
+        // STATE ONLY — no instructions, they live in the STEP cards — with
+        // on/off status dots). Status text views first (single-line, cell
+        // sized), then the 2-column grid: relay | account, wireless adb |
+        // daemon, device id full-width. The account cell hides until a
+        // pair is saved, at which point its row-mate expands.
         // Status only: NO command surface (owner order 2026-11-24: "we DO
         // NOT give any control on this app — EVERYTHING RUNS THRU THE
         // CLIENT"). The shell lives in the web /terminal page and the Root
         // My Android apps; this app is the relay daemon.
-        // FIXED status strip (owner order 2026-12-01, second round: the
-        // header is AT MOST 1/3 of the screen, NO buttons, tight
-        // self-labeled lines): the account number + the four live status
-        // rows, 6dp apart on 12dp padding — ~140dp under the 88dp brand
-        // bar. The actions live with the steps: developer options in
-        // STEP #1, Disconnect in the account card (visible once paired).
-        wifiStatus = statusText().apply { textSize = 14f }
-        status = statusText().apply { textSize = 14f }
-        relayStatus = statusText().apply { textSize = 14f }
+        wifiStatus = statusText().apply {
+            textSize = 14f
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        status = statusText().apply {
+            textSize = 14f
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        relayStatus = statusText().apply {
+            textSize = 14f
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
         relayDevice = TextView(this).apply {
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
-            textSize = 12f // compact strip — the 64-char hash fits one 12sp mono line
+            textSize = 12f // the 64-char hash fits one 12sp mono line
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
         accountDisplay = TextView(this).apply {
-            textSize = 14f // SMALL in the header (owner ruling 2026-12-01, third round) — uniform with the status lines
+            textSize = 14f // SMALL in the header (owner ruling 2026-12-01, third round)
             typeface = Typeface.MONOSPACE
             setTextIsSelectable(true)
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(0xFFDFE4DC.toInt())
-            visibility = View.GONE // refreshSetupState shows it once an account is saved
         }
-        val deviceCard = sectionCard(
-            accountDisplay,
-            relayStatus,
-            relayDevice,
-            wifiStatus,
-            status,
-            gap = 6,
-            pad = 12,
-        )
+        relayDot = statusDot()
+        accountDot = statusDot()
+        wifiDot = statusDot()
+        daemonDot = statusDot()
+        val relayCell = statusCell(relayDot, relayStatus)
+        accountCell = statusCell(accountDot, accountDisplay).apply { visibility = View.GONE }
+        val wifiCell = statusCell(wifiDot, wifiStatus)
+        val daemonCell = statusCell(daemonDot, status)
+        fun statusRow(left: View, right: View?) = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            right?.let { r ->
+                addView(
+                    r,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { setMargins(dp(12), 0, 0, 0) },
+                )
+            }
+        }
+        val header = MaterialCardView(this).apply {
+            radius = dp(12).toFloat()
+            // M3 elevated card tokens: surfaceContainerLow container,
+            // elevation 1, no stroke.
+            setCardBackgroundColor(0xFF181D18.toInt())
+            strokeWidth = 0
+            cardElevation = dp(1).toFloat()
+            useCompatPadding = true
+            addView(
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(16), dp(12), dp(16), dp(12))
+                    addView(brandRow)
+                    addView(
+                        statusRow(relayCell, accountCell),
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(8) },
+                    )
+                    addView(
+                        statusRow(wifiCell, daemonCell),
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(6) },
+                    )
+                    addView(
+                        relayDevice,
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ).apply { topMargin = dp(6) },
+                    )
+                },
+            )
+        }
 
         // Section 2 — ACCOUNT PAIRING: the QR (until paired) and the
         // 16-digit account number that starts the relay lane.
@@ -558,7 +680,7 @@ class MainActivity : AppCompatActivity() {
 
         // Setup cards (owner order 2026-11-27): STEP #1–#4 while the device
         // is being set up. Each completed step switches to display mode; the
-        // Device card below stays as the live status surface.
+        // unified header above stays as the live status surface.
         // The strip's developer-options copy is GONE (owner order
         // 2026-12-01, second round: no buttons in the fixed header) — this
         // is the one button. Android turns Wireless debugging off on some
@@ -577,7 +699,7 @@ class MainActivity : AppCompatActivity() {
             stepDesc(
                 "Wireless debugging is the phone's own ADB server. Turn it on in " +
                     "Developer options and accept “Always allow on this network”. " +
-                    "The Device card below shows the live wireless adb state.",
+                    "The header above shows the live wireless adb state.",
             ),
             stepDevOptionsButton,
         )
@@ -586,9 +708,9 @@ class MainActivity : AppCompatActivity() {
             stepTitle(4, "Wait for ready"),
             step4State,
             stepDesc(
-                "The Device card below shows the live wireless adb and relay " +
+                "The header above shows the live wireless adb and relay " +
                     "state. When wireless adb reads ready and the relay reads up, " +
-                    "the step lines above switch to completed.",
+                    "the step lines switch to completed.",
             ),
         )
         val setup = LinearLayout(this).apply {
@@ -602,22 +724,12 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(16))
         }
 
-        // Page layout: fixed toolbar + the FIXED compact status strip
-        // (owner order 2026-12-01, second round: at most 1/3 of the screen
-        // — 88dp bar + 8dp gap + ~140dp strip), then the SCROLLING STEP
-        // cards.
+        // Page layout: the UNIFIED header (brand + dashboard, owner order
+        // 2026-12-01, fourth round), then the SCROLLING STEP cards.
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // Taller bar for the 40sp wordmark + 44dp icon.
             addView(
-                toolbar,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(88),
-                ),
-            )
-            addView(
-                deviceCard,
+                header,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -637,20 +749,17 @@ class MainActivity : AppCompatActivity() {
         if (!RelayService.running) RootzNotifier.post(this)
 
         wifiStatus.text = wifiHint()
-        wifiStatus.setTextColor(0xFFC1C9BF.toInt())
         status.text = "daemon: not queried yet"
         refreshSetupState()
         adbWifi.onEndpointsChanged = {
             val ep = adbWifi.connectEndpoint
             if (ep != null) {
                 wifiStatus.text = "wireless adb: ready — ${ep.first}:${ep.second}"
-                wifiStatus.setTextColor(0xFF96D5A6.toInt())
                 // The notification pairing path finishes headless; probe the
                 // freshly-paired endpoint so STEP #2 can leave "Pairing…".
                 if (!status.text.startsWith("adb: wireless (")) runCommand("id", silent = true)
             } else {
                 wifiStatus.text = wifiHint()
-                wifiStatus.setTextColor(0xFFC1C9BF.toInt())
             }
             refreshSetupState()
         }
@@ -674,14 +783,14 @@ class MainActivity : AppCompatActivity() {
         relayButton.setOnClickListener {
             val account = relayAccount.text.toString().trim()
             if (account.length != 16 || account.any { !it.isDigit() }) {
-                relayStatus.text = "relay: enter the 16-digit account number from your Root My Android account"
+                setRelayStatus("relay: enter the 16-digit account number from your Root My Android account")
                 return@setOnClickListener
             }
             getSharedPreferences(PREFS_RELAY, MODE_PRIVATE).edit().putString(KEY_ACCOUNT, account).apply()
             // A dropped device re-pairs only on an explicit Start relay tap;
             // clearing the marker is what lets the daemon pair again.
             File(File(filesDir, "relay"), "dropped").delete()
-            relayStatus.text = "relay: starting…"
+            setRelayStatus("relay: starting…")
             setPairingQrVisible(false)
             startRelayDaemon(account)
         }
@@ -695,7 +804,7 @@ class MainActivity : AppCompatActivity() {
         // the current line immediately, so a running lane paints as "up".
         val busListener: (String) -> Unit = { text ->
             runOnUiThread {
-                relayStatus.text = text
+                setRelayStatus(text)
                 refreshSetupState()
             }
         }
@@ -721,7 +830,7 @@ class MainActivity : AppCompatActivity() {
                 // A running lane paints itself through RelayBus; only the
                 // idle line is ours to set (2026-11-25).
                 if (saved == null) {
-                    relayStatus.text = "relay: idle — scan the QR or enter your 16-digit account number"
+                    setRelayStatus("relay: idle — scan the QR or enter your 16-digit account number")
                 }
                 relayDisconnect.isEnabled = saved != null
                 setPairingQrVisible(saved == null)
@@ -782,9 +891,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun wifiHint(): String =
         if (android.provider.Settings.Global.getInt(contentResolver, "adb_wifi_enabled", 0) == 0) {
-            "wireless adb: off — turn on Developer options → Wireless debugging"
+            "wireless adb: off"
         } else {
-            "wireless adb: on but not advertised — toggle Wireless debugging off/on in Developer options"
+            "wireless adb: on — not advertised"
         }
 
     private fun armPairingNotification() {
@@ -950,7 +1059,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     android.util.Log.e("Rootz", "wireless runCommand failed for '$cmd'", e)
                     runOnUiThread {
-                        status.text = "adb: wireless FAILED (${e.message}) — trying daemon"
+                        status.text = "adb: wireless failed"
                         refreshSetupState()
                     }
                 }
@@ -968,8 +1077,7 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 if (result == null) {
-                    status.text =
-                        "daemon: NOT RUNNING — start rootzd via adb (see apps/rootz/README.md)"
+                    status.text = "daemon: not running"
                     if (!silent) appendOutput(cmd, "(daemon not running)")
                 } else {
                     val tier = when {
