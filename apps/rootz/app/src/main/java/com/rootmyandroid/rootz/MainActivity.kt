@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
+    private lateinit var accountLabel: TextView
     private lateinit var accountDisplay: TextView
     private lateinit var pairLayout: TextInputLayout
     private lateinit var pairButton: MaterialButton
@@ -284,6 +285,7 @@ class MainActivity : AppCompatActivity() {
         relayAccountLayout.visibility = if (accountSaved) View.GONE else View.VISIBLE
         relayButton.visibility = if (accountSaved) View.GONE else View.VISIBLE
         relayDisconnect.visibility = View.GONE // the Device card owns Disconnect
+        accountLabel.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.text = saved?.let { formatAccount(it) }.orEmpty()
         when {
@@ -425,6 +427,23 @@ class MainActivity : AppCompatActivity() {
             textSize = 14f // M3 bodyMedium sizing
             setPadding(0, 0, 0, dp(8))
         }
+        // Account rows (owner order 2026-12-01): the saved account number
+        // lives in the FIXED Device card below, never in the scrolling
+        // STEP #3 — the paired account is always on screen. Both rows hide
+        // until an account is saved (refreshSetupState toggles them).
+        accountLabel = TextView(this).apply {
+            text = "Account"
+            textSize = 14f // M3 bodyMedium sizing
+            setTextColor(0xFFC1C9BF.toInt())
+            visibility = View.GONE
+        }
+        accountDisplay = TextView(this).apply {
+            textSize = 22f // M3 titleLarge sizing — the account number is the card's hero data
+            typeface = Typeface.MONOSPACE
+            setTextIsSelectable(true)
+            setTextColor(0xFFDFE4DC.toInt())
+            visibility = View.GONE
+        }
         // Android turns Wireless debugging off on some boots (measured on
         // redfin 2026-11-25: AdbDebuggingManager sees no network at boot,
         // clears the setting, and never re-enables it). One tap to the
@@ -444,8 +463,13 @@ class MainActivity : AppCompatActivity() {
             isEnabled = false
             setOnClickListener { disconnectRelay() }
         }
+        // FIXED Device card (owner order 2026-12-01): account number +
+        // the live statuses, pinned under the toolbar — it does NOT scroll
+        // with the STEP cards.
         val deviceCard = sectionCard(
             sectionTitle("Device"),
+            accountLabel,
+            accountDisplay,
             relayStatus,
             relayDevice,
             wifiStatus,
@@ -489,13 +513,6 @@ class MainActivity : AppCompatActivity() {
             isEnabled = false
         }
         step3State = stepState()
-        accountDisplay = TextView(this).apply {
-            textSize = 22f // M3 titleLarge sizing — the account number is the card's hero data
-            typeface = Typeface.MONOSPACE
-            setTextIsSelectable(true)
-            setTextColor(0xFFDFE4DC.toInt())
-            visibility = View.GONE
-        }
         val accountCard = sectionCard(
             stepTitle(3, "Pair your account and start the relay"),
             step3State,
@@ -504,7 +521,6 @@ class MainActivity : AppCompatActivity() {
             relayAccountLayout,
             relayButton,
             relayDisconnect,
-            accountDisplay,
         )
 
         // Section 3 — WIRELESS ADB PAIRING (device setup, not control):
@@ -586,9 +602,14 @@ class MainActivity : AppCompatActivity() {
             addView(pairCard, cardMargins())
             addView(accountCard, cardMargins())
             addView(step4Card, cardMargins())
+            // Bottom clearance so the last card can scroll clear of the
+            // gesture bar (the Device card no longer rides below it).
+            setPadding(0, 0, 0, dp(16))
         }
 
-        // Page layout: fixed toolbar, then a SCROLLING content column.
+        // Page layout: fixed toolbar, the FIXED Device card (owner order
+        // 2026-12-01: account + statuses never scroll), then the
+        // SCROLLING STEP cards.
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // Taller bar for the 40sp wordmark + 44dp icon.
@@ -599,13 +620,9 @@ class MainActivity : AppCompatActivity() {
                     dp(88),
                 ),
             )
-            val content = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(setup, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                addView(deviceCard, cardMargins())
-            }
+            addView(deviceCard, cardMargins())
             addView(
-                ScrollView(this@MainActivity).apply { addView(content) },
+                ScrollView(this@MainActivity).apply { addView(setup) },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
             )
         }
