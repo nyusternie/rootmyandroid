@@ -41,9 +41,11 @@ import kotlin.concurrent.thread
  * SHELL-tier RELAY daemon runs IN the app (RelayDaemon.kt — owner
  * ruling 2026-11-11: the APK is the daemon on non-rooted phones).
  *
- * No command surface (owner order 2026-11-24): the screen is three
- * sections — Device (identity + account/sync status), Account pairing
- * (QR + 16-digit account), Wireless debugging (6-digit ADB pairing).
+ * No command surface (owner order 2026-11-24): the screen is a FIXED
+ * top status strip (identity + account/sync state — owner order
+ * 2026-12-01: at most 1/3 of the screen, no buttons, tight lines) over
+ * the scrolling setup cards — Account pairing (QR + 16-digit account),
+ * Wireless debugging (6-digit ADB pairing).
  * Every shell session runs through a CLIENT (web /terminal, the Root My
  * Android apps, Desktop) over the relay; runCommand below is used only
  * for the silent startup status probe.
@@ -72,12 +74,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var relayQrWrap: LinearLayout
     private lateinit var relayQrHint: TextView
     private lateinit var relayDisconnect: MaterialButton
-    private lateinit var relayDisconnectReady: MaterialButton
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
-    private lateinit var accountLabel: TextView
     private lateinit var accountDisplay: TextView
+    private lateinit var accountSetupDisplay: TextView
     private lateinit var pairLayout: TextInputLayout
     private lateinit var pairButton: MaterialButton
     private lateinit var armButton: MaterialButton
@@ -210,7 +211,6 @@ class MainActivity : AppCompatActivity() {
         RelayService.stop(this)
         getSharedPreferences(PREFS_RELAY, MODE_PRIVATE).edit().remove(KEY_ACCOUNT).apply()
         relayDisconnect.isEnabled = false
-        relayDisconnectReady.isEnabled = false
         RelayBus.set("relay: disconnected — scan the QR or enter your 16-digit account number")
         setPairingQrVisible(true)
         refreshSetupState()
@@ -284,10 +284,14 @@ class MainActivity : AppCompatActivity() {
         relayQrHint.visibility = if (accountSaved) View.GONE else View.VISIBLE
         relayAccountLayout.visibility = if (accountSaved) View.GONE else View.VISIBLE
         relayButton.visibility = if (accountSaved) View.GONE else View.VISIBLE
-        relayDisconnect.visibility = View.GONE // the Device card owns Disconnect
-        accountLabel.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        // Disconnect lives in the account card (owner order 2026-12-01,
+        // second round: the fixed strip carries NO buttons) — visible
+        // once an account is saved.
+        relayDisconnect.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
-        accountDisplay.text = saved?.let { formatAccount(it) }.orEmpty()
+        accountDisplay.text = saved?.let { "account: " + formatAccount(it) }.orEmpty()
+        accountSetupDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        accountSetupDisplay.text = saved?.let { formatAccount(it) }.orEmpty()
         when {
             accountSaved && relayUp -> setStepState(
                 step3State,
@@ -327,11 +331,12 @@ class MainActivity : AppCompatActivity() {
     private fun statusText() = TextView(this).apply { textSize = 16f }
 
     /** A MaterialCardView wrapping a vertical, padded column of children
-     *  with 12dp gaps between them (Material 8dp grid, min touch spacing). */
-    private fun sectionCard(vararg children: View): MaterialCardView {
+     *  (default 16dp padding, 12dp gaps — Material 8dp grid, min touch
+     *  spacing; the compact fixed strip overrides both via gap/pad). */
+    private fun sectionCard(vararg children: View, gap: Int = 12, pad: Int = 16): MaterialCardView {
         val inner = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setPadding(dp(pad), dp(pad), dp(pad), dp(pad))
             children.forEachIndexed { i, c ->
                 addView(
                     c,
@@ -339,7 +344,7 @@ class MainActivity : AppCompatActivity() {
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                     ).apply {
-                        if (i > 0) topMargin = dp(12)
+                        if (i > 0) topMargin = dp(gap)
                     },
                 )
             }
@@ -418,64 +423,37 @@ class MainActivity : AppCompatActivity() {
         // NOT give any control on this app — EVERYTHING RUNS THRU THE
         // CLIENT"). The shell lives in the web /terminal page and the Root
         // My Android apps; this app is the relay daemon.
-        wifiStatus = statusText()
-        status = statusText()
-        relayStatus = statusText().apply { setPadding(0, dp(4), 0, dp(8)) }
+        // FIXED status strip (owner order 2026-12-01, second round: the
+        // header is AT MOST 1/3 of the screen, NO buttons, tight
+        // self-labeled lines): the account number + the four live status
+        // rows, 6dp apart on 12dp padding — ~140dp under the 88dp brand
+        // bar. The actions live with the steps: developer options in
+        // STEP #1, Disconnect in the account card (visible once paired).
+        wifiStatus = statusText().apply { textSize = 14f }
+        status = statusText().apply { textSize = 14f }
+        relayStatus = statusText().apply { textSize = 14f }
         relayDevice = TextView(this).apply {
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
-            textSize = 14f // M3 bodyMedium sizing
-            setPadding(0, 0, 0, dp(8))
-        }
-        // Account rows (owner order 2026-12-01): the saved account number
-        // lives in the FIXED Device card below, never in the scrolling
-        // STEP #3 — the paired account is always on screen. Both rows hide
-        // until an account is saved (refreshSetupState toggles them).
-        accountLabel = TextView(this).apply {
-            text = "Account"
-            textSize = 14f // M3 bodyMedium sizing
-            setTextColor(0xFFC1C9BF.toInt())
-            visibility = View.GONE
+            textSize = 12f // compact strip — the 64-char hash fits one 12sp mono line
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
         }
         accountDisplay = TextView(this).apply {
-            textSize = 22f // M3 titleLarge sizing — the account number is the card's hero data
+            textSize = 14f // SMALL in the header (owner ruling 2026-12-01, third round) — uniform with the status lines
             typeface = Typeface.MONOSPACE
             setTextIsSelectable(true)
             setTextColor(0xFFDFE4DC.toInt())
-            visibility = View.GONE
+            visibility = View.GONE // refreshSetupState shows it once an account is saved
         }
-        // Android turns Wireless debugging off on some boots (measured on
-        // redfin 2026-11-25: AdbDebuggingManager sees no network at boot,
-        // clears the setting, and never re-enables it). One tap to the
-        // system screen beats hunting through Settings.
-        val devOptionsButton = MaterialButton(this).apply {
-            text = "Open developer options"
-            textSize = 14f // M3 labelLarge button label
-            setOnClickListener { openDeveloperOptions() }
-        }
-        relayDisconnectReady = MaterialButton(
-            this,
-            null,
-            com.google.android.material.R.attr.materialButtonOutlinedStyle,
-        ).apply {
-            text = "Disconnect"
-            textSize = 14f // M3 labelLarge button label
-            isEnabled = false
-            setOnClickListener { disconnectRelay() }
-        }
-        // FIXED Device card (owner order 2026-12-01): account number +
-        // the live statuses, pinned under the toolbar — it does NOT scroll
-        // with the STEP cards.
         val deviceCard = sectionCard(
-            sectionTitle("Device"),
-            accountLabel,
             accountDisplay,
             relayStatus,
             relayDevice,
             wifiStatus,
-            devOptionsButton,
             status,
-            relayDisconnectReady,
+            gap = 6,
+            pad = 12,
         )
 
         // Section 2 — ACCOUNT PAIRING: the QR (until paired) and the
@@ -513,9 +491,20 @@ class MainActivity : AppCompatActivity() {
             isEnabled = false
         }
         step3State = stepState()
+        // LARGE account display in the SETUP card (owner ruling 2026-12-01,
+        // third round: the header carries the small account line; the
+        // setup card keeps the large hero number for the paired state).
+        accountSetupDisplay = TextView(this).apply {
+            textSize = 22f // M3 titleLarge sizing — the account number is the card's hero data
+            typeface = Typeface.MONOSPACE
+            setTextIsSelectable(true)
+            setTextColor(0xFFDFE4DC.toInt())
+            visibility = View.GONE
+        }
         val accountCard = sectionCard(
             stepTitle(3, "Pair your account and start the relay"),
             step3State,
+            accountSetupDisplay,
             relayQrWrap,
             relayQrHint,
             relayAccountLayout,
@@ -570,6 +559,12 @@ class MainActivity : AppCompatActivity() {
         // Setup cards (owner order 2026-11-27): STEP #1–#4 while the device
         // is being set up. Each completed step switches to display mode; the
         // Device card below stays as the live status surface.
+        // The strip's developer-options copy is GONE (owner order
+        // 2026-12-01, second round: no buttons in the fixed header) — this
+        // is the one button. Android turns Wireless debugging off on some
+        // boots (measured on redfin 2026-11-25: AdbDebuggingManager sees
+        // no network at boot, clears the setting, and never re-enables
+        // it). One tap to the system screen beats hunting through Settings.
         stepDevOptionsButton = MaterialButton(this).apply {
             text = "Open developer options"
             textSize = 14f // M3 labelLarge button label
@@ -607,9 +602,10 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(16))
         }
 
-        // Page layout: fixed toolbar, the FIXED Device card (owner order
-        // 2026-12-01: account + statuses never scroll), then the
-        // SCROLLING STEP cards.
+        // Page layout: fixed toolbar + the FIXED compact status strip
+        // (owner order 2026-12-01, second round: at most 1/3 of the screen
+        // — 88dp bar + 8dp gap + ~140dp strip), then the SCROLLING STEP
+        // cards.
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // Taller bar for the 40sp wordmark + 44dp icon.
@@ -620,7 +616,13 @@ class MainActivity : AppCompatActivity() {
                     dp(88),
                 ),
             )
-            addView(deviceCard, cardMargins())
+            addView(
+                deviceCard,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { setMargins(dp(12), dp(8), dp(12), 0) },
+            )
             addView(
                 ScrollView(this@MainActivity).apply { addView(setup) },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
@@ -722,7 +724,6 @@ class MainActivity : AppCompatActivity() {
                     relayStatus.text = "relay: idle — scan the QR or enter your 16-digit account number"
                 }
                 relayDisconnect.isEnabled = saved != null
-                relayDisconnectReady.isEnabled = saved != null
                 setPairingQrVisible(saved == null)
                 if (saved != null) startRelayDaemon(saved)
                 refreshSetupState()
@@ -922,7 +923,6 @@ class MainActivity : AppCompatActivity() {
         // restarted by BootReceiver). The activity only asks for it.
         getSharedPreferences(PREFS_RELAY, MODE_PRIVATE).edit().putString(KEY_ACCOUNT, account).apply()
         relayDisconnect.isEnabled = true
-        relayDisconnectReady.isEnabled = true
         setPairingQrVisible(false)
         RelayService.start(this)
         refreshSetupState()
