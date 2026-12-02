@@ -543,53 +543,53 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        val header = MaterialCardView(this).apply {
-            radius = dp(12).toFloat()
-            // M3 elevated card tokens: surfaceContainerLow container,
-            // elevation 1, no stroke.
-            setCardBackgroundColor(0xFF181D18.toInt())
-            strokeWidth = 0
-            cardElevation = dp(1).toFloat()
-            useCompatPadding = true
+        // Custom background (owner order 2026-12-01, sixth round): a
+        // deep-green diagonal gradient — starting at the window
+        // backdrop's own forest tone (#16301D) and landing in the M3
+        // primaryContainer green (#12592E) — so the header band reads
+        // clearly against the near-black step cards. Content stays
+        // onSurface cream (7:1 on both stops); plain LinearLayout with
+        // the gradient + elevation (the GradientDrawable supplies the
+        // rounded outline for the shadow).
+        val headerGradient = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF16301D.toInt(), 0xFF12592E.toInt()),
+        ).apply { cornerRadius = dp(12).toFloat() }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = headerGradient
+            elevation = dp(1).toFloat()
+            addView(brandRow)
             addView(
-                // Labeled receiver: inside the card's apply block, `this`
-                // is the MaterialCardView — the inner column needs the
-                // Activity context.
-                LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(16), dp(12), dp(16), dp(12))
-                    addView(brandRow)
-                    addView(
-                        statusRow(relayCell, wifiCell),
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                        ).apply { topMargin = dp(8) },
-                    )
-                    addView(
-                        statusRow(daemonCell, null),
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                        ).apply { topMargin = dp(6) },
-                    )
-                    // Account on its OWN line, directly above the device id
-                    // (owner order 2026-12-01, fifth round).
-                    addView(
-                        statusRow(accountCell, null),
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                        ).apply { topMargin = dp(6) },
-                    )
-                    addView(
-                        relayDevice,
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                        ).apply { topMargin = dp(6) },
-                    )
-                },
+                statusRow(relayCell, wifiCell),
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8) },
+            )
+            addView(
+                statusRow(daemonCell, null),
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(6) },
+            )
+            // Account on its OWN line, directly above the device id
+            // (owner order 2026-12-01, fifth round).
+            addView(
+                statusRow(accountCell, null),
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(6) },
+            )
+            addView(
+                relayDevice,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(6) },
             )
         }
 
