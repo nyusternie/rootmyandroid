@@ -1,4 +1,53 @@
-/* apps/guardian/global.css — NativeWind entry (imported once by App.tsx) */
+/* apps/guardian/global.css — NativeWind entry (imported once by App.tsx).
+ *
+ * The Material 3 token store (owner order 2026-12-01: match the Root My
+ * Android main app's M3 makeover). Every M3 color role is a CSS custom
+ * property under :root, resolved by tailwind.config.js's var() mapping.
+ *
+ * FIXED DARK, deliberately: Guardian Angel's identity is the night-sky
+ * backdrop + the halo character (owner order 2026-11-25), so the token
+ * set carries the m3Dark hexes only — no prefers-color-scheme flip (the
+ * main app owns the light/dark pair; this app stays the guardian at
+ * night). Hex source of truth: packages/shared/src/theme.ts (m3Dark),
+ * generated from the Android-green seed #3DDC84 with Google's
+ * material-color-utilities (SchemeTonalSpot). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --m3-primary: #96D5A6;
+  --m3-onPrimary: #00391C;
+  --m3-primaryContainer: #12512E;
+  --m3-onPrimaryContainer: #B1F1C1;
+  --m3-secondary: #B6CCB8;
+  --m3-onSecondary: #223527;
+  --m3-secondaryContainer: #384B3C;
+  --m3-onSecondaryContainer: #D2E8D4;
+  --m3-tertiary: #A2CEDA;
+  --m3-onTertiary: #023640;
+  --m3-tertiaryContainer: #214C57;
+  --m3-onTertiaryContainer: #BEEAF6;
+  --m3-error: #FFB4AB;
+  --m3-onError: #690005;
+  --m3-errorContainer: #93000A;
+  --m3-onErrorContainer: #FFDAD6;
+  --m3-surface: #101510;
+  --m3-onSurface: #DFE4DC;
+  --m3-surfaceDim: #101510;
+  --m3-surfaceBright: #353A35;
+  --m3-surfaceContainerLowest: #0A0F0B;
+  --m3-surfaceContainerLow: #181D18;
+  --m3-surfaceContainer: #1C211C;
+  --m3-surfaceContainerHigh: #262B27;
+  --m3-surfaceContainerHighest: #313631;
+  --m3-surfaceVariant: #414942;
+  --m3-onSurfaceVariant: #C1C9BF;
+  --m3-inverseSurface: #DFE4DC;
+  --m3-onInverseSurface: #2C322D;
+  --m3-inversePrimary: #2E6A44;
+  --m3-outline: #8B938A;
+  --m3-outlineVariant: #414942;
+  --m3-scrim: #000000;
+  --m3-warn: #EEBF6D;
+}

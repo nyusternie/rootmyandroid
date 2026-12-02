@@ -12,9 +12,15 @@
  * DevicePolicyManager.setApplicationHidden would require device/profile
  * owner and would suspend the app, so hiding stays on the alias toggle.
  *
- * Dark, minimal UI matching rootmyandroid.com and the Root My Android app.
- * Styled with NativeWind (tailwind.config.js ↔ rootzColors in
- * packages/shared/src/theme.ts).
+ * Material 3 UI (m3.material.io — owner order 2026-12-01: match the
+ * Root My Android main app's M3 makeover). FIXED DARK deliberately: the
+ * night-sky backdrop + halo character are this app's identity, so the
+ * token set is the m3Dark hexes (global.css ↔ tailwind.config.js ↔
+ * packages/shared/src/theme.ts m3Dark — the same scheme the main app's
+ * dark mode uses, generated from the Android-green seed #3DDC84).
+ * Typography rides the M3 scale one role up from the main app, honoring
+ * the 2026-11-25 readability order (+30% text): body 16sp, card titles
+ * 22sp, buttons 14sp (M3 labelLarge standard).
  *
  * Makeover 2026-11-25 (owner order: same treatment as Rootz): brand header
  * (icon + 40px wordmark, 88dp bar), three titled cards with 16dp gaps, and
@@ -48,6 +54,7 @@ import {
   Pressable,
   ScrollView,
   StatusBar,
+  StyleSheet,
   Switch,
   Text,
   TextInput,
@@ -57,10 +64,11 @@ import {
 import LottieView from 'lottie-react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-// Shared Rootz/Guardian palette (packages/shared/src/theme.ts) — single
-// source of truth for the mobile-app colors (dynamic props only; static
-// styling lives in NativeWind classes).
-import { rootzColors as colors } from 'rootmyandroid-shared';
+// M3 dark scheme role values (packages/shared/src/theme.ts m3Dark) — the
+// JS side of the token system (placeholder tint, Switch track/thumb);
+// every className resolves through the CSS custom properties in
+// global.css instead. Fixed dark (this app's identity is the night sky).
+import { m3Dark as m3 } from 'rootmyandroid-shared';
 
 const { Uninstall, SyncStore, DeviceAdmin, AppInventory } = NativeModules;
 
@@ -128,6 +136,12 @@ function App() {
   );
 }
 
+/** M3 elevation level 1 for the cards (StyleSheet, not an inline
+ * literal — the react-native/no-inline-styles rule). */
+const styles = StyleSheet.create({
+  card: { elevation: 1 },
+});
+
 function GuardianScreen() {
   // Absolute children position against the parent's border box, not its
   // safe-area padding — the avatar needs the real inset to clear the
@@ -157,7 +171,7 @@ function GuardianScreen() {
     });
     // Restore a previously saved pairing so sync survives restarts.
     SyncStore?.getSync?.()
-      .then((saved: { accountNumber: string } | null) => {
+      .then((saved: { accountNumber: string; deviceId?: string } | null) => {
         if (saved?.accountNumber) {
           setSynced({ last4: saved.accountNumber.slice(-4), name: null, deviceId: saved.deviceId });
           // One inventory upload per launch (the API upserts, so this is a
@@ -278,13 +292,13 @@ function GuardianScreen() {
         />
 
         {/* Brand bar: icon + 40px wordmark, 88dp tall (Rootz parity). */}
-        <View className="h-[88px] flex-row items-center gap-3 border-b border-border px-5">
+        <View className="h-[88px] flex-row items-center gap-3 px-5">
           <Image
             source={require('./assets/brand-angel.png')}
-            className="h-11 w-11 rounded-[10px]"
+            className="h-11 w-11 rounded-m3md"
             accessibilityIgnoresInvertColors
           />
-          <Text className="text-[40px] font-bold tracking-[-0.01em] text-text">
+          <Text className="text-[40px] font-bold tracking-[-0.01em] text-onSurface">
             Guardian Angel
           </Text>
         </View>
@@ -295,21 +309,21 @@ function GuardianScreen() {
         <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 96 }}>
           {/* Section 1 — ACCOUNT: sync input until paired, then the
               account card and the uninstall escape hatch. */}
-          <View className="mb-4 rounded-xl border border-border bg-panel p-4">
-            <Text className="mb-3 text-[20.8px] font-bold text-text">Account</Text>
+          <View className="mb-4 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
+            <Text className="mb-3 text-titleLarge font-medium text-onSurface">Account</Text>
             {synced === null ? (
               <View>
-                <Text className="mb-4 text-[18.2px] leading-[26px] text-muted">
+                <Text className="mb-4 text-bodyLarge text-onSurfaceVariant">
                   Sync this device to a Root My Android account. Enter the 16-digit account
                   number shown in the Root My Android app.
                 </Text>
                 <TextInput
                   testID="account-input"
-                  className="mb-4 rounded-[10px] border border-border bg-bg px-4 py-3.5 text-[20.8px] tracking-[2px] text-text"
+                  className="mb-4 rounded-m3xs border border-outline bg-surfaceContainerLowest px-4 py-3.5 text-bodyLarge tracking-[2px] text-onSurface"
                   value={accountInput}
                   onChangeText={setAccountInput}
                   placeholder="0000 0000 0000 0000"
-                  placeholderTextColor={colors.faint}
+                  placeholderTextColor={m3.onSurfaceVariant}
                   keyboardType="number-pad"
                   maxLength={19}
                   autoCorrect={false}
@@ -317,57 +331,57 @@ function GuardianScreen() {
                 />
                 <TouchableOpacity
                   testID="sync-button"
-                  className={`items-center rounded-[10px] bg-accent py-4 ${!canSync ? 'opacity-40' : ''}`}
+                  className={`items-center rounded-full bg-primary py-3 ${!canSync ? 'opacity-40' : ''}`}
                   onPress={onSync}
                   disabled={!canSync}
                 >
-                  <Text className="text-[18.2px] font-semibold text-white">
+                  <Text className="text-labelLarge font-medium text-onPrimary">
                     {syncing ? 'Syncing…' : 'Sync with Root My Android'}
                   </Text>
                 </TouchableOpacity>
                 {syncError !== null && (
-                  <Text className="mt-3 text-[16.9px] leading-[24px] text-danger">{syncError}</Text>
+                  <Text className="mt-3 text-bodyMedium text-error">{syncError}</Text>
                 )}
               </View>
             ) : (
               <View>
                 <View className="flex-row justify-between py-2">
-                  <Text className="text-[18.2px] text-muted">Account</Text>
-                  <Text className="text-[18.2px] font-medium text-text">•••• {synced.last4}</Text>
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Account</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">•••• {synced.last4}</Text>
                 </View>
                 <View className="flex-row justify-between py-2">
-                  <Text className="text-[18.2px] text-muted">Name</Text>
-                  <Text className="text-[18.2px] font-medium text-text">{synced.name ?? '—'}</Text>
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Name</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">{synced.name ?? '—'}</Text>
                 </View>
                 <View className="py-2">
-                  <Text className="mb-1 text-[18.2px] text-muted">Device id</Text>
-                  <Text selectable className="text-[15.6px] leading-[22px] text-faint">
+                  <Text className="mb-1 text-bodyLarge text-onSurfaceVariant">Device id</Text>
+                  <Text selectable className="text-bodyMedium text-outline">
                     {synced.deviceId ?? '—'}
                   </Text>
                 </View>
                 <View className="flex-row justify-between py-2">
-                  <Text className="text-[18.2px] text-muted">Apps shared</Text>
-                  <Text className="text-[18.2px] font-medium text-text">
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Apps shared</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">
                     {appsShared === null ? '—' : appsShared}
                   </Text>
                 </View>
-                <Text className="mt-1 text-[15.6px] leading-[22px] text-faint">
+                <Text className="mt-1 text-bodyMedium text-outline">
                   The app list (name, package, version) is shared with your
                   account and shown on the Guardian Angel page. Nothing else
                   leaves this phone.
                 </Text>
-                <Text className="mt-2 text-[15.6px] leading-[22px] text-faint">
+                <Text className="mt-2 text-bodyMedium text-outline">
                   This device is managed from the Root My Android app. All settings are
                   controlled there.
                 </Text>
                 {actionError !== null && (
-                  <Text className="mt-3 text-[16.9px] leading-[24px] text-danger">{actionError}</Text>
+                  <Text className="mt-3 text-bodyMedium text-error">{actionError}</Text>
                 )}
                 <TouchableOpacity
-                  className="mt-4 items-center rounded-[10px] border border-danger py-4"
+                  className="mt-4 items-center rounded-full border border-error py-3"
                   onPress={onUninstall}
                 >
-                  <Text className="text-[18.2px] font-semibold text-danger">
+                  <Text className="text-labelLarge font-medium text-error">
                     Uninstall Guardian Angel
                   </Text>
                 </TouchableOpacity>
@@ -376,18 +390,19 @@ function GuardianScreen() {
           </View>
 
           {/* Section 2 — DEVICE PROTECTION. */}
-          <View className="mb-4 rounded-xl border border-border bg-panel p-4">
-            <Text className="mb-3 text-[20.8px] font-bold text-text">Device protection</Text>
+          <View className="mb-4 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
+            <Text className="mb-3 text-titleLarge font-medium text-onSurface">Device protection</Text>
             <View className="flex-row items-center justify-between">
-              <Text className="text-[18.2px] font-semibold text-text">Administrator access</Text>
+              <Text className="text-bodyLarge font-medium text-onSurface">Administrator access</Text>
+              {/* M3 switch: surfaceVariant track off, primary track on. */}
               <Switch
                 value={protectionActive}
                 onValueChange={onToggleProtection}
-                trackColor={{ false: colors.border, true: colors.accent }}
-                thumbColor={colors.text}
+                trackColor={{ false: m3.surfaceVariant, true: m3.primary }}
+                thumbColor={m3.onSurface}
               />
             </View>
-            <Text className="mt-2.5 text-[15.6px] leading-[22px] text-faint">
+            <Text className="mt-2.5 text-bodyMedium text-outline">
               Device administrator access. While on, Guardian Angel cannot be
               uninstalled until protection is turned off.
             </Text>
@@ -418,7 +433,7 @@ function GuardianScreen() {
             onPress={() => setSheetOpen(true)}
             accessibilityRole="button"
             accessibilityLabel="Open the Guardian assistant"
-            className="h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full border-2 border-[#FFD27A]/70 bg-[#14181d]"
+            className="h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full border-2 border-[#FFD27A]/70 bg-surfaceContainerLow"
           >
             <Animated.View
               style={{ transform: [{ translateY: bobY }] }}
@@ -441,71 +456,73 @@ function GuardianScreen() {
             <Pressable className="flex-1" onPress={() => setSheetOpen(false)} />
             <View
               testID="guardian-sheet"
-              className="rounded-t-2xl border-t border-border bg-panel px-5 pb-8 pt-5"
+              className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-8 pt-4"
             >
+              {/* M3 modal bottom sheet: drag handle + 28dp top corners. */}
+              <View className="mb-4 h-1 w-8 self-center rounded-full bg-outlineVariant" />
               <View className="mb-3 flex-row items-center justify-between">
-                <Text className="text-[26px] font-bold text-text">Guardian</Text>
+                <Text className="text-headlineSmall text-onSurface">Guardian</Text>
                 <Pressable
                   onPress={() => setSheetOpen(false)}
                   accessibilityRole="button"
                   accessibilityLabel="Close the Guardian assistant"
-                  className="rounded-lg border border-border px-3 py-1.5"
+                  className="px-3 py-2"
                 >
-                  <Text className="text-[16.9px] font-semibold text-muted">Close</Text>
+                  <Text className="text-labelLarge font-medium text-primary">Close</Text>
                 </Pressable>
               </View>
-              <Text className="mb-4 text-[16.9px] leading-[24px] text-muted">
+              <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
                 I watch over this phone's Guardian Angel setup. Ask me things here
                 soon — for now I can show you what's on and turn it on.
               </Text>
 
-              <View className="mb-4 rounded-xl border border-border bg-bg p-4">
+              <View className="mb-4 rounded-m3lg bg-surfaceContainerHighest p-4">
                 <View className="flex-row justify-between py-1.5">
-                  <Text className="text-[18.2px] text-muted">Protection</Text>
-                  <Text className="text-[18.2px] font-medium text-text">
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Protection</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">
                     {protectionActive ? 'On' : 'Off'}
                   </Text>
                 </View>
                 <View className="flex-row justify-between py-1.5">
-                  <Text className="text-[18.2px] text-muted">Account</Text>
-                  <Text className="text-[18.2px] font-medium text-text">
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Account</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">
                     {synced ? `•••• ${synced.last4}` : 'Not synced'}
                   </Text>
                 </View>
                 <View className="flex-row justify-between py-1.5">
-                  <Text className="text-[18.2px] text-muted">Apps shared</Text>
-                  <Text className="text-[18.2px] font-medium text-text">
+                  <Text className="text-bodyLarge text-onSurfaceVariant">Apps shared</Text>
+                  <Text className="text-bodyLarge font-medium text-onSurface">
                     {appsShared === null ? '—' : appsShared}
                   </Text>
                 </View>
               </View>
 
-              <View className="mb-4 flex-row items-center gap-2 rounded-xl border border-border bg-bg px-4 py-3">
-                <Text className="flex-1 text-[18.2px] text-faint">Ask the Guardian… (coming soon)</Text>
-                <View className="rounded-lg bg-accent/30 px-3 py-2">
-                  <Text className="text-[16.9px] font-semibold text-white">Send</Text>
+              <View className="mb-4 flex-row items-center gap-2 rounded-full border border-outline bg-surfaceContainerHighest px-4 py-3">
+                <Text className="flex-1 text-bodyLarge text-outline">Ask the Guardian… (coming soon)</Text>
+                <View className="rounded-m3sm bg-secondaryContainer px-3 py-2">
+                  <Text className="text-labelLarge font-medium text-onSecondaryContainer">Send</Text>
                 </View>
               </View>
 
               {!protectionActive && (
                 <TouchableOpacity
                   testID="sheet-protection"
-                  className="items-center rounded-[10px] bg-accent py-4"
+                  className="items-center rounded-full bg-primary py-3"
                   onPress={() => {
                     setSheetOpen(false);
                     onToggleProtection(true);
                   }}
                 >
-                  <Text className="text-[18.2px] font-semibold text-white">Turn on protection</Text>
+                  <Text className="text-labelLarge font-medium text-onPrimary">Turn on protection</Text>
                 </TouchableOpacity>
               )}
               {!synced && (
                 <TouchableOpacity
                   testID="sheet-sync"
-                  className="mt-3 items-center rounded-[10px] border border-border py-4"
+                  className="mt-3 items-center rounded-full border border-outline py-3"
                   onPress={() => setSheetOpen(false)}
                 >
-                  <Text className="text-[18.2px] font-semibold text-text">Sync this phone</Text>
+                  <Text className="text-labelLarge font-medium text-primary">Sync this phone</Text>
                 </TouchableOpacity>
               )}
             </View>

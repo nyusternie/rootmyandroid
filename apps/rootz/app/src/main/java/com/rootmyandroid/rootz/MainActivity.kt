@@ -4,11 +4,8 @@ package com.rootmyandroid.rootz
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -56,7 +53,11 @@ import kotlin.concurrent.thread
  * connection gets its own piped sh in the daemon, so "exit" cleanly
  * closes it).
  *
- * UI: Material Components, dark (terminal-green Rootz identity).
+ * UI: Material 3 (owner order 2026-12-01 — matches the Root My Android
+ * main app's M3 makeover; fixed DARK, terminal identity preserved: the
+ * M3 dark primary #96D5A6 IS the fresh terminal green). The
+ * forest-green window backdrop stays; the M3 tokens land on the
+ * components above it.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -132,22 +133,17 @@ class MainActivity : AppCompatActivity() {
         }
 
     /**
-     * A MaterialButton with a diagonal green gradient fill. The gradient
-     * replaces the tinted Material background, so backgroundTintList must
-     * be nulled (documented MaterialButton pattern); the ripple is kept by
-     * wrapping the gradient in a RippleDrawable (gradient doubles as the
-     * ripple mask so the ripple respects the rounded corners).
+     * The primary action button. M3 makeover (owner order 2026-12-01): a
+     * plain filled MaterialButton — the Material3 theme styles it as the
+     * pill-shaped filled button (primary container, onPrimary label),
+     * replacing the old hand-rolled green gradient + RippleDrawable (the
+     * theme's own ripple rides the rounded corners now). The function name
+     * stays (minimal diff); it is the app's filled primary button.
      */
     private fun gradientButton(text: String): MaterialButton {
-        val gradient = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF66BB6A.toInt(), 0xFF2E7D32.toInt()),
-        ).apply { cornerRadius = dp(4).toFloat() } // M2 contained-button spec: 4dp corners
         return MaterialButton(this).apply {
             this.text = text
-            textSize = 18.2f // button label 14sp + 30% (owner order 2026-11-24)
-            backgroundTintList = null
-            background = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), gradient, gradient)
+            textSize = 14f // M3 labelLarge button label
         }
     }
 
@@ -155,41 +151,42 @@ class MainActivity : AppCompatActivity() {
      *  sections must read as separate blocks, not one blended column). */
     private fun sectionTitle(text: String) = TextView(this).apply {
         this.text = text
-        // 16sp + 30% (owner order 2026-11-24).
-        textSize = 20.8f
+        // M3 titleLarge sizing (22sp — keeps the 2026-11-24 readability
+        // order's gain over the old 16sp).
+        textSize = 22f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(0xFFE8EAED.toInt())
+        setTextColor(0xFFDFE4DC.toInt())
     }
 
     /** Numbered setup card heading (owner order 2026-11-27: STEP #N style
      *  cards while the device is being set up). */
     private fun stepTitle(step: Int, title: String) = TextView(this).apply {
         text = "STEP #$step · $title"
-        textSize = 18.2f
+        textSize = 16f // M3 titleMedium sizing
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(0xFF66BB6A.toInt())
+        setTextColor(0xFF96D5A6.toInt())
     }
 
     private fun stepDesc(text: String) = TextView(this).apply {
         this.text = text
-        textSize = 15.6f // 12sp + 30%
-        setTextColor(0xFFB0BEC5.toInt())
+        textSize = 14f // M3 bodyMedium sizing
+        setTextColor(0xFFC1C9BF.toInt())
     }
 
     /** One-line completed / waiting / failed state under a STEP title. */
     private fun stepState() = TextView(this).apply {
-        textSize = 15.6f // 12sp + 30%
+        textSize = 14f // M3 bodyMedium sizing
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(0xFFB0BEC5.toInt())
+        setTextColor(0xFFC1C9BF.toInt())
     }
 
     private fun setStepState(view: TextView, text: String, done: Boolean, failed: Boolean = false) {
         view.text = text
         view.setTextColor(
             when {
-                done -> 0xFF66BB6A.toInt()
-                failed -> 0xFFEF5350.toInt()
-                else -> 0xFFB0BEC5.toInt()
+                done -> 0xFF96D5A6.toInt()
+                failed -> 0xFFFFB4AB.toInt()
+                else -> 0xFFC1C9BF.toInt()
             },
         )
     }
@@ -323,9 +320,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Plain status line: Material body 14sp + 30% (owner order
-     *  2026-11-24: ALL text up 30%). */
-    private fun statusText() = TextView(this).apply { textSize = 18.2f }
+    /** Plain status line: M3 bodyLarge sizing (16sp — keeps the
+     *  2026-11-24 readability order's gain over the old 14sp). */
+    private fun statusText() = TextView(this).apply { textSize = 16f }
 
     /** A MaterialCardView wrapping a vertical, padded column of children
      *  with 12dp gaps between them (Material 8dp grid, min touch spacing). */
@@ -347,7 +344,12 @@ class MainActivity : AppCompatActivity() {
         }
         return MaterialCardView(this).apply {
             radius = dp(12).toFloat()
-            cardElevation = dp(2).toFloat()
+            // M3 elevated card (owner order 2026-12-01): surfaceContainerLow
+            // container, elevation 1, no stroke — tone separation, matching
+            // the main app's Panel.
+            setCardBackgroundColor(0xFF181D18.toInt())
+            strokeWidth = 0
+            cardElevation = dp(1).toFloat()
             useCompatPadding = true
             addView(inner)
         }
@@ -363,7 +365,7 @@ class MainActivity : AppCompatActivity() {
         // TextInputEditText must be created with the TextInputLayout's
         // (theme-wrapped) context — documented Material requirement.
         val edit = TextInputEditText(layout.context).apply {
-            textSize = 20.8f // 16sp + 30% (owner order 2026-11-24)
+            textSize = 16f // M3 bodyLarge
             configure()
         }
         layout.addView(edit)
@@ -384,7 +386,7 @@ class MainActivity : AppCompatActivity() {
             text = "Rootz"
             textSize = 40f // 20sp title doubled
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(0xFFE8EAED.toInt())
+            setTextColor(0xFFDFE4DC.toInt())
             setPadding(dp(12), 0, 0, 0)
         }
         val brandRow = LinearLayout(this).apply {
@@ -420,7 +422,7 @@ class MainActivity : AppCompatActivity() {
         relayDevice = TextView(this).apply {
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
-            textSize = 14.3f // 11sp + 30%
+            textSize = 14f // M3 bodyMedium sizing
             setPadding(0, 0, 0, dp(8))
         }
         // Android turns Wireless debugging off on some boots (measured on
@@ -429,7 +431,7 @@ class MainActivity : AppCompatActivity() {
         // system screen beats hunting through Settings.
         val devOptionsButton = MaterialButton(this).apply {
             text = "Open developer options"
-            textSize = 18.2f // button label 14sp + 30%
+            textSize = 14f // M3 labelLarge button label
             setOnClickListener { openDeveloperOptions() }
         }
         relayDisconnectReady = MaterialButton(
@@ -438,7 +440,7 @@ class MainActivity : AppCompatActivity() {
             com.google.android.material.R.attr.materialButtonOutlinedStyle,
         ).apply {
             text = "Disconnect"
-            textSize = 18.2f // 14sp + 30%
+            textSize = 14f // M3 labelLarge button label
             isEnabled = false
             setOnClickListener { disconnectRelay() }
         }
@@ -466,8 +468,8 @@ class MainActivity : AppCompatActivity() {
         }
         relayQrHint = TextView(this).apply {
             text = "Scan with Root My Android → Devices → Pair a new device, or open rootmyandroid.com/terminal on a computer."
-            setTextColor(0xFFB0BEC5.toInt())
-            textSize = 15.6f // 12sp + 30%
+            setTextColor(0xFFC1C9BF.toInt())
+            textSize = 14f // M3 bodyMedium sizing
         }
         val (relayAccountLayoutView, relayAccountEdit) = outlinedField("16-digit account number") {
             inputType = InputType.TYPE_CLASS_NUMBER
@@ -483,15 +485,15 @@ class MainActivity : AppCompatActivity() {
             com.google.android.material.R.attr.materialButtonOutlinedStyle,
         ).apply {
             text = "Disconnect"
-            textSize = 18.2f // 14sp + 30%
+            textSize = 14f // M3 labelLarge button label
             isEnabled = false
         }
         step3State = stepState()
         accountDisplay = TextView(this).apply {
-            textSize = 20.8f // 16sp + 30%
+            textSize = 22f // M3 titleLarge sizing — the account number is the card's hero data
             typeface = Typeface.MONOSPACE
             setTextIsSelectable(true)
-            setTextColor(0xFFE8EAED.toInt())
+            setTextColor(0xFFDFE4DC.toInt())
             visibility = View.GONE
         }
         val accountCard = sectionCard(
@@ -514,8 +516,8 @@ class MainActivity : AppCompatActivity() {
                 "code\", then type the 6-digit code it shows here. The code expires in " +
                 "under a minute. On the same phone, arm the notification first and type " +
                 "the code there."
-            textSize = 15.6f // 12sp + 30%
-            setTextColor(0xFFB0BEC5.toInt())
+            textSize = 14f // M3 bodyMedium sizing
+            setTextColor(0xFFC1C9BF.toInt())
         }
         val (pairLayoutView, pairEdit) = outlinedField("6-digit pairing code") {
             inputType = InputType.TYPE_CLASS_NUMBER
@@ -538,7 +540,7 @@ class MainActivity : AppCompatActivity() {
         output = TextView(this).apply {
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
-            textSize = 15.6f // 12sp + 30%
+            textSize = 14f // M3 bodyMedium sizing
             setPadding(0, dp(8), 0, dp(8))
         }
         val scroll = ScrollView(this).apply { addView(output) }
@@ -554,7 +556,7 @@ class MainActivity : AppCompatActivity() {
         // Device card below stays as the live status surface.
         stepDevOptionsButton = MaterialButton(this).apply {
             text = "Open developer options"
-            textSize = 18.2f // button label 14sp + 30%
+            textSize = 14f // M3 labelLarge button label
             setOnClickListener { openDeveloperOptions() }
         }
         step1State = stepState()
@@ -616,20 +618,20 @@ class MainActivity : AppCompatActivity() {
         if (!RelayService.running) RootzNotifier.post(this)
 
         wifiStatus.text = wifiHint()
-        wifiStatus.setTextColor(0xFFB0BEC5.toInt())
+        wifiStatus.setTextColor(0xFFC1C9BF.toInt())
         status.text = "daemon: not queried yet"
         refreshSetupState()
         adbWifi.onEndpointsChanged = {
             val ep = adbWifi.connectEndpoint
             if (ep != null) {
                 wifiStatus.text = "wireless adb: ready — ${ep.first}:${ep.second}"
-                wifiStatus.setTextColor(0xFF66BB6A.toInt())
+                wifiStatus.setTextColor(0xFF96D5A6.toInt())
                 // The notification pairing path finishes headless; probe the
                 // freshly-paired endpoint so STEP #2 can leave "Pairing…".
                 if (!status.text.startsWith("adb: wireless (")) runCommand("id", silent = true)
             } else {
                 wifiStatus.text = wifiHint()
-                wifiStatus.setTextColor(0xFFB0BEC5.toInt())
+                wifiStatus.setTextColor(0xFFC1C9BF.toInt())
             }
             refreshSetupState()
         }
