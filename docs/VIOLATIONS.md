@@ -103,3 +103,4 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   never signature recall. Round-4 fix cites
   ReactContextBaseJavaModule.kt:31 + ReactContext.java:528 and uses
   the context's own `currentActivity` property.
+- 2026-12-04: pushed rootzd comp.rs claiming tests, but it did not compile (E0433: `audit` module missing — comp.rs lacked pkg.rs:34's `use crate::audit;`; the pre-push corruption scan only covers smart-quotes, not imports). CI cargo gate caught it. Rule 13e revert-first exercised (revert 79d4abd before diagnosis completed), re-landed fixed in one commit (b3bc727). Gate added: none — CI cargo remains the only sanctioned Rust gate (local compiles are host-forbidden); lesson recorded: mirror the sibling module's `use` block when adding a src file.
