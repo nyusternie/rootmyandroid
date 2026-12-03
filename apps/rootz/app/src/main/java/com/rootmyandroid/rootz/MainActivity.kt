@@ -400,7 +400,13 @@ class MainActivity : AppCompatActivity() {
 
     /** Plain status line: M3 bodyLarge sizing (16sp — keeps the
      *  2026-11-24 readability order's gain over the old 14sp). */
-    private fun statusText() = TextView(this).apply { textSize = 16f }
+    private fun statusText() = TextView(this).apply {
+        textSize = 16f
+        // Pure white on the green gradient band (owner order 2026-12-04,
+        // ninth round: the cream/greys were hard to read — all three
+        // statusText users live in the header).
+        setTextColor(0xFFFFFFFF.toInt())
+    }
 
     /** A MaterialCardView wrapping a vertical, padded column of children
      *  (default 16dp padding, 12dp gaps — Material 8dp grid, min touch
@@ -465,7 +471,7 @@ class MainActivity : AppCompatActivity() {
             text = "Rootz"
             textSize = 40f // 20sp title doubled
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(0xFFDFE4DC.toInt())
+            setTextColor(0xFFFFFFFF.toInt()) // pure white on the green band (2026-12-04)
             setPadding(dp(12), 0, 0, 0)
         }
         val brandRow = LinearLayout(this).apply {
@@ -512,6 +518,7 @@ class MainActivity : AppCompatActivity() {
             textSize = 12f // the 64-char hash fits one 12sp mono line
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(0xFFFFFFFF.toInt()) // pure white on the green band (2026-12-04)
         }
         accountDisplay = TextView(this).apply {
             textSize = 14f // SMALL in the header (owner ruling 2026-12-01, third round)
@@ -519,7 +526,7 @@ class MainActivity : AppCompatActivity() {
             setTextIsSelectable(true)
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setTextColor(0xFFDFE4DC.toInt())
+            setTextColor(0xFFFFFFFF.toInt()) // pure white on the green band (2026-12-04)
         }
         relayDot = statusDot()
         accountDot = statusDot()
