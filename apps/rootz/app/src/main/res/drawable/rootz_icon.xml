@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- apps/rootz/app/src/main/res/drawable/rootz_icon.xml -->
-<!-- Rootz app mark (owner order 2026-12-01, eighth round): the Android
-     robot top on a tree TRUNK with spreading ROOTS below — the literal
-     "takes root" mark. A conscious extension of the brand canon's
-     "no root/plant motifs" default (which governs the robot-character
-     art): the owner ordered the roots, matching the header's grass
-     layer. The full composition (head + trunk + roots) satisfies the
-     canon's no-head-only rule — the trunk and roots ARE the body.
-     Colors: Android green #3DDC84 robot (brand token), warm trunk/root
-     brown #8D6E63, forest-tone tile #16301D (the header gradient's own
-     start color). One drawable serves the launcher (manifest
-     android:icon) AND the in-app header brand row. -->
+<!-- Rootz app mark (owner order 2026-12-01, eighth round; trunk revised
+     2026-12-04): the Android robot top on a tree TRUNK with spreading
+     ROOTS below — the literal "takes root" mark. A conscious extension
+     of the brand canon's "no root/plant motifs" default (which governs
+     the robot-character art): the owner ordered the roots, matching the
+     header's grass layer. The full composition (head + trunk + roots)
+     satisfies the canon's no-head-only rule — the trunk and roots ARE
+     the body. TRUNK REVISION (owner order 2026-12-04): the trunk was
+     too thin — it now starts at the FULL head width (11 units, x
+     6.5→17.5) and flares a bit wider at the base (13.8 units) with
+     curved buttress edges, like real tree roots; five roots spread from
+     under the flare. Colors: Android green #3DDC84 robot (brand
+     token), warm trunk/root brown #8D6E63, forest-tone tile #16301D
+     (the header gradient's own start color). One drawable serves the
+     launcher (manifest android:icon) AND the in-app header brand row. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -39,14 +43,16 @@
         android:fillColor="#0d0f12"
         android:pathData="M9.7,7.75a0.85,0.85 0 1 1 0,1.7a0.85,0.85 0 1 1 0,-1.7zM14.3,7.75a0.85,0.85 0 1 1 0,1.7a0.85,0.85 0 1 1 0,-1.7z" />
 
-    <!-- tree trunk: tapering from under the head down to the root crown -->
+    <!-- tree trunk: full head width at the top, flaring wider at the
+         base with curved buttress edges (owner revision 2026-12-04) -->
     <path
         android:fillColor="#8D6E63"
-        android:pathData="M9.7,10.8L14.3,10.8L13.2,17L10.8,17Z" />
+        android:pathData="M6.5,10.8L17.5,10.8C17.9,13.2 18.9,15.4 18.9,17.6L5.1,17.6C5.1,15.4 6.1,13.2 6.5,10.8Z" />
 
-    <!-- roots: a five-root flare (taproot, two diagonals, two laterals) -->
+    <!-- roots: a five-root flare spreading from under the trunk base
+         (taproot, two inner diagonals, two outer from the flare edges) -->
     <path
-        android:pathData="M12,16.9L12,20.4 M12,17.3L8.9,20.3 M12,17.3L15.1,20.3 M12,18.4L10.3,19.7 M12,18.4L13.7,19.7"
+        android:pathData="M12,17.5L12,20.4 M10.5,17.7L9,20.2 M13.5,17.7L15,20.2 M8.2,17.7L6.8,19.9 M15.8,17.7L17.2,19.9"
         android:strokeColor="#8D6E63"
         android:strokeLineCap="round"
         android:strokeWidth="1.2" />
