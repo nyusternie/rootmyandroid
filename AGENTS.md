@@ -805,7 +805,10 @@ ruling), `2026-11-23` (Usuals !58329 + Spunto !58328), `2026-11-24`
 `malicious=0 suspicious=0 harmless=0 undetected=66`, 0 of 66 engines),
 `2026-11-27` (DropSauce !57505, note 4343511730 — `undetected=66 timeout=1
 type-unsupported=5`, 0 detections; no app connections in a filtered
-capture; pitfalls P14 added for large-APK uploads).
+capture; pitfalls P14 added for large-APK uploads), `2026-12-03` (Sikka
+!59902, note 4390351902 — QR decoded to `upi://pay?…&am=…&tn=…`,
+`undetected=65 timeout=1`, 0 detections; P15 added for F-Droid-signed
+builds under `tmp/signed/`).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 

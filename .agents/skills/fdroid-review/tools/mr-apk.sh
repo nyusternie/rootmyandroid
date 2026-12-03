@@ -11,6 +11,9 @@ out=/tmp/mr-apk-$iid; rm -rf "$out"; mkdir -p "$out/x"
 glab api "projects/$proj/jobs/$jid/artifacts" > "$out/art.zip"
 unzip -qo "$out/art.zip" -d "$out/x" || { echo "artifact unavailable (expired?) — fall back to job traces"; exit 1; }
 ref=$(find "$out/x" -path '*/tmp/binaries/*.apk' | head -1)
+# F-Droid-signed builds (no upstream signature / reproducible builds off)
+# land in tmp/signed/, never in tmp/binaries/.
+[ -n "$ref" ] || ref=$(find "$out/x" -path '*/tmp/signed/*.signed.apk' | head -1)
 built=$(find "$out/x" -path '*/tmp/*.apk' ! -path '*/binaries/*' | head -1)
 apksigner=$(ls -d /Workspace/Android/Sdk/build-tools/*/ 2>/dev/null | sort -V | tail -1)apksigner
 echo "built (unsigned, for reference): ${built:-none}"
@@ -23,4 +26,8 @@ key=$(glab api "projects/fdroid%2Ffdroiddata/merge_requests/$iid/changes" \
       | jq -r '.changes[]|select(.new_path|test("metadata/"))|.diff' \
       | grep -oE '^\+AllowedAPKSigningKeys: [a-f0-9]+' | awk '{print $2}' | head -1)
 echo "recipe: ${key:-none}"
-[ -n "$cert" ] && [ "$cert" = "$key" ] && echo "VERDICT: certificate matches AllowedAPKSigningKeys" || echo "VERDICT: MISMATCH — do not install"
+if [ -z "$key" ]; then
+  echo "VERDICT: no AllowedAPKSigningKeys — F-Droid signs this build; cert recorded above"
+else
+  [ -n "$cert" ] && [ "$cert" = "$key" ] && echo "VERDICT: certificate matches AllowedAPKSigningKeys" || echo "VERDICT: MISMATCH — do not install"
+fi

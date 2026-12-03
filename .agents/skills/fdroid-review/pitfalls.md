@@ -111,3 +111,14 @@ host** instead of copying the workstation file: the CI artifact URL
 speed, then `sha256sum` must equal the locally tested APK before uploading.
 Measured 2026-11-27: 31 MB artifact in seconds on blackhost, 3.2 MB of 18 MB
 in 53 s from this workstation.
+
+## P15 — "reference: none" for an F-Droid-signed build (2026-12-03)
+
+**Symptom:** `mr-apk.sh` printed `reference (install this): none` although
+the artifact contained `tmp/signed/<pkg>_<vc>.signed.apk`. The script only
+looked under `tmp/binaries/`, which exists for apps with upstream signatures
+(reproducible builds). When the recipe has no `AllowedAPKSigningKeys`,
+F-Droid signs the build and the artifact is `tmp/signed/*.signed.apk`.
+**Gate:** the fallback is now in the script; the verdict line says "no
+AllowedAPKSigningKeys — F-Droid signs this build" instead of a false
+MISMATCH. Check `unzip -l` when the reference looks missing.
