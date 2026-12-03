@@ -616,7 +616,17 @@ and `appstore`); release APKs land as assets on tag `android-apk`.
   (system_server has no read on `fuse` — measured AVC denial), so the
   file MUST be staged under `/data/local/tmp/`.
 
-### F-Droid submission — MR !58486 OPEN, PIPELINE GREEN @ 26.11.29 (2026-11-23)
+### F-Droid submission — MR !58486 **MERGED** 2026-12-03 (v26.11.30)
+
+**2026-12-03 — MERGED.** linsui merged !58486 at 2026-12-03T20:45:16Z
+(merge commit `46ce4b29`, "New app: Root My Android");
+`metadata/com.rootmyandroid.yml` is in fdroiddata master with
+`versionName: 26.11.30`, `versionCode: 20261130`, commit `c4843261…` and
+`AllowedAPKSigningKeys: 1c59c433…`. The test-request note (4390431010:
+asset, sha256, 5-step plan, redfin smoke-test evidence) went up at 19:49Z
+and the merge followed 56 minutes later. Next milestone: F-Droid's
+buildserver publishes the first APK from the merged metadata — their
+pipeline, not ours.
 
 **2026-11-23 EVENING STATE:** MR head `7a7fd02`, pipeline `3104134481`
 9/9 green, `mergeable`. linsui: "This MR is mostly ready. We'll test it
@@ -816,6 +826,8 @@ created/pressed/edited/deleted log entries, export ZIP, `undetected=66
 timeout=1`, 0 detections; P18 (an "offline" app can demand a server on first
 launch — 24seven dropped) and P19 (probe that the core output is capturable
 — AODLed dropped) added).
+**!58486 was merged 2026-12-03T20:45:16Z** by linsui, 56 minutes after the
+test-request note — the first Root My Android release in F-Droid.
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 
