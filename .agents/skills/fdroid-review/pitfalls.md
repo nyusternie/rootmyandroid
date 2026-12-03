@@ -142,3 +142,24 @@ ABI.
 **Gate:** `aapt2 dump badging <apk> | grep native-code` and install the APK
 whose ABI matches `adb shell getprop ro.product.cpu.abilist`. Measured
 2026-12-03: 11 = armeabi-v7a, 12 = arm64-v8a, 13 = x86_64.
+
+## P18 — "offline" app that demands a server on first launch (2026-12-03)
+
+**Symptom:** 24seven describes itself as offline-first, but the welcome
+screen offers only "24seven server" and "CalDAV server", both leading to a
+sign-in form; there is no local-only path, so the offline behaviour cannot
+be exercised without a server.
+**Gate:** before committing to a review, walk the first-launch path (or read
+its source) and confirm every advertised feature is reachable without an
+external account. This is the same filter that skipped Ephyra and Orbiter.
+
+## P19 — core output not capturable on the test device (2026-12-03)
+
+**Symptom:** AODLed draws a light on the always-on display; on redfin
+`adb exec-out screencap` while the screen is asleep returns a 1080x2340
+image with max pixel 0 — the AOD is not in the framebuffer capture. The
+feature can be installed and configured but never observed.
+**Gate:** probe the output medium first (`screencap` asleep, a test
+notification, a widget) before writing a report; if it is invisible,
+pick another MR rather than shipping a review that cannot say whether the
+core works.
