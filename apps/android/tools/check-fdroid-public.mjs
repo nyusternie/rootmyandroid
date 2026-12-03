@@ -5,7 +5,7 @@
 // the repo index before the package page appears. Both probes must say
 // PUBLIC: the JSON API ({"error":"NOT_FOUND"} until indexed) and the
 // human package page (404 until live). Owner order 2026-12-04: the
-// v26.12.2 release tag waits until this prints PUBLIC.
+// v26.12.3 release tag waits until this prints PUBLIC.
 //
 // Usage: node apps/android/tools/check-fdroid-public.mjs
 const PKG = 'com.rootmyandroid';
@@ -22,5 +22,5 @@ const page = await fetch(`${base}/en/packages/${PKG}/`).then(
 const live = api === 200 && page === 200;
 console.log(`API  : HTTP ${api}${api === 200 ? '' : '  (not indexed yet)'}`);
 console.log(`Page : HTTP ${page}${page === 200 ? '' : '  (not live yet)'}`);
-console.log(live ? 'PUBLIC — cut the v26.12.2 release' : 'PENDING — hold the release tag');
+console.log(live ? 'PUBLIC — cut the v26.12.3 release' : 'PENDING — hold the release tag');
 process.exit(live ? 0 : 1);
