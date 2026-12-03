@@ -808,7 +808,10 @@ type-unsupported=5`, 0 detections; no app connections in a filtered
 capture; pitfalls P14 added for large-APK uploads), `2026-12-03` (Sikka
 !59902, note 4390351902 — QR decoded to `upi://pay?…&am=…&tn=…`,
 `undetected=65 timeout=1`, 0 detections; P15 added for F-Droid-signed
-builds under `tmp/signed/`).
+builds under `tmp/signed/`; Misty Cube !60386, note 4390613974 — owner
+played the win path, `undetected=67 type-unsupported=6`, 0 detections; P16
+for animating Flutter dumps, P17 for ABI-split artifacts; the reciprocal
+ask to `sidhant947` points at !58486).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 

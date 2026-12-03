@@ -122,3 +122,23 @@ F-Droid signs the build and the artifact is `tmp/signed/*.signed.apk`.
 **Gate:** the fallback is now in the script; the verdict line says "no
 AllowedAPKSigningKeys — F-Droid signs this build" instead of a false
 MISMATCH. Check `unzip -l` when the reference looks missing.
+
+## P16 — uiautomator cannot dump an animating Flutter screen (2026-12-03)
+
+**Symptom:** `uiautomator dump` returns `ERROR: could not get idle state`
+for a Flutter game whose tiles animate every frame; the first dump after
+launch worked, every in-game dump failed.
+**Gate:** switch to screenshot evidence — hash the frames, measure region
+brightness / colour centroids — and ask the owner to play the win path,
+which a blind swiper cannot reach. Static overlays (the fail screen) dump
+fine.
+
+## P17 — several signed APKs in one artifact (2026-12-03)
+
+**Symptom:** an ABI-split recipe (three `Builds` entries, `VercodeOperation`)
+produces `tmp/signed/<pkg>_11`, `_12`, `_13` — different ABIs, different
+versionCodes. `mr-apk.sh` picks one by sort order, which is not the device's
+ABI.
+**Gate:** `aapt2 dump badging <apk> | grep native-code` and install the APK
+whose ABI matches `adb shell getprop ro.product.cpu.abilist`. Measured
+2026-12-03: 11 = armeabi-v7a, 12 = arm64-v8a, 13 = x86_64.
