@@ -1,5 +1,6 @@
 package com.rootmyandroid
 
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -255,6 +256,88 @@ class AppsModule(reactContext: ReactApplicationContext) :
       return
     }
     suRootzd("pkg stop $pkg", promise)
+  }
+
+  /** Component listing for the components manager (owner rulings
+   * 2026-12-04) — the app's OWN PackageManager reads, no shell, no
+   * root: every activity/service/receiver/provider of one package,
+   * each with its PackageManager enabled setting (0=DEFAULT, 1=ENABLED,
+   * 2=DISABLED, 3=DISABLED_USER, 4=DISABLED_UNTIL_USED). Measured on
+   * redfin 2026-12-04: listing is unrestricted; only TOGGLING is
+   * root-only (the shell tier gets a hard SecurityException). JSON
+   * shape: __tests__/fixtures/components/list-rootmyandroid-20261204.json. */
+  @ReactMethod
+  fun compsList(pkg: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    Thread {
+      try {
+        val pm = reactApplicationContext.packageManager
+        val info = pm.getPackageInfo(
+          pkg,
+          PackageManager.GET_ACTIVITIES or
+            PackageManager.GET_SERVICES or
+            PackageManager.GET_RECEIVERS or
+            PackageManager.GET_PROVIDERS
+        )
+        fun row(name: String): com.facebook.react.bridge.WritableMap {
+          val r = Arguments.createMap()
+          r.putString("name", name)
+          r.putInt("state", pm.getComponentEnabledSetting(ComponentName(pkg, name)))
+          return r
+        }
+        fun arr(rows: Array<android.content.pm.ComponentInfo>?): com.facebook.react.bridge.WritableArray {
+          val a = Arguments.createArray()
+          rows?.forEach { a.pushMap(row(it.name)) }
+          return a
+        }
+        val out = Arguments.createMap()
+        out.putString("pkg", pkg)
+        out.putArray("activities", arr(info.activities))
+        out.putArray("services", arr(info.services))
+        out.putArray("receivers", arr(info.receivers))
+        out.putArray("providers", arr(info.providers))
+        promise.resolve(out)
+      } catch (e: Exception) {
+        promise.reject("APPS_ERROR", e.message ?: "component listing failed")
+      }
+    }.start()
+  }
+
+  /** `rootzd comp disable <p> <c>` — the components manager's toggle:
+   * pm disable via the dedicated op (never a raw line; the raw verb is
+   * DANGEROUS in the guard). rootzd refuses family/framework/telephony
+   * (1:1 with COMPONENT_NEVER_DISABLE in apps.ts); SystemUI and the
+   * launcher pass through — the app UI's consequence warning is the
+   * holder's gate. Measured on redfin 2026-12-04: root-only. */
+  @ReactMethod
+  fun rootzdCompDisable(pkg: String, comp: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    if (!comp.matches(Regex("^[._A-Za-z0-9][._A-Za-z0-9$]*$")) || comp.length > 200) {
+      promise.reject("APPS_ERROR", "invalid component name")
+      return
+    }
+    suRootzd("comp disable $pkg $comp", promise)
+  }
+
+  /** `rootzd comp enable <p> <c>` — the recovery path, never refused
+   * (pkg.rs parity). */
+  @ReactMethod
+  fun rootzdCompEnable(pkg: String, comp: String, promise: Promise) {
+    if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
+      promise.reject("APPS_ERROR", "invalid package name")
+      return
+    }
+    if (!comp.matches(Regex("^[._A-Za-z0-9][._A-Za-z0-9$]*$")) || comp.length > 200) {
+      promise.reject("APPS_ERROR", "invalid component name")
+      return
+    }
+    suRootzd("comp enable $pkg $comp", promise)
   }
 
   /** `rootzd cleanup list --json` — per-package reclaimable cache bytes

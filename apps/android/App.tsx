@@ -73,6 +73,7 @@ import {
 import { ScanScreen } from './screens/ScanScreen';
 import { DeviceHubScreen } from './screens/DeviceHubScreen';
 import { AppManagerScreen } from './screens/AppManagerScreen';
+import { ComponentsScreen } from './screens/ComponentsScreen';
 import { FirewallScreen } from './screens/FirewallScreen';
 import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
@@ -233,6 +234,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'apps' && (
             <AppManagerScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'components' && (
+            <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'firewall' && (
             <FirewallScreen onBack={() => setDeviceScreen('hub')} />

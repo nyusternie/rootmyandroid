@@ -99,6 +99,11 @@ export function DeviceHubScreen({
           onPress={() => onOpen('apps')}
         />
         <ToolRow
+          name="Components"
+          desc="Activities, services, receivers and providers per app, with their enabled state — enable/disable on the root tier."
+          onPress={() => onOpen('components')}
+        />
+        <ToolRow
           name="Firewall & Package Control"
           desc="See what is blocked from the network right now, on the root tier or the local VPN tier."
           onPress={() => onOpen('firewall')}

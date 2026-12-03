@@ -47,7 +47,7 @@ export type Tab = 'scan' | 'device' | 'files' | 'account';
 
 /** Device-tab sub-screens: the hub grid opens any of these full screens;
  * each carries its own "‹ Device" back row. */
-export type DeviceScreen = 'hub' | 'apps' | 'firewall' | 'cleanup' | 'corpses' | 'rootrom';
+export type DeviceScreen = 'hub' | 'apps' | 'firewall' | 'cleanup' | 'corpses' | 'components' | 'rootrom';
 
 /**
  * The active Material 3 scheme's role values — the JS side of the token
@@ -211,6 +211,7 @@ export function ConfirmSheet({
   message,
   confirmLabel,
   destructive,
+  busy,
   onCancel,
   onConfirm,
 }: {
@@ -218,6 +219,9 @@ export function ConfirmSheet({
   message: string;
   confirmLabel: string;
   destructive?: boolean;
+  /** Mid-action state (owner ruling 2026-11-29): the confirm button
+   * dims to 50% and the caller shows its Working… label. */
+  busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -246,8 +250,10 @@ export function ConfirmSheet({
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
-              style={{ backgroundColor: tone }}
-              onPress={onConfirm}
+              style={[{ backgroundColor: tone }, busy ? { opacity: 0.5 } : null]}
+              onPress={() => {
+                if (!busy) onConfirm();
+              }}
               accessibilityLabel={confirmLabel}
             >
               <Text className="text-labelLarge font-medium" style={{ color: toneOn }}>
@@ -510,6 +516,9 @@ export const AppsModule = NativeModules.AppsModule as
       rootzdPkgDisable(pkg: string): Promise<string>;
       rootzdPkgEnable(pkg: string): Promise<string>;
       rootzdPkgStop(pkg: string): Promise<string>;
+      compsList(pkg: string): Promise<ComponentList>;
+      rootzdCompDisable(pkg: string, comp: string): Promise<string>;
+      rootzdCompEnable(pkg: string, comp: string): Promise<string>;
       rootzdCleanupList(): Promise<string>;
       rootzdCleanupClear(pkg: string): Promise<string>;
       rootzdCorpses(): Promise<string>;
@@ -517,6 +526,18 @@ export const AppsModule = NativeModules.AppsModule as
       rootzdFsRead(path: string): Promise<string>;
     }
   | undefined;
+
+// Components manager wire shapes (owner rulings 2026-12-04). One
+// component row as the native compsList bridge returns it (fixture:
+// __tests__/fixtures/components/list-rootmyandroid-20261204.json).
+export type ComponentRow = { name: string; state: number };
+export type ComponentList = {
+  pkg: string;
+  activities: ComponentRow[];
+  services: ComponentRow[];
+  receivers: ComponentRow[];
+  providers: ComponentRow[];
+};
 
 // Native module (android/app/.../SafFilesModule.kt): the NON-ROOT File
 // Explorer lane (owner order 2026-11-29) — the Storage Access Framework
