@@ -36,7 +36,6 @@ mod apps;
 mod approvals;
 mod audit;
 mod cleanup;
-mod comp;
 mod corpses;
 mod e2e;
 mod firewall;
@@ -108,7 +107,6 @@ fn main() {
             "apps" => std::process::exit(apps::cli(&args[2..])),
             "firewall" => std::process::exit(firewall::cli(&args[2..])),
             "pkg" => std::process::exit(pkg::cli(&args[2..])),
-            "comp" => std::process::exit(comp::cli(&args[2..])),
             "cleanup" => std::process::exit(cleanup::cli(&args[2..])),
             "corpses" => std::process::exit(corpses::cli(&args[2..])),
             "fs" => std::process::exit(fsbrowse::cli(&args[2..])),
