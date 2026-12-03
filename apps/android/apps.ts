@@ -719,3 +719,121 @@ export function looksBinary(bytes: Uint8Array): boolean {
   }
   return false;
 }
+
+/* ── Component-level package control (components manager) ──────────────
+ * Owner rulings 2026-12-04: component toggles ride the relay lane via
+ * the guard (pm enable = CAUTION, pm disable = DANGEROUS — already in
+ * all three guard mirrors), and the critical-package warning list for
+ * v1 is the LAUNCHER + SYSTEMUI. Measured on redfin (Android 14,
+ * 2026-12-04): component enabled-state is signature|privileged — the
+ * SHELL tier gets a hard SecurityException, only ROOT (uid 0) can
+ * toggle, so the toggle rides rootzd's dedicated component ops; the
+ * shell denial signature is kept for the non-root UI copy. Family and
+ * the framework/telephony core stay refused outright (the 2026-10-19
+ * launcher-incident class); SystemUI moves from the app-level
+ * NEVER_DISABLE_SYSTEM refusal to the component-level WARN list per
+ * the ruling (its pieces can destabilize the UI — the warning names
+ * the consequence). */
+
+/** Packages whose COMPONENTS are never toggleable (defense in depth —
+ * rootzd's component ops refuse the same set). SystemUI is NOT here:
+ * the owner's warning list rules it toggleable-with-warning. */
+export const COMPONENT_NEVER_DISABLE: string[] = [
+  ...FAMILY_PACKAGES,
+  'android',
+  'com.android.phone',
+];
+
+/** COMPONENT_ENABLED_STATE_* from PackageManager, as the app reads them
+ * via getComponentEnabledSetting. Title Case display labels. */
+export const COMPONENT_STATE_LABELS: Record<number, string> = {
+  0: 'Default',
+  1: 'Enabled',
+  2: 'Disabled',
+  3: 'Disabled (User)',
+  4: 'Disabled Until Used',
+};
+
+export function compStateLabel(state: number): string {
+  return COMPONENT_STATE_LABELS[state] ?? 'Unknown';
+}
+
+/** The critical warning list (owner ruling 2026-12-04): the current
+ * default launcher + SystemUI components toggle with an explicit
+ * consequence warning, never silently. */
+export function isCriticalComponentPkg(pkg: string, launcherPkg: string | null): boolean {
+  return pkg === 'com.android.systemui' || (launcherPkg != null && pkg === launcherPkg);
+}
+
+/** Decision for a component toggle: 'refused' (family / framework /
+ * telephony), 'warn' (launcher / SystemUI — the consequence copy names
+ * what breaks), or 'ok'. rootzd's component ops enforce 'refused' on
+ * the daemon side too (1:1 with this table — keep the mirrors in
+ * sync). */
+export function compActionFor(pkg: string, launcherPkg: string | null): {
+  status: 'refused' | 'warn' | 'ok';
+  reason: string;
+} {
+  if (isFamily(pkg)) {
+    return {
+      status: 'refused',
+      reason: 'The Root My Android app family is never toggleable — these pieces carry the app UI, the relay and the heartbeat.',
+    };
+  }
+  if (pkg === 'android') {
+    return { status: 'refused', reason: 'Framework components are never toggleable — disabling them can make the phone unbootable.' };
+  }
+  if (pkg === 'com.android.phone') {
+    return { status: 'refused', reason: 'Telephony components are never toggleable — disabling them can break calls and texting.' };
+  }
+  if (pkg === 'com.android.systemui') {
+    return {
+      status: 'warn',
+      reason: 'SystemUI components run the status bar, notifications and the lock screen — the phone can become hard to use until re-enabled.',
+    };
+  }
+  if (launcherPkg != null && pkg === launcherPkg) {
+    return {
+      status: 'warn',
+      reason: 'The current launcher — its components draw your home screen. Disabling the wrong one leaves you without a home screen until it is re-enabled.',
+    };
+  }
+  return { status: 'ok', reason: '' };
+}
+
+/** Component short name: `com.pkg/.Receiver` for in-package classes
+ * (the pm shorthand, measured resolving on redfin), the full class
+ * name otherwise. */
+export function compShort(pkg: string, fullName: string): string {
+  if (fullName.startsWith(`${pkg}.`)) return `.${fullName.slice(pkg.length + 1)}`;
+  return fullName;
+}
+
+/** The toggle command rootzd runs (measured 2026-12-04, uid 0):
+ * `pm disable com.pkg/.Receiver` → `Component {pkg/full} new state:
+ * disabled`. The guard classifies these verbs for the relay lane
+ * (pm enable = CAUTION, pm disable = DANGEROUS). */
+export function disableCompCmd(pkg: string, fullName: string): string {
+  return `pm disable ${pkg}/${compShort(pkg, fullName)}`;
+}
+
+export function enableCompCmd(pkg: string, fullName: string): string {
+  return `pm enable ${pkg}/${compShort(pkg, fullName)}`;
+}
+
+/** Parse the pm receipt: `Component {com.pkg/com.pkg.Receiver} new
+ * state: disabled|enabled` → { ok, state }; anything else → null
+ * (never guess — the UI shows the raw line). */
+export function parseCompReceipt(out: string): { state: 'disabled' | 'enabled' } | null {
+  const m = /Component \{[^}]+\} new state: (disabled|enabled)/.exec(out);
+  return m ? { state: m[1] as 'disabled' | 'enabled' } : null;
+}
+
+/** The measured non-root failure: Android 14 refuses component state
+ * changes from the shell tier outright. */
+export const SHELL_COMPONENT_DENIAL =
+  'SecurityException: Shell cannot change component state';
+
+export function isShellComponentDenial(out: string): boolean {
+  return out.includes(SHELL_COMPONENT_DENIAL);
+}

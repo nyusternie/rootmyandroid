@@ -1,0 +1,6 @@
+{
+  "_comment": "Measured on redfin (Pixel 5, Android 14) 2026-12-04. Root-tier roundtrip via su (uid 0), and the shell-tier hard denial (uid 2000) on the same component of our own package com.rootmyandroid/.BootCompletedReceiver. Verbatim pm output.",
+  "rootDisable": "Component {com.rootmyandroid/com.rootmyandroid.BootCompletedReceiver} new state: disabled",
+  "rootEnable": "Component {com.rootmyandroid/com.rootmyandroid.BootCompletedReceiver} new state: enabled",
+  "shellDenial": "Exception occurred while executing 'disable':\njava.lang.SecurityException: Shell cannot change component state for ComponentInfo{com.rootmyandroid/com.rootmyandroid.BootCompletedReceiver} to 2"
+}

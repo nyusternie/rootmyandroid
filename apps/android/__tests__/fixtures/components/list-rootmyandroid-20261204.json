@@ -1,0 +1,13 @@
+{
+  "_comment": "Component listing shape the AppsModule bridge returns (packageInfo reads, no shell): rows per kind with PackageManager component names and getComponentEnabledSetting states (0=DEFAULT after the measured roundtrip restored the receiver). From the committed manifest of com.rootmyandroid (apps/android/android/app/src/main/AndroidManifest.xml) — .MainActivity activity, .BlockedTrafficVpnService service, .BootCompletedReceiver receiver, plus the library-declared androidx components that carry full names (compShort must not abbreviate those).",
+  "pkg": "com.rootmyandroid",
+  "activities": [{ "name": "com.rootmyandroid.MainActivity", "state": 0 }],
+  "services": [{ "name": "com.rootmyandroid.BlockedTrafficVpnService", "state": 0 }],
+  "receivers": [
+    { "name": "com.rootmyandroid.BootCompletedReceiver", "state": 0 },
+    { "name": "androidx.profileinstaller.ProfileInstallReceiver", "state": 0 }
+  ],
+  "providers": [
+    { "name": "androidx.core.content.FileProvider", "state": 0 }
+  ]
+}
