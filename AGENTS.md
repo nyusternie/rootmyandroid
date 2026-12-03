@@ -1273,6 +1273,25 @@ Scoping rulings 2026-11-28 (owner, verbatim in effect):
     monetization is a later discussion.
   - Local-UI actions allowed in App Manager (holder's tap; see the
     constraint in item 1 — never through the relay lane).
+  - COMPONENTS MANAGER ruled 2026-12-04 (owner): per-app component
+    browser (activities, services, receivers, providers, with enabled/
+    disabled state) + enable/disable toggles. RELAY ACCESS IS REQUIRED —
+    "i definitely want relay access for MOST things": component toggles
+    ride the relay lane through the interactive-approval system (v26.12.1
+    architecture: gated lines HELD PENDING, the DEVICE HOLDER decides on
+    the phone; CAUTION = once/always/deny, DANGEROUS = always/deny only,
+    DESTRUCTIVE never approvable). Proposed guard classification
+    (accepted in principle, mirror to all three guard tables + tests
+    before any UI): `pm enable` = CAUTION, `pm disable`/
+    `pm disable-user` = DANGEROUS (the latter already in the table since
+    2026-11-28). Listing is read-only and relay-safe (PackageManager
+    public API on-device). Critical-package warning list for v1 = the
+    LAUNCHER + SYSTEMUI (owner: sufficient) — those packages get an
+    explicit consequence warning before any toggle; every toggle hits the
+    rootzd audit log. Rule-3 discipline: verify the shell-tier command
+    surface on redfin FIRST (does `pm disable` work without root; what
+    `dumpsys package` shows for component state), then fixtures, jest,
+    then UI.
   - OPEN (ruling pending): the per-app cache-clear MECHANICS for the
     cleanup utility — raw `rm -r` is DESTRUCTIVE and never
     approvable on the relay, so it cannot be a raw shell line; a
