@@ -41,7 +41,9 @@ test('the synced card shows the stored device id', async () => {
 
   const root = tree as unknown as ReactTestRenderer.ReactTestRenderer;
   const texts = root.root
-    .findAll((node) => typeof node.type === 'string' && node.type === 'Text')
+    .findAll((node) =>
+      typeof node.type === 'string' && (node.type as unknown as string) === 'Text'
+    )
     .flatMap((node) => node.children)
     .filter((child): child is string => typeof child === 'string');
 

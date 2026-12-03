@@ -29,7 +29,7 @@ test('sync posts to /v1/guardian/sync with the raw digits', async () => {
     status: 201,
     json: async () => ({ ok: true, device_id: 'test-device-id' }),
   });
-  (global as unknown as { fetch: unknown }).fetch = fetchMock;
+  (globalThis as unknown as { fetch: unknown }).fetch = fetchMock;
 
   let tree: ReactTestRenderer.ReactTestRenderer | null = null;
   await ReactTestRenderer.act(() => {
