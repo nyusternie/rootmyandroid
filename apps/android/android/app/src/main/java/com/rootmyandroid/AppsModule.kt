@@ -288,7 +288,10 @@ class AppsModule(reactContext: ReactApplicationContext) :
           r.putInt("state", pm.getComponentEnabledSetting(ComponentName(pkg, name)))
           return r
         }
-        fun arr(rows: Array<android.content.pm.ComponentInfo>?): com.facebook.react.bridge.WritableArray {
+        // Array<out …>: PackageManager hands back Java arrays typed as
+        // ActivityInfo[]/ServiceInfo[]/ProviderInfo[] — the covariant
+        // projection is what lets one helper take all four kinds.
+        fun arr(rows: Array<out android.content.pm.ComponentInfo>?): com.facebook.react.bridge.WritableArray {
           val a = Arguments.createArray()
           rows?.forEach { a.pushMap(row(it.name)) }
           return a
