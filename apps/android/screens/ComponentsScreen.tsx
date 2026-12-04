@@ -17,7 +17,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   compActionFor,
   compShort,
@@ -157,6 +157,15 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
         <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
           Every activity, service, receiver and provider of any installed app, with its enabled state. Browsing is free; toggling needs the root tier.
         </Text>
+        <TextInput
+          className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
+          placeholder="Search apps…"
+          placeholderTextColor={m3.onSurfaceVariant}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={query}
+          onChangeText={setQuery}
+        />
         <TouchableOpacity
           className="mb-3 items-center rounded-full border border-outline py-2.5"
           onPress={() => {
