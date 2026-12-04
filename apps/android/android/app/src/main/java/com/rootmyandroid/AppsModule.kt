@@ -275,12 +275,19 @@ class AppsModule(reactContext: ReactApplicationContext) :
     Thread {
       try {
         val pm = reactApplicationContext.packageManager
+        // MATCH_DISABLED_COMPONENTS is load-bearing (measured live on
+        // redfin 2026-12-04): after `pm disable`, the four GET_* flags
+        // alone EXCLUDE the disabled component from the listing — the
+        // re-enable row would vanish with it. With the flag, disabled
+        // components list with state 2 and the recovery path stays in
+        // the UI.
         val info = pm.getPackageInfo(
           pkg,
           PackageManager.GET_ACTIVITIES or
             PackageManager.GET_SERVICES or
             PackageManager.GET_RECEIVERS or
-            PackageManager.GET_PROVIDERS
+            PackageManager.GET_PROVIDERS or
+            PackageManager.MATCH_DISABLED_COMPONENTS
         )
         fun row(name: String): com.facebook.react.bridge.WritableMap {
           val r = Arguments.createMap()
