@@ -15,11 +15,19 @@
   /* Readable body copy between dim and ink (owner order 2026-11-24: the
      /terminal instructions were hard to read at --color-dim on page). */
   --color-body: #ccd4de;
-  --color-dim: #9aa3ad;
-  /* Owner order 2026-11-24 (second pass): small secondary text was hard to
-     read on the dark palette — #6b7280 measured 3.96:1 on --color-page.
-     #8b95a3 measures 6.3:1 on page and 5.8:1 on raise (WCAG AA). */
-  --color-faint: #8b95a3;
+  --color-dim: #c0cad6;
+  /* Owner order 2026-12-09 (readability floor, site-wide): the grey tiers
+     were STILL too hard to read in dark mode despite passing WCAG — dim
+     #9aa3ad (7.5:1 on page) and faint #8b95a3 (6.3:1 on page) are
+     RETIRED. New floor (AGENTS.md rule 14): dim #c0cad6 = 11.6:1 on page,
+     10.7:1 on raise; faint #b1bcc9 = 10.0:1 on page, 9.2:1 on raise;
+     ladder ink 15.9 > body 12.8 > dim 11.6 > faint 10.0 (on page).
+     Placeholders ride text-faint — the one sanctioned tier below input
+     text. History: raised 2026-11-24 from #6b7280 (3.96:1) to #8b95a3
+     (6.3:1, then AA) — superseded by this ruling. Light theme NOT
+     re-tuned (owner is reviewing in dark mode; light faint #6b7280
+     measures ≈4.6:1 on light page — borderline AA, revisit if flagged). */
+  --color-faint: #b1bcc9;
   --color-accent: #3d9df2;
   --color-accent-dim: #1c5f9e;
   --color-ok: #3fb96b;

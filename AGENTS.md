@@ -284,6 +284,23 @@ build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
    what was claimed, what was true, which gate would have caught it, which
    gate was added. The metric is ZERO REPEAT violations of a gated class —
    not zero mistakes overall.
+14. **Text readability floor (owner ruling 2026-12-09, dark theme —
+    after the support-widget session flagged its grey copy).** NO text may
+    sit at the retired grey tiers: dim `#9aa3ad` (7.5:1 on page) and faint
+    `#8b95a3` (6.3:1) were rejected by the owner as TOO HARD TO READ
+    despite passing WCAG AA/AAA — ratios are a lower bound, not the bar.
+    The dark-theme tokens are the enforcement point (global.css `@theme`):
+    `--color-dim: #c0cad6` (11.6:1 on page, 10.7:1 on raise) and
+    `--color-faint: #b1bcc9` (10.0:1 on page, 9.2:1 on raise); ladder
+    ink 15.9 > body 12.8 > dim 11.6 > faint 10.0 (all on `--color-page`).
+    New text styles use the token ladder — never invent darker greys,
+    never hand-roll grey hexes. Placeholder text is the ONE sanctioned
+    subtler tier: it rides `placeholder:text-faint`, deliberately one
+    step below input text (`text-ink`) — placeholders are affordances,
+    not content. The LIGHT theme was NOT re-tuned in this ruling (owner
+    is reviewing in dark mode; measured 2026-12-09: light faint #6b7280
+    ≈ 4.6:1 on light page — borderline AA; revisit only if the owner
+    flags it). (Rule added 2026-12-09.)
 
 ## Web SEO (live)
 
