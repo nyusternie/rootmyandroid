@@ -33,6 +33,16 @@ customer PII; every citation below was verified read-only at handoff time.
 > verified live in bundle `support.B_DCooIh.js`. Feature A is now complete
 > across all three lanes (api `7529e85`, admin seam `6b31ab1`, web
 > `25aa51d`).
+>
+> **AMENDED same day (owner ruling, smoke-test session): the reply email
+> offers BOTH the link and the code** — the A2 mail carries the resume
+> token as a pasteable line in addition to the clickable link, and the
+> widget's "Resume a previous chat" input accepts BOTH shapes: the 96-hex
+> save-code (id ++ session token) and the 64-hex email token
+> (`parseResumeToken` in `src/lib/support-code.ts`, fixture-tested; the
+> token path exchanges via `POST /v1/support/resume` — a resume token is
+> NOT a session bearer, so it never probes the poll route). API side:
+> `rootmyandroid-api` `ef2c705`.
 
 ## 0. The mission, as ruled by the owner (2026-12-09)
 

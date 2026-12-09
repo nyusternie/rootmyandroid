@@ -47,7 +47,7 @@ import {
   setSupportEmail,
   verifySupportEmail,
 } from '../lib/api.js'
-import { parseResumeCode, resumeCodeFrom } from '../lib/support-code.js'
+import { parseResumeCode, parseResumeToken, resumeCodeFrom } from '../lib/support-code.js'
 import { parseVerifyCode } from '../lib/support-verify.js'
 
 interface SupportSession {
@@ -308,7 +308,7 @@ resumeLink.type = 'button'
 const recoveryCard = el('div', 'support-recovery')
 recoveryCard.hidden = true
 recoveryCard.appendChild(
-  el('p', 'support-recovery-text', 'Paste the code you saved from that chat:'),
+  el('p', 'support-recovery-text', 'Paste the code you saved from that chat — or the one from our reply email:'),
 )
 const recoveryRow = el('div', 'support-recovery-row')
 const recoveryInput = el('input', 'support-input support-recovery-input')
@@ -316,7 +316,7 @@ recoveryInput.type = 'text'
 recoveryInput.autocomplete = 'off'
 recoveryInput.spellcheck = false
 recoveryInput.maxLength = 200 // room for pasted group separators; the parser strips them
-recoveryInput.placeholder = 'Paste your 96-character code'
+recoveryInput.placeholder = 'Paste your code'
 recoveryInput.setAttribute('aria-label', 'Resume code')
 const recoveryResume = el('button', 'btn btn-primary btn-sm', 'Resume chat')
 recoveryResume.type = 'button'
@@ -925,10 +925,34 @@ function hideRecovery() {
   recoveryCard.hidden = true
 }
 
+// Shared core for BOTH resume paths: exchange an emailed resume token
+// (64-hex) for a fresh session-equivalent bearer. The exchange rotates
+// the conversation's bearer server-side, so any previously stored
+// session is wholly replaced.
+async function applyResumeToken(token: string): Promise<void> {
+  const data = await unwrap(exchangeSupportResumeToken({ token }))
+  clearSession()
+  session = { id: String(data.conversation_id), token: String(data.token) }
+  saveSession(session)
+  syncCodeRow()
+}
+
+// The recovery input accepts BOTH shapes (owner ruling 2026-12-09,
+// smoke-test session): the 96-hex save-code (id ++ session token) and
+// the 64-hex resume token pasted from an A2 reply email.
+function recoveryInputValid(): boolean {
+  return (
+    parseResumeCode(recoveryInput.value) !== null ||
+    parseResumeToken(recoveryInput.value) !== null
+  )
+}
+
 async function resumeWithCode() {
-  const parsed = parseResumeCode(recoveryInput.value)
+  const raw = recoveryInput.value
+  const parsed = parseResumeCode(raw)
+  const emailToken = parsed ? null : parseResumeToken(raw)
   recoveryError.hidden = true
-  if (!parsed) {
+  if (!parsed && !emailToken) {
     recoveryError.textContent = 'That code doesn’t look right — copy it again as one block.'
     recoveryError.hidden = false
     return
@@ -937,12 +961,19 @@ async function resumeWithCode() {
   resumeBusy = true
   recoveryResume.disabled = true
   try {
-    // Probe the pair BEFORE storing anything — a failed resume must leave
-    // the widget exactly as it was. 401 and 404 render identically here
-    // (handoff §2): the API's distinct codes never reach the visitor.
-    await unwrap(getSupportMessages({ conversationId: parsed.id, token: parsed.token, after: undefined }))
-    session = { id: parsed.id, token: parsed.token }
-    saveSession(session)
+    if (parsed) {
+      // Probe the pair BEFORE storing anything — a failed resume must
+      // leave the widget exactly as it was. 401 and 404 render
+      // identically here (handoff §2): the API's distinct codes never
+      // reach the visitor.
+      await unwrap(getSupportMessages({ conversationId: parsed.id, token: parsed.token, after: undefined }))
+      session = { id: parsed.id, token: parsed.token }
+      saveSession(session)
+    } else if (emailToken) {
+      // The reply-email code: exchanges server-side instead of probing
+      // the poll route (a resume token is not a session bearer).
+      await applyResumeToken(emailToken)
+    }
     hideRecovery()
     syncCodeRow()
     window.rmaEvent?.('support_resume')
@@ -961,7 +992,7 @@ async function resumeWithCode() {
     }
   } finally {
     resumeBusy = false
-    recoveryResume.disabled = parseResumeCode(recoveryInput.value) === null
+    recoveryResume.disabled = !recoveryInputValid()
   }
 }
 
@@ -989,13 +1020,7 @@ function resumeTokenFromUrl(): string | null {
 async function resumeFromLink(token: string) {
   resumeBusy = true
   try {
-    const data = await unwrap(exchangeSupportResumeToken({ token }))
-    // The exchange rotates the conversation's bearer server-side, so any
-    // previously stored session token is now invalid — replace it wholly.
-    clearSession()
-    session = { id: String(data.conversation_id), token: String(data.token) }
-    saveSession(session)
-    syncCodeRow()
+    await applyResumeToken(token)
     window.rmaEvent?.('support_resume_link')
     // Spend the link param on success: the session is stored, and a spent
     // token must not linger in the URL bar (refresh would re-exchange;
@@ -1470,7 +1495,7 @@ recoveryResume.addEventListener('click', () => {
   void resumeWithCode()
 })
 recoveryInput.addEventListener('input', () => {
-  recoveryResume.disabled = parseResumeCode(recoveryInput.value) === null
+  recoveryResume.disabled = !recoveryInputValid()
 })
 recoveryInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {

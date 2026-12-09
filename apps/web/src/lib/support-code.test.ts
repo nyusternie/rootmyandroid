@@ -6,7 +6,7 @@
 // token returned exactly once at creation (src/lib/support.js). Synthetic
 // fixtures only — never real ids/tokens (repo rule 3a).
 import { describe, expect, it } from 'vitest'
-import { parseResumeCode, resumeCodeFrom } from './support-code'
+import { parseResumeCode, parseResumeToken, resumeCodeFrom } from './support-code'
 
 // Obviously-synthetic hex: repeating two-char units, no real entropy.
 const ID = '1f'.repeat(16) // 32 hex
@@ -47,5 +47,32 @@ describe('parseResumeCode', () => {
     expect(parseResumeCode(TOKEN)).toBeNull() // token alone
     expect(parseResumeCode(CODE.replace('1', 'g'))).toBeNull() // non-hex
     expect(parseResumeCode('   \n\t  ')).toBeNull() // whitespace only
+  })
+})
+
+describe('parseResumeToken (the 64-hex code from A2 reply emails)', () => {
+  it('accepts the canonical 64-hex token', () => {
+    expect(parseResumeToken(TOKEN)).toBe(TOKEN)
+  })
+
+  it('normalizes case and strips pasted separators', () => {
+    const grouped = (TOKEN.match(/.{1,8}/g) ?? []).join(' - ')
+    expect(parseResumeToken(`  ${TOKEN.toUpperCase()}\n`)).toBe(TOKEN)
+    expect(parseResumeToken(grouped)).toBe(TOKEN)
+  })
+
+  it('rejects shapes that cannot be the token (fail-closed)', () => {
+    expect(parseResumeToken('')).toBeNull()
+    expect(parseResumeToken(CODE)).toBeNull() // the 96-hex save-code is NOT a token
+    expect(parseResumeToken(TOKEN.slice(0, 63))).toBeNull() // truncated
+    expect(parseResumeToken(TOKEN + '0')).toBeNull() // too long
+    expect(parseResumeToken(TOKEN.replace('2', 'g'))).toBeNull() // non-hex
+  })
+})
+
+describe('never accidentally matching (save-code fixture shape)', () => {
+  it('keeps the two code shapes mutually exclusive', () => {
+    expect(parseResumeCode(TOKEN)).toBeNull()
+    expect(parseResumeToken(CODE)).toBeNull()
   })
 })
