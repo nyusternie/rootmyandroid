@@ -1189,7 +1189,9 @@ doc in THIS repo's docs/. Full brief: `docs/HANDOFF-2026-12-09-SESSION-END.md`.
 **STATUS 2026-12-09 (evening UTC) — mission HANDED OFF.** Owner ruled the
 `rootmyandroid-admin` team owns the session (rule 9 upheld: this repo's
 agent wrote only `docs/HANDOFF-2026-12-09-support-emails-admin.md` — the
-full design brief with sourced citations). Ruled in: IMAP→D1 sync poller
+full design brief with sourced citations; since moved 2026-12-10 by owner
+order to the private `rootmyandroid-admin` repo, same filename at its
+root, admin commit `271b1d0`). Ruled in: IMAP→D1 sync poller
 on blackhost; `support_emails` table in the `rootmyandroid-support` D1;
 Chat | Email tabs in the Admin Support Center; `[RMA Support]` mirror
 labels; email client scope read/move/archive/trash-move (no expunge in
