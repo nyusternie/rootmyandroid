@@ -616,7 +616,34 @@ and `appstore`); release APKs land as assets on tag `android-apk`.
   (system_server has no read on `fuse` — measured AVC denial), so the
   file MUST be staged under `/data/local/tmp/`.
 
-### F-Droid submission — MR !58486 **MERGED** 2026-12-03 (v26.11.30)
+### F-Droid — MR !58486 MERGED 2026-12-03; **PUBLIC since 2026-12-07** (26.11.30); v26.12.3 tagged 2026-12-09
+
+**2026-12-09 — v26.12.3 TAG CUT (owner: "proceed with v26.12.3");
+KEEP-OLD-RELEASES STANDING RULE.** F-Droid went PUBLIC with 26.11.30 in
+their 2026-12-07 19:47 UTC index deploy (43.9h after the 12-04 cycle we
+missed): API + package page + repo APK all 200 —
+`node apps/android/tools/check-fdroid-public.mjs` prints PUBLIC (exit 0;
+the tool also probes the repo layer now: the APK URL 404→200 tripwire and
+the entry.json deploy ledger — 10 deploys / 14 days retained; cadence
+measured 43–95h, median ~57h). Tag `v26.12.3` was cut at `e7ed345` —
+ZERO commits exist after the tag point, so 26.12.9-of-the-same-bytes was
+rejected (owner agreed after review). Release carries both flavors:
+`app-fdroid-release.apk` 14,245,818 B sha256 `8bb3a972…` at the recipe's
+Binaries URL; versionCode 20261203 / versionName 26.12.3. Their
+checkupdates bot (UpdateCheckMode: Tags + AutoUpdateMode: Version) will
+APPEND the 26.12.3 entry to `metadata/com.rootmyandroid.yml` on its own
+schedule, then their next publish cycle ships it.
+
+**STANDING RULE — never delete old GitHub releases or release assets
+(owner order 2026-12-09: "KEEP THE OLD APK — that was a problem with my
+other app").** The recipe's per-version `Binaries:` URLs point at OUR
+releases forever, and F-Droid keeps every version both in the recipe and
+as a binary: their bot APPENDS entries (org.fdroid.fdroid carries 252
+version entries back to 0.17), superseded APKs stay in /repo/
+(org.fdroid.fdroid 2000052 + 20000553 both 200) and older ones persist in
+/archive/ (org.fdroid.fdroid versionCode 8, 2012-era, still 200 OK). The
+only way to lose an old APK is deleting it on OUR side — v26.11.30 and
+every earlier release stay, byte-for-byte, indefinitely.
 
 **2026-12-03 — MERGED.** linsui merged !58486 at 2026-12-03T20:45:16Z
 (merge commit `46ce4b29`, "New app: Root My Android");
