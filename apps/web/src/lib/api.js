@@ -202,6 +202,33 @@ export function postSupportMessage({ conversationId, token, body }) {
   )
 }
 
+// POST /support/conversations/{id}/email — attach/replace the visitor's
+// email and mail a one-time verification code (Feature A / A1,
+// docs/HANDOFF-2026-12-09-support-emails-api.md §2). Caps: one code mint
+// per conversation per hour, 24 h code TTL — both server-side.
+export function setSupportEmail({ conversationId, token, email }) {
+  return request(
+    `/support/conversations/${encodeURIComponent(conversationId)}/email`,
+    { method: 'POST', headers: { 'x-support-token': token }, body: { email } }
+  )
+}
+
+// POST /support/conversations/{id}/email/verify — confirm the emailed
+// one-time code (uniform 400 invalid_code for every failure shape).
+export function verifySupportEmail({ conversationId, token, code }) {
+  return request(
+    `/support/conversations/${encodeURIComponent(conversationId)}/email/verify`,
+    { method: 'POST', headers: { 'x-support-token': token }, body: { code } }
+  )
+}
+
+// POST /support/resume — exchange an emailed resume token (64-hex) for the
+// conversation id + a fresh session-equivalent bearer (Feature A / A2+A3,
+// the api handoff §3; uniform 404 for every failure shape).
+export function exchangeSupportResumeToken({ token }) {
+  return request('/support/resume', { method: 'POST', body: { token } })
+}
+
 // POST /support/conversations/{id}/guru — request a Guru turn against the
 // existing thread (Sage retry after a failed turn, or a paid Elder turn).
 // No message body is sent — the backend re-runs against thread context.

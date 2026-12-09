@@ -8,6 +8,7 @@ import {
   getGuardianApp,
   getPaymentStatus,
   createSupportConversation,
+  exchangeSupportResumeToken,
   getSupportMessages,
   listAudits,
   listHarnessAgents,
@@ -17,6 +18,8 @@ import {
   postSupportMessage,
   redeemCode,
   saveAudit,
+  setSupportEmail,
+  verifySupportEmail,
   whoami,
 } from './api.js'
 
@@ -225,6 +228,46 @@ describe('api client', () => {
     expect(init.method).toBe('POST')
     expect(init.headers).toEqual({ 'content-type': 'application/json', 'x-support-token': 'b'.repeat(64) })
     expect(JSON.parse(init.body)).toEqual({ body: 'more' })
+  })
+
+  it('setSupportEmail attaches the address with the bearer token', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(200, { ok: true, email: 'you@example.com', email_verified: false, code_sent: true })
+    )
+    const res = await setSupportEmail({ conversationId: 'a'.repeat(32), token: 'b'.repeat(64), email: 'you@example.com' })
+    expect(res.ok).toBe(true)
+    expect(res.data.code_sent).toBe(true)
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/support/conversations/${'a'.repeat(32)}/email`)
+    expect(init.method).toBe('POST')
+    expect(init.headers).toEqual({ 'content-type': 'application/json', 'x-support-token': 'b'.repeat(64) })
+    expect(JSON.parse(init.body)).toEqual({ email: 'you@example.com' })
+  })
+
+  it('verifySupportEmail posts the one-time code with the bearer token', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(200, { ok: true, email: 'you@example.com', email_verified: true })
+    )
+    const res = await verifySupportEmail({ conversationId: 'a'.repeat(32), token: 'b'.repeat(64), code: 'c'.repeat(16) })
+    expect(res.data.email_verified).toBe(true)
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/support/conversations/${'a'.repeat(32)}/email/verify`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ code: 'c'.repeat(16) })
+  })
+
+  it('exchangeSupportResumeToken posts the emailed token with no auth header', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(200, { ok: true, conversation_id: 'a'.repeat(32), token: 'b'.repeat(64), mode: 'realtime', status: 'open' })
+    )
+    const res = await exchangeSupportResumeToken({ token: 'd'.repeat(64) })
+    expect(res.ok).toBe(true)
+    expect(res.data.conversation_id).toBe('a'.repeat(32))
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/support/resume`)
+    expect(init.method).toBe('POST')
+    expect(init.headers).toEqual({ 'content-type': 'application/json' }) // the resume token IS the credential
+    expect(JSON.parse(init.body)).toEqual({ token: 'd'.repeat(64) })
   })
 
   it('postSupportGuru posts the guru slug with the bearer token, dropping an undefined account number', async () => {

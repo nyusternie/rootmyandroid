@@ -3,10 +3,10 @@
 // (owner decision 2026-11-03): no mode picker — the panel opens straight
 // onto the thread and the visitor just sends a message. Conversations are
 // always created 'realtime' (anonymous); if no admin reply arrives within
-// NUDGE_AFTER_MS we ask ONCE for an email, posted into the same thread —
-// the API has no presence endpoint and cannot attach an email after
-// creation (verified against rootmyandroid-api src/lib/support.js
-// 2026-11-03). Anonymous by design: no sign-in, no cookies. Identity is a
+// NUDGE_AFTER_MS we ask ONCE for an email — A1 (2026-12-09): the address
+// now attaches server-side (POST .../email) and a one-time code is
+// emailed for confirmation (.../email/verify), replacing the old
+// post-into-the-thread flow (Feature A handoff §2 nudge interplay). Anonymous by design: no sign-in, no cookies. Identity is a
 // 64-hex bearer token returned ONCE at creation, kept in
 // localStorage['rma-support'] and presented as x-support-token. Safety:
 // message bodies render via textContent only (never innerHTML); pre-wrap
@@ -30,15 +30,25 @@
 // not-found — the API's distinct codes never reach the visitor). The
 // unread badge PULSES while a response is waiting (owner ruling
 // 2026-12-09).
+// A3 RESUME LINK (same handoff §3, owner-ruled: the chat window IS the
+// resume surface — no new page): an emailed https://rootmyandroid.com/?resume=<token>
+// link exchanges server-side (POST /v1/support/resume) for a fresh
+// session-equivalent bearer; the panel auto-opens on the resumed thread.
+// Every failure shape renders identically; the A0 recovery input is the
+// fallback path.
 import {
   createSupportConversation,
+  exchangeSupportResumeToken,
   getSupportMessages,
   postSupportEscalate,
   postSupportGuru,
   postSupportGuruQuote,
   postSupportMessage,
+  setSupportEmail,
+  verifySupportEmail,
 } from '../lib/api.js'
 import { parseResumeCode, resumeCodeFrom } from '../lib/support-code.js'
+import { parseVerifyCode } from '../lib/support-verify.js'
 
 interface SupportSession {
   id: string
@@ -244,7 +254,7 @@ sendError.hidden = true
 // within NUDGE_AFTER_MS of the visitor's latest message.
 const nudgeCard = el('div', 'support-nudge')
 nudgeCard.hidden = true
-nudgeCard.appendChild(el('p', 'support-nudge-text', 'The team looks away right now — your message is delivered and replies land here. Want to leave an email so they can reference you?'))
+nudgeCard.appendChild(el('p', 'support-nudge-text', 'The team looks away right now — your message is delivered and replies land here. Want their reply by email too? Leave your address and we’ll send a code to confirm it.'))
 const nudgeRow = el('div', 'support-nudge-row')
 const nudgeInput = el('input', 'support-input support-nudge-input')
 nudgeInput.type = 'email'
@@ -262,6 +272,34 @@ nudgeCard.appendChild(nudgeRow)
 const nudgeError = el('p', 'support-error')
 nudgeError.hidden = true
 nudgeCard.appendChild(nudgeError)
+
+// A1 verify-email step (handoff §2 nudge interplay): after the nudge
+// submits the address to POST .../email, this card takes over — the
+// one-time code arrives by mail and is pasted back here. Reuses the nudge
+// card classes (an inline ask); no new styling.
+const verifyCard = el('div', 'support-nudge')
+verifyCard.hidden = true
+const verifyText = el('p', 'support-nudge-text')
+verifyCard.appendChild(verifyText)
+const verifyRow = el('div', 'support-nudge-row')
+const verifyInput = el('input', 'support-input support-nudge-input')
+verifyInput.type = 'text'
+verifyInput.autocomplete = 'one-time-code'
+verifyInput.spellcheck = false
+verifyInput.maxLength = 100 // room for pasted separators; the parser strips them
+verifyInput.setAttribute('aria-label', 'Verification code')
+const verifyConfirm = el('button', 'btn btn-primary btn-sm', 'Confirm')
+verifyConfirm.type = 'button'
+verifyConfirm.disabled = true
+const verifySkip = el('button', 'support-link', 'Not now')
+verifySkip.type = 'button'
+verifyRow.appendChild(verifyInput)
+verifyRow.appendChild(verifyConfirm)
+verifyRow.appendChild(verifySkip)
+verifyCard.appendChild(verifyRow)
+const verifyError = el('p', 'support-error')
+verifyError.hidden = true
+verifyCard.appendChild(verifyError)
 
 // A0 recovery (handoff §2): the greeting state links here — new device,
 // cleared storage. Accepts the 96-hex resume code (id ++ token).
@@ -394,6 +432,7 @@ const view = el('div', 'support-view')
 view.appendChild(messagesEl)
 view.appendChild(recoveryCard)
 view.appendChild(nudgeCard)
+view.appendChild(verifyCard)
 view.appendChild(escalatedBanner)
 view.appendChild(elderCard)
 view.appendChild(consentCard)
@@ -433,6 +472,8 @@ let pendingConsentBody: string | null = null // long message awaiting the payloa
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 let sending = false
 let resumeBusy = false
+let verifyBusy = false
+let pendingVerifyEmail: string | null = null // the address a code was minted for
 let unread = 0
 let placeholderIndex = 0
 let greetingEl: HTMLElement | null = null
@@ -632,6 +673,7 @@ async function poll(after?: number) {
       stopPolling()
       staleNote.hidden = false
       nudgeCard.hidden = true
+      verifyCard.hidden = true
       composerInput.disabled = true
       sendBtn.disabled = true
       headStatus.textContent = 'Session expired'
@@ -669,6 +711,7 @@ function nudgeDue(): boolean {
   return !!(
     session &&
     !session.nudgeDone &&
+    verifyCard.hidden && // the verify card owns the flow while it is open
     conversationStatus === 'open' &&
     lastVisitorTs > 0 &&
     !hasTeamMessage &&
@@ -691,6 +734,74 @@ function markNudgeDone() {
   }
 }
 
+// ---- A1 verify-email (handoff §2 nudge interplay) -------------------------
+// The nudge no longer posts the address into the thread: it attaches
+// server-side (POST .../email) and a one-time code is emailed; the verify
+// card below takes over. nudgeDone is deliberately NOT set on mint — a
+// visitor who abandons mid-flow still gets the nudge back next visit so
+// the flow can complete (the code lives 24 h server-side); "Not now" and
+// a successful verify are the only paths that retire the ask.
+
+function showVerifyCard(email: string) {
+  pendingVerifyEmail = email
+  verifyText.textContent = `We sent a code to ${email} — paste it below so the team's reply can reach your inbox too.`
+  verifyInput.value = ''
+  verifyError.hidden = true
+  verifyConfirm.disabled = true
+  nudgeCard.hidden = true
+  verifyCard.hidden = false
+  verifyInput.focus()
+}
+
+function showEmailConfirmed(email: string) {
+  verifyCard.hidden = true
+  nudgeCard.hidden = true
+  const note = el(
+    'p',
+    'support-msg support-msg-system',
+    `${email} confirmed — the team's reply will reach your inbox.`,
+  )
+  messagesEl.appendChild(note)
+  messagesEl.scrollTop = messagesEl.scrollHeight
+}
+
+async function confirmEmailCode() {
+  const code = parseVerifyCode(verifyInput.value)
+  verifyError.hidden = true
+  if (!code || !session || verifyBusy) return
+  verifyBusy = true
+  verifyConfirm.disabled = true
+  try {
+    const data = await unwrap(
+      verifySupportEmail({ conversationId: session.id, token: session.token, code }),
+    )
+    pendingVerifyEmail = null
+    window.rmaEvent?.('support_email_verified')
+    showEmailConfirmed(String(data.email))
+    markNudgeDone()
+  } catch (err) {
+    const e = err as ApiError
+    if (e?.code === '400') {
+      // Uniform invalid_code server-side (malformed/unknown/expired are
+      // indistinguishable) — one neutral message, never a distinction.
+      verifyError.textContent = 'That code doesn’t match — check the email we sent you.'
+      verifyError.hidden = false
+    } else if (e?.code === '401' || e?.code === '404') {
+      // Stale session (e.g. the conversation's bearer was rotated by a
+      // resume-link exchange on another device) — same neutral handling
+      // as every other flow.
+      verifyError.textContent = 'This chat session expired — start a new chat to reach the team.'
+      verifyError.hidden = false
+    } else {
+      verifyError.textContent = e?.message || 'Could not confirm — try again.'
+      verifyError.hidden = false
+    }
+  } finally {
+    verifyBusy = false
+    verifyConfirm.disabled = parseVerifyCode(verifyInput.value) === null
+  }
+}
+
 async function saveEmail() {
   const email = nudgeInput.value.trim()
   nudgeError.hidden = true
@@ -703,20 +814,35 @@ async function saveEmail() {
   sending = true
   nudgeSave.disabled = true
   try {
-    // Posted into the SAME thread — the API cannot attach an email after
-    // creation, and the thread is the reply channel either way.
-    await postSupportMessage({
-      conversationId: session.id,
-      token: session.token,
-      body: `My email for a reply: ${email}`,
-    })
-    markNudgeDone()
+    // A1 (handoff §2 nudge interplay): the address attaches server-side
+    // and a one-time code is emailed — NOT posted into the thread anymore.
+    const data = await unwrap(
+      setSupportEmail({ conversationId: session.id, token: session.token, email }),
+    )
     nudgeInput.value = ''
     window.rmaEvent?.('support_email')
-    await poll(lastMessageId || undefined)
+    if (data.email_verified === true) {
+      // Re-submitting an already-confirmed address: the server sent no new
+      // mail — just confirm and retire the nudge.
+      pendingVerifyEmail = null
+      showEmailConfirmed(String(data.email))
+      markNudgeDone()
+    } else {
+      showVerifyCard(String(data.email))
+    }
   } catch (err) {
-    nudgeError.textContent = (err as Error).message || 'Could not save — try again.'
-    nudgeError.hidden = false
+    const e = err as ApiError
+    if (e?.code === '429') {
+      // One code mint per conversation per hour, server-side (api §2) — a
+      // code is already out there; the verify input can still confirm it.
+      nudgeError.textContent =
+        'A code was already sent recently — check your inbox, or try again within the hour.'
+      nudgeError.hidden = false
+      if (session && pendingVerifyEmail) showVerifyCard(pendingVerifyEmail)
+    } else {
+      nudgeError.textContent = e?.message || 'Could not save — try again.'
+      nudgeError.hidden = false
+    }
   } finally {
     sending = false
     nudgeSave.disabled = false
@@ -836,6 +962,67 @@ async function resumeWithCode() {
   } finally {
     resumeBusy = false
     recoveryResume.disabled = parseResumeCode(recoveryInput.value) === null
+  }
+}
+
+// ---- A3: the magic resume link (handoff §3) -------------------------------
+// Owner-ruled: the chat window IS the resume surface — an emailed
+// https://rootmyandroid.com/?resume=<token> link exchanges server-side for
+// a fresh session-equivalent bearer and the panel auto-opens on the
+// resumed thread. Every failure shape renders identically (the API
+// answers a uniform 404); the A0 recovery input is the fallback path.
+
+const RESUME_PARAM = 'resume'
+const RESUME_TOKEN_RE = /^[0-9a-f]{64}$/
+
+function resumeTokenFromUrl(): string | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get(RESUME_PARAM)
+    if (!raw) return null
+    const token = raw.trim().toLowerCase()
+    return RESUME_TOKEN_RE.test(token) ? token : null
+  } catch {
+    return null
+  }
+}
+
+async function resumeFromLink(token: string) {
+  resumeBusy = true
+  try {
+    const data = await unwrap(exchangeSupportResumeToken({ token }))
+    // The exchange rotates the conversation's bearer server-side, so any
+    // previously stored session token is now invalid — replace it wholly.
+    clearSession()
+    session = { id: String(data.conversation_id), token: String(data.token) }
+    saveSession(session)
+    syncCodeRow()
+    window.rmaEvent?.('support_resume_link')
+    // Spend the link param on success: the session is stored, and a spent
+    // token must not linger in the URL bar (refresh would re-exchange;
+    // shared screens must not keep it).
+    try {
+      history.replaceState(null, '', window.location.pathname)
+    } catch {
+      // no History API — the param just stays, harmless
+    }
+    openPanel() // auto-open directly on the resumed thread (owner ruling)
+  } catch (err) {
+    const code = (err as { code?: string }).code
+    // The chat window is the resume surface — failures land here too.
+    openPanel()
+    showRecovery()
+    if (code === '404') {
+      // Uniform not-found for unknown/expired/rotated tokens — the same
+      // neutral rendering as every other resume failure.
+      recoveryError.textContent = 'We couldn’t open that chat from this link — it may have expired.'
+      recoveryError.hidden = false
+      window.rmaEvent?.('support_resume_link_fail', { reason: 'not_found' })
+    } else {
+      recoveryError.textContent = 'Could not reach the server — try the code path instead.'
+      recoveryError.hidden = false
+    }
+  } finally {
+    resumeBusy = false
   }
 }
 
@@ -1085,6 +1272,8 @@ function startNewChat() {
   session = null
   stopPolling()
   hideRecovery()
+  verifyCard.hidden = true
+  pendingVerifyEmail = null
   syncCodeRow()
   messagesEl.textContent = ''
   greetingEl = null
@@ -1259,6 +1448,22 @@ nudgeSave.addEventListener('click', () => {
   void saveEmail()
 })
 nudgeSkip.addEventListener('click', markNudgeDone)
+verifyConfirm.addEventListener('click', () => {
+  void confirmEmailCode()
+})
+verifySkip.addEventListener('click', () => {
+  verifyCard.hidden = true
+  markNudgeDone()
+})
+verifyInput.addEventListener('input', () => {
+  verifyConfirm.disabled = parseVerifyCode(verifyInput.value) === null
+})
+verifyInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    void confirmEmailCode()
+  }
+})
 resumeLink.addEventListener('click', showRecovery)
 recoveryCancel.addEventListener('click', hideRecovery)
 recoveryResume.addEventListener('click', () => {
@@ -1300,7 +1505,12 @@ setInterval(() => {
 // Poll only while the tab is visible (same pattern as src/scripts/analytics.ts).
 document.addEventListener('visibilitychange', schedulePoll)
 
-if (session) {
+// A3 (handoff §3): a ?resume=<token> param takes precedence over any
+// stored session — the emailed link is the freshest intent.
+const resumeLinkToken = resumeTokenFromUrl()
+if (resumeLinkToken) {
+  void resumeFromLink(resumeLinkToken)
+} else if (session) {
   schedulePoll() // heartbeat runs even before first open — powers the unread badge
   syncCodeRow() // A0: the copy-code row follows a stored session
 } else {
