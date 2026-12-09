@@ -220,6 +220,10 @@ build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
    (`/home/gh-runner/secrets/` vs `apecsdev:~/.config/rootmyandroid/secrets/`),
    the Cloudflare envs (`/root/.cloudflare/` vs `apecsdev:~/.config/cloudflare/`)
    and the gh config (`/root/.config/gh/` vs `apecsdev:~/.config/gh/`).
+   Added 2026-12-09: the support-mailbox credentials
+   (`blackhost:/root/.pi/agent/secrets/rootmyandroid-email.env` vs
+   `apecsdev:~/.config/rootmyandroid/email.env`; byte-identical, sha256
+   `fa0aadf0416ddcb442f73d8f475f3f8076212877d407baa6a32d2f91fad88387`).
    **This repo's Cloudflare credentials are in `rootmyandroid.env` in those two
    directories** — `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, the R2 keys
    and the zone id (byte-identical, `sha256 b31d1815…`, checked 2026-11-26).
@@ -1181,6 +1185,20 @@ repos — at session start CONFIRM with the owner whether this order
 authorizes direct writes to `rootmyadmin` (an explicit same-task
 suspension) or whether the deliverable is a design + API-team handoff
 doc in THIS repo's docs/. Full brief: `docs/HANDOFF-2026-12-09-SESSION-END.md`.
+
+**STATUS 2026-12-09 (evening UTC) — mission HANDED OFF.** Owner ruled the
+`rootmyandroid-admin` team owns the session (rule 9 upheld: this repo's
+agent wrote only `docs/HANDOFF-2026-12-09-support-emails-admin.md` — the
+full design brief with sourced citations). Ruled in: IMAP→D1 sync poller
+on blackhost; `support_emails` table in the `rootmyandroid-support` D1;
+Chat | Email tabs in the Admin Support Center; `[RMA Support]` mirror
+labels; email client scope read/move/archive/trash-move (no expunge in
+v1); mailbox credentials mirrored to apecsdev (rule-11 pair verified,
+see rule 11). Measured mailbox state at handoff: 111 INBOX / 62 unseen /
+30 `[RMA Support]` mirrors / 81 ops mails / 0 direct user mail. P1
+design-first feature for the NEXT session: visitor reply visibility
+(verify-email → notify-on-team-reply with magic resume link — api+web
+lanes; owner returns for the apps/web FRONTEND session).
 
 **PROGRESS 2026-12-01 → 2026-12-09 — M3 MAKEOVER + COMPONENTS MANAGER
 + F-DROID PUBLIC, ALL SHIPPED.** (1) M3 makeover COMPLETE across all
