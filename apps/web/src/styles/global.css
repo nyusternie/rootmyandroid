@@ -92,6 +92,19 @@
     }
   }
 
+  /* support-badge urgent pulse — a response is waiting (unread > 0;
+     used with motion-reduce:animate-none) */
+  --animate-badge-pulse: badge-pulse 1.4s ease-in-out infinite;
+  @keyframes badge-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.35);
+    }
+  }
+
   /* downloads-page featured-art float (used with motion-reduce:animate-none) */
   --animate-float: float 6s ease-in-out infinite;
   @keyframes float {
@@ -483,6 +496,10 @@ html[data-theme='light'] {
   .support-badge {
     @apply absolute -right-[0.15rem] -top-[0.15rem] grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full border border-page bg-danger px-[0.25rem] text-[0.65rem] font-bold leading-none text-white;
   }
+  /* A0 (owner ruling 2026-12-09): urgent state — a response is waiting. */
+  .support-badge-pulse {
+    @apply animate-badge-pulse motion-reduce:animate-none;
+  }
   .support-panel {
     @apply absolute right-0 bottom-[4.25rem] flex max-h-[min(32rem,calc(100dvh-8rem))] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[0.75rem] border border-line bg-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)];
   }
@@ -533,6 +550,34 @@ html[data-theme='light'] {
   /* Outranks .support-widget .support-input's w-full (later, same specificity). */
   .support-widget .support-nudge-input {
     @apply flex-1;
+  }
+  /* A0 recovery card (handoff 2026-12-09 §2) — the greeting-state entry. */
+  .support-recovery {
+    @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];
+  }
+  .support-recovery-text {
+    @apply m-0 text-[0.8rem] leading-snug text-dim;
+  }
+  .support-recovery-row {
+    @apply flex items-center gap-[0.5rem];
+  }
+  /* Scoped ABOVE .support-widget .support-input's specificity — the
+     recovery input is a code field: mono, not the sans of the chat inputs. */
+  .support-widget input.support-recovery-input {
+    @apply flex-1 font-mono;
+  }
+  /* A0 creation-moment save-code card — thread system row (handoff §2).
+     Chained ABOVE .support-msg-system's specificity so the card reads
+     upright regardless of rule order. */
+  .support-widget .support-msg-system.support-save-code {
+    @apply flex flex-col items-center gap-[0.45rem] font-normal not-italic;
+  }
+  /* A0 persistent copy-code row + the code reveal (clipboard fallback). */
+  .support-code-row {
+    @apply flex flex-wrap items-center gap-[0.45rem] px-[0.2rem] pt-[0.45rem] text-[0.75rem] text-faint;
+  }
+  .support-code-box {
+    @apply break-all rounded-[0.35rem] border border-line bg-page px-[0.5rem] py-[0.35rem] font-mono text-[0.72rem] tracking-normal text-ink select-all;
   }
   /* Scoped so it outranks .support-msg's max-w regardless of rule order. */
   .support-widget .support-msg-system {
