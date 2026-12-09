@@ -20,16 +20,6 @@
 // `author` + `guru` metadata. All USD amounts are strings rendered verbatim.
 // Graceful degradation: a 404 from any Guru endpoint hides the Guru UI
 // (pre-BE-1 backends) and the widget behaves exactly as before.
-// A0 RESUME (docs/HANDOFF-2026-12-09-support-emails-web.md §2): the API
-// returns the bearer token exactly ONCE, so the widget surfaces it
-// deliberately — a creation-moment "save your code" card + a persistent
-// copy-code row under the composer. The resume code is id ++ token (96
-// hex, src/lib/support-code.ts — the poll route is addressed by id, so a
-// token alone can never resume). The greeting state offers "Resume a
-// previous chat" recovery; 401/404 render identically (neutral
-// not-found — the API's distinct codes never reach the visitor). The
-// unread badge PULSES while a response is waiting (owner ruling
-// 2026-12-09).
 import {
   createSupportConversation,
   getSupportMessages,
@@ -38,7 +28,6 @@ import {
   postSupportGuruQuote,
   postSupportMessage,
 } from '../lib/api.js'
-import { parseResumeCode, resumeCodeFrom } from '../lib/support-code.js'
 
 interface SupportSession {
   id: string
@@ -263,49 +252,6 @@ const nudgeError = el('p', 'support-error')
 nudgeError.hidden = true
 nudgeCard.appendChild(nudgeError)
 
-// A0 recovery (handoff §2): the greeting state links here — new device,
-// cleared storage. Accepts the 96-hex resume code (id ++ token).
-const resumeLink = el('button', 'support-link', 'Resume a previous chat')
-resumeLink.type = 'button'
-const recoveryCard = el('div', 'support-recovery')
-recoveryCard.hidden = true
-recoveryCard.appendChild(
-  el('p', 'support-recovery-text', 'Paste the code you saved from that chat:'),
-)
-const recoveryRow = el('div', 'support-recovery-row')
-const recoveryInput = el('input', 'support-input support-recovery-input')
-recoveryInput.type = 'text'
-recoveryInput.autocomplete = 'off'
-recoveryInput.spellcheck = false
-recoveryInput.maxLength = 200 // room for pasted group separators; the parser strips them
-recoveryInput.placeholder = 'Paste your 96-character code'
-recoveryInput.setAttribute('aria-label', 'Resume code')
-const recoveryResume = el('button', 'btn btn-primary btn-sm', 'Resume chat')
-recoveryResume.type = 'button'
-recoveryResume.disabled = true
-const recoveryCancel = el('button', 'support-link', 'Cancel')
-recoveryCancel.type = 'button'
-recoveryRow.appendChild(recoveryInput)
-recoveryRow.appendChild(recoveryResume)
-recoveryRow.appendChild(recoveryCancel)
-recoveryCard.appendChild(recoveryRow)
-const recoveryError = el('p', 'support-error')
-recoveryError.hidden = true
-recoveryCard.appendChild(recoveryError)
-
-// A0 save-your-code row (handoff §2): persistent one-line affordance under
-// the composer; the full-stakes card rides the creation moment instead.
-const codeRow = el('div', 'support-code-row')
-codeRow.hidden = true
-codeRow.appendChild(el('span', '', 'Reopen this chat anywhere:'))
-const codeCopyBtn = el('button', 'support-link', 'Copy code')
-codeCopyBtn.type = 'button'
-codeCopyBtn.setAttribute('aria-label', 'Copy the resume code for this chat')
-const codeBox = el('span', 'support-code-box') // clipboard-fallback reveal
-codeBox.hidden = true
-codeRow.appendChild(codeCopyBtn)
-codeRow.appendChild(codeBox)
-
 // Escalated-to-humans banner (driven by conversation.escalated, §4.1-C).
 const escalatedBanner = el(
   'p',
@@ -392,14 +338,12 @@ consentCard.appendChild(consentRow)
 
 const view = el('div', 'support-view')
 view.appendChild(messagesEl)
-view.appendChild(recoveryCard)
 view.appendChild(nudgeCard)
 view.appendChild(escalatedBanner)
 view.appendChild(elderCard)
 view.appendChild(consentCard)
 view.appendChild(actionRow)
 view.appendChild(composer)
-view.appendChild(codeRow)
 view.appendChild(sendError)
 view.appendChild(closedNote)
 view.appendChild(rateNote)
@@ -432,7 +376,6 @@ let guruSupported = true // optimistic; a 404 from any Guru endpoint hides the G
 let pendingConsentBody: string | null = null // long message awaiting the payload-consent card
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 let sending = false
-let resumeBusy = false
 let unread = 0
 let placeholderIndex = 0
 let greetingEl: HTMLElement | null = null
@@ -442,9 +385,6 @@ let greetingEl: HTMLElement | null = null
 function updateBadge() {
   badge.hidden = unread === 0
   badge.textContent = unread > 9 ? '9+' : String(unread)
-  // Pulsing notification indicator (owner ruling 2026-12-09): a response
-  // is waiting while unread > 0 (openPanel resets unread to 0).
-  badge.classList.toggle('support-badge-pulse', unread > 0)
 }
 
 function showGreeting() {
@@ -454,7 +394,6 @@ function showGreeting() {
     'support-msg support-msg-system',
     'Hi! Ask us anything about rooting, your account, or payments — no sign-in, no email needed.',
   )
-  greetingEl.appendChild(resumeLink) // A0: recovery entry rides the greeting (handoff §2)
   messagesEl.appendChild(greetingEl)
 }
 
@@ -635,7 +574,6 @@ async function poll(after?: number) {
       composerInput.disabled = true
       sendBtn.disabled = true
       headStatus.textContent = 'Session expired'
-      syncCodeRow()
     }
     // anything else: transient — the next scheduled poll retries
   }
@@ -720,122 +658,6 @@ async function saveEmail() {
   } finally {
     sending = false
     nudgeSave.disabled = false
-  }
-}
-
-// ---- A0 resume: save-your-code + recovery (handoff §2) --------------------
-
-// The code row tracks the session's existence; the codeBox reveal is reset
-// with it (it can only ever hold the current session's code or nothing).
-function syncCodeRow() {
-  codeRow.hidden = !session
-  if (!session) {
-    codeBox.hidden = true
-    codeBox.textContent = ''
-  }
-}
-
-async function copyCodeToClipboard(reveal: HTMLElement, btn: HTMLButtonElement) {
-  if (!session) return
-  const code = resumeCodeFrom(session.id, session.token)
-  try {
-    await navigator.clipboard.writeText(code)
-    btn.textContent = 'Copied!'
-    window.rmaEvent?.('support_code_copy')
-    setTimeout(() => {
-      btn.textContent = 'Copy code'
-    }, 2500)
-  } catch {
-    // Clipboard blocked (permission/insecure context) — reveal the raw code
-    // selected so the visitor can copy it manually.
-    reveal.hidden = false
-    reveal.textContent = code
-    const range = document.createRange()
-    range.selectNodeContents(reveal)
-    const sel = window.getSelection()
-    sel?.removeAllRanges()
-    sel?.addRange(range)
-    btn.textContent = 'Press Ctrl+C'
-  }
-}
-
-// Creation-moment card (handoff §2): the token is returned by the API
-// exactly once — the widget says so, with the stakes, inline in the thread.
-// Wiped by the next full re-render (reload); the persistent affordance is
-// the codeRow under the composer.
-function showSaveCodeCard() {
-  if (!session) return
-  const card = el('div', 'support-msg support-msg-system support-save-code')
-  card.appendChild(el('p', '', 'Save this code — it reopens this chat on any device:'))
-  const box = el('p', 'support-code-box')
-  box.textContent = resumeCodeFrom(session.id, session.token)
-  card.appendChild(box)
-  const copyBtn = el('button', 'btn btn-primary btn-sm', 'Copy code')
-  copyBtn.type = 'button'
-  copyBtn.addEventListener('click', () => {
-    void copyCodeToClipboard(box, copyBtn)
-  })
-  card.appendChild(copyBtn)
-  card.appendChild(
-    el(
-      'p',
-      'support-note-faint',
-      'We can’t recover it for you — without this code, this chat lives only in this browser.',
-    ),
-  )
-  messagesEl.appendChild(card)
-  messagesEl.scrollTop = messagesEl.scrollHeight
-}
-
-function showRecovery() {
-  recoveryInput.value = ''
-  recoveryError.hidden = true
-  recoveryResume.disabled = true
-  recoveryCard.hidden = false
-  recoveryInput.focus()
-}
-
-function hideRecovery() {
-  recoveryCard.hidden = true
-}
-
-async function resumeWithCode() {
-  const parsed = parseResumeCode(recoveryInput.value)
-  recoveryError.hidden = true
-  if (!parsed) {
-    recoveryError.textContent = 'That code doesn’t look right — copy it again as one block.'
-    recoveryError.hidden = false
-    return
-  }
-  if (session || resumeBusy) return
-  resumeBusy = true
-  recoveryResume.disabled = true
-  try {
-    // Probe the pair BEFORE storing anything — a failed resume must leave
-    // the widget exactly as it was. 401 and 404 render identically here
-    // (handoff §2): the API's distinct codes never reach the visitor.
-    await unwrap(getSupportMessages({ conversationId: parsed.id, token: parsed.token, after: undefined }))
-    session = { id: parsed.id, token: parsed.token }
-    saveSession(session)
-    hideRecovery()
-    syncCodeRow()
-    window.rmaEvent?.('support_resume')
-    await poll() // full history render through the existing pipeline
-    schedulePoll()
-    composerInput.focus()
-  } catch (err) {
-    const code = (err as { code?: string }).code
-    if (code === '401' || code === '404') {
-      recoveryError.textContent = 'We couldn’t find that chat — check the code, or start a new one.'
-      recoveryError.hidden = false
-      window.rmaEvent?.('support_resume_fail', { reason: 'not_found' })
-    } else {
-      recoveryError.textContent = 'Could not reach the server — try again.'
-      recoveryError.hidden = false
-    }
-  } finally {
-    resumeBusy = false
-    recoveryResume.disabled = parseResumeCode(recoveryInput.value) === null
   }
 }
 
@@ -1084,8 +906,6 @@ function startNewChat() {
   clearSession()
   session = null
   stopPolling()
-  hideRecovery()
-  syncCodeRow()
   messagesEl.textContent = ''
   greetingEl = null
   pendingRowEl = null
@@ -1124,7 +944,6 @@ async function send(opts?: { consentGiven?: boolean }) {
   sendBtn.disabled = true
   sendError.hidden = true
   try {
-    let createdNew = false
     if (!session) {
       // First message creates the conversation — always anonymous realtime.
       const data = await unwrap(
@@ -1140,7 +959,6 @@ async function send(opts?: { consentGiven?: boolean }) {
         token: data.token as string,
       }
       saveSession(session)
-      syncCodeRow()
       pill.hidden = true
       try {
         localStorage.setItem(PILL_KEY, '1')
@@ -1148,17 +966,11 @@ async function send(opts?: { consentGiven?: boolean }) {
         // storage unavailable — pill reappears next load, harmless
       }
       window.rmaEvent?.('support_start', { mode: 'realtime' })
-      createdNew = true
     } else {
       await unwrap(postSupportMessage({ conversationId: session.id, token: session.token, body }))
     }
     composerInput.value = ''
     await poll(lastMessageId || undefined)
-    if (createdNew) {
-      // A0 (handoff §2): the token is shown exactly once — at creation,
-      // after the full render so the card lands in the thread.
-      showSaveCodeCard()
-    }
     schedulePoll()
   } catch (err) {
     const code = (err as { code?: string }).code ?? ''
@@ -1178,7 +990,6 @@ async function send(opts?: { consentGiven?: boolean }) {
       session = null
       staleNote.hidden = false
       composerInput.disabled = true
-      syncCodeRow()
     } else {
       sendError.textContent = (err as Error).message || 'Could not send — try again.'
       sendError.hidden = false
@@ -1259,23 +1070,6 @@ nudgeSave.addEventListener('click', () => {
   void saveEmail()
 })
 nudgeSkip.addEventListener('click', markNudgeDone)
-resumeLink.addEventListener('click', showRecovery)
-recoveryCancel.addEventListener('click', hideRecovery)
-recoveryResume.addEventListener('click', () => {
-  void resumeWithCode()
-})
-recoveryInput.addEventListener('input', () => {
-  recoveryResume.disabled = parseResumeCode(recoveryInput.value) === null
-})
-recoveryInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    void resumeWithCode()
-  }
-})
-codeCopyBtn.addEventListener('click', () => {
-  void copyCodeToClipboard(codeBox, codeCopyBtn)
-})
 
 composerInput.addEventListener('input', () => {
   sendBtn.disabled =
@@ -1302,7 +1096,6 @@ document.addEventListener('visibilitychange', schedulePoll)
 
 if (session) {
   schedulePoll() // heartbeat runs even before first open — powers the unread badge
-  syncCodeRow() // A0: the copy-code row follows a stored session
 } else {
   showGreeting()
 }
