@@ -1165,30 +1165,59 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
-## Next builds — owner-ruled 2026-11-28 (fresh-session mission)
+## Next builds — M3 + components SHIPPED 2026-12-01→09; NEXT SESSION:
+Support Chat emails in Admin (owner order 2026-12-09)
 
-**NEXT SESSION — owner order 2026-12-01: a FULL UI/UX MAKEOVER of the
-app to Material 3 ("we need to do a FULL MAKEOVER TO
-https://m3.material.io/").** This supersedes the feature-queue ORDER
-(components manager etc. queue behind it). Scoping questions to ask the
-owner FIRST: (1) which surface(s) — the main app (RN 0.88, the shipped
-4-tab shell), the Rootz app (Material 2 terminal identity today), the
-web (Tailwind), or several at once; (2) fixed brand palette (Android
-green #3DDC84 + the current dark identity) vs M3 dynamic color — note
-the 2026-11-29 "no Material You redesign" ruling was scoped to the
-Rootz app's Butler evaluation and may or may not extend here; (3)
-component strategy in RN: hand-rolled M3 tokens on the existing
-primitives vs adding a library (react-native-paper v5 is the M3
-implementation, MIT) — a new npm dep changes the F-Droid recipe,
-scanignore surface, and byte-reproducibility pipeline (rule 8 pins,
-13a preflight if the fdroiddata recipe ever carries it); (4) light+
-dark schemes or dark-first only. The makeover RESTYLES — the 4-tab IA
-and hub-tile rule are FINAL (owner 2026-11-30) and must not be
-restructured. Gates unchanged: jest, tsc, eslint, gate-10 with the
-screens file list, and CI is the only Android compile gate (~30 min
-rounds; the SafFiles lesson: framework-source audit for any new
-Kotlin, docs/VIOLATIONS.md). Version 26.12.2 is still unreleased —
-the makeover can ride it.
+**NEXT SESSION — owner order 2026-12-09 (verbatim): "in the next
+session, we need to start managing our Support Chat emails in
+Admin."** First steps (all read-only): map the support-chat data flow
+in `rootmyandroid-api` (`POST /v1/support/conversations/{id}/guru` +
+`…/guru/quote` — GURU-billed AI support; D1 storage), read
+`rootmyadmin` (admin.rootmyandroid.com, SIWE, PRIVATE repo) for the
+current dashboard surface, and pin down what "emails" concretely means
+(email field in conversations / outbound notifications / inbound
+support mail) — rule 3, verify, don't guess. RULE 9: both are sibling
+repos — at session start CONFIRM with the owner whether this order
+authorizes direct writes to `rootmyadmin` (an explicit same-task
+suspension) or whether the deliverable is a design + API-team handoff
+doc in THIS repo's docs/. Full brief: `docs/HANDOFF-2026-12-09-SESSION-END.md`.
+
+**PROGRESS 2026-12-01 → 2026-12-09 — M3 MAKEOVER + COMPONENTS MANAGER
++ F-DROID PUBLIC, ALL SHIPPED.** (1) M3 makeover COMPLETE across all
+three surfaces: hand-rolled M3 tokens (schemes seeded from Android
+green #3DDC84 via @material/material-color-utilities@0.4.0, zero new
+runtime deps — the F-Droid recipe/scanignore surface untouched), main
+app restyled (shared.tsx useM3/Panel/ConfirmSheet, all screens, native
+colors), Guardian Angel M3 (fixed dark), Rootz M3
+(Theme.Material3.Dark.NoActionBar). Rootz header rounds 1–10: gradient
+band + grass strip + robot logo; owner verdict round 9: "Rootz is
+PERFECT!", logo round 10 "looks good, for now". (2) Components Manager
+SHIPPED + VERIFIED END-TO-END LIVE on redfin 2026-12-04: rootzd comp
+ops (`comp.rs`, module v26.12.3 versionCode 8, audit-logged, family
+never toggleable, enable never refused) + native compsList +
+ComponentsScreen (picker with search, browser, ConfirmSheet toggles);
+full UI roundtrip live: disable → receipt → row persists → re-enable →
+state restored (third-party briefing activity, state left clean).
+LESSONS: component toggles are ROOT-ONLY (shell tier gets hard
+SecurityException, measured redfin); `MATCH_DISABLED_COMPONENTS` is
+load-bearing — without it a disabled component VANISHES from the
+listing and takes its re-enable row with it (live-caught, fixed);
+Kotlin Java-array invariance (PackageManager arrays need
+`Array<out ComponentInfo>` — CI compile gate caught it); the runner
+pnpm store can hold corrupt 0-byte files hardlinked into the store
+(purge the store copy, not just node_modules). Rule-13e applied once:
+first comp.rs landing was CI-red (missing `use crate::audit;`),
+reverted, re-landed fixed, logged in docs/VIOLATIONS.md. (3) F-Droid:
+PUBLIC 2026-12-07 (26.11.30), v26.12.3 tagged 2026-12-09 — see the
+F-Droid section above for the full state incl. the keep-old-releases
+standing rule. Gates at session end: jest 63/63, tsc clean, eslint 0
+errors, gate-10 64/0, android.yml green at the tag.
+REMAINING queue: per-network firewall rules (needs a redfin window +
+interface measurements), tracker scanner (BLOCKED on owner's
+DB-sourcing ruling), GA owner eyeball → version bump per rule 10,
+Rootz logo possibly further rounds, fdroid bot watch for the 26.12.3
+bump (MR lane is the escalation path if the bot stalls — both lanes
+are sanctioned by fdroiddata's own template).
 
 **SESSION STATE 2026-12-01:** the NOWPayments payout API key is
 stored two-copy per rule 11 (blackhost `/root/.nowpayments/api-key`,
