@@ -12,22 +12,19 @@
   --color-inset: #0a0c0e;
   --color-line: #23282f;
   --color-ink: #e8eaed;
-  /* Readable body copy between dim and ink (owner order 2026-11-24: the
-     /terminal instructions were hard to read at --color-dim on page). */
-  --color-body: #ccd4de;
-  --color-dim: #c0cad6;
-  /* Owner order 2026-12-09 (readability floor, site-wide): the grey tiers
-     were STILL too hard to read in dark mode despite passing WCAG — dim
-     #9aa3ad (7.5:1 on page) and faint #8b95a3 (6.3:1 on page) are
-     RETIRED. New floor (AGENTS.md rule 14): dim #c0cad6 = 11.6:1 on page,
-     10.7:1 on raise; faint #b1bcc9 = 10.0:1 on page, 9.2:1 on raise;
-     ladder ink 15.9 > body 12.8 > dim 11.6 > faint 10.0 (on page).
-     Placeholders ride text-faint — the one sanctioned tier below input
-     text. History: raised 2026-11-24 from #6b7280 (3.96:1) to #8b95a3
-     (6.3:1, then AA) — superseded by this ruling. Light theme NOT
-     re-tuned (owner is reviewing in dark mode; light faint #6b7280
-     measures ≈4.6:1 on light page — borderline AA, revisit if flagged). */
-  --color-faint: #b1bcc9;
+  /* Owner order 2026-12-09 SECOND PASS (reviewed live on /harness): the
+     first-pass greys (body #ccd4de, dim #c0cad6, faint #b1bcc9) were
+     STILL too poor — push every grey tier close to white (AGENTS.md
+     rule 14). Ladder on page: ink 15.9 > body 13.9 > dim 13.1 >
+     faint 12.0; on raise: 14.8 / 12.9 / 12.1 / 11.1. Placeholders ride
+     text-faint — the one sanctioned tier below input text. History:
+     2026-11-24 body created + faint #6b7280→#8b95a3; 2026-12-09 first
+     pass retired #9aa3ad/#8b95a3 for #c0cad6/#b1bcc9 — also superseded.
+     Light theme NOT re-tuned (owner confirmed light looks perfect;
+     light faint #6b7280 stays until the owner flags it). */
+  --color-body: #d5dce6;
+  --color-dim: #ced6e0;
+  --color-faint: #c4cdd8;
   --color-accent: #3d9df2;
   --color-accent-dim: #1c5f9e;
   --color-ok: #3fb96b;
