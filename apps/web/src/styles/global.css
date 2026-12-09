@@ -501,7 +501,7 @@ html[data-theme='light'] {
     @apply animate-badge-pulse motion-reduce:animate-none;
   }
   .support-panel {
-    @apply absolute right-0 bottom-[4.25rem] flex max-h-[min(32rem,calc(100dvh-8rem))] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[0.75rem] border border-line bg-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)];
+    @apply absolute right-0 bottom-[4.25rem] flex max-h-[min(32rem,calc(100dvh-8rem))] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[0.75rem] border border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)];
   }
   .support-head {
     @apply flex items-center gap-[0.5rem] border-b border-line px-[1rem] py-[0.7rem];
@@ -513,7 +513,7 @@ html[data-theme='light'] {
     @apply flex-1 text-[0.75rem] text-faint;
   }
   .support-close {
-    @apply cursor-pointer rounded-[0.35rem] border-none bg-none px-[0.4rem] text-[1.2rem] leading-none text-dim hover:text-ink;
+    @apply absolute right-[0.6rem] top-[0.55rem] cursor-pointer rounded-[0.35rem] border-none bg-none px-[0.4rem] text-[1.2rem] leading-none text-dim hover:text-ink;
   }
   .support-body {
     @apply overflow-y-auto;
