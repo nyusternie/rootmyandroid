@@ -12,6 +12,12 @@ the private `rootmyandroid-admin` repo; it involves NO apps/web work.
 Public-repo hygiene applies to this document: no credential values, no
 customer PII; every citation below was verified read-only at handoff time.
 
+> **Updated 2026-12-09 (web session, executing):** owner design rulings
+> recorded (§0.4); §2 recovery corrected against the wire contract (the
+> code carries id + token — 96 hex); §3 rewritten — resume happens directly
+> in the chat window, no new page; §2 gains the pulsing unread indicator.
+> A0 + the indicator are being built this session.
+
 ## 0. The mission, as ruled by the owner (2026-12-09)
 
 1. **P1, design-first:** visitors who leave messages must be able to come
@@ -21,12 +27,17 @@ customer PII; every citation below was verified read-only at handoff time.
    wire contract.
 3. A3 (the magic-link handler) depends on the API lane's A2 contract —
    design now, wire when A2 lands (cross-ref the api handoff §3).
+4. **Owner rulings 2026-12-09 (web design review, this session):** (a) the
+   magic link resumes DIRECTLY IN THE CHAT WINDOW — no new page; (b) a
+   pulsing notification indicator shows while a response is waiting.
 
 ## 1. What exists today (sourced map)
 
 **The widget** is `apps/web/src/scripts/support.ts` (1103 lines), included
 by the JS-shipping app pages (e.g. `scan.astro`, `terminal.astro`,
-`pay.astro`, `harness.astro`). Verified behaviors that matter to A0/A3:
+`pay.astro`, `harness.astro`) and the landing page
+(`components/pages/Home.astro` — the sanctioned exception, owner request
+2026-11-04). Verified behaviors that matter to A0/A3:
 
 - **Session storage:** the conversation session (id + 64-hex token) lives
   in `localStorage['rma-support']` (`support.ts` ~91-108: `loadSession`,
@@ -50,7 +61,8 @@ by the JS-shipping app pages (e.g. `scan.astro`, `terminal.astro`,
   never be reopened by the visitor" (`src/lib/support.js:294`). Wire
   contract: `rootmyandroid-api` README §Support conversations.
 - **Do not couple:** `apps/web/src/lib/api.js` also calls
-  `POST /v1/support/conversations/{id}/guru` + `…/guru/quote` (~196/207) —
+  `POST /v1/support/conversations/{id}/guru` + `…/guru/quote`
+  (`postSupportGuru` / `postSupportGuruQuote` — api.js:211/222 today) —
   those routes are still UNIMPLEMENTED server-side and are a separate
   lane. Feature A must not lean on them.
 
@@ -69,13 +81,30 @@ Design-first; owner reviews the UX copy before build (ruling §0.1).
   (mirror the API comment's stakes: losing it = the thread cannot be
   reopened). Suggested placement: the first assistant greeting card /
   panel footer; non-modal, never blocking the chat.
-- **Re-enter-token recovery:** a "resume a previous conversation" entry
-  (widget pill / panel header) accepting the 64-hex code: validate the
-  shape, store it as the session (same `STORAGE_KEY` record), and resume
-  through the EXISTING poll (`getSupportMessages` with
-  `x-support-token`). Unknown/invalid token → the API answers uniformly
-  (anti-enumeration by design) — render a neutral "not found" message,
-  never a distinction between "bad token" vs "no such conversation".
+- **Re-enter-code recovery:** a "Resume a previous chat" entry in the
+  greeting state (no stored session — the new-device/cleared-storage
+  case). The wire contract needs BOTH the conversation id (32-hex, URL
+  path) and the token (64-hex, `x-support-token` header) —
+  `getSupportMessages` (api.js:189-195) — so the saved code carries
+  both: **the resume code is `id ++ token`, 96 hex chars**, copyable as
+  one block; recovery strips whitespace/hyphens, validates 96-hex,
+  splits 32/64, stores the pair as the session (same `STORAGE_KEY`
+  record) and resumes through the EXISTING poll. CORRECTED 2026-12-09
+  (was "accepting the 64-hex code" — a token alone cannot address the
+  poll route). Unknown/invalid code → the API answers with DISTINCT
+  codes (401 `invalid_token` on an existing conversation, 404
+  `conversation_not_found` on an unknown id —
+  rootmyandroid-api/src/lib/support.js:304-322), so uniform rendering is
+  the WIDGET's job: a neutral "couldn't find that chat" message, never
+  a distinction between "bad code" vs "no such conversation". (The
+  widget already treats '401' and '404' identically on the
+  stale-session paths — poll()/send() error handlers.)
+- **Pulsing unread indicator (owner ruling 2026-12-09):** while a
+  response is waiting (unread badge > 0, panel closed), the badge pulses
+  — an `--animate-badge-pulse` keyframe token in global.css `@theme`
+  (hard rule 7), `motion-reduce:animate-none` like the existing
+  `--animate-support-ping`; stops when the panel opens (unread
+  resets).
 - **Nudge interplay:** keep the existing nudge card as-is for A0 (it is
   the ask-for-email lane). When the API's A1 verify-email endpoint lands
   (api handoff §2), the nudge submits through THAT endpoint instead of
@@ -87,16 +116,23 @@ Design-first; owner reviews the UX copy before build (ruling §0.1).
 
 Depends on A2 (api handoff §3). Design now, wire on A2's contract:
 
-- **URL shape (proposal, coordinate with the api lane):**
-  `https://rootmyandroid.com/support?resume=<token>` — the resume token is
-  a NEW scoped token minted per conversation by the API; it is NOT the
-  raw `x-support-token` and never becomes it. The link arrives in a
-  text-only notification email (no thread content — A2's guardrails).
+- **URL shape (OWNER-RULED 2026-12-09 — no new page; the resume happens
+  directly in the chat window):**
+  `https://rootmyandroid.com/?resume=<token>` — the homepage already
+  ships the widget (`components/pages/Home.astro`, sanctioned exception
+  2026-11-04), so the email link needs no new route and no hard-rule-4
+  extension; the handler lives in `support.ts`, which ships on every
+  widget page, so ANY widget URL accepts the param — the email links
+  point at the homepage. The resume token is a NEW scoped token minted
+  per conversation by the API; it is NOT the raw `x-support-token` and
+  never becomes it. The link arrives in a text-only notification email
+  (no thread content — A2's guardrails).
 - **Handler:** on widget load, if the `resume` param is present: exchange
   it per the A2 contract (expected shape: an endpoint returning the
   conversation id + a session-equivalent bearer; the exact exchange is
-  the api lane's ruling), store the session, and open the thread on the
-  conversation in question.
+  the api lane's ruling), store the session, and **auto-open the panel
+  directly on the resumed thread** (the chat window IS the resume
+  surface — owner ruling 2026-12-09).
 - **Error UX:** unknown/expired/resumed-away tokens must all render
   identically (anti-enumeration cuts both ways); offer the A0 recovery
   input as the fallback path on that screen.
@@ -127,9 +163,14 @@ Depends on A2 (api handoff §3). Design now, wire on A2's contract:
 ## 5. Verification recipes
 
 - **A0 (local, no backend):** open the widget, create a real conversation
-  (the public live flow), copy the code, clear `localStorage['rma-support']`,
-  paste the code into the recovery input → thread reopens. Then a
-  garbage token → uniform "not found" rendering.
+  (the public live flow), copy the code (creation card or the panel
+  footer row), clear `localStorage['rma-support']`, reload, "Resume a
+  previous chat" → paste the code → thread reopens. Then a garbage
+  code → the same neutral "couldn't find that chat" rendering for every
+  failure shape (96-hex garbage, truncated, non-hex).
+- **Pulsing indicator:** with a live session and the panel closed, have
+  the team reply (or wait for a Sage turn) → the badge pulses; opening
+  the panel stops it.
 - **A3 (after A2 lands):** have the API lane send a notification to an
   address you control → click the link → thread opens on that device
   (the cross-device case IS the test). Expired/reused link → same
@@ -141,7 +182,11 @@ Depends on A2 (api handoff §3). Design now, wire on A2's contract:
 
 1. **Notification content ruling:** magic resume link vs plain nudge (the
    parent brief's open item — decides whether A3 exists at all).
-2. **UX copy for the save-code warning + the recovery entry point**
-   (P1 design-first: the owner reviews before build).
-3. **Resume param name + exchange contract** — settled jointly with the
-   api lane's session (their §3, our §3).
+2. **UX copy for the save-code warning + the recovery entry point** —
+   shipped with the A0 build for live review (P1 design-first: the
+   owner reviews the rendered result).
+3. **Resume exchange contract** — param name (`resume`) and path
+   (homepage, no new page) are RULED; the endpoint shape stays settled
+   jointly with the api lane's session (their §3, our §3). The api
+   lane received the rulings + corrections as
+   `docs/HANDOFF-2026-12-09-support-emails-api-reply.md` (this repo).

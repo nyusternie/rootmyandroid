@@ -421,7 +421,8 @@ no stored card). The authoritative price table (also live on `/pricing`):
 - **The AI billing backend does not exist yet.** `ai-pricing.md` describes
   `ai_sessions` / `ai_requests` / `ai_ledger_entries` / `model_price_versions`
   as a future handoff, and `grep -rli guru` in `rootmyandroid-api` finds only
-  that document — while `apps/web/src/lib/api.js:196,207` already calls
+  that document — while `apps/web/src/lib/api.js` (`postSupportGuru` /
+  `postSupportGuruQuote`, api.js:211/222) already calls
   `POST /v1/support/conversations/{id}/guru` and `…/guru/quote`, which the
   API does not implement. So the GURU ledger is greenfield: build it in
   µGURU from the first row, never in cents.
