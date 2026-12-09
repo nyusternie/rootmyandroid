@@ -17,6 +17,22 @@ customer PII; every citation below was verified read-only at handoff time.
 > code carries id + token — 96 hex); §3 rewritten — resume happens directly
 > in the chat window, no new page; §2 gains the pulsing unread indicator.
 > A0 + the indicator are being built this session.
+>
+> **SHIPPED 2026-12-09 (A1 + A3, same-day follow-up session):** A1 — the
+> nudge attaches the address server-side (`POST …/email`) and swaps to an
+> in-chat verify-code card (pure `parseVerifyCode`, 32-hex, fixture-tested
+> in `src/lib/support-verify.test.ts`); the address is no longer posted
+> into the thread. `nudgeDone` is set only on verify or skip, so an
+> abandoned flow can complete on a later visit (the code lives 24 h
+> server-side). A3 — `?resume=<token>` exchanges via
+> `POST /v1/support/resume`, auto-opens the panel directly on the resumed
+> thread, spends the URL param on success (`history.replaceState`), and
+> renders every failure shape identically with the A0 recovery card as
+> the fallback. Commit `25aa51d`, CI `48432839752` green (blackhost
+> preflight: check 0 errors, 131/131 tests, build 909 pages), deployed —
+> verified live in bundle `support.B_DCooIh.js`. Feature A is now complete
+> across all three lanes (api `7529e85`, admin seam `6b31ab1`, web
+> `25aa51d`).
 
 ## 0. The mission, as ruled by the owner (2026-12-09)
 
