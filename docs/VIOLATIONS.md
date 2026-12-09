@@ -104,3 +104,29 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   ReactContextBaseJavaModule.kt:31 + ReactContext.java:528 and uses
   the context's own `currentActivity` property.
 - 2026-12-04: pushed rootzd comp.rs claiming tests, but it did not compile (E0433: `audit` module missing — comp.rs lacked pkg.rs:34's `use crate::audit;`; the pre-push corruption scan only covers smart-quotes, not imports). CI cargo gate caught it. Rule 13e revert-first exercised (revert 79d4abd before diagnosis completed), re-landed fixed in one commit (b3bc727). Gate added: none — CI cargo remains the only sanctioned Rust gate (local compiles are host-forbidden); lesson recorded: mirror the sibling module's `use` block when adding a src file.
+- 2026-12-09 — web CI red on push with NO diagnosable steps (run
+  48413992277, commit 42e3db2): claimed the gates pass (vitest 125/125 +
+  astro check 0 errors locally) and pushed; CI failed 10 minutes in with
+  an empty steps[] array, NO worker diag log, and 404 log blobs — GitHub
+  retained nothing. Rule 13e revert-first executed BEFORE diagnosis
+  (revert bf3cba1 pushed, went green). True cause, found on blackhost:
+  the web runner's listener log records
+  `System.IO.IOException: No space left on device` for the job's worker
+  dispatch (22:03:43Z) — the 38G disk (86% full; ~7.2G of pnpm stores
+  across seven lanes; a sibling api-runner CI job ran in the same
+  window, and the diagnosing session's own /tmp clone added ~1.1G,
+  since removed) dipped to zero mid-run. The code was exonerated by
+  full reproduction on blackhost with the runner's tool-cache node
+  22.23.3 (check ✓, test:coverage ✓, build ✓ — 909 pages) and by the
+  clean re-land (cherry-pick ab11f9a → run 48417615783 fully green
+  incl. the Pages deploy; all six new surfaces + the badge-pulse
+  keyframes verified in the production bundle). Gate that would have
+  caught it: NONE of the repo's code gates — the failure class is
+  runner infrastructure (ENOSPC), invisible locally by design
+  (no-host-build rule means the build runs nowhere before push). Gate
+  added: pre-push blackhost preflight of the CI-only steps (`pnpm
+  check`; `pnpm --filter rootmyandroid-web test:coverage`;
+  `pnpm --filter rootmyandroid-web build`) using the runner's
+  tool-cache node, plus `df -h` on blackhost before any runner-heavy
+  session — the same day's 18:51 failure on the other team's 34d86819
+  shows the same early-death signature (75KB worker log).

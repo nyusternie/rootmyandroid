@@ -1170,8 +1170,8 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
-## Next builds — M3 + components SHIPPED 2026-12-01→09; NEXT SESSION:
-Support Chat emails in Admin (owner order 2026-12-09)
+## Next builds — M3 + components SHIPPED 2026-12-01→09; Support
+emails admin lane HANDED OFF + Feature A web lane (A0) SHIPPED 2026-12-09
 
 **NEXT SESSION — owner order 2026-12-09 (verbatim): "in the next
 session, we need to start managing our Support Chat emails in
@@ -1202,6 +1202,40 @@ see rule 11). Measured mailbox state at handoff: 111 INBOX / 62 unseen /
 design-first feature for the NEXT session: visitor reply visibility
 (verify-email → notify-on-team-reply with magic resume link — api+web
 lanes; owner returns for the apps/web FRONTEND session).
+
+**SESSION 2026-12-09 (apps/web — Feature A, lanes A0+A3): A0 SHIPPED +
+LIVE.** The owner's design review ruled: (a) NO new page — the A3 magic
+link resumes DIRECTLY IN THE CHAT WINDOW (email links will use
+`https://rootmyandroid.com/?resume=<token>` — the homepage ships the
+widget; the handler lives in support.ts on every widget page); (b) the
+unread badge PULSES while a response waits. A0 is LIVE (commit ab11f9a,
+CI run 48417615783 fully green incl. the Cloudflare Pages deploy;
+verified in the deployed bundle `support.C4B600lL.js` + the
+`badge-pulse` keyframes in Base.css): save-your-code card at creation +
+a persistent copy-code row under the composer; the resume code is **id
+++ token (96 hex)** — the poll route is id-addressed, so a token alone
+can never resume (pure helpers `src/lib/support-code.ts`,
+fixture-tested); the greeting state offers "Resume a previous chat"
+recovery with neutral uniform rendering for 401/404 (the API answers
+those DISTINCTLY — `rootmyandroid-api` src/lib/support.js:304-322 — the
+distinction never reaches the visitor); analytics: support_code_copy /
+support_resume / support_resume_fail; web version 26.12.9. A3 stays
+DESIGN-ONLY until the api lane's A2 lands; the contract corrections +
+rulings went to them as
+`docs/HANDOFF-2026-12-09-support-emails-api-reply.md` (their §3
+uniform-404 premise was wrong — today's conversation routes answer
+400/401/404 distinctly). The web handoff itself was corrected in place
+(`docs/HANDOFF-2026-12-09-support-emails-web.md`: §2 recovery code
+carries id+token, §3 homepage URL). INCIDENT (13e/13g,
+docs/VIOLATIONS.md): the first A0 push (42e3db2) went CI-red from a
+blackhost DISK-FULL (listener IOException, zero step records, log
+blobs 404) — NOT the code; reverted first per rule 13e, exonerated by
+full blackhost reproduction (check + test:coverage + build all green
+on the runner's node 22.23.3), re-landed green. blackhost was 86% full
+(38G disk, ~7.2G of pnpm stores across seven lanes; the other team's
+34d86819 died the same way at 18:51) — owner should consider
+runner-disk cleanup/monitoring. Standing gate: pre-push blackhost
+preflight of the CI-only web steps + `df -h` first.
 
 **PROGRESS 2026-12-01 → 2026-12-09 — M3 MAKEOVER + COMPONENTS MANAGER
 + F-DROID PUBLIC, ALL SHIPPED.** (1) M3 makeover COMPLETE across all
