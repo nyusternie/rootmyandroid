@@ -305,6 +305,24 @@ build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
     looks PERFECT”) — do not retune it without a fresh owner ruling
     (light faint #6b7280 measures ≈4.6:1 on light page). (Rule added
     2026-12-09.)
+    **Mechanically enforced (same day, site-wide audit + CI gate):** a
+    full-tree audit found ZERO bypasses (no hardcoded grey hexes, no
+    default-palette greys, no opacity-dimmed text, no rgb() greys, no
+    runtime color writes — every text color rides the token ladder; the
+    only hexes in markup are the Base.astro brand SVGs + theme-color
+    meta and deposit.ts's confetti hues, all graphics, none text).
+    `tools/check-web-styling.mjs` (root `pnpm check`, runs in CI per
+    `.github/workflows/web.yml`) now also FAILS the build on ANY of:
+    a retired grey hex (`#9aa3ad`/`#8b95a3`/`#6b7280`/`#5b6673`/
+    `#ccd4de`/`#c0cad6`/`#b1bcc9`), a hand-rolled hex outside the brand
+    allowlist, a Tailwind default-palette grey (gray/slate/zinc/neutral/
+    stone in any utility position), opacity-dimmed text
+    (`text-<tier>/<n>`), or `text-black` — across ALL of apps/web/src
+    INCLUDING content-collection .md (guides may quote HTML in code
+    fences, so the rule-7 style-attribute checks stay .md-exempt, but
+    color discipline is not). Tested both ways 2026-12-09: exit 1 on a
+    fixture with every violation class, exit 0 on the clean tree. New
+    content cannot regress the floor silently.
 
 ## Web SEO (live)
 
