@@ -669,7 +669,11 @@ missed): API + package page + repo APK all 200 —
 `node apps/android/tools/check-fdroid-public.mjs` prints PUBLIC (exit 0;
 the tool also probes the repo layer now: the APK URL 404→200 tripwire and
 the entry.json deploy ledger — 10 deploys / 14 days retained; cadence
-measured 43–95h, median ~57h). Tag `v26.12.3` was cut at `e7ed345` —
+measured 43–95h, median ~57h). The served 26.11.30 APK is byte-identical
+to the release asset: `/repo/com.rootmyandroid_20261130.apk` is 14,136,517 B,
+sha256 `89d3878c9d0a36f6566f36f12b241c09ec2e39bd9a20a67da989bcec20474f14`
+(verified 2026-12-10 from blackhost), and the API answers
+`suggestedVersionCode: 20261130` with one `packages` entry. Tag `v26.12.3` was cut at `e7ed345` —
 ZERO commits exist after the tag point, so 26.12.9-of-the-same-bytes was
 rejected (owner agreed after review). Release carries both flavors:
 `app-fdroid-release.apk` 14,245,818 B sha256 `8bb3a972…` at the recipe's
