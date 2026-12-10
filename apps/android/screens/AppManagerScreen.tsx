@@ -22,6 +22,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  FIREWALL_SCOPES,
   NEVER_DISABLE_SYSTEM,
   canDisable,
   canForceStop,
@@ -36,6 +37,7 @@ import {
   summarizeApps,
   type AppDetail,
   type AppEntry,
+  type FirewallScope,
   type RootzdDetail,
   type RootzdSizes,
 } from '../apps';
@@ -122,14 +124,22 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   const {
     fwOk,
     fwTried,
-    vpnBlocked,
+    vpnState,
     vpnStats,
+    activeNetwork,
     netBusy,
     blockedNow,
+    blockedOnScope,
     setBlocked,
     loadFw,
     loadVpn,
   } = useFirewallLane();
+
+  // Per-network scope for the sheet's block toggle (owner-approved v1
+  // design 2026-12-09): All networks / Wi-Fi / Cellular. The toggle
+  // always acts on the SELECTED scope — the row above it shows that
+  // scope's own truth, not the effective-now verdict.
+  const [fwScope, setFwScope] = useState<FirewallScope>('any');
 
   const closeDetail = () => {
     setSelected(null);
@@ -485,8 +495,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   </Panel>
                   <Panel title="Network">
                     <Row
-                      label="Blocked"
-                      value={blockedNow(sel.package) ? 'yes (IPv4 + IPv6)' : 'no'}
+                      label={`Blocked (${
+                        fwScope === 'any'
+                          ? 'all networks'
+                          : fwScope === 'wifi'
+                            ? 'Wi-Fi only'
+                            : 'cellular only'
+                      })`}
+                      value={blockedOnScope(sel.package, fwScope) ? 'yes (IPv4 + IPv6)' : 'no'}
                     />
                     {isFamily(sel.package) ? (
                       <Text className="mt-2 text-bodySmall text-outline">
@@ -497,39 +513,78 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     ) : (
                       <>
+                        <View className="mt-2 flex-row">
+                          {FIREWALL_SCOPES.map((s) => {
+                            const active = s === fwScope;
+                            return (
+                              <TouchableOpacity
+                                key={s}
+                                className="mr-2 items-center rounded-full border px-3 py-1.5"
+                                style={[
+                                  { borderColor: active ? m3.primary : m3.outline },
+                                  netBusy ? { opacity: 0.5 } : undefined,
+                                ]}
+                                onPress={() => setFwScope(s)}
+                                disabled={netBusy}
+                                accessibilityLabel={`Network scope ${
+                                  s === 'any'
+                                    ? 'all networks'
+                                    : s === 'wifi'
+                                      ? 'Wi-Fi only'
+                                      : 'cellular only'
+                                }`}
+                              >
+                                <Text
+                                  className="text-labelLarge font-medium"
+                                  style={{ color: active ? m3.primary : m3.onSurface }}
+                                >
+                                  {s === 'any' ? 'All' : s === 'wifi' ? 'Wi-Fi' : 'Cellular'}
+                                </Text>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
                         <TouchableOpacity
                           className="mt-2 items-center rounded-full border py-2.5"
                           style={[
                             {
-                              borderColor: blockedNow(sel.package)
+                              borderColor: blockedOnScope(sel.package, fwScope)
                                 ? m3.primary
                                 : m3.error,
                             },
                             netBusy ? { opacity: 0.5 } : undefined,
                           ]}
                           onPress={() => {
-                            void setBlocked(sel.package, !blockedNow(sel.package));
+                            void setBlocked(
+                              sel.package,
+                              !blockedOnScope(sel.package, fwScope),
+                              fwScope,
+                            );
                           }}
                           disabled={netBusy}
                           accessibilityLabel={
-                            blockedNow(sel.package)
-                              ? `Remove network block for ${sel.label}`
-                              : `Block network for ${sel.label}`
+                            blockedOnScope(sel.package, fwScope)
+                              ? `Remove ${fwScope === 'any' ? 'all-network' : fwScope} network block for ${sel.label}`
+                              : `Block ${fwScope === 'any' ? 'all network access' : fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'} for ${sel.label}`
                           }
                         >
                           <Text
                             className="text-labelLarge font-medium"
                             style={{
-                              color: blockedNow(sel.package)
+                              color: blockedOnScope(sel.package, fwScope)
                                 ? m3.primary
                                 : m3.error,
                             }}
                           >
                             {netBusy
                               ? 'Working…'
-                              : blockedNow(sel.package)
-                                ? 'Remove network block'
-                                : 'Block all network access'}
+                              : blockedOnScope(sel.package, fwScope)
+                                ? fwScope === 'any'
+                                  ? 'Remove network block'
+                                  : `Remove ${fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'}-only block`
+                                : fwScope === 'any'
+                                  ? 'Block all network access'
+                                  : `Block on ${fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'} only`}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-bodySmall text-outline">
@@ -557,11 +612,21 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                             {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
                           </Text>
                         ) : null}
-                        {!fwOk && (vpnBlocked ?? []).length > 0 && !vpnStats?.running ? (
+                        {!fwOk &&
+                        (vpnState?.any.length ?? 0) + (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 &&
+                        !vpnStats?.running ? (
                           <Text className="mt-1 text-bodySmall text-outline">
                             The blocked list is armed but the VPN is not
                             enforcing — grant the VPN permission in the system
                             dialog, then tap Block again.
+                          </Text>
+                        ) : null}
+                        {!fwOk && (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
+                          <Text className="mt-1 text-bodySmall text-outline">
+                            Wi-Fi- and cellular-scoped rules follow the phone
+                            across networks (active now: {activeNetwork === 'none' ? 'other' : activeNetwork});
+                            the VPN idles armed when the active network has no
+                            scoped rule to apply.
                           </Text>
                         ) : null}
                       </>

@@ -46,11 +46,27 @@ export interface AppDetail {
   declared_permissions: string[];
 }
 
+/** Per-network rule scope (owner-approved v1 design 2026-12-09,
+ * docs/HANDOFF-2026-12-09-per-network-firewall-design.md — Wi-Fi /
+ * Cellular / All; SSID profiles are v2). `any` is the default and the
+ * pre-2026-12-09 behavior — old state files carry no network field. */
+export type FirewallScope = 'any' | 'wifi' | 'cell';
+
+/** The three scopes in UI order (All networks / Wi-Fi / Cellular). */
+export const FIREWALL_SCOPES: FirewallScope[] = ['any', 'wifi', 'cell'];
+
+/** Scope validation — anything else is a contract deviation, never
+ * interpolated into a su command. */
+export function isFirewallScope(s: string): s is FirewallScope {
+  return s === 'any' || s === 'wifi' || s === 'cell';
+}
+
 /** One blocked package from `rootzd firewall list --json` (rootzd's
  * own state file — the live rule presence is verified per stack). */
 export interface FirewallBlocked {
   package: string;
   uid: number;
+  network: FirewallScope;
   rules_v4: boolean;
   rules_v6: boolean;
 }
@@ -100,8 +116,24 @@ export function parseRootzdFirewallList(text: string): FirewallBlocked[] | null 
   const out: FirewallBlocked[] = [];
   for (const e of blocked) {
     if (typeof e !== 'object' || e === null) continue;
-    const b = e as { package?: unknown; uid?: unknown; rules_v4?: unknown; rules_v6?: unknown };
+    const b = e as {
+      package?: unknown;
+      uid?: unknown;
+      network?: unknown;
+      rules_v4?: unknown;
+      rules_v6?: unknown;
+    };
+    // network: rootzd v26.12.9+ always emits it; old daemons omit the
+    // field → 'any' (the only scope that existed). Unknown labels are
+    // skipped, same posture as every other field.
+    const network: FirewallScope | null =
+      b.network === undefined
+        ? 'any'
+        : isFirewallScope(String(b.network))
+          ? (b.network as FirewallScope)
+          : null;
     if (
+      network !== null &&
       typeof b.package === 'string' &&
       b.package.length > 0 &&
       typeof b.uid === 'number' &&
@@ -113,6 +145,7 @@ export function parseRootzdFirewallList(text: string): FirewallBlocked[] | null 
       out.push({
         package: b.package,
         uid: b.uid,
+        network,
         rules_v4: b.rules_v4,
         rules_v6: b.rules_v6,
       });
@@ -157,6 +190,33 @@ export function isBlocked(pkg: string, fw: FirewallBlocked[] | null): boolean {
   return fw !== null && fw.some((b) => b.package === pkg);
 }
 
+/** Is this package blocked ON THIS SCOPE (rootzd keeps one entry per
+ * package, one scope each — a wifi-scoped block does not show as a
+ * cellular block and vice versa)? */
+export function isBlockedOnScope(
+  pkg: string,
+  fw: FirewallBlocked[] | null,
+  scope: FirewallScope,
+): boolean {
+  return fw !== null && fw.some((b) => b.package === pkg && b.network === scope);
+}
+
+/** The effective per-scope list for the ACTIVE network — root tier
+ * mirror of the VPN tier's BlockedTrafficVpnService.effectiveBlocked
+ * (1:1, keep in sync): entries whose scope is `any` (every network)
+ * plus entries scoped to the network that is currently active.
+ * `active` is the ConnectivityManager verdict: 'wifi' | 'cell' | 'none'
+ * (ethernet/other networks count as 'none' — only `any` rules apply). */
+export function effectiveBlocked(
+  fw: FirewallBlocked[] | null,
+  active: 'wifi' | 'cell' | 'none',
+): FirewallBlocked[] {
+  if (fw === null) return [];
+  return fw.filter(
+    (b) => b.network === 'any' || (active !== 'none' && b.network === active),
+  );
+}
+
 /** Live counters for the NON-ROOT VPN tier (VpnFirewallModule.stats()). */
 export interface VpnStats {
   running: boolean;
@@ -167,13 +227,31 @@ export interface VpnStats {
 }
 
 /**
- * Parse VpnFirewallModule.getBlocked() — the app-private persisted list
- * of VPN-blocked packages: '{"blocked": ["pkg", …]}'. Same posture as
- * the rootzd parsers: contract deviation → null (never invented);
- * non-string entries skipped; an empty array is a REAL answer (nothing
- * blocked — the VPN is stopped).
+ * Per-network VPN blocklists (the whole picture the module returns):
+ * the three scope lists (any/wifi/cell), the EFFECTIVE set for the
+ * active network (what is blocked right now — mirrors the service's
+ * own computation), and the active-network verdict itself.
  */
-export function parseVpnBlockedJson(text: string): string[] | null {
+export interface VpnState {
+  any: string[];
+  wifi: string[];
+  cell: string[];
+  effective: string[];
+  active_network: 'wifi' | 'cell' | 'none';
+}
+
+/**
+ * Parse VpnFirewallModule.getBlocked() — the app-private persisted
+ * per-scope blocklists:
+ * '{"any": […], "wifi": […], "cell": […], "effective": […],
+ *   "active_network": "wifi|cell|none"}'.
+ * Same posture as the rootzd parsers: contract deviation → null (never
+ * invented); non-string entries skipped; empty arrays are REAL answers
+ * (nothing blocked on that scope — the lists are independent).
+ * `active_network` is validated ('none' covers ethernet/other
+ * transports — only any-scope rules apply there).
+ */
+export function parseVpnStateJson(text: string): VpnState | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -181,11 +259,50 @@ export function parseVpnBlockedJson(text: string): string[] | null {
     return null;
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
-  const blocked = (parsed as { blocked?: unknown }).blocked;
-  if (!Array.isArray(blocked)) return null;
-  const out: string[] = [];
-  for (const e of blocked) {
-    if (typeof e === 'string' && e.length > 0 && !out.includes(e)) out.push(e);
+  const o = parsed as Record<string, unknown>;
+  const readList = (v: unknown): string[] | null => {
+    if (!Array.isArray(v)) return null;
+    const out: string[] = [];
+    for (const e of v) {
+      if (typeof e === 'string' && e.length > 0 && !out.includes(e)) out.push(e);
+    }
+    return out;
+  };
+  const anyList = readList(o.any);
+  const wifiList = readList(o.wifi);
+  const cellList = readList(o.cell);
+  const effective = readList(o.effective);
+  if (anyList === null || wifiList === null || cellList === null || effective === null) {
+    return null;
+  }
+  const active = o.active_network;
+  if (active !== 'wifi' && active !== 'cell' && active !== 'none') return null;
+  return {
+    any: anyList,
+    wifi: wifiList,
+    cell: cellList,
+    effective,
+    active_network: active,
+  };
+}
+
+/**
+ * The VPN tier's effective-set computation as a PURE function (mirrors
+ * BlockedTrafficVpnService.effectiveBlocked 1:1 — keep in sync; the
+ * service computes in Kotlin, this is the jest-tested contract):
+ * any ∪ (the active network's list). Family already filtered at every
+ * write path, so no re-filter here (same posture as the service).
+ */
+export function vpnEffectiveFor(
+  any: string[],
+  wifi: string[],
+  cell: string[],
+  active: 'wifi' | 'cell' | 'none',
+): string[] {
+  const out = [...any];
+  const scoped = active === 'wifi' ? wifi : active === 'cell' ? cell : [];
+  for (const p of scoped) {
+    if (!out.includes(p)) out.push(p);
   }
   return out;
 }

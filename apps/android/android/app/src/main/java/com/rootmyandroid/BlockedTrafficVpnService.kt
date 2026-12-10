@@ -67,10 +67,27 @@ class BlockedTrafficVpnService : VpnService() {
     @Volatile var lastError: String? = null
       private set
 
-    /** The persisted blocked list (JSON array string → packages). */
-    fun blockedPackages(ctx: Context): List<String> {
+    /** The persisted any-scope list (JSON array string → packages).
+     * The KEY_BLOCKED key ("vpn_blocked") IS the any scope — pre-network
+     * data needs no migration. */
+    fun blockedPackages(ctx: Context): List<String> = scopeList(ctx, "any")
+
+    /** Scope keys: any (the original key — no migration needed), wifi,
+     * cell (owner-approved v1 design 2026-12-09). */
+    private val SCOPE_KEYS = mapOf(
+      "any" to KEY_BLOCKED,
+      "wifi" to "vpn_blocked_wifi",
+      "cell" to "vpn_blocked_cell",
+    )
+
+    /** The prefs key for a scope (unknown scopes fall back to any —
+     * the module validates the scope before ever calling this). */
+    fun scopeKey(scope: String): String = SCOPE_KEYS[scope] ?: KEY_BLOCKED
+
+    fun scopeList(ctx: Context, scope: String): List<String> {
+      val key = SCOPE_KEYS[scope] ?: return emptyList()
       val raw = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        .getString(KEY_BLOCKED, null) ?: return emptyList()
+        .getString(key, null) ?: return emptyList()
       return try {
         val arr = JSONArray(raw)
         (0 until arr.length()).map { arr.getString(it) }
@@ -78,17 +95,150 @@ class BlockedTrafficVpnService : VpnService() {
         emptyList()
       }
     }
+
+    /** The active-network verdict: 'wifi' | 'cell' | 'none' (ethernet
+     * and other transports count as none — only any-scope rules apply
+     * there; mirrors effectiveBlocked()/vpnEffectiveFor in apps.ts 1:1). */
+    fun activeNetwork(ctx: Context): String {
+      val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE)
+        as? android.net.ConnectivityManager ?: return "none"
+      val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "none"
+      return when {
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
+        else -> "none"
+      }
+    }
+
+    /** The EFFECTIVE blocked set for the active network: any ∪ the
+     * active scope's list, family filtered. The service captures exactly
+     * this set; the module serves it to the UI as `effective`. */
+    fun effectiveBlocked(ctx: Context): List<String> {
+      val active = activeNetwork(ctx)
+      val merged = mutableListOf<String>()
+      for (p in scopeList(ctx, "any")) {
+        if (p !in FAMILY && !merged.contains(p)) merged.add(p)
+      }
+      val scoped = if (active == "wifi" || active == "cell") scopeList(ctx, active) else emptyList()
+      for (p in scoped) {
+        if (p !in FAMILY && !merged.contains(p)) merged.add(p)
+      }
+      return merged
+    }
   }
 
   private var vpnFd: android.os.ParcelFileDescriptor? = null
 
-  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val list = blockedPackages(this).filter { it !in FAMILY }
-    blockedCount = list.size
+  /** What the CURRENT tunnel captures (compared on network change). */
+  private var captured: List<String> = emptyList()
+
+  /** The default-network listener: on every active-network change,
+   * recompute the effective set and RE-ESTABLISH if it differs (the
+   * per-network VPN tier, owner-approved v1 design 2026-12-09 — scoped
+   * rules must follow the phone across Wi-Fi↔cellular handover). The
+   * re-establish re-runs the same consent-re-armed path as service
+   * start (the 2026-11-29 forensic lesson). */
+  private val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+    override fun onAvailable(network: android.net.Network) {
+      maybeReestablish()
+    }
+
+    override fun onLost(network: android.net.Network) {
+      maybeReestablish()
+    }
+  }
+
+  /** Any rule at all, on any scope? An EMPTY effective set with a
+   * non-empty scope list (e.g. a wifi-only rule while on cellular) is
+   * NOT a stop condition: the service must stay alive (foreground, idle,
+   * tunnel down) so the network callback can raise the tunnel on
+   * handover. Only an empty EVERYTHING stops the service. */
+  private fun anyRuleAtAll(): Boolean {
+    for (scope in listOf("any", "wifi", "cell")) {
+      if (scopeList(this, scope).any { it !in FAMILY }) return true
+    }
+    return false
+  }
+
+  private fun maybeReestablish() {
+    if (!anyRuleAtAll()) {
+      stopSelf()
+      return
+    }
+    val list = effectiveBlocked(this)
+    if (list.sorted() == captured.sorted()) return
+    captured = list
     if (list.isEmpty()) {
+      // Rules exist but none apply to the active network — idle armed:
+      // tunnel down, service up, waiting for the handover.
+      tunnelDown()
+      startAsForeground(0)
+      return
+    }
+    establish(list)
+  }
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    try {
+      cm.registerNetworkCallback(
+        android.net.NetworkRequest.Builder()
+          .addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+          .build(),
+        networkCallback,
+      )
+    } catch (_: Exception) {
+      // No CONNECTIVITY_SERVICE or the like — the callback is best-effort;
+      // rules still apply per the state at service start.
+    }
+    if (!anyRuleAtAll()) {
       stopSelf()
       return START_NOT_STICKY
     }
+    val list = effectiveBlocked(this)
+    captured = list
+    if (list.isEmpty()) {
+      // Armed idle (scoped rules exist but none match the active
+      // network) — foreground alive, no tunnel until the handover.
+      startAsForeground(0)
+      return START_STICKY
+    }
+    lastError = null
+    establish(list)
+    return START_STICKY
+  }
+
+  /** Tear the tunnel down (idle-armed state): the drain loop ends on fd
+   * close. The service stays alive — the callback raises the tunnel on
+   * the next handover. */
+  private fun tunnelDown() {
+    running = false
+    try {
+      vpnFd?.close()
+    } catch (_: Exception) {}
+    vpnFd = null
+    blockedCount = 0
+  }
+
+  /** Build the tunnel for THIS list (never empty — callers pre-check:
+   * empty-effective is the idle-armed path, not a stop). Split from
+   * onStartCommand so the network callback can re-establish without
+   * re-registering; the consent + prepare() re-arm semantics are
+   * identical to service start. */
+  private fun establish(list: List<String>): Int {
+    blockedCount = list.size
+    if (list.isEmpty()) {
+      tunnelDown()
+      startAsForeground(0)
+      return START_STICKY
+    }
+    // Close the previous tunnel first (if any): the drain loop ends on
+    // fd close, then we re-open with the new capture set.
+    running = false
+    try {
+      vpnFd?.close()
+    } catch (_: Exception) {}
+    vpnFd = null
     lastError = null
     try {
       val builder = Builder()
@@ -184,7 +334,12 @@ class BlockedTrafficVpnService : VpnService() {
     val notification: Notification =
       builder
         .setContentTitle("Firewall active")
-        .setContentText("Blocking network for $count app${if (count == 1) "" else "s"}")
+        .setContentText(
+          if (count == 0)
+            "Armed — waiting for its network"
+          else
+            "Blocking network for $count app${if (count == 1) "" else "s"}"
+        )
         .setSmallIcon(android.R.drawable.stat_sys_download_done)
         .setContentIntent(contentIntent)
         .setOngoing(true)
@@ -198,6 +353,11 @@ class BlockedTrafficVpnService : VpnService() {
 
   override fun onDestroy() {
     running = false
+    try {
+      val cm =
+        getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+      cm.unregisterNetworkCallback(networkCallback)
+    } catch (_: Exception) {}
     try {
       vpnFd?.close()
     } catch (_: Exception) {}

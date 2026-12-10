@@ -1,6 +1,6 @@
 {
   "name": "rootmyandroid-android",
-  "version": "26.12.3",
+  "version": "26.12.9",
   "private": true,
   "scripts": {
     "android": "react-native run-android",

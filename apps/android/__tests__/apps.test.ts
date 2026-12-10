@@ -31,8 +31,11 @@ import {
   parseRootzdCleanupResultJson,
   parseRootzdDetailJson,
   parseRootzdFirewallList,
-  parseVpnBlockedJson,
+  parseVpnStateJson,
   parseVpnStatsJson,
+  vpnEffectiveFor,
+  effectiveBlocked,
+  isBlockedOnScope,
   sortAppsByLabel,
   summarizeApps,
   topCacheApps,
@@ -166,19 +169,50 @@ test('summary counts system/updated-system/user', () => {
 
 // ---- NON-ROOT VPN tier (VpnFirewallModule contracts) ----
 
-test('parseVpnBlockedJson parses, dedupes and rejects honestly', () => {
-  const ok = parseVpnBlockedJson('{"blocked":["a.app","b.app"]}')!;
-  expect(ok).toEqual(['a.app', 'b.app']);
-  // Empty list is a REAL answer (VPN stopped, nothing blocked).
-  expect(parseVpnBlockedJson('{"blocked":[]}')).toEqual([]);
-  // Contract deviations → null.
-  expect(parseVpnBlockedJson('')).toBeNull();
-  expect(parseVpnBlockedJson('oops')).toBeNull();
-  expect(parseVpnBlockedJson('{"blocked":"nope"}')).toBeNull();
-  // Non-string entries skipped, duplicates dropped.
+test('parseVpnStateJson parses the per-scope shape, dedupes and rejects honestly', () => {
+  const ok = parseVpnStateJson(
+    '{"any":["a.app"],"wifi":["b.app","b.app"],"cell":[],' +
+      '"effective":["a.app","b.app"],"active_network":"wifi"}',
+  )!;
+  expect(ok.any).toEqual(['a.app']);
+  expect(ok.wifi).toEqual(['b.app']);
+  expect(ok.cell).toEqual([]);
+  expect(ok.effective).toEqual(['a.app', 'b.app']);
+  expect(ok.active_network).toBe('wifi');
+  // Empty lists are REAL answers (nothing blocked on that scope; the
+  // lists are independent).
+  const empty = parseVpnStateJson(
+    '{"any":[],"wifi":[],"cell":[],"effective":[],"active_network":"none"}',
+  )!;
+  expect(empty.effective).toEqual([]);
+  // Contract deviations → null, never invented.
+  expect(parseVpnStateJson('')).toBeNull();
+  expect(parseVpnStateJson('oops')).toBeNull();
+  expect(parseVpnStateJson('{"any":"nope"}')).toBeNull();
+  // Non-string entries skipped, duplicates dropped (per list).
   expect(
-    parseVpnBlockedJson('{"blocked":["a.app",7,null,"a.app",""]}'),
+    parseVpnStateJson('{"any":["a.app",7,null,"a.app",""],"wifi":[],"cell":[],"effective":[],"active_network":"none"}')!
+      .any,
   ).toEqual(['a.app']);
+  // An invalid active_network verdict is a contract deviation.
+  expect(
+    parseVpnStateJson('{"any":[],"wifi":[],"cell":[],"effective":[],"active_network":"5g"}'),
+  ).toBeNull();
+});
+
+test('vpnEffectiveFor mirrors the service computation 1:1', () => {
+  // any ∪ active scope; family filtering happened at the write path.
+  expect(vpnEffectiveFor(['a.app'], ['b.app'], ['c.app'], 'wifi')).toEqual([
+    'a.app',
+    'b.app',
+  ]);
+  expect(vpnEffectiveFor(['a.app'], ['b.app'], ['c.app'], 'cell')).toEqual([
+    'a.app',
+    'c.app',
+  ]);
+  expect(vpnEffectiveFor(['a.app'], ['b.app'], ['c.app'], 'none')).toEqual(['a.app']);
+  // A package on two scopes appears once.
+  expect(vpnEffectiveFor(['a.app'], ['a.app'], [], 'wifi')).toEqual(['a.app']);
 });
 
 test('parseVpnStatsJson parses the module contract', () => {
@@ -224,25 +258,61 @@ test('dataBytesOf joins the rootzd map honestly', () => {
 // ---- Firewall + Package Control (owner order 2026-11-28) ----
 
 // The live `rootzd firewall list --json` shape, as the daemon emits it
-// (apps/rootzd/src/firewall.rs list()): package + uid + per-stack rule
-// presence. These entry values are the redfin measurements (evonext
-// uid 10263; magisk data dir uid 10258).
+// (apps/rootzd/src/firewall.rs list()): package + uid + network scope +
+// per-stack rule presence. These entry values are the redfin measurements
+// (evonext uid 10263; magisk data dir uid 10258); the first two entries
+// carry NO network field — the pre-2026-12-09 shape that must load as
+// 'any' (backwards compatibility, serde default on the rootzd side).
 const FW_JSON = JSON.stringify({
   blocked: [
     { package: 'app.evonext.debug', uid: 10263, rules_v4: true, rules_v6: true },
     { package: 'com.topjohnwu.magisk', uid: 10258, rules_v4: true, rules_v6: false },
+    { package: 'com.spotify.music', uid: 10123, network: 'wifi', rules_v4: true, rules_v6: true },
   ],
 });
 
 test('parseRootzdFirewallList parses the live shape', () => {
   const fw = parseRootzdFirewallList(FW_JSON)!;
-  expect(fw).toHaveLength(2);
+  expect(fw).toHaveLength(3);
   expect(fw[0]).toEqual({
     package: 'app.evonext.debug',
     uid: 10263,
+    network: 'any',
     rules_v4: true,
     rules_v6: true,
   });
+  // A scoped entry keeps its scope verbatim.
+  expect(fw[2]).toEqual({
+    package: 'com.spotify.music',
+    uid: 10123,
+    network: 'wifi',
+    rules_v4: true,
+    rules_v6: true,
+  });
+});
+
+test('isBlockedOnScope: a wifi-only block is not a cellular block', () => {
+  const fw = parseRootzdFirewallList(FW_JSON)!;
+  expect(isBlockedOnScope('app.evonext.debug', fw, 'any')).toBe(true);
+  expect(isBlockedOnScope('app.evonext.debug', fw, 'wifi')).toBe(false);
+  expect(isBlockedOnScope('com.spotify.music', fw, 'wifi')).toBe(true);
+  expect(isBlockedOnScope('com.spotify.music', fw, 'cell')).toBe(false);
+  expect(isBlockedOnScope('com.spotify.music', fw, 'any')).toBe(false);
+  expect(isBlockedOnScope('anything', null, 'any')).toBe(false);
+});
+
+test('effectiveBlocked: any-scope + active-network rules only', () => {
+  const fw = parseRootzdFirewallList(FW_JSON)!;
+  // On Wi-Fi: the any-scope entries + the wifi-scoped one.
+  const onWifi = effectiveBlocked(fw, 'wifi').map((b) => b.package);
+  expect(onWifi).toEqual(['app.evonext.debug', 'com.topjohnwu.magisk', 'com.spotify.music']);
+  // On cellular: the any-scope entries only — the wifi rule does not apply.
+  const onCell = effectiveBlocked(fw, 'cell').map((b) => b.package);
+  expect(onCell).toEqual(['app.evonext.debug', 'com.topjohnwu.magisk']);
+  // Other/none networks (ethernet etc.): any-scope rules only.
+  const onNone = effectiveBlocked(fw, 'none').map((b) => b.package);
+  expect(onNone).toEqual(['app.evonext.debug', 'com.topjohnwu.magisk']);
+  expect(effectiveBlocked(null, 'wifi')).toEqual([]);
 });
 
 test('parseRootzdFirewallList: empty blocked list is a real answer, not an error', () => {
@@ -269,6 +339,17 @@ test('parseRootzdFirewallList: contract deviations → null, never invented rule
   )!;
   expect(mixed).toHaveLength(1);
   expect(mixed[0].package).toBe('ok.app');
+  expect(mixed[0].network).toBe('any');
+  // An UNKNOWN scope label is a contract deviation — the entry is
+  // skipped, never coerced to a guess.
+  const badScope = parseRootzdFirewallList(
+    JSON.stringify({
+      blocked: [
+        { package: 'weird.app', uid: 5, network: 'ethernet', rules_v4: true, rules_v6: true },
+      ],
+    }),
+  )!;
+  expect(badScope).toHaveLength(0);
 });
 
 test('isBlocked reads the live state, null-safe', () => {

@@ -202,15 +202,23 @@ class AppsModule(reactContext: ReactApplicationContext) :
     suRootzd("firewall list --json", promise)
   }
 
-  /** `rootzd firewall block <p>` — dedicated op (iptables DANGEROUS in
-   * the guard; rootzd is the boundary-checked single writer). */
+  /** `rootzd firewall block <p> [--network any|wifi|cell]` — dedicated op
+   * (iptables DANGEROUS in the guard; rootzd is the boundary-checked
+   * single writer). The network scope (owner-approved v1 design
+   * 2026-12-09) is WHITELISTED here — it is never free text into a su
+   * command: 'any' (default, every network), 'wifi' (wlan+ rules only),
+   * 'cell' (rmnet+ rules only). Anything else is a contract deviation. */
   @ReactMethod
-  fun rootzdFirewallBlock(pkg: String, promise: Promise) {
+  fun rootzdFirewallBlock(pkg: String, network: String, promise: Promise) {
     if (!pkg.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"))) {
       promise.reject("APPS_ERROR", "invalid package name")
       return
     }
-    suRootzd("firewall block $pkg", promise)
+    if (network != "any" && network != "wifi" && network != "cell") {
+      promise.reject("APPS_ERROR", "invalid network scope")
+      return
+    }
+    suRootzd("firewall block $pkg --network $network", promise)
   }
 
   /** `rootzd firewall allow <p>` — remove the block. */

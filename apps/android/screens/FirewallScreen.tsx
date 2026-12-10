@@ -15,7 +15,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { type AppEntry } from '../apps';
+import { type AppEntry, type FirewallScope } from '../apps';
 import {
   AppsModule,
   BackRow,
@@ -32,8 +32,10 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
     fw,
     fwOk,
     fwTried,
-    vpnBlocked,
+    vpnState,
     vpnStats,
+    activeNetwork,
+    effectiveNow,
     netBusy,
     setBlocked,
     loadFw,
@@ -56,10 +58,19 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
     return a ? a.label : pkg;
   };
 
-  // The blocked list, whichever tier owns the verdict.
-  const blocked: string[] = fwOk
-    ? (fw ?? []).map((r) => r.package)
-    : (vpnBlocked ?? []);
+  // The blocked list, whichever tier owns the verdict — every entry
+  // with its per-network scope (owner-approved v1 design 2026-12-09):
+  // root entries carry their scope from rootzd; VPN entries resolve via
+  // the per-scope lists.
+  const blocked: { pkg: string; scope: string }[] = fwOk
+    ? (fw ?? []).map((r) => ({ pkg: r.package, scope: r.network }))
+    : [
+        ...(vpnState?.any ?? []).map((p) => ({ pkg: p, scope: 'any' })),
+        ...(vpnState?.wifi ?? []).map((p) => ({ pkg: p, scope: 'wifi' })),
+        ...(vpnState?.cell ?? []).map((p) => ({ pkg: p, scope: 'cell' })),
+      ];
+  const scopeLabel = (s: string) =>
+    s === 'any' ? 'all networks' : s === 'wifi' ? 'Wi-Fi only' : 'cellular only';
 
   return (
     <View>
@@ -80,6 +91,20 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
                 : 'local VPN (not enforcing)'
           }
           tone={fwOk ? 'good' : undefined}
+        />
+        <Row
+          label="Active network"
+          value={
+            activeNetwork === 'wifi'
+              ? 'Wi-Fi'
+              : activeNetwork === 'cell'
+                ? 'Cellular'
+                : 'Other / none'
+          }
+        />
+        <Row
+          label="Blocked right now"
+          value={`${effectiveNow.length} app${effectiveNow.length === 1 ? '' : 's'}`}
         />
         {fwOk ? (
           <Text className="mt-2 text-bodySmall text-outline">
@@ -102,11 +127,19 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
                 {vpnStats.dropped_packets} packet
                 {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
               </Text>
-            ) : (vpnBlocked ?? []).length > 0 ? (
+            ) : blocked.length > 0 ? (
               <Text className="mt-1 text-bodySmall text-outline">
                 The blocked list is armed but the VPN is not enforcing —
                 grant the VPN permission in the system dialog, then block
                 an app again from its App Manager sheet.
+              </Text>
+            ) : null}
+            {!fwOk &&
+            (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
+              <Text className="mt-1 text-bodySmall text-outline">
+                Scoped rules follow the phone across networks — the VPN
+                idles armed while the active network has no scoped rule
+                to apply.
               </Text>
             ) : null}
             <Text className="mt-1 text-bodySmall text-outline">
@@ -138,12 +171,12 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
             the Network panel to block it.
           </Text>
         ) : (
-          blocked.map((pkg) => (
+          blocked.map(({ pkg, scope }) => (
             <TouchableOpacity
               key={pkg}
               className="flex-row items-center py-2"
               onPress={() => {
-                void setBlocked(pkg, false);
+                void setBlocked(pkg, false, scope as FirewallScope);
               }}
               disabled={netBusy}
               style={netBusy ? { opacity: 0.5 } : undefined}
@@ -154,7 +187,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
                   {labelOf(pkg)}
                 </Text>
                 <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
-                  {pkg}
+                  {pkg} · {scopeLabel(scope)}
                 </Text>
               </View>
               <Text className="ml-3 text-labelLarge font-medium text-primary">

@@ -1,6 +1,6 @@
 id=rootzd
 name=Rootz Daemon (rootzd)
-version=v26.12.3
-versionCode=8
+version=v26.12.9
+versionCode=9
 author=RootMyAndroid
 description=Root-tier daemon: relay tunnel client (E2E-encrypted sessions) + terminal bridge on 127.0.0.1:7357, started at every boot. Attach point for Rootz PRO tools. See rootmyandroid.com/rootzd

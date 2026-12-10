@@ -29,14 +29,16 @@ import { NavIcon, type NavIconName } from './icons';
 // builds keep the base module (false).
 import { IS_FDROID_BUILD } from './build-flavor';
 import {
-  isBlocked,
-  isBlockedVpn,
+  effectiveBlocked,
+  isBlockedOnScope,
   parseRootzdFirewallList,
-  parseVpnBlockedJson,
+  parseVpnStateJson,
   parseVpnStatsJson,
   type AppDetail,
   type AppEntry,
   type FirewallBlocked,
+  type FirewallScope,
+  type VpnState,
   type VpnStats,
 } from './apps';
 
@@ -511,7 +513,7 @@ export const AppsModule = NativeModules.AppsModule as
       rootzdAppDetail(pkg: string): Promise<string>;
       defaultLauncher(): Promise<string | null>;
       rootzdFirewallList(): Promise<string>;
-      rootzdFirewallBlock(pkg: string): Promise<string>;
+      rootzdFirewallBlock(pkg: string, network: string): Promise<string>;
       rootzdFirewallAllow(pkg: string): Promise<string>;
       rootzdPkgDisable(pkg: string): Promise<string>;
       rootzdPkgEnable(pkg: string): Promise<string>;
@@ -554,14 +556,17 @@ export const SafFilesModule = NativeModules.SafFilesModule as
   | undefined;
 
 // Native module (android/app/.../VpnFirewallModule.kt): the NON-ROOT
-// firewall tier (owner order 2026-11-28). Persists the blocked list in
-// app-private prefs, starts/stops the BlockedTrafficVpnService, reports
-// live drain counters. String contracts parsed by the pure functions in
-// apps.ts. Undefined under jest; every call is optional-chained.
+// firewall tier (owner order 2026-11-28; per-network scopes 2026-12-09).
+// Persists the per-scope blocked lists in app-private prefs (scope ∈
+// any|wifi|cell), starts/stops the BlockedTrafficVpnService, reports
+// live drain counters + the active-network verdict. String contracts
+// parsed by the pure functions in apps.ts. Undefined under jest; every
+// call is optional-chained.
 export const VpnFirewallModule = NativeModules.VpnFirewallModule as
   | {
-      setBlocked(packages: string[]): Promise<string>;
+      setBlocked(packages: string[], scope: string): Promise<string>;
       getBlocked(): Promise<string>;
+      activeNetwork(): Promise<string>;
       isRunning(): Promise<boolean>;
       stats(): Promise<string>;
       vpnConsentStatus(): Promise<string>;
@@ -666,16 +671,17 @@ export function useFirewallLane() {
   };
 
   // NON-ROOT firewall tier (owner order 2026-11-28): the VpnService
-  // blocklist. Used when the rootzd lane is unavailable (no root) — a
-  // local VPN captures ONLY the blocked packages and drops their
-  // packets. Read-only loads; all writes go through setBlocked.
-  const [vpnBlocked, setVpnBlocked] = useState<string[] | null>(null);
+  // per-scope blocklists (any/wifi/cell — v1 design 2026-12-09). Used
+  // when the rootzd lane is unavailable (no root) — a local VPN captures
+  // ONLY the blocked packages and drops their packets. Read-only loads;
+  // all writes go through setBlocked.
+  const [vpnState, setVpnState] = useState<VpnState | null>(null);
   const [vpnStats, setVpnStats] = useState<VpnStats | null>(null);
   const loadVpn = () => {
     Promise.resolve(VpnFirewallModule?.getBlocked?.())
       .then((out) => {
-        const parsed = parseVpnBlockedJson(String(out ?? ''));
-        if (parsed) setVpnBlocked(parsed);
+        const parsed = parseVpnStateJson(String(out ?? ''));
+        if (parsed) setVpnState(parsed);
       })
       .catch(() => {});
     Promise.resolve(VpnFirewallModule?.stats?.())
@@ -686,15 +692,50 @@ export function useFirewallLane() {
       .catch(() => {});
   };
 
+  // The active-network verdict ('wifi' | 'cell' | 'none') — drives the
+  // network-aware display on BOTH tiers (root: the effective view is
+  // any-scope rules + rules scoped to the active network; VPN: the
+  // module computes `effective` itself).
+  const [activeNetwork, setActiveNetwork] = useState<'wifi' | 'cell' | 'none'>('none');
+  const loadActiveNetwork = () => {
+    Promise.resolve(VpnFirewallModule?.activeNetwork?.())
+      .then((out) => {
+        const v = String(out ?? 'none');
+        if (v === 'wifi' || v === 'cell' || v === 'none') setActiveNetwork(v);
+      })
+      .catch(() => {});
+  };
+
   useEffect(() => {
     loadFw();
     loadVpn();
+    loadActiveNetwork();
   }, []);
 
+  // The effective "blocked right now" list, whichever tier owns the
+  // verdict: root = any-scope rules + rules for the active network
+  // (pure helper, mirrors the kernel's per-packet -o matching); VPN =
+  // the module's own effective computation.
+  const effectiveNow = fwOk
+    ? effectiveBlocked(fw, activeNetwork).map((b) => b.package)
+    : vpnState?.effective ?? [];
+
   // Which tier answers "is this package blocked?": the root lane when the
-  // rootzd module answered, else the VPN lane.
-  const blockedNow = (pkg: string) =>
-    fwOk ? isBlocked(pkg, fw) : isBlockedVpn(pkg, vpnBlocked);
+  // rootzd module answered, else the VPN lane (EFFECTIVE — what is
+  // blocked on the active network right now).
+  const blockedNow = (pkg: string) => effectiveNow.includes(pkg);
+
+  // Per-scope state for the App Manager sheet's scope selector: is this
+  // package blocked ON THIS SCOPE (a wifi-only block is not a cellular
+  // block — the toggle shows the selected scope's own truth).
+  const blockedOnScope = (pkg: string, scope: FirewallScope) =>
+    fwOk
+      ? isBlockedOnScope(pkg, fw, scope)
+      : ((scope === 'any'
+          ? vpnState?.any
+          : scope === 'wifi'
+            ? vpnState?.wifi
+            : vpnState?.cell) ?? []).includes(pkg);
 
   // Async-op busy state (owner order 2026-11-29: "after i click, you
   // should DISABLE the button, to prevent double-clicks, as there is
@@ -707,12 +748,12 @@ export function useFirewallLane() {
   // raw iptables/pm line (both DANGEROUS in the CommandGuard). The
   // holder's tap here is the confirmation; rootzd re-checks every
   // boundary server-side (family / launcher / core system / reserved uids).
-  const setBlocked = async (pkg: string, block: boolean) => {
+  const setBlocked = async (pkg: string, block: boolean, scope: FirewallScope = 'any') => {
     setNetBusy(true);
     try {
       if (fwOk) {
         const call = block
-          ? AppsModule?.rootzdFirewallBlock?.(pkg)
+          ? AppsModule?.rootzdFirewallBlock?.(pkg, scope)
           : AppsModule?.rootzdFirewallAllow?.(pkg);
         await Promise.resolve(call).catch(() => {});
         loadFw();
@@ -723,13 +764,18 @@ export function useFirewallLane() {
         // Then this loop POLLS vpnConsentStatus quietly (see the doc
         // comment above for the dialog-spam incident this fixed). When the
         // grant lands, ONE more setBlocked starts the service.
-        const current = vpnBlocked ?? [];
+        const current =
+          (scope === 'any'
+            ? vpnState?.any
+            : scope === 'wifi'
+              ? vpnState?.wifi
+              : vpnState?.cell) ?? [];
         const next = block
           ? current.includes(pkg)
             ? current
             : [...current, pkg]
           : current.filter((p) => p !== pkg);
-        let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+        let res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next, scope)).catch(
           () => null,
         );
         if (res === 'consent' && block) {
@@ -739,7 +785,7 @@ export function useFirewallLane() {
               VpnFirewallModule?.vpnConsentStatus?.(),
             ).catch(() => 'needed');
             if (status === 'granted') {
-              res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next)).catch(
+              res = await Promise.resolve(VpnFirewallModule?.setBlocked?.(next, scope)).catch(
                 () => null,
               );
               break;
@@ -747,6 +793,7 @@ export function useFirewallLane() {
           }
         }
         loadVpn();
+        loadActiveNetwork();
       }
     } finally {
       setNetBusy(false);
@@ -757,10 +804,13 @@ export function useFirewallLane() {
     fw,
     fwOk,
     fwTried,
-    vpnBlocked,
+    vpnState,
     vpnStats,
+    activeNetwork,
+    effectiveNow,
     netBusy,
     blockedNow,
+    blockedOnScope,
     setBlocked,
     loadFw,
     loadVpn,

@@ -13,15 +13,20 @@ import org.json.JSONObject
 
 /**
  * src/.../VpnFirewallModule.kt — RN bridge for the NON-ROOT firewall tier
- * (BlockedTrafficVpnService). Four calls, all string/boolean contracts
- * parsed by the fixture-tested pure functions in apps.ts:
+ * (BlockedTrafficVpnService). All string/boolean contracts parsed by the
+ * fixture-tested pure functions in apps.ts:
  *
- *   setBlocked(["pkg", …]) → persist (app-private SharedPreferences, same
- *     store as AuditModule — no new dependency, F-Droid purity) + start
- *     the VPN foreground service when the list is non-empty / stop it
- *     when empty. The family (FAMILY_PACKAGES mirror) is filtered out
- *     HERE as well as in the service — defense in depth.
- *   getBlocked() → '{"blocked": ["pkg", …]}' JSON string.
+ *   setBlocked(["pkg", …], scope) → persist ONE scope's list (app-private
+ *     SharedPreferences, same store as AuditModule — no new dependency,
+ *     F-Droid purity; scope ∈ any|wifi|cell — the per-network v1 design
+ *     2026-12-09) + start the VPN foreground service while ANY scope
+ *     carries a rule / stop it when every scope is empty. The family
+ *     (FAMILY_PACKAGES mirror) is filtered out HERE as well as in the
+ *     service — defense in depth.
+ *   getBlocked() → '{"any": […], "wifi": […], "cell": […],
+ *     "effective": […], "active_network": "wifi|cell|none"}' JSON string.
+ *   activeNetwork() → 'wifi' | 'cell' | 'none' (pure ConnectivityManager
+ *     read — the root tier's network-aware display uses it too).
  *   isRunning() → boolean (the drain loop is live).
  *   stats() → '{"running": b, "blocked_count": n, "dropped_packets": n,
  *              "dropped_bytes": n, "error": s|null}'.
@@ -42,8 +47,12 @@ class VpnFirewallModule(reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun setBlocked(packages: ReadableArray, promise: Promise) {
+  fun setBlocked(packages: ReadableArray, scope: String, promise: Promise) {
     try {
+      if (scope != "any" && scope != "wifi" && scope != "cell") {
+        promise.reject("VPN_FW_ERROR", "invalid network scope")
+        return
+      }
       val kept = ArrayList<String>()
       for (i in 0 until packages.size()) {
         val p = packages.getString(i) ?: continue
@@ -57,9 +66,24 @@ class VpnFirewallModule(reactContext: ReactApplicationContext) :
       val arr = JSONArray()
       kept.forEach { arr.put(it) }
       prefs.edit()
-        .putString(BlockedTrafficVpnService.KEY_BLOCKED, arr.toString())
+        .putString(BlockedTrafficVpnService.scopeKey(scope), arr.toString())
         .apply()
-      if (kept.isEmpty()) {
+      // The service runs whenever ANY scope carries a rule — even when
+      // the EFFECTIVE set for the active network is empty (e.g. wifi-only
+      // rules while on cellular): it idles armed and raises the tunnel on
+      // handover. Only an empty EVERYTHING stops it.
+      val anyRule = listOf("any", "wifi", "cell").any { s ->
+        val raw = prefs.getString(BlockedTrafficVpnService.scopeKey(s), null)
+        raw != null && run {
+          try {
+            val a = JSONArray(raw)
+            (0 until a.length()).any { i -> a.getString(i) !in FAMILY_SET }
+          } catch (_: Exception) {
+            false
+          }
+        }
+      }
+      if (!anyRule) {
         reactApplicationContext.stopService(
           Intent(reactApplicationContext, BlockedTrafficVpnService::class.java),
         )
@@ -93,13 +117,34 @@ class VpnFirewallModule(reactContext: ReactApplicationContext) :
   @ReactMethod
   fun getBlocked(promise: Promise) {
     try {
-      val list = BlockedTrafficVpnService.blockedPackages(reactApplicationContext)
-      val arr = JSONArray()
-      list.forEach { arr.put(it) }
-      promise.resolve("{\"blocked\":$arr}")
+      val ctx = reactApplicationContext
+      val scopeArr = { s: String ->
+        val arr = JSONArray()
+        BlockedTrafficVpnService.scopeList(ctx, s)
+          .filter { it !in FAMILY_SET }
+          .forEach { arr.put(it) }
+        arr
+      }
+      val effective = JSONArray()
+      BlockedTrafficVpnService.effectiveBlocked(ctx).forEach { effective.put(it) }
+      val obj = JSONObject()
+        .put("any", scopeArr("any"))
+        .put("wifi", scopeArr("wifi"))
+        .put("cell", scopeArr("cell"))
+        .put("effective", effective)
+        .put("active_network", BlockedTrafficVpnService.activeNetwork(ctx))
+      promise.resolve(obj.toString())
     } catch (e: Exception) {
       promise.reject("VPN_FW_ERROR", e.message, e)
     }
+  }
+
+  /** The active-network verdict for the UI ('wifi' | 'cell' | 'none') —
+   * works regardless of VPN state (pure ConnectivityManager read); the
+   * root tier's network-aware display uses this too. */
+  @ReactMethod
+  fun activeNetwork(promise: Promise) {
+    promise.resolve(BlockedTrafficVpnService.activeNetwork(reactApplicationContext))
   }
 
   @ReactMethod

@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NetworkCallback in BlockedTrafficVpnService — the per-network
+         firewall tier's handover listener (owner-approved v1 design
+         2026-12-09). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- The backup audit reads backup participation for every installed app
          and the App Manager reads the installed-package inventory; Android 11+
          package visibility would otherwise hide most of them. Read-only. -->

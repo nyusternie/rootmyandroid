@@ -1,0 +1,12 @@
+Firewall: per-network rules. Block an app on all networks, on Wi-Fi
+only, or on cellular only — pick the scope in the app's sheet, next to
+the block button. On rooted phones the rules are kernel-level (IPv4
+and IPv6) and match the active network per packet, so they follow the
+phone across Wi-Fi and cellular without any listener; without root,
+the local VPN applies the selected scope's list and re-arms itself
+when the network switches (it idles armed, waiting, if the rules
+only apply to a network you are not on). Existing blocks keep
+applying to all networks, unchanged. The Firewall screen now shows
+the active network and the rules that currently apply. New
+permission this release: "access network state" (to detect the
+active network for the VPN tier's re-arm).

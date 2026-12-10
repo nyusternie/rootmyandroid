@@ -46,9 +46,17 @@
 //!
 //! Output shapes (su-invoked by AppsModule.kt rootzdFirewall*):
 //!   rootzd firewall list --json → {"blocked": [{"package": p, "uid": n,
+//!                                "network": "any|wifi|cell",
 //!                                "rules_v4": bool, "rules_v6": bool}]}
-//!   rootzd firewall block <pkg>  → human lines, exit 0
+//!   rootzd firewall block <pkg> [--network any|wifi|cell]  → human lines, exit 0
 //!   rootzd firewall allow <pkg>  → human lines, exit 0
+//!
+//! Per-network scoping (owner-approved v1 design 2026-12-09,
+//! docs/HANDOFF-2026-12-09-per-network-firewall-design.md): wifi = -o wlan+,
+//! cell = -o rmnet+, any = no -o clause — ALL probed on redfin 2026-12-09
+//! on both stacks; scoped rules are stateless per-packet interface matches
+//! (no runtime chain-switching). Absent `network` in old state files loads
+//! as Any (serde default) — backwards compatible.
 //!
 //! Audit: state-changing local holder actions append to $STATE_DIR/audit.log
 //! via audit::event (same best-effort posture as the relay lane's).
@@ -77,13 +85,67 @@ pub(crate) const NEVER_BLOCK_PKGS: [&str; 4] = [
     "com.rootmyandroid.rootz",
 ];
 
+/// Per-network rule scope (owner-approved v1 design 2026-12-09,
+/// docs/HANDOFF-2026-12-09-per-network-firewall-design.md — Wi-Fi /
+/// Cellular / All, no SSID in v1).
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Scope {
+    /// Every egress network — no `-o` clause (today's behavior, the
+    /// default; absent field in old state files deserializes to this).
+    #[default]
+    Any,
+    /// Wi-Fi only — `-o wlan+` (prefix wildcard: covers wlan0 and
+    /// siblings; probed on redfin 2026-12-09, both stacks).
+    Wifi,
+    /// Cellular only — `-o rmnet+` (covers rmnet_data0 and siblings;
+    /// probed on redfin 2026-12-09, both stacks).
+    Cell,
+}
+
+impl Scope {
+    /// The egress-interface clause for rule construction. The kernel
+    /// matches the egress interface per packet (the ip-rule per-oif
+    /// tables measured 2026-12-09), so scoped rules need NO runtime
+    /// chain-switching — stateless per-packet matching.
+    fn out_iface(self) -> Option<&'static str> {
+        match self {
+            Scope::Any => None,
+            Scope::Wifi => Some("wlan+"),
+            Scope::Cell => Some("rmnet+"),
+        }
+    }
+
+    /// Parse the CLI value for `--network` (case-insensitive).
+    fn parse(s: &str) -> Option<Scope> {
+        match s.to_ascii_lowercase().as_str() {
+            "any" => Some(Scope::Any),
+            "wifi" => Some(Scope::Wifi),
+            "cell" | "cellular" => Some(Scope::Cell),
+            _ => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Scope::Any => "any",
+            Scope::Wifi => "wifi",
+            Scope::Cell => "cell",
+        }
+    }
+}
+
 /// Persisted block-list entry. The uid is saved so a rule whose package
 /// was uninstalled can still be deleted by uid (uids are reused by new
-/// installs — a stale rule must never outlive its package).
+/// installs — a stale rule must never outlive its package). `network`
+/// is the per-network scope (owner-approved 2026-12-09); it defaults to
+/// Any so pre-scope state files load unchanged (serde default).
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) struct Blocked {
     pub package: String,
     pub uid: u32,
+    #[serde(default)]
+    pub network: Scope,
 }
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
@@ -156,17 +218,26 @@ fn run_iptables(binary: &str, args: &[&str]) -> (bool, String) {
 /// Both stacks — the v6 lane is not optional (a v4-only block leaks).
 const STACKS: [&str; 2] = ["iptables", "ip6tables"];
 
-fn rule_args(uid: u32, verb: &str) -> Vec<String> {
-    vec![
+fn rule_args(uid: u32, verb: &str, scope: Scope) -> Vec<String> {
+    let mut args = vec![
         verb.to_string(),
         CHAIN.to_string(),
         "-m".to_string(),
         "owner".to_string(),
         "--uid-owner".to_string(),
         uid.to_string(),
-        "-j".to_string(),
-        "REJECT".to_string(),
-    ]
+    ];
+    // The scoped clause rides INSIDE the rule (probe 2026-12-09: the -v
+    // listing shows `out wlan+` / `out rmnet+` in the rule itself) —
+    // stateless per-packet interface matching, same order as probed:
+    // -A rma_fw -m owner --uid-owner N -o <iface> -j REJECT.
+    if let Some(iface) = scope.out_iface() {
+        args.push("-o".to_string());
+        args.push(iface.to_string());
+    }
+    args.push("-j".to_string());
+    args.push("REJECT".to_string());
+    args
 }
 
 /// Ensure the chain exists and is hooked first in OUTPUT (idempotent).
@@ -189,21 +260,21 @@ fn ensure_chain() -> Result<(), String> {
 }
 
 /// Check (with -C) whether the uid rule exists on one stack.
-fn rule_exists(stack: &str, uid: u32) -> bool {
-    let args: Vec<String> = rule_args(uid, "-C");
+fn rule_exists(stack: &str, uid: u32, scope: Scope) -> bool {
+    let args: Vec<String> = rule_args(uid, "-C", scope);
     let refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let (ok, _) = run_iptables(stack, &refs);
     ok
 }
 
 /// Add or remove the uid rule on one stack; idempotent on both paths.
-fn rule_set(stack: &str, uid: u32, add: bool) -> Result<(), String> {
+fn rule_set(stack: &str, uid: u32, scope: Scope, add: bool) -> Result<(), String> {
     let verb = if add { "-A" } else { "-D" };
-    let want = rule_exists(stack, uid);
+    let want = rule_exists(stack, uid, scope);
     if add == want {
         return Ok(());
     }
-    let args = rule_args(uid, verb);
+    let args = rule_args(uid, verb, scope);
     let refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let (ok, err) = run_iptables(stack, &refs);
     if !ok && !(add && err.contains("Chain already exists")) {
@@ -253,11 +324,11 @@ pub fn reapply() {
                 let mut ok = true;
                 if uid != entry.uid {
                     for stack in STACKS {
-                        let _ = rule_set(stack, entry.uid, false);
+                        let _ = rule_set(stack, entry.uid, entry.network, false);
                     }
                 }
                 for stack in STACKS {
-                    if let Err(e) = rule_set(stack, uid, true) {
+                    if let Err(e) = rule_set(stack, uid, entry.network, true) {
                         eprintln!("rootzd: firewall reapply: {e}");
                         ok = false;
                     }
@@ -266,13 +337,17 @@ pub fn reapply() {
                     if uid != entry.uid {
                         changed = true;
                     }
-                    kept.push(Blocked { package: entry.package.clone(), uid });
+                    kept.push(Blocked {
+                        package: entry.package.clone(),
+                        uid,
+                        network: entry.network,
+                    });
                 }
             }
             _ => {
                 // Uninstalled (or never-touch) → remove every stale rule.
                 for stack in STACKS {
-                    let _ = rule_set(stack, entry.uid, false);
+                    let _ = rule_set(stack, entry.uid, entry.network, false);
                 }
                 changed = true;
             }
@@ -290,7 +365,7 @@ pub fn reapply() {
     }
 }
 
-fn block(pkg: &str) -> i32 {
+fn block(pkg: &str, scope: Scope) -> i32 {
     if !crate::apps::valid_pkg(pkg) {
         eprintln!("rootzd: invalid package name {pkg:?}");
         return 2;
@@ -309,9 +384,20 @@ fn block(pkg: &str) -> i32 {
         eprintln!("rootzd: firewall: {e}");
         return 1;
     }
+    // Rescoping an existing block: the previous scope's rules must go
+    // first (both stacks, old scope) — e.g. wifi→any must not leave the
+    // wifi-only rule behind alongside the new broader one, and
+    // any→wifi must remove the all-networks rule.
     let mut failed = false;
+    if let Some(existing) = load_state().blocked.iter().find(|b| b.package == pkg) {
+        if existing.network != scope {
+            for stack in STACKS {
+                let _ = rule_set(stack, uid, existing.network, false);
+            }
+        }
+    }
     for stack in STACKS {
-        if let Err(e) = rule_set(stack, uid, true) {
+        if let Err(e) = rule_set(stack, uid, scope, true) {
             eprintln!("rootzd: firewall: {e}");
             failed = true;
         }
@@ -322,13 +408,24 @@ fn block(pkg: &str) -> i32 {
     let mut state = load_state();
     if let Some(existing) = state.blocked.iter_mut().find(|b| b.package == pkg) {
         existing.uid = uid;
+        existing.network = scope;
     } else {
-        state.blocked.push(Blocked { package: pkg.to_string(), uid });
+        state.blocked.push(Blocked {
+            package: pkg.to_string(),
+            uid,
+            network: scope,
+        });
     }
     state.blocked.sort_by(|a, b| a.package.cmp(&b.package));
     let rc = save_state(&state);
-    audit::event(&format!("firewall block {pkg} uid={uid}"));
-    println!("{pkg} blocked (uid {uid}, IPv4 + IPv6)");
+    audit::event(&format!(
+        "firewall block {pkg} uid={uid} network={}",
+        scope.label()
+    ));
+    println!(
+        "{pkg} blocked (uid {uid}, IPv4 + IPv6, network: {})",
+        scope.label()
+    );
     rc
 }
 
@@ -346,10 +443,11 @@ fn allow(pkg: &str) -> i32 {
     let mut failed = false;
     // Remove by the CURRENT uid first; if the uid drifted, also sweep the
     // saved one. Uninstalled packages have no current uid — the saved
-    // rule is exactly what must go.
+    // rule is exactly what must go. The saved scope decides WHICH rule
+    // goes (the entry's own network).
     for uid in [uid_of(pkg), Some(entry.uid)].into_iter().flatten() {
         for stack in STACKS {
-            if let Err(e) = rule_set(stack, uid, false) {
+            if let Err(e) = rule_set(stack, uid, entry.network, false) {
                 eprintln!("rootzd: firewall: {e}");
                 failed = true;
             }
@@ -359,7 +457,11 @@ fn allow(pkg: &str) -> i32 {
         return 1;
     }
     let rc = save_state(&state);
-    audit::event(&format!("firewall allow {pkg} (was uid={})", entry.uid));
+    audit::event(&format!(
+        "firewall allow {pkg} (was uid={}, network={})",
+        entry.uid,
+        entry.network.label()
+    ));
     println!("{pkg} unblocked");
     rc
 }
@@ -374,8 +476,9 @@ fn list(json: bool) -> i32 {
                 serde_json::json!({
                     "package": b.package.clone(),
                     "uid": b.uid,
-                    "rules_v4": rule_exists("iptables", b.uid),
-                    "rules_v6": rule_exists("ip6tables", b.uid),
+                    "network": b.network.label(),
+                    "rules_v4": rule_exists("iptables", b.uid, b.network),
+                    "rules_v6": rule_exists("ip6tables", b.uid, b.network),
                 })
             })
             .collect();
@@ -385,23 +488,55 @@ fn list(json: bool) -> i32 {
             println!("no blocked packages");
         }
         for b in &state.blocked {
-            let v4 = if rule_exists("iptables", b.uid) { "v4✓" } else { "v4✗" };
-            let v6 = if rule_exists("ip6tables", b.uid) { "v6✓" } else { "v6✗" };
-            println!("{} uid={} {} {}", b.package, b.uid, v4, v6);
+            let v4 = if rule_exists("iptables", b.uid, b.network) { "v4✓" } else { "v4✗" };
+            let v6 = if rule_exists("ip6tables", b.uid, b.network) { "v6✓" } else { "v6✗" };
+            println!(
+                "{} uid={} [{}] {} {}",
+                b.package,
+                b.uid,
+                b.network.label(),
+                v4,
+                v6
+            );
         }
     }
     0
 }
 
-/// `rootzd firewall block|allow|list [--json]` — local CLI entry (main.rs).
+/// `rootzd firewall block|allow|list [--json] [--network any|wifi|cell]`
+/// — local CLI entry (main.rs). The `--network` flag scopes a block to
+/// one egress family (owner-approved v1 design 2026-12-09); it defaults
+/// to Any (every network — today's behavior).
 pub fn cli(args: &[String]) -> i32 {
     let Some(op) = args.first() else {
         eprintln!("rootzd: firewall needs block|allow|list");
         return 2;
     };
+    // --network <value> (space form) or --network=<value> — only the
+    // block op consumes it.
+    let network_value: Option<String> = args
+        .iter()
+        .position(|a| a == "--network")
+        .and_then(|i| args.get(i + 1).cloned())
+        .or_else(|| {
+            args.iter()
+                .find_map(|a| a.strip_prefix("--network=").map(|s| s.to_string()))
+        });
     match op.as_str() {
         "block" => match args.get(1) {
-            Some(p) => block(p),
+            Some(p) => {
+                let scope = match network_value.as_deref() {
+                    None => Scope::Any,
+                    Some(v) => match Scope::parse(v) {
+                        Some(s) => s,
+                        None => {
+                            eprintln!("rootzd: unknown network scope {v:?} (any|wifi|cell)");
+                            return 2;
+                        }
+                    },
+                };
+                block(p, scope)
+            }
             None => {
                 eprintln!("rootzd: firewall block needs a package name");
                 2
@@ -455,8 +590,8 @@ mod tests {
     #[test]
     fn state_roundtrip_and_sort() {
         let mut st = FirewallState::default();
-        st.blocked.push(Blocked { package: "b.app".into(), uid: 2 });
-        st.blocked.push(Blocked { package: "a.app".into(), uid: 1 });
+        st.blocked.push(Blocked { package: "b.app".into(), uid: 2, network: Scope::Wifi });
+        st.blocked.push(Blocked { package: "a.app".into(), uid: 1, network: Scope::Any });
         let json = serde_json::to_string(&st).unwrap();
         let back: FirewallState = serde_json::from_str(&json).unwrap();
         assert_eq!(back, st);
@@ -465,16 +600,62 @@ mod tests {
     }
 
     #[test]
+    fn old_state_loads_as_any() {
+        // Pre-scope state files (2026-11-28 … 2026-12-09) carry no
+        // `network` field — they must deserialize as Scope::Any and keep
+        // working unchanged (serde default, backwards compatible).
+        let old = r#"{"blocked":[{"package":"app.evonext.debug","uid":10263}]}"#;
+        let st: FirewallState = serde_json::from_str(old).unwrap();
+        assert_eq!(st.blocked.len(), 1);
+        assert_eq!(st.blocked[0].package, "app.evonext.debug");
+        assert_eq!(st.blocked[0].uid, 10263);
+        assert_eq!(st.blocked[0].network, Scope::Any);
+    }
+
+    #[test]
     fn rule_args_shape() {
-        // The exact argv the measured probe validated on redfin:
-        // -A rma_fw -m owner --uid-owner N -j REJECT (and -C/-D forms).
-        let a = rule_args(10263, "-A");
+        // The exact argv the measured probes validated on redfin
+        // (2026-11-28 unscoped; 2026-12-09 scoped — the -v listing shows
+        // `out wlan+` / `out rmnet+` riding in the rule):
+        // -A rma_fw -m owner --uid-owner N -j REJECT (Any: no -o clause).
+        let a = rule_args(10263, "-A", Scope::Any);
         assert_eq!(
             a,
             vec!["-A", "rma_fw", "-m", "owner", "--uid-owner", "10263", "-j", "REJECT"]
         );
-        let c = rule_args(0, "-C");
+        let c = rule_args(0, "-C", Scope::Any);
         assert_eq!(c[0], "-C");
         assert_eq!(c[5], "0");
+        // Scoped forms: the -o clause sits between the uid and the
+        // target, exactly as probed.
+        let w = rule_args(10263, "-A", Scope::Wifi);
+        assert_eq!(
+            w,
+            vec!["-A", "rma_fw", "-m", "owner", "--uid-owner", "10263", "-o", "wlan+", "-j", "REJECT"]
+        );
+        let cell = rule_args(10263, "-D", Scope::Cell);
+        assert_eq!(
+            cell,
+            vec!["-D", "rma_fw", "-m", "owner", "--uid-owner", "10263", "-o", "rmnet+", "-j", "REJECT"]
+        );
+    }
+
+    #[test]
+    fn scope_parse_and_labels() {
+        // CLI parsing (case-insensitive; cell/cellular aliases).
+        assert_eq!(Scope::parse("any"), Some(Scope::Any));
+        assert_eq!(Scope::parse("wifi"), Some(Scope::Wifi));
+        assert_eq!(Scope::parse("WiFi"), Some(Scope::Wifi));
+        assert_eq!(Scope::parse("cell"), Some(Scope::Cell));
+        assert_eq!(Scope::parse("CELLULAR"), Some(Scope::Cell));
+        assert_eq!(Scope::parse("ssids"), None); // v2 territory, invalid in v1
+        assert_eq!(Scope::parse(""), None);
+        assert_eq!(Scope::Any.label(), "any");
+        assert_eq!(Scope::Wifi.label(), "wifi");
+        assert_eq!(Scope::Cell.label(), "cell");
+        // The egress clause per scope (probed forms, design doc §1).
+        assert_eq!(Scope::Any.out_iface(), None);
+        assert_eq!(Scope::Wifi.out_iface(), Some("wlan+"));
+        assert_eq!(Scope::Cell.out_iface(), Some("rmnet+"));
     }
 }
