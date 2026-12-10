@@ -104,7 +104,11 @@ system,
 - We scan the phone's installed user apps, not store uploads.
 
 ## 3. Attribution + legal (open)
-- App UI credit (§2) + the `/about` web mention: this lane, next task.
+- App UI credit (§2 — live in TrackersScreen: database panel rows
+  + the results footer) + the SITWIDE WEB FOOTER credit in
+  Base.astro (there is no /about page — the footer-bottom bar, next to
+  the copyright/API line, is the crawlable attribution home; proper
+  noun + license name, untranslated per the glossary). Both live.
 - Residual legal check with the org (etip@exodus-privacy.eu.org), owner-
   gated, before blessing the first production sync
   (`docs/HANDOFF-2026-12-10-trackers-api-reply.md` §3).

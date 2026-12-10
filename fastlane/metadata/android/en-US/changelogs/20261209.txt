@@ -10,3 +10,11 @@ applying to all networks, unchanged. The Firewall screen now shows
 the active network and the rules that currently apply. New
 permission this release: "access network state" (to detect the
 active network for the VPN tier's re-arm).
+
+Tracker scan: find the analytics and advertising SDKs embedded in
+your installed apps, on-device, matched against the public Exodus
+Privacy tracker database (432 signatures) served through our own
+mirror. Scans the code of every installed user app — the results list
+which apps carry which trackers, and the rest come back clean. The
+matching rule is identical to Exodus's own analyzer; nothing is
+uploaded, and no new permissions are needed.
