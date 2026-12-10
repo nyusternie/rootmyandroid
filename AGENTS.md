@@ -966,6 +966,55 @@ The house pattern is `ConfirmSheet` (App.tsx): a bottom-sheet Modal
 buttons. OS dialogs stay reserved for OS actions (Uninstall stays the
 system's own dialog — that one is the OS's, not ours).**
 
+## Tracker scanner (live)
+
+Shipped 2026-12-10, live-verified on redfin with PARITY against
+Exodus's own reports. Full design + build record:
+docs/HANDOFF-2026-12-10-tracker-scanner-design.md; api-lane mirror
+contract: docs/HANDOFF-2026-12-10-trackers-api-reply.md (the reply
+accepting their `GET /v1/trackers` mirror as-built).
+
+- **Data source**: `GET https://rootmyandroid.com/v1/trackers` (the
+  api lane's mirror of Exodus Privacy's DB; `version` = sha256 of the
+  exact source payload bytes — single-compare cache validation; a 503
+  or network failure keeps the last copy). Bulk carries 432 entries
+  sans descriptions; detail per id.
+- **Matching rule (VERIFIED against exodus-core
+  `exodus_core/analysis/static_analysis.py`, 2026-12-10 — never from
+  field shape)**: `code_signature` is a REGEX compiled as-is and
+  searched UNANCHORED over each class name in SLASH form
+  (`com/databerries/Foo`); signatures with len <= 3 are skipped by
+  their own guard; dot-form DB sigs match slash-form names because
+  the regex dot eats the separator; `network_signature` is NEVER used
+  in static detection (display metadata only). Live-DB survey: only
+  `.` and `|` metachars, 4 empty sigs (skipped by the guard).
+- **Dex walk (BYTE-VERIFIED on a real 13 MB dex)**: header uint32s —
+  string_ids_off@60, type_ids_size@64, type_ids_off@68,
+  class_defs_size@96, class_defs_off@100 (little-endian) →
+  class_defs[i].class_idx → type_ids → string_ids → uleb128-length +
+  NUL-terminated MUTF-8 `Lname;` descriptor → slash-form name.
+  DEFINED classes only (their dexdump-text regex also leaks referenced
+  classes; a real SDK must define classes in the app's dex).
+- **Code map**: TS spec twin `apps.ts` (`parseTrackersJson`,
+  `matchTrackers`, `parseTrackerScanResult` — jest-pinned; the
+  executable spec) + Kotlin `TrackersScannerModule.kt` (dex reader,
+  per-sig match 1:1, per-app errors never fatal, ZipFile ENTRY streams
+  only — never a whole APK into memory) + the SOUND literal-run
+  corpus prefilter (every match must contain the sig's longest
+  dot-free run verbatim; indexOf intrinsics over the joined corpus;
+  exotic-metachar sigs fall back to the full scan — ~200M regex
+  calls become a ~30 s scan of 23 apps). UI: TrackersScreen + Device
+  hub tile + useTrackers (DB fetched once per app session).
+- **Attribution (AGPL)**: app panel rows + results footer; sitewide
+  web footer credit in Base.astro (no /about page exists).
+- **Parity proof**: our scan vs Exodus's own reports — F-Droid
+  (report 798882): ACRA = ACRA; DashPay Wallet (report 800487):
+  AppsFlyer, CrashLytics, Google Firebase Analytics — exact matches.
+- **Follow-ups (recorded)**: cross-session DB cache keyed on
+  `version`; embedded-APK (apk-inside-apk) recursion; the legal
+  check with etip@exodus-privacy.eu.org — owner-gated, before
+  blessing the first production sync.
+
 ## Rootz app (live)
 
 
@@ -1218,8 +1267,107 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
-## Next builds — M3 + components SHIPPED 2026-12-01→09; Support
-emails admin lane HANDED OFF + Feature A web lane (A0) SHIPPED 2026-12-09
+## Next builds — per-network firewall + tracker scanner SHIPPED
+2026-12-10; M3 + components SHIPPED 2026-12-01→09; Support emails admin
+lane HANDED OFF + Feature A web lane (A0) SHIPPED 2026-12-09
+
+**SESSION STATE 2026-12-10 — PER-NETWORK FIREWALL v1 + TRACKER SCANNER,
+BOTH SHIPPED AND LIVE-VERIFIED ON REDFIN; v26.12.9 CUT BUT UNTAGGED
+(owner: "no release yet").**
+
+(1) **Per-network firewall v1** (owner approved the design same-day:
+docs/HANDOFF-2026-12-09-per-network-firewall-design.md). rootzd
+`firewall block <pkg> [--network any|wifi|cell]` — scoped rules are
+STATELESS per-packet interface matches (wifi `-o wlan+`, cell `-o
+rmnet+`, any = no `-o` clause; ALL forms probed on redfin on BOTH
+iptables stacks), `firewall.json` gains `network` with a serde default
+(old state loads as any, verified on-device), rescoping sweeps the old
+scope's rule first, never-block family invariant applies to every
+scope. App: AppsModule `rootzdFirewallBlock(pkg, network)` with a
+Kotlin-side scope WHITELIST (never free text into a su command); VPN
+tier per-scope lists (the original `vpn_blocked` prefs key IS the any
+scope — zero migration) + NetworkCallback re-arm on handover + the
+IDLE-ARMED state (a wifi-only rule while on cellular keeps the service
+alive waiting, it does not die and miss the switch); new permission
+`ACCESS_NETWORK_STATE`; App Manager sheet scope selector pills (All /
+Wi-Fi / Cellular), Firewall screen shows active network + effective
+"blocked right now". VERIFIED END-TO-END: binary probes 9/9 (incl.
+143 pkts/8.5 KB REJECTed live on the wifi rule; rescope sweep; a
+cell-scoped rule passes wifi traffic untouched), then module
+v26.12.9/versionCode 9 + app 26.12.9/20261209 rolled to redfin,
+REBOOT, relay tunnel re-established on its own, and the APP-DRIVEN
+scoped block through the real UI (sheet pill Wi-Fi → block → kernel
+`-o wlan+` rules + module state `network:"wifi"` → unblock → clean).
+VPN tier scope logic is jest-covered but not hand-driven (root tier
+owns the display on rooted phones by design). Versions: app 26.12.9 +
+changelog `20261209.txt`; rootzd module.prop v26.12.9/9 AND
+`apps/rootzd/Cargo.toml` 26.12.9 — **the module zip NAME tracks the
+Crate.toml version (scripts/package-rootzd-module.sh), which my first
+bump missed: module.prop alone left the prerelease asset named
+v26.12.3 while carrying v26.12.9 content; fixed in 35ce29d** (lock
+synced via blackhost `cargo check --locked`).
+
+(2) **Tracker scanner — designed, built, verified in ONE session**
+(owner order: "YES! start the tracker scanner"). Data source: the api
+lane's mirror `GET /v1/trackers` (reviewed + accepted —
+docs/HANDOFF-2026-12-10-trackers-api-reply.md; `version` = sha256 of
+the exact source bytes, verified byte-exact live). MATCHING RULE
+VERIFIED against Exodus's own matcher source (exodus-core
+`static_analysis.py`, never from field shape): code_signature is a
+REGEX compiled as-is and searched UNANCHORED over each class name in
+SLASH form; signatures with len <= 3 are skipped by their own guard;
+the dot-form DB sigs match slash-form classes because the regex dot
+eats the separator; `network_signature` is NEVER used in static
+detection; live-DB survey: only `.` and `|` metachars, 4 empty sigs.
+The dex reader was BYTE-VERIFIED before writing it (real 13 MB dex on
+redfin: header layout, five region-contiguity checks, the
+class_defs→type_ids→string_ids walk resolving class_defs[0] to
+"L_COROUTINE/ArtificialStackFrames;"). Defined-classes-only is a
+deliberate refinement (their dexdump-text regex also leaks referenced
+classes; a real SDK must define classes in the app's dex).
+IMPLEMENTATION: pure TS spec twin in apps.ts (`parseTrackersJson`,
+`matchTrackers`, `parseTrackerScanResult` — jest-pinned 70/70) +
+Kotlin TrackersScannerModule (reads every `classes*.dex` of base+
+splits via ZipFile entry streams — never a whole APK into memory —
+walks the dex, matches per-sig 1:1, per-app errors recorded never
+fatal) + a SOUND literal-run corpus prefilter (every match must
+contain the sig's longest dot-free run verbatim; indexOf intrinsics
+over the joined corpus; exotic-metachar sigs fall back to full scan —
+turns ~200M regex calls into a ~30 s scan of 23 apps) + useTrackers
+hook + TrackersScreen + Device hub tile. AGPL attribution: rows in the
+database panel + a results footer in the app, and the SITWIDE WEB
+FOOTER credit in Base.astro (there is NO /about page — footer-bottom
+next to the copyright line is the attribution home; live in
+production). VERIFIED LIVE: 23 user apps scanned on redfin — DashPay
+mainnet+testnet (AppsFlyer, Google CrashLytics, Google Firebase
+Analytics), F-Droid (ACRA), DropSauce (ACRA), 19 clean — and **PARITY
+CONFIRMED against Exodus's own reports**: F-Droid report 798882 =
+ACRA; DashPay report 800487 = the same three trackers, exact match.
+Follow-ups recorded in docs/HANDOFF-2026-12-10-tracker-scanner-
+design.md: cross-session DB cache keyed on `version`, embedded-APK
+recursion, and the legal check with etip@exodus-privacy.eu.org
+(owner-gated) before blessing the first production sync.
+
+(3) **Build-lane lessons (2026-12-10):** android.yml has
+`cancel-in-progress: true` on its concurrency group — a second
+dispatch on the same ref CANCELS the running build (my step-2 compile
+gate died that way; the next dispatch then covers everything). After
+a reboot the phone sits at a SECURE keyguard with user 0
+RUNNING_LOCKED — adb can do root work but apps will not launch until
+the owner unlocks (CE storage). Smoke-build pipeline (all proven):
+CI assets → blackhost curl → scp to the workstation → USB
+`adb push` + `pm install -r` (sha256 verified at every hop).
+Gates at session end: jest 70/70, tsc clean, eslint 0 errors, gate-10
+68/0, android.yml green at c6a3d85, web CI green (footer credit
+verified in production HTML).
+
+(4) **Queue after 2026-12-10:** v26.12.9 release tag — HELD by owner
+("no release yet"; the train carries per-network firewall + tracker
+scan); GA owner eyeball → version bump per rule 10; Rootz logo rounds
+(NanoGPT top-up pending + WHERE the key lives — rule 11 wants two
+copies; `gen-image.py` is not on this host); F-Droid bot watch for
+the 26.12.3 append (metadata still shows 26.11.30 as of 2026-12-10;
+MR lane is the escalation path).
 
 **NEXT SESSION — owner order 2026-12-09 (verbatim): "in the next
 session, we need to start managing our Support Chat emails in
@@ -1315,17 +1463,19 @@ PUBLIC 2026-12-07 (26.11.30), v26.12.3 tagged 2026-12-09 — see the
 F-Droid section above for the full state incl. the keep-old-releases
 standing rule. Gates at session end: jest 63/63, tsc clean, eslint 0
 errors, gate-10 64/0, android.yml green at the tag.
-REMAINING queue: per-network firewall rules (needs a redfin window +
-interface measurements), tracker scanner — DB SOURCE RULED 2026-12-09:
-MIRROR Exodus Privacy's tracker DB on our infra (owner picked it from
-bundle/fetch/mirror/hybrid after the Exodus explanation; api-lane request
-delivered as docs/HANDOFF-2026-12-09-tracker-scanner-db.md with the
-measured facts: 432 trackers, 572 KB, no conditional-request headers,
-AGPL-3.0 platform/ETIP — attribution obligations recorded; domain is
-exodus-privacy.eu.org), GA owner eyeball → version bump per rule 10,
-Rootz logo possibly further rounds, fdroid bot watch for the 26.12.3
-bump (MR lane is the escalation path if the bot stalls — both lanes
-are sanctioned by fdroiddata's own template).
+REMAINING queue at the time (ALL RESOLVED 2026-12-10 — see the session
+state above): per-network firewall rules — SHIPPED + VERIFIED; tracker
+scanner — the DB SOURCE was RULED 2026-12-09 (MIRROR Exodus Privacy's
+tracker DB on our infra; owner picked it from bundle/fetch/mirror/
+hybrid after the Exodus explanation; api-lane request
+docs/HANDOFF-2026-12-09-tracker-scanner-db.md; measured facts: 432
+trackers, 572 KB, no conditional-request headers, AGPL-3.0
+platform/ETIP, domain exodus-privacy.eu.org) and the scanner itself
+SHIPPED + PARITY-VERIFIED 2026-12-10. Still open after that: GA owner
+eyeball → version bump per rule 10, Rootz logo possibly further
+rounds, fdroid bot watch for the 26.12.3 bump (MR lane is the
+escalation path if the bot stalls — both lanes are sanctioned by
+fdroiddata's own template).
 
 **SESSION STATE 2026-12-01:** the NOWPayments payout API key is
 stored two-copy per rule 11 (blackhost `/root/.nowpayments/api-key`,
@@ -1392,10 +1542,11 @@ cargo 77/77, jest 37/37, gate-10 40/0). Version 26.12.2 + changelog
 committed (release tag pending). Owner UI rulings this session:
 `Alert.alert` banned forever (ConfirmSheet house pattern); async
 buttons disable AND dim (opacity 0.5) with Working…/Clearing…
-feedback. REMAINING of the big four: components manager (next),
-per-network rules (needs redfin interface measurements), tracker
-scanner (BLOCKED on owner's DB-sourcing call: Exodus Privacy standard
-source, bundled vs fetched, licensing).
+feedback. REMAINING of the big four AT THE TIME: components manager
+(next), per-network rules, tracker scanner — ALL THREE since shipped
+(components 2026-12-04; firewall + scanner 2026-12-10, see the
+session state at the top of this section; the scanner's DB-sourcing
+call was ruled 2026-12-09: mirror Exodus on our infra).
 
 Three product features ordered at session end (full brief in
   `docs/HANDOFF-2026-11-28-SESSION-END.md`); SCOPING RULED 2026-11-28
@@ -1410,7 +1561,13 @@ Three product features ordered at session end (full brief in
    app data) applies unconditionally.
 2. **Firewall and Package Control** — per-app network control + package
    state management. Root tier = iptables via rootzd (verify on-device
-   behavior first — rule 3); non-root tier = VpnService-based. Constraints:
+   behavior first — rule 3); non-root tier = VpnService-based.
+   [STATUS: the base firewall SHIPPED 2026-11-29; the PER-NETWORK v1
+   (All/Wi-Fi/Cellular scoping, design doc
+   docs/HANDOFF-2026-12-09-per-network-firewall-design.md) SHIPPED +
+   live-verified 2026-12-10 — see the session state at the top of the
+   Next builds section. SSID profiles are v2 (needs location
+   permission — owner deferral).] Constraints:
    `iptables` IS a gated verb since 2026-11-28 (DANGEROUS, always/deny
    only — added to all three guard mirrors + tests; ships in the next
    daemon release; `ip6tables`/`nft` NOT yet ruled — ask before
