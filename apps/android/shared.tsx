@@ -32,12 +32,16 @@ import {
   effectiveBlocked,
   isBlockedOnScope,
   parseRootzdFirewallList,
+  parseTrackersJson,
+  parseTrackerScanResult,
   parseVpnStateJson,
   parseVpnStatsJson,
   type AppDetail,
   type AppEntry,
   type FirewallBlocked,
   type FirewallScope,
+  type TrackerDb,
+  type TrackerScan,
   type VpnState,
   type VpnStats,
 } from './apps';
@@ -49,7 +53,15 @@ export type Tab = 'scan' | 'device' | 'files' | 'account';
 
 /** Device-tab sub-screens: the hub grid opens any of these full screens;
  * each carries its own "‹ Device" back row. */
-export type DeviceScreen = 'hub' | 'apps' | 'firewall' | 'cleanup' | 'corpses' | 'components' | 'rootrom';
+export type DeviceScreen =
+  | 'hub'
+  | 'apps'
+  | 'firewall'
+  | 'cleanup'
+  | 'corpses'
+  | 'components'
+  | 'rootrom'
+  | 'trackers';
 
 /**
  * The active Material 3 scheme's role values — the JS side of the token
@@ -572,6 +584,70 @@ export const VpnFirewallModule = NativeModules.VpnFirewallModule as
       vpnConsentStatus(): Promise<string>;
     }
   | undefined;
+
+// Native module (android/app/.../TrackersScannerModule.kt): the tracker
+// scanner (owner order 2026-12-10). Takes the slim signature array (the
+// parsed /v1/trackers mirror payload — apps.ts parseTrackersJson — so the
+// ENVELOPE is validated before any signature reaches a regex) and scans
+// the defined dex classes of every installed user app. Returns a JSON
+// string parsed by parseTrackerScanResult. Undefined under jest; every
+// call is optional-chained.
+export const TrackersScannerModule = NativeModules.TrackersScannerModule as
+  | { scanTrackers(trackersJson: string): Promise<string> }
+  | undefined;
+
+/** The tracker scanner state: the DB (fetched once per app session —
+ * 17 KB gzipped; a cross-session file cache is a recorded v1 follow-up,
+ * the /v1/trackers `version` hash is the compare key when it lands)
+ * plus the last scan result. The scan itself is the native module's
+ * thread — never the JS thread. */
+export function useTrackers() {
+  const [db, setDb] = useState<TrackerDb | null>(null);
+  const [dbStatus, setDbStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const [scan, setScan] = useState<TrackerScan | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const loadDb = () => {
+    if (dbStatus === 'loading') return;
+    setDbStatus('loading');
+    setMessage('');
+    fetch(`${API_BASE}/trackers`)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((text) => {
+        const parsed = parseTrackersJson(text);
+        if (!parsed) throw new Error('bad payload');
+        setDb(parsed);
+        setDbStatus('ready');
+      })
+      .catch(() => {
+        setDbStatus('failed');
+        setMessage('Could not load the tracker database. Check your connection and try again.');
+      });
+  };
+
+  const runScan = () => {
+    if (!db || scanning) return;
+    setScanning(true);
+    setMessage('');
+    setScan(null);
+    const slim = JSON.stringify(
+      db.trackers.map((t) => ({ id: t.id, name: t.name, code_signature: t.code_signature })),
+    );
+    Promise.resolve(TrackersScannerModule?.scanTrackers?.(slim))
+      .then((out) => {
+        const parsed = parseTrackerScanResult(out);
+        if (!parsed) throw new Error('bad scan result');
+        setScan(parsed);
+      })
+      .catch(() => {
+        setMessage('The scan failed.');
+      })
+      .finally(() => setScanning(false));
+  };
+
+  return { db, dbStatus, loadDb, scan, scanning, runScan, message };
+}
 
 export function useRootzInstaller() {
   const [status, setStatus] = useState<RootzStatus | null>(null);

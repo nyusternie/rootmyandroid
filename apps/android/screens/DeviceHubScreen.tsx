@@ -108,6 +108,11 @@ export function DeviceHubScreen({
           desc="See what is blocked from the network right now, on the root tier or the local VPN tier."
           onPress={() => onOpen('firewall')}
         />
+        <ToolRow
+          name="Tracker scan"
+          desc="Find the analytics and advertising SDKs embedded in your installed apps (Exodus Privacy database)."
+          onPress={() => onOpen('trackers')}
+        />
       </Panel>
       <Panel title="Storage">
         <ToolRow

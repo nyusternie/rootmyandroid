@@ -1088,3 +1088,67 @@ export function matchTrackers(
   }
   return hits;
 }
+
+/** One scanned app from the native TrackersScannerModule (Kotlin builds
+ * it; this parser validates the round trip — the established
+ * native-string-contract posture). */
+export interface TrackerScanApp {
+  package: string;
+  label: string;
+  own_app: boolean;
+  error: boolean;
+  hits: TrackerHit[];
+}
+
+/** The scanTrackers result contract. */
+export interface TrackerScan {
+  scanned: number;
+  results: TrackerScanApp[];
+  errors: string[];
+}
+
+/** Parse the native module's scan result. Deviations → null; invalid
+ * entries skipped, never invented. */
+export function parseTrackerScanResult(text: string | null | undefined): TrackerScan | null {
+  if (typeof text !== 'string' || text.length === 0) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof raw !== 'object' || raw === null) return null;
+  const b = raw as Record<string, unknown>;
+  if (b.ok !== true || typeof b.scanned !== 'number' || !Array.isArray(b.results)) return null;
+  const results: TrackerScanApp[] = [];
+  const errors: string[] = [];
+  const rawErrors = Array.isArray(b.errors) ? b.errors : [];
+  for (const pkg of rawErrors) {
+    if (typeof pkg === 'string' && pkg.length > 0) errors.push(pkg);
+  }
+  for (const e of b.results) {
+    if (typeof e !== 'object' || e === null) continue;
+    const r = e as Record<string, unknown>;
+    if (typeof r.package !== 'string' || r.package.length === 0) continue;
+    if (typeof r.label !== 'string' || r.label.length === 0) continue;
+    if (typeof r.own_app !== 'boolean') continue;
+    if (!Array.isArray(r.hits)) continue;
+    const hits: TrackerHit[] = [];
+    for (const h of r.hits) {
+      if (typeof h !== 'object' || h === null) continue;
+      const hh = h as Record<string, unknown>;
+      if (typeof hh.id !== 'number' || !Number.isInteger(hh.id) || hh.id <= 0) continue;
+      if (typeof hh.name !== 'string' || hh.name.length === 0) continue;
+      hits.push({ id: hh.id, name: hh.name });
+    }
+    results.push({
+      package: r.package,
+      label: r.label,
+      own_app: r.own_app,
+      error: r.error === true,
+      hits,
+    });
+  }
+  if (results.length === 0 && b.scanned !== 0) return null;
+  return { scanned: b.scanned, results, errors };
+}

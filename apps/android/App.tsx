@@ -75,6 +75,7 @@ import { DeviceHubScreen } from './screens/DeviceHubScreen';
 import { AppManagerScreen } from './screens/AppManagerScreen';
 import { ComponentsScreen } from './screens/ComponentsScreen';
 import { FirewallScreen } from './screens/FirewallScreen';
+import { TrackersScreen } from './screens/TrackersScreen';
 import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
@@ -240,6 +241,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'firewall' && (
             <FirewallScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'trackers' && (
+            <TrackersScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'cleanup' && (
             <CleanupScreen onBack={() => setDeviceScreen('hub')} />

@@ -38,6 +38,7 @@ import {
   isBlockedOnScope,
   parseTrackersJson,
   matchTrackers,
+  parseTrackerScanResult,
   sortAppsByLabel,
   summarizeApps,
   topCacheApps,
@@ -777,4 +778,62 @@ test('matchTrackers: the len<=3 guard is what keeps short sigs quiet', () => {
   // 4 chars passes the guard and matches as a regex.
   const four = [{ ...short[0], name: 'Four', code_signature: 'com.' }];
   expect(matchTrackers(['com/example/MainActivity'], four)).toEqual([{ id: 9, name: 'Four' }]);
+});
+
+test('parseTrackerScanResult parses the native contract, rejects honestly', () => {
+  const ok = parseTrackerScanResult(
+    JSON.stringify({
+      ok: true,
+      scanned: 2,
+      results: [
+        {
+          package: 'a.app',
+          label: 'A App',
+          own_app: false,
+          hits: [{ id: 1, name: 'Teemo' }],
+        },
+        { package: 'b.app', label: 'B App', own_app: true, error: true, hits: [] },
+      ],
+      errors: ['b.app'],
+    }),
+  )!;
+  expect(ok.scanned).toBe(2);
+  expect(ok.results).toHaveLength(2);
+  expect(ok.results[0].hits).toEqual([{ id: 1, name: 'Teemo' }]);
+  expect(ok.results[1].error).toBe(true);
+  expect(ok.errors).toEqual(['b.app']);
+  // A zero-scan with zero results is a REAL answer (no user apps).
+  expect(parseTrackerScanResult('{"ok":true,"scanned":0,"results":[],"errors":[]}')).toEqual({
+    scanned: 0,
+    results: [],
+    errors: [],
+  });
+  // But results claimed with zero entries is a deviation.
+  expect(parseTrackerScanResult('{"ok":true,"scanned":3,"results":[],"errors":[]}')).toBeNull();
+  // Contract deviations → null; invalid entries skipped.
+  expect(parseTrackerScanResult('')).toBeNull();
+  expect(parseTrackerScanResult(null)).toBeNull();
+  expect(parseTrackerScanResult('oops')).toBeNull();
+  expect(parseTrackerScanResult('{"ok":false}')).toBeNull();
+  const mixed = parseTrackerScanResult(
+    JSON.stringify({
+      ok: true,
+      scanned: 1,
+      results: [
+        { package: 'ok.app', label: 'Ok', own_app: false, hits: [{ id: 2, name: 'X' }] },
+        { package: '', label: 'No pkg', own_app: false, hits: [] },
+        { package: 'no.label', own_app: false, hits: [] },
+        { package: 'bad.hit', label: 'Bad Hit', own_app: false, hits: [{ id: 0, name: 'X' }] },
+        'garbage',
+      ],
+      errors: [7, 'e.app'],
+    }),
+  )!;
+  expect(mixed.results).toHaveLength(2);
+  // The valid app keeps its hit; bad.hit's INVALID HIT (id 0) is dropped
+  // while the structurally-valid app row survives with empty hits.
+  expect(mixed.results[0].hits).toEqual([{ id: 2, name: 'X' }]);
+  expect(mixed.results[1].package).toBe('bad.hit');
+  expect(mixed.results[1].hits).toEqual([]);
+  expect(mixed.errors).toEqual(['e.app']);
 });
