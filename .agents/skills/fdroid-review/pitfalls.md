@@ -163,3 +163,17 @@ feature can be installed and configured but never observed.
 notification, a widget) before writing a report; if it is invisible,
 pick another MR rather than shipping a review that cannot say whether the
 core works.
+
+## P20 — canvas/WebView app: uiautomator bounds are not hit areas (2026-12-09)
+
+**Symptom:** Naqbu's accessibility tree lists the title items and their
+bounds, but the reported bounds collapse to `[136,77][136,77]` for most
+nodes, and taps at the listed coordinates do nothing. The game is a
+Capacitor WebView drawing to a canvas; the semantics layer does not match
+the rendered hit areas.
+**Gate:** when taps do nothing but the app is alive, switch to keyboard
+input (DPAD/ENTER, TAB) and read the app's own key bindings from the
+upstream source at the recipe's commit. For Naqbu: `Ctrl+S` save,
+`Ctrl+X` save-and-title, `?` help, `M` messages, `i` pack, `c`
+incantations; the title binds `S`/`G`/`V`/`A`. Verify each screen by
+dumping the text, not by trusting coordinates.

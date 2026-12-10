@@ -899,6 +899,11 @@ launch — 24seven dropped) and P19 (probe that the core output is capturable
 — AODLed dropped) added).
 **!58486 was merged 2026-12-03T20:45:16Z** by linsui, 56 minutes after the
 test-request note — the first Root My Android release in F-Droid.
+`2026-12-10` (Naqbu !61269, note 4443574427 — a Capacitor WebView roguelike
+played by hand: character sheet, shops, a full run ending "Killed at 50 ft
+by a jackal", save/load round trip, `undetected=67 timeout=0`, 0 detections;
+P20 added — canvas/WebView UI needs keyboard events, not uiautomator
+coordinates).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 
