@@ -954,3 +954,137 @@ export const SHELL_COMPONENT_DENIAL =
 export function isShellComponentDenial(out: string): boolean {
   return out.includes(SHELL_COMPONENT_DENIAL);
 }
+
+// ---- Tracker scanner (Exodus Privacy mirror; the matching rule is
+// VERIFIED against the matcher source — docs/HANDOFF-2026-12-10-tracker-
+// scanner-design.md §1: exodus-core static_analysis.py compiles
+// code_signature as a REGEX and runs an unanchored search over each
+// DEFINED class name in slash form; signatures of length <= 3 are
+// skipped by their own guard; network_signature is never used in static
+// detection). The production matcher is Kotlin (TrackersScannerModule.kt
+// — it owns the parsed dex class sets); this TS twin is the executable
+// spec it mirrors 1:1, pinned by jest fixtures. ----
+
+/** One tracker entry from `GET /v1/trackers` (the api lane's mirror of
+ * the Exodus DB — the bulk payload, so `description`/`documentation`
+ * are detail-endpoint-only fields). */
+export interface TrackerEntry {
+  id: number;
+  name: string;
+  categories: string[];
+  /** The match rule as a REGEX (dot-form prefixes, pipe alternations —
+   * the live DB contains only `.` and `|` metacharacters, measured
+   * 2026-12-10). */
+  code_signature: string;
+  network_signature: string;
+  website: string;
+  creation_date: string;
+}
+
+/** The `/v1/trackers` envelope (docs/HANDOFF-2026-12-10-trackers-api-
+ * reply.md — version is the sha256 of the exact source payload bytes). */
+export interface TrackerDb {
+  version: string;
+  count: number;
+  source: string;
+  license: string;
+  attribution_url: string;
+  trackers: TrackerEntry[];
+}
+
+/** One detected tracker (the scan result per app). */
+export interface TrackerHit {
+  id: number;
+  name: string;
+}
+
+/** Parse the mirror's bulk payload. Contract deviations → null, invalid
+ * entries skipped, never invented (the established parser posture). */
+export function parseTrackersJson(text: string): TrackerDb | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof raw !== 'object' || raw === null) return null;
+  const b = raw as Record<string, unknown>;
+  if (
+    b.ok !== true ||
+    typeof b.version !== 'string' ||
+    b.version.length === 0 ||
+    typeof b.count !== 'number' ||
+    !Array.isArray(b.trackers)
+  ) {
+    return null;
+  }
+  const trackers: TrackerEntry[] = [];
+  for (const e of b.trackers) {
+    if (typeof e !== 'object' || e === null) continue;
+    const t = e as Record<string, unknown>;
+    const id = Number(t.id);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    if (typeof t.name !== 'string' || t.name.length === 0) continue;
+    const categories = Array.isArray(t.categories)
+      ? t.categories.filter((c): c is string => typeof c === 'string')
+      : [];
+    if (
+      typeof t.code_signature !== 'string' ||
+      typeof t.network_signature !== 'string' ||
+      typeof t.website !== 'string' ||
+      typeof t.creation_date !== 'string'
+    ) {
+      continue;
+    }
+    trackers.push({
+      id,
+      name: t.name,
+      categories,
+      code_signature: t.code_signature,
+      network_signature: t.network_signature,
+      website: t.website,
+      creation_date: t.creation_date,
+    });
+  }
+  if (trackers.length === 0) return null;
+  return {
+    version: b.version,
+    count: b.count,
+    source: typeof b.source === 'string' ? b.source : '',
+    license: typeof b.license === 'string' ? b.license : '',
+    attribution_url: typeof b.attribution_url === 'string' ? b.attribution_url : '',
+    trackers,
+  };
+}
+
+/** The match rule, 1:1 with exodus-core's detect_trackers_in_list
+ * (static_analysis.py): for every tracker whose code_signature is
+ * longer than 3 chars, compile it as a REGEX and run an unanchored
+ * search over every class name — first match wins. Class names arrive
+ * in SLASH form (`com/databerries/Foo` — the dexdump output form);
+ * the DB's dot-form signatures match because the regex dot eats the
+ * separator. Compile failures skip that tracker (never crash the
+ * scan); this is the executable spec the Kotlin matcher mirrors. */
+export function matchTrackers(
+  classes: Iterable<string>,
+  trackers: TrackerEntry[],
+): TrackerHit[] {
+  const hits: TrackerHit[] = [];
+  const classList = typeof classes === 'string' ? [] : Array.from(classes);
+  for (const t of trackers) {
+    if (t.code_signature.length <= 3) continue; // their own guard
+    let re: RegExp;
+    try {
+      re = new RegExp(t.code_signature);
+    } catch {
+      continue; // invalid regex → skip, never throw
+    }
+    for (const clazz of classList) {
+      if (re.test(clazz)) {
+        hits.push({ id: t.id, name: t.name });
+        break; // first match per tracker, like their return-on-first
+      }
+    }
+  }
+  return hits;
+}

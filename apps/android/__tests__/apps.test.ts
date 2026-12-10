@@ -36,6 +36,8 @@ import {
   vpnEffectiveFor,
   effectiveBlocked,
   isBlockedOnScope,
+  parseTrackersJson,
+  matchTrackers,
   sortAppsByLabel,
   summarizeApps,
   topCacheApps,
@@ -660,4 +662,119 @@ test('parseFsReadJson parses the LIVE redfin capture (fs read fixture)', () => {
   expect(Array.from(bytes!)).toEqual(Array.from('fs-live-test').map((c) => c.charCodeAt(0)));
   expect(looksBinary(bytes!)).toBe(false);
   expect(utf8Decode(bytes!)).toBe('fs-live-test');
+});
+
+// ---- Tracker scanner (Exodus mirror contracts + the match rule spec) ----
+
+// A live-shaped slice of GET /v1/trackers (docs/HANDOFF-2026-12-10-
+// trackers-api-reply.md): the envelope + entries incl. the two shapes
+// that matter — a pipe-alternation prefix sig (Teemo's, verbatim from
+// the DB) and an EMPTY signature (the DB carries 4 of those; Exodus's
+// own len<=3 guard skips them).
+const TRK_JSON = JSON.stringify({
+  ok: true,
+  version: 'a'.repeat(64),
+  count: 3,
+  source: 'Exodus Privacy',
+  license: 'AGPL-3.0',
+  attribution_url: 'https://exodus-privacy.eu.org/',
+  trackers: [
+    {
+      id: 1,
+      name: 'Teemo',
+      categories: ['Analytics', 'Location'],
+      code_signature: 'com.databerries.|com.geolocstation.',
+      network_signature: 'databerries.com',
+      website: 'https://databerries.com',
+      creation_date: '2019-11-28',
+    },
+    {
+      id: 2,
+      name: 'Dempty',
+      categories: [],
+      code_signature: '',
+      network_signature: '',
+      website: '',
+      creation_date: '2020-01-01',
+    },
+    {
+      id: 3,
+      name: 'Broken',
+      categories: ['Ads'],
+      code_signature: '[unclosed',
+      network_signature: '',
+      website: '',
+      creation_date: '2020-02-02',
+    },
+  ],
+});
+
+test('parseTrackersJson parses the live envelope, skips nothing valid', () => {
+  const db = parseTrackersJson(TRK_JSON)!;
+  expect(db.version).toHaveLength(64);
+  expect(db.count).toBe(3);
+  expect(db.source).toBe('Exodus Privacy');
+  expect(db.license).toBe('AGPL-3.0');
+  expect(db.attribution_url).toBe('https://exodus-privacy.eu.org/');
+  expect(db.trackers).toHaveLength(3);
+  expect(db.trackers[0].categories).toEqual(['Analytics', 'Location']);
+  // Contract deviations → null, never invented.
+  expect(parseTrackersJson('')).toBeNull();
+  expect(parseTrackersJson('oops')).toBeNull();
+  expect(parseTrackersJson('{"ok":false}')).toBeNull();
+  expect(parseTrackersJson('{"ok":true,"version":"v","count":1,"trackers":[]}')).toBeNull();
+  // Invalid entries are skipped, valid ones survive.
+  const mixed = parseTrackersJson(
+    JSON.stringify({
+      ok: true,
+      version: 'b'.repeat(64),
+      count: 1,
+      trackers: [
+        { id: 1, name: 'Ok Tracker', code_signature: 'com.ok.', network_signature: '', website: '', creation_date: '' },
+        { id: 0, name: 'Bad id', code_signature: 'x', network_signature: '', website: '', creation_date: '' },
+        { id: 2, name: '', code_signature: 'y', network_signature: '', website: '', creation_date: '' },
+        'garbage',
+      ],
+    }),
+  )!;
+  expect(mixed.trackers).toHaveLength(1);
+  expect(mixed.trackers[0].name).toBe('Ok Tracker');
+});
+
+test('matchTrackers: the exodus-core rule, 1:1 (design doc §1)', () => {
+  const db = parseTrackersJson(TRK_JSON)!;
+  // SLASH-form class names (the dexdump output form). The dot-form sig
+  // matches BECAUSE the regex dot eats the separator — not by literal
+  // prefix.
+  const classes = [
+    'com/databerries/GeofenceEvent',
+    'com/example/MainActivity',
+    'com/geolocstation/StationReport',
+  ];
+  const hits = matchTrackers(classes, db.trackers);
+  // Teemo hits (once — first match wins per tracker); Dempty is skipped
+  // by the len<=3 guard; Broken's sig is an invalid regex → skipped.
+  expect(hits).toEqual([{ id: 1, name: 'Teemo' }]);
+  // The pipe alternation matches either side.
+  expect(
+    matchTrackers(['com/geolocstation/Only'], db.trackers).map((h) => h.name),
+  ).toEqual(['Teemo']);
+  // A dot-form class name ALSO matches (both separators are literal
+  // dots) — but production classes always arrive slash-form.
+  expect(matchTrackers(['com.databerries.Dot'], db.trackers)).toHaveLength(1);
+  // No classes → no hits; no trackers → no hits.
+  expect(matchTrackers([], db.trackers)).toEqual([]);
+  expect(matchTrackers(classes, [])).toEqual([]);
+  // A non-matching class never hits.
+  expect(matchTrackers(['com/example/Plain'], db.trackers)).toEqual([]);
+});
+
+test('matchTrackers: the len<=3 guard is what keeps short sigs quiet', () => {
+  // A 2-char signature would substring-match EVERYTHING ('ex' is inside
+  // any 'com/example/…' class) — Exodus's own guard skips it.
+  const short = [{ ...parseTrackersJson(TRK_JSON)!.trackers[0], id: 9, name: 'Two', code_signature: 'ex' }];
+  expect(matchTrackers(['com/example/MainActivity'], short)).toEqual([]);
+  // 4 chars passes the guard and matches as a regex.
+  const four = [{ ...short[0], name: 'Four', code_signature: 'com.' }];
+  expect(matchTrackers(['com/example/MainActivity'], four)).toEqual([{ id: 9, name: 'Four' }]);
 });
