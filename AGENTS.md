@@ -1307,8 +1307,13 @@ F-Droid section above for the full state incl. the keep-old-releases
 standing rule. Gates at session end: jest 63/63, tsc clean, eslint 0
 errors, gate-10 64/0, android.yml green at the tag.
 REMAINING queue: per-network firewall rules (needs a redfin window +
-interface measurements), tracker scanner (BLOCKED on owner's
-DB-sourcing ruling), GA owner eyeball → version bump per rule 10,
+interface measurements), tracker scanner — DB SOURCE RULED 2026-12-09:
+MIRROR Exodus Privacy's tracker DB on our infra (owner picked it from
+bundle/fetch/mirror/hybrid after the Exodus explanation; api-lane request
+delivered as docs/HANDOFF-2026-12-09-tracker-scanner-db.md with the
+measured facts: 432 trackers, 572 KB, no conditional-request headers,
+AGPL-3.0 platform/ETIP — attribution obligations recorded; domain is
+exodus-privacy.eu.org), GA owner eyeball → version bump per rule 10,
 Rootz logo possibly further rounds, fdroid bot watch for the 26.12.3
 bump (MR lane is the escalation path if the bot stalls — both lanes
 are sanctioned by fdroiddata's own template).
