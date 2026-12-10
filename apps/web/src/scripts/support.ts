@@ -31,7 +31,7 @@
 // unread badge PULSES while a response is waiting (owner ruling
 // 2026-12-09).
 // A3 RESUME LINK (same handoff §3, owner-ruled: the chat window IS the
-// resume surface — no new page): an emailed https://rootmyandroid.com/?resume=<token>
+// resume surface — no new page): an emailed https://rootmyandroid.com/?supportid=<token>
 // link exchanges server-side (POST /v1/support/resume) for a fresh
 // session-equivalent bearer; the panel auto-opens on the resumed thread.
 // Every failure shape renders identically; the A0 recovery input is the
@@ -998,17 +998,24 @@ async function resumeWithCode() {
 
 // ---- A3: the magic resume link (handoff §3) -------------------------------
 // Owner-ruled: the chat window IS the resume surface — an emailed
-// https://rootmyandroid.com/?resume=<token> link exchanges server-side for
-// a fresh session-equivalent bearer and the panel auto-opens on the
-// resumed thread. Every failure shape renders identically (the API
-// answers a uniform 404); the A0 recovery input is the fallback path.
+// https://rootmyandroid.com/?supportid=<token> link exchanges
+// server-side for a fresh session-equivalent bearer and the panel
+// auto-opens on the resumed thread. Every failure shape renders
+// identically (the API answers a uniform 404); the A0 recovery input is
+// the fallback path. Param RENAMED from ?resume= by the owner later the
+// same day (smoke-test session) so the URL self-describes its purpose
+// and tells one story with the mail's pasteable code — the value is the
+// same 64-hex token either way, so the old param stays honored as a
+// silent fallback.
 
-const RESUME_PARAM = 'resume'
+const RESUME_PARAM = 'supportid'
+const LEGACY_RESUME_PARAM = 'resume'
 const RESUME_TOKEN_RE = /^[0-9a-f]{64}$/
 
 function resumeTokenFromUrl(): string | null {
   try {
-    const raw = new URLSearchParams(window.location.search).get(RESUME_PARAM)
+    const params = new URLSearchParams(window.location.search)
+    const raw = params.get(RESUME_PARAM) ?? params.get(LEGACY_RESUME_PARAM)
     if (!raw) return null
     const token = raw.trim().toLowerCase()
     return RESUME_TOKEN_RE.test(token) ? token : null
@@ -1530,8 +1537,9 @@ setInterval(() => {
 // Poll only while the tab is visible (same pattern as src/scripts/analytics.ts).
 document.addEventListener('visibilitychange', schedulePoll)
 
-// A3 (handoff §3): a ?resume=<token> param takes precedence over any
-// stored session — the emailed link is the freshest intent.
+// A3 (handoff §3): a ?supportid=<token> param (legacy ?resume= still
+// honored) takes precedence over any stored session — the emailed link
+// is the freshest intent.
 const resumeLinkToken = resumeTokenFromUrl()
 if (resumeLinkToken) {
   void resumeFromLink(resumeLinkToken)

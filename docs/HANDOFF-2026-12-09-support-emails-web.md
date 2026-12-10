@@ -24,7 +24,9 @@ customer PII; every citation below was verified read-only at handoff time.
 > in `src/lib/support-verify.test.ts`); the address is no longer posted
 > into the thread. `nudgeDone` is set only on verify or skip, so an
 > abandoned flow can complete on a later visit (the code lives 24 h
-> server-side). A3 — `?resume=<token>` exchanges via
+> server-side). A3 — `?supportid=<token>` (renamed from `?resume=` by
+> the owner the same day; the widget honors the old param as a silent
+> fallback) exchanges via
 > `POST /v1/support/resume`, auto-opens the panel directly on the resumed
 > thread, spends the URL param on success (`history.replaceState`), and
 > renders every failure shape identically with the A0 recovery card as
@@ -41,8 +43,13 @@ customer PII; every citation below was verified read-only at handoff time.
 > save-code (id ++ session token) and the 64-hex email token
 > (`parseResumeToken` in `src/lib/support-code.ts`, fixture-tested; the
 > token path exchanges via `POST /v1/support/resume` — a resume token is
-> NOT a session bearer, so it never probes the poll route). API side:
-> `rootmyandroid-api` `ef2c705`.
+> NOT a session bearer, so it never probes the poll route). The emailed
+> link param is ruled too: **`?supportid=`** (renamed from `?resume=`
+> the same day — the URL now self-describes its purpose and matches the
+> pasteable code; the widget honors the old param as a silent fallback,
+> and zero `?resume=` links had shipped before the rename). API side
+> pairs: `rootmyandroid-api` `ef2c705` (link + code) plus the rename
+> commit.
 
 ## 0. The mission, as ruled by the owner (2026-12-09)
 
@@ -143,8 +150,10 @@ Design-first; owner reviews the UX copy before build (ruling §0.1).
 Depends on A2 (api handoff §3). Design now, wire on A2's contract:
 
 - **URL shape (OWNER-RULED 2026-12-09 — no new page; the resume happens
-  directly in the chat window):**
-  `https://rootmyandroid.com/?resume=<token>` — the homepage already
+  directly in the chat window; param renamed to `?supportid=` by the
+  owner later the same day so the URL self-describes its purpose and
+  tells one story with the mail's pasteable code):**
+  `https://rootmyandroid.com/?supportid=<token>` — the homepage already
   ships the widget (`components/pages/Home.astro`, sanctioned exception
   2026-11-04), so the email link needs no new route and no hard-rule-4
   extension; the handler lives in `support.ts`, which ships on every
@@ -153,7 +162,8 @@ Depends on A2 (api handoff §3). Design now, wire on A2's contract:
   per conversation by the API; it is NOT the raw `x-support-token` and
   never becomes it. The link arrives in a text-only notification email
   (no thread content — A2's guardrails).
-- **Handler:** on widget load, if the `resume` param is present: exchange
+- **Handler:** on widget load, if the `supportid` param (or its legacy
+  `resume` alias) is present: exchange
   it per the A2 contract (expected shape: an endpoint returning the
   conversation id + a session-equivalent bearer; the exact exchange is
   the api lane's ruling), store the session, and **auto-open the panel
