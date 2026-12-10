@@ -21,6 +21,19 @@ a `NonFreeNet`/`TetheredNet` finding.
 What to write instead: the observed hosts, the code path that reaches them,
 and whether the store description documents them. Stop there.
 
+## Rule zero-b — never ask the author for anything
+
+A review note discusses the app and nothing else. Never request a reciprocal
+test, a review of our own app, a reply, a fix, or any other favour — not in the
+report, not after it, not as a postscript. Owner order 2026-12-10, verbatim:
+"NO ASKS". The report is evidence for the maintainer; it is not a channel for
+our own promotion.
+
+**Precedent (2026-12-10):** three notes (!60386, !51958, !61269) carried a
+one-line reciprocal request pointing at our MR !58486. All three were edited
+to remove it the same day (bodies re-read and diffed identical), and the
+practice is banned here so it cannot return.
+
 ## Inclusion Policy checklist (verified points)
 
 Fetch it: `curl -sL https://f-droid.org/docs/Inclusion_Policy/`

@@ -895,8 +895,8 @@ capture; pitfalls P14 added for large-APK uploads), `2026-12-03` (Sikka
 `undetected=65 timeout=1`, 0 detections; P15 added for F-Droid-signed
 builds under `tmp/signed/`; Misty Cube !60386, note 4390613974 — owner
 played the win path, `undetected=67 type-unsupported=6`, 0 detections; P16
-for animating Flutter dumps, P17 for ABI-split artifacts; the reciprocal
-ask to `sidhant947` points at !58486; regeventos !51958, note 4390792453 —
+for animating Flutter dumps, P17 for ABI-split artifacts; regeventos
+!51958, note 4390792453 —
 created/pressed/edited/deleted log entries, export ZIP, `undetected=66
 timeout=1`, 0 detections; P18 (an "offline" app can demand a server on first
 launch — 24seven dropped) and P19 (probe that the core output is capturable
