@@ -16,6 +16,28 @@ is committed to the public monorepo "as-is" (its own §1 standard:
 accepted; the sequencing (api rail → web buttons → app chip → GURU UI
 last, gated on the 502 fix) is right.
 
+**OWNER RESOLUTIONS 2026-12-15 (same day, all four items):**
+
+1. **FIXED** — /account AND /pay are now localized through the full
+   house i18n pattern (commit 1e94ce1): en contracts + shared components
+   + four route wrappers each + zh/ru/ko dictionaries + LOCALIZED_ROUTES;
+   script runtime strings localized via data-* attributes rendered only on
+   non-English locales so English output stays byte-identical (verified:
+   the diff is hreflang + og:locale + switcher + the extracted-component
+   script hash, visible copy 100% identical). The claim is now true.
+2. **FIXED** — the app-side balance refresh is now WRITTEN (commit
+   4bc6b6b): parseAccountState + formatGuruBalance in apps.ts (µGURU
+   wire → 6-decimal display, pure string math), App.tsx fetches on
+   mount + account change + account-modal transitions, BillingChip
+   renders the real balance (null → dash, never a fake),
+   MOCK_GURU_BALANCE_USD deleted. Gates: jest 73/73, gate-10 68/0.
+3. **NOTED** — owner: "API will be ready soon." This lane builds
+   nothing against §6 until the api lane lands it (rule 9).
+4. **RULED** — the checkout copy sells the monthly plan as **"30 days of
+   PRO access"** (owner ruling 2026-12-15). The §6 response's
+   plan/price/days fields drive the numbers; that sentence is the
+   product-facing label.
+
 # VERIFIED ACCURATE (re-checked against this repo, 2026-12-15)
 
 - account.astro "Checkout on this page returns soon" (lines 72–77) ✓;
