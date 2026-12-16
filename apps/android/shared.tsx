@@ -87,12 +87,7 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
   );
 }
 
-/** Mock Guru Balance until billing is wired to the API — owner
- * ruling 2026-11-13: billing is now inference-based, displayed unit-less
- * with 6 decimals, last 4 superscript (value PEGGED TO USD). "Guru⚡"
- * matches the site's established "Guru Balance" vocabulary (balanceUsd,
- * pay-per-use with the price shown before each request). */
-export const MOCK_GURU_BALANCE_USD = '12.400000';
+
 
 /**
  * Mock plan tiers (owner ruling 2026-11-05) until checkout is wired to the
@@ -135,9 +130,14 @@ export const MOCK_PLANS = [
  * superscript AND RAISED — nested Text sits on the shared baseline
  * (bottom-aligned), so the pair renders as a row View with items-start:
  * both tops flush = the small digits ride at the top of the number. */
-export function BillingChip({ balance, onPress }: { balance: string; onPress: () => void }) {
-  const main = balance.slice(0, -4);
-  const sup = balance.slice(-4);
+export function BillingChip({ balance, onPress }: { balance: string | null; onPress: () => void }) {
+  // balance is the REAL formatted 6-decimal GURU string from the API
+  // (fetch in App.tsx), or null while there is no account / before the
+  // first fetch resolves — the chip then shows a dash instead of a fake
+  // number (the old mock was removed 2026-12-15 when billing was wired
+  // to the API; F-Droid builds never render this chip at all).
+  const main = balance === null ? '—' : balance.slice(0, -4);
+  const sup = balance === null ? '' : balance.slice(-4);
   return (
     // Compact, content-sized tonal chip — NO flex-1: a growing chip makes
     // the shrink-wrapped header container claim the whole bar and pushes

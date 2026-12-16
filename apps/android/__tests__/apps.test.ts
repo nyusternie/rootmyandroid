@@ -37,6 +37,8 @@ import {
   effectiveBlocked,
   isBlockedOnScope,
   parseTrackersJson,
+  parseAccountState,
+  formatGuruBalance,
   matchTrackers,
   parseTrackerScanResult,
   sortAppsByLabel,
@@ -836,4 +838,42 @@ test('parseTrackerScanResult parses the native contract, rejects honestly', () =
   expect(mixed.results[1].package).toBe('bad.hit');
   expect(mixed.results[1].hits).toEqual([]);
   expect(mixed.errors).toEqual(['e.app']);
+});
+
+// ---------------------------------------------------------------------------
+// Account state + GURU balance formatting (billing wired to the API
+// 2026-12-15; wire contract: GET /v1/accounts/<number> returns
+// guru_balance as a String integer in µGURU).
+// ---------------------------------------------------------------------------
+
+test('parseAccountState accepts the live wire shape', () => {
+  const st = parseAccountState({
+    ok: true,
+    account_number: '1234 5678 9012 3456',
+    credit_days: 30,
+    guru_balance: '12400000',
+    created_at: '2026-12-15T00:00:00Z',
+  })!;
+  expect(st.accountNumber).toBe('1234567890123456');
+  expect(st.creditDays).toBe(30);
+  expect(st.guruBalanceMicro).toBe('12400000');
+});
+
+test('parseAccountState rejects malformed payloads', () => {
+  expect(parseAccountState(null)).toBeNull();
+  expect(parseAccountState({})).toBeNull(); // no ok
+  expect(parseAccountState({ ok: true, account_number: '123', credit_days: 0, guru_balance: '0' })).toBeNull();
+  expect(parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: -1, guru_balance: '0' })).toBeNull();
+  expect(parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: 0, guru_balance: '12.4' })).toBeNull();
+  expect(parseAccountState({ ok: false, account_number: '1234567890123456', credit_days: 0, guru_balance: '0' })).toBeNull();
+});
+
+test('formatGuruBalance renders µGURU as padded 6-decimal GURU', () => {
+  expect(formatGuruBalance('12400000')).toBe('12.400000'); // the old mock, now real
+  expect(formatGuruBalance('5000000')).toBe('5.000000'); // $5 pack
+  expect(formatGuruBalance('0')).toBe('0.000000');
+  expect(formatGuruBalance('525')).toBe('0.000525'); // the cheap Sage turn, exact
+  expect(formatGuruBalance('1234567')).toBe('1.234567');
+  expect(formatGuruBalance('214748364700')).toBe('214748.364700'); // beyond GraphQLInt, string math holds
+  expect(formatGuruBalance('garbage')).toBe('0.000000');
 });

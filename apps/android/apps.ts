@@ -1152,3 +1152,38 @@ export function parseTrackerScanResult(text: string | null | undefined): Tracker
   if (results.length === 0 && b.scanned !== 0) return null;
   return { scanned: b.scanned, results, errors };
 }
+
+// Account state from GET /v1/accounts/<number> (wire contract verified
+// against rootmyandroid-api handleGetAccount: { ok, account_number,
+// credit_days, guru_balance: String(<integer µGURU>), created_at }; the
+// formatted account_number carries spaces — digits only here).
+export interface AccountState {
+  accountNumber: string;
+  creditDays: number;
+  guruBalanceMicro: string;
+}
+
+export function parseAccountState(body: unknown): AccountState | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  const num =
+    typeof b.account_number === 'string' ? b.account_number.replace(/\s+/g, '') : '';
+  if (!/^\d{16}$/.test(num)) return null;
+  const days =
+    typeof b.credit_days === 'number' ? b.credit_days : Number(b.credit_days);
+  if (!Number.isFinite(days) || days < 0) return null;
+  const micro = typeof b.guru_balance === 'string' ? b.guru_balance.trim() : '';
+  if (!/^\d+$/.test(micro)) return null;
+  return { accountNumber: num, creditDays: days, guruBalanceMicro: micro };
+}
+
+// Integer µGURU string → 6-decimal GURU display string, pure string math
+// — never Number(): the µGURU integer is the ledger's own unit (AGENTS.md
+// 2026-11-26 rulings) and reseller-scale balances exceed float precision.
+// '12400000' → '12.400000'; '0' → '0.000000'; anything non-numeric → '0.000000'.
+export function formatGuruBalance(micro: string): string {
+  const digits = /^\d+$/.test(micro.trim()) ? micro.trim() : '0';
+  const padded = digits.padStart(7, '0');
+  return `${padded.slice(0, -6)}.${padded.slice(-6)}`;
+}

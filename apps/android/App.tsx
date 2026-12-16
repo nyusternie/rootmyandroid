@@ -57,8 +57,8 @@ import { IS_FDROID_BUILD } from './build-flavor';
 // 2026-11-29): Panel/Row/Badge/ConfirmSheet/…, the Guru chip, the
 // 4-tab type, the pref helpers.
 import {
+  API_BASE,
   BillingChip,
-  MOCK_GURU_BALANCE_USD,
   PREF_ACCOUNT,
   PREF_DEVICES,
   PrimaryButton,
@@ -82,6 +82,7 @@ import { RootRomScreen } from './screens/RootRomScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountTabScreen, AccountPanels } from './screens/AccountScreens';
 import { AuditModule } from './shared';
+import { formatGuruBalance, parseAccountState } from './apps';
 
 function App() {
   // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
@@ -108,6 +109,33 @@ function App() {
   // Account number (raw digits) — the only credential. Persisted in
   // app-private prefs so a restart does not lose it.
   const [accountNumber, setAccountNumber] = useState('');
+  // Real GURU balance (formatted 6-decimal string from the API; µGURU on
+  // the wire). null = no account / fetch pending or failed — the chip
+  // shows a dash, never a fake number (billing wired to the API
+  // 2026-12-15; replaces the removed mock).
+  const [guruBalance, setGuruBalance] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!accountNumber) {
+      setGuruBalance(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${API_BASE}/accounts/${encodeURIComponent(accountNumber)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        const state = parseAccountState(body);
+        if (!cancelled && state) setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Also refetch on account-modal transitions: redeeming a code in the
+    // modal changes the balance, and the modal close (Done) is the
+    // natural refresh point (post-checkout refresh rides the same
+    // accountNumber dep once the web checkout returns to the app).
+  }, [accountNumber, accountOpen]);
   // Devices paired on THIS phone (scanned pairing code → stored locally).
   const [pairedDevices, setPairedDevices] = useState<PairedDevice[]>([]);
 
@@ -202,7 +230,7 @@ function App() {
                 fake-payment surface; F-Droid builds show everything free
                 (owner ruling 2026-11-13). */}
             {!IS_FDROID_BUILD && (
-              <BillingChip balance={MOCK_GURU_BALANCE_USD} onPress={() => setAccountOpen(true)} />
+              <BillingChip balance={guruBalance} onPress={() => setAccountOpen(true)} />
             )}
             <TouchableOpacity
               className="p-2"
