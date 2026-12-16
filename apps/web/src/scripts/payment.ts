@@ -19,6 +19,14 @@ function show(el: HTMLElement, msg: string): void {
   el.hidden = !msg
 }
 
+// Localized runtime messages: non-English locales carry the copy in
+// data-err-* attributes on the error element (rendered from
+// src/i18n/<locale>/pay.ts); English keeps the literal fallbacks below so
+// the default-locale page stays byte-identical to the pre-i18n build.
+function msg(key: string, fallback: string): string {
+  return (error.dataset as Record<string, string | undefined>)[key] ?? fallback
+}
+
 const depositPanel = initDepositPanel({
   onNotice: (msg) => show(notice, msg),
   onError: (msg) => show(error, msg),
@@ -32,7 +40,7 @@ const paymentId =
 
 if (!paymentId) {
   loading.textContent = ''
-  show(error, 'No payment id in this link. Start a new checkout from your account page.')
+  show(error, msg('errNoId', 'No payment id in this link. Start a new checkout from your account page.'))
 } else {
   getPaymentStatus(paymentId)
     .then((res) => {
@@ -43,13 +51,13 @@ if (!paymentId) {
         // Surface the current status immediately rather than waiting 15s.
         depositPanel.pollPaymentStatus()
       } else if (res.status === 400) {
-        show(error, 'That does not look like a valid payment id.')
+        show(error, msg('errInvalidId', 'That does not look like a valid payment id.'))
       } else {
-        show(error, 'Could not load that payment. It may have expired.')
+        show(error, msg('errExpired', 'Could not load that payment. It may have expired.'))
       }
     })
     .catch(() => {
       loading.textContent = ''
-      show(error, 'Network error. Is the API reachable?')
+      show(error, msg('errNetwork', 'Network error. Is the API reachable?'))
     })
 }

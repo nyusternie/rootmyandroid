@@ -1,0 +1,52 @@
+---
+// src/components/pages/Pay.astro — payment-page markup, shared by every
+// locale (route wrappers in src/pages/pay.astro and src/pages/<locale>/).
+// The English route is ALSO served at /account/payment/<id> via the Pages
+// _redirects rewrite; the script (src/scripts/payment.ts) reads the payment
+// id from the URL path and drives the shared DepositPanel. Copy comes from
+// src/i18n/<locale>/pay.ts; the script sources its runtime messages from the
+// data-err-* attributes below — rendered ONLY on non-English locales so the
+// default-locale output stays byte-identical to the pre-i18n page (English
+// fallbacks live in the scripts themselves).
+import Base from '../../layouts/Base.astro'
+import DepositPanel from '../DepositPanel.astro'
+import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const scriptMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-err-no-id': d.pay.errNoId,
+        'data-err-invalid-id': d.pay.errInvalidId,
+        'data-err-expired': d.pay.errExpired,
+        'data-err-network': d.pay.errNetwork,
+      }
+---
+
+<Base title={d.pay.metaTitle} description={d.pay.metaDescription} banner>
+  <div class="container px-5 py-12">
+    <h1 class="mt-0 mb-2">{d.pay.h1}</h1>
+    <p class="muted">
+      {d.pay.lead}
+    </p>
+
+    <div id="notice" class="notice notice-ok" hidden></div>
+    <div id="error" class="notice notice-warn" hidden {...scriptMsgs}></div>
+
+    <p class="small muted" id="loading">{d.pay.loading}&hellip;</p>
+
+    <DepositPanel d={d.pay} />
+
+    <p class="small faint">
+      <a href={lp(locale, '/account')}>{d.pay.back}</a>
+    </p>
+  </div>
+
+  <script>
+    import '../../scripts/analytics.ts'
+    import '../../scripts/payment.ts'
+    import '../../scripts/support.ts'
+  </script>
+</Base>

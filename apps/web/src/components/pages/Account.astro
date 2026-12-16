@@ -1,0 +1,123 @@
+---
+// src/components/pages/Account.astro — account-page markup, shared by every
+// locale (route wrappers in src/pages/account.astro and src/pages/<locale>/).
+// Copy comes from src/i18n/<locale>/account.ts. Vanilla-JS app page (rule 4):
+// the script (src/scripts/account.ts) is locale-neutral and sources its
+// runtime messages from the data-msg-* attributes below — rendered ONLY on
+// non-English locales so the default-locale output stays byte-identical to
+// the pre-i18n page (only hreflang, og:locale and the language switcher may
+// differ; the English fallbacks live in the script itself).
+import Base from '../../layouts/Base.astro'
+import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const scriptMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-msg-saved': d.account.msgSaved,
+        'data-msg-create-fail': d.account.msgCreateFail,
+        'data-msg-network': d.account.msgNetwork,
+        'data-msg-not-found': d.account.msgNotFound,
+        'data-msg-invalid-number': d.account.msgInvalidNumber,
+        'data-msg-lookup-fail': d.account.msgLookupFail,
+        'data-msg-redeemed': d.account.msgRedeemed,
+        'data-msg-already-redeemed': d.account.msgAlreadyRedeemed,
+        'data-msg-code-invalid': d.account.msgCodeInvalid,
+        'data-msg-invalid-code': d.account.msgInvalidCode,
+        'data-msg-redeem-fail': d.account.msgRedeemFail,
+        'data-msg-paid': d.account.msgPaid,
+        'data-msg-cancelled': d.account.msgCancelled,
+      }
+---
+
+<Base title={d.account.metaTitle} description={d.account.metaDescription} banner>
+  <div class="container px-5 py-12">
+    <h1 class="mt-0 mb-2">{d.account.h1}</h1>
+    <p class="muted">
+      {d.account.leadPre}<em>{d.account.leadIs}</em>{d.account.leadPost}
+    </p>
+
+    <div id="notice" class="notice notice-ok" hidden {...scriptMsgs}></div>
+    <div id="error" class="notice notice-warn" hidden></div>
+
+    <div class="panel">
+      <h2>{d.account.numH2}</h2>
+      <form id="lookup-form" class="stack">
+        <input
+          id="account-number"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={d.account.numPlaceholder}
+        />
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="lookup-btn">{d.account.lookupBtn}</button>
+          <button type="button" class="btn" id="create-btn">{d.account.createBtn}</button>
+        </div>
+      </form>
+      <div id="balance" class="balance" hidden>
+        <span>
+          <span class="label">{d.account.balanceLabel}</span><br />
+          <span class="days"><span id="credit-days">0</span> <span class="muted text-[1rem]">{d.account.daysUnit}</span></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>{d.account.devicesH2}</h2>
+      <p class="small muted">
+        {d.account.devicesNote}
+      </p>
+      <div class="grid gap-3 min-[560px]:grid-cols-2">
+        <a class="btn" href={lp(locale, '/guardian')}>{d.account.devicesGuardian}</a>
+        <a class="btn" href={lp(locale, '/terminal')}>{d.account.devicesRootz}</a>
+      </div>
+      <p class="mt-3 text-body text-[1rem]">
+        <a href={lp(locale, '/guardian')}>{d.account.devLinkGuardian}</a>{d.account.devFupMid}<a
+          href={lp(locale, '/terminal')}>{d.account.devLinkTerminal}</a>{d.account.devFupEnd}
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>{d.account.timeH2}</h2>
+      <p class="small muted">
+        {d.account.timeNoteA}<a href={lp(locale, '/pricing')}>{d.account.timeLinkPricing}</a>{d.account.timeNoteB}
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>{d.account.redeemH2}</h2>
+      <p class="small muted">
+        {d.account.redeemNote}
+      </p>
+      <div class="row">
+        <input
+          id="redeem-code"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={d.account.redeemPlaceholder}
+          class="flex-1"
+        />
+        <button type="button" class="btn btn-primary" id="redeem-btn" disabled>{d.account.redeemBtn}</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>{d.account.auditH2}</h2>
+      <p class="small muted">
+        {d.account.auditNote}
+      </p>
+      <a class="btn" href={lp(locale, '/audit')}>{d.account.auditBtn}</a>
+    </div>
+  </div>
+
+  <script>
+    import '../../scripts/analytics.ts'
+    import '../../scripts/account.ts'
+    import '../../scripts/support.ts'
+  </script>
+</Base>

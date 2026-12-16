@@ -83,10 +83,30 @@ const STATUS_COPY: Record<string, string> = {
 
 // Three-step progress line under the status: sent → detected → credited.
 function progressCopy(status: string): string {
-  if (status === 'finished') return 'Step 3 of 3 — complete'
+  if (status === 'finished') return panelMsg('step3', 'Step 3 of 3 — complete')
   if (TERMINAL_STATUSES.has(status)) return ''
-  if (status === 'waiting') return 'Step 1 of 3 — waiting to detect your transaction'
-  return 'Step 2 of 3 — transaction detected, confirming'
+  if (status === 'waiting') return panelMsg('step1', 'Step 1 of 3 — waiting to detect your transaction')
+  return panelMsg('step2', 'Step 2 of 3 — transaction detected, confirming')
+}
+
+// Localized runtime strings: non-English locales carry the copy in data-*
+// attributes on the #deposit panel (rendered from src/i18n/<locale>/pay.ts);
+// English keeps the literal fallbacks everywhere so the default-locale page
+// stays byte-identical to the pre-i18n build. Called lazily against the live
+// element — the panel is hidden until a payment loads, but its attributes
+// exist from first paint.
+function panelMsg(key: string, fallback: string): string {
+  const panel = document.getElementById('deposit')
+  return (panel?.dataset as Record<string, string | undefined> | undefined)?.[key] ?? fallback
+}
+
+// data-* attribute key per poller status (the dictionary keys in
+// src/i18n/<locale>/pay.ts).
+const STATUS_KEYS: Record<string, string> = {
+  waiting: 'stWaiting',
+  confirming: 'stConfirming',
+  partially_paid: 'stPartiallyPaid',
+  sending: 'stSending',
 }
 
 // Zero-dependency confetti: ~40 DOM nodes animated for ~1.2s, then removed.
@@ -152,8 +172,8 @@ export function initDepositPanel(hooks: DepositHooks = {}) {
       if (!res.ok || !status) return
       depositProgress.textContent = progressCopy(status)
       if (status === 'finished') {
-        depositStatus.textContent = 'Payment confirmed — credited to your account.'
-        hooks.onNotice?.('Payment received — your balance has been credited.')
+        depositStatus.textContent = panelMsg('msgConfirmed', 'Payment confirmed — credited to your account.')
+        hooks.onNotice?.(panelMsg('msgCredited', 'Payment received — your balance has been credited.'))
         stopStatusPolling()
         activePaymentId = null
         depositRecheckBtn.hidden = true
@@ -165,7 +185,7 @@ export function initDepositPanel(hooks: DepositHooks = {}) {
         activePaymentId = null
         depositRecheckBtn.hidden = true
       } else {
-        depositStatus.textContent = STATUS_COPY[status] ?? `Status: ${status}…`
+        depositStatus.textContent = panelMsg(STATUS_KEYS[status] ?? '', STATUS_COPY[status] ?? `Status: ${status}…`)
       }
     } catch {
       // Transient network error — keep polling.
@@ -203,8 +223,8 @@ export function initDepositPanel(hooks: DepositHooks = {}) {
   copyAddressBtn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(depositAddress.textContent || '')
-      copyAddressBtn.textContent = 'Copied'
-      window.setTimeout(() => (copyAddressBtn.textContent = 'Copy'), 1500)
+      copyAddressBtn.textContent = panelMsg('msgCopied', 'Copied')
+      window.setTimeout(() => (copyAddressBtn.textContent = panelMsg('msgCopy', 'Copy')), 1500)
     } catch {
       hooks.onError?.('Could not copy — select the address and copy it manually.')
     }

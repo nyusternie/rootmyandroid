@@ -2,26 +2,56 @@
 // src/components/DepositPanel.astro — whitelabel checkout deposit panel.
 // Shared by /account (in-page checkout) and /account/payment/<id> (standalone
 // invoice page). Pure markup; driven by src/scripts/deposit.ts.
+// 2026-12-15: localized — copy comes from the pay dictionary (passed by the
+// page component, typed against the English contract), and the deposit
+// script sources its runtime strings from the data-* attributes below,
+// rendered ONLY on non-English locales so the default-locale output stays
+// byte-identical to the pre-i18n page (English fallbacks live in the script).
+import { DEFAULT_LOCALE, localeOf } from '../i18n/i18n'
+import type enPay from '../i18n/en/pay'
+
+interface Props {
+  d: typeof enPay
+}
+
+const { d } = Astro.props
+const locale = localeOf(Astro.currentLocale)
+const scriptMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-st-waiting': d.stWaiting,
+        'data-st-confirming': d.stConfirming,
+        'data-st-partially-paid': d.stPartiallyPaid,
+        'data-st-sending': d.stSending,
+        'data-step-1': d.step1,
+        'data-step-2': d.step2,
+        'data-step-3': d.step3,
+        'data-msg-confirmed': d.msgConfirmed,
+        'data-msg-credited': d.msgCredited,
+        'data-msg-copied': d.copied,
+        'data-msg-copy': d.copyBtn,
+      }
 ---
 
-<div class="panel" id="deposit" hidden>
-  <h2>Complete your payment</h2>
+<div class="panel" id="deposit" hidden {...scriptMsgs}>
+  <h2>{d.panelH2}</h2>
   <p class="small" id="deposit-amount-line"></p>
   <div class="row">
     <code id="deposit-address" class="flex-1 break-all"></code>
-    <button type="button" class="btn" id="copy-address">Copy</button>
+    <button type="button" class="btn" id="copy-address">{d.copyBtn}</button>
   </div>
-  <p><img id="deposit-qr" alt="Payment QR code" width="180" height="180" /></p>
+  <p><img id="deposit-qr" alt={d.qrAlt} width="180" height="180" /></p>
   <div class="row items-center">
-    <p class="small muted m-0" id="deposit-status">Waiting for payment&hellip;</p>
-    <button type="button" class="btn btn-sm" id="deposit-recheck">Check now</button>
+    <p class="small muted m-0" id="deposit-status">{d.statusWaiting}&hellip;</p>
+    <button type="button" class="btn btn-sm" id="deposit-recheck">{d.checkNow}</button>
   </div>
   <p class="small faint" id="deposit-progress"></p>
   <p class="small">
     <a id="deposit-explorer" href="#" target="_blank" rel="noopener" hidden
-      >View address on block explorer &#8599;</a
+      >{d.explorer} &#8599;</a
     >
   </p>
   <p class="small faint" id="deposit-expiry"></p>
-  <button type="button" class="btn" id="deposit-close">Close</button>
+  <button type="button" class="btn" id="deposit-close">{d.close}</button>
 </div>
