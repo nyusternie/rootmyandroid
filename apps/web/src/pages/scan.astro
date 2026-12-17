@@ -6,6 +6,12 @@
 // else here is static content. Spec: HANDOFF.md §10. Detection rules live
 // in the pure, fixture-tested core src/lib/scan-report.ts.
 import Base from '../layouts/Base.astro'
+
+// Zero-JS share-row constants: the canonical URL + share text, encoded
+// per network in the row below. No tracking parameters (no utm_) — the
+// share intent carries only the URL and our copy.
+const shareUrl = 'https://rootmyandroid.com/scan'
+const shareText = 'Scan your Android device right in your browser — free, no installs, no root needed'
 ---
 
 <Base
@@ -25,6 +31,21 @@ import Base from '../layouts/Base.astro'
     <noscript>
       <p class="small faint">The device scan needs JavaScript — the rest of this page is static.</p>
     </noscript>
+
+    {/* Zero-JS share row (owner order 2026-12-17): plain share-intent
+        links, no scripts, no tracking parameters, no third-party buttons.
+        The row is passive — it never prompts anyone. */}
+    <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Share this page">
+      <span class="small faint">Share this page:</span>
+      <a class="btn btn-sm" target="_blank" rel="noopener" aria-label="Share on X"
+        href={`https://x.com/intent/post?${new URLSearchParams({ url: shareUrl, text: shareText })}`}>X</a>
+      <a class="btn btn-sm" target="_blank" rel="noopener" aria-label="Share on Reddit"
+        href={`https://www.reddit.com/submit?${new URLSearchParams({ url: shareUrl, title: shareText })}`}>Reddit</a>
+      <a class="btn btn-sm" target="_blank" rel="noopener" aria-label="Share on Telegram"
+        href={`https://t.me/share/url?${new URLSearchParams({ url: shareUrl, text: shareText })}`}>Telegram</a>
+      <a class="btn btn-sm" target="_blank" rel="noopener" aria-label="Share on WhatsApp"
+        href={`https://api.whatsapp.com/send?${new URLSearchParams({ text: `${shareText} ${shareUrl}` })}`}>WhatsApp</a>
+    </nav>
 
     <div id="no-webusb" class="notice notice-warn" hidden>
       <strong>This browser can't talk to USB devices.</strong> The scan needs

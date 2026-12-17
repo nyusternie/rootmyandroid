@@ -331,7 +331,11 @@ export function ShareSheet({
     try {
       void Share.share({
         title: 'Root My Android',
-        message: 'I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com',
+        // The trailing @RootMyAndroid_ (owner-provided X link 2026-12-17)
+        // becomes a mention when shared to X — organic reach — and reads
+        // as "follow them" anywhere else. One line + the site URL, nothing
+        // else.
+        message: 'I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com @RootMyAndroid_',
       }).finally(onDone);
     } catch {
       onDone();
