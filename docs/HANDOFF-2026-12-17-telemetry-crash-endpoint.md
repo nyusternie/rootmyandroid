@@ -60,6 +60,20 @@ in any client.
    come in bursts after a bad build), and swallow-and-log — crash
    reporting must never become a load problem.
 
+## DSN status: MINTED + VAULTED + SMOKE-PROVEN (2026-12-17)
+
+Ops minted the app project in the existing "Root My Android" GlitchTip
+org (project 30774, app.glitchtip.com). The DSN is vaulted two-copy per
+repo rule 11 — `blackhost:/root/.pi/agent/secrets/rootmyandroid-
+glitchtip.env` + `apecsdev:~/.config/rootmyandroid/glitchtip.env`,
+byte-identical (sha256 cbd21503…), mode 600, dirs 700 — and is NOT
+committed anywhere (it is a secret now that it is server-side-only; the
+value stays out of this public repo per rule 3a). One smoke event was
+sent from blackhost to the store endpoint: **HTTP 200**, event
+accepted — the project ingests. The api lane reads the DSN from either
+vault path and sets it as a wrangler secret; nothing else is needed
+from ops.
+
 ## Companion lane already queued
 
 The usage beacon posts `POST /v1/analytics/app` (per the analytics
