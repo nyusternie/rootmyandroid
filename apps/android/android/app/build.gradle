@@ -221,12 +221,11 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     implementation("com.google.zxing:core:3.5.3")
-    // GlitchTip crash reporting (posture A, consent-gated — TelemetryModule.kt;
-    // MIT, io.sentry:sentry-android). Pinned EXACT per repo rule 8; the
-    // stable 8.x line (9.x is alpha as of 2026-12-15). Ships on EVERY
-    // flavor per posture A — the consent gate, not the build, is the
-    // control. The SDK ships its own R8 consumer rules.
-    implementation("io.sentry:sentry-android:8.69.0")
+    // 2026-12-17: the Sentry SDK (io.sentry:sentry-android, tried at
+    // 8.69.0) was REMOVED per owner ruling — no tracker-database
+    // signatures in the APK. Crash reporting is first-party
+    // (TelemetryModule.kt: ApplicationExitInfo + the uncaught handler,
+    // POSTing consent-gated stacks to our own API). Zero new deps.
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
