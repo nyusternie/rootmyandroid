@@ -1142,6 +1142,26 @@ Owner rulings 17–18 (2026-12-15 PayPal/telemetry session; handoffs
   classes — our tracker scan lists "Sentry" (Exodus id 447) on our
   own app; the results-copy nuance is an open owner call; ship it in
   its OWN release version with the fdroid maintainer note ready.
+- **BUILD GREEN (run 50157664374, 2026-12-17):** the Kotlin compiled
+  first try against the verified sentry-java 8.69.0 API (getBeforeSend
+  exists → the Kotlin `options.beforeSend =` synthetic-property form is
+  valid); prerelease assets updated (rootmyandroid.apk 15,253,940 B,
+  ~+1 MB from the SDK). TWO INFRA INCIDENTS on the way (both
+  diagnosed, neither is code): (1) android.yml run 50131703078
+  failed in the TESTS step — the guardian-angel sync.test.tsx
+  after-teardown import race (the suite has always printed "Force
+  exiting Jest" = a latent open handle; 4/4 pass locally incl.
+  --detectOpenHandles; it did NOT recur on the calm-box re-run —
+  known flake, fix when GA is next touched), and (2) run
+  50136752682 was OOM-KILLED (kernel log 20:58:03, gradle daemon)
+  while the box concurrently ran the api repo's CI on the SECOND
+  runner service — two runners share blackhost (web + api dirs),
+  2-core/3.8G cannot take two gradle farms + vitest; load peaked
+  96, the runner SERVICE also died (systemctl failed) and needed a
+  restart to pick up the queued run. LESSON: before any android
+  dispatch, `ssh blackhost uptime` — if the api-side runner is
+  mid-job (vitest/gradle visible), WAIT; a calm box completes the
+  build in ~20 min without incident.
 
 ## Rootz app (live)
 
