@@ -55,7 +55,7 @@ import Base from '../layouts/Base.astro'
       <li>Advertising identifiers or cross-site tracking of any kind.</li>
     </ul>
 
-    <h2>3. Website analytics</h2>
+    <h2>3. Website and app analytics</h2>
     <p>
       We measure website usage with our own first-party analytics, served from our own
       domain — no third-party analytics service is involved, and the data is never
@@ -84,6 +84,18 @@ import Base from '../layouts/Base.astro'
       metrics at collection time; for those we keep only a count and the bot's
       own user-agent string (no IP address, no visitor identity) so that we
       can report how much automated traffic was excluded.
+    </p>
+    <p>
+      The Android app extends the same first-party system. Crash reports and
+      anonymous usage statistics are opt-in and off by default: nothing is
+      collected or sent until you enable them (a consent sheet appears after
+      a crash; the Diagnostics settings control both at any time), and you
+      can switch either off at any time. The app sends no identifier at all —
+      the same daily-rotating salted hash is derived server-side from your
+      IP address and user-agent, exactly as for the website. Crash reports
+      and usage events never include your account number, device
+      identifiers, or personal data. Usage events come to this same domain;
+      crash reports are delivered to our error-tracking service (GlitchTip).
     </p>
 
     <h2>4. Infrastructure</h2>

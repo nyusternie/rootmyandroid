@@ -24,6 +24,7 @@ class MainApplication : Application(), ReactApplication {
           add(VpnFirewallPackage())
           add(SafFilesPackage())
           add(TrackersScannerPackage())
+          add(TelemetryPackage())
         },
     )
   }
@@ -31,5 +32,11 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     loadReactNative(this)
+    // GlitchTip crash reporting, posture A: arm the SDK at startup ONLY
+    // when the user already consented (TelemetryModule.initIfConsented
+    // reads the telemetry_crash pref from the rooted_audit store; with
+    // consent OFF — the default on every flavor — or an empty DSN this
+    // is a no-op and nothing ever initializes).
+    TelemetryModule.initIfConsented(this)
   }
 }

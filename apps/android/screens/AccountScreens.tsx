@@ -27,6 +27,12 @@ import {
   useStorage,
 } from '../shared';
 import { IS_FDROID_BUILD } from '../build-flavor';
+import { TelemetryModule } from '../shared';
+import {
+  PREF_TELEMETRY_CRASH,
+  readUsageConsent,
+  writeUsageConsent,
+} from '../telemetry';
 import backupsTitle from '../assets/backups-title.json';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
@@ -40,9 +46,57 @@ type BackupRow = {
   created_at?: string;
 };
 
-export function AccountPanels({ accountNumber, onAccountChange }: { accountNumber: string; onAccountChange: (raw: string) => void }) {
+export function AccountPanels({
+  accountNumber,
+  onAccountChange,
+  onUsageConsentChange,
+}: {
+  accountNumber: string;
+  onAccountChange: (raw: string) => void;
+  /** Mirrors the usage-consent toggle into the app-wide beacon gate
+   * (App.tsx usageConsentRef) so revocation is honored at once. */
+  onUsageConsentChange?: (on: boolean) => void;
+}) {
   const m3 = useM3(); // M3 scheme role values (tone colors)
   const storage = useStorage();
+  // Telemetry consent state (posture A, owner rulings 2026-12-15):
+  // two INDEPENDENT toggles, default OFF on every flavor, read from the
+  // prefs at mount. Crash arming goes through the native module; usage
+  // is JS-owned. Busy-dim discipline per the 2026-11-29 ruling.
+  const [crashOn, setCrashOn] = useState(false);
+  const [usageOn, setUsageOn] = useState(false);
+  const [diagBusy, setDiagBusy] = useState<'' | 'crash' | 'usage'>('');
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setCrashOn((await AuditModule?.getPref?.(PREF_TELEMETRY_CRASH)) === '1');
+      } catch {}
+      setUsageOn(await readUsageConsent());
+    })();
+  }, []);
+
+  const toggleCrash = async () => {
+    setDiagBusy('crash');
+    try {
+      if (crashOn) {
+        await TelemetryModule?.disableCrashReporting?.();
+        setCrashOn(false);
+      } else {
+        await TelemetryModule?.enableCrashReporting?.();
+        setCrashOn(true);
+      }
+    } catch {}
+    setDiagBusy('');
+  };
+
+  const toggleUsage = async () => {
+    setDiagBusy('usage');
+    await writeUsageConsent(!usageOn);
+    setUsageOn(!usageOn);
+    onUsageConsentChange?.(!usageOn);
+    setDiagBusy('');
+  };
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
@@ -133,6 +187,52 @@ export function AccountPanels({ accountNumber, onAccountChange }: { accountNumbe
           </Text>
         </>
       )}
+      {/* Diagnostics & privacy (telemetry posture A, owner rulings
+          2026-12-15): renders on EVERY flavor — the consent gate, not
+          the build, is the control. Both toggles are independent,
+          reversible, and OFF by default; crash reports arm the native
+          SDK immediately, usage statistics gate the first-party beacon
+          (no identifiers — the server derives the same anonymous hash it
+          uses for the website). */}
+      <Panel title="Diagnostics">
+        <TouchableOpacity
+          className={`flex-row items-center justify-between py-2 ${diagBusy === 'crash' ? 'opacity-50' : ''}`}
+          onPress={() => { void toggleCrash(); }}
+          disabled={diagBusy !== ''}
+          accessibilityLabel="Toggle anonymous crash reports"
+          accessibilityRole="switch"
+          accessibilityState={{ checked: crashOn }}
+        >
+          <Text className="flex-1 text-bodyMedium text-onSurface">Crash reports</Text>
+          <Text className="text-labelLarge font-medium" style={{ color: crashOn ? m3.primary : m3.outline }}>
+            {diagBusy === 'crash' ? '…' : crashOn ? 'On' : 'Off'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`flex-row items-center justify-between py-2 ${diagBusy === 'usage' ? 'opacity-50' : ''}`}
+          onPress={() => { void toggleUsage(); }}
+          disabled={diagBusy !== ''}
+          accessibilityLabel="Toggle anonymous usage statistics"
+          accessibilityRole="switch"
+          accessibilityState={{ checked: usageOn }}
+        >
+          <Text className="flex-1 text-bodyMedium text-onSurface">Usage statistics</Text>
+          <Text className="text-labelLarge font-medium" style={{ color: usageOn ? m3.primary : m3.outline }}>
+            {diagBusy === 'usage' ? '…' : usageOn ? 'On' : 'Off'}
+          </Text>
+        </TouchableOpacity>
+        <Text className="mb-1 mt-1 text-bodySmall text-onSurfaceVariant">
+          Both are anonymous, off by default, and never include account numbers
+          or device identifiers. See the{' '}
+          <Text
+            className="text-bodySmall font-medium text-primary"
+            onPress={() => { try { Linking.openURL('https://rootmyandroid.com/privacy'); } catch {} }}
+          >
+            privacy policy
+          </Text>{' '}
+          for what is collected and how long it is kept.
+        </Text>
+      </Panel>
     </View>
   );
 }
@@ -313,17 +413,23 @@ export function AccountTabScreen({
   devices,
   onPair,
   onRemove,
+  onUsageConsentChange,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
   devices: PairedDevice[];
   onPair: () => void;
   onRemove: (id: string) => void;
+  onUsageConsentChange?: (on: boolean) => void;
 }) {
   return (
     <View>
       <ScreenTitle title="Account" animation={backupsTitle} />
-      <AccountPanels accountNumber={accountNumber} onAccountChange={onAccountChange} />
+      <AccountPanels
+        accountNumber={accountNumber}
+        onAccountChange={onAccountChange}
+        onUsageConsentChange={onUsageConsentChange}
+      />
       <BackupsPanels accountNumber={accountNumber} />
       <DevicesPanels devices={devices} onPair={onPair} onRemove={onRemove} />
     </View>

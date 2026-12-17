@@ -31,8 +31,9 @@
  */
 
 import './global.css';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   DeviceEventEmitter,
   Modal,
   NativeModules,
@@ -61,6 +62,8 @@ import {
   BillingChip,
   PREF_ACCOUNT,
   PREF_DEVICES,
+  TelemetryConsentSheet,
+  TelemetryModule,
   PrimaryButton,
   TabButton,
   useM3,
@@ -83,6 +86,17 @@ import { FilesScreen } from './screens/FilesScreen';
 import { AccountTabScreen, AccountPanels } from './screens/AccountScreens';
 import { AuditModule } from './shared';
 import { formatGuruBalance, parseAccountState } from './apps';
+// First-party telemetry (rulings 2026-12-15): pure sink + consent state
+// + the first-crash classifier; the native side arms Sentry itself.
+import {
+  PREF_SESSION_MARKER,
+  PREF_TELEMETRY_CRASH,
+  appOpenDetail,
+  classifyStartup,
+  createTelemetrySink,
+  readUsageConsent,
+  writeUsageConsent,
+} from './telemetry';
 
 function App() {
   // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
@@ -114,6 +128,99 @@ function App() {
   // shows a dash, never a fake number (billing wired to the API
   // 2026-12-15; replaces the removed mock).
   const [guruBalance, setGuruBalance] = useState<string | null>(null);
+
+  // First-party telemetry (owner rulings 2026-12-15, posture A — consent
+  // FIRST, default OFF on every flavor): crash reports live in the
+  // native TelemetryModule (Sentry SDK initialized ONLY after consent;
+  // the first crash is never captured — the cost of consent-first),
+  // usage analytics in the pure sink below. The consent sheet appears
+  // ONLY after an abnormal close ("DO NOT ASK BEFORE IT IS ACTUALLY
+  // REQUIRED"), with BOTH boxes unchecked — the user actively ticks
+  // (owner ruling 2026-12-15).
+  const [telemetrySheetOpen, setTelemetrySheetOpen] = useState(false);
+  const usageConsentRef = useRef(false);
+  const sink = useMemo(
+    () =>
+      createTelemetrySink({
+        allowed: () => usageConsentRef.current,
+        post: (body) =>
+          fetch(`${API_BASE}/analytics/app`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body,
+          }),
+        now: () => Date.now(),
+      }),
+    []
+  );
+  const launchedAt = useRef(Date.now());
+
+  useEffect(() => {
+    // Startup sequence (order matters): classify the previous session's
+    // end, mark this one live, load consent state, then arm the
+    // first-crash sheet if the app died on the user with consent still
+    // off. The usage flag mirrors into a ref for the sink's record-time
+    // gate.
+    let cancelled = false;
+    (async () => {
+      let prevMarker: string | null = null;
+      let crashConsent: string | null = null;
+      try {
+        prevMarker = (await AuditModule?.getPref?.(PREF_SESSION_MARKER)) ?? null;
+        crashConsent = (await AuditModule?.getPref?.(PREF_TELEMETRY_CRASH)) ?? null;
+      } catch {}
+      const cls = classifyStartup(prevMarker);
+      try {
+        await AuditModule?.setPref?.(PREF_SESSION_MARKER, 'active');
+      } catch {}
+      // NOTE: PREF_TELEMETRY_CRASH is READ here but never written from
+      // JS — the native module owns it (enable/disable persist + arm).
+      const usage = await readUsageConsent();
+      if (!cancelled) {
+        usageConsentRef.current = usage;
+        sink.record('app_open', appOpenDetail());
+        if (cls === 'crash' && crashConsent !== '1') setTelemetrySheetOpen(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Session lifecycle: backgrounding records a CLEAN end (the marker
+    // the next launch classifies against) + the session duration event;
+    // re-foregrounding re-arms the marker. Fire-and-forget on all of it.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background') {
+        void AuditModule?.setPref?.(PREF_SESSION_MARKER, 'ended');
+        const secs = Math.round((Date.now() - launchedAt.current) / 1000);
+        sink.record('session_duration', String(secs));
+        void sink.flush();
+      } else {
+        void AuditModule?.setPref?.(PREF_SESSION_MARKER, 'active');
+      }
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Screen-view telemetry on every tab / device sub-screen transition.
+    if (tab !== 'scan') sink.record('screen_view', tab);
+    if (tab === 'device' && deviceScreen !== 'hub') sink.record('tool_launch', deviceScreen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, deviceScreen]);
+
+  const applyTelemetryConsent = (crash: boolean, usage: boolean) => {
+    setTelemetrySheetOpen(false);
+    if (crash) void TelemetryModule?.enableCrashReporting?.();
+    if (usage) {
+      usageConsentRef.current = true;
+      void writeUsageConsent(true);
+    }
+  };
 
   useEffect(() => {
     if (!accountNumber) {
@@ -290,6 +397,9 @@ function App() {
               devices={pairedDevices}
               onPair={() => openQrScan(true)}
               onRemove={removeDevice}
+              onUsageConsentChange={(on) => {
+                usageConsentRef.current = on;
+              }}
             />
           )}
         </ScrollView>
@@ -321,7 +431,13 @@ function App() {
               </TouchableOpacity>
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-              <AccountPanels accountNumber={accountNumber} onAccountChange={persistAccount} />
+              <AccountPanels
+                accountNumber={accountNumber}
+                onAccountChange={persistAccount}
+                onUsageConsentChange={(on) => {
+                  usageConsentRef.current = on;
+                }}
+              />
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -375,6 +491,16 @@ function App() {
             </View>
           </SafeAreaView>
         </Modal>
+
+        {/* First-crash telemetry consent sheet (posture A — rendered
+            ONLY after an abnormal close with consent still off; both
+            boxes start unchecked, the user actively ticks). */}
+        {telemetrySheetOpen && (
+          <TelemetryConsentSheet
+            onApply={applyTelemetryConsent}
+            onCancel={() => setTelemetrySheetOpen(false)}
+          />
+        )}
       </SafeAreaView>
     </SafeAreaProvider>
   );

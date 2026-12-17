@@ -220,6 +220,92 @@ export function Row({ label, value, tone, wide }: { label: string; value: string
  * Backdrop tap and the back gesture both cancel. `destructive` colors the
  * confirm button red; otherwise the accent green carries it.
  */
+/** First-crash telemetry consent sheet (owner rulings 2026-12-15,
+ * posture A: consent-first at the time of 1st crash, default OFF on
+ * every flavor and store). Owner ruling on the rendering: BOTH boxes
+ * render UNCHECKED — the user actively ticks (a pre-checked box would
+ * be default-on-with-ask and contradict the F-Droid exemption's
+ * "disabled by default"). The two lines bind INDEPENDENTLY; Enable
+ * applies whatever is ticked (possibly neither); Not now / backdrop
+ * tap changes nothing. The Privacy policy link is required by the
+ * same exemption ("informed consent"). House M3 bottom-sheet pattern
+ * — same Modal/slide/dim discipline as ConfirmSheet, never Alert.alert. */
+export function TelemetryConsentSheet({
+  onApply,
+  onCancel,
+}: {
+  onApply: (crash: boolean, usage: boolean) => void;
+  onCancel: () => void;
+}) {
+  const m3 = useM3();
+  const [crash, setCrash] = useState(false);
+  const [usage, setUsage] = useState(false);
+  const tick = (v: boolean) => (
+    <View
+      className="h-6 w-6 items-center justify-center rounded-m3xs border-[1.5px]"
+      style={{ borderColor: v ? m3.primary : m3.outline, backgroundColor: v ? m3.primaryContainer : 'transparent' }}
+    >
+      {v ? <Text className="text-[13px] font-bold" style={{ color: m3.onPrimaryContainer }}>✓</Text> : null}
+    </View>
+  );
+  const line = (label: string, v: boolean, set: (b: boolean) => void) => (
+    <TouchableOpacity
+      className="flex-row items-center gap-3 py-3"
+      onPress={() => set(!v)}
+      accessibilityLabel={label}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: v }}
+    >
+      {tick(v)}
+      <Text className="flex-1 text-bodyMedium text-onSurface">{label}</Text>
+    </TouchableOpacity>
+  );
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss telemetry consent" />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">The app closed unexpectedly</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+            Help us fix it? Both are anonymous, off by default, and can be changed anytime in Settings.
+          </Text>
+          {line('Send anonymous crash reports.', crash, setCrash)}
+          {line('Send anonymous usage statistics.', usage, setUsage)}
+          <TouchableOpacity
+            className="mt-3 self-start"
+            onPress={() => {
+              try {
+                Linking.openURL('https://rootmyandroid.com/privacy');
+              } catch {}
+            }}
+            accessibilityLabel="Open the privacy policy on the website"
+          >
+            <Text className="text-labelLarge font-medium text-primary">Privacy policy</Text>
+          </TouchableOpacity>
+          <View className="mt-4 flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              onPress={onCancel}
+              accessibilityLabel="Not now"
+            >
+              <Text className="text-labelLarge font-medium text-onSurface">Not now</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full py-2.5"
+              style={{ backgroundColor: m3.primary }}
+              onPress={() => onApply(crash, usage)}
+              accessibilityLabel="Enable selected telemetry"
+            >
+              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Enable</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
 export function ConfirmSheet({
   title,
   message,
@@ -424,6 +510,16 @@ export const AuditModule = NativeModules.AuditModule as {
   encryptBackup(plaintext: string): Promise<{ data_b64: string; size_bytes: number }>;
   getPref(key: string): Promise<string | null>;
   setPref(key: string, value: string): Promise<boolean>;
+};
+
+/** Native telemetry module (TelemetryModule.kt — GlitchTip crash
+ * reporting, posture A): the SDK arms ONLY through these methods; the
+ * consent flag itself is persisted in the rooted_audit prefs under
+ * telemetry_crash. Optional-cast: the module exists on every flavor
+ * (posture A ships everywhere); the ? guards test environments. */
+export const TelemetryModule = NativeModules.TelemetryModule as {
+  enableCrashReporting?: () => Promise<boolean>;
+  disableCrashReporting?: () => Promise<boolean>;
 };
 
 /** Preference keys (AuditModule SharedPreferences). */

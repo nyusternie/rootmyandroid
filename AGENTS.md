@@ -1048,8 +1048,8 @@ accepting their `GET /v1/trackers` mirror as-built).
   check with etip@exodus-privacy.eu.org — owner-gated, before
   blessing the first production sync.
 
-## App telemetry (ruled 2026-12-15, BUILD PENDING — GlitchTip crash
-## reporting + first-party app analytics, one consent surface)
+## App telemetry (BUILT 2026-12-15, live-verification PENDING — GlitchTip
+## crash reporting + first-party app analytics, one consent surface)
 
 Owner rulings 17–18 (2026-12-15 PayPal/telemetry session; handoffs
 `HANDOFF-2026-12-15-glitchtip-tracking.md` +
@@ -1110,6 +1110,38 @@ Owner rulings 17–18 (2026-12-15 PayPal/telemetry session; handoffs
   PCAPdroid, the fdroid-review discipline); jest/tsc/eslint/gate-10;
   fdroid byte-compare; fastlane disclosure extended with usage
   statistics.
+- **AS-BUILT (commits of 2026-12-15 evening):** TelemetryModule.kt
+  (SentryAndroid init — the ONLY init path; auto-init at
+  MainApplication.onCreate via initIfConsented; enable/disable
+  persist the telemetry_crash pref + arm/close; DSN constant EMPTY
+  until ops mints → every init is a NO-OP, inert build) +
+  TelemetryPackage.kt + `io.sentry:sentry-android:8.69.0` pinned in
+  app/build.gradle (ships on EVERY flavor per posture A);
+  telemetry.ts (classifyStartup first-crash detector — stale 'active'
+  session marker = crash; createTelemetrySink consent-gated in-memory
+  queue, BATCH_MAX 10, drop-silently, drain-continue, nothing
+  recorded pre-consent; appOpenDetail = flavor|sdk); the
+  TelemetryConsentSheet in shared.tsx (BOTH boxes UNCHECKED per the
+  owner ruling, independent ticks, Privacy policy link,
+  Enable/Not-now); App.tsx wiring (startup classify + marker +
+  app_open; AppState background → 'ended' marker + session_duration
+  + flush; screen_view on tab/deviceScreen changes; tool_launch via
+  deviceScreen; applyTelemetryConsent); the Diagnostics panel in
+  AccountScreens (two independent reversible toggles — crash arms the
+  native module, usage mirrors into the App's usageConsentRef via
+  onUsageConsentChange so revocation is instant). Jest 82/82 (9 new
+  pure-core tests), tsc clean, eslint 0 errors, gate-10 75/0.
+  The store disclosure was REWRITTEN (the old "no analytics, no crash
+  reporting" sentence became false with this build): opt-in, OFF by
+  default, no account numbers/device identifiers/PII, destinations
+  rootmyandroid.com + (crash, when enabled) glitchtip.com; /privacy §3
+  renamed "Website and app analytics" + the app paragraph. REMAINING:
+  the android.yml compile+smoke build; ops mints the DSN (one-line
+  constant fill); the on-device consent-OFF zero-outbound probe;
+  OWN-SCANNER note: the next APK from master WILL contain Sentry
+  classes — our tracker scan lists "Sentry" (Exodus id 447) on our
+  own app; the results-copy nuance is an open owner call; ship it in
+  its OWN release version with the fdroid maintainer note ready.
 
 ## Rootz app (live)
 
