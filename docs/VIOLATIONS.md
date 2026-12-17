@@ -130,3 +130,4 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   tool-cache node, plus `df -h` on blackhost before any runner-heavy
   session — the same day's 18:51 failure on the other team's 34d86819
   shows the same early-death signature (75KB worker log).
+- 2026-12-17 — telemetry build claimed inert-with-empty-DSN; the sentry-android manifest ContentProvider (SentryInitProvider) auto-initializes BEFORE app code and crashed EVERY launch on-device ('DSN is required', IllegalArgumentException at ActivityThread.installProvider). Claim was wrong at the manifest-merge level, not the init-path level. Gate that caught it: the on-device probe (compile+unit CI is blind to manifest-provider crashes). Fix: io.sentry.auto-init=false (SDK's own manual-init flag, source-verified). Gate added: ANY dependency declaring a manifest ContentProvider/BroadcastReceiver gets an on-device launch probe before release tagging — CI green is not ship evidence for this class.
