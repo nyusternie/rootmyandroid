@@ -62,6 +62,7 @@ import {
   BillingChip,
   PREF_ACCOUNT,
   PREF_DEVICES,
+  ShareSheet,
   TelemetryConsentSheet,
   TelemetryModule,
   PrimaryButton,
@@ -90,11 +91,13 @@ import { formatGuruBalance, parseAccountState } from './apps';
 // + the first-crash classifier; the native side arms Sentry itself.
 import {
   PREF_SESSION_MARKER,
+  PREF_SHARE_PROMPT,
   PREF_TELEMETRY_CRASH,
   appOpenDetail,
   classifyStartup,
   createTelemetrySink,
   readUsageConsent,
+  shouldAskForShare,
   writeUsageConsent,
 } from './telemetry';
 
@@ -138,6 +141,11 @@ function App() {
   // REQUIRED"), with BOTH boxes unchecked — the user actively ticks
   // (owner ruling 2026-12-15).
   const [telemetrySheetOpen, setTelemetrySheetOpen] = useState(false);
+  // One-shot share prompt (owner order 2026-12-17 — anti-annoyance rules
+  // from the F-Droid corpus forensics): success-gated (a completed scan),
+  // once EVER, never in the same session as the consent sheet.
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const sessionAskRef = useRef(false);
   const usageConsentRef = useRef(false);
   const sink = useMemo(
     () =>
@@ -213,8 +221,27 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, deviceScreen]);
 
+  // Success-gated share prompt: fires only after a completed scan; the
+  // once-ever + one-ask-per-session gate is the pure shouldAskForShare —
+  // 'asked' is persisted the moment the sheet SHOWS so no interruption
+  // (share, dismiss, crash) can ever trigger a re-ask.
+  const handleScanComplete = () => {
+    if (shareSheetOpen) return;
+    void (async () => {
+      try {
+        const prefValue = await AuditModule?.getPref?.(PREF_SHARE_PROMPT);
+        if (!shouldAskForShare(prefValue, sessionAskRef.current)) return;
+        await AuditModule?.setPref?.(PREF_SHARE_PROMPT, 'asked');
+        sink.record('share_sheet_shown');
+        sessionAskRef.current = true;
+        setShareSheetOpen(true);
+      } catch {}
+    })();
+  };
+
   const applyTelemetryConsent = (crash: boolean, usage: boolean) => {
     setTelemetrySheetOpen(false);
+    sessionAskRef.current = true;
     if (crash) void TelemetryModule?.enableCrashReporting?.();
     if (usage) {
       usageConsentRef.current = true;
@@ -361,7 +388,7 @@ function App() {
         </View>
 
         <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-          {tab === 'scan' && <ScanScreen accountNumber={accountNumber} onAccountChange={persistAccount} />}
+          {tab === 'scan' && <ScanScreen accountNumber={accountNumber} onAccountChange={persistAccount} onScanComplete={handleScanComplete} />}
           {tab === 'device' && deviceScreen === 'hub' && (
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}
@@ -498,7 +525,23 @@ function App() {
         {telemetrySheetOpen && (
           <TelemetryConsentSheet
             onApply={applyTelemetryConsent}
-            onCancel={() => setTelemetrySheetOpen(false)}
+            onCancel={() => {
+              setTelemetrySheetOpen(false);
+              sessionAskRef.current = true;
+            }}
+          />
+        )}
+
+        {/* One-shot share prompt — shown at most once ever, only after a
+            completed scan, and any dismissal is final (see
+            handleScanComplete). */}
+        {shareSheetOpen && (
+          <ShareSheet
+            onShare={() => sink.record('share_clicked')}
+            onDone={() => {
+              setShareSheetOpen(false);
+              sink.record('share_dismissed');
+            }}
           />
         )}
       </SafeAreaView>

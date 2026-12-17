@@ -24,3 +24,11 @@ usage statistics — both OFF by default on every store, nothing collected
 before you enable them, never account numbers or device identifiers.
 After a crash the app asks once (both boxes unticked); the Diagnostics
 settings control both anytime. The privacy policy has the details.
+Crash reporting is built in-house on Android's own crash APIs — no
+third-party SDK ships in the app, and reports go only to
+rootmyandroid.com.
+
+One small ask, once: after you finish a scan, the app may show a
+single "Enjoying Root My Android?" share prompt. It never repeats —
+any answer is final — and it collects nothing: Share just opens your
+system's share sheet with a link to the site.

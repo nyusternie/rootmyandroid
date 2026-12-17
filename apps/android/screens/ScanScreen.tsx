@@ -33,7 +33,15 @@ import {
 import { ScanModule } from '../shared';
 import scanSweep from '../assets/scan-sweep.json';
 
-export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: string; onAccountChange: (raw: string) => void }) {
+export function ScanScreen({
+  accountNumber,
+  onAccountChange,
+  onScanComplete,
+}: {
+  accountNumber: string;
+  onAccountChange: (raw: string) => void;
+  onScanComplete?: () => void;
+}) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
@@ -70,6 +78,9 @@ export function ScanScreen({ accountNumber, onAccountChange }: { accountNumber: 
           rootPackages: raw.rootPackages ?? [],
         }),
       );
+      // Success moment for the one-shot share prompt (App.tsx owns the
+      // anti-annoyance gate; repeated calls are harmless there).
+      onScanComplete?.();
     } catch (e: any) {
       setScanError(e?.message || 'Scan failed on this device.');
     } finally {

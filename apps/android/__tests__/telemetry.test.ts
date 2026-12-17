@@ -9,6 +9,7 @@ import {
   classifyStartup,
   createTelemetrySink,
   appOpenDetail,
+  shouldAskForShare,
 } from '../telemetry';
 
 describe('classifyStartup (first-crash detector)', () => {
@@ -95,5 +96,16 @@ describe('appOpenDetail', () => {
   it('carries the build flavor and the Android SDK level only', () => {
     const d = appOpenDetail();
     expect(/^(fdroid|appstore)\|sdk\d+$/.test(d)).toBe(true);
+  });
+});
+
+describe('shouldAskForShare (anti-annoyance gate)', () => {
+  it('asks at most ONCE EVER — any recorded ask (even without an answer) is final', () => {
+    expect(shouldAskForShare('asked', false)).toBe(false);
+    expect(shouldAskForShare(null, false)).toBe(true);
+    expect(shouldAskForShare('', false)).toBe(true);
+  });
+  it('never asks in the same session as another ask (crash-consent sheet)', () => {
+    expect(shouldAskForShare(null, true)).toBe(false);
   });
 });

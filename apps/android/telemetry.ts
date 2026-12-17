@@ -32,6 +32,29 @@ export const PREF_TELEMETRY_CRASH = 'telemetry_crash'
 export const PREF_TELEMETRY_USAGE = 'telemetry_usage'
 /** Session liveness marker for the first-crash detector (below). */
 export const PREF_SESSION_MARKER = 'session_marker'
+/** 'asked' = the share prompt already showed once — never again (below). */
+export const PREF_SHARE_PROMPT = 'share_prompt_state'
+
+// ---------------------------------------------------------------------------
+// Share-prompt gate (pure) — the "Are you enjoying Root My Android?" sheet
+// (owner order 2026-12-17, ships with the telemetry version). Anti-annoyance
+// rules, learned from the F-Droid Tracking-tag corpus (2026-12-17): ask ONCE
+// EVER, only after a real success moment (a completed scan), never twice in
+// one session (the crash-consent sheet already asked), and any answer —
+// share, no-thanks, or backdrop tap — is FINAL. "asked" is written when the
+// sheet SHOWS, so no crash/reinstall-less edge can re-ask; the system share
+// chooser is the only destination picker, and the sheet itself collects
+// nothing (corpus lesson: prompts that nag are the same sin as pre-checked
+// consent boxes — HadithSearcher got TAGGED for that exact pattern).
+// ---------------------------------------------------------------------------
+
+/** Eligible to show the share sheet: never asked before AND no other ask
+ * (crash consent) has happened this session. */
+export function shouldAskForShare(prefValue: string | null | undefined, sessionAsked: boolean): boolean {
+  if (prefValue === 'asked') return false;
+  if (sessionAsked) return false;
+  return true;
+}
 
 // ---------------------------------------------------------------------------
 // First-crash detector (pure) — the consent sheet is triggered by an

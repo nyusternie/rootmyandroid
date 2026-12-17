@@ -18,7 +18,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, NativeModules, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Linking, Modal, NativeModules, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
@@ -298,6 +298,70 @@ export function TelemetryConsentSheet({
               accessibilityLabel="Enable selected telemetry"
             >
               <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Enable</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
+/** ShareSheet (owner order 2026-12-17): the "Are you enjoying Root
+ * My Android?" one-shot bottom sheet — anti-annoyance rules from the
+ * F-Droid Tracking-tag corpus forensics: shown ONCE EVER (shouldAskForShare
+ * gate in telemetry.ts), only after a completed scan, never in the same
+ * session as the crash-consent sheet, and ANY dismissal (No thanks /
+ * backdrop tap) is final. It collects NOTHING — the Share button opens
+ * the Android system chooser (the user picks the destination); the only
+ * URL is rootmyandroid.com, flavor-neutral. House M3 bottom-sheet
+ * pattern, same Modal/slide/dim discipline, never Alert.alert. */
+export function ShareSheet({
+  onShare,
+  onDone,
+}: {
+  onShare: () => void;
+  onDone: () => void;
+}) {
+  const m3 = useM3();
+  const shareNow = () => {
+    // Consent-gated beacon event FIRST (App.tsx), then the system
+    // chooser — the OS sheet, user's pick of destination. The message is
+    // our copy + the flavor-neutral site URL, nothing else.
+    onShare();
+    try {
+      void Share.share({
+        title: 'Root My Android',
+        message: 'I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com',
+      }).finally(onDone);
+    } catch {
+      onDone();
+    }
+  };
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onDone}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onDone} accessibilityLabel="Dismiss share prompt" />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">Enjoying Root My Android?</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+            Give us a share — it helps other Android owners find us.
+          </Text>
+          <View className="mt-4 flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              onPress={onDone}
+              accessibilityLabel="No thanks"
+            >
+              <Text className="text-labelLarge font-medium text-onSurface">No thanks</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full py-2.5"
+              style={{ backgroundColor: m3.primary }}
+              onPress={shareNow}
+              accessibilityLabel="Share Root My Android"
+            >
+              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Share</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
