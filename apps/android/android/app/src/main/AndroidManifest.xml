@@ -53,6 +53,22 @@
           android:resource="@xml/file_paths" />
       </provider>
 
+      <!-- Sentry Android ships SentryInitProvider, a manifest ContentProvider
+           that auto-initializes the SDK BEFORE any app code runs — and with
+           no DSN it CRASHES THE APP AT LAUNCH (measured on redfin 2026-12-17:
+           java.lang.IllegalArgumentException: DSN is required; the manifest
+           merge pulls the provider in regardless of our gated init). This
+           flag — the SDK's own documented manual-init switch, verified in
+           sentry-android-core 8.69.0 ManifestMetadataReader (AUTO_INIT =
+           "io.sentry.auto-init") — disables that provider entirely: NOTHING
+           Sentry initializes until TelemetryModule.initCrashReporting runs,
+           which happens ONLY after explicit user consent (posture A). This
+           is not just crash-avoidance — it is the consent gate made
+           airtight: pre-consent, the SDK is never even constructed. -->
+      <meta-data
+        android:name="io.sentry.auto-init"
+        android:value="false" />
+
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name_short"
