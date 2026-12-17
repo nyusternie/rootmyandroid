@@ -381,26 +381,59 @@ Hard rules: Android green `#3DDC84`; no root/plant motifs; icons must show
 the FULL body (head-only crops banned); any typography is rendered by the
 image LLM itself, never composited in post (no PIL text).
 
-## Payments direction (live + planning)
+## Payments direction (REWRITTEN 2026-12-15 — supersedes the 2026-11-26
+"site takes no payment" direction; rulings 0.1/0.8/11–16 from the
+2026-12-15 PayPal session, recorded in the admin repo's master handoff
+`HANDOFF-2026-12-15-paypal-api.md`; our lane's review:
+`docs/HANDOFF-REPLY-2026-12-15-paypal-api-and-app-analytics.md`)
 
-- **This site takes no payment (owner direction 2026-11-26).** The old Buy
-  panel is gone: `/account` reads *"Checkout on this page returns soon."*
-  Subscription time and GURU credit are sold as vouchers by marketplace
-  vendors (`/marketplace`) and redeemed on `/account` via `POST /v1/redeem`.
-  There is no merchant account and no direct checkout; `/pricing` no longer
-  promises one.
-- **The 15% crypto discount is NOT enforced anywhere** and is no longer
-  advertised: `grep -rniE "0\\.85|discount" rootmyandroid-api/src` returns a
-  single comment (`src/lib/guru.js:12`). The 2026-11-05/08 rulings stand on
-  paper, but with no direct checkout there is no purchase for a discount to
-  apply to. Reinstate it only with a server-side implementation.
-- Preference: crypto-first, but support fiat methods that auto-convert to
-  crypto **without a bank account**. Candidate processors to evaluate:
-  BTCPay Server (self-hosted, no KYC), NOWPayments, Coinbase Commerce,
-  and fiat on-ramps that settle to crypto. Final selection TBD — do not
-  hard-code a provider before one is chosen.
-- Mullvad-style accounts: random account number, no personal data, time-based
-  credit. Design all billing code around that model.
+- **PayPal re-admitted — PLAN-TIME ONLY.** Buyer-facing vendor:
+  "House of SDOT, LLC" (re-confirm `brand_name` at the first sandbox
+  checkout render). GURU/inference is NEVER sold on this rail (the
+  final-payment principle: inference only where payment is final).
+  Live+sandbox credentials are VAULTED (rule 11, blackhost + apecsdev,
+  never in git); the live rail is smoke-proven (OAuth 200 → order
+  create → custom_id round-trip, admin session 2026-12-15).
+- **Direct checkout returns to the site** — the 2026-11-26 direction is
+  REVERSED. The web checkout build rides the api lane's §4.2 contract
+  (`POST /v1/billing/paypal/checkout` → order create; capture server-side;
+  JS SDK v6 buttons; `createOrder` wraps our response as
+  `{ orderId: <order_id> }` — the v6 contract). The checkout copy sells
+  the monthly plan as **"30 days of PRO access"** (owner ruling
+  2026-12-15). Copy fixes (the "returns soon" line, marketplace copy,
+  Pricing footer) ship WITH the checkout build — never flipped early
+  (the site must not promise a checkout that answers 503).
+- **Marketplace is ON HOLD** (never was live — mock since 2026-11-26).
+  Crypto + PayPal are the first payment rails. **Crypto = NOWPayments
+  WHITE-LABEL ONLY** (ruling 11): the surface is OUR deposit panel
+  (address + QR — deposit.ts/DepositPanel.astro), never a hosted
+  NOWPayments page; the whitelabel 502 (payment_creation_failed, live
+  probe 2026-10-29) is the crypto-lane prerequisite and is the API
+  team's to debug.
+- **v1 is WEB-ONLY (ruling 14): NO app code ships with the rail.**
+  Mobile buyers use the responsive checkout page in their mobile
+  browser (SDK redirect mode).
+- **NO store billing, anywhere, ever (ruling 13):** Google Play Billing
+  and Apple StoreKit are permanently excluded on every flavor;
+  payment runs only on our own web properties.
+- **NO tappable payment links in-app (ruling 15):** both store policies
+  ban direct links to outside payment; in-app direction is PLAIN TEXT
+  only ("visit https://rootmyandroid.com/account") — no button, no
+  hyperlink, no Custom Tab.
+- **NO FLIP + truthful fdroid state (ruling 16):** the 2026-11-13
+  "everything free on this build" fdroid posture is superseded — when
+  real billing goes live, the fdroid flavor shows the REAL balance
+  chip, REAL plan/PRO state, and the plain-text portal URL. This
+  app-lane work is queued with the rail going live. (The appstore
+  real-balance chip already shipped: commit 4bc6b6b —
+  parseAccountState/formatGuruBalance in apps.ts, fetch on mount +
+  account change + account-modal transitions; BillingChip renders
+  string|null, null → dash, never a fake number; MOCK_GURU_BALANCE_USD
+  deleted.)
+- **The 15% crypto discount** rules stand on paper, unenforced and
+  unadvertised — reinstatement is server-side, with the new rails.
+- Mullvad-style accounts: random account number, no personal data,
+  time-based credit. Design all billing code around that model.
 
 ## Plans + pricing economy (owner-ruled 2026-11-05)
 
@@ -1014,6 +1047,69 @@ accepting their `GET /v1/trackers` mirror as-built).
   `version`; embedded-APK (apk-inside-apk) recursion; the legal
   check with etip@exodus-privacy.eu.org — owner-gated, before
   blessing the first production sync.
+
+## App telemetry (ruled 2026-12-15, BUILD PENDING — GlitchTip crash
+## reporting + first-party app analytics, one consent surface)
+
+Owner rulings 17–18 (2026-12-15 PayPal/telemetry session; handoffs
+`HANDOFF-2026-12-15-glitchtip-tracking.md` +
+`HANDOFF-2026-12-15-app-analytics.md` in the admin repo; our reviews:
+`docs/HANDOFF-REPLY-2026-12-15-glitchtip-tracking.md` +
+`docs/HANDOFF-REPLY-2026-12-15-paypal-api-and-app-analytics.md`):
+
+- **GlitchTip posture A — consent-first, EVERY flavor and store.**
+  Default OFF from install; the consent sheet appears at the FIRST
+  CRASH (owner verbatim: "DISREGARD what i just said, and leave it
+  CONSENT-FIRST, at the TIME OF 1ST CRASH" — "DO NOT ASK BEFORE IT
+  IS ACTUALLY REQUIRED"). NO flavor gating, NO F-Droid Tracking tag
+  (the policy's own opt-in exemption, verified verbatim on the live
+  Anti-Features page). The SDK is NOT INITIALIZED before consent —
+  nothing can leak what never inits (stronger than beforeSend);
+  `beforeSend` PII scrubbing on top; release/environment tags from
+  build flavor. Dependency: `io.sentry:sentry-android`, MIT — pin the
+  STABLE 8.x line exactly (9.x is alpha on mavenCentral); the SDK
+  ships its own R8 consumer rules.
+- **The DSN is a PUBLIC source constant, not a CI secret** (our
+  correction, accepted rationale: DSNs are public-by-design,
+  submit-only — admin plan fact F4; F-Droid's buildserver builds the
+  fdroid flavor from public source with no secret access, so a
+  CI-only DSN breaks the byte-compare). The appstore DSN may differ
+  if ops asks; only the fdroid flavor is byte-compared.
+- **KNOWN CONSEQUENCE: our own tracker scanner WILL flag our own
+  app** — Exodus tracker id 447 IS "Sentry" (verified against our
+  live /v1/trackers mirror). The scan reports code presence, not
+  consent posture — accepted in writing, results copy may get a
+  nuance line. Same hit appears in F-Droid's build-server scanner
+  ("Detected: Sentry") — ship telemetry in its OWN release version
+  and have the maintainer note ready citing the exemption.
+- **App analytics rides the SAME consent sheet as a second line**
+  (owner: "YES! let's proceed"): "Send anonymous usage statistics";
+  BOTH checkboxes render UNCHECKED (our correction — the handoff's
+  mockup showed a pre-checked crash box contradicting its own
+  "default OFF" prose and the exemption's "disabled by default";
+  build uses unchecked unless overruled). Two independent Settings
+  toggles afterward; reversible.
+- **Analytics spec:** extend the EXISTING first-party system — same
+  D1, same privacy model (verified verbatim against
+  rootmyandroid-api/src/lib/analytics.js: no cookies/localStorage/IPs;
+  SHA-256(IP+UA+UTC date+ANALYTICS_SALT) 16-hex daily-rotated,
+  derived SERVER-SIDE — the app sends NO identifier at all), same
+  admin dashboard. Events: app_open (flavor/version/Android
+  bucket/locale), screen_view, tool_launch (OUR features only),
+  session_duration (AppState-background send, coarse cap — Android
+  has no reliable close callback), funnel CLIENT half (server-side
+  events stay authoritative). Transport: fire-and-forget in-memory
+  queue, never blocks UI, never retries into a loop, no batch >10,
+  NO persistence (nothing survives uninstall), failures dropped
+  silently. NEVER send: account numbers, device IDs, install IDs,
+  PII. Third-party analytics SDKs BANNED (F-Droid policy: proprietary
+  analytics = REMOVAL from the repo, not a tag). The api endpoint
+  (e.g. POST /v1/analytics/app) is the api lane's §5 — the beacon
+  ships inert until it exists.
+- **Verification gates:** consent OFF → ZERO outbound (logcat +
+  PCAPdroid, the fdroid-review discipline); jest/tsc/eslint/gate-10;
+  fdroid byte-compare; fastlane disclosure extended with usage
+  statistics.
 
 ## Rootz app (live)
 
