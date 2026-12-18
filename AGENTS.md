@@ -408,9 +408,15 @@ image LLM itself, never composited in post (no PIL text).
   The /marketplace page + footer links are REMOVED; /marketplace 301s
   to /pricing; the voucher/marketplace sentences in the /pricing
   footnote (all four locales) + refunds.astro are corrected in the same
-  pull. The /account voucher-redeem input STAYS while the API's
-  /v1/redeem contract exists — its sunset is the api lane's call with
-  the PayPal build. Crypto + PayPal are the first payment rails. **Crypto = NOWPayments
+  pull. ALL web voucher surfaces are ALSO pulled (same-day owner
+  order — "NO NEED TO KEEP THIS. WE NEVER SENT ANY CODES": the
+  /account redeem input + redeemCode client, refunds §3 Voucher
+  codes, the redeem_voucher MCP tool row + every voucher mention in
+  agents.astro/llms.txt/home.ts, the 9 redeem dictionary keys in all
+  four locales). ZERO codes were ever issued, so the api lane can
+  sunset /v1/redeem + the redeem_voucher MCP tool at will
+  (docs/HANDOFF-2026-12-17-voucher-sunset.md). Crypto + PayPal are
+  the first payment rails. **Crypto = NOWPayments
   WHITE-LABEL ONLY** (ruling 11): the surface is OUR deposit panel
   (address + QR — deposit.ts/DepositPanel.astro), never a hosted
   NOWPayments page; the whitelabel 502 (payment_creation_failed, live

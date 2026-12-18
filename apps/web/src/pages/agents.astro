@@ -34,7 +34,7 @@ const rpcInit = `curl -sS https://rootmyandroid.com/mcp \\
 const faqs = [
   {
     q: 'Does Root My Android have an MCP server?',
-    a: 'Yes. The server speaks the Model Context Protocol — JSON-RPC 2.0 over the Streamable HTTP transport — at https://rootmyandroid.com/mcp. It is stateless, requires no API key, and its tools cover accounts, subscription plans, card and crypto checkout, vouchers, payment status, and human support.',
+    a: 'Yes. The server speaks the Model Context Protocol — JSON-RPC 2.0 over the Streamable HTTP transport — at https://rootmyandroid.com/mcp. It is stateless, requires no API key, and its tools cover accounts, subscription plans, card and crypto checkout, payment status, and human support.',
   },
   {
     q: 'Can an AI agent create an account without a human?',
@@ -67,7 +67,7 @@ const faqSchema = {
 
 <Base
   title="For AI Agents: MCP Server & Agent API"
-  description="Root My Android for AI agents: a public MCP server (JSON-RPC 2.0 over HTTP) and REST API for no-PII accounts, Guardian Angel subscriptions, card & crypto checkout, vouchers, and support."
+  description="Root My Android for AI agents: a public MCP server (JSON-RPC 2.0 over HTTP) and REST API for no-PII accounts, Guardian Angel subscriptions, card & crypto checkout, and support."
   ogType="article"
 >
   <article class="container px-5 py-12">
@@ -77,7 +77,7 @@ const faqSchema = {
       by people. A public REST API and a
       <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a>
       server expose every customer-facing service — Mullvad-style accounts,
-      Guardian Angel subscriptions, card &amp; crypto checkout, vouchers,
+      Guardian Angel subscriptions, card &amp; crypto checkout,
       payment status, and human support — to any agent. No API key, no
       registration, no email or conventional signup identity required anywhere.
     </p>
@@ -175,11 +175,6 @@ const faqSchema = {
           <code>create_card_checkout</code> (hosted invoice URL),
           <code>create_crypto_checkout</code> (whitelabel deposit address,
           amount, and currency), and <code>get_payment_status</code>.
-        </li>
-        <li>
-          <strong>Vouchers:</strong> <code>redeem_voucher</code> — a
-          single-use code that credits its days of Guardian Angel PRO to an
-          account.
         </li>
         <li>
           <strong>Human support:</strong>

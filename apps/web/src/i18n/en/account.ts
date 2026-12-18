@@ -1,5 +1,5 @@
 // src/i18n/en/account.ts — English (default locale) account-page dictionary.
-// Contract for zh/ru/ko (typed `typeof en`). Account numbers, voucher codes,
+// Contract for zh/ru/ko (typed `typeof en`). Account numbers
 // and product names (Root My Android, Guardian Angel, Rootz, Rootz Pro) are
 // never translated (AGENTS.md glossary). Keys with split segments
 // (leadPre/Is/Post, devFup*, timeNote*) exist because inline links and the
@@ -34,11 +34,6 @@ const account = {
     'Guardian Angel and Rootz Pro are top-up subscriptions: add time whenever you like — no auto-renew, no stored card. See ',
   timeLinkPricing: 'Pricing',
   timeNoteB: ' for the current lineup. Checkout on this page returns soon.',
-  redeemH2: 'Redeem a code',
-  redeemNote:
-    'Have a voucher code? Enter it here to credit its plan time to the account number above.',
-  redeemPlaceholder: 'XXXX-XXXX-XXXX-XXXX',
-  redeemBtn: 'Redeem',
   auditH2: 'Device audit',
   auditNote:
     'Scan any device in real time — and see which apps on an Android device are actually covered by backup, and which are one lost phone away from gone.',
@@ -49,11 +44,6 @@ const account = {
   msgNotFound: 'Account not found. Check the number and try again.',
   msgInvalidNumber: 'That does not look like a valid 16-digit account number.',
   msgLookupFail: 'Lookup failed.',
-  msgRedeemed: 'Code redeemed — plan time added to your account.',
-  msgAlreadyRedeemed: 'That code has already been redeemed.',
-  msgCodeInvalid: 'That code is not valid. Check it and try again.',
-  msgInvalidCode: 'That does not look like a valid code.',
-  msgRedeemFail: 'Redemption failed.',
   msgPaid: 'Payment received — your balance will update shortly.',
   msgCancelled: 'Checkout cancelled. No charge was made.',
 }

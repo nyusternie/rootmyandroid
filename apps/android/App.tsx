@@ -265,9 +265,8 @@ function App() {
     return () => {
       cancelled = true;
     };
-    // Also refetch on account-modal transitions: redeeming a code in the
-    // modal changes the balance, and the modal close (Done) is the
-    // natural refresh point (post-checkout refresh rides the same
+    // Also refetch on account-modal transitions: the modal close (Done)
+    // is the natural refresh point (post-checkout refresh rides the same
     // accountNumber dep once the web checkout returns to the app).
   }, [accountNumber, accountOpen]);
   // Devices paired on THIS phone (scanned pairing code → stored locally).

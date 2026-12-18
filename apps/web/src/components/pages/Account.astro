@@ -22,11 +22,6 @@ const scriptMsgs =
         'data-msg-not-found': d.account.msgNotFound,
         'data-msg-invalid-number': d.account.msgInvalidNumber,
         'data-msg-lookup-fail': d.account.msgLookupFail,
-        'data-msg-redeemed': d.account.msgRedeemed,
-        'data-msg-already-redeemed': d.account.msgAlreadyRedeemed,
-        'data-msg-code-invalid': d.account.msgCodeInvalid,
-        'data-msg-invalid-code': d.account.msgInvalidCode,
-        'data-msg-redeem-fail': d.account.msgRedeemFail,
         'data-msg-paid': d.account.msgPaid,
         'data-msg-cancelled': d.account.msgCancelled,
       }
@@ -86,24 +81,6 @@ const scriptMsgs =
       <p class="small muted">
         {d.account.timeNoteA}<a href={lp(locale, '/pricing')}>{d.account.timeLinkPricing}</a>{d.account.timeNoteB}
       </p>
-    </div>
-
-    <div class="panel">
-      <h2>{d.account.redeemH2}</h2>
-      <p class="small muted">
-        {d.account.redeemNote}
-      </p>
-      <div class="row">
-        <input
-          id="redeem-code"
-          type="text"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder={d.account.redeemPlaceholder}
-          class="flex-1"
-        />
-        <button type="button" class="btn btn-primary" id="redeem-btn" disabled>{d.account.redeemBtn}</button>
-      </div>
     </div>
 
     <div class="panel">

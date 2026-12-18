@@ -1,7 +1,7 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { createAccount, getAccount, redeemCode } from '../lib/api.js'
+import { createAccount, getAccount } from '../lib/api.js'
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id)
@@ -16,8 +16,6 @@ const balance = $('balance')
 const creditDays = $('credit-days')
 const lookupBtn = $('lookup-btn') as HTMLButtonElement
 const createBtn = $('create-btn') as HTMLButtonElement
-const redeemInput = $('redeem-code') as HTMLInputElement
-const redeemBtn = $('redeem-btn') as HTMLButtonElement
 
 let busy = false
 
@@ -25,7 +23,6 @@ function setBusy(v: boolean): void {
   busy = v
   lookupBtn.disabled = v
   createBtn.disabled = v
-  syncRedeem()
 }
 
 function show(el: HTMLElement, msg: string): void {
@@ -49,12 +46,6 @@ function clearMessages(): void {
 function accountNumber(): string {
   return numberInput.value.trim()
 }
-
-function syncRedeem(): void {
-  redeemBtn.disabled = busy || accountNumber().length === 0
-}
-
-numberInput.addEventListener('input', syncRedeem)
 
 createBtn.addEventListener('click', async () => {
   setBusy(true)
@@ -101,41 +92,6 @@ $('lookup-form').addEventListener('submit', async (e) => {
   }
 })
 
-redeemBtn.addEventListener('click', async () => {
-  setBusy(true)
-  clearMessages()
-  try {
-    const res = await redeemCode({ accountNumber: accountNumber(), code: redeemInput.value })
-    if (res.ok) {
-      balance.hidden = false
-      redeemInput.value = ''
-      show(notice, msg('msgRedeemed', 'Code redeemed — plan time added to your account.'))
-    } else if (res.status === 409) {
-      show(error, msg('msgAlreadyRedeemed', 'That code has already been redeemed.'))
-    } else if (res.status === 404) {
-      show(
-        error,
-        res.data?.error === 'account_not_found'
-          ? msg('msgNotFound', 'Account not found. Check the number and try again.')
-          : msg('msgCodeInvalid', 'That code is not valid. Check it and try again.')
-      )
-    } else if (res.status === 400) {
-      show(
-        error,
-        res.data?.error === 'invalid_code'
-          ? msg('msgInvalidCode', 'That does not look like a valid code.')
-          : msg('msgInvalidNumber', 'That does not look like a valid 16-digit account number.')
-      )
-    } else {
-      show(error, res.data?.error || msg('msgRedeemFail', 'Redemption failed.'))
-    }
-  } catch {
-    show(error, msg('msgNetwork', 'Network error. Is the API reachable?'))
-  } finally {
-    setBusy(false)
-  }
-})
-
 // Reflect ?paid=1 / ?cancelled=1 return URLs (legacy hosted-checkout flow).
 const q = new URLSearchParams(location.search)
 if (q.get('paid')) show(notice, msg('msgPaid', 'Payment received — your balance will update shortly.'))
@@ -147,5 +103,3 @@ const paymentParam = q.get('payment')
 if (paymentParam) {
   location.replace(`/account/payment/${encodeURIComponent(paymentParam)}`)
 }
-
-syncRedeem()
