@@ -931,8 +931,12 @@ workflow, the official template and the "ask the owner" rule. The local
 `.agents/skills/fdroid-review/` suite (procedure, policy, report template,
 pitfalls P1–P22, rounds, tools) was retired on 2026-12-18 by owner order and
 is recoverable from git history (`git log -- .agents/skills/fdroid-review`);
-the review ledger below stays here. A correction to the published skill goes
-to Droid Skills as an MR first; do not fork a local copy.
+the review ledger below stays here. The five helper scripts live in
+`tools/fdroid-review/` (pool, vet, mr-apk, codequality, virustotal); the
+generic variants are proposed as the companion skill
+`fdroid-review-tools` (`docs/HANDOFF-2026-12-18-droidskills-fdroid-review-tools.md`),
+and the store-host `virustotal.sh` stays local. A correction to a published
+step goes to Droid Skills as an MR first; do not fork a local copy.
 
 Four rules that are not negotiable:
 1. Pool is `review-requested` + **fewest notes**; "no outside review" means no
