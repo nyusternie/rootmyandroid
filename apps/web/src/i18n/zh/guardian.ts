@@ -17,6 +17,10 @@ const guardian: typeof en = {
   heroPlans: '查看套餐与定价',
   heroImgAlt:
     'Guardian Angel 插画——头戴金色光环的绿色 Android 机器人——守护在一部显示应用使用统计的智能手机旁',
+  videoH2: '观看影片',
+  videoP:
+    '90 秒真实录屏：同步、保护，以及账户中每台受管手机的视图。',
+  videoFallback: '你的浏览器不支持视频标签。',
   plansH2: '尊重你家庭的套餐',
   plansP:
     '从免费版开始，需要更多功能时再升级。每个套餐都是充值式订阅：随时加时——不自动续费、不保存银行卡——使用加密货币支付还可立省 15%。',

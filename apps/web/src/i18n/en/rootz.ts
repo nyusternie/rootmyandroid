@@ -21,6 +21,10 @@ const rootz = {
   heroPlans: 'See plans & pricing',
   heroImgAlt:
     'Illustration of Colonel Su — the wise green Android robot of Rootz Pro, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz Pro professional tools',
+  videoH2: 'Watch the film',
+  videoP:
+    'Ninety seconds of real recordings: the daemon, the pairing, the web terminal, and the guard that keeps the device holder in charge.',
+  videoFallback: 'Your browser does not support the video tag.',
   labelsH2: 'How to read the labels on this page',
   labelsPIntro: 'Every AI capability on this page carries a release-status label. ',
   labelsLive: 'LIVE',

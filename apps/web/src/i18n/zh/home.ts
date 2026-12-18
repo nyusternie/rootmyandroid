@@ -18,6 +18,10 @@ const home: typeof en = {
   heroMeetGa: '了解 Guardian Angel',
   heroBrowseGuides: '浏览指南',
   heroImgAlt: 'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌',
+  videoH2: '观看影片',
+  videoP:
+    '90 秒真实录屏：免费扫描、设备中心，以及原生系统隐藏的工具。',
+  videoFallback: '你的浏览器不支持视频标签。',
   step1Title: '连接你的设备',
   step1Text: '通过 USB 连接，直接在浏览器中开始扫描——无需安装任何软件，完全私密。',
   step1Alt: 'Android 手机通过 USB 线连接到笔记本电脑的插画',

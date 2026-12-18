@@ -19,6 +19,10 @@ const home: typeof en = {
   heroBrowseGuides: '가이드 둘러보기',
   heroImgAlt:
     'SU 슈퍼히어로 일러스트 — Root My Android의 초록색 Android 로봇 마스코트, 빨간 망토와 노란 SU 방패를 착용',
+  videoH2: '영상 보기',
+  videoP:
+    '90초 실제 화면 녹화: 무료 스캔, 기기 허브, 그리고 시스템이 숨긴 도구들.',
+  videoFallback: '브라우저가 비디오 태그를 지원하지 않습니다.',
   step1Title: '기기 연결',
   step1Text: 'USB로 연결하고 브라우저에서 바로 스캔을 시작하세요 — 설치 불필요, 완전한 비공개.',
   step1Alt: 'Android 폰이 USB 케이블로 노트북에 연결된 일러스트',

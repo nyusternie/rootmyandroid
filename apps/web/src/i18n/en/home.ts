@@ -23,6 +23,10 @@ const home = {
   heroBrowseGuides: 'Browse the guides',
   heroImgAlt:
     'Illustration of the SU superhero — the green Android robot mascot of Root My Android, wearing a red cape and a yellow SU shield',
+  videoH2: 'Watch the film',
+  videoP:
+    'Ninety seconds of real recordings: the free scan, the Device hub, and the tools the stock system hides.',
+  videoFallback: 'Your browser does not support the video tag.',
   step1Title: 'Connect your device',
   step1Text: 'Plug in over USB and start a scan right from your browser — no installs, completely private.',
   step1Alt: 'Illustration of an Android phone connected by USB cable to a laptop',

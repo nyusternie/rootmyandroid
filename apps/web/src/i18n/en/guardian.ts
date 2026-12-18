@@ -19,6 +19,10 @@ const guardian = {
   heroPlans: 'See plans & pricing',
   heroImgAlt:
     'Illustration of the Guardian Angel — the green Android robot with a golden halo — standing protectively beside a smartphone showing app usage statistics',
+  videoH2: 'Watch the film',
+  videoP:
+    "Ninety seconds of real recordings: the sync, the protection, and the account's view of every managed phone.",
+  videoFallback: 'Your browser does not support the video tag.',
   plansH2: 'Plans that respect your family',
   plansP:
     'Start free and upgrade when you need more. Every plan is a top-up subscription: add time whenever you like — no auto-renew, no stored card — and paying with crypto saves 15%.',

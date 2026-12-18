@@ -19,6 +19,10 @@ const rootz: typeof en = {
   heroPlans: '요금제 및 가격 보기',
   heroImgAlt:
     'Colonel Su 일러스트 — Rootz Pro의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz Pro 전문가용 도구',
+  videoH2: '영상 보기',
+  videoP:
+    '90초 실제 화면 녹화: 데몬, 페어링, 웹 터미널, 그리고 기기 소유자가 결정하는 가드.',
+  videoFallback: '브라우저가 비디오 태그를 지원하지 않습니다.',
   labelsH2: '이 페이지의 라벨 읽는 법',
   labelsPIntro: '이 페이지의 모든 AI 기능에는 릴리스 상태 라벨이 붙어 있습니다. ',
   labelsLive: 'LIVE',

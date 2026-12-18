@@ -19,6 +19,10 @@ const rootz: typeof en = {
   heroPlans: '查看套餐与定价',
   heroImgAlt:
     'Colonel Su 插画——Rootz Pro 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz Pro 专业工具',
+  videoH2: '观看影片',
+  videoP:
+    '90 秒真实录屏：守护进程、配对、网页终端，以及让设备持有者始终掌权的守卫。',
+  videoFallback: '你的浏览器不支持视频标签。',
   labelsH2: '如何阅读本页的标签',
   labelsPIntro: '本页每项 AI 能力都带有发布状态标签。',
   labelsLive: 'LIVE',
