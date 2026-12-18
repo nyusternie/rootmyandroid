@@ -972,7 +972,11 @@ P20 added — canvas/WebView UI needs keyboard events, not uiautomator
 coordinates; ImgEdt !62314, note 4521862756 — exposure and rotate verified
 on the saved files, the Draw false alarm resolved by a hand-drawn stroke
 (`undetected=65 timeout=0`, 0 detections), which produced SKILL rules 9-10:
-ask the owner, and no negative claim without 100% certainty).
+ask the owner, and no negative claim without 100% certainty; Countersink
+!62651, note 4522159434 — counting, groups with a derived counter, history,
+volume keys, persistence, the widget, the JSON/CSV exports and the QR send
+code all verified, `undetected=58 timeout=8 failure=1 type-unsupported=6`,
+0 detections; P22 added — system document pickers need the owner's save).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 

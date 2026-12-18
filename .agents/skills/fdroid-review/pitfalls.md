@@ -193,3 +193,16 @@ the owner to perform that exact step and record their answer; (2) a negative
 word ("bug", "broken", "defect") is allowed only when the evidence is
 conclusive; (3) until then the note states only the action and the
 observation, with hashes.
+
+## P22 — system document pickers: hand the save to the owner (2026-12-10)
+
+**Symptom:** Countersink's "Export as a spreadsheet" / "Back up to a file"
+open `com.google.android.documentsui` in create mode, but the picker's
+accessibility tree shows no file-name field and no Save button (only roots,
+"More options → Sort by… / Show hidden files"). Two attempts ended in the
+picker with no file written.
+**Gate:** do not conclude the app's export is missing. Ask the owner to
+complete the save (rule 9), then verify the produced file by pulling it and
+reading its bytes — that is the evidence the report needs. The owner's save
+produced `countersink-entries-2026-12-18.csv` and
+`countersink-backup-2026-12-18.json` in one minute.
