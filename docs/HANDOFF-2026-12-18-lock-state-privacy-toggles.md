@@ -39,6 +39,11 @@ sensor privacy (Android 12+), airplane mode, battery saver.
    combos. The rule-3 verification pass (§4) still precedes the
    build; a verified device-behavior failure comes back to the owner
    for a ruling, never a silent scope cut.
+6. PLACEMENT: v1 ships free (the 2026-11-28 integrate-first rule
+   holds for the integration itself) — and feature PAYWALLING begins
+   as soon as Privacy Lockdown is integrated. WHICH features and at
+   what prices are separate owner rulings; the price table + its
+   pinned API test govern.
 
 ## 3. Architecture sketch
 
@@ -77,5 +82,4 @@ logic (the `apps.ts` pattern), then UI (gate-10).
 
 ## 5. Open questions (owner)
 
-- free-core vs paid placement
 - local-only first, or relay exposure in v1?

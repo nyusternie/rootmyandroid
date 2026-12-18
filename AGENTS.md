@@ -1918,6 +1918,11 @@ Each rides the existing patterns: pure logic in fixture-tested
       mobile data, location, NFC, camera/mic sensor privacy Android
       12+, airplane mode, battery saver), with the relay-cut warning
       + direct override (below) for the route-cutting combos.
+    - PLACEMENT: v1 ships FREE (the 2026-11-28 integrate-first rule
+      holds for the integration itself) — and feature PAYWALLING
+      begins as soon as Privacy Lockdown is integrated (owner ruling
+      2026-12-18). WHICH features and at what prices = separate owner
+      rulings; the price table + its pinned API test govern.
     - RELAY-CUT WARNING: any configuration that would take the device's
       own relay/heartbeat routes down at lock (both Wi-Fi and mobile
       data off, or airplane mode on) must WARN the user of the danger
@@ -1928,8 +1933,8 @@ Each rides the existing patterns: pure logic in fixture-tested
     `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. The
     rule-3 verification pass precedes the build — a verified
     device-behavior failure comes back to the owner for a ruling,
-    never a silent scope cut. Open before build: free vs paid
-    placement; local-only vs relay exposure in v1; the on-device
+    never a silent scope cut. Open before build: local-only vs
+    relay exposure in v1; the on-device
     verification pass on redfin (every device-behavior fact cited to
     OUR captures — the sensor-privacy-while-locked question,
     location_mode semantics, per-tier command behavior at uid 0 vs
