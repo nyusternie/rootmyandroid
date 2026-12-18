@@ -324,6 +324,21 @@ build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
     fixture with every violation class, exit 0 on the clean tree. New
     content cannot regress the floor silently.
 
+15. **Inspiration-source hygiene (owner ruling 2026-12-18).** When a
+    third-party app or service is studied as inspiration for one of our
+    own products, services, or features, that source is NEVER named in
+    this repository — not in docs, commit messages, code comments,
+    handoff files, store metadata, or any other committed artifact —
+    and it is never credited or attributed anywhere in the record. Its
+    source code, comments, and assets are never copied, vendored, or
+    lifted into ours: we take the FEATURES and write our own code to
+    replicate them — our own architecture, our own UX, our own product
+    name. Every device-behavior fact is verified against our own
+    devices and cited to OUR captures (rule 3), never to the inspiration
+    source. The source may be named in chat only; the repo record
+    (rule 3a) stays free of any such linkage. Standing rule for every
+    inspiration source, past and future.
+
 ## Web SEO (live)
 
 - `public/robots.txt` and the auto-generated sitemap (`@astrojs/sitemap`, see
