@@ -403,8 +403,14 @@ image LLM itself, never composited in post (no PIL text).
   2026-12-15). Copy fixes (the "returns soon" line, marketplace copy,
   Pricing footer) ship WITH the checkout build — never flipped early
   (the site must not promise a checkout that answers 503).
-- **Marketplace is ON HOLD** (never was live — mock since 2026-11-26).
-  Crypto + PayPal are the first payment rails. **Crypto = NOWPayments
+- **Marketplace DEPRECATED + PULLED** (owner order 2026-12-17,
+  verbatim: "PULL IT OUT!" — it never was live, mock since 2026-11-26).
+  The /marketplace page + footer links are REMOVED; /marketplace 301s
+  to /pricing; the voucher/marketplace sentences in the /pricing
+  footnote (all four locales) + refunds.astro are corrected in the same
+  pull. The /account voucher-redeem input STAYS while the API's
+  /v1/redeem contract exists — its sunset is the api lane's call with
+  the PayPal build. Crypto + PayPal are the first payment rails. **Crypto = NOWPayments
   WHITE-LABEL ONLY** (ruling 11): the surface is OUR deposit panel
   (address + QR — deposit.ts/DepositPanel.astro), never a hosted
   NOWPayments page; the whitelabel 502 (payment_creation_failed, live
