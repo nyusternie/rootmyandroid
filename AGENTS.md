@@ -924,8 +924,14 @@ are a rule-12 violation anyway.
 Reviewing other people's MRs is a separate workflow with its own published
 rules: https://gitlab.com/fdroid/wiki/-/wikis/Tips-for-fdroiddata-contributors/Reviewing-new-apps
 Read it before every review. **The operational skill now lives on Droid
-Skills: https://droidskills.dev/fdroid-review/SKILL.md** (published
-2026-12-18; handoff `docs/HANDOFF-2026-12-18-droidskills-fdroid-review.md`).
+Skills — the standing source** (published 2026-12-18, verified live same
+day): https://droidskills.dev/fdroid-review/SKILL.md (the procedure) and
+https://droidskills.dev/fdroid-review-tools/SKILL.md (the five scripts).
+Both are also served over MCP at https://droidskills.dev/mcp
+(`list_skills` / `get_skill`; `initialize` answers protocol 2025-06-18,
+7 skills listed). Handoffs:
+`docs/HANDOFF-2026-12-18-droidskills-fdroid-review.md` and
+`docs/HANDOFF-2026-12-18-droidskills-fdroid-review-tools.md`.
 Fetch it at the start of every review — it carries the corrections, the
 workflow, the official template and the "ask the owner" rule. The local
 `.agents/skills/fdroid-review/` suite (procedure, policy, report template,
