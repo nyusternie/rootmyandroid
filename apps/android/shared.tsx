@@ -240,6 +240,11 @@ export function TelemetryConsentSheet({
   const m3 = useM3();
   const [crash, setCrash] = useState(false);
   const [usage, setUsage] = useState(false);
+  // Owner ruling 2026-12-17: Enable with NOTHING ticked must not be a
+  // silent no-op — the user pressed a button that says "Enable", so we
+  // tell them to make a selection (nothing is ever enabled without a
+  // tick; this is clarity, not a behavior change).
+  const [need, setNeed] = useState(false);
   const tick = (v: boolean) => (
     <View
       className="h-6 w-6 items-center justify-center rounded-m3xs border-[1.5px]"
@@ -251,7 +256,10 @@ export function TelemetryConsentSheet({
   const line = (label: string, v: boolean, set: (b: boolean) => void) => (
     <TouchableOpacity
       className="flex-row items-center gap-3 py-3"
-      onPress={() => set(!v)}
+      onPress={() => {
+        set(!v);
+        if (!v) setNeed(false);
+      }}
       accessibilityLabel={label}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: v }}
@@ -283,6 +291,11 @@ export function TelemetryConsentSheet({
           >
             <Text className="text-labelLarge font-medium text-primary">Privacy policy</Text>
           </TouchableOpacity>
+          {need ? (
+            <Text className="mt-3 text-labelMedium" style={{ color: m3.error }}>
+              Select at least one option — or tap Not now.
+            </Text>
+          ) : null}
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
               className="flex-1 items-center rounded-full border border-outline py-2.5"
@@ -294,7 +307,13 @@ export function TelemetryConsentSheet({
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
               style={{ backgroundColor: m3.primary }}
-              onPress={() => onApply(crash, usage)}
+              onPress={() => {
+                if (!crash && !usage) {
+                  setNeed(true);
+                  return;
+                }
+                onApply(crash, usage);
+              }}
               accessibilityLabel="Enable selected telemetry"
             >
               <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Enable</Text>
