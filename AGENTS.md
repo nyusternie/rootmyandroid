@@ -79,14 +79,21 @@ CI mirrors these exactly: every push to `master` runs check → test:coverage �
 build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
 `.github/workflows/web.yml`).
 
-**Runner host (owner ruling 2026-12-18):** the self-hosted CI runner is
-`apecsdev-namecheap` — runner `apecsdev-namecheap-runner`, labels
-`[self-hosted, blackhost]` (the workflows' pinned label is unchanged),
-running as user `gh-runner` via systemd — the PERMANENT replacement for
-blackhost as the build/test runner. The `/home/gh-runner/...` paths the
-workflows reference resolve unchanged on the new box, and the runner-side
-operational gates (pre-push `df -h`/load preflight) now target it.
-blackhost's credential-store role (rule 11) is unaffected.
+**Runner hosts (owner ruling 2026-12-18 + same-day lane split):** the
+self-hosted CI runner is `apecsdev-namecheap` — runner
+`apecsdev-namecheap-runner`, labels `[self-hosted, blackhost]`, running
+as user `gh-runner` via systemd — the PERMANENT replacement for blackhost
+for every lane EXCEPT web: its guest CPU (QEMU default model) exposes no
+AVX, and the rolldown native binding the astro/vite web toolchain loads
+executes AVX-only instructions — web CI SIGILLs there (core-dump-verified
+2026-12-18). The WEB lane is therefore pinned AWAY: `web.yml` runs on
+`[self-hosted, webhost]` = the local-VM runner `apecsdev-runner`
+(relabeled from `blackhost` the same day). All other lanes (gradle,
+cargo, jest, python — measured green on the new box) ride the `blackhost`
+label. The `/home/gh-runner/...` paths the workflows reference resolve
+unchanged on the new box, and the runner-side operational gates
+(pre-push `df -h`/load preflight) now target it. blackhost's
+credential-store role (rule 11) is unaffected.
 
 ## Hard rules for agents
 

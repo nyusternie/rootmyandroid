@@ -17,7 +17,13 @@ concurrency:
 jobs:
   test:
     name: Lint, test & build
-    runs-on: [self-hosted, blackhost]
+    # Web lane pinned to the `webhost`-labeled runner (owner ruling
+    # 2026-12-18, lane split): the `blackhost`-labeled runner's guest CPU
+    # (QEMU default model) exposes no AVX, and the rolldown native binding
+    # this toolchain loads executes AVX-only instructions — web CI SIGILLs
+    # there. Every other lane (gradle/cargo/jest/python) is measured-green
+    # on that box and keeps the `blackhost` label.
+    runs-on: [self-hosted, webhost]
     steps:
       - uses: actions/checkout@v7
 
@@ -66,7 +72,8 @@ jobs:
     needs: test
     # Deploy only from master, and only after lint+tests+build pass.
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    runs-on: [self-hosted, blackhost]
+    # Same lane split as the test job above — web stays on `webhost`.
+    runs-on: [self-hosted, webhost]
     environment: production
     steps:
       - uses: actions/checkout@v7

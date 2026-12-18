@@ -13,11 +13,13 @@ build task in this repository; do not "optimize" around them.
 Do NOT run builds (gradle, pnpm build, astro build, bundling, compiles) on
 the interactive host (`shomari-elitebook`). Always use a runner or VM:
 
-- **Self-hosted CI runner `apecsdev-namecheap`** — runner
-  `apecsdev-namecheap-runner`, labels: `self-hosted, blackhost` (the
-  workflows' pinned label is unchanged; owner ruling 2026-12-18: the
-  PERMANENT replacement for blackhost as the runner host, running as user
-  `gh-runner` via systemd) — via GitHub Actions. Web CI is
+- **Self-hosted CI runners (owner ruling 2026-12-18 + same-day lane
+  split):** `apecsdev-namecheap` — runner `apecsdev-namecheap-runner`,
+  labels `self-hosted, blackhost`, user `gh-runner` via systemd — the
+  PERMANENT blackhost replacement for every lane EXCEPT web (its
+  QEMU-default guest CPU has no AVX; the rolldown binding the web
+  toolchain loads needs it). The WEB lane (`web.yml`) runs on the
+  `webhost` label = the local-VM runner `apecsdev-runner`. Web CI is
   `.github/workflows/web.yml`; the mobile preview build is
   `.github/workflows/android-preview.yml` (`workflow_dispatch` — dispatch
   it, watch with `gh run watch`, fetch artifacts with `gh run download`).
