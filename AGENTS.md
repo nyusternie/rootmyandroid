@@ -99,6 +99,12 @@ ready only after a real workflow run goes GREEN on it — never on
 resource specs alone (the namecheap box's specs said yes; its first
 web run died at an AVX-only instruction its guest CPU cannot
 execute — the lane split exists because of that).
+**Known web-lane flake (2026-12-18, first red on the webhost VM):**
+`src/lib/e2e.test.ts` — the real-crypto session tests — can exceed
+vitest's default 5 s `testTimeout` on the VM runner under host load
+(4/10 timed out on a docs-only push; rerun green, same suite passed
+at c13ae14). Fix when the web lane is next touched: raise the e2e
+testTimeout; rerun-failed-job is the interim recovery.
 
 ## Hard rules for agents
 
