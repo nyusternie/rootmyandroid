@@ -53,8 +53,11 @@ jobs:
       # setup-node caches the path printed by `pnpm store path`; pinning
       # store-dir keeps that path real (otherwise the post-job cache save
       # fails the job with "Path Validation Error").
+      # RUNNER_BASE: self-hosted runners keep their stores/secrets under a
+      # base dir; the default preserves the original host layout, a secondary
+      # runner sets its own base via the runner-local .env file.
       - name: Pin pnpm store path
-        run: pnpm config set store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - uses: actions/setup-node@v7
         with:
@@ -90,7 +93,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - name: Run tests (all workspace packages)
         run: pnpm -r test
@@ -104,7 +107,7 @@ jobs:
       - name: Ensure upload keystore (blackhost-local, one-time)
         run: |
           set -e
-          SECRETS=/home/gh-runner/secrets
+          SECRETS="${RUNNER_BASE:-/home/gh-runner}/secrets"
           KS="$SECRETS/rootmyandroid-upload.keystore"
           PROPS="$SECRETS/rootmyandroid-upload.properties"
           if [ ! -f "$KS" ]; then

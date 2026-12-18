@@ -29,7 +29,7 @@ jobs:
       # store-dir keeps that path real (otherwise the post-job cache save
       # fails the job with "Path Validation Error").
       - name: Pin pnpm store path
-        run: pnpm config set store-dir /home/gh-runner/pnpm-store/web
+        run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
       - uses: actions/setup-node@v7
         with:
@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --store-dir /home/gh-runner/pnpm-store/web
+        run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
       - name: Type-check + repo gates (pinned versions, web styling, astro check)
         # Root `pnpm check` runs tools/check-pinned-versions.mjs +
@@ -79,7 +79,7 @@ jobs:
       # store-dir keeps that path real (otherwise the post-job cache save
       # fails the job with "Path Validation Error").
       - name: Pin pnpm store path
-        run: pnpm config set store-dir /home/gh-runner/pnpm-store/web
+        run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
       - uses: actions/setup-node@v7
         with:
@@ -87,7 +87,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --store-dir /home/gh-runner/pnpm-store/web
+        run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
       - name: Build (static export)
         run: pnpm --filter rootmyandroid-web build
