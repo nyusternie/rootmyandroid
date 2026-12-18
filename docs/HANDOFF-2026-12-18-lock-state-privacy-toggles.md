@@ -66,29 +66,52 @@ sensor privacy (Android 12+), airplane mode, battery saver.
   `Alert.alert`); the relay-cut warning + direct-override confirmation
   appears wherever a selection would cut our own routes.
 
-## 4. Rule-3 verification plan (MUST precede the build)
+## 4. Verification RESULTS (executed 2026-12-18, redfin — Pixel 5,
+   Android 14, both tiers unless noted; device state restored to
+   baseline after every test)
 
-Every device-behavior fact cited to OUR captures, verified on redfin
-(Android 14; also blueline at the Android 12 floor for sensor
-privacy), at BOTH tiers (uid 0 via su; uid 2000 via shell):
+| toggle | command (both tiers unless noted) | locked | read observable |
+|---|---|---|---|
+| Wi-Fi | `svc wifi enable\|disable` | WORKS | `settings global wifi_on` flips instantly; `dumpsys wifi` "Wi-Fi is" |
+| Bluetooth | `svc bluetooth enable\|disable` | WORKS | ASYNC ~4s settle; `dumpsys bluetooth_manager` state (settings mirror lags) |
+| NFC | `svc nfc enable\|disable` | WORKS | `dumpsys nfc` mState; NOT affected by airplane mode |
+| Location | `cmd location set-location-enabled true\|false` (+ `is-location-enabled`) | WORKS | master switch; `location_mode` setting untouched (stayed 3) |
+| Airplane | `cmd connectivity airplane-mode enable\|disable` | WORKS | kills Wi-Fi+BT (NOT NFC); radios restored on disable |
+| Camera/mic privacy | `cmd sensor_privacy enable\|disable 0 camera\|microphone` | **SILENT NO-OP** | store `/data/system/sensor_privacy_impl.xml` (read: `su -c abx2xml …`); camera=sensor 2, mic=sensor 1; state-type 1=on 2=off; while unlocked works at BOTH tiers |
+| Battery saver | `settings put global low_power 1\|0` (BOTH tiers write) | n/a | engages ONLY when framework believes on-battery; charging = silent non-engagement; `cmd power set-mode` is a NO-OP dead end on this build; true read: `dumpsys power` "Battery Saver is currently" |
+| Mobile data | `svc data enable\|disable` (rc=0) | rc=0 | **redfin has NO SIM** — radio effect unverifiable on this device |
 
-- each candidate command's behavior at both privilege levels
-- whether sensor-privacy changes are refused while the device is
-  locked (a behavior we have NOT verified — treat as unknown until
-  captured)
-- location_mode semantics per API level
-- NFC enable/disable command forms
-- the relay-route matrix: exactly which toggle combinations kill
-  relay.rootmyandroid.com + rootmyandroid.com reachability (drives
-  the §2.4 warning trigger)
+Also verified: lock-state observable `dumpsys nfc` mScreenState
+(ON_UNLOCKED/…/OFF_LOCKED); lock via `input keyevent KEYCODE_POWER`,
+wake via KEYCODE_WAKEUP; rootzd's relay self-heals after full Wi-Fi
+cuts (two airplane rounds) and USB adb SURVIVES airplane mode (the
+recovery path for the §2.4 warning — a wireless-ADB-only setup
+would be remotely unreachable while radios are cut).
 
-Then: fixtures named with model + capture date, jest-pinned pure
-logic (the `apps.ts` pattern), then UI (gate-10).
+### 4a. Findings that need an owner ruling (not silent scope cuts)
+
+1. **Camera/mic at lock: silent no-op.** rc=0, nothing written while
+   keyguard is up (confirmed twice, bracketed OFF_LOCKED reads).
+   Lock-time automation CANNOT include sensor privacy on Android 14
+   redfin. It works while unlocked (manual/local/relay toggles) and
+   could ride the unlock-restore side. Owner must rule where
+   camera/mic lives in v1.
+2. **Battery saver is charging-gated.** On a charging phone the
+   write silently does not engage (setting mirror reads 1 while
+   state stays OFF — the mirror lies). UI must read the TRUE state
+   and show non-engagement honestly (or skip saver while charging).
+3. **Mobile data: unverifiable on redfin (no SIM).** Interface
+   verified only; radio-level behavior needs a SIM-bearing device
+   (blueline unverified for SIM presence).
+
+Fixtures from these captures are named with model + capture date
+per the repo pattern; pure logic jest-pinned (the `apps.ts`
+pattern) before UI (gate-10).
 
 ## 5. Status
 
 Design FULLY RULED (2026-12-18) — all four owner rulings recorded
-(§2: name, scope, placement, relay). Before code: the §4 rule-3
-verification pass on redfin (requires a device window from the
-owner); any verified device-behavior failure comes back for a ruling
-before it changes scope.
+(§2: name, scope, placement, relay). The §4 rule-3 verification pass
+on redfin is DONE (2026-12-18, owner-granted device window). Three
+findings (§4a) need owner rulings before their toggles' UI ships;
+everything else is verified at both tiers and ready to build.

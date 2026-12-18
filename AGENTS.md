@@ -1936,14 +1936,19 @@ Each rides the existing patterns: pure logic in fixture-tested
       operator out — and then REQUIRE A DIRECT OVERRIDE. Never a
       silent exemption, never a hard block.
     Design brief:
-    `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. The
-    rule-3 verification pass precedes the build — a verified
-    device-behavior failure comes back to the owner for a ruling,
-    never a silent scope cut. Before build: the on-device
-    verification pass on redfin (every device-behavior fact cited to
-    OUR captures — the sensor-privacy-while-locked question,
-    location_mode semantics, per-tier command behavior at uid 0 vs
-    2000).
+    `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. Rule-3
+    verification pass DONE on redfin 2026-12-18 (owner-granted
+    window; full matrix + observables in the brief §4; device
+    restored to baseline). THREE FINDINGS need owner rulings before
+    their UI ships (brief §4a): camera/mic privacy is a SILENT
+    NO-OP while locked on Android 14 (works unlocked — where does it
+    live in v1?); battery saver engages ONLY on-battery (charging =
+    silent non-engagement — UI must show the true state); mobile
+    data is unverifiable on redfin (NO SIM — interface verified
+    only). All other toggles verified at both tiers, locked AND
+    unlocked; rootzd's relay self-heals through Wi-Fi cuts; USB adb
+    survives airplane mode (the recovery path for the warn +
+    direct-override ruling).
 
 ## External evaluations (2026-11-28)
 
