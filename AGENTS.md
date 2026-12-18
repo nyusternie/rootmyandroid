@@ -1914,6 +1914,10 @@ Each rides the existing patterns: pure logic in fixture-tested
     - Guard: the toggle commands are CAUTION-class gated verbs on the
       relay lane (Guard ruling 2026-12-18, item 2 above) — holder-
       approved via the interactive-approval system, audit-logged.
+    - v1 SCOPE: ALL tiers — the full candidate set (Wi-Fi, Bluetooth,
+      mobile data, location, NFC, camera/mic sensor privacy Android
+      12+, airplane mode, battery saver), with the relay-cut warning
+      + direct override (below) for the route-cutting combos.
     - RELAY-CUT WARNING: any configuration that would take the device's
       own relay/heartbeat routes down at lock (both Wi-Fi and mobile
       data off, or airplane mode on) must WARN the user of the danger
@@ -1921,8 +1925,11 @@ Each rides the existing patterns: pure logic in fixture-tested
       operator out — and then REQUIRE A DIRECT OVERRIDE. Never a
       silent exemption, never a hard block.
     Design brief:
-    `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. Open
-    before build: v1 toggle scope; the rule-3 on-device
+    `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. The
+    rule-3 verification pass precedes the build — a verified
+    device-behavior failure comes back to the owner for a ruling,
+    never a silent scope cut. Open before build: free vs paid
+    placement; local-only vs relay exposure in v1; the on-device
     verification pass on redfin (every device-behavior fact cited to
     OUR captures — the sensor-privacy-while-locked question,
     location_mode semantics, per-tier command behavior at uid 0 vs

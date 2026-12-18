@@ -11,9 +11,9 @@ On screen lock: disable the selected radios/sensors. On unlock:
 restore what the feature turned off. Complements the shipped per-app
 firewall with per-radio/per-sensor control.
 
-Candidate toggle set (v1 scope = owner's pick, pending): Wi-Fi,
-Bluetooth, mobile data, location, NFC, camera/mic sensor privacy
-(Android 12+), airplane mode, battery saver.
+v1 scope — ALL tiers, the full candidate set (owner ruling
+2026-12-18): Wi-Fi, Bluetooth, mobile data, location, NFC, camera/mic
+sensor privacy (Android 12+), airplane mode, battery saver.
 
 ## 2. Rulings (owner, 2026-12-18)
 
@@ -34,6 +34,11 @@ Bluetooth, mobile data, location, NFC, camera/mic sensor privacy
    firewall's hard never-block-family invariant: the whole point of
    this feature is killing radios; the operator decides with a warned
    tap.
+5. v1 SCOPE: ALL three tiers — the full candidate set (§1) — with the
+   relay-cut warn + direct override (ruling 4) for the route-cutting
+   combos. The rule-3 verification pass (§4) still precedes the
+   build; a verified device-behavior failure comes back to the owner
+   for a ruling, never a silent scope cut.
 
 ## 3. Architecture sketch
 
@@ -72,6 +77,5 @@ logic (the `apps.ts` pattern), then UI (gate-10).
 
 ## 5. Open questions (owner)
 
-- v1 toggle scope
 - free-core vs paid placement
 - local-only first, or relay exposure in v1?
