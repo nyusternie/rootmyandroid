@@ -43,10 +43,13 @@ SKILL.md is the map; the rest is loaded on demand.
    `adb uninstall` only the test package if you uninstall at all).
 9. **Ask the owner for help when the device cannot settle a question.** Some
    flows are not driveable by the agent — a canvas gesture the app ignores, a
-   hardware path, an OS dialog, a screen that needs a finger. Ask the owner to
-   perform that one step and report what happened. Do not write a hedged
-   sentence and do not fill the gap with an inference. The owner is a
-   first-class test instrument (2026-12-10, verbatim: "JUST ASK ME FOR HELP!").
+   hardware path, an OS dialog, a system picker with no save control, a screen
+   that needs a finger. Ask the owner to perform that one step and report what
+   happened. Do not write a hedged sentence and do not fill the gap with an
+   inference. The owner is a first-class test instrument (2026-12-10, verbatim:
+   "JUST ASK ME FOR HELP!"). `procedure.md` Phase 5.5 has the asking pattern:
+   numbered single actions, the highest-value step first, and your own
+   verification of whatever the owner produces.
 10. **No negative finding without 100% certainty.** A review note records
    what happened, with numbers and hashes. "Bug", "broken", "defect" are
    allowed only when the evidence is conclusive — reproduced, and the
@@ -60,7 +63,9 @@ SKILL.md is the map; the rest is loaded on demand.
 
 - **Before:** read `rounds/` (latest file) and re-fetch the wiki.
 - **During:** follow `procedure.md`; when reality differs from the suite, write
-  the difference down instead of working around it silently.
+  the difference down instead of working around it silently. When a flow cannot
+  be driven, go to Phase 5.5 and ask the owner — a round does not end with a
+  gap in a described feature if a person can close it.
 - **After:** append `rounds/YYYY-MM-DD.md` — pool snapshot, picks, findings,
   maintainer verdicts, and **deltas** (what changed in this suite because of
   the round). A dismissed claim becomes a `pitfalls.md` entry in the same

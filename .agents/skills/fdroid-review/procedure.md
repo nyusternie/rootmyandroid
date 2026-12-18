@@ -101,6 +101,35 @@ Compose text fields may have no `EditText` until focused; `content-desc` is
 often the only label. Long presses need `input motionevent DOWN/UP`, not
 `input swipe` with identical coordinates.
 
+## Phase 5.5 — ask the owner for help (rule 9)
+
+Some steps cannot be driven by the agent: a system document picker with no
+save control, an OS consent dialog, a canvas gesture that ignores injected
+touches, hardware (camera, BLE, NFC), a screen that needs a finger.
+
+**Ask. Do not work around it and do not write a hedged sentence.**
+
+How to ask:
+
+- one message, numbered steps, each step a single action;
+- say exactly what to report back (a file name, "is the stroke still
+  there?", "leave that screen open");
+- name the feature it verifies and why it matters;
+- put the highest-value step first — an export that writes a file beats a
+  cosmetic toggle.
+
+After the owner acts:
+
+- verify the result yourself where possible: pull the file and read it,
+  decode the QR, hash the image, dump the screen. The owner's word plus
+  your bytes is the evidence;
+- if the result contradicts what you observed, record both and the
+  resolution (P21 is the model: injected swipe vs hand-drawn stroke).
+
+Never ask the owner to run something you can run yourself; never split
+into several rounds of questions what one numbered list can carry; never
+treat the owner's answer as a substitute for evidence you can collect.
+
 ## Phase 6 — permissions on use
 
 Refuse every optional runtime permission and check the app still works:
