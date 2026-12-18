@@ -361,6 +361,31 @@ build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
 - Analytics: the beacon carries Astro's `data-astro-rerun` attributes as before; locale is derivable from the page URL path (`/zh/…`). Do NOT add locale fields to the wire contract without the API team.
 - Currently localized: `/`, `/pricing`, `/guardian-angel`, `/rootz`, `/download`. Next candidates: `/why`, `/rooting`, `/parents`, `/gurus`, `/agents`; guides are a content collection and need a separate MD-per-locale strategy. (Added 2026-11-10.)
 
+## Promo videos (live 2026-12-18)
+
+Three 90-second promo films, embedded click-to-play after the hero on
+`/` (Root My Android), `/rootz` and `/guardian-angel`, with the section
+copy localized in all four locales (the `videoH2`/`videoP`/`videoFallback`
+keys in the home/rootz/guardian dicts).
+
+- The bytes live in the PRIVATE media repo `nyusternie/rootmyandroid-media`
+  (branch `master`), served from **media.rootmyandroid.com** (Cloudflare
+  Pages project `rootmyandroid-media`, Direct Upload). **No video bytes in
+  this repo** — the pages carry only the URLs.
+- URLs (stable): `https://media.rootmyandroid.com/{rootz,guardian-angel,app}/promo.mp4`
+  plus `poster.jpg` + `captions.vtt`; the ledger is
+  `https://media.rootmyandroid.com/manifest.json`.
+- The element: `<video controls preload="metadata" playsinline poster=…>`
+  + a cross-origin `<track kind="captions" srclang="en">` (the media
+  host's `_headers` sends the CORS); zero JS (hard rule 4).
+- The media side's home: the media repo's `AGENTS.md`,
+  `docs/PRODUCTION.md` (the decks + the capture/render runbook) and
+  `docs/EMBED.md` (this integration). The session handoff:
+  `docs/HANDOFF-2026-12-18-promo-videos.md`.
+- Updating a film: re-render + publish in the media repo (the URLs are
+  stable — no change here); a copy change touches the three components'
+  dictionaries ×4 locales. The owner reviews every cut before publish.
+
 ## Brand identity (live)
 
 Three Android-green characters — palette, prompts, and the ship procedure
