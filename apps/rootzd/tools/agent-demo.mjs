@@ -155,6 +155,11 @@ const RULES = [
   { risk: Risk.CAUTION, key: 'pm enable', reason: 'RE-ENABLES a disabled app.', matches: (t, v) => v === 'pm' && t[1] === 'enable' },
   { risk: Risk.CAUTION, key: 'pm suspend/trim', reason: 'CHANGES package state.', matches: (t, v) => v === 'pm' && ['suspend', 'unsuspend', 'trim-caches'].includes(t[1]) },
   { risk: Risk.CAUTION, key: 'svc', reason: 'TOGGLES radios/services.', matches: (t, v) => v === 'svc' },
+  // Radio/sensor toggles behind `cmd` service managers — same class as svc (owner ruling 2026-12-18).
+  { risk: Risk.CAUTION, key: 'cmd sensor_privacy', reason: 'TOGGLES the camera/microphone privacy switch — blocks or restores that sensor for every app.', matches: (t, v) => v === 'cmd' && t[1] === 'sensor_privacy' && ['enable', 'disable'].includes(t[2]) },
+  { risk: Risk.CAUTION, key: 'cmd nfc', reason: 'TOGGLES the NFC radio on/off.', matches: (t, v) => v === 'cmd' && t[1] === 'nfc' && ['enable', 'disable', 'enable-nfc', 'disable-nfc'].includes(t[2]) },
+  { risk: Risk.CAUTION, key: 'cmd power set-mode', reason: 'TOGGLES the device power mode (battery saver).', matches: (t, v) => v === 'cmd' && t[1] === 'power' && t[2] === 'set-mode' },
+  { risk: Risk.CAUTION, key: 'cmd connectivity airplane-mode', reason: 'TOGGLES airplane mode — cuts every radio.', matches: (t, v) => v === 'cmd' && t[1] === 'connectivity' && t[2] === 'airplane-mode' },
   { risk: Risk.CAUTION, key: 'reboot', reason: 'REBOOTS the device.', matches: (t, v) => v === 'reboot' },
   { risk: Risk.CAUTION, key: 'logcat -c', reason: 'CLEARS the log buffer — destroys log evidence.', matches: (t, v) => v === 'logcat' && t.slice(1).some(f => f === '-c' || f === '--clear') },
   { risk: Risk.CAUTION, key: 'input', reason: 'INJECTS keys/taps into the foreground app.', matches: (t, v) => v === 'input' },

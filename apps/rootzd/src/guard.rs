@@ -201,6 +201,12 @@ const RULES: &[Rule] = &[
     Rule { risk: Risk::Caution, pattern_key: "pm enable", reason: "RE-ENABLES a disabled app.", matches: |t, v| v == "pm" && tok(t, 1) == "enable" },
     Rule { risk: Risk::Caution, pattern_key: "pm suspend/trim", reason: "CHANGES package state (suspend/trim-caches).", matches: |t, v| v == "pm" && (tok(t, 1) == "suspend" || tok(t, 1) == "unsuspend" || tok(t, 1) == "trim-caches") },
     Rule { risk: Risk::Caution, pattern_key: "svc", reason: "TOGGLES radios/services (wifi, data, bluetooth…).", matches: |_, v| v == "svc" },
+    // Radio/sensor toggles behind `cmd` service managers — the same class
+    // of action as `svc`, gated the same way (owner ruling 2026-12-18).
+    Rule { risk: Risk::Caution, pattern_key: "cmd sensor_privacy", reason: "TOGGLES the camera/microphone privacy switch — blocks or restores that sensor for every app on the device.", matches: |t, v| v == "cmd" && tok(t, 1) == "sensor_privacy" && (tok(t, 2) == "enable" || tok(t, 2) == "disable") },
+    Rule { risk: Risk::Caution, pattern_key: "cmd nfc", reason: "TOGGLES the NFC radio on/off.", matches: |t, v| v == "cmd" && tok(t, 1) == "nfc" && (tok(t, 2) == "enable" || tok(t, 2) == "disable" || tok(t, 2) == "enable-nfc" || tok(t, 2) == "disable-nfc") },
+    Rule { risk: Risk::Caution, pattern_key: "cmd power set-mode", reason: "TOGGLES the device power mode (battery saver).", matches: |t, v| v == "cmd" && tok(t, 1) == "power" && tok(t, 2) == "set-mode" },
+    Rule { risk: Risk::Caution, pattern_key: "cmd connectivity airplane-mode", reason: "TOGGLES airplane mode — cuts every radio on the device.", matches: |t, v| v == "cmd" && tok(t, 1) == "connectivity" && tok(t, 2) == "airplane-mode" },
     Rule { risk: Risk::Caution, pattern_key: "reboot", reason: "REBOOTS the device (or into a named mode).", matches: |_, v| v == "reboot" },
     Rule { risk: Risk::Caution, pattern_key: "logcat -c", reason: "CLEARS the log buffer — destroys log evidence Rootz Pro Log Analysis relies on.", matches: |t, v| v == "logcat" && t.iter().skip(1).any(|a| a == "-c" || a == "--clear") },
     Rule { risk: Risk::Caution, pattern_key: "input", reason: "INJECTS keys/taps into the foreground app — acts on YOUR behalf in whatever is open.", matches: |_, v| v == "input" },
@@ -347,6 +353,12 @@ mod tests {
             "pm enable com.example",
             "pm trim-caches 1G",
             "svc wifi disable",
+            "cmd sensor_privacy enable 0 camera",
+            "cmd sensor_privacy disable 0 microphone",
+            "cmd nfc disable",
+            "cmd nfc enable-nfc",
+            "cmd power set-mode 1",
+            "cmd connectivity airplane-mode enable",
             "reboot",
             "logcat -c",
             "input keyevent 4",
@@ -360,7 +372,7 @@ mod tests {
 
     #[test]
     fn unknown_commands_pass_as_safe_by_design() {
-        for cmd in ["getprop ro.product.model", "ls -la", "cat /proc/meminfo", "echo hi"] {
+        for cmd in ["getprop ro.product.model", "ls -la", "cat /proc/meminfo", "echo hi", "cmd notification post rootz hello"] {
             assert_eq!(risk_of(cmd), Risk::Safe, "expected SAFE for {cmd}");
         }
         assert_eq!(risk_of(""), Risk::Safe);

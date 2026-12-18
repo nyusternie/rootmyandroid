@@ -55,6 +55,7 @@ class CommandGuardTest {
             "id", "pwd", "ls", "getprop ro.product.model", "pm list packages",
             "dumpsys battery", "logcat -d -t 50", "cat /proc/version",
             "settings get global adb_enabled", "mount", "wm size", "uname -a",
+            "cmd notification post rootz hello",
         )
         for (cmd in safe) {
             val findings = classify(cmd)
@@ -136,6 +137,12 @@ class CommandGuardTest {
             "pm suspend com.example.app" to "pm suspend/trim",
             "pm trim-caches 128M" to "pm suspend/trim",
             "svc wifi disable" to "svc",
+            "cmd sensor_privacy enable 0 camera" to "cmd sensor_privacy",
+            "cmd sensor_privacy disable 0 microphone" to "cmd sensor_privacy",
+            "cmd nfc disable" to "cmd nfc",
+            "cmd nfc enable-nfc" to "cmd nfc",
+            "cmd power set-mode 1" to "cmd power set-mode",
+            "cmd connectivity airplane-mode enable" to "cmd connectivity airplane-mode",
             "reboot" to "reboot",
             "reboot recovery" to "reboot",
             "logcat -c" to "logcat -c",

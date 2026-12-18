@@ -205,6 +205,20 @@ private val RULES = listOf(
         v == "pm" && t.getOrNull(1) in listOf("suspend", "unsuspend", "trim-caches")
     },
     Rule(Risk.CAUTION, "svc", "TOGGLES radios/services (wifi, data, bluetooth…).") { _, v -> v == "svc" },
+    // Radio/sensor toggles behind `cmd` service managers — the same class
+    // of action as `svc`, gated the same way (owner ruling 2026-12-18).
+    Rule(Risk.CAUTION, "cmd sensor_privacy", "TOGGLES the camera/microphone privacy switch — blocks or restores that sensor for every app on the device.") { t, v ->
+        v == "cmd" && t.getOrNull(1) == "sensor_privacy" && t.getOrNull(2) in listOf("enable", "disable")
+    },
+    Rule(Risk.CAUTION, "cmd nfc", "TOGGLES the NFC radio on/off.") { t, v ->
+        v == "cmd" && t.getOrNull(1) == "nfc" && t.getOrNull(2) in listOf("enable", "disable", "enable-nfc", "disable-nfc")
+    },
+    Rule(Risk.CAUTION, "cmd power set-mode", "TOGGLES the device power mode (battery saver).") { t, v ->
+        v == "cmd" && t.getOrNull(1) == "power" && t.getOrNull(2) == "set-mode"
+    },
+    Rule(Risk.CAUTION, "cmd connectivity airplane-mode", "TOGGLES airplane mode — cuts every radio on the device.") { t, v ->
+        v == "cmd" && t.getOrNull(1) == "connectivity" && t.getOrNull(2) == "airplane-mode"
+    },
     Rule(Risk.CAUTION, "reboot", "REBOOTS the device (or into a named mode).") { _, v -> v == "reboot" },
     Rule(Risk.CAUTION, "logcat -c", "CLEARS the log buffer — destroys log evidence Rootz Pro Log Analysis relies on.") { t, v ->
         v == "logcat" && t.drop(1).any { it == "-c" || it == "--clear" }

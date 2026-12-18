@@ -1829,6 +1829,14 @@ Three product features ordered at session end (full brief in
    extending); the firewall must NEVER be able to cut the device's
    own relay/heartbeat routes (relay.rootmyandroid.com +
    rootmyandroid.com) — a self-lockout would brick remote support.
+   **Guard ruling 2026-12-18:** the `cmd`-family radio/sensor toggles
+   are gated verbs — `cmd sensor_privacy enable/disable` (camera/mic
+   privacy switch), `cmd nfc` (incl. the legacy `enable-nfc`/
+   `disable-nfc` forms), `cmd power set-mode` (battery saver),
+   `cmd connectivity airplane-mode` — all Risk.CAUTION (`svc`-class
+   reversible toggles), added to all three guard mirrors + tests.
+   Unrelated `cmd` subcommands stay SAFE by the fall-through; bare
+   `am broadcast` remains unruled — ask before extending.
 3. **Disk Cleanup Utility** — cache/redundant-file analysis and
    cleanup. Constraints: `pm clear` is DESTRUCTIVE (rule 6 — never);
    `pm trim-caches` is CAUTION (approvable); a cleanup UI that offers
