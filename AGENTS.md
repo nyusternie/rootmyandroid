@@ -1899,9 +1899,9 @@ Each rides the existing patterns: pure logic in fixture-tested
   functions, the tier model (root/rootzd vs shell/app), CommandGuard +
   the interactive approval for any gated verb, and the audit log.
 
-  - **Lock-state privacy toggles — ORDERED 2026-12-18, design stage.**
-    A new Device-hub feature (working description; product name =
-    owner's pick, pending): on screen lock, disable selected
+  - **Privacy Lockdown — ORDERED 2026-12-18, design stage.**
+    A new Device-hub feature (name ruled by the owner 2026-12-18): on
+    screen lock, disable selected
     radios/sensors; on unlock, restore them — per-radio/per-sensor
     control complementing the shipped per-app firewall. Rulings
     (owner, 2026-12-18):
@@ -1922,7 +1922,7 @@ Each rides the existing patterns: pure logic in fixture-tested
       silent exemption, never a hard block.
     Design brief:
     `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. Open
-    before build: product name; v1 toggle scope; the rule-3 on-device
+    before build: v1 toggle scope; the rule-3 on-device
     verification pass on redfin (every device-behavior fact cited to
     OUR captures — the sensor-privacy-while-locked question,
     location_mode semantics, per-tier command behavior at uid 0 vs

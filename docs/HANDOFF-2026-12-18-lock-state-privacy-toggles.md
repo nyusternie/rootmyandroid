@@ -1,10 +1,9 @@
-# Lock-state privacy toggles — design brief + rulings (2026-12-18)
+# Privacy Lockdown — design brief + rulings (2026-12-18)
 
-Working description only — the product NAME is the owner's pick
-(pending). This feature is a rule-15 clean-room case: the general
-concept (lock-time radio/sensor hygiene) is ours to build; nothing
-about any studied inspiration appears in code, comments, docs, or
-history.
+Product name: **Privacy Lockdown** (owner ruling 2026-12-18).
+This feature is a rule-15 clean-room case: the general concept
+(lock-time radio/sensor hygiene) is ours to build; nothing about any
+studied inspiration appears in code, comments, docs, or history.
 
 ## 1. Concept
 
@@ -73,7 +72,6 @@ logic (the `apps.ts` pattern), then UI (gate-10).
 
 ## 5. Open questions (owner)
 
-- product name
 - v1 toggle scope
 - free-core vs paid placement
 - local-only first, or relay exposure in v1?
