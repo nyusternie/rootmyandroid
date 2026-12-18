@@ -79,6 +79,15 @@ CI mirrors these exactly: every push to `master` runs check → test:coverage �
 build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
 `.github/workflows/web.yml`).
 
+**Runner host (owner ruling 2026-12-18):** the self-hosted CI runner is
+`apecsdev-namecheap` — runner `apecsdev-namecheap-runner`, labels
+`[self-hosted, blackhost]` (the workflows' pinned label is unchanged),
+running as user `gh-runner` via systemd — the PERMANENT replacement for
+blackhost as the build/test runner. The `/home/gh-runner/...` paths the
+workflows reference resolve unchanged on the new box, and the runner-side
+operational gates (pre-push `df -h`/load preflight) now target it.
+blackhost's credential-store role (rule 11) is unaffected.
+
 ## Hard rules for agents
 
 1. **Tests gate deploys.** `pnpm test` and `pnpm build` must both pass before

@@ -13,11 +13,14 @@ build task in this repository; do not "optimize" around them.
 Do NOT run builds (gradle, pnpm build, astro build, bundling, compiles) on
 the interactive host (`shomari-elitebook`). Always use a runner or VM:
 
-- **Self-hosted CI runner `blackhost`** (labels: `self-hosted, blackhost`) —
-  via GitHub Actions. Web CI is `.github/workflows/web.yml`; the mobile
-  preview build is `.github/workflows/android-preview.yml`
-  (`workflow_dispatch` — dispatch it, watch with `gh run watch`, fetch
-  artifacts with `gh run download`).
+- **Self-hosted CI runner `apecsdev-namecheap`** — runner
+  `apecsdev-namecheap-runner`, labels: `self-hosted, blackhost` (the
+  workflows' pinned label is unchanged; owner ruling 2026-12-18: the
+  PERMANENT replacement for blackhost as the runner host, running as user
+  `gh-runner` via systemd) — via GitHub Actions. Web CI is
+  `.github/workflows/web.yml`; the mobile preview build is
+  `.github/workflows/android-preview.yml` (`workflow_dispatch` — dispatch
+  it, watch with `gh run watch`, fetch artifacts with `gh run download`).
 - **macOS/Xcode runner** — for real iOS builds (Podfile + xcodebuild).
 - Local file editing, `git` operations, and `adb install` (deployment, not
   compilation) are fine on the host.
@@ -102,10 +105,10 @@ never force-push.
 
 ## Gates
 
-Every push to `master` runs web check → tests → build on `blackhost` and
-only then deploys to Cloudflare Pages (`web.yml`). The preview workflow runs
-`pnpm -r test` (all workspace packages) before building the APK. Never
-deploy with failing tests.
+Every push to `master` runs web check → tests → build on the self-hosted
+runner and only then deploys to Cloudflare Pages (`web.yml`). The preview
+workflow runs `pnpm -r test` (all workspace packages) before building the
+APK. Never deploy with failing tests.
 
 ## Physical device
 
