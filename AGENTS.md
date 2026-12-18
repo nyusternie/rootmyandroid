@@ -430,8 +430,17 @@ image LLM itself, never composited in post (no PIL text).
   account change + account-modal transitions; BillingChip renders
   string|null, null → dash, never a fake number; MOCK_GURU_BALANCE_USD
   deleted.)
-- **The 15% crypto discount** rules stand on paper, unenforced and
-  unadvertised — reinstatement is server-side, with the new rails.
+- **The 15% crypto discount is INFERENCE-ONLY** (GURU top-ups / AI-usage
+  purchases) — owner ruling 2026-12-17, reversing the 2026-11-08
+  plans-only narrowing. Subscription/term plans NEVER get it. Still
+  unenforced in code and the marketplace vendor lane is where pricing
+  lives — verify vendor pricing before publishing any positive
+  inference-discount claim. The web copy is currently wrong-domain
+  webwide (plan pages promise it; gurus.astro:215 says "never to
+  GURU" — the exact opposite); the r.25 sweep clears the plan-page
+  claims, and terms.astro:61 is a legal-page promise needing the
+  owner's own replacement language. Full inventory:
+  docs/HANDOFF-REPLY-2026-12-17-pricing-makeover.md §2.
 - Mullvad-style accounts: random account number, no personal data,
   time-based credit. Design all billing code around that model.
 
@@ -500,9 +509,11 @@ no stored card). The authoritative price table (also live on `/pricing`):
   µGURU from the first row, never in cents.
 - **Discounts do not move the peg.** Wholesale tiers discount the USD a
   vendor pays for a batch; they never change what 1 GURU is worth at retail
-  — and the crypto discount already never applies to GURU top-ups
-  (gurus.astro:213). If a discount ever reduced the GURU-per-dollar rate,
-  the peg would be broken.
+  — and per the 2026-12-17 ruling the crypto discount now applies to
+  GURU top-ups ONLY (never to plans; gurus.astro:215 still carries the
+  reversed old direction and is flagged for the sweep). If a discount
+  ever reduced the GURU-per-dollar rate at retail, the peg would be
+  broken — the peg rule itself is unchanged.
 - **The Halo retirement is about the BILLING UNIT only.** The Guardian
   Angel has a golden halo — `dl-halo`, the lottie layer named `halo`,
   `guardian_notif.xml`, `App.tsx` backdrop, and alt text saying "a green
@@ -526,7 +537,10 @@ no stored card). The authoritative price table (also live on `/pricing`):
   NOT enforced in code and not advertised while the marketplace is the only
   purchase path — see the payments bullet above;
   narrowed 2026-11-08: subscription plans ONLY — never Guru Balance or
-  AI-usage top-ups, and no discount badges on Guru Balance UI);
+  AI-usage top-ups, and no discount badges on Guru Balance UI —
+  **REVERSED 2026-12-17: INFERENCE-ONLY** (GURU top-ups get it, plans
+  never do; whether Guru Balance UI may carry discount badges is OPEN);
+  enforcement is server-side in
   enforcement is server-side in `rootmyandroid-api` — do NOT hard-code
   discounted amounts in clients.
 - Each account links up to 5 devices (Mullvad parity, owner ruling
@@ -541,8 +555,11 @@ no stored card). The authoritative price table (also live on `/pricing`):
 - The AI-usage balance is `guruBalance` ("GURU balance", unit GURU) —
   pay-per-use with a published per-request price before each request, a
   running balance, and an itemized receipt. GURU balance top-ups are
-  NON-refundable, and the 15% crypto discount NEVER applies to them
-  (owner rulings 2026-11-08, unit 2026-11-26). The GURU contract is owned by
+  NON-refundable (unit ruling 2026-11-26). The 15% crypto discount's
+  domain is inference purchases per the 2026-12-17 ruling — it never
+  touches subscription/term plans, and any GURU-side discount must come
+  from vendor/marketplace pricing, never from code that moves the peg.
+  The GURU contract is owned by
   `rootmyandroid-api` — do NOT invent it client-side
   (docs/HANDOFF-2026-11-08-gurus-page.md).
 - The subscription-plan catalog is live via the MCP

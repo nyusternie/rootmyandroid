@@ -32,7 +32,7 @@ All of §1/§2/§5's citations were verified against the working tree:
 - `/pricing` is in `LOCALIZED_ROUTES` (i18n.ts:78) ✓ — the four-locale
   sweep is in scope as the handoff says.
 
-## 2. FINDING A — the handoff missed the crypto-15% copy
+## 2. FINDING A — the crypto-15% copy — RULED: INFERENCE-ONLY
 
 The r.25 sweep passes through `guardian.ts:24` and `rootz.ts:50,:153`
 — but it does not flag what else those lines say: **"paying with
@@ -45,24 +45,46 @@ marketplace as the only purchase path there is no checkout for a
 discount to apply to. Whatever swept the API repo clean missed the
 web dictionaries.
 
-**RULING ASKED:** remove the "saves 15%" claims in the SAME sweep
-pass (the lines are being edited anyway), or reinstate the discount
-deliberately — which per the 2026-11-05/08 rulings requires a
-server-side implementation to exist first. Until then the honest copy
-says nothing about 15%.
+**RULED (owner, 2026-12-17): the 15% crypto discount is INFERENCE-ONLY
+— GURU top-ups / AI-usage purchases. Subscription/term plans NEVER get
+it.** This reverses the 2026-11-08 plans-only narrowing and makes the
+live copy wrong-domain webwide in BOTH directions. Full inventory
+(verified 2026-12-17):
 
-## 3. FINDING B — the sweep needs one canonical term map (×4 locales)
+| Surface | Current copy | Action under the ruling |
+|---|---|---|
+| guardian.ts:24 | "paying with crypto saves 15%" (plan context) | remove in the r.25 sweep |
+| guardian.ts:145 | FAQ: "15% off the listed prices, enforced on our servers… applied at checkout" | remove — doubly wrong: wrong domain AND the enforcement claim is false today (the API carries no discount logic) |
+| rootz.ts:50,:153 | "paying with crypto saves 15%" (plan context) | remove in the sweep |
+| parents.astro:309 | "paying with crypto saves 15%" | remove (hardcoded content-page copy, same pass) |
+| gurus.astro:215 | "applies to subscription plans only — never to GURU top-ups or inference charges" | the EXACT OPPOSITE of the ruling — flip per the ruling |
+| terms.astro:61 | "Cryptocurrency payments receive a 15% discount" | LEGAL page — needs the owner's own replacement language; do not sweep silently |
+| agents.astro:45,:123 | MCP rail docs: create_crypto_checkout "15% discount on listed prices" | the API team's contract surface (rule 9) — flag to the api lane |
 
-r.25 bans "subscription"/"Subscribe" — but the swept strings contain
-more shapes than the table enumerates, and implementers ×4 locales
-will improvise without a ruling:
+Open under the ruling: (a) any POSITIVE inference-discount claim on
+/gurus or /marketplace requires VERIFIED vendor pricing first (the
+marketplace voucher lane is where pricing lives; nothing in code
+enforces 15%); (b) whether the Guru Balance UI may now carry discount
+badges (the 2026-11-08 "no badges" ruling predates the reversal) is
+OPEN; (c) no future claim may say "enforced on our servers" until it
+exists there. Recorded in AGENTS.md (payments direction + peg + GURU
+bullets), 2026-12-17.
+
+## 3. FINDING B — one canonical term map, HARDENED: THERE ARE NO SUBSCRIPTIONS
+
+r.25 bans "subscription"/"Subscribe" — and the owner hardened it
+same-day (2026-12-17, verbatim: **"THERE ARE NO SUBSCRIPTIONS"**):
+ZERO subscription vocabulary survives anywhere — no "renews," no
+"subscribers," no "subscription time." Everything becomes pure
+term/upgrade language. The swept strings contain more shapes than
+the table enumerates, and implementers ×4 locales need the one map:
 
 | Shape in the copy | Where | Question |
 |---|---|---|
 | "top-up subscription" | pricing.ts:12,:83,:85, account.ts:34, guardian.ts:24, rootz.ts:153, common.ts:12 | → "term-limited upgrade"? |
 | "subscription time" | rootz.ts:142 ("Rootz Pro subscription time"), guardian.ts:112, pricing.ts:85 (footnote, "subscription time and GURU… sold as vouchers") | → "upgrade time"? |
-| "Guardian Angel subscribers can switch" | pricing.ts:85 footnote | → "users with a Guardian Angel term"? |
-| "Rootz Pro **renews** yearly" | pricing.ts:85 footnote | **must change** — "renews" reads as auto-renewal, which contradicts the term-limit framing; → "Rootz Pro is a 1-year term"? |
+| "Guardian Angel subscribers can switch" | pricing.ts:85 footnote | → term-holder language ("users with a Guardian Angel term can switch") — "subscribers" is banned vocabulary |
+| "Rootz Pro **renews** yearly" | pricing.ts:85 footnote | **RULED by the no-subscriptions hardening** — → "Rootz Pro is a 1-year term" (no renewal semantics anywhere) |
 | "top-up" (bare) | footnote + account.ts:34 | keep? (top-up = the payment act, not the product) |
 
 The EN-first table + this list should be ruled once, then zh/ru/ko get
