@@ -6,7 +6,8 @@ The web-facing promo films are LIVE: one 90-second film per product page,
 plus the Root My Android film on the homepage. The bytes live in the
 PRIVATE media repo — **no video bytes in this repo**. This note is the
 site-side handoff; the media side's canonical docs are in the media repo
-(`AGENTS.md`, `docs/PRODUCTION.md`, `docs/EMBED.md`).
+(`AGENTS.md`, `docs/PRODUCTION.md`, `docs/EMBED.md`) and the capture
+tooling in `tools/capture/`.
 
 ## The films
 
