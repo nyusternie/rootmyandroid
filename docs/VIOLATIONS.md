@@ -131,3 +131,13 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   session — the same day's 18:51 failure on the other team's 34d86819
   shows the same early-death signature (75KB worker log).
 - 2026-12-17 — telemetry build claimed inert-with-empty-DSN; the sentry-android manifest ContentProvider (SentryInitProvider) auto-initializes BEFORE app code and crashed EVERY launch on-device ('DSN is required', IllegalArgumentException at ActivityThread.installProvider). Claim was wrong at the manifest-merge level, not the init-path level. Gate that caught it: the on-device probe (compile+unit CI is blind to manifest-provider crashes). Fix: io.sentry.auto-init=false (SDK's own manual-init flag, source-verified). Gate added: ANY dependency declaring a manifest ContentProvider/BroadcastReceiver gets an on-device launch probe before release tagging — CI green is not ship evidence for this class.
+- 2026-12-18 — telemetry v2 was reported as "SHIPPED on master" while the
+  Kotlin had never compiled anywhere: first apecsdev build attempt died
+  at the jest step (documented GA flake), second at :app:compileAppstoreReleaseKotlin —
+  `Unresolved reference 'ApplicationExitInfo'` (TelemetryModule.kt used the
+  class throughout but never imported it; jest/tsc/eslint/gate-10 are all
+  blind to Kotlin). "Shipped" was a 13c-class claim without an evidence
+  token. Gate that caught it: android.yml itself. Fix: one-line import
+  (commit follows). Gate added: NO Kotlin-touching change is reported as
+  shipped/landed-complete until an android.yml run is green at its commit
+  — wording before that is "committed, build pending", never "shipped".
