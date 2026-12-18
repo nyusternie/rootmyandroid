@@ -94,6 +94,11 @@ label. The `/home/gh-runner/...` paths the workflows reference resolve
 unchanged on the new box, and the runner-side operational gates
 (pre-push `df -h`/load preflight) now target it. blackhost's
 credential-store role (rule 11) is unaffected.
+**Runner-readiness gate (2026-12-18 lesson):** a runner is declared
+ready only after a real workflow run goes GREEN on it — never on
+resource specs alone (the namecheap box's specs said yes; its first
+web run died at an AVX-only instruction its guest CPU cannot
+execute — the lane split exists because of that).
 
 ## Hard rules for agents
 
@@ -1893,6 +1898,35 @@ Scoping rulings 2026-11-28 (owner, verbatim in effect):
 Each rides the existing patterns: pure logic in fixture-tested
   functions, the tier model (root/rootzd vs shell/app), CommandGuard +
   the interactive approval for any gated verb, and the audit log.
+
+  - **Lock-state privacy toggles — ORDERED 2026-12-18, design stage.**
+    A new Device-hub feature (working description; product name =
+    owner's pick, pending): on screen lock, disable selected
+    radios/sensors; on unlock, restore them — per-radio/per-sensor
+    control complementing the shipped per-app firewall. Rulings
+    (owner, 2026-12-18):
+    - Builds into the MAIN app (`com.rootmyandroid`) as a Device-hub
+      tile; native lock/unlock trigger (broadcast receiver +
+      KeyguardManager), no new tab (hub-shell rule).
+    - Transports: our own only — rootzd purpose-built ops (root tier)
+      + the wireless-ADB lane (shell tier). Clean-room case of rule
+      15: features replicated, sources never referenced or copied.
+    - Guard: the toggle commands are CAUTION-class gated verbs on the
+      relay lane (Guard ruling 2026-12-18, item 2 above) — holder-
+      approved via the interactive-approval system, audit-logged.
+    - RELAY-CUT WARNING: any configuration that would take the device's
+      own relay/heartbeat routes down at lock (both Wi-Fi and mobile
+      data off, or airplane mode on) must WARN the user of the danger
+      — the SSH-port-22 analogy: like disabling SSH, it can lock the
+      operator out — and then REQUIRE A DIRECT OVERRIDE. Never a
+      silent exemption, never a hard block.
+    Design brief:
+    `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. Open
+    before build: product name; v1 toggle scope; the rule-3 on-device
+    verification pass on redfin (every device-behavior fact cited to
+    OUR captures — the sensor-privacy-while-locked question,
+    location_mode semantics, per-tier command behavior at uid 0 vs
+    2000).
 
 ## External evaluations (2026-11-28)
 

@@ -159,3 +159,15 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   is now ${RUNNER_BASE:-/home/gh-runner}. Rule-11 note: the apecsdev
   properties copy carried the blackhost STORE_FILE path — corrected
   in place (the keystore itself was verified = the pinned key).
+- 2026-12-18 — runner readiness declared from specs: the namecheap
+  box was reported as a fully-capable CI runner ("no hardware
+  restriction for the runner role") on resource measurements alone
+  (8c/12G/143G vs blackhost's 2c/3.8G); truth: its guest CPU is
+  QEMU's default qemu64 model with no AVX, and the first web run
+  died at a VEX vmovdqa inside the rolldown binding — SIGILL, exit
+  132, red pipeline. Gate that would have caught it: smoke-running
+  the actual workflow on the box before declaring it (rule 13's
+  "TEST"). Gate added: the runner-readiness gate in AGENTS.md
+  ("Runner hosts" — real-green before declared ready) + the lane
+  split (commit 3e3b1ad) pins AVX-bound lanes to the webhost label,
+  so a spec-only claim can never route the web lane there again.
