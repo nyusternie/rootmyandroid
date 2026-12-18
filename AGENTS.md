@@ -1923,6 +1923,12 @@ Each rides the existing patterns: pure logic in fixture-tested
       begins as soon as Privacy Lockdown is integrated (owner ruling
       2026-12-18). WHICH features and at what prices = separate owner
       rulings; the price table + its pinned API test govern.
+    - RELAY: relay-operable FROM v1 (owner ruling 2026-12-18) —
+      remote toggle requests ride the CAUTION class through the
+      interactive-approval system; the device holder's
+      once/always/deny tap IS the direct override. The lock/unlock
+      automation trigger itself stays local-only (it fires on the
+      device's own screen state).
     - RELAY-CUT WARNING: any configuration that would take the device's
       own relay/heartbeat routes down at lock (both Wi-Fi and mobile
       data off, or airplane mode on) must WARN the user of the danger
@@ -1933,8 +1939,7 @@ Each rides the existing patterns: pure logic in fixture-tested
     `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. The
     rule-3 verification pass precedes the build — a verified
     device-behavior failure comes back to the owner for a ruling,
-    never a silent scope cut. Open before build: local-only vs
-    relay exposure in v1; the on-device
+    never a silent scope cut. Before build: the on-device
     verification pass on redfin (every device-behavior fact cited to
     OUR captures — the sensor-privacy-while-locked question,
     location_mode semantics, per-tier command behavior at uid 0 vs

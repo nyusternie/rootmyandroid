@@ -44,6 +44,11 @@ sensor privacy (Android 12+), airplane mode, battery saver.
    as soon as Privacy Lockdown is integrated. WHICH features and at
    what prices are separate owner rulings; the price table + its
    pinned API test govern.
+7. RELAY: relay-operable FROM v1 — remote toggle requests ride the
+   CAUTION class through the interactive-approval system; the device
+   holder's once/always/deny tap IS the direct override. The
+   lock/unlock automation trigger itself stays local-only (it fires
+   on the device's own screen state).
 
 ## 3. Architecture sketch
 
@@ -80,6 +85,10 @@ privacy), at BOTH tiers (uid 0 via su; uid 2000 via shell):
 Then: fixtures named with model + capture date, jest-pinned pure
 logic (the `apps.ts` pattern), then UI (gate-10).
 
-## 5. Open questions (owner)
+## 5. Status
 
-- local-only first, or relay exposure in v1?
+Design FULLY RULED (2026-12-18) — all four owner rulings recorded
+(§2: name, scope, placement, relay). Before code: the §4 rule-3
+verification pass on redfin (requires a device window from the
+owner); any verified device-behavior failure comes back for a ruling
+before it changes scope.
