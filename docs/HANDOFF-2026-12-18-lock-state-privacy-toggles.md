@@ -108,10 +108,29 @@ Fixtures from these captures are named with model + capture date
 per the repo pattern; pure logic jest-pinned (the `apps.ts`
 pattern) before UI (gate-10).
 
+### 4b. Rulings on the findings (owner, 2026-12-18)
+
+1. Camera/mic: ships as a MANUAL STANDING toggle — holder tap or
+   relay CAUTION approval while unlocked; the state persists
+   through locks. The locked-time no-op is a platform fact the UI
+   states, not a defect we hide.
+2. Battery saver: UI reads the TRUE state (dumpsys power) and
+   shows "not engaged — charging" honestly when the write does
+   not engage.
+3. Mobile data: ships interface-verified; radio-level
+   verification DEFERRED to a SIM-bearing session (owner ruling
+   2026-12-18). An ACTIVE eSIM profile serves the same purpose as
+   a physical SIM: `svc data` acts at the subscription/framework
+   layer, above the SIM medium — the telephony stack treats an
+   eUICC profile like a UICC. Pre-flight for that session:
+   `gsm.sim.state=LOADED` + `mServiceState=IN_SERVICE` before the
+   matrix run. [mechanism-level reasoning is certain; the
+   device-level confirmation rides the deferred session per
+   rule 3]
+
 ## 5. Status
 
-Design FULLY RULED (2026-12-18) — all four owner rulings recorded
-(§2: name, scope, placement, relay). The §4 rule-3 verification pass
-on redfin is DONE (2026-12-18, owner-granted device window). Three
-findings (§4a) need owner rulings before their toggles' UI ships;
-everything else is verified at both tiers and ready to build.
+Design FULLY RULED (2026-12-18) — all four §2 rulings + all three
+§4b findings rulings recorded. The §4 rule-3 verification pass on
+redfin is DONE (2026-12-18, owner-granted device window; device
+restored to baseline). READY TO BUILD.

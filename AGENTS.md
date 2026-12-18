@@ -1945,16 +1945,20 @@ Each rides the existing patterns: pure logic in fixture-tested
     `docs/HANDOFF-2026-12-18-lock-state-privacy-toggles.md`. Rule-3
     verification pass DONE on redfin 2026-12-18 (owner-granted
     window; full matrix + observables in the brief §4; device
-    restored to baseline). THREE FINDINGS need owner rulings before
-    their UI ships (brief §4a): camera/mic privacy is a SILENT
-    NO-OP while locked on Android 14 (works unlocked — where does it
-    live in v1?); battery saver engages ONLY on-battery (charging =
-    silent non-engagement — UI must show the true state); mobile
-    data is unverifiable on redfin (NO SIM — interface verified
-    only). All other toggles verified at both tiers, locked AND
-    unlocked; rootzd's relay self-heals through Wi-Fi cuts; USB adb
-    survives airplane mode (the recovery path for the warn +
-    direct-override ruling).
+    restored to baseline). All three findings RULED same day
+    (brief §4b): (1) camera/mic ships as a MANUAL STANDING toggle —
+    holder tap or relay CAUTION while unlocked; the state persists
+    through locks (locked-time writes are a platform no-op, stated
+    in the UI); (2) battery-saver UI reads the TRUE state and shows
+    "not engaged — charging" honestly; (3) mobile data ships
+    interface-verified — radio-level verification DEFERRED to a
+    SIM-bearing session (an ACTIVE eSIM serves: the telephony stack
+    treats eUICC like UICC; pre-flight gsm.sim.state=LOADED +
+    mServiceState IN_SERVICE). All other toggles verified at both
+    tiers, locked AND unlocked; rootzd's relay self-heals through
+    Wi-Fi cuts; USB adb survives airplane mode (the recovery path
+    for the warn + direct-override ruling). DESIGN FULLY RULED —
+    READY TO BUILD.
 
 ## External evaluations (2026-11-28)
 
