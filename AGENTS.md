@@ -969,7 +969,10 @@ test-request note — the first Root My Android release in F-Droid.
 played by hand: character sheet, shops, a full run ending "Killed at 50 ft
 by a jackal", save/load round trip, `undetected=67 timeout=0`, 0 detections;
 P20 added — canvas/WebView UI needs keyboard events, not uiautomator
-coordinates).
+coordinates; ImgEdt !62314, note 4521862756 — exposure and rotate verified
+on the saved files, the Draw false alarm resolved by a hand-drawn stroke
+(`undetected=65 timeout=0`, 0 detections), which produced SKILL rules 9-10:
+ask the owner, and no negative claim without 100% certainty).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 

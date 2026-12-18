@@ -184,6 +184,10 @@ dumping the text, not by trusting coordinates.
 returned to the unmarked image after `Done` and three `Save a copy` files were
 byte-identical (`47c07ecf…`). The agent called it a possible "bug in this
 build" instead of asking the owner to run the same flow by hand.
+**Resolution:** the owner drew the same stroke by hand — it survived `Done`,
+and `Save a copy` wrote `ad59cc59…`, 14,973 of 76,800 sampled pixels
+different from the pre-draw file. The app was fine; the injected swipe was
+the problem.
 **Gate:** (1) when a flow cannot be driven or explained from the device, ask
 the owner to perform that exact step and record their answer; (2) a negative
 word ("bug", "broken", "defect") is allowed only when the evidence is
