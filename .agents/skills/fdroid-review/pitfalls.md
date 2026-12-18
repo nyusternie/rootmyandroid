@@ -177,3 +177,14 @@ upstream source at the recipe's commit. For Naqbu: `Ctrl+S` save,
 `Ctrl+X` save-and-title, `?` help, `M` messages, `i` pack, `c`
 incantations; the title binds `S`/`G`/`V`/`A`. Verify each screen by
 dumping the text, not by trusting coordinates.
+
+## P21 — never call it a bug; ask the owner (2026-12-10)
+
+**Symptom:** ImgEdt's Draw tool showed a stroke while drawing, but the canvas
+returned to the unmarked image after `Done` and three `Save a copy` files were
+byte-identical (`47c07ecf…`). The agent called it a possible "bug in this
+build" instead of asking the owner to run the same flow by hand.
+**Gate:** (1) the word "bug" never enters a note or a round log; (2) when a
+flow cannot be driven or explained from the device, ask the owner to perform
+that exact step and record their answer; (3) if the owner is unavailable, the
+note states only the action and the observation, with hashes.

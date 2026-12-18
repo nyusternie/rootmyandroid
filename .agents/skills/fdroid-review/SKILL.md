@@ -41,6 +41,17 @@ SKILL.md is the map; the rest is loaded on demand.
 7. Never edit the MR description, never touch labels, never merge.
 8. No device wipes; restore every setting you toggled (stop the capture,
    `adb uninstall` only the test package if you uninstall at all).
+9. **Ask the owner for help when the device cannot settle a question.** Some
+   flows are not driveable by the agent — a canvas gesture the app ignores, a
+   hardware path, an OS dialog, a screen that needs a finger. Ask the owner to
+   perform that one step and report what happened. Do not write a hedged
+   sentence and do not fill the gap with an inference. The owner is a
+   first-class test instrument (2026-12-10, verbatim: "JUST ASK ME FOR HELP!").
+10. **Never write "bug", "broken", "defect" or any verdict word.** A review
+   note records what happened, with numbers and hashes; the maintainer decides
+   what it means. When a behaviour is unexplained, the note says exactly what
+   was done and what was seen, and the owner is asked before anything stronger
+   is written.
 
 ## Round protocol — what makes the suite improve
 
