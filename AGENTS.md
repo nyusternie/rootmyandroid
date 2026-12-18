@@ -923,13 +923,16 @@ are a rule-12 violation anyway.
 
 Reviewing other people's MRs is a separate workflow with its own published
 rules: https://gitlab.com/fdroid/wiki/-/wikis/Tips-for-fdroiddata-contributors/Reviewing-new-apps
-Read it before every review. The operational version is the
-`.agents/skills/fdroid-review/` suite: `SKILL.md` is the entry point, with
-`procedure.md` (phases + commands), `policy.md` (Inclusion Policy checklist +
-the no-verdict rule), `report-template.md` (verbatim official template),
-`pitfalls.md` (every mistake made so far) and `tools/` (pool, vet,
-codequality, mr-apk). Every round appends `rounds/YYYY-MM-DD.md`; a dismissed
-claim becomes a `pitfalls.md` entry in the same commit.
+Read it before every review. **The operational skill now lives on Droid
+Skills: https://droidskills.dev/fdroid-review/SKILL.md** (published
+2026-12-18; handoff `docs/HANDOFF-2026-12-18-droidskills-fdroid-review.md`).
+Fetch it at the start of every review — it carries the corrections, the
+workflow, the official template and the "ask the owner" rule. The local
+`.agents/skills/fdroid-review/` suite (procedure, policy, report template,
+pitfalls P1–P22, rounds, tools) was retired on 2026-12-18 by owner order and
+is recoverable from git history (`git log -- .agents/skills/fdroid-review`);
+the review ledger below stays here. A correction to the published skill goes
+to Droid Skills as an MR first; do not fork a local copy.
 
 Four rules that are not negotiable:
 1. Pool is `review-requested` + **fewest notes**; "no outside review" means no
