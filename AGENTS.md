@@ -989,7 +989,16 @@ ask the owner, and no negative claim without 100% certainty; Countersink
 !62651, note 4522159434 — counting, groups with a derived counter, history,
 volume keys, persistence, the widget, the JSON/CSV exports and the QR send
 code all verified, `undetected=58 timeout=8 failure=1 type-unsupported=6`,
-0 detections; P22 added — system document pickers need the owner's save).
+0 detections; P22 added — system document pickers need the owner's save; SPAZ Radio
+!61456, note 4523581741 — first review run from the Droid Skills standing
+source (skill fetched over MCP, scripts from tools/fdroid-review/): live
+stream verified via the media session (PLAYING, position advancing),
+schedule, 3848-show archive with search, capture showing spaz.org and
+radio.spaz.org over HTTPS/443, declared NonFreeNet, `undetected=56
+timeout=9`, 0 detections; the pool was thin — Karakept (self-hosted
+server), Brixy and TextFlasher (outside review), Droidspaces (kernel
+unsupported on redfin), TailMate (module + Tailscale account) were all
+dropped before testing).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 
