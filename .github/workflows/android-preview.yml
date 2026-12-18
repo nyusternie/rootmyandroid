@@ -31,7 +31,7 @@ jobs:
       # store-dir keeps that path real (otherwise the post-job cache save
       # fails the job with "Path Validation Error").
       - name: Pin pnpm store path
-        run: pnpm config set store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - uses: actions/setup-node@v7
         with:
@@ -63,7 +63,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - name: Run tests (all workspace packages)
         run: pnpm -r test

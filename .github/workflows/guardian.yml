@@ -35,7 +35,7 @@ jobs:
       # store-dir keeps that path real (otherwise the post-job cache save
       # fails the job with "Path Validation Error").
       - name: Pin pnpm store path
-        run: pnpm config set store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - uses: actions/setup-node@v7
         with:
@@ -65,7 +65,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --store-dir /home/gh-runner/pnpm-store/mobile
+        run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - name: Run Guardian Angel tests
         run: pnpm --filter rootmyandroid-guardian test
@@ -89,8 +89,8 @@ jobs:
           android.builtInKotlin=false
           android.newDsl=false
           EOF
-          if [ -r /home/gh-runner/secrets/rootmyandroid-upload.properties ]; then
-            cat /home/gh-runner/secrets/rootmyandroid-upload.properties >> apps/guardian-angel/android/gradle.properties
+          if [ -r "${RUNNER_BASE:-/home/gh-runner}"/secrets/rootmyandroid-upload.properties ]; then
+            cat "${RUNNER_BASE:-/home/gh-runner}"/secrets/rootmyandroid-upload.properties >> apps/guardian-angel/android/gradle.properties
           else
             cat >> apps/guardian-angel/android/gradle.properties <<'EOF'
           ROOTMYANDROID_UPLOAD_STORE_FILE=debug.keystore
@@ -116,6 +116,21 @@ jobs:
       # replaces same-named assets on re-run (rolling prerelease).
       - name: Stage APK under its public asset name
         run: cp apps/guardian-angel/android/app/build/outputs/apk/release/app-release.apk guardian-angel.apk
+
+      # SIGNATURE GATE (incident 2026-12-18, docs/VIOLATIONS.md): refuse
+      # to publish unless the APK carries our pinned upload key (same
+      # sha256 as the F-Droid recipe's AllowedAPKSigningKeys) — the
+      # debug-signing fallback must never reach a release asset.
+      - name: Verify release APK is signed by the pinned upload key
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          PINNED="1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca"
+          echo "-- guardian-angel.apk"
+          "$APKSIGNER" verify --print-certs guardian-angel.apk | tee /tmp/certs.txt
+          grep -qi "$PINNED" /tmp/certs.txt || {
+            echo "::error::guardian-angel.apk is NOT signed by the pinned upload key — refusing to publish a debug-signed build"
+            exit 1
+          }
 
       # Pinned to v2: v3 failed on 2026-11-25 with "Unexpected error
       # fetching GitHub release for tag refs/heads/master" after finding

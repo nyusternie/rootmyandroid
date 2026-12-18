@@ -145,8 +145,8 @@ jobs:
           android.builtInKotlin=false
           android.newDsl=false
           EOF
-          if [ -r /home/gh-runner/secrets/rootmyandroid-upload.properties ]; then
-            cat /home/gh-runner/secrets/rootmyandroid-upload.properties >> apps/android/android/gradle.properties
+          if [ -r "${RUNNER_BASE:-/home/gh-runner}"/secrets/rootmyandroid-upload.properties ]; then
+            cat "${RUNNER_BASE:-/home/gh-runner}"/secrets/rootmyandroid-upload.properties >> apps/android/android/gradle.properties
           else
             cat >> apps/android/android/gradle.properties <<'EOF'
           ROOTMYANDROID_UPLOAD_STORE_FILE=debug.keystore
@@ -201,6 +201,26 @@ jobs:
         run: |
           cp apps/android/android/app/build/outputs/apk/appstore/release/app-appstore-release.apk rootmyandroid.apk
           cp apps/android/android/app/build/outputs/apk/fdroid/release/app-fdroid-release.apk rootmyandroid-fdroid-release.apk
+
+      # SIGNATURE GATE (incident 2026-12-18, docs/VIOLATIONS.md): the
+      # apecsdev runner migration left this step's secrets path pointing
+      # at the blackhost layout, the debug fallback fired, and a
+      # debug-signed APK was published as the rolling prerelease. This
+      # gate fails the job BEFORE any asset is published unless BOTH
+      # APKs carry our pinned upload key — the same sha256 as the F-Droid
+      # recipe's AllowedAPKSigningKeys.
+      - name: Verify release APKs are signed by the pinned upload key
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          PINNED="1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca"
+          for apk in rootmyandroid.apk rootmyandroid-fdroid-release.apk; do
+            echo "-- $apk"
+            "$APKSIGNER" verify --print-certs "$apk" | tee /tmp/certs.txt
+            grep -qi "$PINNED" /tmp/certs.txt || {
+              echo "::error::$apk is NOT signed by the pinned upload key — refusing to publish a debug-signed build"
+              exit 1
+            }
+          done
 
       - name: Publish APK as rolling prerelease
         if: github.ref_type == 'branch'

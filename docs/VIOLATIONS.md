@@ -141,3 +141,21 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   (commit follows). Gate added: NO Kotlin-touching change is reported as
   shipped/landed-complete until an android.yml run is green at its commit
   — wording before that is "committed, build pending", never "shipped".
+- 2026-12-18 — the runner migration to apecsdev was reported COMPLETE
+  while android.yml's "Write gradle.properties" step still hard-coded
+  /home/gh-runner/secrets/ (the blackhost layout): on apecsdev the
+  read failed, the designed debug-signing fallback fired, and a
+  DEBUG-SIGNED 26.12.17 APK was published to the rolling prerelease as
+  green (guardian.yml carried the same bug; web.yml was parameterized,
+  android-preview/guardian pnpm store paths also hard-coded). Caught
+  NOT by CI but by `pm install` on the device:
+  INSTALL_FAILED_UPDATE_INCOMPATIBLE (the phone runs the
+  production-key 26.12.9). The debug asset was never user-facing
+  (the /download links point at the same rolling tag — replaced by the
+  corrected build below; no tag was cut). Gate added: BOTH workflows
+  now verify each release APK against the pinned
+  AllowedAPKSigningKeys sha256 (1c59c433…) with apksigner BEFORE any
+  asset is published, and every /home/gh-runner literal in workflows
+  is now ${RUNNER_BASE:-/home/gh-runner}. Rule-11 note: the apecsdev
+  properties copy carried the blackhost STORE_FILE path — corrected
+  in place (the keystore itself was verified = the pinned key).
