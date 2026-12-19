@@ -1,0 +1,14 @@
+Privacy Lockdown: on rooted phones, have the device lock down its
+radios and sensors when the screen locks — Wi-Fi, Bluetooth, mobile
+data, location, NFC, airplane mode and battery saver, each optional —
+and restore them on unlock. Any combination that would take the
+device's own relay routes down warns you first and requires a direct
+override. Radios can also be toggled manually, any time, from the
+new Privacy Lockdown tile in the Device hub.
+
+Invite: the Account screen now shows your invite code — share it,
+and when someone you invited tops up, you earn GURU credit. Backups
+list their expiry countdown (72 hours on the free tier, forever with
+Guardian PRO). Plan cards follow the live catalog, and the top-up
+direction is plain text: visit rootmyandroid.com/account on the web —
+the app itself never carries billing.
