@@ -201,7 +201,8 @@ panel.setAttribute('aria-label', 'Support chat')
 
 const head = el('header', 'support-head')
 const headText = el('div')
-headText.appendChild(el('p', 'support-title', 'Chat with the team'))
+const headTitle = el('p', 'support-title', 'Chat with the team')
+headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'Anonymous — no sign-in')
 headText.appendChild(headStatus)
 const closeBtn = el('button', 'support-close', '×')
@@ -349,62 +350,63 @@ codeBox.hidden = true
 codeRow.appendChild(codeCopyBtn)
 codeRow.appendChild(codeBox)
 
-// Action row: paid Elder escalation (§3 step 3). The human path is the
-// chat itself — no hand-off route exists (api-to-web 2026-12-19).
-const actionRow = el('div', 'support-actions')
-const elderBtn = el('button', 'support-action-btn', 'Ask The Elder · paid (beta)')
-elderBtn.type = 'button'
-actionRow.appendChild(elderBtn)
-actionRow.hidden = true // shown once a conversation exists and is open
+// Tabs (owner ruling 2026-12-19, r.57/68 + the owner's 1(a)): signed-in
+// visitors get TAB 1 = the AI agent (the PRIMARY interface) and TAB 2 = the
+// human support chat; anonymous visitors see exactly today's single-chat
+// panel — the tab row does not render without a stored account number.
+const tabRow = el('div', 'support-tabs')
+tabRow.hidden = true
+const agentTabBtn = el('button', 'support-tab', 'AI agent')
+agentTabBtn.type = 'button'
+const humanTabBtn = el('button', 'support-tab', 'Human support')
+humanTabBtn.type = 'button'
+tabRow.appendChild(agentTabBtn)
+tabRow.appendChild(humanTabBtn)
 
-// Elder card: account-number entry state -> quote + consent state (§3 step 3).
-const elderCard = el('div', 'support-guru-card')
-elderCard.hidden = true
-const elderEntry = el('div', 'support-guru-state')
-elderEntry.appendChild(el('p', 'support-guru-title', 'The Elder — paid Guru answers (beta)'))
-const elderEntryText = el('p', 'support-guru-text')
-elderEntry.appendChild(elderEntryText)
-const elderInput = el('input', 'support-input support-guru-input')
-elderInput.type = 'text'
-elderInput.inputMode = 'numeric'
-elderInput.autocomplete = 'off'
-elderInput.placeholder = '1234 5678 9012 3456'
-elderInput.maxLength = 19 // 16 digits + 3 grouping spaces
-elderInput.setAttribute('aria-label', '16-digit account number')
-const elderEntryRow = el('div', 'support-guru-row')
-const elderContinue = el('button', 'btn btn-primary btn-sm', 'Get quote')
-elderContinue.type = 'button'
-elderContinue.disabled = true
-const elderCancel = el('button', 'support-link', 'Cancel')
-elderCancel.type = 'button'
-elderEntryRow.appendChild(elderContinue)
-elderEntryRow.appendChild(elderCancel)
-elderEntry.appendChild(elderInput)
-elderEntry.appendChild(elderEntryRow)
-const elderEntryError = el('p', 'support-error')
-elderEntryError.hidden = true
-elderEntry.appendChild(elderEntryError)
-const elderQuote = el('div', 'support-guru-state')
-elderQuote.appendChild(el('p', 'support-guru-title', 'The Elder (beta) — confirm charge'))
-const elderQuoteText = el('p', 'support-guru-text')
-elderQuote.appendChild(elderQuoteText)
-const elderQuoteRow = el('div', 'support-guru-row')
-const elderConfirm = el('button', 'btn btn-primary btn-sm', 'Send to The Elder')
-elderConfirm.type = 'button'
-const elderQuoteCancel = el('button', 'support-link', 'Cancel')
-elderQuoteCancel.type = 'button'
-elderQuoteRow.appendChild(elderConfirm)
-elderQuoteRow.appendChild(elderQuoteCancel)
-elderQuote.appendChild(elderQuoteRow)
-const elderQuoteError = el('p', 'support-error')
-elderQuoteError.hidden = true
-elderQuote.appendChild(elderQuoteError)
-const elderTopUp = el('a', 'support-link', 'Top up GURU balance on your account page →')
-elderTopUp.href = '/account'
-elderTopUp.hidden = true
-elderQuote.appendChild(elderTopUp)
-elderCard.appendChild(elderEntry)
-elderCard.appendChild(elderQuote)
+// Agent card (TAB 1): agent picker -> quote -> consent -> run. The account
+// number comes from localStorage only (r.67 — /account is the exclusive
+// sign-in surface; no in-widget entry field, not even as a fallback).
+// Rates are PROVISIONAL (r.58) — no per-turn price copy in the picker.
+const agentCard = el('div', 'support-guru-card support-agent-card')
+agentCard.hidden = true
+const agentPick = el('div', 'support-guru-state')
+const agentPickNote = el('p', 'support-guru-text')
+agentPick.appendChild(agentPickNote)
+const agentPickError = el('p', 'support-error')
+agentPickError.hidden = true
+agentPick.appendChild(agentPickError)
+const sageCardBtn = el('button', 'support-agent-pick-btn')
+sageCardBtn.type = 'button'
+sageCardBtn.innerHTML =
+  '<img src="/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong><small>Standard answers, fast.</small></span>'
+const elderCardBtn = el('button', 'support-agent-pick-btn')
+elderCardBtn.type = 'button'
+elderCardBtn.innerHTML =
+  '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong><small>Deep answers, premium.</small></span>'
+agentPick.appendChild(sageCardBtn)
+agentPick.appendChild(elderCardBtn)
+const agentQuote = el('div', 'support-guru-state')
+const agentQuoteTitle = el('p', 'support-guru-title')
+agentQuote.appendChild(agentQuoteTitle)
+const agentQuoteText = el('p', 'support-guru-text')
+agentQuote.appendChild(agentQuoteText)
+const agentQuoteRow = el('div', 'support-guru-row')
+const agentConfirm = el('button', 'btn btn-primary btn-sm', 'Send')
+agentConfirm.type = 'button'
+const agentQuoteCancel = el('button', 'support-link', 'Cancel')
+agentQuoteCancel.type = 'button'
+agentQuoteRow.appendChild(agentConfirm)
+agentQuoteRow.appendChild(agentQuoteCancel)
+agentQuote.appendChild(agentQuoteRow)
+const agentQuoteError = el('p', 'support-error')
+agentQuoteError.hidden = true
+agentQuote.appendChild(agentQuoteError)
+const agentTopUp = el('a', 'support-link', 'Top up your GURU balance →')
+agentTopUp.href = '/guru'
+agentTopUp.hidden = true
+agentCard.appendChild(agentPick)
+agentCard.appendChild(agentQuote)
+agentCard.appendChild(agentTopUp)
 
 // Long-payload consent card (§3 step 5): preview what will be sent, name
 // the provider class, send only on explicit consent.
@@ -428,9 +430,8 @@ view.appendChild(messagesEl)
 view.appendChild(recoveryCard)
 view.appendChild(nudgeCard)
 view.appendChild(verifyCard)
-view.appendChild(elderCard)
+view.appendChild(agentCard)
 view.appendChild(consentCard)
-view.appendChild(actionRow)
 view.appendChild(composer)
 view.appendChild(codeRow)
 view.appendChild(sendError)
@@ -440,6 +441,7 @@ view.appendChild(downNote)
 view.appendChild(staleNote)
 body.appendChild(view)
 panel.appendChild(head)
+panel.appendChild(tabRow)
 panel.appendChild(body)
 root.appendChild(pill)
 root.appendChild(toggle)
@@ -457,10 +459,13 @@ let conversationStatus: 'open' | 'closed' = 'open'
 let transparencyShown = false // the first-Sage-turn transparency note (§3 step 2)
 let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
-let elderAccountNumber: string | null = null // in-memory only, page-session "sign-in" — never persisted
-let elderBusy = false
-let accountLinked = false // conversation.has_account_number (copy nuance only; the number itself is still required per request, §4.1-G)
-let guruSupported = true // optimistic; a 404 from any Guru endpoint hides the Guru UI (pre-BE-1 backends)
+let agentBusy = false
+let selectedAgent: 'sage' | 'elder' = 'sage'
+// Tabs render only for signed-in visitors (owner ruling 1(a), 2026-12-19):
+// a stored account number is the sign-in state; without it the panel is
+// exactly today's single human chat.
+const tabsVisible = storedAccountNumber() !== undefined
+let guruSupported = true // optimistic; a 404 from any Guru endpoint degrades the agent tab (pre-BE-1 backends)
 let pendingConsentBody: string | null = null // long message awaiting the payload-consent card
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 let sending = false
@@ -599,14 +604,39 @@ function syncStatus(status: string | undefined) {
   composerInput.disabled = closed
   sendBtn.disabled = closed || composerInput.value.trim() === ''
   headStatus.textContent = closed ? 'Anonymous · closed' : 'Anonymous · open'
-  updateActionRow()
+  refreshAgentPick()
 }
 
-// The Guru action row exists only on a live, open conversation, and
-// only while the backend proves it speaks the Guru contract (§4.1).
-function updateActionRow() {
-  actionRow.hidden = !(session && conversationStatus === 'open' && guruSupported)
-  elderBtn.disabled = pendingGuru !== null // one Guru turn at a time (409 guru_turn_pending)
+// Tab switching (r.57/68 + owner ruling 1(a), 2026-12-19): TAB 1 = the AI
+// agent is the default surface for signed-in visitors; TAB 2 = the human
+// chat. The thread is shared — both surfaces act on the same conversation.
+// The composer lives on the human tab, the agent card on the agent tab;
+// anonymous visitors never see the row and keep today's panel exactly.
+function setTab(tab: 'agent' | 'human') {
+  agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
+  humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
+  headTitle.textContent = tab === 'agent' ? 'AI agent' : 'Chat with the team'
+  agentCard.hidden = tab !== 'agent'
+  agentPick.hidden = false
+  agentQuote.hidden = true
+  composer.hidden = tab !== 'human' && tabsVisible
+  if (tab === 'agent') refreshAgentPick()
+}
+
+// Refresh the picker's note + disabled states from live session state.
+function refreshAgentPick() {
+  if (!tabsVisible) return
+  if (!guruSupported) {
+    agentPickNote.textContent = 'The AI agents are unavailable right now.'
+    sageCardBtn.disabled = true
+    elderCardBtn.disabled = true
+    return
+  }
+  sageCardBtn.disabled = !session || pendingGuru !== null
+  elderCardBtn.disabled = !session || pendingGuru !== null
+  agentPickNote.textContent = session
+    ? 'Both agents bill your GURU balance — the maximum charge is quoted before anything runs, and every turn is yours to approve.'
+    : 'The agent answers inside your support thread — send your first message on the Human support tab, then pick an agent here.'
 }
 
 async function poll(after?: number) {
@@ -621,7 +651,6 @@ async function poll(after?: number) {
       }),
     )
     syncStatus(data.conversation?.status)
-    accountLinked = data.conversation?.has_account_number === true
     if (!incremental) {
       messagesEl.textContent = ''
       greetingEl = null
@@ -1050,7 +1079,7 @@ function renderPendingGuru(pg: PendingGuru | null) {
     pendingRowEl.remove()
     pendingRowEl = null
   }
-  updateActionRow()
+  refreshAgentPick()
   if (!pg) return
   const row = el('div', `support-msg support-msg-${pg.guru}`)
   row.appendChild(guruHead(pg.guru, pg.name))
@@ -1063,12 +1092,11 @@ function renderPendingGuru(pg: PendingGuru | null) {
 }
 
 // A 404 from any Guru endpoint means the deployed backend predates BE-1 —
-// hide the Guru UI and behave exactly like the pre-Guru widget.
+// degrade the agent tab to its unavailable note.
 function guruCapabilityLost() {
   if (!guruSupported) return
   guruSupported = false
-  elderCard.hidden = true
-  updateActionRow()
+  refreshAgentPick()
 }
 
 function guruErrorText(err: unknown, fallback: string): string {
@@ -1094,91 +1122,77 @@ function handleGuruError(err: unknown, target: HTMLElement) {
     // USD strings verbatim — never arithmetic on them (§4.1-F2).
     target.textContent = `Insufficient GURU balance — this turn needs up to ${String(d.requiredUsd ?? '?')} USD; your balance is ${String(d.balanceUsd ?? '?')} USD.`
     target.hidden = false
-    elderTopUp.hidden = false
+    agentTopUp.hidden = false
     return
   }
   target.textContent = guruErrorText(err, 'Could not reach the Guru — try again.')
   target.hidden = false
 }
 
-// ---- Elder paid flow (§3 step 3): entry -> quote -> consent -> run -------
+// ---- Agent flow (TAB 1): picker -> quote -> consent -> run (r.55/56/57) --
 
-function showElderEntry() {
-  elderCard.hidden = false
-  elderEntry.hidden = false
-  elderQuote.hidden = true
-  elderEntryError.hidden = true
-  elderTopUp.hidden = true
-  elderEntryText.textContent = accountLinked
-    ? 'This conversation is linked to an account. Enter its 16-digit number — The Elder is charged to that account’s GURU balance, always quoted before anything runs.'
-    : 'The Elder is pay-per-use from GURU balance — the maximum charge is quoted before anything runs. Enter your 16-digit account number (no sign-up, no email).'
-  if (elderAccountNumber) {
-    elderInput.value = elderAccountNumber
-    elderContinue.disabled = false
-  }
-  elderInput.focus()
+function hideAgentCard() {
+  agentCard.hidden = true
 }
 
-function hideElderCard() {
-  elderCard.hidden = true
-}
-
-async function fetchElderQuote() {
-  const digits = elderInput.value.replace(/\D/g, '')
-  elderEntryError.hidden = true
-  if (!ACCOUNT_NUMBER_PATTERN.test(digits)) {
-    elderEntryError.textContent = 'Enter the full 16-digit account number.'
-    elderEntryError.hidden = false
-    return
-  }
-  if (!session || elderBusy) return
-  elderBusy = true
-  elderContinue.disabled = true
+async function askAgentQuote(agent: 'sage' | 'elder') {
+  if (!session || agentBusy) return
+  selectedAgent = agent
+  const accountNumber = storedAccountNumber()
+  if (!accountNumber) return
+  agentBusy = true
+  sageCardBtn.disabled = true
+  elderCardBtn.disabled = true
+  agentPickError.hidden = true
   try {
     const q = await unwrap(
-      postSupportGuruQuote({ conversationId: session.id, token: session.token, accountNumber: digits }),
+      postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: agent, accountNumber }),
     )
-    elderAccountNumber = digits
-    elderEntry.hidden = true
-    elderQuote.hidden = false
-    elderQuoteError.hidden = true
+    agentPick.hidden = true
+    agentQuote.hidden = false
+    agentQuoteError.hidden = true
+    agentQuoteTitle.textContent = `${agent === 'sage' ? 'Sage' : 'The Elder'} (beta) — confirm charge`
+    agentConfirm.textContent = `Send to ${agent === 'sage' ? 'Sage' : 'The Elder'}`
     const sufficient = q.sufficient === true
-    elderQuoteText.textContent = sufficient
+    agentQuoteText.textContent = sufficient
       ? `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is a cap — the receipt shows the actual charge.`
       : `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
-    elderConfirm.disabled = !sufficient
-    elderTopUp.hidden = sufficient
+    agentConfirm.disabled = !sufficient
+    agentTopUp.hidden = sufficient
   } catch (err) {
-    handleGuruError(err, elderEntryError)
+    handleGuruError(err, agentPickError)
   } finally {
-    elderBusy = false
-    elderContinue.disabled = elderInput.value.replace(/\D/g, '').length !== 16
+    agentBusy = false
+    refreshAgentPick()
   }
 }
 
-async function confirmElder() {
-  if (!session || !elderAccountNumber || elderBusy) return
-  elderBusy = true
-  elderConfirm.disabled = true
-  elderQuoteError.hidden = true
+async function confirmAgent() {
+  if (!session || agentBusy) return
+  const accountNumber = storedAccountNumber()
+  if (!accountNumber) return
+  agentBusy = true
+  agentConfirm.disabled = true
+  agentQuoteError.hidden = true
   try {
     await unwrap(
       postSupportGuru({
         conversationId: session.id,
         token: session.token,
-        guru: 'elder',
-        accountNumber: elderAccountNumber,
+        guru: selectedAgent,
+        // r.67: both agents bill the account number from localStorage.
+        accountNumber,
       }),
     )
-    window.rmaEvent?.('support_guru_ask', { guru: 'elder' })
-    hideElderCard()
+    window.rmaEvent?.('support_guru_ask', { guru: selectedAgent })
+    hideAgentCard()
     await poll(lastMessageId || undefined) // picks up pending_guru
     schedulePoll()
   } catch (err) {
-    handleGuruError(err, elderQuoteError)
+    handleGuruError(err, agentQuoteError)
   } finally {
-    elderBusy = false
-    elderConfirm.disabled = false
+    agentBusy = false
+    agentConfirm.disabled = false
   }
 }
 
@@ -1197,12 +1211,10 @@ function storedAccountNumber(): string | undefined {
 // Failed-turn retry (owner ruling 2026-11-08): a re-POST replaces the
 // failed job — no new visitor message, no double charge (§4.1-D).
 async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
-  if (!session || elderBusy) return
-  if (author === 'elder' && !elderAccountNumber) {
-    showElderEntry() // the account number is required per request (§4.1-G)
-    return
-  }
-  elderBusy = true
+  if (!session || agentBusy) return
+  const accountNumber = storedAccountNumber()
+  if (!accountNumber) return
+  agentBusy = true
   btn.disabled = true
   sendError.hidden = true
   try {
@@ -1211,12 +1223,9 @@ async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
         conversationId: session.id,
         token: session.token,
         guru: author,
-        // BE-1 (2026-12-19): both agents bill, both need the number —
-        // elder keeps its entry-flow number, sage reads the signed-in
-        // number from localStorage (r.67; undefined → backend 400s
-        // missing_account_number, rendered by handleGuruError).
-        accountNumber:
-          author === 'elder' ? (elderAccountNumber ?? undefined) : storedAccountNumber(),
+        // r.67: both agents bill the account number from localStorage;
+        // undefined → backend 400s missing_account_number (handleGuruError).
+        accountNumber,
       }),
     )
     window.rmaEvent?.('support_guru_retry', { guru: author })
@@ -1225,7 +1234,7 @@ async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
   } catch (err) {
     handleGuruError(err, sendError)
   } finally {
-    elderBusy = false
+    agentBusy = false
     btn.disabled = false
   }
 }
@@ -1267,7 +1276,7 @@ function startNewChat() {
   conversationStatus = 'open'
   transparencyShown = false
   pendingGuru = null
-  hideElderCard()
+  hideAgentCard()
   hideConsent()
   staleNote.hidden = true
   closedNote.hidden = true
@@ -1374,7 +1383,7 @@ function openPanel() {
   }
   unread = 0
   updateBadge()
-  updateActionRow()
+  refreshAgentPick()
   if (session) {
     session.seen = lastMessageId
     saveSession(session)
@@ -1407,17 +1416,27 @@ sendBtn.addEventListener('click', () => {
 })
 newChatLink.addEventListener('click', startNewChat)
 staleLink.addEventListener('click', startNewChat)
-elderBtn.addEventListener('click', showElderEntry)
-elderCancel.addEventListener('click', hideElderCard)
-elderQuoteCancel.addEventListener('click', hideElderCard)
-elderContinue.addEventListener('click', () => {
-  void fetchElderQuote()
+sageCardBtn.addEventListener('click', () => {
+  void askAgentQuote('sage')
 })
-elderConfirm.addEventListener('click', () => {
-  void confirmElder()
+elderCardBtn.addEventListener('click', () => {
+  void askAgentQuote('elder')
 })
-elderInput.addEventListener('input', () => {
-  elderContinue.disabled = elderInput.value.replace(/\D/g, '').length !== 16
+agentQuoteCancel.addEventListener('click', () => {
+  agentQuote.hidden = true
+  agentPick.hidden = false
+  agentPickError.hidden = true
+  agentTopUp.hidden = true
+  refreshAgentPick()
+})
+agentConfirm.addEventListener('click', () => {
+  void confirmAgent()
+})
+agentTabBtn.addEventListener('click', () => {
+  setTab('agent')
+})
+humanTabBtn.addEventListener('click', () => {
+  setTab('human')
 })
 consentSend.addEventListener('click', () => {
   if (pendingConsentBody) void send({ consentGiven: true })
@@ -1495,6 +1514,16 @@ if (resumeLinkToken) {
   syncCodeRow() // A0: the copy-code row follows a stored session
 } else {
   showGreeting()
+}
+
+// Tabs (r.57/68 + 1(a)): signed-in visitors start on the AGENT tab — it is
+// the primary interface; anonymous visitors keep the single human chat.
+if (tabsVisible) {
+  tabRow.hidden = false
+  setTab('agent')
+} else {
+  agentCard.hidden = true
+  composer.hidden = false
 }
 
 export {}

@@ -684,15 +684,35 @@ html[data-theme='light'] {
     @apply rounded-[0.6rem] border border-line bg-inset px-[0.7rem] py-[0.45rem] text-[0.85rem] italic text-dim;
   }
 
-  /* Action row: Ask The Elder + Talk to a human */
-  .support-actions {
-    @apply flex items-center gap-[0.5rem];
+  /* Agent tab cards (TAB 1): Sage / The Elder picker */
+  .support-agent-pick-btn {
+    @apply flex cursor-pointer items-center gap-[0.6rem] rounded-[0.5rem] border border-line bg-inset px-[0.6rem] py-[0.5rem] text-left transition-[border-color] duration-150 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .support-action-btn {
-    @apply flex-1 cursor-pointer rounded-[0.5rem] border border-line bg-inset px-[0.6rem] py-[0.4rem] text-[0.78rem] text-dim transition-[border-color,color] duration-150 hover:border-accent hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  .support-agent-pick-btn img {
+    @apply h-10 w-10 rounded-full;
+  }
+  .support-agent-pick-btn span {
+    @apply flex flex-col gap-0.5;
+  }
+  .support-agent-pick-btn strong {
+    @apply text-[0.85rem] text-ink;
+  }
+  .support-agent-pick-btn small {
+    @apply text-[0.75rem] text-dim;
   }
 
-  /* Elder quote/entry card + long-payload consent card (reuse nudge visuals) */
+  /* Tabs (r.57/68): signed-in visitors only — TAB 1 agent, TAB 2 human */
+  .support-tabs {
+    @apply flex gap-[0.25rem] border-b border-line px-[0.75rem] pt-[0.4rem];
+  }
+  .support-tab {
+    @apply flex-1 cursor-pointer rounded-t-[0.4rem] border-b-2 border-transparent bg-transparent px-[0.6rem] py-[0.4rem] text-[0.78rem] text-dim transition-[color,border-color] duration-150 hover:text-ink;
+  }
+  .support-tab-active {
+    @apply border-b-accent text-ink;
+  }
+
+  /* Agent quote/consent card + long-payload consent card (reuse nudge visuals) */
   .support-guru-card {
     @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];
   }
