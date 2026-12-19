@@ -461,6 +461,13 @@ let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
 let agentBusy = false
 let selectedAgent: 'sage' | 'elder' = 'sage'
+// r.85 mode state, learned from the quote wire (the server owns billing
+// either way): 'automated' = an active Guardian plan covers the turn (zero
+// burn, The Elder plans, Sage executes); 'assisted' = GURU-billed, both
+// agents selectable. Keyed by conversation id; one probe attempt per
+// conversation.
+let agentModeBy: { id: string; mode: 'automated' | 'assisted' } | null = null
+let agentModeProbedFor: string | null = null
 // Tabs render only for signed-in visitors (owner ruling 1(a), 2026-12-19):
 // a stored account number is the sign-in state; without it the panel is
 // exactly today's single human chat.
@@ -620,7 +627,10 @@ function setTab(tab: 'agent' | 'human') {
   agentPick.hidden = false
   agentQuote.hidden = true
   composer.hidden = tab !== 'human' && tabsVisible
-  if (tab === 'agent') refreshAgentPick()
+  if (tab === 'agent') {
+    refreshAgentPick()
+    void resolveAgentMode()
+  }
 }
 
 // Refresh the picker's note + disabled states from live session state.
@@ -632,11 +642,50 @@ function refreshAgentPick() {
     elderCardBtn.disabled = true
     return
   }
+  // r.85: in AUTOMATED mode agent selection is SYSTEM-ONLY (The Elder
+  // plans, Sage executes) — the picker collapses to the executor; no
+  // choice is offered and no GURU is charged.
+  const automated =
+    agentModeBy !== null &&
+    session !== null &&
+    agentModeBy.id === session.id &&
+    agentModeBy.mode === 'automated'
+  elderCardBtn.hidden = automated
   sageCardBtn.disabled = !session || pendingGuru !== null
   elderCardBtn.disabled = !session || pendingGuru !== null
   agentPickNote.textContent = session
-    ? 'Both agents bill your GURU balance — the maximum charge is quoted before anything runs, and every turn is yours to approve.'
+    ? automated
+      ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
+      : 'Both agents bill your GURU balance — the maximum charge is quoted before anything runs, and every turn is yours to approve.'
     : 'The agent answers inside your support thread — send your first message on the Human support tab, then pick an agent here.'
+}
+
+// r.85: resolve the conversation's agent mode once per conversation from
+// the never-charging quote wire (the sanctioned mode source). In AUTOMATED
+// the picker collapses before any selection is offered; on failure we keep
+// today's two-agent picker until a real quote answers.
+async function resolveAgentMode() {
+  const accountNumber = storedAccountNumber()
+  if (!session || !accountNumber || agentBusy || pendingGuru !== null) return
+  if (agentModeBy !== null && agentModeBy.id === session.id) return
+  if (agentModeProbedFor === session.id) return
+  agentModeProbedFor = session.id
+  agentBusy = true
+  sageCardBtn.disabled = true
+  elderCardBtn.disabled = true
+  try {
+    const q = await unwrap(
+      postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: 'sage', accountNumber }),
+    )
+    if (session && (q.mode === 'automated' || q.mode === 'assisted')) {
+      agentModeBy = { id: session.id, mode: q.mode }
+    }
+  } catch {
+    // Unknown mode: the full picker stays (assisted-style) until a quote answers.
+  } finally {
+    agentBusy = false
+    refreshAgentPick()
+  }
 }
 
 async function poll(after?: number) {
@@ -1148,15 +1197,23 @@ async function askAgentQuote(agent: 'sage' | 'elder') {
     const q = await unwrap(
       postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: agent, accountNumber }),
     )
+    if (session && (q.mode === 'automated' || q.mode === 'assisted')) {
+      agentModeBy = { id: session.id, mode: q.mode }
+    }
+    const automated = q.mode === 'automated'
     agentPick.hidden = true
     agentQuote.hidden = false
     agentQuoteError.hidden = true
-    agentQuoteTitle.textContent = `${agent === 'sage' ? 'Sage' : 'The Elder'} — confirm charge`
+    agentQuoteTitle.textContent = automated
+      ? 'Your plan covers this'
+      : `${agent === 'sage' ? 'Sage' : 'The Elder'} — confirm charge`
     agentConfirm.textContent = `Send to ${agent === 'sage' ? 'Sage' : 'The Elder'}`
     const sufficient = q.sufficient === true
-    agentQuoteText.textContent = sufficient
-      ? `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is a cap — the receipt shows the actual charge.`
-      : `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
+    agentQuoteText.textContent = automated
+      ? 'Your plan covers this — Sage is running it. Maximum charge 0.00 USD; no GURU balance is charged.'
+      : sufficient
+        ? `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is a cap — the receipt shows the actual charge.`
+        : `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
     agentConfirm.disabled = !sufficient
     agentTopUp.hidden = sufficient
   } catch (err) {

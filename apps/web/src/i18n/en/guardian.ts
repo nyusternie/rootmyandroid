@@ -44,6 +44,7 @@ const guardian = {
       features: [
         'Read installed apps',
         'Read messages',
+        '72-hour encrypted cloud backups (5 GB)',
         'Cover up to 2 devices',
         '30 days per top-up — add time anytime',
       ],
@@ -57,6 +58,7 @@ const guardian = {
         'Read call logs',
         'View photos & media',
         'View camera & video',
+        'Permanent encrypted cloud backups (5 GB)',
         '365 days per top-up — add time anytime',
         'Switch between Lite and Pro anytime',
       ],
@@ -69,6 +71,8 @@ const guardian = {
   encPStrong: 'Everything Guardian Angel syncs is encrypted on your child\'s device before it leaves, with a key held by you and never by us.',
   encPRest:
     ' Usage statistics, messages, call logs, photos — whatever your plan covers, it arrives at our servers as ciphertext we cannot decrypt, attached to an account number that identifies no one. We cannot read your child\'s data, we cannot recover a lost key, and there is no personal profile of your child — the only records are your account number and the managed device\'s encrypted data.',
+  encFoss:
+    'Open source under the MIT License — anyone can review the encryption themselves at github.com/nyusternie/rootmyandroid.',
   encLi1: 'No email, no password, no name, no phone number — there is no field to enter them.',
   encLi2: 'No advertising identifiers or cross-site tracking of any kind.',
   encLi3: 'No sale, rental, or sharing of your data with anyone.',

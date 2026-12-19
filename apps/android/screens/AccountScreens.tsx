@@ -10,11 +10,11 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Share, Text, TouchableOpacity, View } from 'react-native';
 import {
   API_BASE,
   AuditModule,
-  MOCK_PLANS,
+  PLAN_CATALOG,
   Panel,
   PairedDevice,
   PrimaryButton,
@@ -33,17 +33,22 @@ import {
   readUsageConsent,
   writeUsageConsent,
 } from '../telemetry';
+import { backupExpiryHoursLeft, parseReferralFields } from '../apps';
 import backupsTitle from '../assets/backups-title.json';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
  * API 2026-11-20: created_at, device_label, kind, r2_key, size_bytes — there
- * is NO `id` field, so the R2 key is the list key). */
+ * is NO `id` field, so the R2 key is the list key). The r.78 wave
+ * (2026-12-19) added expires_at: null for permanent (PRO) rows,
+ * creation+72h for LITE ephemerals — a lapsed account still sees its
+ * countdowns (listBackups is NOT plan-gated; the CTA is the funnel). */
 type BackupRow = {
   r2_key?: string;
   device_label?: string | null;
   kind?: string | null;
   size_bytes: number;
   created_at?: string;
+  expires_at?: string | null;
 };
 
 export function AccountPanels({
@@ -131,11 +136,11 @@ export function AccountPanels({
     }
   };
 
-  // Real payment surface: the site's /account page issues the invoices
-  // (crypto live). The app does not handle payment details.
-  const openTopUp = () => {
-    Linking.openURL('https://rootmyandroid.com/account').catch(() => {});
-  };
+  // r.15 (owner ruling 2026-12-15): NO tappable payment links in-app —
+  // store policies ban direct links to outside payment. The direction is
+  // PLAIN TEXT only (rendered below); the app never handles payment
+  // details. The old openTopUp button + Linking died with the rail going
+  // live.
 
   return (
     <View>
@@ -171,17 +176,17 @@ export function AccountPanels({
             <Row label="Balance" value="—" />
             <Row label="Renewal" value="None — top up anytime" />
           </Panel>
-          {MOCK_PLANS.map((plan) => (
+          {PLAN_CATALOG.map((plan) => (
             <Panel key={plan.id} title={`${plan.label} — ${plan.price} / ${plan.period}`}>
               {plan.features.map((feature) => (
                 <Row key={feature} label="•" value={feature} />
               ))}
             </Panel>
           ))}
-          <PrimaryButton label="Top up — from $5" onPress={openTopUp} />
           <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={createAccount} />
           <Text className="mt-3.5 text-bodySmall text-outline">
-            Plans are top-up subscriptions: add time whenever you like — no
+            Top up on the web: visit https://rootmyandroid.com/account —
+            plans are term-limited upgrades, add time whenever you like, no
             auto-renewal, no stored card. Your account number is the only
             credential. Keep it safe — it cannot be recovered.
           </Text>
@@ -319,7 +324,8 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
     <View>
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         Encrypted on this device with a key only you hold. We can't read or
-        recover them.
+        recover them. Open source under the MIT License — anyone can review
+        the encryption at github.com/nyusternie/rootmyandroid.
       </Text>
       <Panel title="Device storage">
         {/* Real StatFs figures (AuditModule.getStorage) — "—" until the
@@ -338,19 +344,28 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
             snapshot and store it on your account.
           </Text>
         ) : (
-          backups.map((b, i) => (
-            <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
-              <View className="flex-1">
-                <Text className="text-bodyLarge font-medium text-onSurface">
-                  {b.device_label || 'This device'}
-                </Text>
-                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
-                  {fmtBytes(b.size_bytes)} · encrypted
-                  {b.created_at ? ` · ${new Date(b.created_at).toLocaleDateString()}` : ''}
-                </Text>
+          backups.map((b, i) => {
+            const expiry = backupExpiryHoursLeft(b.expires_at);
+            return (
+              <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
+                <View className="flex-1">
+                  <Text className="text-bodyLarge font-medium text-onSurface">
+                    {b.device_label || 'This device'}
+                  </Text>
+                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
+                    {fmtBytes(b.size_bytes)} · encrypted
+                    {b.created_at ? ` · ${new Date(b.created_at).toLocaleDateString()}` : ''}
+                    {/* r.78: the countdown CTA is the funnel moment (owner:
+                        "LOVE IT!!") — expires in Xh, keep it forever with
+                        Guardian PRO. */}
+                    {expiry !== null
+                      ? ` · expires in ${expiry}h — keep it forever with Guardian PRO`
+                      : ''}
+                  </Text>
+                </View>
               </View>
-            </View>
-          ))
+            );
+          })
         )}
       </Panel>
       <PrimaryButton label={busy ? 'Encrypting…' : 'New backup'} onPress={runBackup} />
@@ -360,6 +375,49 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
         </Text>
       ) : null}
     </View>
+  );
+}
+
+/** r.38/r.79: the Invite card (referral handoff §4). Self-fetches the
+ * referral fields off the account wire (GET /v1/accounts/{n}) — the same
+ * panel-local pattern as BackupsPanels. No card while referral_code is
+ * null (fail-closed: the API returns null while the salt is unset). The
+ * referral ANNOUNCE is HELD on r.74 — nothing drives traffic here yet. */
+export function InvitePanel({ accountNumber }: { accountNumber: string }) {
+  const [fields, setFields] = useState<{ code: string; earned: string } | null>(null);
+
+  useEffect(() => {
+    if (!/^\d{16}$/.test(accountNumber)) return;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/accounts/${accountNumber}`);
+        const body = await res.json().catch(() => null);
+        setFields(parseReferralFields(body));
+      } catch {
+        // offline/failure: no card — never a placeholder code
+      }
+    })();
+  }, [accountNumber]);
+
+  if (fields === null) return null;
+
+  const share = () => {
+    const link = `https://rootmyandroid.com/r/${fields.code}`;
+    Share.share({ message: `My Root My Android invite code: ${fields.code} — ${link}` }).catch(() => {});
+  };
+
+  return (
+    <Panel title="Invite a friend">
+      <Row label="Your invite code" value={fields.code} />
+      <Row label="Rewards earned" value={`${fields.earned} GURU`} />
+      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+        When a friend links your code, referral rewards credit both of you as
+        their milestones complete (first scan, plan upgrades).
+      </Text>
+      <View className="mt-3">
+        <GhostButton label="Share invite link" onPress={share} />
+      </View>
+    </Panel>
   );
 }
 
@@ -430,6 +488,7 @@ export function AccountTabScreen({
         onAccountChange={onAccountChange}
         onUsageConsentChange={onUsageConsentChange}
       />
+      <InvitePanel accountNumber={accountNumber} />
       <BackupsPanels accountNumber={accountNumber} />
       <DevicesPanels devices={devices} onPair={onPair} onRemove={onRemove} />
     </View>

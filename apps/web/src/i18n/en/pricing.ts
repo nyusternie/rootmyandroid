@@ -40,6 +40,7 @@ const pricing = {
       features: [
         'Read installed apps',
         'Read messages',
+        '72-hour encrypted cloud backups (5 GB)',
         'Cover up to 2 devices',
         '30-day term — add time anytime',
       ],
@@ -59,6 +60,7 @@ const pricing = {
         'Read call logs',
         'View photos & media',
         'View camera & video',
+        'Permanent encrypted cloud backups (5 GB)',
         '365-day term — add time anytime',
         'Switch between Lite and Pro anytime',
       ],

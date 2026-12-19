@@ -91,31 +91,39 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
 
 
 /**
- * Mock plan tiers (owner ruling 2026-11-05) until checkout is wired to the
- * API. Server-side source of truth: the MCP list_subscription_plans tool
- * and its REST equivalent. Guardian Angel features are cumulative — Pro
- * includes everything in Lite; Rootz Pro is a separate lane (no switching).
+ * The plan display catalog (owner ruling 2026-11-05 + the r.41 catalog swap
+ * 2026-12-19: Guardian Angel Lite $5/30d, Guardian Angel Pro $30/365d,
+ * Rootz Pro $15/365d; LITE = monthly, PRO = yearly). Display only —
+ * purchases happen on the web at rootmyandroid.com/account (r.14/r.15:
+ * the app never ships billing or tappable payment links). Guardian Angel
+ * features are cumulative — Pro includes everything in Lite; Rootz Pro is
+ * a separate lane (no switching).
  */
-export const MOCK_PLANS = [
+export const PLAN_CATALOG = [
   {
     id: 'guardian-lite',
     label: 'Guardian Angel Lite',
     price: '$5',
     period: '30 days',
-    features: ['Read apps', 'Read messages'],
+    features: [
+      'Read installed apps',
+      'Read messages',
+      '72-hour encrypted cloud backups (5 GB)',
+      'Cover up to 2 devices',
+    ],
   },
   {
     id: 'guardian-pro',
     label: 'Guardian Angel Pro',
-    price: '$15',
-    period: '30 days',
+    price: '$30',
+    period: '365 days',
     features: [
       'Everything in Lite',
       'Read call logs',
-      'View media',
+      'View photos & media',
       'View camera / video',
-      'Real-time device monitoring',
-      '"Smart" triggers (API-gated)',
+      'Permanent encrypted cloud backups (5 GB)',
+      'Cover up to 5 devices',
     ],
   },
   {

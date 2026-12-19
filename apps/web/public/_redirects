@@ -5,6 +5,12 @@
 # to a path under /account/payment/* loops on Pages' index.html normalization.
 /account/payment/*  /pay/  200
 
+# Referral deep-links (referral handoff §4): /r/<code> rewrites to the /r
+# landing page (codes are per-account, unknowable at build time — static
+# export); the client script reads the code from the original path. The
+# referral ANNOUNCE is HELD on r.74 — no page links here yet.
+/r/:code  /r/  200
+
 # Pricing-page moves (pre-2026-11 currency brands retired): /nitro lands on
 # /pricing; direct targets avoid redirect chains.
 /nitro  /pricing  301

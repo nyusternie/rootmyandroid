@@ -54,6 +54,14 @@ const account = {
   auditNote:
     'Scan any device in real time — and see which apps on an Android device are actually covered by backup, and which are one lost phone away from gone.',
   auditBtn: 'Open Device Audit',
+  inviteH2: 'Invite a friend',
+  inviteNote:
+    'Share your invite link — when a friend links your code, referral rewards credit both of you as their milestones complete (first scan, plan upgrades).',
+  inviteCodeLabel: 'Your invite code',
+  inviteEarnedLabel: 'Referral rewards earned:',
+  inviteEarnedUnit: 'GURU',
+  inviteCopyBtn: 'Copy invite link',
+  msgInviteCopied: 'Invite link copied.',
   msgSaved: 'Save this number — it is the only way to access your account.',
   msgCreateFail: 'Could not create an account. Please try again.',
   msgNetwork: 'Network error. Is the API reachable?',

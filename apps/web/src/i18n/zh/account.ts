@@ -1,5 +1,5 @@
 // src/i18n/zh/account.ts — 中文（简体）账户页词典。契约见
-// en/account.ts。账户号码格式、兑换码格式与产品名（Root My Android、
+// en/account.ts。账户号码格式与产品名（Root My Android、
 // Guardian Angel、Rootz、Rootz Pro）不翻译。
 import type en from '../en/account'
 
@@ -48,6 +48,14 @@ const account: typeof en = {
   auditH2: '设备审计',
   auditNote: '实时扫描任意设备——查看 Android 设备上哪些应用真正受备份保护，哪些离丢失只差一部手机。',
   auditBtn: '打开设备审计',
+  inviteH2: '邀请好友',
+  inviteNote:
+    '分享你的邀请链接——好友绑定你的邀请码后，双方的推荐奖励会随着对方的里程碑（首次扫描、套餐升级）逐一到账。',
+  inviteCodeLabel: '你的邀请码',
+  inviteEarnedLabel: '已获得推荐奖励：',
+  inviteEarnedUnit: 'GURU',
+  inviteCopyBtn: '复制邀请链接',
+  msgInviteCopied: '邀请链接已复制。',
   msgSaved: '请保存此号码——这是访问你账户的唯一方式。',
   msgCreateFail: '无法创建账户。请重试。',
   msgNetwork: '网络错误。API 是否可达？',

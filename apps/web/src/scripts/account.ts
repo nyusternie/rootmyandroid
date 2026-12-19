@@ -2,6 +2,7 @@
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
 import { createAccount, getAccount } from '../lib/api.js'
+import { formatMicroUsd } from '../lib/micro-usd'
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id)
@@ -20,6 +21,10 @@ const notice = $('notice')
 const error = $('error')
 const balance = $('balance')
 const creditDays = $('credit-days')
+const invitePanel = $('invite-panel')
+const referralCode = $('referral-code')
+const referralEarned = $('referral-earned')
+const inviteCopy = $('invite-copy') as HTMLButtonElement
 const lookupBtn = $('lookup-btn') as HTMLButtonElement
 const createBtn = $('create-btn') as HTMLButtonElement
 
@@ -53,6 +58,23 @@ function accountNumber(): string {
   return numberInput.value.trim()
 }
 
+// The account wire carries referral_code + referral_earned (µGURU string,
+// r.38/r.79): render the Invite card when a code exists (the API returns
+// null while the salt is unset — fail-closed: no code, no card). The
+// referral ANNOUNCE is held on r.74; the card is quiet product surface.
+function syncInvite(data: Record<string, unknown>): void {
+  const code = typeof data.referral_code === 'string' && data.referral_code !== '' ? data.referral_code : null
+  if (code === null) {
+    invitePanel.hidden = true
+    return
+  }
+  referralCode.textContent = code
+  referralEarned.textContent = formatMicroUsd(
+    typeof data.referral_earned === 'string' ? data.referral_earned : '0',
+  )
+  invitePanel.hidden = false
+}
+
 createBtn.addEventListener('click', async () => {
   setBusy(true)
   clearMessages()
@@ -67,6 +89,7 @@ createBtn.addEventListener('click', async () => {
       }
       creditDays.textContent = String(res.data.credit_days ?? 0)
       balance.hidden = false
+      syncInvite(res.data)
       show(notice, msg('msgSaved', 'Save this number — it is the only way to access your account.'))
     } else {
       show(error, res.data?.error || msg('msgCreateFail', 'Could not create an account. Please try again.'))
@@ -92,6 +115,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
       }
       creditDays.textContent = String(res.data.credit_days ?? 0)
       balance.hidden = false
+      syncInvite(res.data)
     } else if (res.status === 404) {
       balance.hidden = true
       show(error, msg('msgNotFound', 'Account not found. Check the number and try again.'))
@@ -105,6 +129,23 @@ $('lookup-form').addEventListener('submit', async (e) => {
     show(error, msg('msgNetwork', 'Network error. Is the API reachable?'))
   } finally {
     setBusy(false)
+  }
+})
+
+// Invite card: copy the shareable /r/<code> deep link (marketing HELD on
+// r.74 — the card never announces itself elsewhere).
+inviteCopy.addEventListener('click', async () => {
+  const code = referralCode.textContent?.trim() ?? ''
+  if (code === '' || code === '——') return
+  const link = `${location.origin}/r/${encodeURIComponent(code)}`
+  try {
+    await navigator.clipboard.writeText(link)
+    show(notice, msg('msgInviteCopied', 'Invite link copied.'))
+    window.rmaEvent?.('referral_invite_copy', {})
+  } catch {
+    // Clipboard unavailable (old browser / permission): surface the link
+    // itself so it can be selected and copied manually.
+    show(notice, `Invite link: ${link}`)
   }
 })
 

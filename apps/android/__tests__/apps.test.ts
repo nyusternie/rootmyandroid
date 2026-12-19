@@ -39,6 +39,8 @@ import {
   parseTrackersJson,
   parseAccountState,
   formatGuruBalance,
+  parseReferralFields,
+  backupExpiryHoursLeft,
   matchTrackers,
   parseTrackerScanResult,
   sortAppsByLabel,
@@ -876,4 +878,29 @@ test('formatGuruBalance renders µGURU as padded 6-decimal GURU', () => {
   expect(formatGuruBalance('1234567')).toBe('1.234567');
   expect(formatGuruBalance('214748364700')).toBe('214748.364700'); // beyond GraphQLInt, string math holds
   expect(formatGuruBalance('garbage')).toBe('0.000000');
+});
+
+test('parseReferralFields: the r.38/r.79 referral wire — code + µGURU earned', () => {
+  expect(parseReferralFields({ ok: true, referral_code: 'ABC234', referral_earned: '500000' })).toEqual({ code: 'ABC234', earned: '0.500000' });
+  expect(parseReferralFields({ ok: true, referral_code: 'abc234', referral_earned: '0' })).toBeNull(); // canonical wire form is UPPERCASE — strict, no silent transforms
+  // fail-closed: no code (salt unset) → no card, never an invented code
+  expect(parseReferralFields({ ok: true, referral_code: null, referral_earned: '0' })).toBeNull();
+  expect(parseReferralFields({ ok: true })).toBeNull();
+  expect(parseReferralFields({ ok: false, referral_code: 'ABC234' })).toBeNull();
+  expect(parseReferralFields(null)).toBeNull();
+  expect(parseReferralFields({ ok: true, referral_code: 'TOOLONG99', referral_earned: '1' })).toBeNull();
+  expect(parseReferralFields({ ok: true, referral_code: 'AB23', referral_earned: '1' })).toBeNull();
+  expect(parseReferralFields({ ok: true, referral_code: 'ABC234', referral_earned: 'junk' })).toEqual({ code: 'ABC234', earned: '0.000000' });
+});
+
+test('backupExpiryHoursLeft: the r.78 LITE 72h countdown clock', () => {
+  const now = Date.parse('2026-12-19T12:00:00Z');
+  expect(backupExpiryHoursLeft('2026-12-20T18:00:00Z', now)).toBe(30); // 30h out
+  expect(backupExpiryHoursLeft('2026-12-22T11:59:00Z', now)).toBe(72); // 71h59m rounds up
+  expect(backupExpiryHoursLeft('2026-12-19T00:00:00Z', now)).toBe(0); // expired, not yet pruned
+  // permanent (PRO) rows: null — no countdown line at all
+  expect(backupExpiryHoursLeft(null, now)).toBeNull();
+  expect(backupExpiryHoursLeft(undefined, now)).toBeNull();
+  expect(backupExpiryHoursLeft('', now)).toBeNull();
+  expect(backupExpiryHoursLeft('not-a-date', now)).toBeNull();
 });

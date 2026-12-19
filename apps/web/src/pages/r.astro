@@ -1,0 +1,68 @@
+---
+// src/pages/r.astro — the referral deep-link landing (referral handoff §4:
+// "/r/{code} → the download path with the code carried in-app"). Codes are
+// per-account and unknowable at build time, so the dynamic /r/<code> URLs
+// REWRITE here (public/_redirects: /r/:code → /r/, 200) and
+// src/scripts/referral.ts reads the code from the original path. EN-only,
+// noindex — invite links carry private codes, and the referral ANNOUNCE is
+// HELD on r.74 (buy-path verification): no other page links here yet.
+// Vanilla-JS app page (rule 4); no banner, no support widget — a focused
+// conversion landing.
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="You're invited"
+  description="Link a Root My Android invite code to your account number — referral rewards credit both sides as milestones complete."
+  noindex
+>
+  <div class="container px-5 py-12">
+    <h1 class="mt-0 mb-2">You're invited.</h1>
+    <p class="muted mb-6 max-w-[44rem]">
+      Link invite code <code class="text-[1.05rem] font-bold" data-ref-code>——</code> to a
+      Root My Android account number, and referral rewards credit on both sides as
+      milestones complete — the first device scan and any plan upgrade.
+    </p>
+
+    <div class="panel mb-6">
+      <h2 class="mt-0 mb-2">Link the invite now</h2>
+      <p class="small muted">
+        Have an account number? Link this invite to it. One invite per account,
+        lifetime — and an account can never be linked to its own code.
+      </p>
+      <form id="bind-form" class="stack">
+        <input
+          id="bind-account"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="1234 5678 9012 3456"
+        />
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="bind-btn">Link invite</button>
+        </div>
+      </form>
+      <p id="bind-msg" class="small mt-2 mb-0" hidden></p>
+    </div>
+
+    <div class="panel">
+      <h2 class="mt-0 mb-2">New here?</h2>
+      <p class="small muted">
+        Root My Android is a free in-browser device scan plus the Rootz and
+        Guardian Angel apps. Scan right in your browser or download an app,
+        generate your account number, then come back here and link the invite
+        above. Save the code meanwhile: <code data-ref-code>——</code>.
+      </p>
+      <div class="row">
+        <a class="btn btn-primary" href="/scan">Scan in your browser</a>
+        <a class="btn" href="/downloads">Get the apps</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/analytics.ts'
+    import '../scripts/referral.ts'
+  </script>
+</Base>

@@ -24,6 +24,7 @@ const scriptMsgs =
         'data-msg-lookup-fail': d.account.msgLookupFail,
         'data-msg-paid': d.account.msgPaid,
         'data-msg-cancelled': d.account.msgCancelled,
+        'data-msg-invite-copied': d.account.msgInviteCopied,
       }
 const checkoutMsgs =
   locale === DEFAULT_LOCALE
@@ -146,6 +147,25 @@ const checkoutMsgs =
       </fieldset>
       <p class="small muted mt-2">{d.account.checkoutNote}</p>
       <div id="paypal-mount" class="mt-3"></div>
+    </div>
+
+    <div class="panel" id="invite-panel" hidden>
+      <h2>{d.account.inviteH2}</h2>
+      <p class="small muted">
+        {d.account.inviteNote}
+      </p>
+      <div class="balance">
+        <span>
+          <span class="label">{d.account.inviteCodeLabel}</span><br />
+          <span class="days"><code id="referral-code">——</code></span>
+        </span>
+      </div>
+      <p class="small muted mt-2 mb-2">
+        {d.account.inviteEarnedLabel} <span id="referral-earned">0</span> {d.account.inviteEarnedUnit}
+      </p>
+      <div class="row">
+        <button type="button" class="btn" id="invite-copy">{d.account.inviteCopyBtn}</button>
+      </div>
     </div>
 
     <div class="panel">

@@ -30,6 +30,10 @@ interface Props {
   // dismissal-persistence script (owner ruling 2026-11-08: JS-shipping
   // pages only — /, /account, /audit, /pay, /scan).
   banner?: boolean
+  // Emit <meta name="robots" content="noindex"> for utility pages that
+  // must stay out of search (e.g. /r referral deep-links — codes are
+  // per-account; the repo rule is noindex, never robots.txt disallow).
+  noindex?: boolean
 }
 
 const {
@@ -41,6 +45,7 @@ const {
   ogImageWidth = 1200,
   ogImageHeight = 630,
   banner = false,
+  noindex = false,
 } = Astro.props
 
 const pageTitle = title === 'Root My Android' ? title : `${title} — Root My Android`
@@ -109,6 +114,7 @@ const footerIcons: Record<string, string> = {
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     {/* hreflang alternates — emitted only when this page exists in every
         locale (LOCALIZED_ROUTES); includes x-default → the English URL. */}
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}

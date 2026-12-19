@@ -39,6 +39,20 @@ export function getAccount(accountNumber) {
   return request(`/accounts/${encodeURIComponent(accountNumber)}`)
 }
 
+/**
+ * POST /v1/referral/bind — link a referee account to a referrer's code
+ * (r.38): one invite per account, lifetime. Errors: 404 code_not_found,
+ * 409 self_referral / already_bound, 400 invalid input. source: 'link'
+ * (the /r deep-link flow) | 'manual' (typed in-app). The API owns the
+ * referral_code_entered funnel event — clients never duplicate it.
+ */
+export function bindReferral({ accountNumber, code, source = 'link' }) {
+  return request('/referral/bind', {
+    method: 'POST',
+    body: { account_number: accountNumber, code, source },
+  })
+}
+
 // POST /v1/relay/devices/list — the relay devices paired to an account
 // (device_id, device_name, created_at). POST so the account number travels
 // in the body, never the URL. Rate-limited per IP and per account.
@@ -286,6 +300,13 @@ export function postSupportGuru({ conversationId, token, guru, accountNumber }) 
 // a turn, never charges.
 // Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-A, amended by
 // the BE-1 handoff (2026-12-19) §2.2.
+/**
+ * BE-1 max-charge quote for an agent turn (never runs a turn, never
+ * charges). The response carries quoteUsd/balanceUsd/sufficient (USD
+ * strings) plus mode: 'automated' (an active Guardian plan covers it —
+ * quotes 0.00, agent selection is system-only per r.85) | 'assisted'
+ * (GURU-billed).
+ */
 export function postSupportGuruQuote({ conversationId, token, guru = 'elder', accountNumber }) {
   return request(
     `/support/conversations/${encodeURIComponent(conversationId)}/guru/quote`,

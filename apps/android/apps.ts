@@ -1187,3 +1187,34 @@ export function formatGuruBalance(micro: string): string {
   const padded = digits.padStart(7, '0');
   return `${padded.slice(0, -6)}.${padded.slice(-6)}`;
 }
+
+/** r.38/r.79 referral wire fields on the account response: referral_code
+ * (null while REFERRAL_SALT is unset — fail-closed: no code, no card) and
+ * referral_earned (µGURU string, formatted with the 6-decimal GURU
+ * convention). Returns null when no usable code exists — never invents one. */
+export function parseReferralFields(
+  body: unknown,
+): { code: string; earned: string } | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  const code = typeof b.referral_code === 'string' ? b.referral_code.trim() : '';
+  if (code === '' || !/^[0-9A-Z]{6}$/.test(code)) return null;
+  const earnedRaw = typeof b.referral_earned === 'string' ? b.referral_earned.trim() : '0';
+  const earned = /^\d+$/.test(earnedRaw) ? formatGuruBalance(earnedRaw) : '0.000000';
+  return { code, earned };
+}
+
+/** r.78: hours until a LITE ephemeral backup dies (per-backup creation+72h
+ * clock), rounded UP; null for permanent rows (expires_at null/absent) and
+ * unparseable stamps. 0 = expired but not yet pruned. Pure — jest-pinned. */
+export function backupExpiryHoursLeft(
+  expiresAt: string | null | undefined,
+  now: number = Date.now(),
+): number | null {
+  if (typeof expiresAt !== 'string' || expiresAt === '') return null;
+  const t = Date.parse(expiresAt);
+  if (!Number.isFinite(t)) return null;
+  const hours = Math.ceil((t - now) / 3_600_000);
+  return hours > 0 ? hours : 0;
+}

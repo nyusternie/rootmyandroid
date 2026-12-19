@@ -71,7 +71,15 @@ export default defineConfig({
   // customPages: /mcp is served by the API Worker (rootmyandroid-api repo),
   // not built from this repo — the auto-sitemap never sees it, so it is
   // listed explicitly.
-  integrations: [sitemap({ customPages: ['https://rootmyandroid.com/mcp'] }), externalLinksNewTab()],
+  integrations: [
+    sitemap({
+      customPages: ['https://rootmyandroid.com/mcp'],
+      // /r (the referral deep-link landing) is noindex — it stays out of
+      // the sitemap (invite codes are per-account; announce held on r.74).
+      filter: (page) => !page.endsWith('/r') && !page.endsWith('/r/'),
+    }),
+    externalLinksNewTab(),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },
