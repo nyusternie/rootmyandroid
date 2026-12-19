@@ -6,7 +6,7 @@
 const guardian = {
   metaTitle: 'Guardian Angel — parental device management for Android',
   metaDescription:
-    'Guardian Angel is the privacy-first parental device-management app: usage stats, ad blocking, and message/call-log monitoring on Lite ($5/30 days) and Pro ($15/30 days). Client-side encrypted; AI summaries in development.',
+    'Guardian Angel is the privacy-first parental device-management app: usage stats, ad blocking, and message/call-log monitoring on Lite ($5/30 days) and Pro ($30/365 days). Client-side encrypted; AI summaries in development.',
   // SoftwareApplication JSON-LD description (mirrors the visible copy).
   schemaDescription:
     'Parental device management for your family: usage statistics, ad blocking, and message, call-log, and media monitoring for up to 5 devices on Pro (2 on Lite) — client-side encrypted, with AI activity summaries in development.',
@@ -50,13 +50,14 @@ const guardian = {
     },
     {
       name: 'Guardian Angel PRO',
-      price: '$15',
-      per: '30 days',
+      price: '$30',
+      per: '365 days',
       features: [
         'Everything in Guardian Angel Lite',
         'Read call logs',
         'View photos & media',
         'View camera & video',
+        '365 days per top-up — add time anytime',
         'Switch between Lite and Pro anytime',
       ],
     },
@@ -134,7 +135,7 @@ const guardian = {
     },
     {
       q: 'What do the Lite and Pro plans include?',
-      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($15 / 30 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are top-up subscriptions — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
+      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($30 / 365 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are top-up subscriptions — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
     },
     {
       q: 'Who can read my child\u2019s messages and photos?',

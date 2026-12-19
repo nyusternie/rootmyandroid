@@ -13,8 +13,9 @@ Restore and modernize rootmyandroid.com as a paid service (Mullvad-style
 account model: no email, account-number-only). The core product uses **ADB** to
 scan and analyze a physical Android device and produce a rooting / upgrade plan
 — that scan core is FREE (no account). Two paid products (owner ruling
-2026-11-05): **Guardian Angel** (monthly monitoring top-ups — Lite $5 with up to 2
-devices, Pro $15 with up to 5 devices) and **Rootz Pro**
+2026-11-05; GA Pro term re-ruled r.41, 2026-12-19): **Guardian Angel**
+(monitoring top-ups — Lite $5/30 days with up to 2
+devices, Pro $30/365 days with up to 5 devices) and **Rootz Pro**
 (professional tools — Terminal Editor, Log Analysis — $15 per 365 days).
 Top-ups are prepaid (Mullvad-style): add time anytime, no auto-renewal.
 
@@ -631,8 +632,12 @@ no stored card). The authoritative price table (also live on `/pricing`):
 | -------------- | ---- | ----- | --------- |
 | — (free core)  | Free | $0    | —         |
 | Guardian Angel | Lite | $5    | 30 days   |
-| Guardian Angel | Pro  | $15   | 30 days   |
+| Guardian Angel | Pro  | $30   | 365 days  |
 | Rootz          | Pro  | $15   | 365 days  |
+
+(r.41 catalog swap, live 2026-12-19: guardian_pro $15/30d → $30/365d;
+rootz_lite $2 → $2.50/30d — the catalog frame is LITE = monthly, PRO =
+yearly. Rootz Lite is not sold on the web; the api catalog carries it.)
 
 - Guardian Angel Lite ↔ Pro: subscribers may switch plans anytime (Rootz
   Pro is a separate lane — no switching). Lite = `read_apps` +

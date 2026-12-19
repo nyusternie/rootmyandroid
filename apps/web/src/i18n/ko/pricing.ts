@@ -1,22 +1,23 @@
 // src/i18n/ko/pricing.ts — 한국어 가격 페이지 사전. 계약과 용어집은
 // en/pricing.ts 참조. 제품 및 요금제 이름(Guardian Angel Lite / Pro,
-// Rootz Pro)과 가격($5/$15, USD)은 번역하지 않음.
+// Rootz Pro)과 가격($5/$15/$30, USD)은 번역하지 않음.
+// 2026-12-19 r.41 카탈로그 전환(api 라이브): Guardian Angel Pro 이제 $30/365일 (구 $15/30일).
 import type en from '../en/pricing'
 
 const pricing: typeof en = {
   metaTitle: '가격',
   metaDescription:
-    'Guardian Angel 모니터링(Lite $5/월, Pro $15/월) 및 Rootz Pro 전문가용 도구($15/년). 충전식 구독 — 이메일 없음, 비밀번호 없음, 자동 갱신 없음.',
+    'Guardian Angel 모니터링(Lite $5/월, Pro $30/년) 및 Rootz Pro 전문가용 도구($15/년). 충전식 구독 — 이메일 없음, 비밀번호 없음, 자동 갱신 없음.',
   h1Before: '두 가지 제품. ',
   h1Highlight: '간단한 구독.',
   lede:
-    'Guardian Angel은 월간 모니터링 구독으로 기기를 지켜줍니다. Rootz는 연간 Pro 구독으로 전문가용 도구를 잠금 해제합니다. 두 제품 모두 동일한 프라이버시 우선 계정에서 실행됩니다 — 이메일 없음, 비밀번호 없음, 계정 번호만 있으면 됩니다. 원할 때마다 충전으로 시간을 추가하세요 — 자동 갱신 없음, 저장된 카드 없음.',
+    'Guardian Angel은 월간 및 연간 모니터링 구독으로 기기를 지켜줍니다. Rootz는 연간 Pro 구독으로 전문가용 도구를 잠금 해제합니다. 두 제품 모두 동일한 프라이버시 우선 계정에서 실행됩니다 — 이메일 없음, 비밀번호 없음, 계정 번호만 있으면 됩니다. 원할 때마다 충전으로 시간을 추가하세요 — 자동 갱신 없음, 저장된 카드 없음.',
   freeH2Name: '무료',
   freeH2PriceSuffix: ' 영구',
   freeText:
     '브라우저 기기 스캔(읽기 전용 ADB), 부트로더 및 잠금 해제 감지, 루팅 방법 선택, 그리고 전체 가이드 라이브러리 — 계정 불필요.',
   freeCta: '무료로 시작',
-  gaHeadSuffix: '— 월간 모니터링',
+  gaHeadSuffix: '— 월간 및 연간 모니터링',
   rootzHeadSuffix: '— 전문가용 도구, 연간',
   guardianTiers: [
     {
@@ -36,13 +37,14 @@ const pricing: typeof en = {
       alt: 'Guardian Angel Pro 배지 — 후광이 둘인 Android 로봇',
       name: 'Guardian Angel Pro',
       level: 'Pro',
-      price: '$15',
-      per: '월',
+      price: '$30',
+      per: '년',
       features: [
         'Guardian Angel Lite의 모든 기능',
         '통화 기록 읽기',
         '사진 및 미디어 보기',
         '카메라 및 동영상 보기',
+        '충전당 365일 — 언제든 시간 추가',
         '언제든 Lite와 Pro 사이 전환',
       ],
       ctaLabel: '구독',

@@ -5,7 +5,7 @@ import type en from '../en/guardian'
 const guardian: typeof en = {
   metaTitle: 'Guardian Angel —— Android 家长设备管理',
   metaDescription:
-    'Guardian Angel 是隐私优先的家长设备管理应用：使用统计、广告拦截，以及 Lite（$5/30 天）和 Pro（$15/30 天）的消息/通话记录监控。客户端加密；AI 摘要正在开发中。',
+    'Guardian Angel 是隐私优先的家长设备管理应用：使用统计、广告拦截，以及 Lite（$5/30 天）和 Pro（$30/365 天）的消息/通话记录监控。客户端加密；AI 摘要正在开发中。',
   schemaDescription:
     '为你的家庭提供家长设备管理：使用统计、广告拦截，以及 Pro 最多 5 台（Lite 2 台）设备的消息、通话记录和媒体监控——客户端加密，AI 活动摘要正在开发中。',
   heroH1Before: 'Guardian Angel —— ',
@@ -39,13 +39,14 @@ const guardian: typeof en = {
     },
     {
       name: 'Guardian Angel PRO',
-      price: '$15',
-      per: '30 天',
+      price: '$30',
+      per: '365 天',
       features: [
         '包含 Guardian Angel Lite 全部功能',
         '读取通话记录',
         '查看照片与媒体',
         '查看相机与视频',
+        '每次充值 365 天——随时加时',
         '随时在 Lite 与 Pro 之间切换',
       ],
     },
@@ -122,7 +123,7 @@ const guardian: typeof en = {
     },
     {
       q: 'Lite 和 Pro 套餐包含什么？',
-      a: 'Lite（$5 / 30 天）读取已安装的应用和消息，每个账户最多覆盖 2 台设备。Pro（$15 / 30 天）增加通话记录、照片与媒体、相机与视频，以及每个账户最多 5 台设备。两者都是充值式订阅——不自动续费、不保存银行卡——并且可以随时在 Lite 与 Pro 之间切换。',
+      a: 'Lite（$5 / 30 天）读取已安装的应用和消息，每个账户最多覆盖 2 台设备。Pro（$30 / 365 天）增加通话记录、照片与媒体、相机与视频，以及每个账户最多 5 台设备。两者都是充值式订阅——不自动续费、不保存银行卡——并且可以随时在 Lite 与 Pro 之间切换。',
     },
     {
       q: '谁能读取我孩子的消息和照片？',

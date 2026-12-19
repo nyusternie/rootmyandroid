@@ -6,7 +6,7 @@ import type en from '../en/guardian'
 const guardian: typeof en = {
   metaTitle: 'Guardian Angel — Android 자녀 기기 관리',
   metaDescription:
-    'Guardian Angel은 프라이버시 우선 자녀 기기 관리 앱입니다: 사용 통계, 광고 차단, Lite($5/30일) 및 Pro($15/30일)의 메시지/통화 기록 모니터링. 클라이언트 측 암호화; AI 요약 개발 중.',
+    'Guardian Angel은 프라이버시 우선 자녀 기기 관리 앱입니다: 사용 통계, 광고 차단, Lite($5/30일) 및 Pro($30/365일)의 메시지/통화 기록 모니터링. 클라이언트 측 암호화; AI 요약 개발 중.',
   schemaDescription:
     '가족을 위한 자녀 기기 관리: 사용 통계, 광고 차단, Pro 최대 5대(Lite 2대) 기기의 메시지, 통화 기록 및 미디어 모니터링 — 클라이언트 측 암호화, AI 활동 요약 개발 중.',
   heroH1Before: 'Guardian Angel — ',
@@ -40,13 +40,14 @@ const guardian: typeof en = {
     },
     {
       name: 'Guardian Angel PRO',
-      price: '$15',
-      per: '30일',
+      price: '$30',
+      per: '365일',
       features: [
         'Guardian Angel Lite의 모든 기능',
         '통화 기록 읽기',
         '사진 및 미디어 보기',
         '카메라 및 동영상 보기',
+        '충전당 365일 — 언제든 시간 추가',
         '언제든 Lite와 Pro 사이 전환',
       ],
     },
@@ -123,7 +124,7 @@ const guardian: typeof en = {
     },
     {
       q: 'Lite와 Pro 요금제에는 무엇이 포함되나요?',
-      a: 'Lite($5 / 30일)는 설치된 앱을 읽고 메시지를 읽으며, 계정당 최대 2대 기기를 지원합니다. Pro($15 / 30일)는 통화 기록, 사진 및 미디어, 카메라 및 동영상, 그리고 계정당 최대 5대 기기를 추가합니다. 둘 다 충전식 구독입니다 — 자동 갱신 없음, 저장된 카드 없음 — 그리고 언제든 Lite와 Pro 사이를 전환할 수 있습니다.',
+      a: 'Lite($5 / 30일)는 설치된 앱을 읽고 메시지를 읽으며, 계정당 최대 2대 기기를 지원합니다. Pro($30 / 365일)는 통화 기록, 사진 및 미디어, 카메라 및 동영상, 그리고 계정당 최대 5대 기기를 추가합니다. 둘 다 충전식 구독입니다 — 자동 갱신 없음, 저장된 카드 없음 — 그리고 언제든 Lite와 Pro 사이를 전환할 수 있습니다.',
     },
     {
       q: '누가 내 자녀의 메시지와 사진을 읽을 수 있나요?',

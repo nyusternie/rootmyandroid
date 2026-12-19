@@ -42,10 +42,10 @@ The site is fully static. All dynamic/backend functionality lives in a public RE
 
 - [Home](https://rootmyandroid.com): free in-browser root scan, the Rootz power-user toolkit, and Guardian Angel parental controls
 - [Scan](https://rootmyandroid.com/scan): connect any Android device over USB and scan it in the browser — no installs, no account, nothing leaves the browser
-- [Pricing](https://rootmyandroid.com/pricing): Guardian Angel Lite $5/mo, Guardian Angel Pro $15/mo, Rootz Pro $15/yr; top-up subscriptions with no auto-renew and no stored card
+- [Pricing](https://rootmyandroid.com/pricing): Guardian Angel Lite $5/mo, Guardian Angel Pro $30/yr, Rootz Pro $15/yr; top-up subscriptions with no auto-renew and no stored card
 - [Download](https://rootmyandroid.com/downloads): direct APK downloads of the Rootz and Guardian Angel Android apps
 - [Rootz](https://rootmyandroid.com/rootz): the power-user toolkit for Android — free toolbox plus Pro ($15/365 days); client-side encrypted, AI assistance in development
-- [Guardian Angel](https://rootmyandroid.com/guardian-angel): parental device management — free tier, Lite $5/30 days, Pro $15/30 days; client-side encrypted, AI summaries in development
+- [Guardian Angel](https://rootmyandroid.com/guardian-angel): parental device management — free tier, Lite $5/30 days, Pro $30/365 days; client-side encrypted, AI summaries in development
 - [Gurus](https://rootmyandroid.com/gurus): the AI assistants — advisors that explain and guide but never act on a device by themselves; pay-per-use from a prepaid GURU balance (1 GURU = $1), all currently PLANNED
 - [Harness](https://rootmyandroid.com/harness): the Rootz on-device AI agent registry — runtime, model, 4-bit quantization, memory budget, and sync status; read-only snapshot via the dedicated harness route with an audit fallback
 - [Rooting guide](https://rootmyandroid.com/rooting): what rooting is, how bootloader unlocking works, what you gain, and what you risk
