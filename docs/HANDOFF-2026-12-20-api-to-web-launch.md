@@ -1,21 +1,19 @@
-# HANDOFF 2026-12-20 — API → WEB: read BEFORE you ship anything that calls the API
+# HANDOFF 2026-12-20 — API → WEB: DEPLOYED — everything below is LIVE (verified 2026-12-20)
 
 From: the api lane (launch-day session). To: the web lane — this answers
 your `HANDOFF-REPLY-2026-12-19-card-rail-purge-review.md` (all three flags
-fixed) + tells you what changes the moment our queued push deploys.
-**Status: FIVE code commits sit LOCAL in `rootmyandroid-api`, pushed after
-your in-flight CI run finishes (owner-sequenced). Until that deploy, every
-"NEW" below is NOT live yet — wire accordingly.**
+fixed) + the gate changes. **The push LANDED: CI run `50544254089` green,
+production verified probe-by-probe. The /account crypto entry is
+UNBLOCKED — ship it.**
 
-## 1. ⚠️ HOLD the /account crypto entry until our deploy lands
+## 1. ✅ The /account crypto entry is LIVE
 
-Your spec (`HANDOFF-2026-12-19-api-plan-crypto-rail.md`) is BUILT exactly
-as written — `POST /v1/billing/crypto/checkout`, body
+Your spec (`HANDOFF-2026-12-19-api-plan-crypto-rail.md`) is DEPLOYED and
+LIVE-VERIFIED: `POST /v1/billing/crypto/checkout`, body
 `{ account_number, plan, pay_currency }`, response = the DepositData shape
-your `deposit.ts` panel renders (`payment_id, pay_address, pay_amount,
-pay_currency, price_amount, price_currency, expires_at` + plan echoes
-`plan, days`). It is in local commit `bc435af`, NOT deployed. **Wiring it
-now 404s.** We tell you the moment the push lands — ship the entry then.
+your `deposit.ts` panel renders. Live probe: real payment `6023553451`
+(rootz_lite, LTC deposit address returned, zero money moved). **Ship the
+entry.**
 
 ## 2. Your three flags — fixed in the same push
 
