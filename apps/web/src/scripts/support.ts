@@ -11,10 +11,12 @@
 // localStorage['rma-support'] and presented as x-support-token. Safety:
 // message bodies render via textContent only (never innerHTML); pre-wrap
 // keeps multi-line formatting.
-// GURU LAYER (docs/HANDOFF-2026-11-08-guru-support-chat.md §4/§4.1): Sage
-// (free) auto-answers every visitor message server-side; The Elder (paid
-// from GURU balance) is requested via the quote -> consent -> POST .../guru
-// flow; "Talk to a human" escalates (POST .../escalate) and mutes Sage.
+// GURU LAYER (docs/HANDOFF-2026-11-08-guru-support-chat.md §4/§4.1, amended by
+// the BE-1 + api-to-web handoffs 2026-12-19): TWO agents, Sage and The
+// Elder, BOTH billed from GURU balance — every turn is explicit (pick
+// agent -> quote -> consent -> POST .../guru); there is NO free AI and NO
+// auto-answering. There is NO escalate endpoint (grep-verified dead —
+// the human path is its own surface, never an AI-to-human handoff route).
 // Pending turns are NOT messages: they arrive as `pending_guru` on the poll
 // payload; only terminal states (complete|failed) become thread rows with
 // `author` + `guru` metadata. All USD amounts are strings rendered verbatim.
@@ -40,7 +42,6 @@ import {
   createSupportConversation,
   exchangeSupportResumeToken,
   getSupportMessages,
-  postSupportEscalate,
   postSupportGuru,
   postSupportGuruQuote,
   postSupportMessage,
@@ -348,22 +349,12 @@ codeBox.hidden = true
 codeRow.appendChild(codeCopyBtn)
 codeRow.appendChild(codeBox)
 
-// Escalated-to-humans banner (driven by conversation.escalated, §4.1-C).
-const escalatedBanner = el(
-  'p',
-  'support-escalated',
-  'The human team has been asked to take over — Sage is muted in this conversation.',
-)
-escalatedBanner.hidden = true
-
-// Action row: paid Elder escalation + human hand-off (§3 steps 3-4).
+// Action row: paid Elder escalation (§3 step 3). The human path is the
+// chat itself — no hand-off route exists (api-to-web 2026-12-19).
 const actionRow = el('div', 'support-actions')
 const elderBtn = el('button', 'support-action-btn', 'Ask The Elder · paid (beta)')
 elderBtn.type = 'button'
-const humanBtn = el('button', 'support-action-btn', 'Talk to a human')
-humanBtn.type = 'button'
 actionRow.appendChild(elderBtn)
-actionRow.appendChild(humanBtn)
 actionRow.hidden = true // shown once a conversation exists and is open
 
 // Elder card: account-number entry state -> quote + consent state (§3 step 3).
@@ -437,7 +428,6 @@ view.appendChild(messagesEl)
 view.appendChild(recoveryCard)
 view.appendChild(nudgeCard)
 view.appendChild(verifyCard)
-view.appendChild(escalatedBanner)
 view.appendChild(elderCard)
 view.appendChild(consentCard)
 view.appendChild(actionRow)
@@ -464,7 +454,6 @@ let lastMessageId = 0
 let lastVisitorTs = 0 // ts of newest own message — drives the email nudge
 let hasTeamMessage = false // TEAM turns only — Guru turns never suppress the email nudge (ruling 2026-11-08)
 let conversationStatus: 'open' | 'closed' = 'open'
-let escalated = false // staff hand-off requested (conversation.escalated, §4.1-C)
 let transparencyShown = false // the first-Sage-turn transparency note (§3 step 2)
 let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
@@ -562,24 +551,19 @@ function renderMessage(msg: SupportMessage) {
     const retryBtn = el(
       'button',
       'support-link',
-      author === 'sage' ? 'Retry — free' : 'Retry The Elder',
+      author === 'sage' ? 'Retry Sage' : 'Retry The Elder',
     )
     retryBtn.type = 'button'
     retryBtn.addEventListener('click', () => {
       void retryGuru(author, retryBtn)
     })
     retryRow.appendChild(retryBtn)
-    const humanLink = el('button', 'support-link', 'Talk to a human')
-    humanLink.type = 'button'
-    humanLink.addEventListener('click', () => {
-      void escalate()
-    })
-    retryRow.appendChild(humanLink)
     row.appendChild(retryRow)
   }
-  // Compact receipt on completed Elder turns: the charge string verbatim,
-  // straight off guru.chargeUsd (§4 — the receipt rides the message).
-  if (author === 'elder' && msg.guru?.status === 'complete' && msg.guru.chargeUsd) {
+  // Compact receipt on completed agent turns: the charge string verbatim,
+  // straight off guru.chargeUsd (§4 — the receipt rides the message; BE-1
+  // amendment: chargeUsd is set on completed turns for BOTH agents).
+  if ((author === 'sage' || author === 'elder') && msg.guru?.status === 'complete' && msg.guru.chargeUsd) {
     row.appendChild(
       el('p', 'support-receipt', `Charged ${msg.guru.chargeUsd} USD from GURU balance`),
     )
@@ -618,19 +602,11 @@ function syncStatus(status: string | undefined) {
   updateActionRow()
 }
 
-// The Guru/human action row exists only on a live, open conversation, and
+// The Guru action row exists only on a live, open conversation, and
 // only while the backend proves it speaks the Guru contract (§4.1).
 function updateActionRow() {
   actionRow.hidden = !(session && conversationStatus === 'open' && guruSupported)
   elderBtn.disabled = pendingGuru !== null // one Guru turn at a time (409 guru_turn_pending)
-  humanBtn.disabled = escalated
-  humanBtn.textContent = escalated ? 'Escalated to the team' : 'Talk to a human'
-}
-
-function syncEscalated(flag: boolean) {
-  escalated = flag
-  escalatedBanner.hidden = !flag
-  updateActionRow()
 }
 
 async function poll(after?: number) {
@@ -645,7 +621,6 @@ async function poll(after?: number) {
       }),
     )
     syncStatus(data.conversation?.status)
-    syncEscalated(data.conversation?.escalated === true)
     accountLinked = data.conversation?.has_account_number === true
     if (!incremental) {
       messagesEl.textContent = ''
@@ -1062,7 +1037,7 @@ async function resumeFromLink(token: string) {
   }
 }
 
-// ---- Guru turns (Sage free / The Elder paid) + human escalation ----------
+// ---- Guru turns (both agents billed, explicit turns only) ----------------
 // Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4/§4.1.
 
 // Pending turns ride the poll payload (pending_guru), never message rows
@@ -1100,25 +1075,6 @@ function guruErrorText(err: unknown, fallback: string): string {
   const e = err as ApiError
   if (e?.error === 'guru_turn_pending') return 'A Guru turn is already running in this conversation.'
   if (e?.error === 'conversation_closed') return 'This conversation is closed.'
-  if (e?.error === 'message_too_large') {
-    const max = e?.data?.maxTokens
-    const cap = typeof max === 'number' ? ` (max ${max.toLocaleString()} tokens)` : ''
-    return `That input is too large${cap} — trim or split the log and try again.`
-  }
-  if (e?.error === 'sage_turn_cap') {
-    const scope = e?.data?.scope
-    const resetAt = typeof e?.data?.resetAt === 'number' ? (e.data.resetAt as number) : null
-    const when = resetAt
-      ? new Date(resetAt * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-      : null
-    const scopeText =
-      scope === 'global'
-        ? 'Sage is paused site-wide right now'
-        : scope === 'visitor'
-          ? 'You have reached the daily Sage limit'
-          : 'This conversation has reached its Sage limit'
-    return `${scopeText}${when ? ` — resets ${when}` : ''}. The Elder or a human can still help.`
-  }
   return (err as Error)?.message || fallback
 }
 
@@ -1274,42 +1230,16 @@ async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
   }
 }
 
-// ---- Human escalation (§3 step 4, §4.1-C) ---------------------------------
-
-async function escalate() {
-  if (!session || escalated) return
-  humanBtn.disabled = true
-  sendError.hidden = true
-  try {
-    await unwrap(postSupportEscalate({ conversationId: session.id, token: session.token }))
-    window.rmaEvent?.('support_escalate')
-    syncEscalated(true)
-    await poll(lastMessageId || undefined)
-  } catch (err) {
-    if (isApi404(err)) {
-      // Pre-BE-1 backend: every message already lands in the staff queue.
-      guruCapabilityLost()
-      escalatedBanner.textContent = 'Every message in this chat goes straight to the human team.'
-      escalatedBanner.hidden = false
-      return
-    }
-    if ((err as ApiError)?.error === 'conversation_closed') syncStatus('closed')
-    sendError.textContent = guruErrorText(err, 'Could not notify the team — try again.')
-    sendError.hidden = false
-  } finally {
-    humanBtn.disabled = escalated
-  }
-}
-
 // ---- Long-payload consent (§3 step 5) -------------------------------------
 
 function showConsent(body: string) {
   pendingConsentBody = body
-  consentText.textContent = guruSupported
-    ? `This message is ${body.length.toLocaleString()} characters. It will be posted to your support thread and processed by Sage (cloud confidential inference). No account or email is attached.`
-    : `This message is ${body.length.toLocaleString()} characters. It will be posted to your support thread.`
+  // r.55 (2026-12-19): no free auto-answering Sage — visitor messages reach
+  // the human team only; agent turns are a separate, explicit action. The
+  // old "processed by Sage" consent copy died with auto-answer.
+  consentText.textContent = `This message is ${body.length.toLocaleString()} characters. It will be posted to your support thread. No account or email is attached.`
   consentPreview.textContent = body.length > 1200 ? `${body.slice(0, 1200)}…` : body
-  consentSend.textContent = guruSupported ? 'Send to Sage & the team' : 'Send to the team'
+  consentSend.textContent = 'Send to the team'
   consentCard.hidden = false
 }
 
@@ -1337,7 +1267,6 @@ function startNewChat() {
   conversationStatus = 'open'
   transparencyShown = false
   pendingGuru = null
-  syncEscalated(false)
   hideElderCard()
   hideConsent()
   staleNote.hidden = true
@@ -1489,9 +1418,6 @@ elderConfirm.addEventListener('click', () => {
 })
 elderInput.addEventListener('input', () => {
   elderContinue.disabled = elderInput.value.replace(/\D/g, '').length !== 16
-})
-humanBtn.addEventListener('click', () => {
-  void escalate()
 })
 consentSend.addEventListener('click', () => {
   if (pendingConsentBody) void send({ consentGiven: true })

@@ -249,13 +249,3 @@ export function postSupportGuruQuote({ conversationId, token, guru = 'elder', ac
     { method: 'POST', headers: { 'x-support-token': token }, body: { guru, account_number: accountNumber } }
   )
 }
-
-// POST /support/conversations/{id}/escalate — hand the conversation to the
-// human team; Sage auto-answers are muted once escalated. Empty body.
-// Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-C.
-export function postSupportEscalate({ conversationId, token }) {
-  return request(
-    `/support/conversations/${encodeURIComponent(conversationId)}/escalate`,
-    { method: 'POST', headers: { 'x-support-token': token } }
-  )
-}

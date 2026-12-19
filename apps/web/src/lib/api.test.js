@@ -12,7 +12,6 @@ import {
   getSupportMessages,
   listAudits,
   listHarnessAgents,
-  postSupportEscalate,
   postSupportGuru,
   postSupportGuruQuote,
   postSupportMessage,
@@ -291,17 +290,6 @@ describe('api client', () => {
     expect(init.method).toBe('POST')
     expect(init.headers).toEqual({ 'content-type': 'application/json', 'x-support-token': 'b'.repeat(64) })
     expect(JSON.parse(init.body)).toEqual({ guru: 'elder', account_number: '1234567890123456' })
-  })
-
-  it('postSupportEscalate posts an empty body with the bearer token', async () => {
-    fetch.mockImplementation(() => jsonResponse(200, { ok: true, escalated: true }))
-    const res = await postSupportEscalate({ conversationId: 'a'.repeat(32), token: 'b'.repeat(64) })
-    expect(res.ok).toBe(true)
-    const [url, init] = fetch.mock.calls[0]
-    expect(url).toBe(`${BASE}/support/conversations/${'a'.repeat(32)}/escalate`)
-    expect(init.method).toBe('POST')
-    expect(init.headers).toEqual({ 'x-support-token': 'b'.repeat(64) })
-    expect(init.body).toBeUndefined()
   })
 
   it('getGuardianApp posts account, device and package to the detail route', async () => {

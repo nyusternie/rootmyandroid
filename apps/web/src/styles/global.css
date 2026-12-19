@@ -714,9 +714,6 @@ html[data-theme='light'] {
   .support-consent-preview {
     @apply max-h-[8rem] overflow-y-auto whitespace-pre-wrap break-words rounded-[0.4rem] border border-line bg-inset p-[0.5rem] text-[0.75rem] text-dim;
   }
-  .support-escalated {
-    @apply m-0 rounded-[0.5rem] border border-ok/45 bg-ok/12 px-[0.75rem] py-[0.5rem] text-[0.8rem] text-ink;
-  }
 
   /* ---------- downloads page (/downloads) ----------
      Owner request 2026-11-24: a fuller, more animated page than the landing
