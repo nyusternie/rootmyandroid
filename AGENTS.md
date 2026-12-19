@@ -433,7 +433,13 @@ testTimeout; rerun-failed-job is the interim recovery.
 - Glossary: product/plan names (Root My Android, Guardian Angel, Rootz, Guardian Angel FREE/LITE/PRO, Colonel Su), third-party names, status labels (LIVE/LABS/PLANNED), commands/paths, and ALL prices are never translated; descriptive copy is.
 - Chrome: header (drop-down) + footer (drop-up) get a language switcher — `src/components/LangSwitcher.astro`, a zero-JS `<details>`/`<summary>` dropdown with flag emoji (`LOCALE_FLAGS` in `i18n.ts`) + own-language locale names, `aria-current` + ✓ on the current locale — linking only to existing translations, and Base.astro emits `hreflang` (incl. `x-default`) + per-locale `og:locale` for every `LOCALIZED_ROUTES` page. Content-page zero-JS rule (hard rule 4) is preserved — the switcher is markup only.
 - Analytics: the beacon carries Astro's `data-astro-rerun` attributes as before; locale is derivable from the page URL path (`/zh/…`). Do NOT add locale fields to the wire contract without the API team.
-- Currently localized: `/`, `/pricing`, `/guardian-angel`, `/rootz`, `/download`. Next candidates: `/why`, `/rooting`, `/parents`, `/the-gurus`, `/agents`; guides are a content collection and need a separate MD-per-locale strategy. (Added 2026-11-10.)
+- Currently localized: `/`, `/pricing`, `/guardian-angel`, `/rootz`,
+  `/downloads`, `/account`, `/pay`, `/guru`. Next candidates: `/why`,
+  `/rooting`, `/parents`; `/the-gurus` and `/agents` are intentionally
+  English-only for now (the human/AI-agent split, 2026-12-19). Guides are a
+  content collection and need a separate MD-per-locale strategy. (Updated
+  2026-12-19: /guru shipped localized in the payment wave; /account + /pay
+  were already localized — this line had drifted.)
 
 ## Promo videos (live 2026-12-18)
 
@@ -1619,6 +1625,78 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   in a later release. The app's parked-403 copy ("unpair it in account
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
+
+## SESSION STATE 2026-12-19 — the payment wave SHIPPED; the NEXT session completes ALL remaining integrations
+
+**Owner mission for the next session (verbatim): "we will complete ALL
+remaining integrations so that NOTHING IS UNDELIVERED to the end-user."
+Full brief: docs/HANDOFF-2026-12-19-SESSION-END.md.**
+
+Shipped this session, all CI-green + deployed + live-verified:
+
+1. **The agent-first support widget** (78f506f + 889a3c7): TAB 1 =
+   AI agent (Sage / The Elder picker → quote → consent → run), TAB 2 =
+   human support; anonymous visitors keep the plain chat (r.57/68,
+   1(a)). Sage + The Elder both bill the GURU balance (BE-1 wire:
+   account_number on both, quote on both).
+2. **`/guru` — the GURU inference-credits page** (9e5a7a9, then the
+   crypto-only rework in 7cae489): what GURU is, the three packs
+   ($5/$20/$30), ×4 locales, and the WIRED purchase — **CRYPTO-ONLY
+   (r.72)**: the whitelabel deposit rail + Cash App / Robinhood on-ramp
+   links (owner ruling 2026-12-19). `/the-gurus` (renamed from /gurus,
+   b127777) is the human-facing agents page; `/agents` stays the MCP
+   platform page.
+3. **The r.41 price flip** (4a005f6): GA Pro $30/365d everywhere, the
+   AGENTS.md authority table follows the catalog.
+4. **The /pricing FULL MAKEOVER** (7cae489, r.24/r.25/r.30): one
+   four-card grid (Rootz Lite → Rootz Pro → GA Lite → GA Pro), inline
+   shield+halo SVG marks (the raster Guardian badges retired), Colonel
+   Su stays, ONE tag (Recommended, GA Pro), schema in display order,
+   `grid-cols-1 md:grid-cols-2 lg:grid-cols-4`.
+5. **The r.25 language sweep, sitewide ×4 locales** (7cae489):
+   "subscription"/"Subscribe" BANNED — "upgrades with term limits",
+   "Upgrade" CTA, swept across the pricing/account/guardian/rootz/
+   common/home/guru dicts.
+6. **PayPal plan rails on /account** (7cae489, r.19): real sales cards
+   (gradient product-family backgrounds, shield/Su graphics, equal-size
+   grid, ✓-on-select) → JS SDK v6 → live order create (`{orderId}`,
+   amounts server-side) → server-side capture → balance refresh.
+   Live-verified to the buyer-approval boundary: real guardian_pro
+   order (real paypal.com token), honest 422 on unapproved capture.
+   The "returns soon" line + the "no payment yet" footnote are DEAD;
+   r.21's post-scan CTA shipped (hidden for signed-in visitors); funnel
+   events wired (pricing_cta, paypal render/click, paid/cancelled).
+7. **The GlitchTip crash lane, web half** (7cae489): @sentry/browser
+   8.55.2 pinned, DSN + same-origin `/v1/telemetry` tunnel, PII-scrubbed
+   (digits + query strings), disclosed at /privacy — INERT until the api
+   lane ships the tunnel route (envelopes 404 + drop silently).
+8. **Privacy Lockdown, app side** (28f9d51 earlier + 47cfb66): the
+   first-run deadlock fixed (DEFAULT_PROFILE draft) — live-caught on
+   redfin during the on-device matrix; all four matrix steps verified
+   live (status read, ConfirmSheet round-trip, lock apply + unlock
+   restore, relay-cut warn + override).
+9. **Runner infra**: the webhost VM clock was 13m05s behind GitHub (the
+   real root cause of the "registration deleted" red herring) — fixed
+   with the provided root password + sudoers NOPASSWD date + hourly
+   self-heal cron; the runner is now a systemd --user unit (linger on,
+   @reboot cron removed). VIOLATIONS.md carries the survived-pnpm
+   store-sqlite incident + the new kill-verification gate.
+
+**The next session's deliverables (the complete-ALL-integrations
+list, owner-ruled):** the two real purchases (owner-side, real money;
+cheapest full-validation pair = Rootz Lite $2.50 + Monthly $5) → then
+r.22's bring-back copy; the api lane's two routes (plan crypto
++ telemetry tunnel — handoffs delivered: docs/HANDOFF-2026-12-19-api-
+plan-crypto-rail.md + docs/HANDOFF-2026-12-19-api-telemetry-tunnel.md,
+which also carries their r.72 label fixes) → then the /account crypto
+entry + the live crash lane; BE-1 (their queue — needs NANOGPT_API_KEY
+at switch-on) → the widget tabs' agent turns go live; the agent-mark
+pick (candidates a/b committed under apps/web/tools/assets/) → the
+picker art swap; the Rootz Lite metered count (owner's number, rec
+10/mo) → one-line dict edit ×4; the /guru pack cards can get the same
+sales-card treatment; the /account "forget this account" affordance
+(owner flag, unruled). Infra leftovers: e2e.test.ts timeout raise,
+namecheap AVX question (optional).
 
 ## Next builds — per-network firewall + tracker scanner SHIPPED
 2026-12-10; M3 + components SHIPPED 2026-12-01→09; Support emails admin
