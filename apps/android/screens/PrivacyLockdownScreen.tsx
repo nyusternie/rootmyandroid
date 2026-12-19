@@ -269,24 +269,28 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
           </Text>
         ) : null}
       </Panel>
-      <ConfirmSheet
-        title={sheet ? `${sheet.toggle.label} ${sheet.on ? 'on' : 'off'}` : ''}
-        message={sheet ? `${sheet.toggle.desc} Continue?` : ''}
-        confirmLabel={sheet ? `Turn ${sheet.on ? 'on' : 'off'}` : 'Confirm'}
-        busy={busy}
-        onCancel={() => setSheet(null)}
-        onConfirm={() => {
-          if (sheet) applyToggle(sheet.toggle, sheet.on);
-        }}
-      />
-      <ConfirmSheet
-        title="Relay-cut override"
-        message={`${RELAY_CUT_WARNING} Save this profile anyway?`}
-        confirmLabel="Override and save"
-        busy={busy}
-        onCancel={() => setCutSheet(null)}
-        onConfirm={confirmCutOverride}
-      />
+      {sheet ? (
+        <ConfirmSheet
+          title={`${sheet.toggle.label} ${sheet.on ? 'on' : 'off'}`}
+          message={`${sheet.toggle.desc} Continue?`}
+          confirmLabel={`Turn ${sheet.on ? 'on' : 'off'}`}
+          busy={busy}
+          onCancel={() => setSheet(null)}
+          onConfirm={() => {
+            if (sheet) applyToggle(sheet.toggle, sheet.on);
+          }}
+        />
+      ) : null}
+      {cutSheet ? (
+        <ConfirmSheet
+          title="Relay-cut override"
+          message={`${RELAY_CUT_WARNING} Save this profile anyway?`}
+          confirmLabel="Override and save"
+          busy={busy}
+          onCancel={() => setCutSheet(null)}
+          onConfirm={confirmCutOverride}
+        />
+      ) : null}
     </View>
   );
 }
