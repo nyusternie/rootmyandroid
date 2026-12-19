@@ -1625,6 +1625,61 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
+## SESSION STATE 2026-12-20 — LAUNCH DAY: the web lane is 100% SHIPPED + DEPLOYED; the api lane is mid-CI; ONE commit sits local
+
+**Read docs/HANDOFF-2026-12-20-SESSION-END.md FIRST — the full session
+record + the post-deploy checklist.**
+
+The web lane shipped everything in ONE CI cycle (run 50540057938, GREEN,
+DEPLOYED — commit 0516b78): the r.72 card-rail sweep + the r.81/r.87
+completion fixes (live-verified incl. the zh/ru/ko voucher words the
+12-17 sweep missed); the mode-aware widget (r.85 — AUTOMATED collapses
+the picker to system-only Sage with plan-covered $0.00 copy, ASSISTED
+keeps both agents per r.82); the /r/{code} referral deep-link (_redirects
+rewrite + bind form, noindex) + Invite cards (web /account + the app's
+self-fetching InvitePanel); the r.78 backup countdown CTA + FOSS copy
+(guardian + pricing dicts ×4 + the app's BackupsPanels); the /account
+CRYPTO ENTRY (plan-time whitelabel rail — createPlanCryptoCheckout → the
+shared DepositPanel; live now, answers honestly until the api deploy
+activates the route); the /scan SAVE SIGNAL (explicit opt-in saveAudit,
+audit_type 'device', any-Guardian 402 surfaced, stable derived device id);
+the app's PLAN_CATALOG r.41 price fix (Guardian Pro was still $15/30d —
+DEAD price) + the r.15 plain-text top-up (the tappable payment link
+died); the µGURU formatter (lib/micro-usd, fixture-tested ×3).
+
+**API lane state at session end:** their 5-commit wave PUSHED; their CI run
+on c9232a5 FAILED, the follow-up (c29bdd9) was IN PROGRESS — the CI window
+is theirs until green + deployed. Contracts live in two docs: their
+HANDOFF-2026-12-20-api-to-web-launch.md + our launch map
+HANDOFF-2026-12-19-LAUNCH-MAP-AND-UNBLOCKS.md (the full dependency chain,
+the command-consumer handoff for the harness lane, the owner-only
+actions).
+
+**LOCAL, NOT PUSHED (the CI freeze): 68f1381 — the truthful-fdroid
+verbiage (r.16):** SEVEN spots — the everything-free claims died
+(build-flavor*.ts headers, App.tsx/shared.tsx comments, the
+AccountScreens + RootRomScreen strings, and the F-Droid STORE LISTING,
+fastlane full_description.txt); the copy now says: no billing UI ships in
+the app, accounts/plans/balance are REAL, manage on the web at
+rootmyandroid.com/account (plain text, r.15). Commit messages + the
+session-end-doc status rows were NOT rewritten (immutable history /
+accurate as written). Gates: jest 101/101, tsc clean, eslint 0 errors,
+gate-10 82/0. **PUSH IT IN THE NEXT WINDOW.**
+
+**The moment the api deploy lands (next session's checklist):** (1) live
+re-verify the MCP catalog — their bc435af fixed FIVE dead tools, the
+14-tool count on /agents may have moved; (2) live-verify the /account
+crypto entry + the /scan save against the REAL routes; (3) the owner
+actions: NANOGPT_API_KEY (every agent turn 503s without it — the ONE
+remaining blocker on the live widget rail), the r.74 two real purchases
+(Rootz Lite $2.50 + Guardian Monthly $5) → unblocks the referral ANNOUNCE,
+the analytics-monitor D1 secret (red since 12-08).
+
+**Standing verification lesson: live grep recipes need `curl -L`** — the
+site 308s to the trailing-slash canonical; without -L every check
+false-passes at 0 (caught during the §1 verification; the admin handoff's
+own recipes had the flaw).
+
 ## SESSION STATE 2026-12-19 — the payment wave SHIPPED; the NEXT session completes ALL remaining integrations
 
 **Owner mission for the next session (verbatim): "we will complete ALL
