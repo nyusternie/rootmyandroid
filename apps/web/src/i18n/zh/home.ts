@@ -57,7 +57,7 @@ const home: typeof en = {
   gaFreeLi3: '清理与维护',
   gaLiteLi1: '读取已安装的应用',
   gaLiteLi2: '读取消息',
-  gaLiteLi3: '最多覆盖 5 台设备',
+  gaLiteLi3: '最多覆盖 2 台设备',
   gaProLi1: '包含 Lite 全部功能',
   gaProLi2: '读取通话记录',
   gaProLi3: '查看照片与媒体',
@@ -99,7 +99,7 @@ const home: typeof en = {
     },
     {
       q: 'Guardian Angel 是什么？',
-      a: 'Guardian Angel 是我们的家长设备管理应用：你在孩子的设备上自行安装并配置。免费版包含每个应用的短期使用统计、基于 DNS 的广告拦截，以及清理与维护。Guardian Angel Lite 增加读取已安装应用和消息；Pro 增加通话记录、照片与媒体、相机与视频——每个账户最多覆盖 5 台设备。',
+      a: 'Guardian Angel 是我们的家长设备管理应用：你在孩子的设备上自行安装并配置。免费版包含每个应用的短期使用统计、基于 DNS 的广告拦截，以及清理与维护。Guardian Angel Lite 增加读取已安装应用和消息；Pro 增加通话记录、照片与媒体、相机与视频——Lite 每个账户最多覆盖 2 台设备，Pro 最多 5 台。',
     },
     {
       q: '扫描手机需要安装任何东西吗？',

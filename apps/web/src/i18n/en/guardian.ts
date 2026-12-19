@@ -9,7 +9,7 @@ const guardian = {
     'Guardian Angel is the privacy-first parental device-management app: usage stats, ad blocking, and message/call-log monitoring on Lite ($5/30 days) and Pro ($15/30 days). Client-side encrypted; AI summaries in development.',
   // SoftwareApplication JSON-LD description (mirrors the visible copy).
   schemaDescription:
-    'Parental device management for your family: usage statistics, ad blocking, and message, call-log, and media monitoring for up to 5 devices — client-side encrypted, with AI activity summaries in development.',
+    'Parental device management for your family: usage statistics, ad blocking, and message, call-log, and media monitoring for up to 5 devices on Pro (2 on Lite) — client-side encrypted, with AI activity summaries in development.',
   heroH1Before: 'Guardian Angel — ',
   heroH1Highlight: 'watch over them',
   heroH1After: ', without watching everything.',
@@ -44,7 +44,7 @@ const guardian = {
       features: [
         'Read installed apps',
         'Read messages',
-        'Cover up to 5 devices',
+        'Cover up to 2 devices',
         '30 days per top-up — add time anytime',
       ],
     },
@@ -126,7 +126,7 @@ const guardian = {
   faqs: [
     {
       q: 'What is Guardian Angel?',
-      a: 'Guardian Angel is our parental device-management app: you install and configure it on your child\'s device yourself, and it reports back to your private account. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance; Lite and Pro add message, app, call-log, and media visibility for up to 5 devices.',
+      a: 'Guardian Angel is our parental device-management app: you install and configure it on your child\'s device yourself, and it reports back to your private account. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance; Lite and Pro add message, app, call-log, and media visibility for up to 2 devices on Lite, 5 on Pro.',
     },
     {
       q: 'Do I need an email or an account?',
@@ -134,7 +134,7 @@ const guardian = {
     },
     {
       q: 'What do the Lite and Pro plans include?',
-      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 5 devices per account. Pro ($15 / 30 days) adds call logs, photos & media, and camera & video. Both are top-up subscriptions — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
+      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($15 / 30 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are top-up subscriptions — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
     },
     {
       q: 'Who can read my child\u2019s messages and photos?',

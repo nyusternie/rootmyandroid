@@ -38,7 +38,7 @@ const download: typeof en = {
   rootzPoint3: '터미널 편집기와 로그 분석(Pro)',
   guardianPoint1: '사용 통계와 광고 차단',
   guardianPoint2: '메시지 및 통화 기록 모니터링',
-  guardianPoint3: '계정당 최대 5대 기기',
+  guardianPoint3: '계정당 Lite 2대, Pro 5대 기기',
   rootzH2: 'Rootz',
   rootzArtAlt: 'Su 대령 — 흰 수염과 둥근 안경, 차콜색 로브를 입고 노란 SU 다이아몬드가 달린 지팡이를 든 나이 든 초록 안드로이드 로봇',
   guardianH2: 'Guardian Angel',

@@ -26,7 +26,7 @@ const pricing: typeof en = {
       level: 'Lite',
       price: '$5',
       per: '월',
-      features: ['설치된 앱 읽기', '메시지 읽기', '최대 5대 기기 지원', '충전당 30일 — 언제든 시간 추가'],
+      features: ['설치된 앱 읽기', '메시지 읽기', '최대 2대 기기 지원', '충전당 30일 — 언제든 시간 추가'],
       ctaLabel: '구독',
       tag: null,
       featured: false,

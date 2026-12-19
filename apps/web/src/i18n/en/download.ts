@@ -36,7 +36,7 @@ const download = {
   rootzPoint3: 'Terminal editor and log analysis (Pro)',
   guardianPoint1: 'Usage stats and ad blocking',
   guardianPoint2: 'Message and call-log monitoring',
-  guardianPoint3: 'Up to 5 devices per account',
+  guardianPoint3: '2 devices on Lite, 5 on Pro per account',
   rootzH2: 'Rootz',
   rootzArtAlt:
     'Colonel Su — an elderly green Android robot with a white beard, round glasses, and a charcoal robe, holding a staff with the yellow SU diamond',

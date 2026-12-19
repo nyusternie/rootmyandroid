@@ -36,7 +36,7 @@ const download: typeof en = {
   rootzPoint3: '终端编辑器与日志分析（Pro）',
   guardianPoint1: '使用统计与广告拦截',
   guardianPoint2: '短信与通话记录监控',
-  guardianPoint3: '每个账户最多 5 台设备',
+  guardianPoint3: '每个账户 Lite 最多 2 台、Pro 最多 5 台设备',
   rootzH2: 'Rootz',
   rootzArtAlt: 'Su 上校——年长的绿色 Android 机器人，白胡子、圆眼镜、深灰色长袍，手持带有黄色 SU 菱形的法杖',
   guardianH2: 'Guardian Angel',

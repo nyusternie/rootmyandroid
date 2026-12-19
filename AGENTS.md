@@ -13,8 +13,8 @@ Restore and modernize rootmyandroid.com as a paid service (Mullvad-style
 account model: no email, account-number-only). The core product uses **ADB** to
 scan and analyze a physical Android device and produce a rooting / upgrade plan
 — that scan core is FREE (no account). Two paid products (owner ruling
-2026-11-05): **Guardian Angel** (monthly monitoring top-ups — Lite $5,
-Pro $15, covering up to 5 devices per account) and **Rootz Pro**
+2026-11-05): **Guardian Angel** (monthly monitoring top-ups — Lite $5 with up to 2
+devices, Pro $15 with up to 5 devices) and **Rootz Pro**
 (professional tools — Terminal Editor, Log Analysis — $15 per 365 days).
 Top-ups are prepaid (Mullvad-style): add time anytime, no auto-renewal.
 
@@ -648,8 +648,10 @@ no stored card). The authoritative price table (also live on `/pricing`):
   enforcement is server-side in
   enforcement is server-side in `rootmyandroid-api` — do NOT hard-code
   discounted amounts in clients.
-- Each account links up to 5 devices (Mullvad parity, owner ruling
-  2026-11-05) via `POST /v1/guardian-angel/sync` (API team, 2026-11-05). The
+- Guardian pairing caps are TIER-GATED (owner ruling 2026-12-17, r.31 —
+  supersedes the 2026-11-05 Mullvad-parity 5): Lite links up to 2 devices,
+  Pro up to 5, live in prod since 2026-12-18 via `POST /v1/guardian/sync`
+  (over-cap 402 device_limit_reached; no free pairing — 402 plan_required). The
   Rootz relay path carries the same hard cap with oldest-drop (owner ruling
   2026-11-26; requested in
   `docs/HANDOFF-2026-11-26-harness-pair-cap.md`). A device-swap cooldown

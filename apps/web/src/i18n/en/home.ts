@@ -66,7 +66,7 @@ const home = {
   gaFreeLi3: 'Cleanup and maintenance',
   gaLiteLi1: 'Read installed apps',
   gaLiteLi2: 'Read messages',
-  gaLiteLi3: 'Cover up to 5 devices',
+  gaLiteLi3: 'Cover up to 2 devices',
   gaProLi1: 'Everything in Lite',
   gaProLi2: 'Read call logs',
   gaProLi3: 'View photos & media',
@@ -111,7 +111,7 @@ const home = {
     },
     {
       q: 'What is Guardian Angel?',
-      a: "Guardian Angel is our parental device-management app: you install and configure it on your child's device yourself. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance. Guardian Angel Lite adds reading installed apps and messages; Pro adds call logs, photos & media, and camera & video — covering up to 5 devices per account.",
+      a: "Guardian Angel is our parental device-management app: you install and configure it on your child's device yourself. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance. Guardian Angel Lite adds reading installed apps and messages; Pro adds call logs, photos & media, and camera & video — Lite covers up to 2 devices per account, Pro up to 5.",
     },
     {
       q: 'Do I need to install anything to scan my phone?',

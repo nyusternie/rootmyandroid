@@ -26,7 +26,7 @@ const pricing: typeof en = {
       level: 'Lite',
       price: '$5',
       per: '月',
-      features: ['读取已安装的应用', '读取消息', '最多覆盖 5 台设备', '每次充值 30 天——随时加时'],
+      features: ['读取已安装的应用', '读取消息', '最多覆盖 2 台设备', '每次充值 30 天——随时加时'],
       ctaLabel: '订阅',
       tag: null,
       featured: false,

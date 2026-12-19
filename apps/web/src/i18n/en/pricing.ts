@@ -34,7 +34,7 @@ const pricing = {
       features: [
         'Read installed apps',
         'Read messages',
-        'Cover up to 5 devices',
+        'Cover up to 2 devices',
         '30 days per top-up — add time anytime',
       ],
       ctaLabel: 'Subscribe',

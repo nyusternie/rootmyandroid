@@ -62,7 +62,7 @@ const home: typeof en = {
   gaFreeLi3: '정리 및 유지 관리',
   gaLiteLi1: '설치된 앱 읽기',
   gaLiteLi2: '메시지 읽기',
-  gaLiteLi3: '최대 5대 기기 지원',
+  gaLiteLi3: '최대 2대 기기 지원',
   gaProLi1: 'Lite의 모든 기능',
   gaProLi2: '통화 기록 읽기',
   gaProLi3: '사진 및 미디어 보기',
@@ -105,7 +105,7 @@ const home: typeof en = {
     },
     {
       q: 'Guardian Angel은 무엇인가요?',
-      a: 'Guardian Angel은 저희의 자녀 기기 관리 앱입니다: 자녀의 기기에 직접 설치하고 설정합니다. 무료 버전에는 모든 앱의 단기 사용 통계, DNS 기반 광고 차단, 정리 및 유지 관리가 포함됩니다. Guardian Angel Lite는 설치된 앱 및 메시지 읽기를 추가하고, Pro는 통화 기록, 사진 및 미디어, 카메라 및 동영상을 추가합니다 — 계정당 최대 5대 기기를 지원합니다.',
+      a: 'Guardian Angel은 저희의 자녀 기기 관리 앱입니다: 자녀의 기기에 직접 설치하고 설정합니다. 무료 버전에는 모든 앱의 단기 사용 통계, DNS 기반 광고 차단, 정리 및 유지 관리가 포함됩니다. Guardian Angel Lite는 설치된 앱 및 메시지 읽기를 추가하고, Pro는 통화 기록, 사진 및 미디어, 카메라 및 동영상을 추가합니다 — Lite는 계정당 최대 2대, Pro는 최대 5대 기기를 지원합니다.',
     },
     {
       q: '폰을 스캔하려면 무언가를 설치해야 하나요?',
