@@ -8,6 +8,7 @@
 // the pre-i18n page (only hreflang, og:locale and the language switcher may
 // differ; the English fallbacks live in the script itself).
 import Base from '../../layouts/Base.astro'
+import DepositPanel from '../DepositPanel.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -25,6 +26,13 @@ const scriptMsgs =
         'data-msg-paid': d.account.msgPaid,
         'data-msg-cancelled': d.account.msgCancelled,
         'data-msg-invite-copied': d.account.msgInviteCopied,
+        'data-msg-err-crypto-pick-plan': d.account.errCryptoPickPlan,
+        'data-msg-err-crypto-coin': d.account.errCryptoCoin,
+        'data-msg-err-crypto-working': d.account.errCryptoWorking,
+        'data-msg-err-crypto-invalid': d.account.errCryptoInvalid,
+        'data-msg-err-crypto-down': d.account.errCryptoDown,
+        'data-msg-err-crypto-fail': d.account.errCryptoFail,
+        'data-msg-msg-crypto-credited': d.account.msgCryptoCredited,
       }
 const checkoutMsgs =
   locale === DEFAULT_LOCALE
@@ -147,6 +155,27 @@ const checkoutMsgs =
       </fieldset>
       <p class="small muted mt-2">{d.account.checkoutNote}</p>
       <div id="paypal-mount" class="mt-3"></div>
+      {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%
+          crypto-only, cards are the PayPal buttons above; no card language
+          here ever. The DepositPanel (address + QR + poll) is shared with
+          /guru and /pay. */}
+      <p class="small muted mt-3 mb-0">{d.account.cryptoNote}</p>
+      <div class="stack mt-2">
+        <input
+          id="plan-coin-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={d.account.coinPlaceholder}
+        />
+        <div class="row">
+          <button type="button" class="btn" id="plan-crypto-btn">{d.account.cryptoBtn}</button>
+        </div>
+      </div>
+      <p id="crypto-msg" class="small mt-2 mb-0" hidden></p>
+      <div class="mt-3">
+        <DepositPanel d={d.pay} />
+      </div>
     </div>
 
     <div class="panel" id="invite-panel" hidden>

@@ -110,6 +110,35 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         <div id="report-next" class="stack"></div>
       </div>
 
+      {/* The web-scanner save signal (the referral scan milestone's web
+          half — the api lane's "wire it when the web scanner gains an api
+          call"): an explicit, opt-in save to an account number. Privacy
+          rule: the report never leaves this browser before the visitor
+          enters an account number. Saving requires an active Guardian
+          plan (any-Guardian gate, 402 plan_required). */}
+      <div id="save-panel" class="panel animate-scan-in [animation-delay:0.25s] motion-reduce:animate-none" hidden>
+        <h2>Save this report</h2>
+        <p class="small muted">
+          Save the scan to an account number and it appears with your device
+          audits. Saving requires an active Guardian plan (Lite or Pro) —
+          plans are on the account page.
+        </p>
+        <div class="stack mt-2">
+          <input
+            id="save-account"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="1234 5678 9012 3456"
+          />
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="save-btn">Save report</button>
+          </div>
+        </div>
+        <p id="save-msg" class="small mt-2 mb-0" hidden></p>
+      </div>
+
       <div id="scan-cta" class="panel flex flex-wrap items-center justify-between gap-[1rem] animate-scan-in [animation-delay:0.3s] motion-reduce:animate-none" hidden>
         <span>Create an account to save this result and unlock PRO.</span>
         <a class="btn" href="/account" data-rma-event="post_scan_cta">Create your account</a>

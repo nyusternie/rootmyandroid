@@ -1,8 +1,9 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { createAccount, getAccount } from '../lib/api.js'
+import { createAccount, createPlanCryptoCheckout, getAccount } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
+import { initDepositPanel, type DepositData } from './deposit'
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id)
@@ -147,6 +148,71 @@ inviteCopy.addEventListener('click', async () => {
     // itself so it can be selected and copied manually.
     show(notice, `Invite link: ${link}`)
   }
+})
+
+// The plan-time whitelabel crypto rail (api lane bc435af): the selected
+// plan + the entered coin → POST /v1/billing/crypto/checkout → the shared
+// DepositPanel renders the address + QR and polls /v1/billing/payment/{id}
+// to 'finished' (plan time credits via the IPN + the self-healing status
+// poll — webhook delivery is not on the critical path). Cards stay on the
+// PayPal buttons above; NO card language on this rail (r.72).
+const cryptoBtn = $('plan-crypto-btn') as HTMLButtonElement
+const coinInput = $('plan-coin-input') as HTMLInputElement
+const cryptoMsg = $('crypto-msg')
+const depositPanel = initDepositPanel({
+  onFinished: () => {
+    show(cryptoMsg, msg('msgCryptoCredited', 'Payment received — plan time has been added to your account.'))
+    window.rmaEvent?.('checkout_paid', { rail: 'crypto' })
+  },
+})
+
+cryptoBtn.addEventListener('click', () => {
+  void (async () => {
+    const account = accountNumber().replace(/\s+/g, '')
+    if (!/^\d{16}$/.test(account)) {
+      show(cryptoMsg, msg('errNoAccountCheckout', 'Enter your account number above first — then pick a plan.'))
+      return
+    }
+    const planRadio = document.querySelector<HTMLInputElement>('input[name="plan"]:checked')
+    if (!planRadio) {
+      show(cryptoMsg, msg('errCryptoPickPlan', 'Choose a plan first.'))
+      return
+    }
+    const payCurrency = coinInput.value.trim().toLowerCase()
+    if (!/^[a-z0-9]{2,20}$/.test(payCurrency)) {
+      show(cryptoMsg, msg('errCryptoCoin', 'Enter the coin you will send, e.g. dash.'))
+      return
+    }
+    cryptoBtn.disabled = true
+    show(cryptoMsg, msg('errCryptoWorking', 'Creating the payment…'))
+    try {
+      const res = await createPlanCryptoCheckout({ accountNumber: account, plan: planRadio.value, payCurrency })
+      const data = res.data
+      if (res.ok && data?.payment_id && data?.pay_address) {
+        window.rmaEvent?.('plan_crypto_checkout', { plan: planRadio.value })
+        show(cryptoMsg, '')
+        depositPanel.showDeposit({
+          payment_id: String(data.payment_id),
+          pay_address: String(data.pay_address),
+          pay_amount: Number(data.pay_amount),
+          pay_currency: String(data.pay_currency),
+          price_amount: Number(data.price_amount),
+          price_currency: String(data.price_currency),
+          expires_at: data.expires_at ? String(data.expires_at) : null,
+        } satisfies DepositData)
+      } else if (res.status === 400) {
+        show(cryptoMsg, msg('errCryptoInvalid', 'Check the plan and the coin ticker — e.g. dash or usdttrc20.'))
+      } else if (res.status === 503) {
+        show(cryptoMsg, msg('errCryptoDown', 'Crypto checkout is unavailable right now. Please try again in a moment.'))
+      } else {
+        show(cryptoMsg, msg('errCryptoFail', 'Could not create the payment. Please try again in a moment.'))
+      }
+    } catch {
+      show(cryptoMsg, msg('msgNetwork', 'Network error. Is the API reachable?'))
+    } finally {
+      cryptoBtn.disabled = false
+    }
+  })()
 })
 
 // Reflect ?paid=1 / ?cancelled=1 return URLs (legacy hosted-checkout flow).

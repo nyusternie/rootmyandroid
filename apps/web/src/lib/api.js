@@ -146,6 +146,22 @@ export function createGuruPayment({ accountNumber, pack, payCurrency }) {
   })
 }
 
+/**
+ * POST /v1/billing/crypto/checkout — the PLAN-time whitelabel crypto rail
+ * (api lane bc435af; r.72: NOWPayments is 100% crypto-only — never card
+ * language near this rail). Mirrors createGuruPayment's DepositData
+ * response (payment_id, pay_address, pay_amount, pay_currency,
+ * expires_at, price_amount, price_currency) — the shared DepositPanel and
+ * the /v1/billing/payment/{id} status poll consume it unchanged; plan time
+ * credits through the IPN + the self-healing status poll.
+ */
+export function createPlanCryptoCheckout({ accountNumber, plan, payCurrency }) {
+  return request('/billing/crypto/checkout', {
+    method: 'POST',
+    body: { account_number: accountNumber, plan, pay_currency: payCurrency },
+  })
+}
+
 // GET /billing/payment/{id} — poll a whitelabel payment's status while the
 // deposit panel is open (waiting -> confirming -> finished).
 export function getPaymentStatus(paymentId) {

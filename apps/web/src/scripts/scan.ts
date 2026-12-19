@@ -18,6 +18,7 @@ import {
 } from '@yume-chan/adb-daemon-webusb'
 import AdbWebCredentialStore from '@yume-chan/adb-credential-web'
 import { analyzeDevice, parseGetprop, parsePmListPackages } from '../lib/scan-report'
+import { saveAudit } from '../lib/api.js'
 import type { RawDeviceFacts, ScanReport } from '../lib/scan-report'
 
 function $(id: string): HTMLElement {
@@ -33,6 +34,9 @@ const statusPanel = $('status')
 const progressList = $('progress')
 const errorBox = $('error')
 const reportBox = $('report')
+// The completed scan, kept for the explicit save flow — the report never
+// leaves this browser until the visitor enters an account number.
+let currentReport: ScanReport | null = null
 
 function escapeHtml(s: string): string {
   return s.replace(
@@ -204,6 +208,87 @@ async function collectFacts(adb: Adb): Promise<RawDeviceFacts> {
   }
 }
 
+// ---- The explicit save flow (the web-scanner scan signal) -----------------
+// The referral scan milestone's web half (api lane §3: "wire it when the
+// web scanner gains an api call") + the audit-slot semantics verified at
+// source in their working tree: audit_type 'device' is the app's
+// device-scan class (fires the referral milestone); any-Guardian required
+// (402 plan_required, gates addendum); the first save into a
+// (device, audit_type) slot rides the audit_report service charge —
+// currently a 0-charge stub, so NO price copy is shown until the api lane
+// activates it. The device id is derived (SHA-256 of the build fingerprint)
+// so refreshes land in the same slot.
+const savePanel = $('save-panel')
+const saveAccountInput = $('save-account') as HTMLInputElement
+const saveBtn = $('save-btn') as HTMLButtonElement
+const saveMsg = $('save-msg')
+
+async function deriveDeviceId(fingerprint: string, model: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`web-scan:${fingerprint}:${model}`)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return (
+    'web-' +
+    Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+      .slice(0, 16)
+  )
+}
+
+function saveSay(text: string, ok: boolean): void {
+  saveMsg.hidden = false
+  saveMsg.className = ok ? 'small mt-2 mb-0 text-ok' : 'small mt-2 mb-0'
+  saveMsg.textContent = text
+}
+
+saveBtn.addEventListener('click', () => {
+  void (async () => {
+    const report = currentReport
+    if (report === null) return
+    const account = saveAccountInput.value.replace(/\s+/g, '')
+    if (!/^\d{16}$/.test(account)) {
+      saveSay('That does not look like a valid 16-digit account number.', false)
+      return
+    }
+    saveBtn.disabled = true
+    saveSay('Saving…', false)
+    try {
+      const res = await saveAudit({
+        accountNumber: account,
+        deviceId: await deriveDeviceId(report.fingerprint, report.model),
+        auditType: 'device',
+        deviceName: `${report.brand} ${report.model}`.trim(),
+        collectedAt: new Date().toISOString(),
+        snapshot: { kind: 'web-scan', report },
+      })
+      if (res.ok) {
+        window.rmaEvent?.('scan_report_saved', {})
+        saveSay('Report saved to your account — it appears with your device audits.', true)
+        try {
+          localStorage.setItem('rma.guardian.account', account)
+        } catch {
+          /* storage unavailable — the save still happened */
+        }
+      } else if (res.status === 402) {
+        saveSay(
+          'Saving reports requires an active Guardian plan (Lite or Pro). Plans are on the account page: rootmyandroid.com/account',
+          false,
+        )
+      } else if (res.status === 404) {
+        saveSay('Account not found. Check the number and try again.', false)
+      } else if (res.status === 413) {
+        saveSay('This report is too large to save. The scan itself stays in your browser.', false)
+      } else {
+        saveSay('Could not save the report. Please try again in a moment.', false)
+      }
+    } catch {
+      saveSay('Network error. Is the API reachable?', false)
+    } finally {
+      saveBtn.disabled = false
+    }
+  })()
+})
+
 function renderReport(report: ScanReport): void {
   // --- Device hero ------------------------------------------------------------
   const heroChips = [report.codename, report.hardware, report.abi]
@@ -292,6 +377,15 @@ function renderReport(report: ScanReport): void {
     scanCta.hidden = /^\d{16}$/.test(localStorage.getItem('rma.guardian.account') ?? '')
   } catch {
     scanCta.hidden = false // storage unavailable — show the CTA anyway
+  }
+  // The save flow is available to every visitor; signed-in ones get the
+  // account number prefilled from the shared localStorage key (r.67).
+  savePanel.hidden = false
+  try {
+    const stored = localStorage.getItem('rma.guardian.account') ?? ''
+    if (/^\d{16}$/.test(stored)) saveAccountInput.value = stored
+  } catch {
+    /* storage unavailable — the visitor types the number */
   }
 
   reportBox.hidden = false
@@ -388,6 +482,7 @@ async function run(manager: AdbDaemonWebUsbDeviceManager): Promise<void> {
     if (disconnected) throw new Error('disconnected')
 
     const report = analyzeDevice(raw)
+    currentReport = report
     renderReport(report)
     progress('Scan complete.')
     window.rmaEvent?.('scan_complete')
