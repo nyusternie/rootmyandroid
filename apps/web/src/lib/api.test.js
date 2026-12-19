@@ -269,6 +269,16 @@ describe('api client', () => {
     expect(JSON.parse(init.body)).toEqual({ guru: 'elder', account_number: '1234567890123456' })
   })
 
+  it('postSupportGuruQuote passes the requested agent through (BE-1: both agents quote)', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(200, { ok: true, quoteUsd: '0.000400', balanceUsd: '1.000000', sufficient: true, maxInputTokens: 12000, maxOutputTokens: 1000 })
+    )
+    const res = await postSupportGuruQuote({ conversationId: 'a'.repeat(32), token: 'b'.repeat(64), guru: 'sage', accountNumber: '1234567890123456' })
+    expect(res.ok).toBe(true)
+    const [, init] = fetch.mock.calls[0]
+    expect(JSON.parse(init.body)).toEqual({ guru: 'sage', account_number: '1234567890123456' })
+  })
+
   it('postSupportGuruQuote posts guru=elder + account number to the quote endpoint', async () => {
     fetch.mockImplementation(() =>
       jsonResponse(200, { ok: true, quoteUsd: '0.058650', balanceUsd: '1.000000', sufficient: true, maxInputTokens: 12000, maxOutputTokens: 1000 })

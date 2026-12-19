@@ -243,10 +243,10 @@ export function postSupportGuru({ conversationId, token, guru, accountNumber }) 
 // a turn, never charges.
 // Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-A, amended by
 // the BE-1 handoff (2026-12-19) §2.2.
-export function postSupportGuruQuote({ conversationId, token, guru, accountNumber }) {
+export function postSupportGuruQuote({ conversationId, token, guru = 'elder', accountNumber }) {
   return request(
     `/support/conversations/${encodeURIComponent(conversationId)}/guru/quote`,
-    { method: 'POST', headers: { 'x-support-token': token }, body: { guru: guru || 'elder', account_number: accountNumber } }
+    { method: 'POST', headers: { 'x-support-token': token }, body: { guru, account_number: accountNumber } }
   )
 }
 

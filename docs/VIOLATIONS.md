@@ -171,3 +171,14 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   ("Runner hosts" — real-green before declared ready) + the lane
   split (commit 3e3b1ad) pins AVX-bound lanes to the webhost label,
   so a spec-only claim can never route the web lane there again.
+- 2026-12-19 — the BE-1 web deltas were pushed as "minimal + byte-compatible"
+  without any local type verification; the postSupportGuruQuote signature's
+  new `guru` param became REQUIRED in astro check's inferred contract and
+  broke the shipped call site (support.ts:1183 ts(2345); CI red, Deploy
+  skipped — production untouched; the single-error diagnosis was instant
+  so 13e's revert step was skipped for the immediate one-line fix, noted
+  here). Gate that caught it: web CI's astro check (working as designed —
+  local jest/tsc cannot see the .js-inferred signatures). Gate added: a
+  pass-through test pins the new quote contract, and the rule for future
+  web pushes — every changed api.js signature gets every call site
+  mirror-checked in the same change (or the type gate runs) before push.
