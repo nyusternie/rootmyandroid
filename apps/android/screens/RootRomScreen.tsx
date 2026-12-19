@@ -34,7 +34,7 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
       <ScreenTitle title="Root & ROM" animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         {IS_FDROID_BUILD
-          ? 'Advanced features. Everything is free on this build.'
+          ? 'Advanced features. No billing UI ships in this build — plans and PRO time are managed on the web at rootmyandroid.com/account.'
           : 'Advanced features. PRO tools require time credit on your account.'}
       </Text>
       <Panel title="Root & ROM">

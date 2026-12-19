@@ -7,10 +7,11 @@
 // name). Every other context — appstore, `react-native start`, Jest —
 // resolves this base file, so the default below MUST stay false.
 //
-// Consumed by App.tsx to gate the mock billing UI and paid-tier copy:
-// the fdroid build shows everything free with no payment/upsell surface
-// (owner ruling 2026-11-13; F-Droid policy — see
-// docs/FDROID-SUBMISSION-PLAN.md and the sidecoin fdroiddata!50457
-// precedent).
+// Consumed by App.tsx to gate the billing UI and paid-tier copy: the
+// fdroid build ships no billing surface at all (r.14) — the state is
+// real, not free, with plain-text web direction only (r.15/r.16,
+// superseding the 2026-11-13 everything-free posture now that billing is
+// live; F-Droid policy — see docs/FDROID-SUBMISSION-PLAN.md and the
+// sidecoin fdroiddata!50457 precedent).
 
 export const IS_FDROID_BUILD = false;

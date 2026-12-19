@@ -28,6 +28,6 @@ DESIGNED FOR SAFETY
 
 The scanner is strictly read-only: it never flashes, never writes, never requests root for itself (the <b>su</b> check is a PATH lookup, not an execution), and never touches other apps' data. There is no advertising and no tracking SDK of any kind. Crash reports and anonymous usage statistics are strictly opt-in and OFF by default: nothing is collected or sent until you enable them (a one-tap consent sheet after a crash, or the Diagnostics settings anytime), they never include account numbers, device identifiers or personal data, and they can be switched off at any time. The only network destination is rootmyandroid.com, and only when you press a sync or backup button — or, with telemetry enabled, for the anonymous reports themselves.
 
-Free and open source (MIT). The F-Droid build contains no billing UI and no account-creation UI — every feature listed here is free, and no purchase surface exists in this build.
+Free and open source (MIT). The F-Droid build contains no billing UI and no account-creation UI — no purchase surface exists in this build. Accounts, plans, and balance are real and are managed on the web at https://rootmyandroid.com/account.
 
 Anti-feature note (NonFreeNet): the app talks to https://rootmyandroid.com/v1 for optional account sync and backup storage. The service is not free software and cannot be self-hosted from within the app; the scan, the audit, pairing and the tools work without it.

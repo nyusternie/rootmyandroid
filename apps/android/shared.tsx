@@ -23,10 +23,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
-// Build-flavor flag (owner ruling 2026-11-13 — F-Droid policy): the fdroid
+// Build-flavor flag (F-Droid policy; r.16 truthful posture): the fdroid
 // flavor resolves this to IS_FDROID_BUILD=true via metro.config.js and the
-// billing/PRO surface below disappears (everything free). Appstore/sideload
-// builds keep the base module (false).
+// billing/PRO surface below disappears — no billing UI ships in the app
+// (r.14); the state is real, not free, with plain-text web direction
+// (r.15). Appstore/sideload builds keep the base module (false).
 import { IS_FDROID_BUILD } from './build-flavor';
 import {
   effectiveBlocked,

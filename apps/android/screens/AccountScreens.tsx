@@ -163,12 +163,15 @@ export function AccountPanels({
           {msg}
         </Text>
       ) : null}
-      {/* fdroid flavor: no billing surface at all — account facts only
-          (owner ruling 2026-11-13: everything free on the F-Droid build). */}
+      {/* fdroid flavor: no billing surface ships in the app (r.14) — but
+          the state is REAL, not free: accounts, plans, and balance live on
+          the web, direction is plain text only (r.15/r.16, superseding the
+          2026-11-13 everything-free posture now that billing is live). */}
       {IS_FDROID_BUILD ? (
         <Text className="mt-3.5 text-bodySmall text-outline">
-          Everything is free on this build — no billing, no upsell (F-Droid
-          edition).
+          The F-Droid edition ships no billing UI. Your account, plans, and
+          balance are real — manage and top up on the web at
+          https://rootmyandroid.com/account.
         </Text>
       ) : (
         <>
