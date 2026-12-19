@@ -1655,25 +1655,41 @@ HANDOFF-2026-12-19-LAUNCH-MAP-AND-UNBLOCKS.md (the full dependency chain,
 the command-consumer handoff for the harness lane, the owner-only
 actions).
 
-**LOCAL, NOT PUSHED (the CI freeze): 68f1381 — the truthful-fdroid
-verbiage (r.16):** SEVEN spots — the everything-free claims died
-(build-flavor*.ts headers, App.tsx/shared.tsx comments, the
-AccountScreens + RootRomScreen strings, and the F-Droid STORE LISTING,
-fastlane full_description.txt); the copy now says: no billing UI ships in
-the app, accounts/plans/balance are REAL, manage on the web at
-rootmyandroid.com/account (plain text, r.15). Commit messages + the
-session-end-doc status rows were NOT rewritten (immutable history /
-accurate as written). Gates: jest 101/101, tsc clean, eslint 0 errors,
-gate-10 82/0. **PUSH IT IN THE NEXT WINDOW.**
+**SHIPPED + DEPLOYED + LIVE-VERIFIED (same night, the owner's
+no-hold order):** the truthful-fdroid verbiage (68f1381) is LIVE; the
+/api 13-tool map is LIVE (verify_feature retired by the api lane —
+count 14→13, f47092b, verified with curl -L); the /account crypto
+entry + the /scan save panel + the /r rewrite are LIVE and were
+re-probed end-to-end against the api lane's real routes (fresh test
+account → real rootz_lite/LTC checkout 5427525239, DepositData shape
+exact; device-audit save ok:true charged:0 r.46; the account input
+strips spaces client-side). The **v26.12.19 APP RELEASE IS
+PUBLISHED** (version bump c92c7d5, android.yml green, tag cut at
+c92c7d5, both APKs on the release incl. app-fdroid-release.apk — the
+F-Droid recipe's Binaries name; their bot appends on their cycle).
+The **HARNESS CONSUMER IS LANDED GREEN** (a11c481 — the device half
+of the AUTOMATED run→verify loop: claims pending_commands on the 60s
+heartbeat, guard-first fail-closed, SAFE-only one-shot exec, gated
+verbs refused-and-reported for the holder, plan prose never executes,
+POST /v1/relay/commands/complete, audit-logged, 20 fixture tests;
+landed through a red→revert→fix→re-land loop — two incidents logged
+in docs/VIOLATIONS.md: the u64 cast + the revert --no-commit staging
+miss; the runner compile is the ONLY rustc gate, no local rustc
+exists). The NanoGPT top-up is owner-ruled DEFERRED (no top-up until
+live users drain it).
 
-**The moment the api deploy lands (next session's checklist):** (1) live
-re-verify the MCP catalog — their bc435af fixed FIVE dead tools, the
-14-tool count on /agents may have moved; (2) live-verify the /account
-crypto entry + the /scan save against the REAL routes; (3) the owner
-actions: NANOGPT_API_KEY (every agent turn 503s without it — the ONE
-remaining blocker on the live widget rail), the r.74 two real purchases
-(Rootz Lite $2.50 + Guardian Monthly $5) → unblocks the referral ANNOUNCE,
-the analytics-monitor D1 secret (red since 12-08).
+**Remaining (none CI-blocking, none code):** (1) the api lane's
+in-flight run deploys the owner's two prompt copy changes (Sage's
+greeting 'Hi, I'm Sage — your Root My Android agent.' + The Elder's
+'senior' identity) — committed to their repo under the owner's direct
+same-task order (rule-9 suspension), pushes 2fe5249 + 0fe5139, one
+load-flake rerun in flight; (2) the rootzd MODULE RELEASE (rootzd.yml
+manual dispatch — ships the consumer + Privacy Lockdown ops as the
+26.12.19 module to rooted phones) waits for a CI window + the redfin
+roll; (3) the app on-device smoke of the v26.12.19 APKs (owner
+window); (4) the r.74 real purchases → the referral ANNOUNCE stands
+CLEARED (owner order: do not hold anything); (5) the F-Droid bot
+append for v26.12.19 (their cycle).
 
 **Standing verification lesson: live grep recipes need `curl -L`** — the
 site 308s to the trailing-slash canonical; without -L every check

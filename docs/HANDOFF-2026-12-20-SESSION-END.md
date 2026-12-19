@@ -14,7 +14,11 @@ From: the 2026-12-19/20 web-lane session.
 | `ecdf007` | the admin handoff builds: mode-aware widget (r.85), /r route + Invite cards (web+app), r.78 backup CTA + FOSS, app PLAN_CATALOG r.41 fix + r.15 plain-text top-up | pushed (superseded in CI by 0516b78) |
 | `2c64708` | the launch map (docs-only, CI-silent) | pushed |
 | `0516b78` | **everything gated + deployed in ONE run (50540057938, GREEN)**: ecdf007's content + the /account crypto entry + the /scan save signal + the api→web handoff doc | **pushed, deployed, LIVE** |
-| `68f1381` | the truthful-fdroid verbiage (r.16) — SEVEN spots | **LOCAL, NOT PUSHED (the CI freeze)** |
+| `68f1381` | the truthful-fdroid verbiage (r.16) — SEVEN spots | **PUSHED, LIVE** (deployed via the a11c481 green run) |
+| `f47092b` | /agents: MCP catalog re-verified live — 13 tools, verify_feature row retired | **PUSHED, LIVE** (curl -L: "13 tools", verify_feature 0 hits) |
+| `c92c7d5` | app version 26.12.19 (versionCode 20261219) + changelog | **PUSHED — the RELEASE: android.yml green, tag v26.12.19 cut at c92c7d5, both APKs published (app-fdroid-release.apk = the F-Droid recipe's Binaries name)** |
+| `a11c481` | the harness consumer re-land (rootzd commands.rs + heartbeat hook) | **PUSHED, rootzd GREEN — the device half of the AUTOMATED loop is on master** |
+| api `2fe5249` + `0fe5139` | Sage greeting "your Root My Android agent" + The Elder "senior" identity (their repo, owner's direct same-task order) | **PUSHED — their run deploys both on green (one load-flake rerun in flight)** |
 
 ## 2. What is LIVE and verified (cache-busted, `curl -L`!)
 
@@ -33,14 +37,14 @@ From: the 2026-12-19/20 web-lane session.
 
 ## 3. The api lane's state at session end
 
-Their 5-commit wave (the five dead MCP tools fix incl. NEW
-GET /v1/billing/plans + POST /v1/billing/crypto/checkout, the device rail,
-the gates addendum, the Elder re-peg) is PUSHED. Their CI run on
-`c9232a5` FAILED; the follow-up `c29bdd9` was IN PROGRESS at session end
-— the CI window is theirs until it goes green + deploys. Contracts:
-`docs/HANDOFF-2026-12-20-api-to-web-launch.md` (theirs, shipped in
-0516b78) + `docs/HANDOFF-2026-12-19-LAUNCH-MAP-AND-UNBLOCKS.md` (the full
-dependency chain + the harness-lane command-consumer contract).
+Their 5-commit wave PUSHED + green + deployed + verified probe-by-probe
+(their own report + my re-probes). The device rail is LIVE
+(pending_commands claims on the heartbeat; the rootzd consumer landed
+same night). Two owner-ordered prompt copy changes (Sage greeting +
+senior Elder) committed to their repo (2fe5249 + 0fe5139); one load-flake
+rerun in flight at session end — all their tests passed in the red run's
+log (a vitest-worker RPC timeout under my concurrent web build), the
+standard rerun recovery fired once the box calmed.
 
 ## 4. The next session's checklist (in order)
 
