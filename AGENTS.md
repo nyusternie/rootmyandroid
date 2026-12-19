@@ -77,7 +77,15 @@ Top-ups are prepaid (Mullvad-style): add time anytime, no auto-renewal.
 
 CI mirrors these exactly: every push to `master` runs check → test:coverage →
 build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
-`.github/workflows/web.yml`).
+`.github/workflows/web.yml`). **Zero-code pushes never pay a CI gate** (owner
+order 2026-12-19, Pi AGENTS rule 8): `web.yml` carries the canonical
+`paths-ignore: ['**.md', 'docs/**', …]` exclusion set (plus the sibling
+`rootzd.yml` gate path so a combined workflow-config delivery push is silent
+too); `rootzd.yml` carries the same set — crate markdown and workflow-config
+pushes stay silent. Before ANY push, classify the changed files
+(`git diff --name-only @{push}`); if every file is a non-executable artifact,
+the push MUST trigger nothing, and a started run means the filter is wrong:
+cancel it, fix it, do not poll it.
 
 **Runner hosts (owner ruling 2026-12-18 + same-day lane split):** the
 self-hosted CI runner is `apecsdev-namecheap` — runner

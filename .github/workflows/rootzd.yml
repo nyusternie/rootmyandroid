@@ -30,6 +30,10 @@ on:
       - 'apps/rootzd/**'
       - 'scripts/package-rootzd-module.sh'
       - '.github/workflows/rootzd.yml'
+    # Zero-code pushes never pay a CI gate (owner order 2026-12-19, Pi
+    # AGENTS rule 8): crate docs/markdown and workflow-config-only pushes
+    # stay silent. paths-ignore takes precedence where they overlap.
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/rootzd.yml']
 
 permissions:
   contents: write # rolling prerelease asset upload
