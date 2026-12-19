@@ -2,8 +2,10 @@
 // src/pages/the-gurus.astro — the Gurus page: what Gurus are, the roster, the
 // safety model, hardware-backed security, and how Gurus are paid for.
 // Built to docs/HANDOFF-2026-11-08-gurus-page.md (owner rulings 2026-11-08):
-// "Guru" is the product/name prefix for Root My Android's AI assistants —
-// advisors that explain, never act. Status labels follow the AI-positioning
+// "Guru" is the product/name prefix for Root My Android's AI agents —
+// agents that AUTOMATE the rooting process (owner ruling r.81, 2026-12-19):
+// every step the device connection allows, precise guidance through the
+// reboot windows. Status labels follow the AI-positioning
 // handoff (docs/HANDOFF-2026-11-07-agent-ux-frontend.md): nothing here is
 // marked LIVE. No pricing numbers until the backend pricing surface ships.
 import Base from '../layouts/Base.astro'
@@ -12,7 +14,7 @@ const statusBadge =
   'ml-2 inline-block rounded-full border border-line px-2 py-[0.1rem] align-middle text-[0.72rem] font-bold tracking-[0.08em] muted'
 
 const limitsSentence =
-  'Gurus explain and guide. They never run device commands on their own, and they never see your data without your explicit consent.'
+  'Gurus do the work: every step your device connection allows is theirs to run, and they guide you precisely through the reboot windows. Your device only — nothing irreversible without your explicit OK, and never your data without your explicit consent.'
 
 const gurus = [
   {
@@ -53,7 +55,7 @@ const hardwareRows = [
 const faqs = [
   {
     q: 'Will a Guru root my phone for me?',
-    a: 'No. A Guru guides: it explains the evidence, prepares the plan, and walks you through it. Every consequential step waits for your explicit approval — you stay in charge of your device.',
+    a: 'Yes — as far as your device connection allows. A Guru runs every step it can and walks you precisely through the moments it cannot: reboots, bootloader screens, physical buttons. Anything irreversible — unlocks, flashes, wipes — waits for your explicit OK, every single time. You stay in charge of your device.',
   },
   {
     q: 'What does a Guru see on my device?',
@@ -81,8 +83,8 @@ const faqSchema = {
 ---
 
 <Base
-  title="Gurus — AI assistants that explain, never act"
-  description="AI explains the evidence. Deterministic tools validate the plan. You approve every consequential action."
+  title="Gurus — AI agents that do the work"
+  description="Deterministic tools validate the plan. Nothing irreversible runs without your explicit OK."
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
@@ -90,12 +92,14 @@ const faqSchema = {
     <div class="container relative">
       <h1>Meet the <span class="hl text-accent">Gurus</span>.</h1>
       <p class="lede">
-        A Guru is Root My Android&apos;s name for an AI assistant that
-        advises and explains — but never acts on a device by itself.
+        A Guru is Root My Android&apos;s name for an AI agent that does
+        the work — it runs every step your device connection allows
+        and walks you precisely through the moments it can&apos;t:
+        reboots, bootloader screens, physical buttons.
       </p>
       <p class="panel text-[1.1rem]">
-        <strong>AI explains the evidence. Deterministic tools validate the
-        plan. You approve every consequential action.</strong>
+        <strong>Deterministic tools validate the plan. Nothing
+        irreversible runs without your explicit OK.</strong>
       </p>
       <div class="row mt-7">
         <a class="btn btn-primary" href="/rootz">Explore Rootz</a>
@@ -106,7 +110,7 @@ const faqSchema = {
   </section>
 
   <section class="container pt-10 pb-8">
-    <h2>A Guru advises. It never acts.</h2>
+    <h2>A Guru does the work.</h2>
     <div class="grid-3 steps-grid mt-6">
       <div class="panel">
         <h3>Every recommendation is a plan</h3>
@@ -118,8 +122,9 @@ const faqSchema = {
       <div class="panel">
         <h3>Read-only checks run first</h3>
         <p class="muted">
-          Inspection never modifies the device. Anything consequential waits
-          for an explicit tap from you — every single time.
+          Every step&apos;s result is verified before the next. Anything
+          irreversible — unlocks, flashes, wipes — waits for your
+          explicit OK, every single time.
         </p>
       </div>
       <div class="panel">

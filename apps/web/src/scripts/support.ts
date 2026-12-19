@@ -512,7 +512,7 @@ function guruHead(author: 'sage' | 'elder', name: 'Sage' | 'The Elder') {
   avatar.appendChild(img)
   head.appendChild(avatar)
   head.appendChild(el('span', 'support-msg-label', name))
-  head.appendChild(el('span', 'support-msg-tag', author === 'sage' ? 'free · beta' : 'beta'))
+  head.appendChild(el('span', 'support-msg-tag', author === 'sage' ? 'standard' : 'premium'))
   return head
 }
 
@@ -1151,7 +1151,7 @@ async function askAgentQuote(agent: 'sage' | 'elder') {
     agentPick.hidden = true
     agentQuote.hidden = false
     agentQuoteError.hidden = true
-    agentQuoteTitle.textContent = `${agent === 'sage' ? 'Sage' : 'The Elder'} (beta) — confirm charge`
+    agentQuoteTitle.textContent = `${agent === 'sage' ? 'Sage' : 'The Elder'} — confirm charge`
     agentConfirm.textContent = `Send to ${agent === 'sage' ? 'Sage' : 'The Elder'}`
     const sufficient = q.sufficient === true
     agentQuoteText.textContent = sufficient

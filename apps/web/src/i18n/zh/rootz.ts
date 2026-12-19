@@ -53,10 +53,10 @@ const rootz: typeof en = {
   proPEnd: '上的阵容为当前方案。',
   aiH2: 'Rootz AI —— 基于证据的助手',
   aiP1: 'Rootz AI harness 正在构建与测试中。它的设计围绕一个承诺固定：',
-  aiPromise: 'AI 解释证据。确定性工具验证方案。每个重大行动都由你批准。',
+  aiPromise: 'AI 解释证据。确定性工具验证方案。任何不可逆操作都必须经你明确同意才会执行。',
   aiColonelBefore: '你的向导是 ',
   aiColonelStrong: 'Colonel Su',
-  aiColonelRest: '——我们插画中那位手持 SU 法杖的睿智老机器人。他解释证据并陪你走完方案；他绝不擅自行动。',
+  aiColonelRest: '——我们插画中那位手持 SU 法杖的睿智老机器人。他解释证据、陪你走完方案，并执行设备连接所允许的每一步——实体操作时刻由你确认。',
   aiCards: [
     {
       h: '实时设备指导',
@@ -101,8 +101,8 @@ const rootz: typeof en = {
   capHeaders: ['能力', '状态', '数据去向', '你的权限'],
   capRows: [
     { name: '本地 ADB 设备扫描', status: 'LIVE', dest: '默认仅在浏览器', authority: '实体设备与 ADB 授权' },
-    { name: 'AI 扫描解释', status: 'PLANNED（发布时 beta）', dest: '指名的推理提供商', authority: '单独的数据载荷同意' },
-    { name: '实时只读 agent 会话', status: 'PLANNED（发布时 beta）', dest: '本地设备桥接加已批准证据', authority: '你可随时停止' },
+    { name: 'AI 扫描解释', status: 'PLANNED', dest: '指名的推理提供商', authority: '单独的数据载荷同意' },
+    { name: '实时只读 agent 会话', status: 'PLANNED', dest: '本地设备桥接加已批准证据', authority: '你可随时停止' },
     { name: '硬件支持的 agent 身份', status: 'LABS（发布后）', dest: '仅证明元数据', authority: '需要设备符合条件' },
     { name: '改变状态的 root 操作', status: 'LABS / 未来', dest: '本地操作代理', authority: '逐项操作批准' },
   ],

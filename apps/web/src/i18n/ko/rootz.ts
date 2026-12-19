@@ -53,10 +53,10 @@ const rootz: typeof en = {
   proPEnd: '의 라인업이 현재 제공 사항입니다.',
   aiH2: 'Rootz AI — 증거에 기반한 어시스턴스',
   aiP1: 'Rootz AI harness는 지금 구축되고 테스트되고 있습니다. 그 설계는 하나의 약속을 중심으로 고정되어 있습니다:',
-  aiPromise: 'AI는 증거를 설명합니다. 결정적 도구는 계획을 검증합니다. 모든 중요한 작업은 당신이 승인합니다.',
+  aiPromise: 'AI는 증거를 설명합니다. 결정적 도구는 계획을 검증합니다. 되돌릴 수 없는 작업은 당신의 명시적인 동의 없이는 실행되지 않습니다.',
   aiColonelBefore: '당신의 안내자는 ',
   aiColonelStrong: 'Colonel Su',
-  aiColonelRest: ' — 저희 아트워크의 SU 지팡이를 든 지혜로운 늙은 로봇입니다. 그는 증거를 설명하고 당신과 함께 계획을 진행합니다; 절대 혼자서 행동하지 않습니다.',
+  aiColonelRest: ' — 저희 아트워크의 SU 지팡이를 든 지혜로운 늙은 로봇입니다. 그는 증거를 설명하고 계획을 함께 진행하며, 기기 연결이 허용하는 모든 단계를 직접 실행합니다 — 물리적 순간은 당신이 확인합니다.',
   aiCards: [
     {
       h: '실시간 기기 안내',
@@ -101,8 +101,8 @@ const rootz: typeof en = {
   capHeaders: ['기능', '상태', '데이터 목적지', '당신의 권한'],
   capRows: [
     { name: '로컬 ADB 기기 스캔', status: 'LIVE', dest: '기본적으로 브라우저만', authority: '물리적 기기 및 ADB 승인' },
-    { name: 'AI 스캔 설명', status: 'PLANNED (출시 시 베타)', dest: '지정된 추론 제공업체', authority: '별도의 페이로드 동의' },
-    { name: '실시간 읽기 전용 에이전트 세션', status: 'PLANNED (출시 시 베타)', dest: '로컬 기기 브리지 및 승인된 증거', authority: '언제든 중지 가능' },
+    { name: 'AI 스캔 설명', status: 'PLANNED', dest: '지정된 추론 제공업체', authority: '별도의 페이로드 동의' },
+    { name: '실시간 읽기 전용 에이전트 세션', status: 'PLANNED', dest: '로컬 기기 브리지 및 승인된 증거', authority: '언제든 중지 가능' },
     { name: '하드웨어 지원 에이전트 ID', status: 'LABS (출시 시)', dest: '증명 메타데이터만', authority: '기기 자격 필요' },
     { name: '상태 변경 루팅 작업', status: 'LABS / 향후', dest: '로컬 작업 브로커', authority: '정확한 작업 승인' },
   ],

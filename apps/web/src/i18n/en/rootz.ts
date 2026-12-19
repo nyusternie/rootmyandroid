@@ -56,11 +56,11 @@ const rootz = {
   proPEnd: ' is the current offer.',
   aiH2: 'Rootz AI — assistance grounded in evidence',
   aiP1: 'The Rootz AI harness is being built and tested right now. Its design is fixed around one promise:',
-  aiPromise: 'AI explains the evidence. Deterministic tools validate the plan. You approve every consequential action.',
+  aiPromise: 'AI explains the evidence. Deterministic tools validate the plan. Nothing irreversible runs without your explicit OK.',
   aiColonelBefore: 'Your guide is ',
   aiColonelStrong: 'Colonel Su',
   aiColonelRest:
-    ' — the wise old robot with the SU staff from our artwork. He explains the evidence and walks the plan with you; he never acts on his own.',
+    ' — the wise old robot with the SU staff from our artwork. He explains the evidence, walks the plan with you, and runs every step your device connection allows — you confirm the physical moments.',
   aiCards: [
     {
       h: 'Live device guidance',
@@ -105,8 +105,8 @@ const rootz = {
   capHeaders: ['Capability', 'Status', 'Data destination', 'Your authority'],
   capRows: [
     { name: 'Local ADB device scan', status: 'LIVE', dest: 'Browser only, by default', authority: 'Physical device and ADB authorization' },
-    { name: 'AI scan explanation', status: 'PLANNED (beta at launch)', dest: 'Named inference provider', authority: 'Separate payload consent' },
-    { name: 'Live read-only agent session', status: 'PLANNED (beta at launch)', dest: 'Local device bridge plus approved evidence', authority: 'You can stop at any time' },
+    { name: 'AI scan explanation', status: 'PLANNED', dest: 'Named inference provider', authority: 'Separate payload consent' },
+    { name: 'Live read-only agent session', status: 'PLANNED', dest: 'Local device bridge plus approved evidence', authority: 'You can stop at any time' },
     { name: 'Hardware-backed agent identity', status: 'LABS (when shipped)', dest: 'Attestation metadata only', authority: 'Device eligibility required' },
     { name: 'State-changing rooting operations', status: 'LABS / future', dest: 'Local operation broker', authority: 'Exact operation approval' },
   ],
