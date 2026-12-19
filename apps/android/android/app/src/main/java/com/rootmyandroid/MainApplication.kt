@@ -25,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
           add(SafFilesPackage())
           add(TrackersScannerPackage())
           add(TelemetryPackage())
+          add(PrivacyPackage())
         },
     )
   }
@@ -38,5 +39,11 @@ class MainApplication : Application(), ReactApplication {
     // consent OFF — the default on every flavor — or an empty DSN this
     // is a no-op and nothing ever initializes).
     TelemetryModule.initIfConsented(this)
+    // Privacy Lockdown automation trigger (owner rulings 2026-12-18):
+    // screen-off applies the lock profile, user-present the unlock
+    // profile — through rootzd's privacy ops over su. Registered here
+    // so the BootCompletedReceiver-started process carries it from
+    // boot; a no-op while no profile is stored.
+    PrivacyLockdownReceiver.register(this)
   }
 }

@@ -56,6 +56,7 @@ class CommandGuardTest {
             "dumpsys battery", "logcat -d -t 50", "cat /proc/version",
             "settings get global adb_enabled", "mount", "wm size", "uname -a",
             "cmd notification post rootz hello",
+            "rootzd privacy status", "rootzd apps",
         )
         for (cmd in safe) {
             val findings = classify(cmd)
@@ -143,6 +144,8 @@ class CommandGuardTest {
             "cmd nfc enable-nfc" to "cmd nfc",
             "cmd power set-mode 1" to "cmd power set-mode",
             "cmd connectivity airplane-mode enable" to "cmd connectivity airplane-mode",
+            "rootzd privacy set wifi off" to "rootzd privacy set",
+            "rootzd privacy set camera on" to "rootzd privacy set",
             "reboot" to "reboot",
             "reboot recovery" to "reboot",
             "logcat -c" to "logcat -c",

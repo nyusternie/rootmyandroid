@@ -219,6 +219,13 @@ private val RULES = listOf(
     Rule(Risk.CAUTION, "cmd connectivity airplane-mode", "TOGGLES airplane mode — cuts every radio on the device.") { t, v ->
         v == "cmd" && t.getOrNull(1) == "connectivity" && t.getOrNull(2) == "airplane-mode"
     },
+    // The rootzd privacy-op wrapper (see guard.rs for the reasoning):
+    // `rootzd privacy set` is a radio/sensor toggle and must not fall
+    // through to SAFE past the cmd-family rules above. `status` is a
+    // read and stays SAFE. (Owner ruling 2026-12-18 — no detours.)
+    Rule(Risk.CAUTION, "rootzd privacy set", "TOGGLES a radio/sensor through rootzd's privacy op (wifi, bluetooth, NFC, data, location, airplane, saver, camera, mic).") { t, v ->
+        v == "rootzd" && t.getOrNull(1) == "privacy" && t.getOrNull(2) == "set"
+    },
     Rule(Risk.CAUTION, "reboot", "REBOOTS the device (or into a named mode).") { _, v -> v == "reboot" },
     Rule(Risk.CAUTION, "logcat -c", "CLEARS the log buffer — destroys log evidence Rootz Pro Log Analysis relies on.") { t, v ->
         v == "logcat" && t.drop(1).any { it == "-c" || it == "--clear" }

@@ -46,6 +46,7 @@ mod harness;
 mod heartbeat;
 mod identity;
 mod pkg;
+mod privacy;
 mod proto;
 mod relay;
 mod session;
@@ -111,6 +112,7 @@ fn main() {
             "comp" => std::process::exit(comp::cli(&args[2..])),
             "cleanup" => std::process::exit(cleanup::cli(&args[2..])),
             "corpses" => std::process::exit(corpses::cli(&args[2..])),
+            "privacy" => std::process::exit(privacy::cli(&args[2..])),
             "fs" => std::process::exit(fsbrowse::cli(&args[2..])),
             "approve" | "deny" | "pending" => {
                 std::process::exit(approvals::cli(&args[1..]))

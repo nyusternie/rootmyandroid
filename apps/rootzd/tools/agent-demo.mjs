@@ -160,6 +160,10 @@ const RULES = [
   { risk: Risk.CAUTION, key: 'cmd nfc', reason: 'TOGGLES the NFC radio on/off.', matches: (t, v) => v === 'cmd' && t[1] === 'nfc' && ['enable', 'disable', 'enable-nfc', 'disable-nfc'].includes(t[2]) },
   { risk: Risk.CAUTION, key: 'cmd power set-mode', reason: 'TOGGLES the device power mode (battery saver).', matches: (t, v) => v === 'cmd' && t[1] === 'power' && t[2] === 'set-mode' },
   { risk: Risk.CAUTION, key: 'cmd connectivity airplane-mode', reason: 'TOGGLES airplane mode — cuts every radio.', matches: (t, v) => v === 'cmd' && t[1] === 'connectivity' && t[2] === 'airplane-mode' },
+  // The rootzd privacy-op wrapper (see guard.rs for the reasoning):
+  // `rootzd privacy set` must not fall through to SAFE past the
+  // cmd-family rules above. `status` is a read and stays SAFE.
+  { risk: Risk.CAUTION, key: 'rootzd privacy set', reason: "TOGGLES a radio/sensor through rootzd's privacy op.", matches: (t, v) => v === 'rootzd' && t[1] === 'privacy' && t[2] === 'set' },
   { risk: Risk.CAUTION, key: 'reboot', reason: 'REBOOTS the device.', matches: (t, v) => v === 'reboot' },
   { risk: Risk.CAUTION, key: 'logcat -c', reason: 'CLEARS the log buffer — destroys log evidence.', matches: (t, v) => v === 'logcat' && t.slice(1).some(f => f === '-c' || f === '--clear') },
   { risk: Risk.CAUTION, key: 'input', reason: 'INJECTS keys/taps into the foreground app.', matches: (t, v) => v === 'input' },

@@ -207,6 +207,14 @@ const RULES: &[Rule] = &[
     Rule { risk: Risk::Caution, pattern_key: "cmd nfc", reason: "TOGGLES the NFC radio on/off.", matches: |t, v| v == "cmd" && tok(t, 1) == "nfc" && (tok(t, 2) == "enable" || tok(t, 2) == "disable" || tok(t, 2) == "enable-nfc" || tok(t, 2) == "disable-nfc") },
     Rule { risk: Risk::Caution, pattern_key: "cmd power set-mode", reason: "TOGGLES the device power mode (battery saver).", matches: |t, v| v == "cmd" && tok(t, 1) == "power" && tok(t, 2) == "set-mode" },
     Rule { risk: Risk::Caution, pattern_key: "cmd connectivity airplane-mode", reason: "TOGGLES airplane mode — cuts every radio on the device.", matches: |t, v| v == "cmd" && tok(t, 1) == "connectivity" && tok(t, 2) == "airplane-mode" },
+    // The rootzd privacy-op wrapper: without this rule a relay line
+    // `rootzd privacy set …` would fall through to SAFE and toggle a
+    // radio/SENSOR past the CAUTION rules above through this very
+    // binary (the same wrapper bypass exists for other rootzd ops —
+    // flagged to the owner; fixed here for privacy only). `status` is
+    // a read and stays SAFE. (Owner ruling 2026-12-18: the toggle
+    // commands are CAUTION-class on the relay lane — no detours.)
+    Rule { risk: Risk::Caution, pattern_key: "rootzd privacy set", reason: "TOGGLES a radio/sensor through rootzd's privacy op (wifi, bluetooth, NFC, data, location, airplane, saver, camera, mic).", matches: |t, v| v == "rootzd" && tok(t, 1) == "privacy" && tok(t, 2) == "set" },
     Rule { risk: Risk::Caution, pattern_key: "reboot", reason: "REBOOTS the device (or into a named mode).", matches: |_, v| v == "reboot" },
     Rule { risk: Risk::Caution, pattern_key: "logcat -c", reason: "CLEARS the log buffer — destroys log evidence Rootz Pro Log Analysis relies on.", matches: |t, v| v == "logcat" && t.iter().skip(1).any(|a| a == "-c" || a == "--clear") },
     Rule { risk: Risk::Caution, pattern_key: "input", reason: "INJECTS keys/taps into the foreground app — acts on YOUR behalf in whatever is open.", matches: |_, v| v == "input" },
@@ -365,6 +373,8 @@ mod tests {
             "su",
             "sh -c 'anything'",
             "./script.sh",
+            "rootzd privacy set wifi off",
+            "rootzd privacy set camera on",
         ] {
             assert_eq!(risk_of(cmd), Risk::Caution, "expected CAUTION for {cmd}");
         }
@@ -372,7 +382,7 @@ mod tests {
 
     #[test]
     fn unknown_commands_pass_as_safe_by_design() {
-        for cmd in ["getprop ro.product.model", "ls -la", "cat /proc/meminfo", "echo hi", "cmd notification post rootz hello"] {
+        for cmd in ["getprop ro.product.model", "ls -la", "cat /proc/meminfo", "echo hi", "cmd notification post rootz hello", "rootzd privacy status", "rootzd apps"] {
             assert_eq!(risk_of(cmd), Risk::Safe, "expected SAFE for {cmd}");
         }
         assert_eq!(risk_of(""), Risk::Safe);

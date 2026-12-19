@@ -80,6 +80,7 @@ import { AppManagerScreen } from './screens/AppManagerScreen';
 import { ComponentsScreen } from './screens/ComponentsScreen';
 import { FirewallScreen } from './screens/FirewallScreen';
 import { TrackersScreen } from './screens/TrackersScreen';
+import { PrivacyLockdownScreen } from './screens/PrivacyLockdownScreen';
 import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
@@ -399,6 +400,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'components' && (
             <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'privacy' && (
+            <PrivacyLockdownScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'firewall' && (
             <FirewallScreen onBack={() => setDeviceScreen('hub')} />

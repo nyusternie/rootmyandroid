@@ -128,6 +128,11 @@ export function DeviceHubScreen({
       </Panel>
       <Panel title="Device">
         <ToolRow
+          name="Privacy Lockdown"
+          desc="Radios and sensors off at lock, back on at unlock — plus manual camera/mic privacy switches."
+          onPress={() => onOpen('privacy')}
+        />
+        <ToolRow
           name="Root & ROM"
           desc="Root and ROM facts, guides, device health and the Rootz installer."
           onPress={() => onOpen('rootrom')}

@@ -60,6 +60,7 @@ export type DeviceScreen =
   | 'cleanup'
   | 'corpses'
   | 'components'
+  | 'privacy'
   | 'rootrom'
   | 'trackers';
 
@@ -721,6 +722,21 @@ export const AppsModule = NativeModules.AppsModule as
       rootzdCorpses(): Promise<string>;
       rootzdFsList(path: string): Promise<string>;
       rootzdFsRead(path: string): Promise<string>;
+    }
+  | undefined;
+
+// Native module (android/app/.../PrivacyModule.kt): Privacy Lockdown
+// (owner rulings 2026-12-18) — the rootzd privacy-op lane (status +
+// manual writes over su, the holder's tap being the confirmation),
+// the lock/unlock automation profile prefs, and the receiver's
+// last-run log. Undefined under jest; optional-chained everywhere.
+export const PrivacyModule = NativeModules.PrivacyModule as
+  | {
+      status(): Promise<string>;
+      set(toggle: string, on: boolean): Promise<string>;
+      getProfile(): Promise<string | null>;
+      setProfile(json: string): Promise<boolean>;
+      getLastRun(): Promise<string | null>;
     }
   | undefined;
 
