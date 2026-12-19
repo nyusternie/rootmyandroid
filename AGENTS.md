@@ -99,6 +99,16 @@ ready only after a real workflow run goes GREEN on it — never on
 resource specs alone (the namecheap box's specs said yes; its first
 web run died at an AVX-only instruction its guest CPU cannot
 execute — the lane split exists because of that).
+**rootzd-lane provisioning on namecheap (2026-12-18):** the
+rootzd.yml `cargo test --locked` step needs cargo on the scrubbed
+runner PATH — the GITHUB_PATH handoff from the workflow's
+self-healing rustup branch does not survive the step boundary on
+this runner's env (measured: rustup installed to /root/.cargo,
+next step still `cargo: command not found`, exit 127). Fix in
+place: `cargo`/`rustc`/`rustup` symlinked from /root/.cargo/bin
+into /usr/local/bin (the runner steps execute as root with
+HOME=/root, so rustup resolves /root/.rustup; symlink fix verified
+by the rerun going green).
 **Known web-lane flake (2026-12-18, first red on the webhost VM):**
 `src/lib/e2e.test.ts` — the real-crypto session tests — can exceed
 vitest's default 5 s `testTimeout` on the VM runner under host load
@@ -1905,9 +1915,9 @@ Each rides the existing patterns: pure logic in fixture-tested
   functions, the tier model (root/rootzd vs shell/app), CommandGuard +
   the interactive approval for any gated verb, and the audit log.
 
-  - **Privacy Lockdown — ORDERED 2026-12-18, design stage.**
-    A new Device-hub feature (name ruled by the owner 2026-12-18): on
-    screen lock, disable selected
+  - **Privacy Lockdown — CODE LANDED 2026-12-18, commit
+    `28f9d51` (design ruled + verified + implemented the same day).**
+    A new Device-hub feature: on screen lock, disable selected
     radios/sensors; on unlock, restore them — per-radio/per-sensor
     control complementing the shipped per-app firewall. Rulings
     (owner, 2026-12-18):
@@ -1957,8 +1967,27 @@ Each rides the existing patterns: pure logic in fixture-tested
     mServiceState IN_SERVICE). All other toggles verified at both
     tiers, locked AND unlocked; rootzd's relay self-heals through
     Wi-Fi cuts; USB adb survives airplane mode (the recovery path
-    for the warn + direct-override ruling). DESIGN FULLY RULED —
-    READY TO BUILD.
+    for the warn + direct-override ruling). IMPLEMENTATION (all
+    verified pre-push, namecheap): rootzd `privacy status|set` op
+    (`privacy.rs` — the comp.rs local-writer posture; audit-logged;
+    fixture tests from the redfin captures; cargo 96/96); the
+    `rootzd privacy set` wrapper gated CAUTION on all three guard
+    mirrors (status stays SAFE) so the op cannot bypass the relay
+    ruling through its own binary; app side: PrivacyModule.kt (su
+    lane + profile/last-run prefs), PrivacyLockdownReceiver.kt
+    (screen-off/user-present, registered at MainApplication — the
+    boot receiver keeps it alive across reboots; camera/mic never
+    written by the receiver, enforced in depth), privacy.ts (the
+    jest-pinned pure spec: status parser, profile validation, the
+    relay-cut matrix, the saver honest-state label) +
+    PrivacyLockdownScreen.tsx (status, manual toggles behind
+    ConfirmSheet, the profile editor with the SSH-22 warn + direct
+    override, last-run display) + the Device-hub tile. Gates: jest
+    98/98, tsc clean, eslint 0 errors, gate-10 82/0, rootz gradle
+    tests + main-app compileFdroidDebugKotlin green on namecheap,
+    CI rootzd + web lanes green at the commit. REMAINING: the
+    android.yml full build + the on-device live verification on
+    redfin (owner window).
 
 ## External evaluations (2026-11-28)
 

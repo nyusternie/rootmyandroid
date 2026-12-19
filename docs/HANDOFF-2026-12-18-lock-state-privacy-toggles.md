@@ -133,4 +133,11 @@ pattern) before UI (gate-10).
 Design FULLY RULED (2026-12-18) — all four §2 rulings + all three
 §4b findings rulings recorded. The §4 rule-3 verification pass on
 redfin is DONE (2026-12-18, owner-granted device window; device
-restored to baseline). READY TO BUILD.
+restored to baseline). CODE LANDED same day, commit `28f9d51`:
+rootzd privacy op + the CAUTION wrapper rule (three mirrors), the
+app module + lock/unlock receiver + pure spec (jest-pinned against
+the captured fixtures) + the screen + hub tile. Gates green
+pre-push (jest 98/98, cargo 96/96, rootz gradle, main-app Kotlin
+compile — all on namecheap) and in CI (rootzd + web lanes at the
+commit). REMAINING: android.yml full build + the on-device live
+verification on redfin.
