@@ -10,6 +10,12 @@ function $(id: string): HTMLElement {
 }
 
 const numberInput = $('account-number') as HTMLInputElement
+
+// The account number is the only credential and /account is the ONLY
+// sign-in surface (owner ruling 2026-12-19, r.67): persist it to the
+// shared localStorage key the widget + guardian surfaces read
+// (`app-detail.ts` / `guardian.ts` carry the same constant).
+const LS_ACCOUNT = 'rma.guardian.account'
 const notice = $('notice')
 const error = $('error')
 const balance = $('balance')
@@ -54,6 +60,11 @@ createBtn.addEventListener('click', async () => {
     const res = await createAccount()
     if (res.ok && res.data?.account_number) {
       numberInput.value = res.data.account_number
+      try {
+        localStorage.setItem(LS_ACCOUNT, res.data.account_number)
+      } catch {
+        // storage unavailable — the number stays on screen only
+      }
       creditDays.textContent = String(res.data.credit_days ?? 0)
       balance.hidden = false
       show(notice, msg('msgSaved', 'Save this number — it is the only way to access your account.'))
@@ -74,6 +85,11 @@ $('lookup-form').addEventListener('submit', async (e) => {
   try {
     const res = await getAccount(accountNumber())
     if (res.ok) {
+      try {
+        localStorage.setItem(LS_ACCOUNT, accountNumber())
+      } catch {
+        // storage unavailable — the lookup still renders
+      }
       creditDays.textContent = String(res.data.credit_days ?? 0)
       balance.hidden = false
     } else if (res.status === 404) {

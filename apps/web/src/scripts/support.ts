@@ -96,6 +96,10 @@ const GURU_AVATARS: Record<'sage' | 'elder', { src: string; mono: string }> = {
 }
 const STORAGE_KEY = 'rma-support'
 const PILL_KEY = 'rma-support-pill'
+// The signed-in account number lives ONLY in localStorage — /account is the
+// exclusive sign-in surface (owner ruling 2026-12-19, r.67); the widget
+// reads it, never asks for it.
+const LS_ACCOUNT = 'rma.guardian.account'
 const POLL_OPEN_MS = 4000 // handoff-suggested cadence, panel open
 const POLL_CLOSED_MS = 30000 // slow heartbeat while closed — powers the unread badge
 const NUDGE_AFTER_MS = 60000 // no admin reply within a minute ⇒ team is likely away
@@ -1222,6 +1226,18 @@ async function confirmElder() {
   }
 }
 
+// The signed-in account number from localStorage (r.67) — validated
+// against the 16-digit pattern; unreadable storage or an absent/garbled
+// value yields undefined and the backend answers 400 missing_account_number.
+function storedAccountNumber(): string | undefined {
+  try {
+    const n = localStorage.getItem(LS_ACCOUNT)
+    return n !== null && ACCOUNT_NUMBER_PATTERN.test(n) ? n : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // Failed-turn retry (owner ruling 2026-11-08): a re-POST replaces the
 // failed job — no new visitor message, no double charge (§4.1-D).
 async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
@@ -1239,7 +1255,12 @@ async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
         conversationId: session.id,
         token: session.token,
         guru: author,
-        accountNumber: author === 'elder' ? (elderAccountNumber ?? undefined) : undefined,
+        // BE-1 (2026-12-19): both agents bill, both need the number —
+        // elder keeps its entry-flow number, sage reads the signed-in
+        // number from localStorage (r.67; undefined → backend 400s
+        // missing_account_number, rendered by handleGuruError).
+        accountNumber:
+          author === 'elder' ? (elderAccountNumber ?? undefined) : storedAccountNumber(),
       }),
     )
     window.rmaEvent?.('support_guru_retry', { guru: author })

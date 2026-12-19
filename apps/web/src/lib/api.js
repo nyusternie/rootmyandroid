@@ -220,12 +220,15 @@ export function exchangeSupportResumeToken({ token }) {
   return request('/support/resume', { method: 'POST', body: { token } })
 }
 
-// POST /support/conversations/{id}/guru — request a Guru turn against the
-// existing thread (Sage retry after a failed turn, or a paid Elder turn).
+// POST /support/conversations/{id}/guru — request an agent turn against
+// the existing thread (agent retry after a failed turn, or a paid turn).
 // No message body is sent — the backend re-runs against thread context.
-// `accountNumber` is REQUIRED for guru='elder' (400 missing_account_number
-// otherwise) and dropped by JSON.stringify when undefined (Sage path).
-// Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4 + §4.1-D/G.
+// `account_number` is REQUIRED FOR BOTH agents (BE-1 amendment, 2026-12-19:
+// every turn bills — the backend enforces 400 missing_account_number; the
+// signed-in number arrives from localStorage `rma.guardian.account`, r.67)
+// and dropped by JSON.stringify when undefined.
+// Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4 + §4.1-D/G,
+// amended by the BE-1 handoff (2026-12-19) §2.1.
 export function postSupportGuru({ conversationId, token, guru, accountNumber }) {
   return request(
     `/support/conversations/${encodeURIComponent(conversationId)}/guru`,
@@ -234,13 +237,16 @@ export function postSupportGuru({ conversationId, token, guru, accountNumber }) 
 }
 
 // POST /support/conversations/{id}/guru/quote — pre-request maximum-charge
-// quote for an Elder turn (quoteUsd/balanceUsd are USD STRINGS, render
-// verbatim). Never runs a turn, never charges.
-// Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-A.
-export function postSupportGuruQuote({ conversationId, token, accountNumber }) {
+// quote for an agent turn (BE-1 amendment, 2026-12-19: both agents quote —
+// `guru: 'sage' | 'elder'`, defaulting to 'elder' for the shipped call
+// sites; quoteUsd/balanceUsd are USD STRINGS, render verbatim). Never runs
+// a turn, never charges.
+// Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-A, amended by
+// the BE-1 handoff (2026-12-19) §2.2.
+export function postSupportGuruQuote({ conversationId, token, guru, accountNumber }) {
   return request(
     `/support/conversations/${encodeURIComponent(conversationId)}/guru/quote`,
-    { method: 'POST', headers: { 'x-support-token': token }, body: { guru: 'elder', account_number: accountNumber } }
+    { method: 'POST', headers: { 'x-support-token': token }, body: { guru: guru || 'elder', account_number: accountNumber } }
   )
 }
 
