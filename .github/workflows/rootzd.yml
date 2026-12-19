@@ -26,14 +26,20 @@ on:
   workflow_dispatch: {}
   push:
     branches: [master]
-    paths:
-      - 'apps/rootzd/**'
-      - 'scripts/package-rootzd-module.sh'
-      - '.github/workflows/rootzd.yml'
     # Zero-code pushes never pay a CI gate (owner order 2026-12-19, Pi
-    # AGENTS rule 8): crate docs/markdown and workflow-config-only pushes
-    # stay silent. paths-ignore takes precedence where they overlap.
-    paths-ignore: ['**.md', 'docs/**', '.github/workflows/rootzd.yml']
+    # AGENTS rule 8). `paths` and `paths-ignore` cannot coexist on one
+    # event, so this allow-list enumerates the crate's CODE paths —
+    # markdown (README, docs/**) and workflow-config edits match nothing
+    # and stay silent. Replaces the old blanket 'apps/rootzd/**' +
+    # self-file trigger.
+    paths:
+      - 'apps/rootzd/src/**'
+      - 'apps/rootzd/tests/**'
+      - 'apps/rootzd/tools/**'
+      - 'apps/rootzd/module/**'
+      - 'apps/rootzd/Cargo.toml'
+      - 'apps/rootzd/Cargo.lock'
+      - 'scripts/package-rootzd-module.sh'
 
 permissions:
   contents: write # rolling prerelease asset upload
