@@ -9,7 +9,7 @@ import Base from '../layouts/Base.astro'
 >
   <div class="container prose px-5 py-12">
     <h1>Privacy Policy</h1>
-    <p class="faint"><em>Last updated: November 8, 2026</em></p>
+    <p class="faint"><em>Last updated: December 19, 2026</em></p>
 
     <p>
       Root My Android is designed around data minimalism: accounts are random numbers, and the
@@ -32,7 +32,7 @@ import Base from '../layouts/Base.astro'
       </li>
       <li>
         <strong>Payment records</strong> — payment IDs, amounts, currencies, and transaction
-        status as reported by the payment rail you used (currently NOWPayments,
+        status as reported by the payment rail you used (currently NOWPayments or PayPal,
         including the paying transaction ID). We never see or store
         card numbers, bank details, or your name.
       </li>
@@ -113,7 +113,7 @@ import Base from '../layouts/Base.astro'
       processes standard edge connection metadata (IP addresses, TLS parameters) to deliver and
       protect the site; our <code>/v1/device/whoami</code> endpoint echoes this metadata back to
       you on request and stores none of it. Crypto payments are processed by NOWPayments;
-      card / Apple Pay purchases, when offered, are handled by a third-party on-ramp —
+      card / Apple Pay purchases, when offered, are handled by PayPal —
       each provider processes your payment under its own privacy policy.
     </p>
 

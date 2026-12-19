@@ -8,7 +8,9 @@
 // GET/POST https://rootmyandroid.com/mcp (initialize + tools/list) and the
 // /mcp HTML catalog; plan facts from src/pages/pricing.astro. This page
 // deliberately describes capabilities, not a frozen tool table, so the two
-// never drift apart.
+// never drift apart. Tool names re-verified live 2026-12-19 (tools/list)
+// after the API lane's r.72 purge: create_card_checkout →
+// create_hosted_checkout (NOWPayments is 100% crypto-only).
 import Base from '../layouts/Base.astro'
 
 // Connect snippets, rendered verbatim in the <pre> blocks below (kept in
@@ -34,7 +36,7 @@ const rpcInit = `curl -sS https://rootmyandroid.com/mcp \\
 const faqs = [
   {
     q: 'Does Root My Android have an MCP server?',
-    a: 'Yes. The server speaks the Model Context Protocol — JSON-RPC 2.0 over the Streamable HTTP transport — at https://rootmyandroid.com/mcp. It is stateless, requires no API key, and its tools cover accounts, subscription plans, card and crypto checkout, payment status, and human support.',
+    a: 'Yes. The server speaks the Model Context Protocol — JSON-RPC 2.0 over the Streamable HTTP transport — at https://rootmyandroid.com/mcp. It is stateless, requires no API key, and its tools cover accounts, subscription plans, crypto checkout, payment status, and human support.',
   },
   {
     q: 'Can an AI agent create an account without a human?',
@@ -42,7 +44,7 @@ const faqs = [
   },
   {
     q: 'Can an agent take payments on behalf of a user?',
-    a: 'Yes, on two rails. create_card_checkout returns a hosted invoice URL to hand to the user at the full fiat price; create_crypto_checkout returns a deposit address, amount, and currency at the listed price. get_payment_status then reconciles the payment authoritatively, even if the webhook never arrives.',
+    a: 'Yes, on two crypto rails. create_hosted_checkout returns a hosted crypto-invoice URL to hand to the user; create_crypto_checkout returns a whitelabel deposit address, amount, and currency. get_payment_status then reconciles the payment authoritatively, even if the webhook never arrives.',
   },
   {
     q: 'Do I need an API key or registration to call the API?',
@@ -67,7 +69,7 @@ const faqSchema = {
 
 <Base
   title="For AI Agents: MCP Server & Agent API"
-  description="Root My Android for AI agents: a public MCP server (JSON-RPC 2.0 over HTTP) and REST API for no-PII accounts, Guardian Angel subscriptions, card & crypto checkout, and support."
+  description="Root My Android for AI agents: a public MCP server (JSON-RPC 2.0 over HTTP) and REST API for no-PII accounts, Guardian Angel subscriptions, crypto checkout, and support."
   ogType="article"
 >
   <article class="container px-5 py-12">
@@ -77,7 +79,7 @@ const faqSchema = {
       by people. A public REST API and a
       <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a>
       server expose every customer-facing service — Mullvad-style accounts,
-      Guardian Angel subscriptions, card &amp; crypto checkout,
+      Guardian Angel subscriptions, crypto checkout,
       payment status, and human support — to any agent. No API key, no
       registration, no email or conventional signup identity required anywhere.
     </p>
@@ -118,9 +120,9 @@ const faqSchema = {
           custom agent) connects by adding the server to its config.
         </li>
         <li>
-          <strong>Money rails agents can actually use.</strong> The card
-          rail returns a hosted invoice URL to hand to the user, and the
-          crypto rail settles without a bank account.
+          <strong>Money rails agents can actually use.</strong> The hosted
+          crypto-invoice rail returns a checkout URL to hand to the user,
+          and the whitelabel crypto rail settles without a bank account.
         </li>
         <li>
           <strong>Self-healing payments.</strong> Payment status is
@@ -155,7 +157,7 @@ const faqSchema = {
 
       <h2 id="capabilities">What agents can do</h2>
       <p>
-        14 tools at the time of writing (November 2026). This is a
+        14 tools at the time of writing (December 2026). This is a
         capability map — the exact, machine-generated reference lives at
         <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp</a>.
       </p>
@@ -171,7 +173,7 @@ const faqSchema = {
           <strong>Plans &amp; checkout:</strong>
           <code>list_subscription_plans</code> (flat prepaid Guardian Angel
           tiers),
-          <code>create_card_checkout</code> (hosted invoice URL),
+          <code>create_hosted_checkout</code> (hosted crypto-invoice URL),
           <code>create_crypto_checkout</code> (whitelabel deposit address,
           amount, and currency), and <code>get_payment_status</code>.
         </li>
@@ -259,13 +261,13 @@ const faqSchema = {
             </tr>
             <tr>
               <th class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold" scope="row">AI scan explanation</th>
-              <td class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold">PLANNED (beta at launch)</td>
+              <td class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold">PLANNED</td>
               <td class="border border-line px-3 py-[0.6rem] align-top text-left">Named inference provider</td>
               <td class="border border-line px-3 py-[0.6rem] align-top text-left">Separate payload consent</td>
             </tr>
             <tr>
               <th class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold" scope="row">Live read-only agent session</th>
-              <td class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold">PLANNED (beta at launch)</td>
+              <td class="border border-line px-3 py-[0.6rem] align-top text-left font-semibold">PLANNED</td>
               <td class="border border-line px-3 py-[0.6rem] align-top text-left">Local device bridge plus approved evidence</td>
               <td class="border border-line px-3 py-[0.6rem] align-top text-left">You can stop at any time</td>
             </tr>
@@ -306,7 +308,7 @@ const faqSchema = {
       Android is a trademark of Google LLC. All other product names
       mentioned (including Claude and Cursor) are the property of their
       respective owners and are referenced here for identification and
-      informational purposes only. Last updated: November 2026.
+      informational purposes only. Last updated: December 2026.
     </p>
 
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />

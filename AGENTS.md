@@ -589,11 +589,10 @@ image LLM itself, never composited in post (no PIL text).
   plans-only narrowing. Subscription/term plans NEVER get it. Still
   unenforced in code and the marketplace vendor lane is where pricing
   lives — verify vendor pricing before publishing any positive
-  inference-discount claim. The web copy is currently wrong-domain
-  webwide (plan pages promise it; the-gurus.astro:215 says "never to
-  GURU" — the exact opposite); the r.25 sweep clears the plan-page
-  claims, and terms.astro:61 is a legal-page promise needing the
-  owner's own replacement language. Full inventory:
+  inference-discount claim. The wrong-domain web copy those rulings
+  targeted was cleared sitewide in commit b8dbbe0 (2026-12-19 sweep:
+  plan pages, the-gurus, terms §4 — no discount promise remains in
+  web copy). Pre-sweep inventory:
   docs/HANDOFF-REPLY-2026-12-17-pricing-makeover.md §2.
 - Mullvad-style accounts: random account number, no personal data,
   time-based credit. Design all billing code around that model.

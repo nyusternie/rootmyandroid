@@ -131,7 +131,7 @@ const home: typeof en = {
   faqCloseEnd: '가 포함됩니다.',
   agentsH2: 'AI 에이전트를 만들고 계신가요?',
   agentsP1:
-    'Root My Android는 사람이 방문하는 것뿐만 아니라 소프트웨어가 구동하도록 설계되었습니다. 공개 REST API와 Model Context Protocol (MCP) 서버가 계정, 요금제 카탈로그, 카드 및 암호화폐 결제, 바우처, 결제 상태, 그리고 인간 지원을 제공합니다 — API 키 불필요, 가입 불필요 — 이메일이나 일반적인 가입 신원 정보도 필요하지 않습니다.',
+    'Root My Android는 사람이 방문하는 것뿐만 아니라 소프트웨어가 구동하도록 설계되었습니다. 공개 REST API와 Model Context Protocol (MCP) 서버가 계정, 요금제 카탈로그, 암호화폐 결제, 결제 상태, 그리고 인간 지원을 제공합니다 — API 키 불필요, 가입 불필요 — 이메일이나 일반적인 가입 신원 정보도 필요하지 않습니다.',
   agentsGuide: '에이전트 가이드 읽기',
   agentsMcp: '/mcp 도구 카탈로그 열기',
 }
