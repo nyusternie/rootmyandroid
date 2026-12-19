@@ -269,7 +269,20 @@ fn heartbeat_once(device_id: &str, account: &str, version: &str) -> Result<(), S
         .header("User-Agent", format!("Rootz-rootzd/{version}"))
         .send_json(&payload);
     match request {
-        Ok(response) if response.status() == 200 => Ok(()),
+        Ok(mut response) if response.status() == 200 => {
+            // Device-execution rail (2026-12-19): the claim batch rides the
+            // 200 body as `pending_commands` — consumed here; every failure
+            // mode is non-fatal to the loop (src/commands.rs).
+            match response.body_mut().read_json::<serde_json::Value>() {
+                Ok(body) => {
+                    crate::commands::handle_pending(&body, account, device_id, version);
+                }
+                Err(e) => eprintln!(
+                    "rootzd: heartbeat body unreadable ({e}) — no command claim this cycle"
+                ),
+            }
+            Ok(())
+        }
         Ok(response) => Err(format!("heartbeat rejected HTTP {}", response.status())),
         Err(e) => Err(format!("heartbeat network error: {e}")),
     }
