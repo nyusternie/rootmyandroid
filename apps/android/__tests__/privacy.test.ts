@@ -9,6 +9,7 @@
  */
 import {
   AUTOMATION_IDS,
+  DEFAULT_PROFILE,
   PRIVACY_TOGGLES,
   RELAY_CUT_WARNING,
   TOGGLE_IDS,
@@ -92,6 +93,11 @@ describe('profile roundtrip + validation', () => {
   it('roundtrips through serialize/parse', () => {
     const p = { version: 1 as const, ids: ['wifi', 'nfc', 'saver'], override: true };
     expect(parseProfile(serializeProfile(p))).toEqual(p);
+  });
+  it('the fresh-install default draft parses and roundtrips (saves cleanly)', () => {
+    expect(parseProfile(serializeProfile(DEFAULT_PROFILE))).toEqual(DEFAULT_PROFILE);
+    expect(DEFAULT_PROFILE.ids).toEqual([]);
+    expect(DEFAULT_PROFILE.override).toBe(false);
   });
   it('rejects camera/mic in a profile, wrong versions, junk ids, dupes', () => {
     expect(parseProfile('{"version":1,"ids":["camera"],"override":false}')).toBeNull();

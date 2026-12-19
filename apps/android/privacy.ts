@@ -186,6 +186,12 @@ export function serializeProfile(p: PrivacyProfile): string {
   return JSON.stringify({ version: 1, ids: p.ids, override: p.override });
 }
 
+/** Fresh-install draft: nothing applies at lock until the holder picks
+ * toggles and saves. Without this fallback the screen's edit + save
+ * paths both no-op on a null profile (live-caught on redfin 2026-12-19:
+ * first run, nothing saved yet, every automation-row tap dead). */
+export const DEFAULT_PROFILE: PrivacyProfile = { version: 1, ids: [], override: false };
+
 /** The relay-cut matrix (design brief §2.4): does this profile take
  * the device's own relay/heartbeat routes down at lock? On a
  * Wi-Fi-only phone either path is total: airplane on, or both Wi-Fi

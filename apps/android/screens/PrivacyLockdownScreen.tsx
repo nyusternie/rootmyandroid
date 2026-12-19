@@ -22,6 +22,7 @@ import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
   AUTOMATION_IDS,
+  DEFAULT_PROFILE,
   PRIVACY_TOGGLES,
   RELAY_CUT_WARNING,
   killsRelay,
@@ -84,7 +85,7 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
       })
       .catch(() => setTried(true));
     Promise.resolve(PrivacyModule?.getProfile?.())
-      .then((raw) => setProfile(parseProfile(typeof raw === 'string' ? raw : null)))
+      .then((raw) => setProfile(parseProfile(typeof raw === 'string' ? raw : null) ?? DEFAULT_PROFILE))
       .catch(() => {});
     Promise.resolve(PrivacyModule?.getLastRun?.())
       .then((raw) => setLastRun(parseLastRun(typeof raw === 'string' ? raw : null)))
