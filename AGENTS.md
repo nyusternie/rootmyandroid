@@ -99,6 +99,14 @@ ready only after a real workflow run goes GREEN on it — never on
 resource specs alone (the namecheap box's specs said yes; its first
 web run died at an AVX-only instruction its guest CPU cannot
 execute — the lane split exists because of that).
+**webhost runner fragility (2026-12-18, measured):** the local-VM
+webhost runner (`apecsdev-runner`, ~/actions-runner) has NO systemd
+service — it runs as a session process (nohup run.sh) and DIED
+under a heavy load spike on the VM (15-min load avg 14), killing a
+mid-job Web CI run (job failed with NO step marked red — the
+signature of a dead runner). Recovery: restart run.sh + rerun the
+failed job (done, green). The proper fix — installing it as a
+systemd --user service — is a pending runner-infra task.
 **rootzd-lane provisioning on namecheap (2026-12-18):** the
 rootzd.yml `cargo test --locked` step needs cargo on the scrubbed
 runner PATH — the GITHUB_PATH handoff from the workflow's
