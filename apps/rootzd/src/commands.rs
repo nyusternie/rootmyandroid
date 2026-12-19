@@ -203,11 +203,11 @@ fn run_sh(line: &str) -> String {
                 // read_to_string hard-fails on invalid UTF-8.
                 let mut raw: Vec<u8> = Vec::new();
                 if let Some(mut s) = child.stdout.take() {
-                    let _ = s.take(PER_LINE_OUTPUT_CAP + 1).read_to_end(&mut raw);
+                    let _ = s.take((PER_LINE_OUTPUT_CAP + 1) as u64).read_to_end(&mut raw);
                 }
                 if let Some(mut s) = child.stderr.take() {
                     let mut err_bytes: Vec<u8> = Vec::new();
-                    let _ = s.take(PER_LINE_OUTPUT_CAP + 1).read_to_end(&mut err_bytes);
+                    let _ = s.take((PER_LINE_OUTPUT_CAP + 1) as u64).read_to_end(&mut err_bytes);
                     if !err_bytes.is_empty() {
                         raw.push(b'\n');
                         raw.extend_from_slice(&err_bytes);
