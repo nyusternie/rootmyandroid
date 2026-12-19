@@ -516,6 +516,16 @@ image LLM itself, never composited in post (no PIL text).
   lane's plan whitelabel route (`/v1/billing/crypto/checkout` 404s),
   and the /pricing r.24/r.25 makeover stays its own build.
 - **GURU = CRYPTO-ONLY; plans = BOTH rails (owner rulings 2026-12-19).**
+  **r.72 (admin ledger, sealed 2026-12-19, binds this lane): NOWPayments
+  is 100% CRYPTO-ONLY, FOREVER.** There has NEVER been a card rail on
+  NOWPayments — the "card rail" label was fiction invented in the api
+  lane (route-table + handler comments + the create_card_checkout MCP
+  tool name), repeated by the admin handoff, traced by the web lane's
+  dossier and purged from all 10 admin artifacts (admin dbffdfc/d9d9cd1).
+  Cards are PayPal on /account, period. Hosted NOWPayments pages are
+  banned outright (white-label ruling); the web surface for crypto is
+  OUR deposit panel only. This extends the owner's r.4 (2026-11-28:
+  "Guru Inference MUST be crypto ONLY") to the whole NOWPayments rail.
   `/guru` offers ONLY the whitelabel NOWPayments deposit rail — the
   hosted-invoice option (a NOWPayments page mislabeled "card" in the
   api route table — NOWPayments is CRYPTO-ONLY; there is NO card rail on
