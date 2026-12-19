@@ -4,7 +4,7 @@
 // crypto rail via /v1/billing/guru/payment → our whitelabel deposit panel).
 // Contract for zh/ru/ko (typed `typeof en`). Glossary: GURU is never
 // translated; prices are never translated; "stablecoin" is banned (the peg
-// is a fixed conversion rate, not redeemability — /gurus + /terms carry the
+// is a fixed conversion rate, not redeemability — /the-gurus + /terms carry the
 // non-refundable language this page must not contradict).
 const guru = {
   metaTitle: 'GURU credits',

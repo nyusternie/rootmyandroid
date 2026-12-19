@@ -71,3 +71,10 @@
 /qustodio/  /Qustodio  301
 /marketplace  /pricing  301
 /marketplace/  /pricing  301
+
+# The Gurus renamed URL (owner ruling 2026-12-19): the AI-agents page moved
+# /gurus -> /the-gurus so /guru is 100% the GURU inference-credits page.
+# One-way only (direct traffic, no backlinks to preserve — same pattern as
+# the /rooted -> /rootz move).
+/gurus  /the-gurus  301
+/gurus/  /the-gurus  301

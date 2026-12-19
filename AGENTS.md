@@ -428,7 +428,7 @@ testTimeout; rerun-failed-job is the interim recovery.
 - Glossary: product/plan names (Root My Android, Guardian Angel, Rootz, Guardian Angel FREE/LITE/PRO, Colonel Su), third-party names, status labels (LIVE/LABS/PLANNED), commands/paths, and ALL prices are never translated; descriptive copy is.
 - Chrome: header (drop-down) + footer (drop-up) get a language switcher — `src/components/LangSwitcher.astro`, a zero-JS `<details>`/`<summary>` dropdown with flag emoji (`LOCALE_FLAGS` in `i18n.ts`) + own-language locale names, `aria-current` + ✓ on the current locale — linking only to existing translations, and Base.astro emits `hreflang` (incl. `x-default`) + per-locale `og:locale` for every `LOCALIZED_ROUTES` page. Content-page zero-JS rule (hard rule 4) is preserved — the switcher is markup only.
 - Analytics: the beacon carries Astro's `data-astro-rerun` attributes as before; locale is derivable from the page URL path (`/zh/…`). Do NOT add locale fields to the wire contract without the API team.
-- Currently localized: `/`, `/pricing`, `/guardian-angel`, `/rootz`, `/download`. Next candidates: `/why`, `/rooting`, `/parents`, `/gurus`, `/agents`; guides are a content collection and need a separate MD-per-locale strategy. (Added 2026-11-10.)
+- Currently localized: `/`, `/pricing`, `/guardian-angel`, `/rootz`, `/download`. Next candidates: `/why`, `/rooting`, `/parents`, `/the-gurus`, `/agents`; guides are a content collection and need a separate MD-per-locale strategy. (Added 2026-11-10.)
 
 ## Promo videos (live 2026-12-18)
 
@@ -542,7 +542,7 @@ image LLM itself, never composited in post (no PIL text).
   unenforced in code and the marketplace vendor lane is where pricing
   lives — verify vendor pricing before publishing any positive
   inference-discount claim. The web copy is currently wrong-domain
-  webwide (plan pages promise it; gurus.astro:215 says "never to
+  webwide (plan pages promise it; the-gurus.astro:215 says "never to
   GURU" — the exact opposite); the r.25 sweep clears the plan-page
   claims, and terms.astro:61 is a legal-page promise needing the
   owner's own replacement language. Full inventory:
@@ -592,8 +592,8 @@ no stored card). The authoritative price table (also live on `/pricing`):
   exactly why Halo failed (`1 Halo = 30 days` of a lineup that no longer
   exists) — do not re-merge them.
 - **Peg ≠ redeemability — do not publish the word "stablecoin".** The peg
-  is a fixed conversion rate, not a promise to buy GURU back: `/gurus`
-  states *"GURU balance top-ups are non-refundable"* (gurus.astro:212) and
+  is a fixed conversion rate, not a promise to buy GURU back: `/the-gurus`
+  states *"GURU balance top-ups are non-refundable"* (the-gurus.astro:212) and
   `/terms` states subscription time is *"not redeemable, exchangeable, or
   refundable for cash or cryptocurrency"* (terms.astro:51). Publishing
   "stablecoin" would imply cash-out and contradict both. The peg may be
@@ -616,7 +616,7 @@ no stored card). The authoritative price table (also live on `/pricing`):
 - **Discounts do not move the peg.** Wholesale tiers discount the USD a
   vendor pays for a batch; they never change what 1 GURU is worth at retail
   — and per the 2026-12-17 ruling the crypto discount now applies to
-  GURU top-ups ONLY (never to plans; gurus.astro:215 still carries the
+  GURU top-ups ONLY (never to plans; the-gurus.astro:215 still carries the
   reversed old direction and is flagged for the sweep). If a discount
   ever reduced the GURU-per-dollar rate at retail, the peg would be
   broken — the peg rule itself is unchanged.
@@ -655,7 +655,7 @@ yearly. Rootz Lite is not sold on the web; the api catalog carries it.)
   **DISCOUNT MENTIONS REMOVED 2026-12-19 (owner order — marketplace-
   deprecated consequence): every user-facing discount mention stripped
   webwide** (guardian/rootz dictionaries ×4 locales incl. the crypto FAQ
-  pairs, terms §4, gurus, agents ×4, llms.txt); the 15% was never enforced
+  pairs, terms §4, the-gurus, agents ×4, llms.txt); the 15% was never enforced
   in code, so copy now matches behavior. Closes the Guru-UI-badge OPEN
   item. Do not reintroduce discount language.
 - Guardian pairing caps are TIER-GATED (owner ruling 2026-12-17, r.31 —
