@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'Can an agent take payments on behalf of a user?',
-    a: 'Yes, on two rails. create_card_checkout returns a hosted invoice URL to hand to the user at the full fiat price; create_crypto_checkout returns a deposit address, amount, and currency with a 15% discount on listed prices. get_payment_status then reconciles the payment authoritatively, even if the webhook never arrives.',
+    a: 'Yes, on two rails. create_card_checkout returns a hosted invoice URL to hand to the user at the full fiat price; create_crypto_checkout returns a deposit address, amount, and currency at the listed price. get_payment_status then reconciles the payment authoritatively, even if the webhook never arrives.',
   },
   {
     q: 'Do I need an API key or registration to call the API?',
@@ -120,8 +120,7 @@ const faqSchema = {
         <li>
           <strong>Money rails agents can actually use.</strong> The card
           rail returns a hosted invoice URL to hand to the user, and the
-          crypto rail settles without a bank account — 15% off listed
-          prices, enforced server-side.
+          crypto rail settles without a bank account.
         </li>
         <li>
           <strong>Self-healing payments.</strong> Payment status is
@@ -171,7 +170,7 @@ const faqSchema = {
         <li>
           <strong>Plans &amp; checkout:</strong>
           <code>list_subscription_plans</code> (flat prepaid Guardian Angel
-          tiers with full-fiat and 15%-discounted crypto prices),
+          tiers),
           <code>create_card_checkout</code> (hosted invoice URL),
           <code>create_crypto_checkout</code> (whitelabel deposit address,
           amount, and currency), and <code>get_payment_status</code>.
@@ -206,8 +205,7 @@ const faqSchema = {
       <p>
         What agents sell or manage: Guardian Angel monitoring for up to 2 devices
         per account on Lite, 5 on Pro — Lite at $5 / 30 days, Pro at $15 / 30 days;
-        subscribers can switch between Lite and Pro anytime, and crypto
-        payments save 15%. Full details on our
+        subscribers can switch between Lite and Pro anytime. Full details on our
         <a href="/pricing">pricing page</a>.
       </p>
     </div>

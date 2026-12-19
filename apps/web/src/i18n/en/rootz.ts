@@ -51,7 +51,7 @@ const rootz = {
   proPBefore: 'Pro unlocks the professional instrument: ',
   proPStrong: 'Log Analysis',
   proPMid:
-    ' today, with the archive manager, VNC, RDP and more rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone. Like every plan here it is a top-up: add time whenever you like — no auto-renew, no stored card — and paying with crypto saves 15%. Feature packages are being finalized — the lineup on our ',
+    ' today, with the archive manager, VNC, RDP and more rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone. Like every plan here it is a top-up: add time whenever you like — no auto-renew, no stored card. Feature packages are being finalized — the lineup on our ',
   proPLink: 'pricing page',
   proPEnd: ' is the current offer.',
   aiH2: 'Rootz AI — assistance grounded in evidence',
@@ -154,7 +154,7 @@ const rootz = {
     },
     {
       q: 'What does Rootz Pro include?',
-      a: 'Rootz Pro is a $15 / 365-day top-up subscription: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone — and paying with crypto saves 15%.',
+      a: 'Rootz Pro is a $15 / 365-day top-up subscription: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone.',
     },
     {
       q: 'Does Rootz use AI?',

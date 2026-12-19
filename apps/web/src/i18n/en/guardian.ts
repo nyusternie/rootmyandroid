@@ -25,7 +25,7 @@ const guardian = {
   videoFallback: 'Your browser does not support the video tag.',
   plansH2: 'Plans that respect your family',
   plansP:
-    'Start free and upgrade when you need more. Every plan is a top-up subscription: add time whenever you like — no auto-renew, no stored card — and paying with crypto saves 15%.',
+    'Start free and upgrade when you need more. Every plan is a top-up subscription: add time whenever you like — no auto-renew, no stored card.',
   tiers: [
     {
       name: 'Guardian Angel FREE',
@@ -143,10 +143,6 @@ const guardian = {
     {
       q: 'Does Guardian Angel AI make decisions about my child?',
       a: 'No. Guardian Angel AI is being built to summarize and explain — group duplicate alerts, categorize app usage, and explain why a rule fired — never to punish, block, diagnose, or contact anyone autonomously. It is a planned feature and is not part of any current plan.',
-    },
-    {
-      q: 'Does paying with crypto save 15%?',
-      a: 'Yes — 15% off the listed prices, enforced on our servers, because crypto costs us less in fees and administration. The discount is applied at checkout; the listed fiat prices above never change.',
     },
   ],
   faqDownload: 'Download Guardian Angel',

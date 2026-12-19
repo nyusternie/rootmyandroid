@@ -2,8 +2,8 @@
 // Contract for zh/ru/ko (typed `typeof en` there). Glossary from
 // en/common.ts applies: product & plan names (Guardian Angel Lite / Pro,
 // Rootz Pro) and PRICES are never translated — price stays '$5'/'$15' with
-// priceCurrency USD in every locale (AGENTS.md pricing table; the 15%
-// crypto discount is enforced server-side, never hard-coded in clients).
+// priceCurrency USD in every locale (AGENTS.md pricing table; discounts are
+// never hard-coded in clients).
 // The tier arrays feed BOTH the visible cards AND the Offer JSON-LD — copy
 // and structured data cannot drift (per locale).
 const pricing = {

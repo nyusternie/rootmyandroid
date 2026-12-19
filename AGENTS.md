@@ -645,9 +645,14 @@ no stored card). The authoritative price table (also live on `/pricing`):
   AI-usage top-ups, and no discount badges on Guru Balance UI —
   **REVERSED 2026-12-17: INFERENCE-ONLY** (GURU top-ups get it, plans
   never do; whether Guru Balance UI may carry discount badges is OPEN);
-  enforcement is server-side in
   enforcement is server-side in `rootmyandroid-api` — do NOT hard-code
   discounted amounts in clients.
+  **DISCOUNT MENTIONS REMOVED 2026-12-19 (owner order — marketplace-
+  deprecated consequence): every user-facing discount mention stripped
+  webwide** (guardian/rootz dictionaries ×4 locales incl. the crypto FAQ
+  pairs, terms §4, gurus, agents ×4, llms.txt); the 15% was never enforced
+  in code, so copy now matches behavior. Closes the Guru-UI-badge OPEN
+  item. Do not reintroduce discount language.
 - Guardian pairing caps are TIER-GATED (owner ruling 2026-12-17, r.31 —
   supersedes the 2026-11-05 Mullvad-parity 5): Lite links up to 2 devices,
   Pro up to 5, live in prod since 2026-12-18 via `POST /v1/guardian/sync`
