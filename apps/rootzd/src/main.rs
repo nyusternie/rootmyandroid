@@ -37,6 +37,7 @@ mod approvals;
 mod audit;
 mod cleanup;
 mod comp;
+mod commands;
 mod corpses;
 mod e2e;
 mod firewall;
