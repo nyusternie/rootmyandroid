@@ -182,3 +182,21 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   pass-through test pins the new quote contract, and the rule for future
   web pushes — every changed api.js signature gets every call site
   mirror-checked in the same change (or the type gate runs) before push.
+
+- **2026-12-19 — the "killed" pnpm that wasn't (runner store sqlite, CI red ×2).**
+  What was claimed: after a stuck registry fetch, the gate processes on the
+  webhost VM were "killed". What was true: killing the astro-check node
+  binary left its PARENT pnpm wrapper + a `pnpm install` alive (PIDs
+  489984/489996), holding the pnpm store's sqlite (`index.db-shm`/-wal) for
+  30+ minutes; the next two CI runs failed in Install dependencies with
+  ERR_PNPM_ERR_SQLITE_ERROR — infra, not the pushed code (the r.41 price
+  flip itself was gate-verified before push). Diagnosed by reading the run
+  log + `pgrep -fa pnpm`; fixed by killing the true PIDs + removing the
+  interrupted WAL bookkeeping; rerun green. Gate added: ANY pkill/kill of a
+  pnpm or runner process on a shared box is followed in the SAME command by
+  a `pgrep -f pnpm` survivor check (and kills go by exact PID, never by a
+  pattern that can match the caller's own shell — the self-matching pkill
+  suicide bit twice this session). Also: detached gate runs on the runner
+  worktree must use direct `node <root>/node_modules/.bin/<tool>` paths —
+  `pnpm exec` re-resolves against the registry and can wedge on a degraded
+  network leg.
