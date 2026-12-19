@@ -290,6 +290,13 @@ html[data-theme='light'] {
     @apply mt-[1.25rem];
   }
 
+  /* Pricing tier mark — the inline Guardian SVGs (shield + halos, drawn on
+     the design tokens) render ~56px in-card; sized via CSS per the makeover
+     doc §3 (never the 256px <img width> the raster badges used). */
+  .tier-mark {
+    @apply h-14 w-14;
+  }
+
   /* Grids lay panels out side-by-side: the global stacked-panel margin
      (.panel + .panel) must not push grid cards down. Structural rule —
      lives here (Tailwind component layer), not in per-page styles. */

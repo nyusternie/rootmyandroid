@@ -25,7 +25,7 @@ const guardian = {
   videoFallback: 'Your browser does not support the video tag.',
   plansH2: 'Plans that respect your family',
   plansP:
-    'Start free and upgrade when you need more. Every plan is a top-up subscription: add time whenever you like — no auto-renew, no stored card.',
+    'Start free and upgrade when you need more. Every plan is a term-limited upgrade: add time whenever you like — no auto-renew, no stored card.',
   tiers: [
     {
       name: 'Guardian Angel FREE',
@@ -114,7 +114,7 @@ const guardian = {
   aiNeverLi4: 'Guarantee safety outcomes — it informs parents; it does not replace them.',
   billH2: 'How AI usage will be billed',
   billP1:
-    'Your Guardian Angel subscription time and AI usage are separate things and will stay separate: the plan, an included AI allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you will see the feature and task, the provider and model, the estimated maximum charge, and a hard session spending cap — and the session stops cleanly at that cap.',
+    'Your Guardian Angel upgrade time and AI usage are separate things and will stay separate: the plan, an included AI allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you will see the feature and task, the provider and model, the estimated maximum charge, and a hard session spending cap — and the session stops cleanly at that cap.',
   billPanelStrong: 'Local tools are free. Cloud AI uses your included allowance or prepaid AI usage. No automatic overages.',
   billPanelRest: ' No overdraft, no automatic top-up, and the billing history never contains message or prompt contents.',
   builtinH2: 'Already using built-in controls?',
@@ -135,7 +135,7 @@ const guardian = {
     },
     {
       q: 'What do the Lite and Pro plans include?',
-      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($30 / 365 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are top-up subscriptions — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
+      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($30 / 365 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are term-limited upgrades — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
     },
     {
       q: 'Who can read my child\u2019s messages and photos?',

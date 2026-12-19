@@ -404,6 +404,11 @@ testTimeout; rerun-failed-job is the interim recovery.
   `theme-color`, favicons, and Organization + WebSite JSON-LD.
   Page-specific schema lives in the page itself (e.g.
   SoftwareApplication + Offer on `/`).
+- **Page-purpose ruling 2026-12-19 (owner):** `/the-gurus` is for HUMANS
+  (the user-facing AI assistants — Sage, The Elder, capabilities, safety);
+  `/agents` is for AI AGENTS — the developer/MCP platform page, at minimum
+  instructions for humans on how to connect their AI agents to our MCP
+  server. They coexist; never merge them.
 - SEO profile pages: ten third-party product/service profiles
   (`/GrapheneOS`, `/Magisk`, `/TWRP`, `/Shizuku`, `/AOSP`, `/ADB`,
   `/KernelSU`, `/APatch`, `/LineageOS`, `/Dhizuku`) share
@@ -497,6 +502,33 @@ image LLM itself, never composited in post (no PIL text).
   2026-12-15). Copy fixes (the "returns soon" line, marketplace copy,
   Pricing footer) ship WITH the checkout build — never flipped early
   (the site must not promise a checkout that answers 503).
+  **SHIPPED 2026-12-19 (r.19/r.20 window, owner order "wire-up our PLAN
+  PAYMENT RAILS")**: `/account` now carries the plan picker (all four
+  r.41 catalog plans, dict-priced display + server-authoritative
+  amounts) + PayPal JS SDK v6 buttons (`src/scripts/checkout.ts`; the
+  client_id comes from the live `GET /v1/billing/paypal/config`).
+  Live-verified to the buyer-approval boundary: real order create
+  (guardian_pro $30/365d, real paypal.com token), honest 422 on capture
+  of an unapproved order, `?paid/?cancelled` reflection + beacon
+  events. The "returns soon" line + the "no payment yet" Pricing
+  footnote are DEAD in the same release. GURU is bought on `/guru`
+  (owner ruling 2026-12-19); the plan-crypto entry waits for the api
+  lane's plan whitelabel route (`/v1/billing/crypto/checkout` 404s),
+  and the /pricing r.24/r.25 makeover stays its own build.
+- **GURU = CRYPTO-ONLY; plans = BOTH rails (owner rulings 2026-12-19).**
+  `/guru` offers ONLY the whitelabel NOWPayments deposit rail — the
+  hosted-invoice option (a NOWPayments page mislabeled "card" in the
+  api route table — NOWPayments is CRYPTO-ONLY; there is NO card rail on
+  NOWPayments, cards are PayPal-only on /account) was REMOVED from the
+  page and the dead
+  `createGuruCheckout` client with it (crypto is "essentially the ONLY
+  option for GURU credits"). /account will offer PayPal AND crypto
+  for PLANS once the api lane ships the plan whitelabel route (ask:
+  docs/HANDOFF-2026-12-19-api-plan-crypto-rail.md).
+- **Crypto on-ramp links (owner ruling 2026-12-19):** `/guru` carries
+  plain external links to Cash App + Robinhood ("one of the primary
+  ways to access crypto" in the US) with honest not-affiliated copy —
+  auto-tracked outbound links like every other external link.
 - **Marketplace DEPRECATED + PULLED** (owner order 2026-12-17,
   verbatim: "PULL IT OUT!" — it never was live, mock since 2026-11-26).
   The /marketplace page + footer links are REMOVED; /marketplace 301s

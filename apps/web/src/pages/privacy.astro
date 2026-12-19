@@ -97,6 +97,15 @@ import Base from '../layouts/Base.astro'
       identifiers, or personal data. Usage events and crash reports both
       come to this same domain — no other destination is ever contacted.
     </p>
+    <p>
+      The website's interactive pages (account, payment, and checkout pages)
+      also send error and crash reports when something breaks: a scrubbed
+      report of what failed (browser, page, and error text with account
+      numbers and URL parameters stripped) goes through this same domain to
+      our error-tracking service (GlitchTip) — first-party, cookieless, and
+      with no consent banner, exactly like the analytics above. It contains
+      no account numbers and no URL parameters.
+    </p>
 
     <h2>4. Infrastructure</h2>
     <p>

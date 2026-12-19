@@ -110,8 +110,14 @@ $('lookup-form').addEventListener('submit', async (e) => {
 
 // Reflect ?paid=1 / ?cancelled=1 return URLs (legacy hosted-checkout flow).
 const q = new URLSearchParams(location.search)
-if (q.get('paid')) show(notice, msg('msgPaid', 'Payment received — your balance will update shortly.'))
-if (q.get('cancelled')) show(error, msg('msgCancelled', 'Checkout cancelled. No charge was made.'))
+if (q.get('paid')) {
+  show(notice, msg('msgPaid', 'Payment received — your balance will update shortly.'))
+  window.rmaEvent?.('checkout_paid', { rail: 'return' })
+}
+if (q.get('cancelled')) {
+  show(error, msg('msgCancelled', 'Checkout cancelled. No charge was made.'))
+  window.rmaEvent?.('checkout_cancelled', { rail: 'return' })
+}
 
 // Deep link: ?payment=<id> forwards to the standalone invoice page, which
 // rebuilds the deposit panel for an in-flight whitelabel payment.

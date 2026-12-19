@@ -1,23 +1,26 @@
 ---
 // src/components/pages/Pricing.astro — pricing-page markup, shared by every
 // locale (route wrappers in src/pages/pricing.astro and src/pages/<locale>/).
-// TWO products (owner rulings 2026-11-05): Guardian Angel — monthly
-// monitoring subscriptions (Lite / Pro); Rootz — professional tools, "Pro"
-// is its 1-YEAR subscription. Plans are top-up subscriptions (Mullvad-style).
+// FULL MAKEOVER (owner rulings 2026-12-17: "looks TERRIBLE — it MUST GET A
+// FULL MAKEOVER" + "start by placing Rootz FIRST" + r.30 "4-in-a-row on
+// Desktop — tablet 2-in-a-row, mobile 1-in-a-row"; spec:
+// HANDOFF-2026-12-17-pricing-makeover.md): the two product sections
+// COLLAPSE into ONE four-card grid, display order [Rootz Lite, Rootz Pro,
+// Guardian Angel Lite, Guardian Angel Pro] (Lite→Pro within each pair) —
+// r.41 prices: $2.50/30d · $15/365d · $5/30d · $30/365d. The two raster
+// Guardian badges are RETIRED: inline SVG marks (shield + halos, drawn on
+// the design tokens) ship IN the makeover doc and land here verbatim; the
+// dictionaries' alt strings remain the aria-label source. Colonel Su stays
+// (the owner named only the Guardian graphics). ONE tag max (doc §4): the
+// "Recommended" chip on Guardian Angel Pro; Rootz Pro's "New" tag is gone.
+// Language sweep (r.25, owner verbatim: "WE ARE NOT OFFERING SUBS — THESE
+// ARE UPGRADES with TERM LIMITS"): the words "subscription"/"Subscribe" are
+// banned from user-facing copy — the CTAs read "Upgrade" and the offering
+// is "upgrades with term limits" (swept across the dicts in this change).
 // Offer schema (below) mirrors the visible tier cards exactly — it is BUILT
-// from the same tier arrays (src/i18n/<locale>/pricing.ts) that render the
-// cards, so copy and structured data cannot drift. Listed fiat prices ONLY.
-//
-// PAYMENT MODEL (owner direction 2026-11-26; the marketplace DEPRECATED +
-// PULLED by owner order 2026-12-17 — the /marketplace page and its links
-// are gone, /marketplace 301s to /pricing; PayPal full integration is the
-// coming purchase lane): this site takes no payment. The old footer promise
-// ("credit card checkout launches when our merchant account is approved")
-// is removed. ALL discount mentions are REMOVED from user-facing copy
-// per the 2026-12-19 owner order (marketplace-deprecated consequence;
-// nothing in rootmyandroid-api ever enforced the 15% — copy now matches
-// behavior). Reinstating any discount claim is an owner decision, not a
-// copy edit.
+// from the same merged array that renders the cards, in the SAME display
+// order, so copy and structured data cannot drift. Listed fiat prices ONLY;
+// no discount language anywhere (2026-12-17 owner order).
 import Base from '../../layouts/Base.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 
@@ -26,10 +29,19 @@ const d = dictFor(Astro.currentLocale)
 
 const { guardianTiers, rootzTiers } = d.pricing
 
+// The display order is the COMPONENT's, not the dictionaries' (makeover
+// doc §2.4): Rootz first, Lite→Pro within each pair. `product` is injected
+// here so the card renders the right mark (Guardian SVG halos vs Colonel Su).
+const tiers = [
+  ...rootzTiers.map((t) => ({ ...t, product: 'rootz' as const })),
+  ...guardianTiers.map((t) => ({ ...t, product: 'guardian' as const })),
+]
+
+type Tier = (typeof tiers)[number]
+
 // Every sentence appended to the descriptions is (near-)verbatim visible
-// copy: the features come from the cards; the top-up/crypto sentences come
-// from the footer note at the bottom of this page.
-type Tier = (typeof guardianTiers)[number]
+// copy: the features come from the cards; the top-up sentence comes from
+// the footnote at the bottom of this page.
 const offerFromTier = (t: Tier, position: number) => ({
   '@type': 'Offer',
   position,
@@ -53,7 +65,7 @@ const pricingSchema = {
       url: `https://rootmyandroid.com${lp(locale, '/pricing')}`,
       description: d.pricing.freeText,
     },
-    ...[...guardianTiers, ...rootzTiers].map((t, i) => offerFromTier(t, i + 2)),
+    ...tiers.map((t, i) => offerFromTier(t, i + 2)),
   ],
 }
 ---
@@ -78,50 +90,34 @@ const pricingSchema = {
     </div>
   </section>
 
-  <section class="container pb-10">
-    <h2 class="product-head mb-5 text-center">Guardian Angel <span class="muted">{d.pricing.gaHeadSuffix}</span></h2>
-    <div class="tiers-grid tiers-grid-2 grid grid-cols-1 items-stretch gap-[0.9rem] min-[560px]:mx-auto min-[560px]:max-w-[46rem] min-[560px]:grid-cols-2">
-      {guardianTiers.map((t) => (
-        <div class:list={['panel', 'tier-card', 'relative flex flex-col gap-1 text-center', { featured: t.featured, 'border-accent': t.featured }]}>
-          {t.tag && <span class="tier-tag absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-[0.2rem] text-[0.75rem] font-bold tracking-[0.05em] text-on-accent">{t.tag}</span>}
-          <img
-            class="app-badge"
-            src={t.badge}
-            alt={t.alt}
-            width="256"
-            height="256"
-            loading="lazy"
-          />
-          <h3>{t.name}</h3>
-          <p class="tier-level muted m-0 text-[0.8rem] uppercase tracking-[0.12em]">{t.level}</p>
-          <p class="tier-price mt-2 text-[1.75rem] font-bold">
-            {t.price} <span class="muted text-[0.9rem] font-normal">/ {t.per}</span>
-          </p>
-          <ul class="tier-features mt-3 mb-5 grid list-none gap-[0.4rem] p-0">
-            {t.features.map((f) => <li class="before:font-bold before:text-ok before:content-['✓_']">{f}</li>)}
-          </ul>
-          <a class:list={['btn', 'mt-auto', { 'btn-primary': t.featured }]} href={lp(locale, '/account')}>
-            {t.ctaLabel}
-          </a>
-        </div>
-      ))}
-    </div>
-  </section>
-
   <section class="container pb-12">
-    <h2 class="product-head mb-5 text-center">Rootz <span class="muted">{d.pricing.rootzHeadSuffix}</span></h2>
-    <div class="tiers-grid tiers-grid-1 grid grid-cols-1 items-stretch gap-[0.9rem] min-[560px]:grid-cols-[minmax(0,23rem)] min-[560px]:justify-center">
-      {rootzTiers.map((t) => (
+    <div class="grid grid-cols-1 items-stretch gap-[0.9rem] md:grid-cols-2 lg:grid-cols-4">
+      {tiers.map((t) => (
         <div class:list={['panel', 'tier-card', 'relative flex flex-col gap-1 text-center', { featured: t.featured, 'border-accent': t.featured }]}>
           {t.tag && <span class="tier-tag absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-[0.2rem] text-[0.75rem] font-bold tracking-[0.05em] text-on-accent">{t.tag}</span>}
-          <img
-            class="app-badge"
-            src={t.badge}
-            alt={t.alt}
-            width="256"
-            height="256"
-            loading="lazy"
-          />
+          {t.product === 'guardian' && t.level === 'Lite' ? (
+            <svg viewBox="0 0 64 64" fill="none" role="img" aria-label={t.alt} class="tier-mark mx-auto">
+              <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+              <path d="M26.5 38.5 L30.5 42.5 L38 34" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          ) : t.product === 'guardian' && t.level === 'Pro' ? (
+            <svg viewBox="0 0 64 64" fill="none" role="img" aria-label={t.alt} class="tier-mark mx-auto">
+              <ellipse cx="32" cy="9" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <ellipse cx="32" cy="17" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <path d="M32 27 L46 33 V43 C46 52 39.5 57 32 60 C24.5 57 18 52 18 43 V33 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+              <path d="M26.5 42.5 L30.5 46.5 L38 38" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          ) : (
+            <img
+              class="app-badge"
+              src={t.badge}
+              alt={t.alt}
+              width="256"
+              height="256"
+              loading="lazy"
+            />
+          )}
           <h3>{t.name}</h3>
           <p class="tier-level muted m-0 text-[0.8rem] uppercase tracking-[0.12em]">{t.level}</p>
           <p class="tier-price mt-2 text-[1.75rem] font-bold">
@@ -130,7 +126,7 @@ const pricingSchema = {
           <ul class="tier-features mt-3 mb-5 grid list-none gap-[0.4rem] p-0">
             {t.features.map((f) => <li class="before:font-bold before:text-ok before:content-['✓_']">{f}</li>)}
           </ul>
-          <a class:list={['btn', 'mt-auto', { 'btn-primary': t.featured }]} href={lp(locale, '/account')}>
+          <a class:list={['btn', 'mt-auto', { 'btn-primary': t.featured }]} href={lp(locale, '/account')} data-rma-event="pricing_cta" data-rma-event-detail={t.level}>
             {t.ctaLabel}
           </a>
         </div>

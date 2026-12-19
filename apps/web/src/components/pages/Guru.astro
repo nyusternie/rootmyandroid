@@ -4,10 +4,13 @@
 // src/pages/<locale>/guru.astro). Static content renders server-side; the
 // purchase flow (src/scripts/guru.ts) reads the signed-in account number
 // from localStorage (r.67 — /account is the exclusive sign-in surface;
-// this page never collects one), posts to the live GURU rails
-// (/v1/billing/guru/checkout — hosted card invoice; /v1/billing/guru/payment
-// — whitelabel crypto deposit rendered by the shared DepositPanel) and
-// degrades gracefully while the rails answer 503/502.
+// this page never collects one) and posts to the CRYPTO-ONLY whitelabel
+// rail (/v1/billing/guru/payment → the shared DepositPanel renders the
+// address + QR; owner ruling 2026-12-19 — the hosted NOWPayments page is
+// never surfaced: NOWPayments is crypto-only and the white-label rule bans
+// hosted pages outright; the only card rail is PayPal on /account).
+// On-ramp links (Cash App / Robinhood) are plain
+// external links — auto-tracked by the beacon like every outbound link.
 import Base from '../../layouts/Base.astro'
 import DepositPanel from '../DepositPanel.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
@@ -21,7 +24,6 @@ const scriptMsgs =
         'data-err-no-account': d.guru.errNoAccount,
         'data-err-pack': d.guru.errPack,
         'data-err-coin': d.guru.errCoin,
-        'data-err-checkout': d.guru.errCheckout,
         'data-err-payment': d.guru.errPayment,
         'data-err-network': d.guru.errNetwork,
         'data-busy-label': d.guru.buyBtnBusy,
@@ -75,25 +77,10 @@ const scriptMsgs =
         </label>
       </div>
 
-      <h2 class="mt-8 mb-2">{d.guru.railH2}</h2>
-      <div class="grid gap-3 min-[720px]:grid-cols-2">
-        <label class="panel flex cursor-pointer items-center gap-3 p-4">
-          <input type="radio" name="rail" value="card" checked />
-          <span>
-            <strong>{d.guru.railCard}</strong><br />
-            <span class="small muted">{d.guru.railCardHint}</span>
-          </span>
-        </label>
-        <label class="panel flex cursor-pointer items-center gap-3 p-4">
-          <input type="radio" name="rail" value="crypto" />
-          <span>
-            <strong>{d.guru.railCrypto}</strong><br />
-            <span class="small muted">{d.guru.railCryptoHint}</span>
-          </span>
-        </label>
-      </div>
+      <h2 class="mt-8 mb-2">{d.guru.payH2}</h2>
+      <p class="small muted mb-3">{d.guru.payNote}</p>
 
-      <div id="coin-row" class="panel mt-3 p-4" hidden>
+      <div id="coin-row" class="panel p-4">
         <label class="block" for="coin-input">{d.guru.coinLabel}</label>
         <input
           id="coin-input"
@@ -106,6 +93,13 @@ const scriptMsgs =
         />
         <p class="small faint mb-0">{d.guru.coinHint}</p>
       </div>
+
+      <p class="small muted mt-3">
+        {d.guru.onRampPre}<a href="https://cash.app/" rel="noopener" target="_blank">{d.guru.onRampCashApp}</a>{d.guru.onRampMid}<a
+          href="https://robinhood.com/"
+          rel="noopener"
+          target="_blank">{d.guru.onRampRobinhood}</a>{d.guru.onRampPost}
+      </p>
 
       <p class="mt-4">
         <button id="buy" class="btn" type="button">{d.guru.buyBtn}</button>
@@ -120,6 +114,7 @@ const scriptMsgs =
   </div>
 
   <script>
+    import '../../scripts/telemetry.ts'
     import '../../scripts/analytics.ts'
     import '../../scripts/guru.ts'
     import '../../scripts/support.ts'

@@ -5,7 +5,7 @@ import type en from '../en/common'
 
 const common: typeof en = {
   metaDescription:
-    'Root My Android — отсканируйте ваше Android-устройство и получите план рутирования / обновления. Без email, без пароля. Простые предоплаченные подписки.',
+    'Root My Android — отсканируйте ваше Android-устройство и получите план рутирования / обновления. Без email, без пароля. Простые обновления с ограниченным сроком.',
   navGuides: 'Гайды',
   navRoms: 'Прошивки',
   navGurus: 'Gurus',

@@ -137,7 +137,7 @@ const home = {
   faqCloseEnd: '.',
   agentsH2: 'Building an AI agent?',
   agentsP1:
-    'Root My Android is built to be driven by software, not just visited by people. A public REST API and a Model Context Protocol (MCP) server expose accounts, subscription plans, card & crypto checkout, payment status, and human support — no API key, no registration — no email or conventional signup identity is required.',
+    'Root My Android is built to be driven by software, not just visited by people. A public REST API and a Model Context Protocol (MCP) server expose accounts, the plan catalog, card & crypto checkout, payment status, and human support — no API key, no registration — no email or conventional signup identity is required.',
   agentsGuide: 'Read the agent guide',
   agentsMcp: 'Open the /mcp tool catalog',
 }

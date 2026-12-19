@@ -284,6 +284,16 @@ function renderReport(report: ScanReport): void {
     )
     .join('')
 
+  // r.21 (2026-12-15): the account-creation CTA fires after a successful
+  // scan — but only for visitors who are not signed in yet (a stored
+  // account number means the save path is already available to them).
+  const scanCta = $('scan-cta')
+  try {
+    scanCta.hidden = /^\d{16}$/.test(localStorage.getItem('rma.guardian.account') ?? '')
+  } catch {
+    scanCta.hidden = false // storage unavailable — show the CTA anyway
+  }
+
   reportBox.hidden = false
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Sweep the gauge arc from 0 to its target on the frame after reveal (the

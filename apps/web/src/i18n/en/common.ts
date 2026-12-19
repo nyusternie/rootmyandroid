@@ -9,7 +9,7 @@
 const common = {
   // Sitewide fallback <meta name="description"> (Base.astro default).
   metaDescription:
-    'Root My Android — scan your Android device and get a rooting / upgrade plan. No email, no password. Simple top-up subscriptions.',
+    'Root My Android — scan your Android device and get a rooting / upgrade plan. No email, no password. Simple term-limited upgrades.',
   // Header nav.
   navGuides: 'Guides',
   navRoms: 'ROMs',

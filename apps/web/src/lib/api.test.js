@@ -4,8 +4,11 @@ import {
   createAccount,
   createCheckout,
   createCryptoCheckout,
-  createGuruCheckout,
   createGuruPayment,
+  getPaypalConfig,
+  createPaypalCheckout,
+  getPaypalOrderStatus,
+  capturePaypalOrder,
   getAccount,
   getGuardianApp,
   getPaymentStatus,
@@ -82,15 +85,6 @@ describe('api client', () => {
     expect(res.data.invoice_url).toContain('https://')
   })
 
-  it('createGuruCheckout posts pack + account to the GURU card rail', async () => {
-    fetch.mockImplementation(() => jsonResponse(200, { invoice_url: 'https://nowpayments.example/i/5', pack: 'guru_5' }))
-    const res = await createGuruCheckout({ accountNumber: '1', pack: 'guru_5' })
-    const [url, init] = fetch.mock.calls[0]
-    expect(url).toBe(`${BASE}/billing/guru/checkout`)
-    expect(JSON.parse(init.body)).toEqual({ account_number: '1', pack: 'guru_5' })
-    expect(res.data.invoice_url).toContain('https://')
-  })
-
   it('createGuruPayment posts pack + account + coin to the GURU whitelabel rail', async () => {
     fetch.mockImplementation(() => jsonResponse(200, { payment_id: '77', pay_address: 'Xxxx1234' }))
     const res = await createGuruPayment({ accountNumber: '1', pack: 'guru_30', payCurrency: 'dash' })
@@ -98,6 +92,42 @@ describe('api client', () => {
     expect(url).toBe(`${BASE}/billing/guru/payment`)
     expect(JSON.parse(init.body)).toEqual({ account_number: '1', pack: 'guru_30', pay_currency: 'dash' })
     expect(res.data.payment_id).toBe('77')
+  })
+
+  it('getPaypalConfig fetches the public client id', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, client_id: 'AAABBBCCC', currency: 'USD' }))
+    const res = await getPaypalConfig()
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/paypal/config`)
+    expect(init.method).toBe('GET')
+    expect(res.data.client_id).toBe('AAABBBCCC')
+  })
+
+  it('createPaypalCheckout posts account + plan to the PayPal rail', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, rail: 'paypal', order_id: '9Z8Y7X', plan: 'monthly', price_amount: 5, days: 30 }))
+    const res = await createPaypalCheckout({ accountNumber: '1', plan: 'monthly' })
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/paypal/checkout`)
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', plan: 'monthly' })
+    expect(res.data.order_id).toBe('9Z8Y7X')
+  })
+
+  it('capturePaypalOrder POSTs nothing but the order id', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, status: 'COMPLETED' }))
+    const res = await capturePaypalOrder('9Z8Y7X')
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/paypal/order/9Z8Y7X/capture`)
+    expect(init.method).toBe('POST')
+    expect(init.body).toBeUndefined() // the amount NEVER passes through the browser
+    expect(res.data.status).toBe('COMPLETED')
+  })
+
+  it('getPaypalOrderStatus polls the order status route', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, status: 'APPROVED' }))
+    const res = await getPaypalOrderStatus('9Z8Y7X')
+    const [url] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/paypal/order/9Z8Y7X`)
+    expect(res.data.status).toBe('APPROVED')
   })
 
   it('surfaces 503 billing_not_configured', async () => {

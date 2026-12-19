@@ -25,6 +25,18 @@ const scriptMsgs =
         'data-msg-paid': d.account.msgPaid,
         'data-msg-cancelled': d.account.msgCancelled,
       }
+const checkoutMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-msg-no-account-checkout': d.account.errNoAccountCheckout,
+        'data-msg-checkout-start': d.account.errCheckoutStart,
+        'data-msg-capture': d.account.errCapture,
+        'data-msg-sdk-load': d.account.errSdkLoad,
+        'data-msg-cancelled-checkout': d.account.errCancelledCheckout,
+        'data-msg-pay-unavailable': d.account.payUnavailable,
+        'data-msg-captured': d.account.msgCaptured,
+      }
 ---
 
 <Base title={d.account.metaTitle} description={d.account.metaDescription} banner>
@@ -81,6 +93,59 @@ const scriptMsgs =
       <p class="small muted">
         {d.account.timeNoteA}<a href={lp(locale, '/pricing')}>{d.account.timeLinkPricing}</a>{d.account.timeNoteB}
       </p>
+      <p id="checkout-msg" class="small" hidden {...checkoutMsgs}></p>
+      <fieldset class="mt-3 border-0 p-0">
+        <legend class="small muted">{d.account.planLabel}</legend>
+        <div class="grid grid-cols-1 items-stretch gap-3 min-[720px]:grid-cols-2">
+          {d.account.plans.map((p) => (
+            <label
+              class:list={[
+                'relative flex h-full cursor-pointer flex-col gap-2 rounded-[0.75rem] border border-line p-4 transition-colors has-[:checked]:border-accent',
+                p.id === 'monthly' || p.id === 'guardian_pro'
+                  ? 'bg-linear-to-br from-accent/15 to-raise'
+                  : 'bg-linear-to-br from-ok/15 to-raise',
+              ]}
+            >
+              <span
+                class="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[0.8rem] font-bold text-on-accent opacity-0 transition-opacity has-[:checked]:opacity-100"
+              >
+                ✓
+              </span>
+              <input class="sr-only" type="radio" name="plan" value={p.id} checked={p.id === 'monthly'} />
+              {p.id === 'monthly' ? (
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
+                  <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+                  <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+                  <path d="M26.5 38.5 L30.5 42.5 L38 34" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              ) : p.id === 'guardian_pro' ? (
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
+                  <ellipse cx="32" cy="9" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+                  <ellipse cx="32" cy="17" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+                  <path d="M32 27 L46 33 V43 C46 52 39.5 57 32 60 C24.5 57 18 52 18 43 V33 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+                  <path d="M26.5 42.5 L30.5 46.5 L38 38" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              ) : (
+                <img
+                  src="/img/brand/colonel-su-staff.webp"
+                  alt=""
+                  width="256"
+                  height="256"
+                  loading="lazy"
+                  class="h-12 w-12 rounded-full"
+                />
+              )}
+              <span class="text-[1.05rem] font-bold">{p.name}</span>
+              <span class="mt-auto">
+                <span class="text-[1.5rem] font-bold">{p.sub.split('·')[0].trim()}</span>
+                <span class="muted text-[0.9rem]"> / {p.sub.split('·')[1]?.trim() ?? ''}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="small muted mt-2">{d.account.checkoutNote}</p>
+      <div id="paypal-mount" class="mt-3"></div>
     </div>
 
     <div class="panel">
@@ -93,8 +158,10 @@ const scriptMsgs =
   </div>
 
   <script>
+    import '../../scripts/telemetry.ts'
     import '../../scripts/analytics.ts'
     import '../../scripts/account.ts'
+    import '../../scripts/checkout.ts'
     import '../../scripts/support.ts'
   </script>
 </Base>

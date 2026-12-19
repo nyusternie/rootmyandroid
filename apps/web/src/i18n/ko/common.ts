@@ -4,7 +4,7 @@ import type en from '../en/common'
 
 const common: typeof en = {
   metaDescription:
-    'Root My Android — 브라우저에서 Android 기기를 스캔하고 루팅 / 업그레이드 계획을 받으세요. 이메일도 비밀번호도 필요 없습니다. 간단한 선불 구독.',
+    'Root My Android — 브라우저에서 Android 기기를 스캔하고 루팅 / 업그레이드 계획을 받으세요. 이메일도 비밀번호도 필요 없습니다. 간단한 기한이 있는 업그레이드.',
   navGuides: '가이드',
   navRoms: '롬',
   navGurus: 'Gurus',

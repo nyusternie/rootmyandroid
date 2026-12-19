@@ -121,20 +121,9 @@ export function createCryptoCheckout({ accountNumber, plan }) {
   })
 }
 
-// POST /billing/guru/checkout — GURU pack, hosted card rail (NOWPayments
-// invoice): returns invoice_url to redirect to. Pack ids + prices come from
-// the API's own table (guru_5/guru_20/guru_30 = $5/$20/$30 flat —
-// src/lib/guru.js GURU_PACKS in rootmyandroid-api is the single source of
-// truth; the server rejects anything else with unknown_pack).
-export function createGuruCheckout({ accountNumber, pack }) {
-  return request('/billing/guru/checkout', {
-    method: 'POST',
-    body: { account_number: accountNumber, pack },
-  })
-}
-
-// POST /billing/guru/payment — GURU pack, whitelabel crypto rail: WE render
-// the deposit panel (address + amount + QR via src/scripts/deposit.ts);
+// POST /billing/guru/payment — GURU pack, whitelabel crypto rail (the
+// ONLY GURU purchase rail per owner ruling 2026-12-19): WE render the
+// deposit panel (address + amount + QR via src/scripts/deposit.ts);
 // pay_currency is the coin the customer chooses (server-validated).
 export function createGuruPayment({ accountNumber, pack, payCurrency }) {
   return request('/billing/guru/payment', {
@@ -147,6 +136,38 @@ export function createGuruPayment({ accountNumber, pack, payCurrency }) {
 // deposit panel is open (waiting -> confirming -> finished).
 export function getPaymentStatus(paymentId) {
   return request(`/billing/payment/${encodeURIComponent(paymentId)}`)
+}
+
+// GET /billing/paypal/config — the public PayPal client id + currency for
+// the JS SDK (the client SECRET never appears in frontend code — the api
+// fails the checkout route closed without its server-side env).
+export function getPaypalConfig() {
+  return request('/billing/paypal/config')
+}
+
+// POST /billing/paypal/checkout — create a PLAN order (r.19: plan-time only,
+// GURU is never sold on this rail). Amount + days are decided server-side
+// from the api's PLANS catalog; the response drives the JS SDK's v6
+// createOrder, which must resolve { orderId } (the v6 contract).
+export function createPaypalCheckout({ accountNumber, plan }) {
+  return request('/billing/paypal/checkout', {
+    method: 'POST',
+    body: { account_number: accountNumber, plan },
+  })
+}
+
+// GET /billing/paypal/order/{id} — status poll for the return page.
+export function getPaypalOrderStatus(orderId) {
+  return request(`/billing/paypal/order/${encodeURIComponent(orderId)}`)
+}
+
+// POST /billing/paypal/order/{id}/capture — server-side capture on the
+// SDK's onApprove (the client posts nothing but the order id; idempotent
+// api-side — a duplicate answers duplicate:true and never double-credits).
+export function capturePaypalOrder(orderId) {
+  return request(`/billing/paypal/order/${encodeURIComponent(orderId)}/capture`, {
+    method: 'POST',
+  })
 }
 
 // GET /device/whoami — the caller's network identity echoed from edge

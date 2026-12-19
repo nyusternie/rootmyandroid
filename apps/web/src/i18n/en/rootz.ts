@@ -51,7 +51,7 @@ const rootz = {
   proPBefore: 'Pro unlocks the professional instrument: ',
   proPStrong: 'Log Analysis',
   proPMid:
-    ' today, with the archive manager, VNC, RDP and more rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone. Like every plan here it is a top-up: add time whenever you like — no auto-renew, no stored card. Feature packages are being finalized — the lineup on our ',
+    ' today, with the archive manager, VNC, RDP and more rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone. Like every plan here it is a term-limited upgrade: add time whenever you like — no auto-renew, no stored card. Feature packages are being finalized — the lineup on our ',
   proPLink: 'pricing page',
   proPEnd: ' is the current offer.',
   aiH2: 'Rootz AI — assistance grounded in evidence',
@@ -143,7 +143,7 @@ const rootz = {
     'Hardware-backed identity helps protect keys and verify selected device properties. Cloud inference still occurs with the named provider and is not executed inside the Android TEE. And because rooted and unlocked devices can fail verified-boot or attestation requirements, Rootz will offer a supported lower-assurance mode — clearly labeled, never silently relabeled as attested.',
   billH2: 'AI usage and billing',
   billP1:
-    'Four separate things will never be blurred together: your Rootz Pro subscription time, an included AI usage allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you see the feature and task, the provider and model class, the estimated maximum charge, a session spending cap, and your remaining included allowance. During use you see the current charge and remaining budget; the session stops cleanly at the hard cap.',
+    'Four separate things will never be blurred together: your Rootz Pro upgrade time, an included AI usage allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you see the feature and task, the provider and model class, the estimated maximum charge, a session spending cap, and your remaining included allowance. During use you see the current charge and remaining budget; the session stops cleanly at the hard cap.',
   billPanelStrong: 'Local tools are free. Cloud AI uses your included allowance or prepaid AI usage. No automatic overages.',
   billPanelRest: ' No overdraft, no automatic top-up, and your usage history never contains message or prompt contents.',
   faqH2: 'Frequently asked questions',
@@ -154,7 +154,7 @@ const rootz = {
     },
     {
       q: 'What does Rootz Pro include?',
-      a: 'Rootz Pro is a $15 / 365-day top-up subscription: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent yearly subscription that combines with any Guardian Angel plan — or stands alone.',
+      a: 'Rootz Pro is a $15 / 365-day term-limited upgrade: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone.',
     },
     {
       q: 'Does Rootz use AI?',

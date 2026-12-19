@@ -31,9 +31,25 @@ const account = {
   devFupEnd: ' opens an end-to-end encrypted shell on a paired Rootz device.',
   timeH2: 'Add time',
   timeNoteA:
-    'Guardian Angel and Rootz Pro are top-up subscriptions: add time whenever you like — no auto-renew, no stored card. See ',
+    'Every plan is a term-limited upgrade: add time whenever you like — no auto-renew, no stored card. See ',
   timeLinkPricing: 'Pricing',
-  timeNoteB: ' for the current lineup. Checkout on this page returns soon.',
+  timeNoteB: ' for the current lineup. Checkout below — card payments run through PayPal.',
+  planLabel: 'Choose a plan',
+  plans: [
+    { id: 'monthly', name: 'Guardian Angel Lite', sub: '$5.00 · 30 days' },
+    { id: 'guardian_pro', name: 'Guardian Angel Pro', sub: '$30.00 · 365 days' },
+    { id: 'rootz_lite', name: 'Rootz Lite', sub: '$2.50 · 30 days' },
+    { id: 'rootz_pro', name: 'Rootz Pro', sub: '$15.00 · 365 days' },
+  ],
+  checkoutNote:
+    'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
+  errNoAccountCheckout: 'Enter your account number above first — then pick a plan.',
+  errCheckoutStart: 'Could not start checkout. Please try again in a moment.',
+  errCapture: 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.',
+  errSdkLoad: 'The card checkout could not load. Please try again in a moment.',
+  errCancelledCheckout: 'Checkout cancelled. No charge was made.',
+  payUnavailable: 'Card checkout is unavailable on this account right now.',
+  msgCaptured: 'Payment confirmed — plan time added to your account.',
   auditH2: 'Device audit',
   auditNote:
     'Scan any device in real time — and see which apps on an Android device are actually covered by backup, and which are one lost phone away from gone.',

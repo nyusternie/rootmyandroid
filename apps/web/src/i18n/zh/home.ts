@@ -111,7 +111,7 @@ const home: typeof en = {
     },
     {
       q: '扫描需要账户吗？',
-      a: '不需要。设备扫描免费，无需账户、邮箱或密码。只有当你想保存扫描报告或订阅套餐时，才需要一个 Mullvad 式账户号码。',
+      a: '不需要。设备扫描免费，无需账户、邮箱或密码。只有当你想保存扫描报告或购买套餐时，才需要一个 Mullvad 式账户号码。',
     },
     {
       q: 'root 会让我的保修失效吗？',
@@ -125,7 +125,7 @@ const home: typeof en = {
   faqCloseEnd: '。',
   agentsH2: '在构建 AI agent？',
   agentsP1:
-    'Root My Android 天生就是为软件驱动而设计的，而不仅仅是供人访问。公开的 REST API 和 Model Context Protocol（MCP）服务器开放了账户、订阅套餐、银行卡与加密货币结账、代金券、支付状态和人工支持——无需 API 密钥、无需注册——也不需要邮箱或传统的注册身份。',
+    'Root My Android 天生就是为软件驱动而设计的，而不仅仅是供人访问。公开的 REST API 和 Model Context Protocol（MCP）服务器开放了账户、套餐目录、银行卡与加密货币结账、代金券、支付状态和人工支持——无需 API 密钥、无需注册——也不需要邮箱或传统的注册身份。',
   agentsGuide: '阅读 agent 指南',
   agentsMcp: '打开 /mcp 工具目录',
 }
