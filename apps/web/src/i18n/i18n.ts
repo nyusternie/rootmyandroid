@@ -41,6 +41,10 @@ import enPay from './en/pay'
 import zhPay from './zh/pay'
 import ruPay from './ru/pay'
 import koPay from './ko/pay'
+import enGuru from './en/guru'
+import zhGuru from './zh/guru'
+import ruGuru from './ru/guru'
+import koGuru from './ko/guru'
 
 export const LOCALES = ['en', 'zh', 'ru', 'ko'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -75,13 +79,13 @@ export const OG_LOCALES: Record<Locale, string> = {
 
 // Default-locale paths ('/' = homepage; no trailing slash) that exist in
 // ALL locales. EMPTY until a page's translations actually ship.
-export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/pay']
+export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/pay', '/guru']
 
 const DICTS = {
-  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, pay: enPay },
-  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, pay: zhPay },
-  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, pay: ruPay },
-  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, pay: koPay },
+  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, pay: enPay, guru: enGuru },
+  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, pay: zhPay, guru: zhGuru },
+  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, pay: ruPay, guru: ruGuru },
+  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, pay: koPay, guru: koGuru },
 }
 
 export function localeOf(currentLocale: string | undefined): Locale {

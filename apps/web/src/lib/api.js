@@ -121,6 +121,28 @@ export function createCryptoCheckout({ accountNumber, plan }) {
   })
 }
 
+// POST /billing/guru/checkout — GURU pack, hosted card rail (NOWPayments
+// invoice): returns invoice_url to redirect to. Pack ids + prices come from
+// the API's own table (guru_5/guru_20/guru_30 = $5/$20/$30 flat —
+// src/lib/guru.js GURU_PACKS in rootmyandroid-api is the single source of
+// truth; the server rejects anything else with unknown_pack).
+export function createGuruCheckout({ accountNumber, pack }) {
+  return request('/billing/guru/checkout', {
+    method: 'POST',
+    body: { account_number: accountNumber, pack },
+  })
+}
+
+// POST /billing/guru/payment — GURU pack, whitelabel crypto rail: WE render
+// the deposit panel (address + amount + QR via src/scripts/deposit.ts);
+// pay_currency is the coin the customer chooses (server-validated).
+export function createGuruPayment({ accountNumber, pack, payCurrency }) {
+  return request('/billing/guru/payment', {
+    method: 'POST',
+    body: { account_number: accountNumber, pack, pay_currency: payCurrency },
+  })
+}
+
 // GET /billing/payment/{id} — poll a whitelabel payment's status while the
 // deposit panel is open (waiting -> confirming -> finished).
 export function getPaymentStatus(paymentId) {

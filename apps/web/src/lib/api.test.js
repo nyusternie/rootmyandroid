@@ -4,6 +4,8 @@ import {
   createAccount,
   createCheckout,
   createCryptoCheckout,
+  createGuruCheckout,
+  createGuruPayment,
   getAccount,
   getGuardianApp,
   getPaymentStatus,
@@ -78,6 +80,24 @@ describe('api client', () => {
     const [url] = fetch.mock.calls[0]
     expect(url).toBe(`${BASE}/billing/crypto/checkout`)
     expect(res.data.invoice_url).toContain('https://')
+  })
+
+  it('createGuruCheckout posts pack + account to the GURU card rail', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { invoice_url: 'https://nowpayments.example/i/5', pack: 'guru_5' }))
+    const res = await createGuruCheckout({ accountNumber: '1', pack: 'guru_5' })
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/guru/checkout`)
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', pack: 'guru_5' })
+    expect(res.data.invoice_url).toContain('https://')
+  })
+
+  it('createGuruPayment posts pack + account + coin to the GURU whitelabel rail', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { payment_id: '77', pay_address: 'Xxxx1234' }))
+    const res = await createGuruPayment({ accountNumber: '1', pack: 'guru_30', payCurrency: 'dash' })
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/billing/guru/payment`)
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', pack: 'guru_30', pay_currency: 'dash' })
+    expect(res.data.payment_id).toBe('77')
   })
 
   it('surfaces 503 billing_not_configured', async () => {

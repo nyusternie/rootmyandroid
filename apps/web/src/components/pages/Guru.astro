@@ -1,0 +1,127 @@
+---
+// src/components/pages/Guru.astro — GURU inference-credits page (r.69),
+// shared by every locale (route wrappers in src/pages/guru.astro and
+// src/pages/<locale>/guru.astro). Static content renders server-side; the
+// purchase flow (src/scripts/guru.ts) reads the signed-in account number
+// from localStorage (r.67 — /account is the exclusive sign-in surface;
+// this page never collects one), posts to the live GURU rails
+// (/v1/billing/guru/checkout — hosted card invoice; /v1/billing/guru/payment
+// — whitelabel crypto deposit rendered by the shared DepositPanel) and
+// degrades gracefully while the rails answer 503/502.
+import Base from '../../layouts/Base.astro'
+import DepositPanel from '../DepositPanel.astro'
+import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const scriptMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-err-no-account': d.guru.errNoAccount,
+        'data-err-pack': d.guru.errPack,
+        'data-err-coin': d.guru.errCoin,
+        'data-err-checkout': d.guru.errCheckout,
+        'data-err-payment': d.guru.errPayment,
+        'data-err-network': d.guru.errNetwork,
+        'data-busy-label': d.guru.buyBtnBusy,
+        'data-idle-label': d.guru.buyBtn,
+      }
+---
+
+<Base title={d.guru.metaTitle} description={d.guru.metaDescription} banner>
+  <div class="container px-5 py-12">
+    <h1 class="mt-0 mb-2">{d.guru.h1}</h1>
+    <p class="muted">{d.guru.lead}</p>
+
+    <p class="small">{d.guru.pegNote}</p>
+    <p class="small muted">{d.guru.scopeNote}</p>
+    <p class="small muted">{d.guru.nonRefundableNote}</p>
+
+    <div id="notice" class="notice notice-ok" hidden></div>
+    <div id="error" class="notice notice-warn" hidden {...scriptMsgs}></div>
+
+    <div id="signed-out" class="panel" hidden>
+      <p class="mt-0">{d.guru.signInLead}</p>
+      <p class="small muted">{d.guru.signInCta}</p>
+      <p class="mb-0">
+        <a class="btn" href={lp(locale, '/account')}>{d.guru.signInLink}</a>
+      </p>
+    </div>
+
+    <div id="purchase" hidden>
+      <h2 class="mt-8 mb-2">{d.guru.packsH2}</h2>
+      <div class="grid gap-3 min-[720px]:grid-cols-3">
+        <label class="panel flex cursor-pointer items-center gap-3 p-4">
+          <input type="radio" name="pack" value="guru_5" checked />
+          <span>
+            <strong>{d.guru.pack5}</strong><br />
+            <span class="small muted">{d.guru.pack5Sub}</span>
+          </span>
+        </label>
+        <label class="panel flex cursor-pointer items-center gap-3 p-4">
+          <input type="radio" name="pack" value="guru_20" />
+          <span>
+            <strong>{d.guru.pack20}</strong><br />
+            <span class="small muted">{d.guru.pack20Sub}</span>
+          </span>
+        </label>
+        <label class="panel flex cursor-pointer items-center gap-3 p-4">
+          <input type="radio" name="pack" value="guru_30" />
+          <span>
+            <strong>{d.guru.pack30}</strong><br />
+            <span class="small muted">{d.guru.pack30Sub}</span>
+          </span>
+        </label>
+      </div>
+
+      <h2 class="mt-8 mb-2">{d.guru.railH2}</h2>
+      <div class="grid gap-3 min-[720px]:grid-cols-2">
+        <label class="panel flex cursor-pointer items-center gap-3 p-4">
+          <input type="radio" name="rail" value="card" checked />
+          <span>
+            <strong>{d.guru.railCard}</strong><br />
+            <span class="small muted">{d.guru.railCardHint}</span>
+          </span>
+        </label>
+        <label class="panel flex cursor-pointer items-center gap-3 p-4">
+          <input type="radio" name="rail" value="crypto" />
+          <span>
+            <strong>{d.guru.railCrypto}</strong><br />
+            <span class="small muted">{d.guru.railCryptoHint}</span>
+          </span>
+        </label>
+      </div>
+
+      <div id="coin-row" class="panel mt-3 p-4" hidden>
+        <label class="block" for="coin-input">{d.guru.coinLabel}</label>
+        <input
+          id="coin-input"
+          class="max-w-[12rem]"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="dash"
+        />
+        <p class="small faint mb-0">{d.guru.coinHint}</p>
+      </div>
+
+      <p class="mt-4">
+        <button id="buy" class="btn" type="button">{d.guru.buyBtn}</button>
+      </p>
+    </div>
+
+    <DepositPanel d={d.pay} />
+
+    <p class="small faint mt-8">
+      <a href={lp(locale, '/gurus')}>{d.guru.back}</a>
+    </p>
+  </div>
+
+  <script>
+    import '../../scripts/analytics.ts'
+    import '../../scripts/guru.ts'
+    import '../../scripts/support.ts'
+  </script>
+</Base>
