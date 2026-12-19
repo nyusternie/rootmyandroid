@@ -59,9 +59,7 @@ standard rerun recovery fired once the box calmed.
 4. **PUSH `68f1381`** (the fdroid verbiage) in the next CI window.
 5. **Owner actions** (nobody else can): `NANOGPT_API_KEY`
    (`wrangler secret put ... --name rootmyandroid-api` — every agent turn
-   503s without it); the r.74 two real purchases (Rootz Lite $2.50 +
-   Guardian Monthly $5) → unblocks the referral ANNOUNCE; the
-   analytics-monitor D1 secret (red since 12-08).
+   503s without it); the analytics-monitor D1 secret (red since 12-08).
 6. **Still queued (roadmap class, not launch-blocking):** the r.16 full
    UI work (the REAL balance chip + PRO state DISPLAYED on the fdroid
    flavor — App.tsx:366 gate; the verbiage half already shipped); the app

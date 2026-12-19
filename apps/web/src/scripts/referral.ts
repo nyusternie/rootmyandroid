@@ -4,8 +4,8 @@
 // client (?code= is a direct-hit fallback). Existing account holders bind
 // via POST /v1/referral/bind with source 'link' — the API owns the
 // referral_code_entered funnel event, the client never duplicates it.
-// New users take the scan/download path and return with a number. The
-// ANNOUNCE is held on r.74: no other page links here yet.
+// New users take the scan/download path and return with a number. No
+// other page links here yet.
 import { bindReferral } from '../lib/api.js'
 
 const codeSpots = Array.from(document.querySelectorAll<HTMLElement>('[data-ref-code]'))

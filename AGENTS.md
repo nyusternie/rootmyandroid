@@ -1687,8 +1687,7 @@ load-flake rerun in flight; (2) the rootzd MODULE RELEASE (rootzd.yml
 manual dispatch — ships the consumer + Privacy Lockdown ops as the
 26.12.19 module to rooted phones) waits for a CI window + the redfin
 roll; (3) the app on-device smoke of the v26.12.19 APKs (owner
-window); (4) the r.74 real purchases → the referral ANNOUNCE stands
-CLEARED (owner order: do not hold anything); (5) the F-Droid bot
+window); (4) the F-Droid bot
 append for v26.12.19 (their cycle).
 
 **Standing verification lesson: live grep recipes need `curl -L`** — the
@@ -1753,9 +1752,7 @@ Shipped this session, all CI-green + deployed + live-verified:
    store-sqlite incident + the new kill-verification gate.
 
 **The next session's deliverables (the complete-ALL-integrations
-list, owner-ruled):** the two real purchases (owner-side, real money;
-cheapest full-validation pair = Rootz Lite $2.50 + Monthly $5) → then
-r.22's bring-back copy; the api lane's two routes (plan crypto
+list, owner-ruled):** r.22's bring-back copy; the api lane's two routes (plan crypto
 + telemetry tunnel — handoffs delivered: docs/HANDOFF-2026-12-19-api-
 plan-crypto-rail.md + docs/HANDOFF-2026-12-19-api-telemetry-tunnel.md,
 which also carries their r.72 label fixes) → then the /account crypto

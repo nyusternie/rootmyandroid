@@ -73,11 +73,7 @@ surfaced honestly before the save fires.
    rootmyandroid-api`. Until it is set, EVERY agent turn answers 503
    `provider_unavailable` (fail-closed; the human chat is unaffected).
    This is the only remaining blocker on the live widget rail.
-2. **The r.74 buy-path verification** — the two real purchases (cheapest
-   full-validation pair: Rootz Lite $2.50 + Guardian Monthly $5), after
-   Steps 1–3 are deployed. Completing it unblocks the referral ANNOUNCE
-   and the triage launch (their sequencing rule, r.74/r.88).
-3. **The analytics-monitor CI secret** (D1-capable) — the monitor has
+2. **The analytics-monitor CI secret** (D1-capable) — the monitor has
    been red on the missing secret since 2026-12-08; your decision.
 
 ## Step 5 — POST-DEPLOY RE-VERIFICATION (web lane, quick)

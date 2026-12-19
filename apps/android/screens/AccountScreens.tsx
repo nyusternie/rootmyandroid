@@ -384,8 +384,8 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
 /** r.38/r.79: the Invite card (referral handoff §4). Self-fetches the
  * referral fields off the account wire (GET /v1/accounts/{n}) — the same
  * panel-local pattern as BackupsPanels. No card while referral_code is
- * null (fail-closed: the API returns null while the salt is unset). The
- * referral ANNOUNCE is HELD on r.74 — nothing drives traffic here yet. */
+ * null (fail-closed: the API returns null while the salt is unset).
+ * Nothing drives traffic here yet. */
 export function InvitePanel({ accountNumber }: { accountNumber: string }) {
   const [fields, setFields] = useState<{ code: string; earned: string } | null>(null);
 

@@ -62,7 +62,7 @@ function accountNumber(): string {
 // The account wire carries referral_code + referral_earned (µGURU string,
 // r.38/r.79): render the Invite card when a code exists (the API returns
 // null while the salt is unset — fail-closed: no code, no card). The
-// referral ANNOUNCE is held on r.74; the card is quiet product surface.
+// card is quiet product surface.
 function syncInvite(data: Record<string, unknown>): void {
   const code = typeof data.referral_code === 'string' && data.referral_code !== '' ? data.referral_code : null
   if (code === null) {
@@ -133,8 +133,8 @@ $('lookup-form').addEventListener('submit', async (e) => {
   }
 })
 
-// Invite card: copy the shareable /r/<code> deep link (marketing HELD on
-// r.74 — the card never announces itself elsewhere).
+// Invite card: copy the shareable /r/<code> deep link (the card never
+// announces itself elsewhere).
 inviteCopy.addEventListener('click', async () => {
   const code = referralCode.textContent?.trim() ?? ''
   if (code === '' || code === '——') return

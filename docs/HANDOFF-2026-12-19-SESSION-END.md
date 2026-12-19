@@ -22,14 +22,7 @@ half, the r.41 prices everywhere.
 
 Ordered by dependency, not size:
 
-1. **The two real purchases** (OWNER-side, real money): the buy path is
-   live-verified to the buyer-approval boundary (real order create,
-   real paypal.com token, honest 422 on unapproved capture) — the last
-   unexercised link is the buyer's click + capture + crediting. Cheapest
-   full-validation pair: **Rootz Lite $2.50 + Monthly $5** (one 30-day
-   term + the aliased monthly plan). After both settle → **r.22's
-   bring-back copy ships** (it waits on exactly this).
-2. **The api lane's two routes** (handoffs delivered, read from their
+1. **The api lane's two routes** (handoffs delivered, read from their
    side): `POST /v1/billing/crypto/checkout` (plan whitelabel crypto —
    docs/HANDOFF-2026-12-19-api-plan-crypto-rail.md) and
    `POST /v1/telemetry` (the GlitchTip tunnel —
@@ -38,7 +31,7 @@ Ordered by dependency, not size:
    MCP tool name). When each lands: the /account crypto entry wires in
    (PayPal + crypto both rails, r.19) and the crash lane goes live
    (the web half is shipped + inert).
-3. **BE-1** (the api lane's queue — chat agents backend; needs
+2. **BE-1** (the api lane's queue — chat agents backend; needs
    `wrangler secret put NANOGPT_API_KEY` at switch-on): when it lands,
    the widget tabs' agent turns go live end-to-end (today the agent
    surface degrades 404 → collapse by design).
