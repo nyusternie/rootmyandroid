@@ -137,3 +137,32 @@ owns the appends in THEIR repo; our copy is only the gate's format subject).
 5. Accountability review ordered by the owner after the release cut —
    priority-drift (web forensics during an F-Droid-first order) and the
    unprompted MR prep are the two on record this session.
+
+## 6. Post-cut updates (same night)
+
+- **Discipline block LANDED**: the owner approved five hard blocks and they
+  now live in the GLOBAL Pi-harness AGENTS.md as §9 (9.1 PRIORITY LOCK,
+  9.2 HOLDS ARE TOTAL, 9.3 PREPARATION IS ACTION, 9.4 ANSWER FIRST, 9.5 NO
+  INVENTED ESTIMATES — owner order 2026-12-20). They bind every lane,
+  every session, every project.
+- **AI-turns phase**: the test account's GURU balance was adjusted to
+  **1.337 GURU** (owner, 2026-12-20 — down from 100, "too much for
+  testing"). Account carries Rootz PRO ×365d; relay lane up on
+  `aa95e62b…` + heartbeat live — the phase is ready when ordered.
+- **Admin-reply trap (explicit)**: the next F-Droid index deploy may serve
+  **26.12.17 first** (it lacks the scan fix — the fix rides 26.12.20). The
+  reporter's "fix shipped" reply in `35161ff2…` MUST wait until the STORE
+  (not GitHub) serves 26.12.20 — verify with
+  `node apps/android/tools/check-fdroid-public.mjs` before the admin lane
+  fires it.
+- **fdroid-flavor smoke**: the appstore flavor was smoked on redfin (scan,
+  share `/r/` chooser, Relay lanes panel, Switch no-op). The fdroid flavor
+  (everything-free copy, same surfaces) is an OPTIONAL swap-install —
+  ~10 min, same signature, phone window permitting.
+- **The bot-lane economics (owner Q&A, same night)**: an MR would only
+  accelerate the metadata append — the store arrival gates on F-Droid's
+  own build + deploy cycles, untouched by either lane. The bot qualified
+  (proven appends 26.12.3/26.12.17; it beat our 62803). Bot appends
+  newest-only at pass time: 26.12.9 and 26.12.19 are skipped forever —
+  acceptable (cumulative supersets); the MR lane stays reserved for
+  catch-this-deploy emergencies.

@@ -1625,6 +1625,59 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
+## SESSION STATE 2026-12-20 — RELEASE-CUT NIGHT: v26.12.20 CUT + LIVE; module rolled; the E2E train DONE; the discipline block LANDED
+
+**Read docs/HANDOFF-2026-12-20-RELEASE-CUT-SESSION.md FIRST — the full
+record + the open-item queue.** Post-launch-gap session, owner-mission
+complete:
+
+1. **The relay blocker was a stale marriage, not a dropped device row** —
+   the daemon was married since 11-28 to an abandoned account while grants
+   landed on the current one. Fresh-identity re-pair: device
+   `aa95e62b5fcf916a…` (old `4a53a0d1…` row abandoned); E2E probe
+   `uid=0(root)` through production.
+2. **The account-switch wave SHIPPED, all three surfaces**: rootzd
+   `account <16 digits>` op (pair-first-then-commit, archive-never-delete,
+   DESTRUCTIVE-class, never relay-approvable), Rootz APK Switch flow
+   (RelayIdentity.archiveForSwitch), main-app Device-hub Relay lanes panel
+   (RootzdLaneModule, marriage visible + mismatch warning). Verified live
+   on redfin both paths: the honest no-op `already paired to this account
+   — nothing to switch`.
+3. **v26.12.20 RELEASED** (tag `5d4fca8`, android.yml green, both APKs on
+   the release — fdroid asset sha256 `b3c23b3d…`); carries the scan
+   honesty fix (the 10-day F-Droid all-unknown report — reason wire +
+   honest failure state), the share sheet with the live
+   `/r/<referral-code>` link (chooser-verified on-device), the Relay lanes
+   panel, the widget "Resident Gurus" rename + the 24-hour human-reply
+   note (deployed LIVE).
+4. **rootzd module v26.12.20/11 BUILT + PUBLISHED + ROLLED + VERIFIED** on
+   redfin (zip sha256 `9ebef8f0…`): carries the account op + the
+   command-rail canonical-form gate (the CO-SIGN guard-finding fix —
+   backslash/control-byte lines refused on FORM before the guard;
+   rail-only, interactive fall-through preserved). fdroid-gate on the tag
+   fixed (namecheap runner lacked python3-venv; rerun GREEN).
+5. **F-Droid: the BOT lane (owner ruling — no MR; the bot beat our 62803
+   last cycle).** The bot appends newest-only (~daily pass; 26.12.9 and
+   26.12.19 are skipped forever — fine, every release is a cumulative
+   superset); store arrival 1–3 days on their build+deploy cycles.
+   **TRAP for the admin lane: the reporter's "fix shipped" reply waits
+   until the STORE serves 26.12.20 — the next deploy may serve 26.12.17
+   first (it lacks the scan fix).**
+6. **AGENT DISCIPLINE — the owner's five hard blocks are NOW GLOBAL LAW**:
+   Pi-harness AGENTS.md §9 (9.1 PRIORITY LOCK, 9.2 HOLDS ARE TOTAL, 9.3
+   PREPARATION IS ACTION, 9.4 ANSWER FIRST, 9.5 NO INVENTED ESTIMATES —
+   owner order 2026-12-20). They bind every lane and session.
+7. **AI-turns phase READY**: account carries Rootz PRO ×365d; test GURU
+   balance adjusted to 1.337 (owner, 2026-12-20 — was 100, "too much for
+   testing"); relay lane up (`aa95e62b…`), heartbeat live.
+
+**Open**: webhost runner DEAD (infra — the version-bump Web CI died
+mid-job after tests passed; restart + rerun when the owner re-opens web
+work); fdroid-flavor APK smoke (appstore flavor smoked — fdroid flavor
+optional, phone window permitting); bot watch; the api-lane live rail
+FORM probe (one mangled line via queueDeviceRun → must complete
+refused-form); the owner's accountability review.
+
 ## SESSION STATE 2026-12-20 — LAUNCH DAY: the web lane is 100% SHIPPED + DEPLOYED; the api lane is mid-CI; ONE commit sits local
 
 **Read docs/HANDOFF-2026-12-20-SESSION-END.md FIRST — the full session

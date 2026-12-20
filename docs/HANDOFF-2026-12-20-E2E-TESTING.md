@@ -1,5 +1,14 @@
 # HANDOFF 2026-12-20 — END-TO-END TESTING SESSION: the complete state + the test plan
 
+> **STATUS 2026-12-20 (release-cut night): this mission is COMPLETE** —
+> the relay lane re-paired + verified E2E (`aa95e62b…`, probe uid=0), the
+> module v26.12.20 rolled, the queued-command proof co-signed, the
+> account-switch wave shipped on all three surfaces, and v26.12.20
+> released (app + module). The full completion record:
+> docs/HANDOFF-2026-12-20-RELEASE-CUT-SESSION.md — read THAT first now.
+> This doc remains the working brief for the remaining AI-turns phase
+> (account ready; test GURU balance now 1.337).
+
 To: the next session (fresh context). From: the 2026-12-19/20 launch-day
 session. The AGENTS.md SESSION STATE 2026-12-20 + POST-LAUNCH NIGHT
 blocks are the summary; this doc is the working brief.
