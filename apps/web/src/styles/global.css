@@ -497,6 +497,12 @@ html[data-theme='light'] {
   .small {
     @apply text-[0.85rem];
   }
+  /* The numbered scan-flow step headings: the step number is the anchor
+     — highlighted (primary) at exactly 2x the .panel h2 size (owner order
+     2026-12-20: "highlight the number and double its font size"). */
+  .step-num {
+    @apply text-[2.3rem] leading-none text-accent;
+  }
   .faint {
     @apply text-faint;
   }
