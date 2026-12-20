@@ -71,7 +71,8 @@ export function AccountPanels({
   onUsageConsentChange?: (on: boolean) => void;
 }) {
   const m3 = useM3(); // M3 scheme role values (tone colors)
-  const storage = useStorage();
+  // Device storage is NOT read here anymore (owner order 2026-12-20:
+  // wrong section) — the BackupsPanels' full StatFs panel owns it.
   // Telemetry consent state (posture A, owner rulings 2026-12-15):
   // two INDEPENDENT toggles, default OFF on every flavor, read from the
   // prefs at mount. Crash arming goes through the native module; usage
@@ -157,9 +158,11 @@ export function AccountPanels({
       </Text>
       <Panel title="Your account">
         {/* Real stored number (or "—" when none exists yet) — never a
-            transplanted literal (F-Droid gates 5 + 9). */}
+            transplanted literal (F-Droid gates 5 + 9). Device storage
+            moved OUT 2026-12-20 (owner: wrong place) — it was a strict
+            subset duplicate of the Backups section's full
+            Used/Free/Total StatFs panel, its natural home. */}
         <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
-        <Row label="Device storage used" value={storage ? fmtBytes(storage.used_bytes) : '—'} />
       </Panel>
       <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
         {accountNumber
@@ -212,13 +215,19 @@ export function AccountPanels({
           <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
             Prepaid time — stack top-ups anytime, never auto-renews.
           </Text>
-          {PLAN_CATALOG.map((plan) => (
-            <Panel key={plan.id} title={`${plan.label} — ${plan.price} / ${plan.period}`}>
-              {plan.features.map((feature) => (
-                <Row key={feature} label="•" value={feature} />
-              ))}
-            </Panel>
-          ))}
+          {/* Plan catalog, decluttered (owner order 2026-12-20: the
+              per-plan feature lists were cluttering the screen): one row
+              per plan — name, price, term. Feature details live on the
+              web pricing page (plain-text direction, r.15 — the app never
+              ships billing or tappable payment links). */}
+          <Panel title="Plans">
+            {PLAN_CATALOG.map((plan) => (
+              <Row key={plan.id} label={plan.label} value={`${plan.price} / ${plan.period}`} />
+            ))}
+          </Panel>
+          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+            Compare plans and features: https://rootmyandroid.com/pricing
+          </Text>
           <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={createAccount} />
           <Text className="mt-3.5 text-bodySmall text-outline">
             Top up on the web: visit https://rootmyandroid.com/account —
