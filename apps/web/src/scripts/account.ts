@@ -91,7 +91,9 @@ createBtn.addEventListener('click', async () => {
     if (res.ok && res.data?.account_number) {
       numberInput.value = res.data.account_number
       try {
-        localStorage.setItem(LS_ACCOUNT, res.data.account_number)
+        // The shared key is bare-digits (every reader tests /^\d{16}$/);
+        // the API returns the number space-formatted.
+        localStorage.setItem(LS_ACCOUNT, res.data.account_number.replace(/\D/g, ''))
       } catch {
         // storage unavailable — the number stays on screen only
       }
@@ -117,7 +119,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
     const res = await getAccount(accountNumber())
     if (res.ok) {
       try {
-        localStorage.setItem(LS_ACCOUNT, accountNumber())
+        localStorage.setItem(LS_ACCOUNT, accountNumber().replace(/\D/g, ''))
       } catch {
         // storage unavailable — the lookup still renders
       }
@@ -251,6 +253,7 @@ if (paymentParam) {
 // all.
 const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
 if (/^\d{16}$/.test(storedAccount)) {
-  numberInput.value = storedAccount
+  // Display in the spaced 4-4-4-4 form; the stored key is bare digits.
+  numberInput.value = storedAccount.replace(/(.{4})(?=.)/g, '$1 ')
   $('lookup-form').dispatchEvent(new Event('submit', { cancelable: true }))
 }

@@ -147,7 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const list: GuardianDevice[] = res.data?.devices ?? []
         setDevices(list)
         loadedAccount = account
-        localStorage.setItem(LS_ACCOUNT, account)
+        // The shared key is bare-digits (every reader tests /^\d{16}$/).
+        localStorage.setItem(LS_ACCOUNT, account.replace(/\D/g, ''))
         if (deviceSelect.value) localStorage.setItem(LS_DEVICE, deviceSelect.value)
         void loadApp()
       } else if (res.status === 404 && res.data?.error === 'account_not_found') {

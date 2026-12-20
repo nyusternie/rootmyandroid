@@ -58,7 +58,7 @@ const shareText = 'Scan your Android device right in your browser — free, no i
     <div id="error" class="notice notice-warn" hidden></div>
 
     <div class="panel" id="connect-panel">
-      <h2><span class="step-num">1</span> · Connect Your Device</h2>
+      <h2>Step <span class="step-num">#1</span> · Connect Your Device</h2>
       <p class="small muted">On the Android device:</p>
       <ol class="small muted">
         <li>Enable <strong>Developer options</strong> (Settings → About phone → tap “Build number” 7 times).</li>
@@ -76,7 +76,7 @@ const shareText = 'Scan your Android device right in your browser — free, no i
     </div>
 
     <div class="panel" id="status" hidden>
-      <h2><span class="step-num">2</span> · Scanning</h2>
+      <h2>Step <span class="step-num">#2</span> · Scanning</h2>
       <ul id="progress" class="m-0 list-none space-y-[0.35rem] p-0 text-[0.85rem] text-dim"></ul>
     </div>
 
@@ -118,11 +118,12 @@ const shareText = 'Scan your Android device right in your browser — free, no i
           the free-scan funnel + the referral scan-milestone hook; owner
           ruling A, 2026-12-20). */}
       <div id="save-panel" class="panel animate-scan-in [animation-delay:0.25s] motion-reduce:animate-none" hidden>
-        <h2><span class="step-num">3</span> · Create a NEW Account + Save Your Report</h2>
+        <h2>Step <span class="step-num">#3</span> · Create a NEW Account + Save Your Report</h2>
         <p class="small muted">
-          The account number below is ready for you — saved from this device
-          or freshly generated. Saving adds this report to it, free. Keep the
-          number somewhere safe: it is the only way back into the account.
+          The number below is your account — saved from this device or
+          created for you automatically. Saving adds this report to it, free.
+          Keep the number somewhere safe: it is the only way back into the
+          account.
         </p>
         <div class="stack mt-2">
           <input
@@ -140,15 +141,10 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         <p id="save-msg" class="small mt-2 mb-0" hidden></p>
       </div>
 
-      <div id="scan-cta" class="panel flex flex-wrap items-center justify-between gap-[1rem] animate-scan-in [animation-delay:0.3s] motion-reduce:animate-none" hidden>
-        <span>Create an account to save this result and unlock PRO.</span>
-        <a class="btn" href="/account" data-rma-event="post_scan_cta">Create your account</a>
-      </div>
-
       {/* Section 4 of the scan flow: the custom-ROM catalog (/roms) as the
           natural next step after a saved report. */}
       <div id="rom-catalog" class="panel animate-scan-in [animation-delay:0.35s] motion-reduce:animate-none" hidden>
-        <h2><span class="step-num">4</span> · Browse the ROM Catalog</h2>
+        <h2>Step <span class="step-num">#4</span> · Browse the ROM Catalog</h2>
         <p class="small muted">
           A curated catalog of custom ROMs — LineageOS, GrapheneOS, and more —
           with official sources and device support. See what your device can

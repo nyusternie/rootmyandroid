@@ -292,6 +292,10 @@ saveBtn.addEventListener('click', () => {
   })()
 })
 
+function spacedAccount(digits: string): string {
+  return digits.replace(/(.{4})(?=.)/g, '$1 ')
+}
+
 async function ensureSaveAccountNumber(): Promise<void> {
   let stored = ''
   try {
@@ -300,26 +304,27 @@ async function ensureSaveAccountNumber(): Promise<void> {
     /* storage unavailable — fall through to a fresh mint */
   }
   if (/^\d{16}$/.test(stored)) {
-    saveAccountInput.value = stored
+    saveAccountInput.value = spacedAccount(stored)
+    saveSay('Using the account saved on this device.', true)
     return
   }
   try {
     const res = await createAccount()
-    const number = res.ok ? (res.data?.account_number ?? '') : ''
+    // The API returns the number space-formatted ("1234 5678 9012 3456" —
+    // formatAccountNumber, api src/lib/accounts.js); the shared key and
+    // the 16-digit test are bare-digits, so normalize before both.
+    const number = res.ok ? String(res.data?.account_number ?? '').replace(/\D/g, '') : ''
     if (!/^\d{16}$/.test(number)) throw new Error('mint failed')
-    saveAccountInput.value = number
+    saveAccountInput.value = spacedAccount(number)
     try {
       localStorage.setItem('rma.guardian.account', number)
     } catch {
       /* storage unavailable — the number is in the field for this visit */
     }
-    // The mint gave this visitor an account: the "Create an account"
-    // CTA is now stale — hide it for signed-in visitors (r.21 logic).
-    try {
-      $('scan-cta').hidden = true
-    } catch {
-      /* missing CTA — nothing to hide */
-    }
+    saveSay(
+      'Created a new account for you — the number above is yours. Keep it somewhere safe: it is the only way back in.',
+      true,
+    )
   } catch {
     saveSay(
       'Could not generate an account number automatically — type your own number, or retry after checking your connection.',
@@ -408,22 +413,16 @@ function renderReport(report: ScanReport): void {
     )
     .join('')
 
-  // r.21 (2026-12-15): the account-creation CTA fires after a successful
-  // scan — but only for visitors who are not signed in yet (a stored
-  // account number means the save path is already available to them).
-  const scanCta = $('scan-cta')
-  try {
-    scanCta.hidden = /^\d{16}$/.test(localStorage.getItem('rma.guardian.account') ?? '')
-  } catch {
-    scanCta.hidden = false // storage unavailable — show the CTA anyway
-  }
   // The save flow is available to every visitor; the account field is
   // NEVER empty (owner order 2026-12-20): a stored number prefills it
   // (r.67), and a visitor with none gets a freshly generated account
   // minted through the API at the moment the save panel appears — the
   // number only exists once the server assigns it, so the mint is the
-  // only honest "auto-generate". A failed mint leaves the field to the
-  // visitor with a visible note; the save validation still guards it.
+  // only honest "auto-generate". No "Create your account" CTA exists
+  // (same owner order: just do it automatically, then show them the
+  // number; account switching lives on the Account screen). A failed
+  // mint leaves the field to the visitor with a visible note; the save
+  // validation still guards it.
   savePanel.hidden = false
   romCatalog.hidden = false
   void ensureSaveAccountNumber()
