@@ -1752,12 +1752,21 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   402 plan_required its own state + /pricing CTA, 404-only fallback,
   /pricing carries the Harness in all four locales; live recipes
   `curl -sL` — "heartbeat is free" 0, "Rootz Lite or Rootz Pro" 5,
-  "On-device AI" 4). (2) The /scan owner adjustments (fa8d837 — save
-  panel "3 · Create a NEW Account + Save Your Report", the account
-  field NEVER empty: stored prefill OR a freshly API-minted number at
-  panel reveal, "4 · Browse the ROM catalog" section linking /roms,
-  "What the scan does" as bullet lists; the mint logic verified in the
-  live bundle). (3) **THE M3 MIGRATION (7f5530e, owner order via the
+  "On-device AI" 4). (2) The /scan owner adjustments, then REWORKED
+  to the final automatic-account ruling the same night (fa8d837 +
+  8a6c726 + a82539a + d4bd576): the account field is NEVER empty —
+  stored prefill OR a freshly API-minted number THE MOMENT the scan
+  completes, NO "Create your account" button (owner: the scan is THE
+  recommended way to get an account; /account is the manual
+  alternative), the number shown + a "Created a new account for you"
+  line; "Step #N · Title Case" headings with the #N doubled +
+  primary (.step-num); ONE ROM-catalog surface (the Next-steps
+  duplicate removed); "What the scan does" as bullet lists. LIVE BUG
+  fixed (owner-caught): the API returns account_number
+  space-formatted — the mint's bare-16 test rejected every successful
+  mint; now digit-normalized, displayed 4-4-4-4, stored bare (the
+  shared-key writers on account.ts/app-detail.ts normalized the same
+  night). (3) **THE M3 MIGRATION (7f5530e, owner order via the
   admin handoff docs/HANDOFF-2026-12-20-web-m3-tailwind.md)** — the
   site rides the app's M3 system: full m3Dark/m3Light role set verbatim
   from packages/shared/src/theme.ts under canonical names, legacy
