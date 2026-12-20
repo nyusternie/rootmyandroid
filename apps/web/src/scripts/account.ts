@@ -239,3 +239,18 @@ const paymentParam = q.get('payment')
 if (paymentParam) {
   location.replace(`/account/payment/${encodeURIComponent(paymentParam)}`)
 }
+
+// r.67 parity with the scan page's prefilled save panel: restore the
+// saved account number on load and auto-run the lookup. The page wrote
+// the number to the shared key (rma.guardian.account) on every create
+// and lookup but never read it back — one-way persistence, fixed per
+// owner order 2026-12-20 ("SHOULDN'T IT SAVE!!"). The lookup is fired
+// by a cancelable submit event on the existing form — the pinned DOM
+// lib types predate requestSubmit (run 50599339146, ts(2349)), and a
+// synthetic event rides the exact hand-typed path, preventDefault and
+// all.
+const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
+if (/^\d{16}$/.test(storedAccount)) {
+  numberInput.value = storedAccount
+  $('lookup-form').dispatchEvent(new Event('submit', { cancelable: true }))
+}
