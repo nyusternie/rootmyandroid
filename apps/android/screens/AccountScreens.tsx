@@ -1,16 +1,17 @@
 /**
- * apps/android/screens/AccountScreens.tsx — the Account tab: the account
- * panels (number, plan top-ups), the encrypted-backups section, and the
- * paired-devices section, merged into one screen in the hub-shell split
- * (owner order 2026-11-29). The header profile-button modal reuses
- * AccountPanels; every moved body is verbatim from App.tsx (only the
- * per-section ScreenTitles collapsed into the one tab title).
+ * apps/android/screens/AccountScreens.tsx — the account surface: the
+ * account panels (number, GURU wallet, plans), the encrypted-backups
+ * section, the invite panel, and the paired-devices section — rendered
+ * inside the header profile-modal (owner order 2026-12-20: the Account
+ * TAB is REMOVED — 3-tab bar; the profile modal absorbs Invite/Backups/
+ * Devices and hosts the direct re-entry field). Every moved body is
+ * verbatim from App.tsx (hub-shell split 2026-11-29).
  *
  * @format
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, Share, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Modal, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
@@ -22,7 +23,6 @@ import {
   PrimaryButton,
   GhostButton,
   Row,
-  ScreenTitle,
   fmtBytes,
   formatAccount,
   useM3,
@@ -36,7 +36,6 @@ import {
   writeUsageConsent,
 } from '../telemetry';
 import { backupExpiryHoursLeft, formatGuruUsd, maskAccountTail, parseReferralFields } from '../apps';
-import backupsTitle from '../assets/backups-title.json';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
  * API 2026-11-20: created_at, device_label, kind, r2_key, size_bytes — there
@@ -166,6 +165,9 @@ export function AccountPanels({
   const [ok, setOk] = useState(false);
   // Open plan detail sheet (owner-approved 2026-12-20): null = closed.
   const [detailPlan, setDetailPlan] = useState<PlanCatalogEntry | null>(null);
+  // Direct re-entry input (owner order 2026-12-20: the number field MUST
+  // also be on the Account/Profile surface, not only the scan-sync panel).
+  const [entryNumber, setEntryNumber] = useState('');
   // Create-new-account confirmation (owner incident 2026-12-20: the button
   // fired instantly and replaced the stored number with NO warning — every
   // consequential action gets a ConfirmSheet per the 2026-11-29 ruling).
@@ -201,6 +203,23 @@ export function AccountPanels({
     }
   };
 
+  // Direct re-entry (owner order 2026-12-20): adopt an EXISTING number —
+  // digits-only after stripping, 16 required, fail-closed with the same
+  // honest error text as the scan-sync path. Only shown when no account
+  // is stored, so this can never silently replace one.
+  const useExistingAccount = () => {
+    const digits = entryNumber.replace(/\D/g, '');
+    if (!/^\d{16}$/.test(digits)) {
+      setOk(false);
+      setMsg('That does not look like a valid 16-digit account number.');
+      return;
+    }
+    setEntryNumber('');
+    onAccountChange(digits);
+    setOk(true);
+    setMsg('Account connected.');
+  };
+
   // r.15 (owner ruling 2026-12-15): NO tappable payment links in-app —
   // store policies ban direct links to outside payment. The direction is
   // PLAIN TEXT only (rendered below); the app never handles payment
@@ -219,11 +238,30 @@ export function AccountPanels({
             subset duplicate of the Backups section's full
             Used/Free/Total StatFs panel, its natural home. */}
         <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
+        {/* Direct re-entry (owner order 2026-12-20): the number field
+            lives here too, not only in the scan-sync panel. Shown ONLY
+            when no account is stored — replacing an existing number is
+            the gated Create-new flow's business, never a bare input. */}
+        {!accountNumber && (
+          <>
+            <TextInput
+              className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+              placeholder="1234 5678 9012 3456"
+              placeholderTextColor={m3.onSurfaceVariant}
+              keyboardType="number-pad"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={entryNumber}
+              onChangeText={setEntryNumber}
+            />
+            <PrimaryButton label="Use this account" onPress={useExistingAccount} />
+          </>
+        )}
       </Panel>
       <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
         {accountNumber
           ? 'This number is the only credential — it cannot be recovered. It stays on this device.'
-          : 'No account connected yet. Create one below, or enter your 16-digit number when syncing an audit from the Scan tab.'}
+          : 'No account connected yet. Paste an existing 16-digit number above, or create one below.'}
       </Text>
       {msg ? (
         <Text className="mb-3 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
@@ -599,40 +637,3 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
 }
 
 
-/** The Account tab: one title over the three sections (account + backups +
- * paired devices). */
-export function AccountTabScreen({
-  accountNumber,
-  onAccountChange,
-  devices,
-  guruBalance,
-  planDays,
-  onPair,
-  onRemove,
-  onUsageConsentChange,
-}: {
-  accountNumber: string;
-  onAccountChange: (raw: string) => void;
-  devices: PairedDevice[];
-  guruBalance?: string | null;
-  planDays?: { label: string; value: string }[] | null;
-  onPair: () => void;
-  onRemove: (id: string) => void;
-  onUsageConsentChange?: (on: boolean) => void;
-}) {
-  return (
-    <View>
-      <ScreenTitle title="Account" animation={backupsTitle} />
-      <AccountPanels
-        accountNumber={accountNumber}
-        onAccountChange={onAccountChange}
-        guruBalance={guruBalance}
-        planDays={planDays}
-        onUsageConsentChange={onUsageConsentChange}
-      />
-      <InvitePanel accountNumber={accountNumber} />
-      <BackupsPanels accountNumber={accountNumber} />
-      <DevicesPanels devices={devices} onPair={onPair} onRemove={onRemove} />
-    </View>
-  );
-}

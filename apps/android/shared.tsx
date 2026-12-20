@@ -48,10 +48,12 @@ import {
   type VpnStats,
 } from './apps';
 
-/** Bottom-nav destinations (owner order 2026-11-29: Scan · Device · Files ·
- * Account — the fixed 4-tab hub shell; new features land as Device-hub
+/** Bottom-nav destinations (owner order 2026-11-29: the fixed 4-tab hub
+ * shell; AMENDED 2026-12-20 — the Account TAB is REMOVED, 3 tabs: Scan ·
+ * Device · Files; the account surface is the header profile modal, opened
+ * by the GURU chip and the profile icon. New features land as Device-hub
  * tiles, never as new tabs). */
-export type Tab = 'scan' | 'device' | 'files' | 'account';
+export type Tab = 'scan' | 'device' | 'files';
 
 /** Device-tab sub-screens: the hub grid opens any of these full screens;
  * each carries its own "‹ Device" back row. */

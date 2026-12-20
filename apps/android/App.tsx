@@ -86,7 +86,7 @@ import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import { FilesScreen } from './screens/FilesScreen';
-import { AccountTabScreen, AccountPanels } from './screens/AccountScreens';
+import { AccountPanels, BackupsPanels, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { AuditModule } from './shared';
 import { formatGuruBalance, formatPlanDays, parseAccountState } from './apps';
 // First-party telemetry (rulings 2026-12-15): pure sink + consent state
@@ -409,7 +409,7 @@ function App() {
           {tab === 'device' && deviceScreen === 'hub' && (
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}
-              openTab={(t) => setTab(t)}
+              openTab={(t) => { if (t === 'account') setAccountOpen(true); else setTab(t); }}
               accountNumber={accountNumber}
             />
           )}
@@ -435,34 +435,20 @@ function App() {
             <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootrom' && (
-            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(t) => setTab(t)} />
+            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(t) => { if (t === 'account') setAccountOpen(true); else setTab(t); }} />
           )}
           {tab === 'files' && <FilesScreen />}
-          {tab === 'account' && (
-            <AccountTabScreen
-              accountNumber={accountNumber}
-              onAccountChange={persistAccount}
-              devices={pairedDevices}
-              guruBalance={guruBalance}
-              planDays={planDays}
-              onPair={() => openQrScan(true)}
-              onRemove={removeDevice}
-              onUsageConsentChange={(on) => {
-                usageConsentRef.current = on;
-              }}
-            />
-          )}
         </ScrollView>
 
-        {/* The FIXED 4-tab shell (owner order 2026-11-29): Scan · Device ·
-            Files · Account — new features become Device-hub tiles, never
-            new tabs. */}
+        {/* The 3-tab shell (owner order 2026-12-20: the Account TAB is
+            REMOVED; the account surface is the header profile modal —
+            opened by the GURU chip and the profile icon). New features
+            become Device-hub tiles, never new tabs. */}
         {/* M3 navigation-bar band: surfaceContainer, no top border. */}
         <View className="flex-row bg-surfaceContainer">
           <TabButton label="Scan" icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label="Device" icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label="Files" icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
-          <TabButton label="Account" icon="devices" active={tab === 'account'} onPress={() => setTab('account')} />
         </View>
 
         <Modal
@@ -489,6 +475,16 @@ function App() {
                 onUsageConsentChange={(on) => {
                   usageConsentRef.current = on;
                 }}
+              />
+              {/* Owner order 2026-12-20: the Account TAB is gone; the
+                  profile modal absorbs the tab's panels — Invite,
+                  Backups, Devices — in the tab's order. */}
+              <InvitePanel accountNumber={accountNumber} />
+              <BackupsPanels accountNumber={accountNumber} />
+              <DevicesPanels
+                devices={pairedDevices}
+                onPair={() => openQrScan(true)}
+                onRemove={removeDevice}
               />
             </ScrollView>
           </SafeAreaView>
