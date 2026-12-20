@@ -15,6 +15,7 @@ const common = {
   navRoms: 'ROMs',
   navGurus: 'Gurus',
   navScan: 'Scan NOW!',
+  navAccount: 'My Account',
   navMenu: 'Menu',
   // aria-label of the language switcher (header + footer).
   langLabel: 'Language',
@@ -25,6 +26,7 @@ const common = {
   footerResources: 'Resources',
   footerModels: 'Models',
   footerLegal: 'Legal',
+  footerAccount: 'My Account',
   footerScan: 'Scan',
   footerGuides: 'Guides',
   footerCommandGuard: 'CommandGuard',

@@ -103,6 +103,7 @@ const footerIcons: Record<string, string> = {
   privacy: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   refunds: '<path d="M4 12a8 8 0 1 0 2.3-5.7M6 3v4h4"/>',
   commandGuard: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-3.5"/>',
+  account: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
 }
 ---
 
@@ -287,6 +288,12 @@ const footerIcons: Record<string, string> = {
           <a class="hidden min-[560px]:inline" href={lp(locale, '/guides')}>{d.common.navGuides}</a>
           <a class="hidden min-[560px]:inline" href={lp(locale, '/roms')}>{d.common.navRoms}</a>
           <a class="hidden min-[560px]:inline" href={lp(locale, '/the-gurus')}>{d.common.navGurus}</a>
+          {/* Featured account button (owner order 2026-12-20: "a FEATURED
+              BUTTON IN THE HEADER, SAME AS SCAN" — /account had no nav
+              surface anywhere). Same button system, the tonal analog
+              beside Scan's filled primary; the narrow-screen menu below
+              carries it under 560px. */}
+          <a class="btn btn-sm hidden min-[560px]:inline-block" href={lp(locale, '/account')}>{d.common.navAccount}</a>
           <a class="btn btn-primary btn-sm" href={lp(locale, '/scan')}>{d.common.navScan}</a>
           {/* Narrow-screen menu (owner request 2026-11-24): the three text
               links move into a zero-JS <details> dropdown so the brand no
@@ -303,6 +310,7 @@ const footerIcons: Record<string, string> = {
             <div
               class="absolute right-0 z-50 mt-[0.45rem] w-[11rem] rounded-[0.6rem] border border-line bg-raise p-[0.35rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
             >
+              <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/account')}>{d.common.navAccount}</a>
               <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/guides')}>{d.common.navGuides}</a>
               <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/roms')}>{d.common.navRoms}</a>
               <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/the-gurus')}>{d.common.navGurus}</a>
@@ -351,6 +359,7 @@ const footerIcons: Record<string, string> = {
         </div>
         <nav class="footer-col" aria-label={d.common.footerProduct}>
           <h2>{d.common.footerProduct}</h2>
+          <a href={lp(locale, '/account')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.account} />{d.common.footerAccount}</a>
           <a href={lp(locale, '/scan')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.scan} />{d.common.footerScan}</a>
           <a href={lp(locale, '/rootz')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.rootz} />{d.common.footerRootz}</a>
           <a href={lp(locale, '/guardian-angel')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.guardian} />{d.common.footerGa}</a>

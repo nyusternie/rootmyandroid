@@ -10,6 +10,7 @@ const common: typeof en = {
   navRoms: 'Прошивки',
   navGurus: 'Gurus',
   navScan: 'Сканировать',
+  navAccount: 'Мой аккаунт',
   navMenu: 'Меню',
   langLabel: 'Язык',
   footerTagline:
@@ -18,6 +19,7 @@ const common: typeof en = {
   footerResources: 'Ресурсы',
   footerModels: 'Модели',
   footerLegal: 'Правовая информация',
+  footerAccount: 'Мой аккаунт',
   footerScan: 'Сканирование',
   footerGuides: 'Гайды',
   footerCommandGuard: 'CommandGuard',

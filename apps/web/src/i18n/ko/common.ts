@@ -9,6 +9,7 @@ const common: typeof en = {
   navRoms: '롬',
   navGurus: 'Gurus',
   navScan: '지금 스캔',
+  navAccount: '내 계정',
   navMenu: '메뉴',
   langLabel: '언어',
   footerTagline:
@@ -17,6 +18,7 @@ const common: typeof en = {
   footerResources: '리소스',
   footerModels: '모델',
   footerLegal: '법적 정보',
+  footerAccount: '내 계정',
   footerScan: '스캔',
   footerGuides: '가이드',
   footerCommandGuard: 'CommandGuard',
