@@ -65,6 +65,32 @@ the mint logic present in the shipped bundle
 (`scan.astro_astro_type_script_index_0_lang.CyPQShYo.js` carries the
 "Could not generate an account number" failure path).
 
+### 2a. The /scan rework rulings (owner orders, later the same night)
+
+- **The automatic account (verbatim ruling):** AS SOON AS THE SCAN
+  COMPLETES, if the visitor has no saved account number, one is
+  generated for them automatically — NO button; the scan is THE
+  recommended way to get an account. The Account page stays the
+  manual alternative. The "Create your account" CTA panel +
+  `post_scan_cta` are GONE. Shipped at `d4bd576` (live: CTA 0 hits,
+  mint + status lines in the bundle).
+- **THE LIVE BUG the owner caught:** the API returns `account_number`
+  space-formatted (`formatAccountNumber`, "1234 5678 9012 3456") —
+  the mint's `/^\d{16}$/` test rejected every SUCCESSFUL mint as a
+  failure, so the field stayed empty and the failure note showed. The
+  response is now digit-normalized; the number displays 4-4-4-4 and
+  stores bare (the shared-key convention, every reader tests bare
+  digits). The same latent family fixed at every writer: account.ts
+  create + lookup, app-detail.ts; account.ts restore displays spaced.
+- **Heading format (owner order):** "Step #1 · Connect Your Device" —
+  Title Case ×4 steps, the "#N" doubled + primary via `.step-num`
+  (`text-[2.3rem]` = exactly 2× the `.panel h2` size).
+- **ROM-catalog dedup (owner order):** the old "Browse the ROM
+  catalog" entry inside the report's Next steps is GONE (scan-report.ts
+  `nextSteps` — unlocked devices now get "What is rooting?" only);
+  the dedicated "Step #4 · Browse the ROM Catalog" section is the only
+  ROM surface (live: bundle label 0, HTML heading 1).
+
 ## 3. THE M3 MIGRATION (commit `7f5530e`) — the main event
 
 Owner order 2026-12-20 (admin handoff): the site on Material 3, 100%
