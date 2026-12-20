@@ -8,9 +8,13 @@ during the owner's own live end-to-end test of the launched product.
 
 > "saving our Scan has NOTHING to do with Guardian
 > if it's gated, it MUST be gated against Roots LITE/PRO"
+>
+> "let's allow Rootz LITE to save their scans" (same session, 2026-12-20)
 
 The web /scan "Save this report" flow is a ROOTZ-lane feature. It must be
 gated on **rootz_lite / rootz_pro** credit days — never on Guardian plans.
+BOTH Rootz tiers unlock it (owner-ruled): any account with days in either
+`credit_days_rootz_lite` or `credit_days_rootz_pro` saves.
 
 ## 2. What the API currently does (read from your src, 2026-12-20)
 
@@ -55,8 +59,8 @@ account number lives in chat/ops only per repo rule 3a):
 1. Does the re-gated save also drop the `consentActive` check for
    audit_type `device`? (Our reading: it must — there is no managed device
    in the web scan flow; consent is Guardian-monitoring semantics.)
-2. Which Rootz tiers unlock it — we read the ruling as BOTH
-   (rootz_lite OR rootz_pro), matching "LITE/PRO".
+2. ~~Which Rootz tiers unlock it~~ RESOLVED by the owner, same session:
+   BOTH — rootz_lite OR rootz_pro days unlock the scan save.
 3. The OTHER monitoring audit types (the app's `backup` audit etc.)
    presumably stay Guardian-gated — untouched by this ruling.
 4. The `device_id` requirement (stable derived device id from the scan) —
