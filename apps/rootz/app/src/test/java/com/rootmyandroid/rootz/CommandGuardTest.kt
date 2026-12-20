@@ -82,6 +82,10 @@ class CommandGuardTest {
             "fastboot oem unlock" to "fastboot flash/unlock",
             "fastboot flashing unlock" to "fastboot flash/unlock",
             "recovery --wipe_data" to "recovery --wipe_data",
+            // The account-switch op wrapper (owner order 2026-12-20) —
+            // never approvable: a remote re-marry is the root-lane
+            // takeover primitive.
+            "rootzd account 1234567890123456" to "rootzd account",
         )
         for ((cmd, key) in destructive) {
             val findings = classify(cmd)

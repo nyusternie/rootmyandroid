@@ -141,6 +141,7 @@ const RULES = [
   { risk: Risk.DESTRUCTIVE, key: 'wipe', reason: 'WIPES device data partitions.', matches: (t, v) => v === 'wipe' },
   { risk: Risk.DESTRUCTIVE, key: 'fastboot flash/unlock', reason: 'Bootloader-level flash/unlock — unlock WIPES the device.', matches: (t, v) => v === 'fastboot' },
   { risk: Risk.DESTRUCTIVE, key: 'recovery --wipe_data', reason: 'Boots into recovery to WIPE user data.', matches: (t, v) => v === 'recovery' && t.some(x => x.includes('wipe')) },
+  { risk: Risk.DESTRUCTIVE, key: 'rootzd account', reason: 'RE-MARRIES the daemon to a different account — hands that account the device\'s root lane. Holder-local only (owner order 2026-12-20).', matches: (t, v) => v === 'rootzd' && t[1] === 'account' },
   { risk: Risk.DANGEROUS, key: 'rm', reason: 'DELETES the named file(s).', matches: (t, v) => v === 'rm' },
   { risk: Risk.DANGEROUS, key: 'am force-stop', reason: 'FORCE-KILLS the target app.', matches: (t, v) => v === 'am' && t[1] === 'force-stop' },
   { risk: Risk.DANGEROUS, key: 'pm disable-user', reason: 'DISABLES the target app for this user.', matches: (t, v) => v === 'pm' && ['disable-user', 'disable'].includes(t[1]) },

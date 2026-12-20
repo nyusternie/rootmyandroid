@@ -32,6 +32,7 @@
 //! `rootzd pending | approve <id> [always] | deny <id>` CLI over an
 //! SO_PEERCRED-gated abstract unix socket; docs/e2e-protocol.md §5).
 
+mod account;
 mod apps;
 mod approvals;
 mod audit;
@@ -98,6 +99,9 @@ fn main() {
     // from any root shell: `rootzd pending | approve <id> [always] |
     // deny <id>`. apps.rs — read-only App Manager inventory (owner order
     // 2026-11-28; local-only, never wired into the relay lane).
+    // account.rs — the in-daemon relay account switch (owner order
+    // 2026-12-20): `rootzd account <16 digits>` over the approvals
+    // socket; DESTRUCTIVE-class on the relay lane (guard.rs).
     // firewall.rs / pkg.rs — the Firewall and Package Control dedicated
     // operations (owner order 2026-11-28; boundary-checked writers for
     // the DANGEROUS iptables/pm verbs; local-only). cleanup.rs — the
@@ -108,6 +112,7 @@ fn main() {
     if args.len() >= 2 {
         match args[1].as_str() {
             "apps" => std::process::exit(apps::cli(&args[2..])),
+            "account" => std::process::exit(account::cli(&args[2..])),
             "firewall" => std::process::exit(firewall::cli(&args[2..])),
             "pkg" => std::process::exit(pkg::cli(&args[2..])),
             "comp" => std::process::exit(comp::cli(&args[2..])),

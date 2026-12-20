@@ -182,6 +182,12 @@ const RULES: &[Rule] = &[
     Rule { risk: Risk::Destructive, pattern_key: "wipe", reason: "WIPES device data partitions.", matches: |_, v| v == "wipe" },
     Rule { risk: Risk::Destructive, pattern_key: "fastboot flash/unlock", reason: "Bootloader-level flash/unlock — out of scope for a shell terminal, and unlock WIPES the device.", matches: |_, v| v == "fastboot" },
     Rule { risk: Risk::Destructive, pattern_key: "recovery --wipe_data", reason: "Boots into recovery to WIPE user data.", matches: |t, v| v == "recovery" && t.iter().any(|a| a.contains("wipe")) },
+    // The account-switch op wrapper (owner order 2026-12-20): a relay
+    // operator re-marrying the daemon to THEIR account would hand them
+    // the device's root lane — the takeover primitive. DESTRUCTIVE,
+    // never approvable, exactly like the wipe class. The op itself runs
+    // only through the 0600 approvals socket (root-only, account.rs).
+    Rule { risk: Risk::Destructive, pattern_key: "rootzd account", reason: "RE-MARRIES the daemon to a different account — hands that account the device's root lane. Only the device holder switches accounts, locally.", matches: |t, v| v == "rootzd" && tok(t, 1) == "account" },
     // --- DANGEROUS: significant state change, recoverable but painful ---
     Rule { risk: Risk::Dangerous, pattern_key: "rm", reason: "DELETES the named file(s).", matches: |_, v| v == "rm" },
     Rule { risk: Risk::Dangerous, pattern_key: "am force-stop", reason: "FORCE-KILLS the target app. Unsaved state in it is lost.", matches: |t, v| v == "am" && tok(t, 1) == "force-stop" },
@@ -326,9 +332,28 @@ mod tests {
             "wipe data",
             "fastboot flashing unlock",
             "recovery --wipe_data",
+            // The account-switch op wrapper (owner order 2026-12-20) —
+            // never approvable on the relay lane: a remote re-marry is
+            // the root-lane takeover primitive.
+            "rootzd account 1234567890123456",
         ] {
             assert_eq!(risk_of(cmd), Risk::Destructive, "expected DESTRUCTIVE for {cmd}");
         }
+    }
+
+    #[test]
+    fn rootzd_account_is_destructive_and_never_passable() {
+        // decide() for DESTRUCTIVE: allow=false, offer_always=false — the
+        // session layer refuses the line outright without ever registering
+        // a pending (the stores are ignored by construction; the dd of=
+        // test already proves that for the class). This pins the wrapper
+        // verb specifically — the takeover primitive (owner order
+        // 2026-12-20).
+        let cmd = "rootzd account 1234567890123456";
+        assert_eq!(risk_of(cmd), Risk::Destructive);
+        let decision = crate::approvals::evaluate(cmd);
+        assert!(!decision.allow, "DESTRUCTIVE never passes, stores or not");
+        assert!(!decision.offer_always, "DESTRUCTIVE never offers an always-grant");
     }
 
     #[test]

@@ -161,6 +161,14 @@ private val RULES = listOf(
     Rule(Risk.DESTRUCTIVE, "fastboot flash/unlock", "Bootloader-level flash/unlock — out of scope for a shell terminal, and unlock WIPES the device.") { _, v ->
         v == "fastboot"
     },
+    // The account-switch op wrapper (owner order 2026-12-20): a relay
+    // operator re-marrying the daemon to THEIR account would hand them
+    // the device's root lane — the takeover primitive. DESTRUCTIVE,
+    // never approvable, exactly like the wipe class. The op itself runs
+    // only through the 0600 approvals socket (root-only, account.rs).
+    Rule(Risk.DESTRUCTIVE, "rootzd account", "RE-MARRIES the daemon to a different account — hands that account the device's root lane. Only the device holder switches accounts, locally.") { t, v ->
+        v == "rootzd" && t.getOrNull(1) == "account"
+    },
     Rule(Risk.DESTRUCTIVE, "recovery --wipe_data", "Boots into recovery to WIPE user data.") { t, v ->
         v == "recovery" && t.any { it.contains("wipe") }
     },

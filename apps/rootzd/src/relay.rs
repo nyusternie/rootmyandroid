@@ -64,6 +64,12 @@ impl RelayConfig {
             relay_ws: std::env::var("ROOTZD_RELAY").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| DEFAULT_RELAY.to_string()),
         }
     }
+
+    /// API base for the account-switch pair POST (account.rs) — the same
+    /// env-derived source the relay lane dials with.
+    pub(crate) fn api_base(&self) -> &str {
+        &self.api_base
+    }
 }
 
 enum Outcome {

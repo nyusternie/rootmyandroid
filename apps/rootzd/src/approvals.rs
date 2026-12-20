@@ -52,7 +52,7 @@ pub const APPROVAL_TTL: Duration = Duration::from_secs(180);
 /// re-posts ONE self-updating card that always lists the current queue
 /// (same-tag posts replace — NotificationManager semantics).
 const NOTICE_TAG: &str = "rootzd";
-const SOCK_FILE: &str = "approvals.sock";
+pub(crate) const SOCK_FILE: &str = "approvals.sock";
 const APPROVALS_FILE: &str = "approvals";
 
 struct Pending {
@@ -353,6 +353,10 @@ fn handle_conn(mut stream: UnixStream) {
     });
     for line in reader.lines().map_while(|l| l.ok()) {
         let parts: Vec<&str> = line.trim().split_whitespace().collect();
+        // Set by the ACCOUNT arm: the switch is committed and the reply
+        // is on the wire — replace the whole process image AFTER the
+        // client has the outcome (account.rs restart()).
+        let mut restart_after_reply = false;
         let reply = match parts.as_slice() {
             ["PENDING"] => {
                 let p = pending().lock().unwrap();
@@ -370,13 +374,23 @@ fn handle_conn(mut stream: UnixStream) {
             ["ALLOW", id] => approve(id, false).unwrap_or_else(|e| format!("ERR {e}")),
             ["ALLOW", id, "ALWAYS" | "always"] => approve(id, true).unwrap_or_else(|e| format!("ERR {e}")),
             ["DENY", id] => deny(id).unwrap_or_else(|e| format!("ERR {e}")),
-            _ => "ERR usage: PENDING | ALLOW <id> [ALWAYS] | DENY <id>".to_string(),
+            ["ACCOUNT", digits] => match crate::account::switch(digits) {
+                Ok(msg) => {
+                    restart_after_reply = true;
+                    format!("OK {msg}")
+                }
+                Err(e) => format!("ERR {e}"),
+            },
+            _ => "ERR usage: PENDING | ALLOW <id> [ALWAYS] | DENY <id> | ACCOUNT <16 digits>".to_string(),
         };
         let _ = writeln!(stream, "{reply}");
         let _ = stream.flush();
         // One command per connection: half-close so the CLI can read the
         // reply block to EOF without guessing its length.
         let _ = stream.shutdown(std::net::Shutdown::Write);
+        if restart_after_reply {
+            crate::account::restart();
+        }
         return;
     }
     let _ = stream;
