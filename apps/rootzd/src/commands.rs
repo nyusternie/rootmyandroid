@@ -149,17 +149,48 @@ pub fn extract_command_lines(plan: &str) -> Vec<String> {
 pub struct LineOutcome {
     pub line: String,
     /// SAFE | CAUTION | DANGEROUS | DESTRUCTIVE — the guard's label.
+    /// FORM — the canonical-form gate refused the line BEFORE the guard
+    /// (non-canonical text; see [line_is_canonical]).
     pub risk: &'static str,
     pub executed: bool,
     pub output: String,
 }
 
-/// Run ONE extracted line through the standing choke point:
-/// guard::decision_for FIRST (fail-closed); SAFE executes as a one-shot
+/// The canonical-form gate (2026-12-20 queued-command proof, attempt 1
+/// — CO-SIGN-2026-12-20-queued-command-proof.md §2): the api lane's
+/// manual insert carried literal `\n` sequences and the MANGLED
+/// `pm disable-user` line slipped past the guard's pattern match into
+/// execution (it failed only because the mangled args were garbage —
+/// no harm, but the evasion class is real). The AUTONOMOUS rail is
+/// narrower than the interactive terminal — no holder is watching it —
+/// so an extracted line that is not clean, plain, printable command
+/// text is NEVER executed, regardless of the guard verdict: backslash
+/// sequences (the observed evasion artifact) and control bytes are
+/// refused outright, reported honestly, and the verify leg re-plans.
+/// The Elder's plan-window commands are machine-generated and clean —
+/// a mangled line is never legitimate on this rail. The interactive
+/// terminal keeps its ruled SAFE fall-through with the holder
+/// watching; only the rail is fail-closed on form.
+pub fn line_is_canonical(line: &str) -> bool {
+    !line.contains('\\') && line.chars().all(|c| !c.is_control())
+}
+
+/// Run ONE extracted line through the standing choke point: the
+/// canonical-form gate FIRST (autonomous-rail evasion defense), then
+/// guard::decision_for (fail-closed); SAFE executes as a one-shot
 /// `sh -c` with a bounded wait; gated lines are refused without
 /// execution (the holder decides on the phone — never a background
 /// auto-run). Never panics, never blocks past LINE_EXEC_TIMEOUT_SECS.
 pub fn execute_line(line: &str) -> LineOutcome {
+    if !line_is_canonical(line) {
+        crate::audit::event(&format!("command rail REFUSED form (non-canonical) :: {}", line));
+        return LineOutcome {
+            line: line.to_string(),
+            risk: "FORM",
+            executed: false,
+            output: String::new(),
+        };
+    }
     let decision = crate::guard::decision_for(line);
     let risk = decision.risk.label();
     if !decision.allow {
@@ -253,6 +284,8 @@ pub fn assemble_result(outcomes: &[LineOutcome]) -> (bool, String) {
         let body = if outcome.executed {
             ok = true;
             outcome.output.clone()
+        } else if outcome.risk == "FORM" {
+            "REFUSED (non-canonical form) — the line carries backslash/control-byte artifacts that could evade the guard's pattern match; the background rail never executes non-canonical text".to_string()
         } else {
             format!(
                 "REFUSED ({}) — needs the device holder's interactive approval; the background rail never auto-runs gated verbs",
@@ -463,6 +496,41 @@ mod tests {
         let outcome = execute_line("iptables -L");
         assert!(!outcome.executed);
         assert_eq!(outcome.risk, "DANGEROUS");
+    }
+
+    #[test]
+    fn canonical_form_gate_refuses_mangled_lines_before_the_guard() {
+        // The 2026-12-20 attempt-1 artifact: literal \n-wrapped lines
+        // slipped past the guard's pattern match into execution. The
+        // rail now refuses any backslash-bearing or control-byte line
+        // BEFORE the guard, regardless of what the guard would say.
+        assert!(line_is_canonical("id"));
+        assert!(line_is_canonical("getprop ro.product.model"));
+        assert!(line_is_canonical("echo 'quoted argument'"));
+        assert!(!line_is_canonical("\\nid\\n"));
+        assert!(!line_is_canonical("\\npm disable-user --user 0 com.example.demosafe\\n"));
+        assert!(!line_is_canonical("id\r")); // trailing CR
+        assert!(!line_is_canonical("id\t--flag")); // raw tab
+        assert!(!line_is_canonical("echo \u{0}x")); // NUL
+        // The mangled DANGEROUS verb is refused on FORM before the guard
+        // can misclassify it — the exact attempt-1 line.
+        let outcome = execute_line("\\npm disable-user --user 0 com.example.demosafe\\n");
+        assert!(!outcome.executed);
+        assert_eq!(outcome.risk, "FORM");
+    }
+
+    #[test]
+    fn assemble_reports_form_refusals_with_their_own_copy() {
+        let outcomes = vec![LineOutcome {
+            line: "\\npm disable-user\\n".to_string(),
+            risk: "FORM",
+            executed: false,
+            output: String::new(),
+        }];
+        let (ok, text) = assemble_result(&outcomes);
+        assert!(!ok);
+        assert!(text.contains("REFUSED (non-canonical form)"));
+        assert!(text.contains("never executes non-canonical text"));
     }
 
     #[test]
