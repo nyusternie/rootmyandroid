@@ -377,12 +377,12 @@ function App() {
               left of the profile button; the profile button loses its
               border. */}
           <View className="flex-row items-center gap-2">
-            {/* fdroid flavor: no billing chip — a mock balance display is a
-                fake-payment surface; F-Droid builds show everything free
-                (owner ruling 2026-11-13). */}
-            {!IS_FDROID_BUILD && (
-              <BillingChip balance={guruBalance} onPress={() => setAccountOpen(true)} />
-            )}
+            {/* r.16 truthful-fdroid (owner order 2026-12-20: "YES! on
+                F-Droid"): the REAL balance chip shows on EVERY flavor —
+                the 2026-11-13 hide was about MOCK balances (fake-payment
+                surfaces); the chip has carried REAL state since the
+                launch rails. */}
+            <BillingChip balance={guruBalance} onPress={() => setAccountOpen(true)} />
             <TouchableOpacity
               className="p-2"
               // Never pass the handler directly: the press EVENT would land

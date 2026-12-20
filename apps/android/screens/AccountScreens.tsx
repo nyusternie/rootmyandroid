@@ -272,6 +272,43 @@ export function AccountPanels({
           the state is REAL, not free: accounts, plans, and balance live on
           the web, direction is plain text only (r.15/r.16, superseding the
           2026-11-13 everything-free posture now that billing is live). */}
+      {/* r.16 truthful-fdroid (owner order 2026-12-20: "YES! on
+          F-droid"): the REAL GURU balance + REAL plan state render
+          on EVERY flavor — state display is not billing UI. The
+          sales surfaces (Plans catalog, Create-new) stay on the
+          appstore flavor. */}
+      {/* GURU wallet panel (owner-approved split 2026-12-20): the
+          balance in caps like USD, the EXACT USD mirror (µGURU = µUSD
+          at the fixed 1 GURU = $1 peg — identical digits, point moved),
+          and the spent-on clarifier — GURU is inference-only and never
+          buys plan time (the unit-split ruling, 2026-11-26). Ruled OUT
+          same night (owner: "WE DO NOT WANT THAT"): turn-by-turn spend
+          history and any turn-price preview — no additional GURU
+          details beyond these rows. */}
+      <Panel title="GURU balance">
+        <Row label="GURU balance" value={guruBalance ? `${guruBalance} GURU` : '—'} />
+        <Row label="Value" value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
+        <Row label="Spent on" value="AI agent turns — Sage & The Elder (1 GURU = $1)" wide />
+      </Panel>
+      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+        No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru
+      </Text>
+      {/* Active plans + time remaining, one labeled line per plan
+          (owner order 2026-12-20: labeled individually to avoid any
+          confusion); null = not fetched, [] = fetched, none active. */}
+      <Panel title="Plan time">
+        {/* Owner review 2026-12-20: individual labeled rows per active
+            plan — Current plan + Time remaining, no confusion. */}
+        {planDays && planDays.length > 0
+          ? planDays.flatMap((p) => [
+              <Row key={`${p.label}-plan`} label="Current plan" value={p.label} />,
+              <Row key={`${p.label}-time`} label="Time remaining" value={p.value} />,
+            ])
+          : <Row label="Active plans" value={planDays ? 'None yet' : '—'} />}
+      </Panel>
+      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+        Prepaid time — stack top-ups anytime, never auto-renews.
+      </Text>
       {IS_FDROID_BUILD ? (
         <Text className="mt-3.5 text-bodySmall text-outline">
           The F-Droid edition ships no billing UI. Your account, plans, and
@@ -280,38 +317,6 @@ export function AccountPanels({
         </Text>
       ) : (
         <>
-          {/* GURU wallet panel (owner-approved split 2026-12-20): the
-              balance in caps like USD, the EXACT USD mirror (µGURU = µUSD
-              at the fixed 1 GURU = $1 peg — identical digits, point moved),
-              and the spent-on clarifier — GURU is inference-only and never
-              buys plan time (the unit-split ruling, 2026-11-26). Ruled OUT
-              same night (owner: "WE DO NOT WANT THAT"): turn-by-turn spend
-              history and any turn-price preview — no additional GURU
-              details beyond these rows. */}
-          <Panel title="GURU balance">
-            <Row label="GURU balance" value={guruBalance ? `${guruBalance} GURU` : '—'} />
-            <Row label="Value" value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
-            <Row label="Spent on" value="AI agent turns — Sage & The Elder (1 GURU = $1)" wide />
-          </Panel>
-          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-            No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru
-          </Text>
-          {/* Active plans + time remaining, one labeled line per plan
-              (owner order 2026-12-20: labeled individually to avoid any
-              confusion); null = not fetched, [] = fetched, none active. */}
-          <Panel title="Plan time">
-            {/* Owner review 2026-12-20: individual labeled rows per active
-                plan — Current plan + Time remaining, no confusion. */}
-            {planDays && planDays.length > 0
-              ? planDays.flatMap((p) => [
-                  <Row key={`${p.label}-plan`} label="Current plan" value={p.label} />,
-                  <Row key={`${p.label}-time`} label="Time remaining" value={p.value} />,
-                ])
-              : <Row label="Active plans" value={planDays ? 'None yet' : '—'} />}
-          </Panel>
-          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-            Prepaid time — stack top-ups anytime, never auto-renews.
-          </Text>
           {/* Plan catalog, decluttered (owner order 2026-12-20: the
               per-plan feature lists were cluttering the screen): one row
               per plan — name, price, term. Feature details live on the
