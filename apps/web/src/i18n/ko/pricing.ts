@@ -71,6 +71,7 @@ const pricing: typeof en = {
       features: [
         '사용량 기반 로그 분석',
         '루트 상태 점검',
+        '온디바이스 AI — Harness (포함됨, GURU 사용 안 함)',
         '30일 기한 — 언제든 시간 추가',
       ],
       ctaLabel: '업그레이드',
@@ -86,6 +87,7 @@ const pricing: typeof en = {
       per: '년',
       features: [
         '로그 분석',
+        '온디바이스 AI — Harness (포함됨, GURU 사용 안 함)',
         '독립적인 1년 기한',
         '모든 Guardian Angel 요금제와 조합 가능 — 단독 사용도 가능',
       ],

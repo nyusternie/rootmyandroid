@@ -80,6 +80,7 @@ const pricing = {
       features: [
         'Metered Log Analysis',
         'Root health check',
+        'On-device AI — the Harness (included, never GURU)',
         '30-day term — add time anytime',
       ],
       ctaLabel: 'Upgrade',
@@ -95,6 +96,7 @@ const pricing = {
       per: 'year',
       features: [
         'Log Analysis',
+        'On-device AI — the Harness (included, never GURU)',
         'Independent 1-year term',
         'Combines with any Guardian Angel plan — or stands alone',
       ],

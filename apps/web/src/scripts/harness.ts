@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const deviceSelect = el<HTMLSelectElement>('device-select')
   const loadBtn = el<HTMLButtonElement>('load-devices-btn')
   const syncBtn = el<HTMLButtonElement>('sync-btn')
+  const planRequiredEl = el<HTMLElement>('plan-required')
   const demoBtn = el<HTMLButtonElement>('demo-btn')
   const statusEl = el<HTMLParagraphElement>('sync-status')
   const sourceEl = el<HTMLParagraphElement>('sync-source')
@@ -490,6 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
     syncBtn.disabled = true
+    planRequiredEl.classList.add('hidden')
     setStatus('Reading the latest harness snapshot…', 'muted')
     try {
       // Option B first: the dedicated harness route. Until it ships the API
@@ -524,6 +526,17 @@ document.addEventListener('DOMContentLoaded', () => {
           'Dedicated harness route has no snapshot — reading the audit fallback…',
           'muted',
         )
+      } else if (harness.status === 402) {
+        // r.102 FINAL: the harness routes are Rootz Lite/Pro-gated. The 402
+        // plan_required answer is its own state — the sample/audit fallback
+        // is 404-only (the 402/404 distinction is load-bearing per the api
+        // route contract), and the visitor gets a /pricing CTA.
+        setStatus(
+          'This account needs an active Rootz Lite or Rootz Pro term to use the Harness.',
+          'warn',
+        )
+        planRequiredEl.classList.remove('hidden')
+        return
       } else if (harness.status === 429) {
         setStatus(rateLimitMessage(harness.data, 'harness'), 'warn')
         return

@@ -70,6 +70,7 @@ const pricing: typeof en = {
       features: [
         '计量式日志分析',
         'Root 健康检查',
+        '设备端 AI——Harness（已含，绝不动用 GURU）',
         '30 天期限——随时加时',
       ],
       ctaLabel: '升级',
@@ -85,6 +86,7 @@ const pricing: typeof en = {
       per: '年',
       features: [
         '日志分析',
+        '设备端 AI——Harness（已含，绝不动用 GURU）',
         '独立的 1 年期限',
         '可与任何 Guardian Angel 套餐组合——也可独立使用',
       ],
