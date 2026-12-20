@@ -17,6 +17,7 @@
 import {
   capturePaypalOrder,
   createPaypalCheckout,
+  formatPlanDays,
   getAccount,
   getPaypalConfig,
 } from '../lib/api.js'
@@ -176,7 +177,7 @@ async function boot(): Promise<void> {
             if (acct) {
               const acctRes = await getAccount(acct)
               if (acctRes.ok) {
-                creditDays.textContent = String(acctRes.data.credit_days ?? 0)
+                creditDays.textContent = formatPlanDays(acctRes.data)
                 balance.hidden = false
               }
             }

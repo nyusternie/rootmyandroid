@@ -212,12 +212,14 @@ async function collectFacts(adb: Adb): Promise<RawDeviceFacts> {
 // The referral scan milestone's web half (api lane §3: "wire it when the
 // web scanner gains an api call") + the audit-slot semantics verified at
 // source in their working tree: audit_type 'device' is the app's
-// device-scan class (fires the referral milestone); any-Guardian required
-// (402 plan_required, gates addendum); the first save into a
-// (device, audit_type) slot rides the audit_report service charge —
-// currently a 0-charge stub, so NO price copy is shown until the api lane
-// activates it. The device id is derived (SHA-256 of the build fingerprint)
-// so refreshes land in the same slot.
+// device-scan class (fires the referral milestone); r.46 — device-type
+// saves stay FREE for all accounts (verified live 2026-12-20: planless
+// account, HTTP 201 charged:0; the earlier "any-Guardian required (402)"
+// note was the never-built gates-addendum expectation — wrong); the first
+// save into a (device, audit_type) slot rides the audit_report service
+// charge — currently a 0-charge stub, so NO price copy is shown until the
+// api lane activates it. The device id is derived (SHA-256 of the build
+// fingerprint) so refreshes land in the same slot.
 const savePanel = $('save-panel')
 const saveAccountInput = $('save-account') as HTMLInputElement
 const saveBtn = $('save-btn') as HTMLButtonElement

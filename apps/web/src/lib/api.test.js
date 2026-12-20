@@ -24,6 +24,7 @@ import {
   setSupportEmail,
   verifySupportEmail,
   whoami,
+  formatPlanDays,
 } from './api.js'
 
 const BASE = 'https://rootmyandroid.com/v1'
@@ -370,5 +371,26 @@ describe('api client', () => {
     expect(res.ok).toBe(false)
     expect(res.status).toBe(500)
     expect(res.data).toBeNull()
+  })
+})
+
+describe('formatPlanDays (r.41 per-plan display)', () => {
+  it('lists each active plan with its days', () => {
+    expect(formatPlanDays({
+      credit_days: 0,
+      credit_days_guardian_lite: 30,
+      credit_days_guardian_pro: 0,
+      credit_days_rootz_lite: 10,
+      credit_days_rootz_pro: 365,
+    })).toBe('Guardian Angel Lite 30 · Rootz Lite 10 · Rootz Pro 365')
+  })
+
+  it('single active plan renders plan + days', () => {
+    expect(formatPlanDays({ credit_days: 0, credit_days_rootz_pro: 365 })).toBe('Rootz Pro 365')
+  })
+
+  it('zero-plan account falls back to the aggregate', () => {
+    expect(formatPlanDays({ credit_days: 0 })).toBe('0')
+    expect(formatPlanDays({})).toBe('0')
   })
 })

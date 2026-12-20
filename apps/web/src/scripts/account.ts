@@ -1,7 +1,7 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { createAccount, createPlanCryptoCheckout, getAccount } from '../lib/api.js'
+import { createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
 import { initDepositPanel, type DepositData } from './deposit'
 
@@ -88,7 +88,7 @@ createBtn.addEventListener('click', async () => {
       } catch {
         // storage unavailable — the number stays on screen only
       }
-      creditDays.textContent = String(res.data.credit_days ?? 0)
+      creditDays.textContent = formatPlanDays(res.data)
       balance.hidden = false
       syncInvite(res.data)
       show(notice, msg('msgSaved', 'Save this number — it is the only way to access your account.'))
@@ -114,7 +114,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
       } catch {
         // storage unavailable — the lookup still renders
       }
-      creditDays.textContent = String(res.data.credit_days ?? 0)
+      creditDays.textContent = formatPlanDays(res.data)
       balance.hidden = false
       syncInvite(res.data)
     } else if (res.status === 404) {

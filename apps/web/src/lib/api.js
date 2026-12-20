@@ -40,6 +40,22 @@ export function getAccount(accountNumber) {
 }
 
 /**
+ * Per-plan day display for the account balance. The r.41 catalog carries four
+ * independent plan-day counters (credit_days_guardian_lite/pro,
+ * credit_days_rootz_lite/pro); the legacy credit_days aggregate reads 0 while
+ * per-plan days are live, so it is only the zero-plan fallback. Returns the
+ * number part — the localized unit word is rendered by the page markup.
+ */
+export function formatPlanDays(acct) {
+  const parts = []
+  if (acct?.credit_days_guardian_lite > 0) parts.push(`Guardian Angel Lite ${acct.credit_days_guardian_lite}`)
+  if (acct?.credit_days_guardian_pro > 0) parts.push(`Guardian Angel Pro ${acct.credit_days_guardian_pro}`)
+  if (acct?.credit_days_rootz_lite > 0) parts.push(`Rootz Lite ${acct.credit_days_rootz_lite}`)
+  if (acct?.credit_days_rootz_pro > 0) parts.push(`Rootz Pro ${acct.credit_days_rootz_pro}`)
+  return parts.length ? parts.join(' · ') : String(acct?.credit_days ?? 0)
+}
+
+/**
  * POST /v1/referral/bind — link a referee account to a referrer's code
  * (r.38): one invite per account, lifetime. Errors: 404 code_not_found,
  * 409 self_referral / already_bound, 400 invalid input. source: 'link'

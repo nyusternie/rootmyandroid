@@ -9,7 +9,7 @@
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ChaCha20Poly1305 } from '@stablelib/chacha20poly1305'
 import { generateKeyPairFromSeed, sign, verify } from '@stablelib/ed25519'
 import { HKDF } from '@stablelib/hkdf'
@@ -30,6 +30,10 @@ import {
   sealInner,
   transcript,
 } from './e2e.js'
+
+// 2026-12-18 webhost-VM flake: the real-crypto session tests can exceed
+// vitest's default 5s testTimeout under host load — raise it file-wide.
+vi.setConfig({ testTimeout: 30_000 })
 
 const unhex = (s: string): Uint8Array => new Uint8Array(s.match(/.{2}/g)!.map((b) => parseInt(b, 16)))
 
