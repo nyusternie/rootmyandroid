@@ -16,6 +16,7 @@ import {
   API_BASE,
   AuditModule,
   PLAN_CATALOG,
+  ConfirmSheet,
   Panel,
   PairedDevice,
   PrimaryButton,
@@ -34,7 +35,7 @@ import {
   readUsageConsent,
   writeUsageConsent,
 } from '../telemetry';
-import { backupExpiryHoursLeft, formatGuruUsd, parseReferralFields } from '../apps';
+import { backupExpiryHoursLeft, formatGuruUsd, maskAccountTail, parseReferralFields } from '../apps';
 import backupsTitle from '../assets/backups-title.json';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
@@ -165,6 +166,10 @@ export function AccountPanels({
   const [ok, setOk] = useState(false);
   // Open plan detail sheet (owner-approved 2026-12-20): null = closed.
   const [detailPlan, setDetailPlan] = useState<PlanCatalogEntry | null>(null);
+  // Create-new-account confirmation (owner incident 2026-12-20: the button
+  // fired instantly and replaced the stored number with NO warning — every
+  // consequential action gets a ConfirmSheet per the 2026-11-29 ruling).
+  const [confirmNewAccount, setConfirmNewAccount] = useState(false);
 
   // Real account creation: POST /v1/accounts returns a fresh 16-digit
   // number (no email, no personal data). The number is the only credential
@@ -247,8 +252,8 @@ export function AccountPanels({
               details beyond these rows. */}
           <Panel title="GURU balance">
             <Row label="GURU balance" value={guruBalance ? `${guruBalance} GURU` : '—'} />
-            <Row label="Value" value={guruBalance ? `${formatGuruUsd(guruBalance)} (1 GURU = $1)` : '—'} />
-            <Row label="Spent on" value="AI agent turns — Sage & The Elder" wide />
+            <Row label="Value" value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
+            <Row label="Spent on" value="AI agent turns — Sage & The Elder (1 GURU = $1)" wide />
           </Panel>
           <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
             No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru
@@ -257,11 +262,14 @@ export function AccountPanels({
               (owner order 2026-12-20: labeled individually to avoid any
               confusion); null = not fetched, [] = fetched, none active. */}
           <Panel title="Plan time">
-            {planDays && planDays.length > 0 ? (
-              planDays.map((p) => <Row key={p.label} label={p.label} value={p.value} />)
-            ) : (
-              <Row label="Active plans" value={planDays ? 'None yet' : '—'} />
-            )}
+            {/* Owner review 2026-12-20: individual labeled rows per active
+                plan — Current plan + Time remaining, no confusion. */}
+            {planDays && planDays.length > 0
+              ? planDays.flatMap((p) => [
+                  <Row key={`${p.label}-plan`} label="Current plan" value={p.label} />,
+                  <Row key={`${p.label}-time`} label="Time remaining" value={p.value} />,
+                ])
+              : <Row label="Active plans" value={planDays ? 'None yet' : '—'} />}
           </Panel>
           <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
             Prepaid time — stack top-ups anytime, never auto-renews.
@@ -278,14 +286,19 @@ export function AccountPanels({
                 onPress={() => setDetailPlan(plan)}
                 accessibilityLabel={`${plan.label} details`}
               >
-                <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
+                <View className="flex-1">
+                  <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
+                </View>
+                {/* Clickable affordance (owner review 2026-12-20): the M3
+                    list chevron signals the row opens a detail sheet. */}
+                <Text className="self-center pl-1 text-titleMedium text-outline">›</Text>
               </TouchableOpacity>
             ))}
           </Panel>
           <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
             Compare plans and features: https://rootmyandroid.com/pricing
           </Text>
-          <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={createAccount} />
+          <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={() => setConfirmNewAccount(true)} />
           <Text className="mt-3.5 text-bodySmall text-outline">
             Top up on the web: visit https://rootmyandroid.com/account —
             plans are term-limited upgrades, add time whenever you like, no
@@ -341,6 +354,26 @@ export function AccountPanels({
         </Text>
       </Panel>
       <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} />
+      {/* Create-new-account gate (owner incident 2026-12-20: the button
+          fired instantly and replaced the stored number with NO warning).
+          The old account is NOT deleted — it stays on our servers — but
+          this device loses access to it unless the number is written down. */}
+      {confirmNewAccount && (
+        <ConfirmSheet
+          title="Replace this account?"
+          message={
+            accountNumber
+              ? `Creating a new account replaces the number stored on this device. Your current account ${maskAccountTail(accountNumber)} — with its plans, GURU balance, and devices — is NOT deleted, but this device can no longer reach it unless you write the number down first.`
+              : 'A fresh 16-digit account number will be created and stored on this device. Write it down — it cannot be recovered.'
+          }
+          confirmLabel="Create new account"
+          onCancel={() => setConfirmNewAccount(false)}
+          onConfirm={() => {
+            setConfirmNewAccount(false);
+            void createAccount();
+          }}
+        />
+      )}
     </View>
   );
 }
