@@ -62,10 +62,11 @@ const KNOWN_ROOT_PACKAGES: readonly string[] = ['com.topjohnwu.magisk']
 // (HANDOFF §10.4: "No invented device claims"). Verified on disk 2026-10-29:
 //   src/content/guides/check-bootloader-status.md
 //   src/content/guides/what-is-rooting.md
-//   src/pages/roms/ + src/content/roms/{crdroid,e-os,grapheneos,lineageos}.md
+// The ROM catalog (/roms) has its own dedicated scan section (owner order
+// 2026-12-20: "4 · Browse the ROM catalog" in scan.astro) — it no longer
+// rides next_steps (the owner had the duplicate removed the same night).
 const GUIDE_BOOTLOADER = '/guides/check-bootloader-status'
 const GUIDE_ROOTING = '/guides/what-is-rooting'
-const ROM_CATALOG = '/roms'
 
 /**
  * Parse `adb shell getprop` output into a key→value map.
@@ -203,10 +204,11 @@ export function analyzeDevice(raw: RawDeviceFacts, opts: AnalyzeOptions = {}): S
   for (const id of rootPackages) findings.push(`Root app installed: ${id} (heuristic)`)
 
   // --- Next steps: state-driven, links to existing content ONLY --------------
+  // Unlocked devices: the ROM catalog is the natural next step and now lives
+  // in its own dedicated section (scan.astro section 4) — no ROM entry here
+  // (owner order 2026-12-20: the duplicate is gone).
   const nextSteps: { label: string; href: string }[] = []
-  if (state === 'unlocked') {
-    nextSteps.push({ label: 'Browse the ROM catalog', href: ROM_CATALOG })
-  } else {
+  if (state !== 'unlocked') {
     // locked OR unknown: the bootloader guide is the honest next step.
     nextSteps.push({ label: 'Check your bootloader status', href: GUIDE_BOOTLOADER })
   }
