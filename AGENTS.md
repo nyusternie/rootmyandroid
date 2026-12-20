@@ -1695,6 +1695,56 @@ site 308s to the trailing-slash canonical; without -L every check
 false-passes at 0 (caught during the §1 verification; the admin handoff's
 own recipes had the flaw).
 
+## POST-LAUNCH NIGHT — the rootzd roll, the relay-lane root-cause chain,
+and the E2E handoff (read BEFORE the end-to-end session)
+
+Full brief: `docs/HANDOFF-2026-12-20-E2E-TESTING.md` — the next
+session's mission is END-TO-END TESTING. The state, in order:
+
+- **The rootzd 26.12.19 module is BUILT, VERIFIED, and was rolled to
+  redfin — but the phone NOW RUNS v26.12.9 (rolled BACK for the A/B
+  test that exonerated the new build).** The 26.12.19 zip is staged on
+  the phone at /data/local/tmp/rootzd-magisk-module-v26.12.19.zip
+  (sha256 9716b6ec…, binary hash 2e7ebf34… — both match the release
+  SHA256SUMS); re-roll it once the relay pair is fixed.
+- **The relay lane on redfin is DOWN, and the ROOT CAUSE IS
+  SERVER-SIDE, chain-verified:** the api lane's launch-night gates
+  (r.62) plan-gate relay+harness; the account had ZERO plans → both
+  lanes got 402s; the api team then granted rootz_pro 365 days
+  (manual_grant, ledger MANUAL-ROOTZ-PRO-20261220) → the harness gate
+  opened — but the relay challenge for the account+device pair NOW
+  answers **`device_not_found`** (pre-grant it answered 402
+  plan_required — the pair EXISTED then). **The device row
+  4a53a0d1262d… is GONE from the relay registry.** Either their device
+  rail/migration dropped it or the 5-cap evicted it. FIRST MOVE next
+  session: the api team checks the registry / we re-pair the device
+  (fresh identity + POST /v1/relay/devices, or rootzd env-bootstrap),
+  THEN re-roll 26.12.19, THEN the probe (`id` → uid=0), THEN the
+  world's-first queued-command proof.
+- **On-device diag facts (measured tonight):** the phone's su context is
+  SELinux-walled from reading the daemon's state files, exec'ing the
+  module binary, and writing /data/adb/service.d — but PLAIN `adb shell`
+  (shell context) reads 644 files in /data/local/tmp fine; the daemon
+  logs its stderr to /dev/null by service.sh; transient refused dials
+  (~100 ms windows) are invisible to `ss` sampling — never conclude
+  "zero dials" from missed samples alone, probe the SERVER's answers
+  (the challenge + harness-list routes are account-scoped — get the
+  number from the owner, chat-only, NEVER the repo).
+- **The CI collision incident** (VIOLATIONS.md, committed a80abdd): the
+  webhost VM runs TWO runner services — queued means PARALLEL; hold
+  every non-docs push while any lane runs. The api lane's rerun went
+  GREEN (50550651092) — the Sage greeting + senior-Elder copy changes
+  are DEPLOYED LIVE.
+- **Scrub note:** commit a1cf86e (owner-ordered scrub) is on master but
+  its web run was cancelled in the collision — the undeployed delta is
+  COMMENTS ONLY; the next code push's web run carries them. The local
+  gates already passed on it (check 0 errors, vitest 142/142,
+  jest 101/101).
+- The media team's v2 promo films are live (app film with the real
+  Invite + Backups beats; the Guardian + Rootz films carry the live
+  /pricing cards) — their repo owns the record + the _headers
+  immutable-cache purge trap.
+
 ## SESSION STATE 2026-12-19 — the payment wave SHIPPED; the NEXT session completes ALL remaining integrations
 
 **Owner mission for the next session (verbatim): "we will complete ALL
