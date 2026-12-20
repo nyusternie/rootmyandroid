@@ -21,7 +21,6 @@ import {
   useRootzInstaller,
   useStorage,
 } from '../shared';
-import { IS_FDROID_BUILD } from '../build-flavor';
 import toolsTitle from '../assets/tools-title.json';
 
 export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab: (t: 'scan' | 'account') => void }) {
@@ -33,9 +32,7 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
       <BackRow label="Device" onBack={onBack} />
       <ScreenTitle title="Root & ROM" animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {IS_FDROID_BUILD
-          ? 'Advanced features. No billing UI ships in this build — plans and PRO time are managed on the web at rootmyandroid.com/account.'
-          : 'Advanced features. PRO tools require time credit on your account.'}
+        Advanced features. PRO tools require time credit on your account.
       </Text>
       <Panel title="Root & ROM">
         <ToolRow

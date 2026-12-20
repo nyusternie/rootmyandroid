@@ -28,7 +28,6 @@ import {
   useM3,
   useStorage,
 } from '../shared';
-import { IS_FDROID_BUILD } from '../build-flavor';
 import { TelemetryModule } from '../shared';
 import {
   PREF_TELEMETRY_CRASH,
@@ -309,47 +308,41 @@ export function AccountPanels({
       <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
         Prepaid time — stack top-ups anytime, never auto-renews.
       </Text>
-      {IS_FDROID_BUILD ? (
-        <Text className="mt-3.5 text-bodySmall text-outline">
-          The F-Droid edition ships no billing UI. Your account, plans, and
-          balance are real — manage and top up on the web at
-          https://rootmyandroid.com/account.
+      {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
+          payments section): the fdroid flavor gates NOTHING — these
+          surfaces render identically on BOTH builds; never fork a
+          feature by flavor again. */}
+        {/* Plan catalog, decluttered (owner order 2026-12-20: the
+            per-plan feature lists were cluttering the screen): one row
+            per plan — name, price, term. Feature details live on the
+            web pricing page (plain-text direction, r.15 — the app never
+            ships billing or tappable payment links). */}
+        <Panel title="Plans">
+          {PLAN_CATALOG.map((plan) => (
+            <TouchableOpacity
+              key={plan.id}
+              onPress={() => setDetailPlan(plan)}
+              accessibilityLabel={`${plan.label} details`}
+            >
+              <View className="flex-1">
+                <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
+              </View>
+              {/* Clickable affordance (owner review 2026-12-20): the M3
+                  list chevron signals the row opens a detail sheet. */}
+              <Text className="self-center pl-1 text-titleMedium text-outline">›</Text>
+            </TouchableOpacity>
+          ))}
+        </Panel>
+        <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+          Compare plans and features: https://rootmyandroid.com/pricing
         </Text>
-      ) : (
-        <>
-          {/* Plan catalog, decluttered (owner order 2026-12-20: the
-              per-plan feature lists were cluttering the screen): one row
-              per plan — name, price, term. Feature details live on the
-              web pricing page (plain-text direction, r.15 — the app never
-              ships billing or tappable payment links). */}
-          <Panel title="Plans">
-            {PLAN_CATALOG.map((plan) => (
-              <TouchableOpacity
-                key={plan.id}
-                onPress={() => setDetailPlan(plan)}
-                accessibilityLabel={`${plan.label} details`}
-              >
-                <View className="flex-1">
-                  <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
-                </View>
-                {/* Clickable affordance (owner review 2026-12-20): the M3
-                    list chevron signals the row opens a detail sheet. */}
-                <Text className="self-center pl-1 text-titleMedium text-outline">›</Text>
-              </TouchableOpacity>
-            ))}
-          </Panel>
-          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-            Compare plans and features: https://rootmyandroid.com/pricing
-          </Text>
-          <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={() => setConfirmNewAccount(true)} />
-          <Text className="mt-3.5 text-bodySmall text-outline">
-            Top up on the web: visit https://rootmyandroid.com/account —
-            plans are term-limited upgrades, add time whenever you like, no
+        <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={() => setConfirmNewAccount(true)} />
+        <Text className="mt-3.5 text-bodySmall text-outline">
+          Top up on the web: visit https://rootmyandroid.com/account —
+          plans are term-limited upgrades, add time whenever you like, no
             auto-renewal, no stored card. Your account number is the only
             credential. Keep it safe — it cannot be recovered.
           </Text>
-        </>
-      )}
       {/* Diagnostics & privacy (telemetry posture A, owner rulings
           2026-12-15): renders on EVERY flavor — the consent gate, not
           the build, is the control. Both toggles are independent,

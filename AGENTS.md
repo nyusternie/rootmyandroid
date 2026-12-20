@@ -574,16 +574,31 @@ image LLM itself, never composited in post (no PIL text).
   ban direct links to outside payment; in-app direction is PLAIN TEXT
   only ("visit https://rootmyandroid.com/account") — no button, no
   hyperlink, no Custom Tab.
-- **NO FLIP + truthful fdroid state (ruling 16):** the 2026-11-13
-  "everything free on this build" fdroid posture is superseded — when
-  real billing goes live, the fdroid flavor shows the REAL balance
-  chip, REAL plan/PRO state, and the plain-text portal URL. This
-  app-lane work is queued with the rail going live. (The appstore
-  real-balance chip already shipped: commit 4bc6b6b —
+- **FLAVOR CONVERGENCE — the fdroid flavor gates NOTHING (owner
+  ruling 2026-12-20 late, supersedes BOTH the 2026-11-13 "everything
+  free" posture AND r.16's partial un-hide):** the fdroid and appstore
+  builds are FEATURE-IDENTICAL — same account creation, same plan
+  rows, same PRO badges, same panels; the only surviving differences
+  are the build-variant name and the analytics flavor label.
+  VERIFIED against F-Droid's own pages (fetched live 2026-12-20): the
+  Inclusion Policy contains ZERO paid/paying prohibitions — the one
+  hard rule is proprietary tracking/ad SDKs, already satisfied
+  app-wide by the ZXing swap (ML Kit is gone from BOTH flavors), and
+  our recipe's declared NonFreeNet tag already covers the
+  rootmyandroid.com/v1 relationship. **This must never resurface:**
+  no future change may hide, gate, or fork a FEATURE by flavor — if a
+  feature is fit for one build it is fit for both; a flavor split is
+  legitimate ONLY for a proprietary-dependency need, and there is
+  none. The flavor PAIR itself stays (F-Droid's buildserver compiles
+  assembleFdroidRelease from public source and byte-compares it).
+  (r.16 first un-hid the REAL chip/plan state 2026-12-20; the full
+  convergence — Create-new-account, Plans catalog, PRO badges, the
+  shared subtitle, the note deleted — shipped as v26.12.21. History:
+  the appstore real-balance chip shipped earlier as commit 4bc6b6b —
   parseAccountState/formatGuruBalance in apps.ts, fetch on mount +
   account change + account-modal transitions; BillingChip renders
-  string|null, null → dash, never a fake number; MOCK_GURU_BALANCE_USD
-  deleted.)
+  string|null, null → dash, never a fake number;
+  MOCK_GURU_BALANCE_USD deleted.)
 - **The 15% crypto discount is INFERENCE-ONLY** (GURU top-ups / AI-usage
   purchases) — owner ruling 2026-12-17, reversing the 2026-11-08
   plans-only narrowing. Subscription/term plans NEVER get it. Still
@@ -850,7 +865,10 @@ and `appstore`); release APKs land as assets on tag `android-apk`.
   `./build-flavor.fdroid.ts` (RN 0.88 argv carries the flavor in the
   bundle-output PATH, not the task name — commit 1214c1d). fdroid UI
   gating dump-verified on device (0 Guru chips, everything-free copy, no
-  billing). fdroid asset sha256 7aa3a1d2…beaf4d02; appstore asset sha256
+  billing) — HISTORICAL: that was the 2026-11-16 build; the gate was
+  fully removed by the FLAVOR CONVERGENCE ruling (see the standing
+  rule above — the flavors are feature-identical since v26.12.21).
+  fdroid asset sha256 7aa3a1d2…beaf4d02; appstore asset sha256
   e6880a38…d4184cf (both verified on-device). Kotlin gotcha (CI failure
   43790441412): properties initialize in declaration order — a listener
   consumed by a `val view = X().also{}` must be declared BEFORE it.
@@ -1659,7 +1677,16 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   4-tab hub ruling):** 3-tab bar (Scan · Device · Files); the profile
   modal absorbs Invite/Backups/Devices; Device-hub deep links open
   the modal. r.16 truthful-fdroid SHIPPED (the REAL chip + REAL
-  panels on fdroid; the 11-13 mock-chip hide is superseded).
+  panels on fdroid; the 11-13 mock-chip hide is superseded) — then
+  **SUPERSEDED SAME NIGHT by the FLAVOR CONVERGENCE ruling (see
+  AGENTS.md payments section): the fdroid flavor gates NOTHING —
+  Create-new-account, the Plans catalog, PRO badges and the shared
+  subtitle render on BOTH builds; the "no billing UI" note is
+  deleted; only the build-variant name + the analytics flavor label
+  differ. Verified against F-Droid's live pages: zero paid/paying
+  prohibitions in their Inclusion Policy. Anti-resurface law in
+  AGENTS.md: no feature may ever be forked by flavor again.
+  Shipped as v26.12.21.
 - **PayPal v6 beta drift FIXED LIVE:** the moving web-sdk renamed
   createInstance's key client-id → clientId overnight (owner's live
   probe: SdkInitError; the bundle: clientId ×36, client-id ×0); the

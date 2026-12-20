@@ -49,12 +49,9 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 // stroke family, shared theme colors.
 import { BrandIcon, QrIcon, UserIcon } from './icons';
 import { RQrScanView } from './qr-scan-view';
-// Build-flavor flag (F-Droid policy; r.16 truthful posture): the fdroid
-// flavor resolves this to IS_FDROID_BUILD=true via metro.config.js and the
-// billing/PRO surface below disappears — no billing UI ships in the app
-// (r.14); the state is real, not free, with plain-text web direction
-// (r.15). Appstore/sideload builds keep the base module (false).
-import { IS_FDROID_BUILD } from './build-flavor';
+// FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
+// section): both builds are feature-identical; this module no longer
+// gates anything by flavor (telemetry keeps only the analytics label).
 // The shared design system + module casts + hooks (hub-shell split
 // 2026-11-29): Panel/Row/Badge/ConfirmSheet/…, the Guru chip, the
 // 4-tab type, the pref helpers.

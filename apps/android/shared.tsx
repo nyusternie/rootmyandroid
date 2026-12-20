@@ -23,12 +23,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
-// Build-flavor flag (F-Droid policy; r.16 truthful posture): the fdroid
-// flavor resolves this to IS_FDROID_BUILD=true via metro.config.js and the
-// billing/PRO surface below disappears — no billing UI ships in the app
-// (r.14); the state is real, not free, with plain-text web direction
-// (r.15). Appstore/sideload builds keep the base module (false).
-import { IS_FDROID_BUILD } from './build-flavor';
+// FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
+// section): both builds are feature-identical; this module no longer
+// gates anything by flavor (telemetry keeps only the analytics label).
 import {
   effectiveBlocked,
   isBlockedOnScope,
@@ -548,7 +545,7 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
           <Text className={`text-bodyLarge font-medium ${enabled ? 'text-onSurface' : 'text-outline'}`}>{name}</Text>
-          {pro && !IS_FDROID_BUILD ? <Badge label="PRO" pro /> : null}
+          {pro ? <Badge label="PRO" pro /> : null}
         </View>
         <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{desc}</Text>
         {note ? <Text className="mt-0.5 text-labelSmall text-outline">{note}</Text> : null}

@@ -1,0 +1,19 @@
+The F-Droid edition is now identical to the store edition — same
+features, same screens, nothing held back. You can create an account
+right in the app, and your real GURU balance and plan time show on
+every build. (Displaying your own balance is information, not
+billing — buying stays on the web, with plain-text links only.)
+
+New account surface: the Account tab is gone — tap your balance chip or
+the profile icon for the panel, which now shows your GURU balance with
+its exact USD mirror, per-plan time remaining, compact plan rows that
+open detail sheets, your invite link, backups, and devices. If you
+ever lose your stored account number, there is a direct re-entry field.
+
+Also from this train: the scan no longer shows a table of "unknown"
+rows on a silent failure — it says so explicitly with the technical
+reason attached, ready to paste into support chat. The share sheet
+carries your invite link, so every share can credit your account.
+On rooted phones, the Device hub shows which account the rootzd daemon
+is married to and warns when it differs from your app account —
+switching is one tap, pair-first, audit-logged.

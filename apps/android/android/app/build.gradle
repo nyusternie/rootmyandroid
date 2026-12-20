@@ -96,8 +96,8 @@ android {
         applicationId "com.rootmyandroid"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20261220
-        versionName "26.12.20"
+        versionCode 20261221
+        versionName "26.12.21"
     }
     signingConfigs {
         debug {
@@ -139,11 +139,12 @@ android {
     }
 
     // F-Droid policy (docs/FDROID-SUBMISSION-PLAN.md, owner rulings
-    // 2026-11-13): the `fdroid` flavor ships FOSS-only UI — no billing
-    // chip, no PRO upsell, everything free — and is the flavor F-Droid
-    // builds and byte-compares against our hosted APK. `appstore` is the
-    // store/sideload build (the same binary family headed to Google Play;
-    // the name is store-neutral per the sidecoin precedent).
+    // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
+    // payments section): the two flavors are FEATURE-IDENTICAL — never
+    // gate a feature by flavor again. The pair exists only because
+    // F-Droid's buildserver compiles `fdroid` from public source and
+    // byte-compares it against our hosted APK; `appstore` is the
+    // store/sideload build (the name is store-neutral).
     flavorDimensions "distribution"
     productFlavors {
         fdroid {

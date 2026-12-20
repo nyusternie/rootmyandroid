@@ -126,11 +126,20 @@ All rulings, in force:
    Invite/Backups/Devices in tab order; `AccountTabScreen` is deleted;
    the Device-hub deep links (`openTab('account')`) open the modal
    via the App-level mapping lambda.
-7. **r.16 truthful-fdroid SHIPPED:** the REAL balance chip + REAL
-   GURU/plan panels render on the fdroid flavor too (state display ≠
-   billing UI; the 2026-11-13 mock-chip hide is superseded). Sales
-   surfaces (Plans catalog, Create-new) stay appstore-only; the fdroid
-   note keeps its plain-text web direction.
+7. **r.16 truthful-fdroid — SUPERSEDED SAME NIGHT (owner order):**
+   r.16 first un-hid the REAL balance chip + REAL GURU/plan panels on
+   the fdroid flavor. The owner then ruled **FLAVOR CONVERGENCE — the
+   fdroid flavor gates NOTHING**: both builds are feature-identical
+   (Create-new-account, Plans catalog, PRO badges, shared subtitle;
+   the "no billing UI" note deleted). Verified against F-Droid's own
+   live pages before shipping: the Inclusion Policy contains ZERO
+   paid/paying prohibitions; the only hard rule is proprietary
+   tracking/ad SDKs — already satisfied app-wide (ML Kit is gone,
+   both flavors run ZXing); NonFreeNet is declared in our recipe.
+   The anti-resurface law is in AGENTS.md (payments section): **no
+   feature may ever be forked by flavor** — the flavor PAIR stays
+   only for F-Droid's buildserver + byte-compare. Shipped as
+   v26.12.21.
 
 ## 6. Rule-15 scrub (owner order: "ZERO need to present this in the UI")
 
