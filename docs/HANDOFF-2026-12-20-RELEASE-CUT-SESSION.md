@@ -48,10 +48,21 @@ THEN USE THE BOT")
   DESTRUCTIVE-class, never relay-approvable) + the command-rail
   canonical-form gate (backslash/control-byte lines refused on FORM before
   the guard — the CO-SIGN finding fix).
-- **NOT rolled to redfin — the phone left USB** (`adb: no devices found`).
-  Pending: stage + `magisk --install-module` + reboot + verify (module.prop
-  v26.12.20/11, binary hash, `account` usage present, relay lane up on the
-  marker-driven aa95 identity, probe `id` → uid=0).
+- **ROLLED TO REDFIN + VERIFIED LIVE 2026-12-20 (the owner's device window,
+after the release cut):** staged zip sha256 on-device = published
+`9ebef8f0…` byte-exact; `magisk --install-module` + reboot; module.prop
+  v26.12.20/11; binary sha256 `7e11f926…` matches SHA256SUMS; daemon up
+  post-boot (paired marker = the current account). E2E probe through the
+  PRODUCTION relay: session_info `name=Pixel 5 tier=root version=v26.12.20`,
+  `id` → `uid=0(root) context=u:r:magisk:s0`, exit 0. The account op
+  verified BOTH ways: local CLI + in-app (Device-hub Relay lanes panel →
+  Switch with the pre-filled same account) → the honest no-op `ERR already
+  paired to this account — nothing to switch` rendered in the app; marriage
+  untouched. Interactive-lane parity preserved by design (the rail-only FORM
+  gate leaves the interactive fall-through alone — verified: the attempt-1
+  mangled line still executes interactively, `npm` → 127). NOTE (by
+  construction, not a bug): no-op account attempts return before the audit
+  write (account.rs:101 vs :103) — real switch attempts log ATTEMPT/ABORTED.
 
 ## 4. Landed this session (all CI green unless noted)
 
@@ -69,6 +80,29 @@ THEN USE THE BOT")
   (`dd73c0e`), the queued-command CO-SIGN (`4c488cf`), the widget
   "Resident Gurus" rename + 24-hour human-reply note + the scan honesty
   fix (deployed LIVE via run `50577477191` green).
+
+## 4-bis. The v26.12.20 APP on-device smoke — ALL PASS (same window)
+
+- Install: appstore APK via host curl (the leg worked this time) → adb
+  push → on-device sha256 `1b23d1e0…` = GitHub digest at every hop →
+  `pm install -r` Success.
+- Real GURU chip renders 100.00 (appstore real-state flavor).
+- SCAN regression PASS: all rows filled (Pixel 5 (redfin) / Android 14 /
+  UP1A.231105.001.B2 / Unlocked + verified-boot detail / Rooted + Magisk
+  heuristic / Integrity Failing).
+- SHARE chain LIVE: the once-ever gate had already been consumed on the
+  26.12.19 install (`share_prompt_state=asked` — correct no-prompt);
+  re-armed via root pref clear + fresh session → the sheet fired post-scan
+  → system chooser carries the REAL message: "…free, right in the browser,
+  no root needed. https://rootmyandroid.com/r/MMJKE7 @RootMyAndroid_"
+  (the live referral code, /r/ link live in EXTRA_TEXT).
+- RELAY LANES PANEL LIVE: "Your app account •••• •••• •••• 0159",
+  "rootzd identity married to •••• •••• •••• 0159", "rootzd device
+  aa95e62b5fcf…" — NO mismatch warning (app account == daemon marriage).
+  The Switch ConfirmSheet renders the pair-first + archive + audit-logged
+  disclosures; executing with the pre-filled same account completed the
+  full-path no-op (above).
+- Post-smoke daemon health: 5 procs, audit tail clean.
 
 ## 5. fdroid-gate on the tag: red → FIXED (runner box, not the recipe)
 
@@ -92,11 +126,14 @@ owns the appends in THEIR repo; our copy is only the gate's format subject).
    `pgrep` finds NO runner process (the old nohup fragility pattern; VM load
    spike visible in the 15-min avg). Fix + rerun the job when the owner
    re-opens web work. NOT touched this session — owner order: F-Droid first.
-2. **redfin window** — roll module v26.12.20 + the on-device APK smoke
-   (Relay lanes panel, same-account switch no-op path, share sheet with the
-   `/r/<code>` link, scan regression check).
+2. ~~redfin window~~ **DONE this session** (module roll + APK smoke —
+   §3/§4-bis above).
 3. **Bot watch** — the 26.12.20 append + index deploy; then the admin lane's
-   support reply.
-4. Accountability review ordered by the owner after the release cut —
+   support reply (`35161ff2…`).
+4. **Rail FORM-gate live proof — api-lane ask**: queue ONE mangled line
+   (e.g. `\necho form-probe\n`) via `queueDeviceRun`; the v26.12.20 consumer
+   must complete it `refused-form`. Fixture-proven + binary-string-proven;
+   the live rail round needs their tool.
+5. Accountability review ordered by the owner after the release cut —
    priority-drift (web forensics during an F-Droid-first order) and the
    unprompted MR prep are the two on record this session.
