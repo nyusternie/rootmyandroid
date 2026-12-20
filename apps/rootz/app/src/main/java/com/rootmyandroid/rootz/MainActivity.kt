@@ -83,7 +83,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
-    private lateinit var relaySwitch: MaterialButton
     private lateinit var accountDisplay: TextView
     private lateinit var accountSetupDisplay: TextView
     /** Header dashboard (owner order 2026-12-01, fourth round): on/off

@@ -14,13 +14,15 @@ class RelayIdentityTest {
 
     @Test
     fun `archiveName keeps the relay-pre convention`() {
-        assertEquals("relay.pre-20261220015500Z", RelayIdentity.archiveName("2026-12-20T01:55:00Z"))
+        // 'T' is a LETTER (kept, like rootzd's is_ascii_alphanumeric filter
+        // — byte-compatible with account.rs archive_name); '-' and ':' strip.
+        assertEquals("relay.pre-20261220T015500Z", RelayIdentity.archiveName("2026-12-20T01:55:00Z"))
     }
 
     @Test
     fun `archiveName strips every separator and keeps the compact stamp`() {
         val name = RelayIdentity.archiveName("2026-12-20T01:55:00.123Z")
         assertTrue(name.startsWith("relay.pre-"))
-        assertEquals("20261220015500123Z", name.removePrefix("relay.pre-"))
+        assertEquals("20261220T015500123Z", name.removePrefix("relay.pre-"))
     }
 }
