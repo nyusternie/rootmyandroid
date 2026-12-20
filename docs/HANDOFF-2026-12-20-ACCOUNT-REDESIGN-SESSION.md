@@ -153,6 +153,32 @@ text; do not rewrite without an explicit order.
 
 ## 7. State at session end
 
+- **v26.12.21 + v26.12.22 BOTH RELEASED same night.** 26.12.21 = the
+  flavor convergence (f71972f); 26.12.22 = the updater release
+  (f3a935b: the in-app update sheet + the always-visible account-switch
+  field + the Plans-row fix). Both: android.yml + the F-Droid recipe
+  gate GREEN, both APKs attached, user-facing notes live.
+- **THE UPDATER IS PROVEN END-TO-END ON-DEVICE** (the same night, on
+  redfin): sheet -> consent -> 14 MB download -> package/signer/
+  versionCode verify -> the OS installer -> Play Protect "Harmful app
+  blocked" (first time Protect ever saw our signature — screenshot
+  /tmp/playprotect-harmful-blocked.png; the app has never shipped via
+  Play) -> owner tapped "Install anyway" -> 26.12.22 running. The
+  account-switch field also owner-verified ("worked PERFECTLY!!") and
+  the phone now carries the owner's real account again.
+- **The Play Protect pre-warn** (owner ruling: prepare the user, give
+  clear "Install anyway" guidance) is committed (7e4ba58) and rides the
+  NEXT train — a sheet-copy line only reaches users already running a
+  build that has it, so the 26.12.22 -> next-release transition update
+  still shows the un-warned sheet once. REMOVAL CONDITION (owner):
+  delete the pre-warn after the Play Store deployment retires the
+  Protect screen. The Play publishing lane is owner-ruled "SOONER than
+  later."
+- F-Droid's last index was 96.6h old at the v26.12.21 cut — their bot
+  will append the NEWEST tag (26.12.22 now) on its next cycle,
+  skipping 26.12.20/21. The fdroid-flavor swap-install visual smoke is
+  still queued (owner window).
+
 - Phone (redfin): the r.16 build `e69293ba…` (appstore flavor visual =
   round 3; fdroid changes verified by compile + gates; the fdroid
   SWAP-INSTALL visual smoke is queued, ~10 min, owner window).
