@@ -1706,6 +1706,32 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   billing contracts locked, GlitchTip timer fix + F12 gate CLEARED
   (the /v1/telemetry tunnel is LIVE — our web crash lane active
   end-to-end), runner rescued, queued-command co-sign delivered.
+- **THE IN-APP UPDATER SHIPPED LIVE (owner orders 2026-12-20 late):
+  consent-first bottom sheet** (24h-gated cold-start check against
+  GitHub releases/latest; tag -> versionCode via the rule-10 date
+  parse; Upgrade Now = download + package/pinned-upload-signer/
+  newer-versionCode verify + the OS installer's own sheet — NEVER
+  silent, F-Droid-policy-compliant opt-in verified live), **Skip this
+  version** (permanent per versionCode; backdrop/slide dismiss only
+  snoozes — owner-confirmed three-way), **About panel** in the profile
+  modal (version line + manual "Check for updates" — the owner-approved
+  "later" home; a Device-hub twin was offered and remains a 5-line
+  option). Play-installed builds never prompt (install SOURCE, not
+  flavor). **Proven end-to-end on redfin the same night:** sheet ->
+  download -> verify -> OS installer -> Play Protect "Harmful app
+  blocked" (first time Protect ever saw our signature — the app has
+  never shipped via Play; screenshot /tmp/playprotect-harmful-blocked.png)
+  -> owner tapped "Install anyway" -> 26.12.22 running. v26.12.22
+  released (f3a935b) with the updater + the always-visible account-switch
+  field (owner: "worked PERFECTLY!!") + the Plans-row fix.
+- **THE PLAY PROTECT PRE-WARN (owner ruling 2026-12-20):** the update
+  sheet carries an honest scanner-warning line ("even 'This app may be
+  harmful' — tap 'Install anyway' to continue") to prepare users.
+  REMOVAL CONDITION (owner): delete the pre-warn AFTER the Play Store
+  deployment retires the Protect screen. The Play publishing lane is
+  owner-ruled "SOONER than later" — it also teaches Protect our
+  signature for every sideload/F-Droid user.
+- **Gates at end:** jest 115/115, tsc clean, eslint 0 errors, gate-10
 - **Gates at end:** jest 110/110, tsc clean, eslint 0 errors, gate-10
   87/0; android.yml green ×4 (phone on the r.16 build e69293ba…);
   web CI green on the final head. Open: the fdroid swap-install smoke,

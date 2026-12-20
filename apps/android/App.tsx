@@ -47,6 +47,20 @@ function UpdateSheet({
               <Text className="text-bodyMedium text-onSurfaceVariant">{release.notes}</Text>
             </ScrollView>
           ) : null}
+          {/* The scanner pre-warn (owner ruling 2026-12-20, after the
+              live Play Protect "Harmful app blocked" encounter on the
+              first real update — the owner completed it with "Install
+              anyway"): prepare the user + give clear guidance, because
+              out-of-store installs can trip the phone's scanner
+              warnings. REMOVAL CONDITION (owner ruling): delete this
+              line AFTER we deploy to the Play Store and the warning
+              goes away. */}
+          <Text className="mt-2 text-bodySmall text-outline">
+            Your phone's security scanner may show a warning screen for
+            installs outside app stores — even "This app may be harmful."
+            That screen is expected; if it appears, tap "Install anyway" to
+            continue.
+          </Text>
           {phase === 'downloading' ? (
             <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">Downloading the update…</Text>
           ) : null}
