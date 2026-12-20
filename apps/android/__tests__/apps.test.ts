@@ -38,11 +38,6 @@ import {
   isBlockedOnScope,
   parseTrackersJson,
   parseAccountState,
-  installerIsPlay,
-  parseLatestRelease,
-  releaseNotesText,
-  remoteVersionCodeFromTag,
-  shouldPromptUpdate,
   formatGuruBalance,
   formatGuruUsd,
   formatPlanDays,
@@ -1038,73 +1033,4 @@ test('backupExpiryHoursLeft: the r.78 LITE 72h countdown clock', () => {
   expect(backupExpiryHoursLeft(undefined, now)).toBeNull();
   expect(backupExpiryHoursLeft('', now)).toBeNull();
   expect(backupExpiryHoursLeft('not-a-date', now)).toBeNull();
-});
-
-
-// ==== In-app update lane (owner order 2026-12-20 late, consent-first) ====
-
-test('remoteVersionCodeFromTag: rule-10 date convention, fail-closed', () => {
-  expect(remoteVersionCodeFromTag('v26.12.21')).toBe(20261221);
-  expect(remoteVersionCodeFromTag('v26.12.3')).toBe(20261203);
-  expect(remoteVersionCodeFromTag('v26.1.5')).toBe(20260105);
-  // anything not a vYY.M.D tag → null, never a prompt
-  expect(remoteVersionCodeFromTag('26.12.21')).toBeNull();
-  expect(remoteVersionCodeFromTag('v26.12')).toBeNull();
-  expect(remoteVersionCodeFromTag('v26.12.21.5')).toBeNull();
-  expect(remoteVersionCodeFromTag('')).toBeNull();
-});
-
-test('parseLatestRelease: flavor-matched asset pick, fail-closed on drift', () => {
-  const latest = {
-    tag_name: 'v26.12.22',
-    body: "build boilerplate.\n\n## What's new in 26.12.22\n\nThe update sheet ships.",
-    assets: [
-      {
-        name: 'app-fdroid-release.apk',
-        browser_download_url: 'https://example/f.apk',
-        size: 14316138,
-      },
-      {
-        name: 'app-appstore-release.apk',
-        browser_download_url: 'https://example/a.apk',
-        size: 14316182,
-      },
-    ],
-  };
-  expect(parseLatestRelease(latest, 'fdroid')).toEqual({
-    tag: 'v26.12.22',
-    versionCode: 20261222,
-    notes: "The update sheet ships.",
-    apkUrl: 'https://example/f.apk',
-    apkBytes: 14316138,
-  });
-  expect(parseLatestRelease(latest, 'appstore')?.apkUrl).toBe('https://example/a.apk');
-  // missing flavor asset → null (never download the wrong binary)
-  const fdroidOnly = { ...latest, assets: latest.assets.slice(0, 1) };
-  expect(parseLatestRelease(fdroidOnly, 'appstore')).toBeNull();
-  // shape drift → null
-  expect(parseLatestRelease(null, 'appstore')).toBeNull();
-  expect(parseLatestRelease({ tag_name: 'not-a-tag' }, 'appstore')).toBeNull();
-  expect(parseLatestRelease({ tag_name: 'v26.12.22' }, 'appstore')).toBeNull(); // no assets
-});
-
-test("releaseNotesText: the Whats-new section, markdown stripped", () => {
-  const body = "Release build of the Android edition, built from abc123.\n\n## What's new in 26.12.22\n\nThe update sheet ships. **Bold** and `code` are stripped.\n\n### Details\n- row one";
-  expect(releaseNotesText(body)).toBe("The update sheet ships. Bold and code are stripped.\n\nDetails\n- row one");
-  expect(releaseNotesText('no section here')).toBeNull();
-  expect(releaseNotesText("## What's new\n\n")).toBeNull(); // empty section → null
-});
-
-test('shouldPromptUpdate: strictly newer AND not the skipped version', () => {
-  expect(shouldPromptUpdate(20261222, 20261221, null)).toBe(true);
-  expect(shouldPromptUpdate(20261222, 20261221, 20261222)).toBe(false); // user skipped it
-  expect(shouldPromptUpdate(20261221, 20261221, null)).toBe(false); // same build
-  expect(shouldPromptUpdate(20261220, 20261221, null)).toBe(false); // older
-  expect(shouldPromptUpdate(null, 20261221, null)).toBe(false); // unparsable remote
-});
-
-test('installerIsPlay: only the Play store suppresses the prompt', () => {
-  expect(installerIsPlay('com.android.vending')).toBe(true);
-  expect(installerIsPlay('com.fdroid.fdroid')).toBe(false);
-  expect(installerIsPlay(null)).toBe(false);
 });

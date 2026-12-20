@@ -167,13 +167,6 @@ export function AccountPanels({
   // Direct re-entry input (owner order 2026-12-20: the number field MUST
   // also be on the Account/Profile surface, not only the scan-sync panel).
   const [entryNumber, setEntryNumber] = useState('');
-  // Switch-to-existing confirmation (owner report 2026-12-20: "i still
-  // don't see HOW to change my account"): the re-entry field is
-  // ALWAYS visible — with a stored number, adopting a DIFFERENT valid
-  // number goes through a ConfirmSheet naming the consequence (the
-  // wipe-incident ruling class: every consequential action gets a sheet).
-  const [pendingDigits, setPendingDigits] = useState('');
-  const [confirmSwitch, setConfirmSwitch] = useState(false);
   // Create-new-account confirmation (owner incident 2026-12-20: the button
   // fired instantly and replaced the stored number with NO warning — every
   // consequential action gets a ConfirmSheet per the 2026-11-29 ruling).
@@ -209,22 +202,15 @@ export function AccountPanels({
     }
   };
 
-  // Direct re-entry (owner order 2026-12-20, made always-visible same
-  // night after the owner could not find how to change accounts): adopt an
-  // EXISTING number — digits-only after stripping, 16 required, fail-closed
-  // with the same honest error text as the scan-sync path. Replacing a
-  // STORED number requires the switch ConfirmSheet below; with none stored
-  // it adopts directly.
+  // Direct re-entry (owner order 2026-12-20): adopt an EXISTING number —
+  // digits-only after stripping, 16 required, fail-closed with the same
+  // honest error text as the scan-sync path. Only shown when no account
+  // is stored, so this can never silently replace one.
   const useExistingAccount = () => {
     const digits = entryNumber.replace(/\D/g, '');
     if (!/^\d{16}$/.test(digits)) {
       setOk(false);
       setMsg('That does not look like a valid 16-digit account number.');
-      return;
-    }
-    if (accountNumber && digits !== accountNumber) {
-      setPendingDigits(digits);
-      setConfirmSwitch(true);
       return;
     }
     setEntryNumber('');
@@ -252,26 +238,24 @@ export function AccountPanels({
             Used/Free/Total StatFs panel, its natural home. */}
         <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
         {/* Direct re-entry (owner order 2026-12-20): the number field
-            lives here too, not only in the scan-sync panel. ALWAYS
-            visible — replacing a stored number is gated by the switch
-            ConfirmSheet (owner could not find how to change accounts;
-            the gate keeps it deliberate). */}
-        <>
-          <TextInput
-            className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
-            placeholder={accountNumber ? 'Enter a different 16-digit number' : '1234 5678 9012 3456'}
-            placeholderTextColor={m3.onSurfaceVariant}
-            keyboardType="number-pad"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={entryNumber}
-            onChangeText={setEntryNumber}
-          />
-          <PrimaryButton
-            label={accountNumber ? 'Switch to this account' : 'Use this account'}
-            onPress={useExistingAccount}
-          />
-        </>
+            lives here too, not only in the scan-sync panel. Shown ONLY
+            when no account is stored — replacing an existing number is
+            the gated Create-new flow's business, never a bare input. */}
+        {!accountNumber && (
+          <>
+            <TextInput
+              className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+              placeholder="1234 5678 9012 3456"
+              placeholderTextColor={m3.onSurfaceVariant}
+              keyboardType="number-pad"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={entryNumber}
+              onChangeText={setEntryNumber}
+            />
+            <PrimaryButton label="Use this account" onPress={useExistingAccount} />
+          </>
+        )}
       </Panel>
       <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
         {accountNumber
@@ -339,17 +323,13 @@ export function AccountPanels({
               key={plan.id}
               onPress={() => setDetailPlan(plan)}
               accessibilityLabel={`${plan.label} details`}
-              className="flex-row items-center"
             >
               <View className="flex-1">
                 <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
               </View>
               {/* Clickable affordance (owner review 2026-12-20): the M3
-                  list chevron signals the row opens a detail sheet.
-                  EXPLICIT flex-row (regression fix 2026-12-20: the
-                  bare-touchable column layout let the chevron swallow
-                  the row on-device — labels vanished, chevrons only). */}
-              <Text className="pl-1 text-titleMedium text-outline">›</Text>
+                  list chevron signals the row opens a detail sheet. */}
+              <Text className="self-center pl-1 text-titleMedium text-outline">›</Text>
             </TouchableOpacity>
           ))}
         </Panel>
@@ -414,28 +394,6 @@ export function AccountPanels({
           fired instantly and replaced the stored number with NO warning).
           The old account is NOT deleted — it stays on our servers — but
           this device loses access to it unless the number is written down. */}
-      {/* Switch-to-existing confirmation (owner report 2026-12-20):
-          adopting a different number with one stored is gated — the
-          consequence named, reversible by the same field. */}
-      {confirmSwitch && (
-        <ConfirmSheet
-          title="Switch account?"
-          message={`This switches this device from ${maskAccountTail(accountNumber ?? '')} to the new number. Your current account is NOT deleted — its plans, GURU balance, and devices stay on our servers, and you can switch back anytime by entering its number here again.`}
-          confirmLabel="Switch account"
-          onCancel={() => {
-            setConfirmSwitch(false);
-            setPendingDigits('');
-          }}
-          onConfirm={() => {
-            setConfirmSwitch(false);
-            setEntryNumber('');
-            onAccountChange(pendingDigits);
-            setPendingDigits('');
-            setOk(true);
-            setMsg('Account connected.');
-          }}
-        />
-      )}
       {confirmNewAccount && (
         <ConfirmSheet
           title="Replace this account?"
