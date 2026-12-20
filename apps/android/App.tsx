@@ -88,7 +88,7 @@ import { RootRomScreen } from './screens/RootRomScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountTabScreen, AccountPanels } from './screens/AccountScreens';
 import { AuditModule } from './shared';
-import { formatGuruBalance, parseAccountState } from './apps';
+import { formatGuruBalance, formatPlanDays, parseAccountState } from './apps';
 // First-party telemetry (rulings 2026-12-15): pure sink + consent state
 // + the first-crash classifier; the native side arms Sentry itself.
 import {
@@ -133,6 +133,11 @@ function App() {
   // shows a dash, never a fake number (billing wired to the API
   // 2026-12-15; replaces the removed mock).
   const [guruBalance, setGuruBalance] = useState<string | null>(null);
+  // Per-plan day lines off the SAME fetch — the Account screen's Plan-time
+  // panel (owner report 2026-12-20: the screen showed a hardcoded dash
+  // while the header chip carried the real GURU balance). null = not
+  // fetched/no account; [] = fetched, no active plan.
+  const [planDays, setPlanDays] = useState<{ label: string; value: string }[] | null>(null);
   // The account's referral code off the SAME account-state fetch — wired
   // into the ShareSheet share text (owner order 2026-12-20). null = no
   // account / no code / fetch failed — the share message falls back to
@@ -259,6 +264,7 @@ function App() {
   useEffect(() => {
     if (!accountNumber) {
       setGuruBalance(null);
+      setPlanDays(null);
       setReferralCode(null);
       return;
     }
@@ -269,6 +275,7 @@ function App() {
         const state = parseAccountState(body);
         if (!cancelled && state) {
           setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
+          setPlanDays(formatPlanDays(state));
           setReferralCode(state.referralCode);
         }
       })
@@ -436,6 +443,8 @@ function App() {
               accountNumber={accountNumber}
               onAccountChange={persistAccount}
               devices={pairedDevices}
+              guruBalance={guruBalance}
+              planDays={planDays}
               onPair={() => openQrScan(true)}
               onRemove={removeDevice}
               onUsageConsentChange={(on) => {
@@ -475,6 +484,8 @@ function App() {
               <AccountPanels
                 accountNumber={accountNumber}
                 onAccountChange={persistAccount}
+                guruBalance={guruBalance}
+                planDays={planDays}
                 onUsageConsentChange={(on) => {
                   usageConsentRef.current = on;
                 }}

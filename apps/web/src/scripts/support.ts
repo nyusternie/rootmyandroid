@@ -90,7 +90,7 @@ function authorOf(msg: SupportMessage): Author {
 
 const MAX_BODY_CHARS = 48000 // mirrors src/lib/support.js (raised 2026-11-08, handoff §4.1-E)
 const CONSENT_PREVIEW_CHARS = 2000 // longer bodies get the payload-preview + consent card (§3 step 5)
-const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // Mullvad-style 16-digit account number (digits only after stripping spaces)
+const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // 16-digit account number (digits only after stripping spaces)
 const GURU_AVATARS: Record<'sage' | 'elder', { src: string; mono: string }> = {
   sage: { src: '/img/brand/sage.webp', mono: 'S' },
   elder: { src: '/img/brand/the-elder.webp', mono: 'E' },

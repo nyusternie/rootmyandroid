@@ -39,6 +39,7 @@ import {
   parseTrackersJson,
   parseAccountState,
   formatGuruBalance,
+  formatPlanDays,
   parseReferralFields,
   shareSheetMessage,
   maskAccountTail,
@@ -857,14 +858,69 @@ test('parseAccountState accepts the live wire shape', () => {
     ok: true,
     account_number: '1234 5678 9012 3456',
     credit_days: 30,
+    credit_days_guardian_lite: 0,
+    credit_days_guardian_pro: 30,
+    credit_days_rootz_lite: 0,
+    credit_days_rootz_pro: 365,
     guru_balance: '12400000',
     referral_code: 'ABC234',
     created_at: '2026-12-15T00:00:00Z',
   })!;
   expect(st.accountNumber).toBe('1234567890123456');
   expect(st.creditDays).toBe(30);
+  expect(st.guardianProDays).toBe(30);
+  expect(st.rootzProDays).toBe(365);
+  expect(st.guardianLiteDays).toBe(0);
+  expect(st.rootzLiteDays).toBe(0);
   expect(st.guruBalanceMicro).toBe('12400000');
   expect(st.referralCode).toBe('ABC234');
+});
+
+test('parseAccountState per-plan fields are lenient (absent → 0, never a fake)', () => {
+  // The owner's live account shape 2026-12-20: legacy aggregate 0 on a
+  // single-plan account — the trap that hardcoded the app's Balance row.
+  const st = parseAccountState({
+    ok: true,
+    account_number: '2610495395410159',
+    credit_days: 0,
+    credit_days_rootz_pro: 365,
+    guru_balance: '1337000',
+  })!;
+  expect(st.creditDays).toBe(0);
+  expect(st.rootzProDays).toBe(365);
+  expect(st.guardianLiteDays).toBe(0); // absent on the wire → 0
+  const bad = parseAccountState({
+    ok: true,
+    account_number: '2610495395410159',
+    credit_days: 0,
+    credit_days_rootz_pro: 'not-a-number',
+    guru_balance: '0',
+  })!;
+  expect(bad.rootzProDays).toBe(0); // malformed → 0, never NaN
+});
+
+test('formatPlanDays renders one line per active plan, catalog order', () => {
+  const multi = formatPlanDays({
+    guardianLiteDays: 30,
+    guardianProDays: 365,
+    rootzLiteDays: 0,
+    rootzProDays: 365,
+  });
+  expect(multi).toEqual([
+    { label: 'Guardian Angel Lite', value: '30 days' },
+    { label: 'Guardian Angel Pro', value: '365 days' },
+    { label: 'Rootz Pro', value: '365 days' },
+  ]);
+  const single = formatPlanDays({
+    guardianLiteDays: 0,
+    guardianProDays: 0,
+    rootzLiteDays: 0,
+    rootzProDays: 365,
+  });
+  expect(single).toEqual([{ label: 'Rootz Pro', value: '365 days' }]); // the owner-confirmed web rendering
+  expect(
+    formatPlanDays({ guardianLiteDays: 0, guardianProDays: 0, rootzLiteDays: 0, rootzProDays: 0 }),
+  ).toEqual([]); // no active plan → honest empty, never a fake
 });
 
 test('parseAccountState referralCode is fail-closed (owner order 2026-12-20)', () => {

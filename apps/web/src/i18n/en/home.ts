@@ -123,7 +123,7 @@ const home = {
     },
     {
       q: 'Do I need an account to scan?',
-      a: 'No. The device scan is free and works without an account, an email, or a password. A Mullvad-style account number is only needed if you want to save your scan report or subscribe to a plan.',
+      a: 'No. The device scan is free and works without an account, an email, or a password. An account number is only needed if you want to save your scan report or subscribe to a plan.',
     },
     {
       q: 'Does rooting void my warranty?',

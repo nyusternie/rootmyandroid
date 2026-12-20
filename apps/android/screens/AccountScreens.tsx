@@ -54,10 +54,18 @@ type BackupRow = {
 export function AccountPanels({
   accountNumber,
   onAccountChange,
+  guruBalance,
+  planDays,
   onUsageConsentChange,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
+  /** Real GURU balance (6-decimal GURU string from the header-chip
+   * fetch) — null before the first fetch → dash, never a fake number. */
+  guruBalance?: string | null;
+  /** Real per-plan day lines — null before the first fetch, [] when no
+   * plan is active (owner report 2026-12-20: the panel hardcoded "—"). */
+  planDays?: { label: string; value: string }[] | null;
   /** Mirrors the usage-consent toggle into the app-wide beacon gate
    * (App.tsx usageConsentRef) so revocation is honored at once. */
   onUsageConsentChange?: (on: boolean) => void;
@@ -145,7 +153,7 @@ export function AccountPanels({
   return (
     <View>
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Mullvad-style: a 16-digit account number, no email, no personal data.
+        A 16-digit account number — no email, no password, no personal data.
       </Text>
       <Panel title="Your account">
         {/* Real stored number (or "—" when none exists yet) — never a
@@ -176,7 +184,12 @@ export function AccountPanels({
       ) : (
         <>
           <Panel title="Plan time">
-            <Row label="Balance" value="—" />
+            {planDays && planDays.length > 0 ? (
+              planDays.map((p) => <Row key={p.label} label={p.label} value={p.value} />)
+            ) : (
+              <Row label="Balance" value={planDays ? 'None yet' : '—'} />
+            )}
+            <Row label="GURU balance" value={guruBalance ?? '—'} />
             <Row label="Renewal" value="None — top up anytime" />
           </Panel>
           {PLAN_CATALOG.map((plan) => (
@@ -472,6 +485,8 @@ export function AccountTabScreen({
   accountNumber,
   onAccountChange,
   devices,
+  guruBalance,
+  planDays,
   onPair,
   onRemove,
   onUsageConsentChange,
@@ -479,6 +494,8 @@ export function AccountTabScreen({
   accountNumber: string;
   onAccountChange: (raw: string) => void;
   devices: PairedDevice[];
+  guruBalance?: string | null;
+  planDays?: { label: string; value: string }[] | null;
   onPair: () => void;
   onRemove: (id: string) => void;
   onUsageConsentChange?: (on: boolean) => void;
@@ -489,6 +506,8 @@ export function AccountTabScreen({
       <AccountPanels
         accountNumber={accountNumber}
         onAccountChange={onAccountChange}
+        guruBalance={guruBalance}
+        planDays={planDays}
         onUsageConsentChange={onUsageConsentChange}
       />
       <InvitePanel accountNumber={accountNumber} />

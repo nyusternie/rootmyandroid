@@ -1163,6 +1163,10 @@ export function parseTrackerScanResult(text: string | null | undefined): Tracker
 export interface AccountState {
   accountNumber: string;
   creditDays: number;
+  guardianLiteDays: number;
+  guardianProDays: number;
+  rootzLiteDays: number;
+  rootzProDays: number;
   guruBalanceMicro: string;
   referralCode: string | null;
 }
@@ -1177,11 +1181,50 @@ export function parseAccountState(body: unknown): AccountState | null {
   const days =
     typeof b.credit_days === 'number' ? b.credit_days : Number(b.credit_days);
   if (!Number.isFinite(days) || days < 0) return null;
+  // Per-plan day counters (r.41 catalog: four independent columns; the
+  // legacy credit_days aggregate reads 0 on single-plan accounts — the
+  // same dead-field trap the web fixed 2026-12-20). Lenient parse:
+  // absent/malformed → 0, never a fake number.
+  const planDaysOf = (v: unknown): number => {
+    const n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  };
   const micro = typeof b.guru_balance === 'string' ? b.guru_balance.trim() : '';
   if (!/^\d+$/.test(micro)) return null;
   const refCode = typeof b.referral_code === 'string' ? b.referral_code.trim() : '';
   const referralCode = /^[0-9A-Z]{6}$/.test(refCode) ? refCode : null;
-  return { accountNumber: num, creditDays: days, guruBalanceMicro: micro, referralCode };
+  return {
+    accountNumber: num,
+    creditDays: days,
+    guardianLiteDays: planDaysOf(b.credit_days_guardian_lite),
+    guardianProDays: planDaysOf(b.credit_days_guardian_pro),
+    rootzLiteDays: planDaysOf(b.credit_days_rootz_lite),
+    rootzProDays: planDaysOf(b.credit_days_rootz_pro),
+    guruBalanceMicro: micro,
+    referralCode,
+  };
+}
+
+/** Per-plan day lines for the Account screen (owner-confirmed web
+ * rendering 2026-12-20: one line per active plan, "Rootz Pro — 365
+ * days"). Active plans only, catalog order; [] when no plan is active —
+ * the UI renders its honest empty state, never a fake. */
+export function formatPlanDays(
+  st: Pick<
+    AccountState,
+    'guardianLiteDays' | 'guardianProDays' | 'rootzLiteDays' | 'rootzProDays'
+  >,
+): { label: string; value: string }[] {
+  const lines: { label: string; value: string }[] = [];
+  if (st.guardianLiteDays > 0)
+    lines.push({ label: 'Guardian Angel Lite', value: `${st.guardianLiteDays} days` });
+  if (st.guardianProDays > 0)
+    lines.push({ label: 'Guardian Angel Pro', value: `${st.guardianProDays} days` });
+  if (st.rootzLiteDays > 0)
+    lines.push({ label: 'Rootz Lite', value: `${st.rootzLiteDays} days` });
+  if (st.rootzProDays > 0)
+    lines.push({ label: 'Rootz Pro', value: `${st.rootzProDays} days` });
+  return lines;
 }
 
 // Integer µGURU string → 6-decimal GURU display string, pure string math

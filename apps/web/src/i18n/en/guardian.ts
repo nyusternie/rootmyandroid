@@ -135,7 +135,7 @@ const guardian = {
     },
     {
       q: 'Do I need an email or an account?',
-      a: 'No email and no password — accounts are Mullvad-style random 16-digit numbers, and the number itself is the credential. Nothing about you or your child is tied to a name, an address, or a phone number.',
+      a: 'No email and no password — accounts are random 16-digit numbers, and the number itself is the credential. Nothing about you or your child is tied to a name, an address, or a phone number.',
     },
     {
       q: 'What do the Lite and Pro plans include?',
