@@ -9,11 +9,11 @@ const guru: typeof en = {
     '为你的 GURU 余额充值——这是 Root My Android AI 代理的按次计费点数。固定套餐，无自动续费，到账自动完成。',
   h1: 'GURU 点数',
   lead:
-    'GURU 是驱动 Root My Android AI 代理的按次计费点数。每次代理运行前都会先给出报价——一个由你确认的最高扣费——并从该余额结算，附逐笔收据。',
+    'GURU 是驱动 Root My Android AI 代理的按次计费点数。每次代理运行前都会先给出报价——一个由你确认的预估扣费——并从该余额结算，附逐笔收据。',
   pegNote:
     '汇率固定：1 GURU = $1.00。套餐一口价——没有分层，没有折扣，没有自动续费。',
   scopeNote: 'GURU 只用于购买 AI 代理服务。它不能购买套餐时间，也不能换算成套餐天数。',
-  nonRefundableNote: 'GURU 余额充值不可退款。报价是上限——收据显示实际扣费。',
+  nonRefundableNote: 'GURU 余额充值不可退款。报价是预估值——收据显示实际扣费。',
   packsH2: '选择套餐',
   pack5: '5 GURU',
   pack20: '20 GURU',

@@ -672,7 +672,7 @@ function refreshAgentPick() {
   agentPickNote.textContent = session
     ? automated
       ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
-      : 'Both agents bill your GURU balance — the maximum charge is quoted before anything runs, and every turn is yours to approve.'
+      : 'Both agents bill your GURU balance — the estimated charge is quoted before anything runs, and every turn is yours to approve.'
     : 'The agent answers inside your support thread — send your first message on the Human support tab, then pick an agent here.'
 }
 
@@ -1185,7 +1185,7 @@ function handleGuruError(err: unknown, target: HTMLElement) {
   if (e?.error === 'insufficient_guru_balance' || e?.code === '402') {
     const d = e?.data ?? {}
     // USD strings verbatim — never arithmetic on them (§4.1-F2).
-    target.textContent = `Insufficient GURU balance — this turn needs up to ${String(d.requiredUsd ?? '?')} USD; your balance is ${String(d.balanceUsd ?? '?')} USD.`
+    target.textContent = `Insufficient GURU balance — this turn is estimated at ${String(d.requiredUsd ?? '?')} USD; your balance is ${String(d.balanceUsd ?? '?')} USD.`
     target.hidden = false
     agentTopUp.hidden = false
     return
@@ -1226,10 +1226,10 @@ async function askAgentQuote(agent: 'sage' | 'elder') {
     agentConfirm.textContent = `Send to ${agent === 'sage' ? 'Sage' : 'The Elder'}`
     const sufficient = q.sufficient === true
     agentQuoteText.textContent = automated
-      ? 'Your plan covers this — Sage is running it. Maximum charge 0.00 USD; no GURU balance is charged.'
+      ? 'Your plan covers this — Sage is running it. No GURU balance is charged.'
       : sufficient
-        ? `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is a cap — the receipt shows the actual charge.`
-        : `Maximum charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
+        ? `Estimated charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is an estimate — the receipt shows the actual charge.`
+        : `Estimated charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
     agentConfirm.disabled = !sufficient
     agentTopUp.hidden = sufficient
   } catch (err) {

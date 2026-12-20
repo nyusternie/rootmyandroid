@@ -333,7 +333,7 @@ export function postSupportGuru({ conversationId, token, guru, accountNumber }) 
 // Contract: docs/HANDOFF-2026-11-08-guru-support-chat.md §4.1-A, amended by
 // the BE-1 handoff (2026-12-19) §2.2.
 /**
- * BE-1 max-charge quote for an agent turn (never runs a turn, never
+ * BE-1 estimated-charge quote for an agent turn (never runs a turn, never
  * charges). The response carries quoteUsd/balanceUsd/sufficient (USD
  * strings) plus mode: 'automated' (an active Guardian plan covers it —
  * quotes 0.00, agent selection is system-only per r.85) | 'assisted'

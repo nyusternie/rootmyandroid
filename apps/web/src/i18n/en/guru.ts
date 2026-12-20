@@ -15,13 +15,13 @@ const guru = {
     'Top up your GURU balance — the pay-per-use credit for Root My Android AI agents. Flat packs, no auto-renewal, credited automatically.',
   h1: 'GURU credits',
   lead:
-    'GURU is the pay-per-use credit that powers Root My Android AI agents. Every agent turn is quoted before it runs — a maximum charge you approve — and settled from this balance with an itemized receipt.',
+    'GURU is the pay-per-use credit that powers Root My Android AI agents. Every agent turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
   pegNote:
     'The rate is fixed: 1 GURU = $1.00. Packs are flat prices — no tiers, no discounts, no auto-renewal.',
   scopeNote:
     'GURU buys AI agent turns only. It never buys plan time and never converts into plan days.',
   nonRefundableNote:
-    'GURU balance top-ups are non-refundable. Quoted charges are caps — the receipt shows the actual charge.',
+    'GURU balance top-ups are non-refundable. Quoted charges are estimates — the receipt shows the actual charge.',
   packsH2: 'Choose a pack',
   pack5: '5 GURU',
   pack20: '20 GURU',
