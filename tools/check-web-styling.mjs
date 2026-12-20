@@ -43,6 +43,9 @@ const RETIRED_GREY_HEXES = new Set([
 const HEX_ALLOWLIST = new Set([
   '3ddc84', 'e23a3a', 'f7d154', '0d0f12', 'f7f8fa',
   'ef4444', 'eab308', 'a855f7', '3d9df2', '22c55e',
+  // M3 surfaces (2026-12-20 migration): theme-color metas + the Base.astro
+  // brand-SVG eye fills, both tracking the m3Dark/m3Light surface hexes.
+  '101510', 'f6fbf3',
 ])
 const HEX_COLOR_RE = /#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi
 const GREY_FAMILY_RE = /\b(?:text|bg|border|divide|ring|fill|stroke|shadow|outline|decoration|from|to|via)-(?:gray|slate|zinc|neutral|stone)-\d{1,3}\b/gi

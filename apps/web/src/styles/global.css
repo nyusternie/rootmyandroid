@@ -1,43 +1,146 @@
 /* src/styles/global.css — Root My Android design system, Tailwind v4 entry.
    ALL styling flows through Tailwind: the @theme tokens below are the single
-   source of truth (same palette as before), markup uses utilities, and the
-   legacy component classes are composed here with @apply inside Tailwind
-   layers. Dark, minimal, Mullvad-inspired. System fonts only — no webfont
-   payload. */
+   source of truth, markup uses utilities, and the legacy component classes
+   are composed here with @apply inside Tailwind layers. System fonts only —
+   no webfont payload.
+   MATERIAL 3 (m3.material.io) — owner order 2026-12-20 (handoff
+   docs/HANDOFF-2026-12-20-web-m3-tailwind.md): the site rides the SAME M3
+   system as the mobile app (owner ruling 2026-12-01) — hex sources of truth
+   packages/shared/src/theme.ts (m3Light/m3Dark), generated with Google's own
+   @material/material-color-utilities 0.4.0 (SchemeTonalSpot, contrast 0)
+   from the Android-green brand seed #3DDC84. The full M3 role set is defined
+   below under canonical names; the LEGACY token names (page/raise/ink/…)
+   are aliased onto M3 roles so every existing utility follows with zero
+   markup churn. `warn` is the one custom role beyond the M3 spec (the app's
+   legacy amber, tonal-spot-toned); `ok` maps to primary — green IS this
+   scheme's success color (app precedent). The r.14 readability ladder is
+   preserved: body/dim/faint are on-surface-variant stepped toward
+   on-surface (NEVER darker greys) — dark ladder on surface: ink 14.3 >
+   body 13.9 > dim 13.1 > faint 12.1 (the r.14 floor holds); light ladder:
+   ink 16.3 > body 13.5 > dim 8.9 > faint 5.8. The M3 type scale and shape
+   scale (spec values, px == dp; source apps/android/tailwind.config.js)
+   are exposed as tokens for M3-true component styling. */
 @import 'tailwindcss';
 
 @theme {
-  --color-page: #0d0f12;
-  --color-raise: #15181d;
-  --color-inset: #0a0c0e;
-  --color-line: #23282f;
-  --color-ink: #e8eaed;
-  /* Owner order 2026-12-09 SECOND PASS (reviewed live on /harness): the
-     first-pass greys (body #ccd4de, dim #c0cad6, faint #b1bcc9) were
-     STILL too poor — push every grey tier close to white (AGENTS.md
-     rule 14). Ladder on page: ink 15.9 > body 13.9 > dim 13.1 >
-     faint 12.0; on raise: 14.8 / 12.9 / 12.1 / 11.1. Placeholders ride
-     text-faint — the one sanctioned tier below input text. History:
-     2026-11-24 body created + faint #6b7280→#8b95a3; 2026-12-09 first
-     pass retired #9aa3ad/#8b95a3 for #c0cad6/#b1bcc9 — also superseded.
-     Light theme NOT re-tuned (owner confirmed light looks perfect;
-     light faint #6b7280 stays until the owner flags it). */
-  --color-body: #d5dce6;
-  --color-dim: #ced6e0;
-  --color-faint: #c4cdd8;
-  --color-accent: #3d9df2;
-  --color-accent-dim: #1c5f9e;
-  --color-ok: #3fb96b;
-  --color-warn: #e0a13e;
-  --color-danger: #e05e5e;
-  /* Foreground on an accent fill (primary buttons, tags, FAB). */
-  --color-on-accent: #06121d;
-  --color-accent-hover: #58adf5;
-  /* Notice/chip text — tuned per theme so the tinted panels stay readable. */
-  --color-info-ink: #bcdcf7;
-  --color-warn-ink: #f3d9a8;
-  --color-ok-ink: #b6e6c6;
-  --color-danger-ink: #f0b4b4;
+  /* ── M3 roles, dark scheme (canonical names; light values flip in the
+     html[data-theme='light'] block below) ─────────────────────────── */
+  --color-primary: #96d5a6;
+  --color-on-primary: #00391c;
+  --color-primary-container: #12512e;
+  --color-on-primary-container: #b1f1c1;
+  --color-secondary: #b6ccb8;
+  --color-on-secondary: #223527;
+  --color-secondary-container: #384b3c;
+  --color-on-secondary-container: #d2e8d4;
+  --color-tertiary: #a2ceda;
+  --color-on-tertiary: #023640;
+  --color-tertiary-container: #214c57;
+  --color-on-tertiary-container: #beeaf6;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-inverse-surface: #dfe4dc;
+  --color-on-inverse-surface: #2c322d;
+  --color-inverse-primary: #2e6a44;
+  --color-surface: #101510;
+  --color-on-surface: #dfe4dc;
+  --color-surface-dim: #101510;
+  --color-surface-bright: #353a35;
+  --color-surface-container-lowest: #0a0f0b;
+  --color-surface-container-low: #181d18;
+  --color-surface-container: #1c211c;
+  --color-surface-container-high: #262b27;
+  --color-surface-container-highest: #313631;
+  --color-surface-variant: #414942;
+  --color-on-surface-variant: #c1c9bf;
+  --color-outline: #8b938a;
+  --color-outline-variant: #414942;
+  --color-scrim: #000000;
+  --color-shadow: #000000;
+  --color-warn: #eebf6d;
+
+  /* ── Legacy token aliases → M3 roles (the markup contract keeps
+     working; values are the roles above) ─────────────────────────── */
+  /* page/inset → surface family; raise → surface-container. */
+  --color-page: #101510;
+  --color-raise: #1c211c;
+  --color-inset: #0a0f0b;
+  /* line → outline-variant. */
+  --color-line: #414942;
+  /* ink/body/dim/faint → on-surface + the r.14 stepped ladder (mixes of
+     on-surface-variant toward on-surface, computed to the ruling ratios —
+     NEVER darker greys; the retired-hex bans stay enforced by
+     tools/check-web-styling.mjs). */
+  --color-ink: #dfe4dc;
+  --color-body: #dce1d9;
+  --color-dim: #d5dbd2;
+  --color-faint: #cdd3ca;
+  /* accent family → primary; the blue accent retires (M3 handoff §2). */
+  --color-accent: #96d5a6;
+  --color-accent-dim: #12512e;
+  --color-accent-hover: #a4deb2;
+  --color-on-accent: #00391c;
+  /* ok → primary (green is this scheme's success color). */
+  --color-ok: #96d5a6;
+  --color-danger: #ffb4ab;
+  /* Notice/chip text — M3 on-container pairs (warn has no M3 container;
+     the amber carries at full tone). */
+  --color-info-ink: #b1f1c1;
+  --color-warn-ink: #eebf6d;
+  --color-ok-ink: #b1f1c1;
+  --color-danger-ink: #ffdad6;
+
+  /* ── M3 type scale (m3.material.io/styles/typography/type-scale;
+     spec values, px == dp — source apps/android/tailwind.config.js) ── */
+  --text-display-large: 57px;
+  --text-display-large--line-height: 64px;
+  --text-display-large--letter-spacing: -0.25px;
+  --text-display-medium: 45px;
+  --text-display-medium--line-height: 52px;
+  --text-display-small: 36px;
+  --text-display-small--line-height: 44px;
+  --text-headline-large: 32px;
+  --text-headline-large--line-height: 40px;
+  --text-headline-medium: 28px;
+  --text-headline-medium--line-height: 36px;
+  --text-headline-small: 24px;
+  --text-headline-small--line-height: 32px;
+  --text-title-large: 22px;
+  --text-title-large--line-height: 28px;
+  --text-title-medium: 16px;
+  --text-title-medium--line-height: 24px;
+  --text-title-medium--letter-spacing: 0.15px;
+  --text-title-small: 14px;
+  --text-title-small--line-height: 20px;
+  --text-title-small--letter-spacing: 0.1px;
+  --text-body-large: 16px;
+  --text-body-large--line-height: 24px;
+  --text-body-large--letter-spacing: 0.5px;
+  --text-body-medium: 14px;
+  --text-body-medium--line-height: 20px;
+  --text-body-medium--letter-spacing: 0.25px;
+  --text-body-small: 12px;
+  --text-body-small--line-height: 16px;
+  --text-body-small--letter-spacing: 0.4px;
+  --text-label-large: 14px;
+  --text-label-large--line-height: 20px;
+  --text-label-large--letter-spacing: 0.1px;
+  --text-label-medium: 12px;
+  --text-label-medium--line-height: 16px;
+  --text-label-medium--letter-spacing: 0.5px;
+  --text-label-small: 11px;
+  --text-label-small--line-height: 16px;
+  --text-label-small--letter-spacing: 0.5px;
+
+  /* ── M3 shape scale (m3.material.io/styles/shape/shape-scale) ────── */
+  --radius-m3-xs: 4px; /* extraSmall — text fields */
+  --radius-m3-sm: 8px; /* small — chips */
+  --radius-m3-md: 12px; /* medium — cards */
+  --radius-m3-lg: 16px; /* large — FAB */
+  --radius-m3-xl: 28px; /* extraLarge — bottom sheets */
+
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
     monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
@@ -156,31 +259,68 @@
   }
 }
 
-/* Light theme (owner order 2026-11-24). Same token names, so every utility
-   (bg-page, text-ink, border-line, …) follows automatically. [data-theme] is
-   set before first paint by the inline script in Base.astro (stored choice,
-   else prefers-color-scheme); the header/footer toggle flips it. */
+/* Light theme — M3 light scheme (m3Light in packages/shared/src/theme.ts).
+   Same token names, so every utility (bg-page, text-ink, border-line, …)
+   follows automatically. [data-theme] is set before first paint by the
+   inline script in Base.astro (stored choice, else prefers-color-scheme);
+   the header/footer toggle flips it. Ladder on light surface #F6FBF3:
+   ink 16.3 > body 13.5 > dim 8.9 > faint 5.8. */
 html[data-theme='light'] {
   color-scheme: light;
-  --color-page: #f7f8fa;
-  --color-raise: #ffffff;
-  --color-inset: #eef1f5;
-  --color-line: #d7dde6;
-  --color-ink: #14181d;
-  --color-body: #2b323b;
-  --color-dim: #5b6673;
-  --color-faint: #6b7280;
-  --color-accent: #1668b3;
-  --color-accent-hover: #0f4f8a;
-  --color-accent-dim: #9cc4e8;
-  --color-ok: #1e7a42;
-  --color-warn: #a15f00;
-  --color-danger: #b3261e;
+  /* M3 canonical roles */
+  --color-primary: #2e6a44;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #b1f1c1;
+  --color-on-primary-container: #12512e;
+  --color-secondary: #4f6353;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d2e8d4;
+  --color-on-secondary-container: #384b3c;
+  --color-tertiary: #3a646f;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #beeaf6;
+  --color-on-tertiary-container: #214c57;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-surface: #f6fbf3;
+  --color-on-surface: #181d18;
+  --color-surface-dim: #d7dbd4;
+  --color-surface-bright: #f6fbf3;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f0f5ed;
+  --color-surface-container: #ebefe8;
+  --color-surface-container-high: #e5eae2;
+  --color-surface-container-highest: #dfe4dc;
+  --color-surface-variant: #dde5db;
+  --color-on-surface-variant: #414942;
+  --color-inverse-surface: #2c322d;
+  --color-on-inverse-surface: #edf2eb;
+  --color-inverse-primary: #96d5a6;
+  --color-outline: #717971;
+  --color-outline-variant: #c1c9bf;
+  --color-scrim: #000000;
+  --color-warn: #7b580d;
+  /* Legacy aliases */
+  --color-page: #f6fbf3;
+  --color-raise: #ebefe8;
+  --color-inset: #ffffff;
+  --color-line: #c1c9bf;
+  --color-ink: #181d18;
+  --color-body: #262d27;
+  --color-dim: #414942;
+  --color-faint: #5d645d;
+  --color-accent: #2e6a44;
+  --color-accent-dim: #b1f1c1;
+  --color-accent-hover: #2a5b3c;
   --color-on-accent: #ffffff;
-  --color-info-ink: #0d4a7a;
-  --color-warn-ink: #6b3f00;
-  --color-ok-ink: #145c31;
-  --color-danger-ink: #8c1d18;
+  --color-ok: #2e6a44;
+  --color-danger: #ba1a1a;
+  --color-info-ink: #12512e;
+  --color-warn-ink: #7b580d;
+  --color-ok-ink: #12512e;
+  --color-danger-ink: #93000a;
 }
 
 /* Base elements. Preflight strips browser defaults, so the UA styles the old
@@ -269,11 +409,17 @@ html[data-theme='light'] {
   }
 
   /* ---------- buttons ---------- */
+  /* M3 tonal button (component analog of the old outlined neutral
+     button): secondary-container fill, on-secondary-container label,
+     borderless, small shape (8px). Hover rides the tone-swap idiom at
+     M3 hues; focus-visible gets the M3 2px primary outline. */
   .btn {
-    @apply inline-block cursor-pointer rounded-[0.5rem] border border-line bg-raise px-[1.1rem] py-[0.6rem] font-semibold text-ink transition-[background,border-color] duration-150 hover:border-faint hover:no-underline;
+    @apply inline-block cursor-pointer rounded-m3-sm bg-secondary-container px-[1.1rem] py-[0.6rem] font-semibold text-on-secondary-container transition-[filter,background] duration-150 hover:brightness-110 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary;
   }
+  /* M3 filled button: primary fill, on-primary label; hover swaps one
+     tonal step (accent-hover = the computed lighter/darker primary). */
   .btn-primary {
-    @apply border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover;
+    @apply bg-primary text-on-primary hover:bg-accent-hover;
   }
   .btn[disabled] {
     @apply cursor-not-allowed opacity-50;
@@ -310,11 +456,11 @@ html[data-theme='light'] {
 
   /* ---------- forms ---------- */
   input[type='text'] {
-    @apply w-full rounded-[0.5rem] border border-line bg-inset px-[0.9rem] py-[0.7rem] font-mono text-[1.1rem] tracking-[0.12em] text-ink focus:border-accent focus:outline-none placeholder:text-faint;
+    @apply w-full rounded-m3-xs border border-line bg-inset px-[0.9rem] py-[0.7rem] font-mono text-[1.1rem] tracking-[0.12em] text-ink focus:border-accent focus:outline-none placeholder:text-faint;
   }
   /* Native select styled like the text inputs (device picker on /terminal). */
   select {
-    @apply w-full cursor-pointer rounded-[0.5rem] border border-line bg-inset px-[0.9rem] py-[0.7rem] text-ink focus:border-accent focus:outline-none;
+    @apply w-full cursor-pointer rounded-m3-xs border border-line bg-inset px-[0.9rem] py-[0.7rem] text-ink focus:border-accent focus:outline-none;
   }
 
   /* Theme toggle icons: moon in dark mode (click → light), sun in light
@@ -506,7 +652,7 @@ html[data-theme='light'] {
     @apply absolute bottom-[0.9rem] right-[4rem] cursor-pointer whitespace-nowrap rounded-full border border-line bg-raise px-[0.9rem] py-[0.4rem] font-[inherit] text-[0.8rem] text-ink shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-accent;
   }
   .support-badge {
-    @apply absolute -right-[0.15rem] -top-[0.15rem] grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full border border-page bg-danger px-[0.25rem] text-[0.65rem] font-bold leading-none text-white;
+    @apply absolute -right-[0.15rem] -top-[0.15rem] grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full border border-page bg-danger px-[0.25rem] text-[0.65rem] font-bold leading-none text-on-error;
   }
   /* A0 (owner ruling 2026-12-09): urgent state — a response is waiting. */
   .support-badge-pulse {
