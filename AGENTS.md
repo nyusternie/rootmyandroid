@@ -1695,7 +1695,12 @@ self-fetching InvitePanel); the r.78 backup countdown CTA + FOSS copy
 CRYPTO ENTRY (plan-time whitelabel rail — createPlanCryptoCheckout → the
 shared DepositPanel; live now, answers honestly until the api deploy
 activates the route); the /scan SAVE SIGNAL (explicit opt-in saveAudit,
-audit_type 'device', any-Guardian 402 surfaced, stable derived device id);
+audit_type 'device', FREE for all accounts per r.46 — the earlier
+"any-Guardian 402" note in this line was the never-built gates-addendum
+expectation, WRONG: the live 201-charged:0 + the api lane's source read
+at src/index.js:22 proved the exemption 2026-12-20; owner ruling A keeps
+saves free — they are the account-creation + referral-milestone step;
+stable derived device id);
 the app's PLAN_CATALOG r.41 price fix (Guardian Pro was still $15/30d —
 DEAD price) + the r.15 plain-text top-up (the tappable payment link
 died); the µGURU formatter (lib/micro-usd, fixture-tested ×3).
