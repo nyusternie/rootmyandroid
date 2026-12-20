@@ -179,12 +179,18 @@ text; do not rewrite without an explicit order.
   skipping 26.12.20/21. The fdroid-flavor swap-install visual smoke is
   still queued (owner window).
 
-- Phone (redfin): the r.16 build `e69293ba…` (appstore flavor visual =
-  round 3; fdroid changes verified by compile + gates; the fdroid
-  SWAP-INSTALL visual smoke is queued, ~10 min, owner window).
-- Gates: jest 110/110, tsc clean, eslint 0 errors, gate-10 87/0;
-  android.yml green ×4; web CI green on the final head (the estimate
-  sweep + everything deployed).
+- Phone (redfin): NOW RUNS v26.12.22 (installed through the updater
+  itself — see above) with the owner's real account; the r.16 build
+  `e69293ba…` sits at /data/local/tmp but cannot be downgrade-installed.
+  The fdroid-flavor SWAP-INSTALL visual smoke is still queued (owner
+  window; both flavors are feature-identical since the convergence).
+- The session's web-evening tail (post-release): the /harness gating
+  copy + the /scan owner adjustments + the M3 migration — all shipped,
+  live-verified, and recorded in
+  docs/HANDOFF-2026-12-20-WEB-LANE-M3-EXECUTION.md.
+- Gates (final): jest 115/115, tsc clean, eslint 0 errors, gate-10
+  91/0; android.yml green at v26.12.22; web CI green on the final
+  head (the estimate sweep + everything deployed).
 - API-team closures acknowledged: knowledge-base injection (gated,
   inert until admin ships the table), quote + billing contracts locked,
   GlitchTip timer fix + **F12 gate cleared — the /v1/telemetry tunnel is

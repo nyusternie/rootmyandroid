@@ -195,7 +195,15 @@ testTimeout; rerun-failed-job is the interim recovery.
    consequence (e.g. "this erases your entire home-screen layout"). (Rule added
    2026-10-19 after a launcher `pm clear` destroyed the user's home-screen
    layout; restored from Google backup via `bmgr restore`.)
-7. **Web styling is 100% Tailwind.** `apps/web` styles exclusively through
+7. **Web styling is 100% Tailwind.** Since the 2026-12-20 M3 migration
+   (owner order, handoff docs/HANDOFF-2026-12-20-web-m3-tailwind.md) the
+   `@theme` tokens ARE the Material 3 role set — hexes verbatim from
+   `packages/shared/src/theme.ts` (m3Dark default, m3Light under
+   `[data-theme='light']`), with the legacy token names aliased onto M3
+   roles; new styling uses the canonical M3 names (bg-surface,
+   text-on-surface, bg-secondary-container…) and the M3 type + shape
+   scale tokens. Everything below still applies:
+   `apps/web` styles exclusively through
    Tailwind v4 (Vite plugin in `astro.config.mjs`, entry
    `src/styles/global.css`): markup uses **utilities**; shared design-system
    classes (`.panel`, `.btn`, `.row`, `.hero`, …) are composed with `@apply`
@@ -340,7 +348,14 @@ testTimeout; rerun-failed-job is the interim recovery.
    not zero mistakes overall.
 14. **Text readability floor (owner ruling 2026-12-09, dark theme —
     ruled twice the same day, second pass after a live /harness
-    review).** NO text may sit at the retired grey tiers — THREE pairs
+    review).** [M3 NOTE 2026-12-20: the FLOOR RATIOS and the ladder
+    ORDER are the standing ruling; with the M3 migration the token
+    hexes now flow from the scheme — dark ladder on surface #101510:
+    ink #dfe4dc 14.3 > body #dce1d9 13.9 > dim #d5dbd2 13.1 > faint
+    #cdd3ca 12.1; light on #f6fbf3: 16.3/13.5/8.9/5.8 — body/dim/faint
+    are on-surface-variant stepped toward on-surface, NEVER darker
+    greys (handoff §3.8); the retired-hex bans in
+    tools/check-web-styling.mjs are unchanged and still enforced.] NO text may sit at the retired grey tiers — THREE pairs
     are now forbidden: dim `#9aa3ad`/faint `#8b95a3` (7.5:1/6.3:1 on
     page — WCAG-passing, owner-rejected), then the first-pass
     dim `#c0cad6`/faint `#b1bcc9` (11.6:1/10.0:1 — ALSO owner-rejected
@@ -1731,12 +1746,45 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   deployment retires the Protect screen. The Play publishing lane is
   owner-ruled "SOONER than later" — it also teaches Protect our
   signature for every sideload/F-Droid user.
+- **THE WEB LANE'S EVENING TRAIN (post-release, all CI-green +
+  LIVE-verified):** (1) the /harness r.102 gating copy (ee3660f — both
+  dead 2026-11-26 "heartbeat is free" citations replaced, gating FAQ,
+  402 plan_required its own state + /pricing CTA, 404-only fallback,
+  /pricing carries the Harness in all four locales; live recipes
+  `curl -sL` — "heartbeat is free" 0, "Rootz Lite or Rootz Pro" 5,
+  "On-device AI" 4). (2) The /scan owner adjustments (fa8d837 — save
+  panel "3 · Create a NEW Account + Save Your Report", the account
+  field NEVER empty: stored prefill OR a freshly API-minted number at
+  panel reveal, "4 · Browse the ROM catalog" section linking /roms,
+  "What the scan does" as bullet lists; the mint logic verified in the
+  live bundle). (3) **THE M3 MIGRATION (7f5530e, owner order via the
+  admin handoff docs/HANDOFF-2026-12-20-web-m3-tailwind.md)** — the
+  site rides the app's M3 system: full m3Dark/m3Light role set verbatim
+  from packages/shared/src/theme.ts under canonical names, legacy
+  tokens aliased (page->surface, raise->surface-container,
+  line->outline-variant, accent->primary — the BLUE RETIRES, ok->
+  primary, danger->error, *-ink->on-container pairs) so every utility
+  followed with ZERO markup churn; the r.14 ladder re-derived as
+  on-surface-variant stepped toward on-surface (never darker greys);
+  M3 type + shape scale tokens; .btn tonal / .btn-primary filled /
+  4px text fields / on-error badge pair / focus-visible outlines.
+  Live CSS verification: #96d5a6 in, #3d9df2 GONE, ladder hexes exact,
+  both themes green. Docs: the full execution record is
+  docs/HANDOFF-2026-12-20-WEB-LANE-M3-EXECUTION.md.
+- **Runner ops note (the harness-gating deploy):** the webhost VM ran
+  the web deploy WHILE the api repo's runner was mid-job on the same
+  box — the deploy step looked hung for ~40 min ("steps pending") but
+  the processes proved it LIVE (Runner.Worker executing wrangler);
+  it completed green. The VM carries BOTH runner services — slow ≠
+  dead; check `ps aux | grep Runner` before declaring a runner down.
 - **Gates at end:** jest 115/115, tsc clean, eslint 0 errors, gate-10
-- **Gates at end:** jest 110/110, tsc clean, eslint 0 errors, gate-10
-  87/0; android.yml green ×4 (phone on the r.16 build e69293ba…);
-  web CI green on the final head. Open: the fdroid swap-install smoke,
-  the F-Droid bot append (their cycle), the accountability review, the
-  internal-record scrub call.
+  87/0; android.yml green at v26.12.22 (both APKs on the release; the
+  F-Droid recipe gate green — the bot will append v26.12.22 as the
+  newest tag, skipping .20/.21, both cumulative supersets); web CI
+  green on the final head. Open: the fdroid swap-install smoke, the
+  F-Droid bot append (their cycle), the accountability review, the
+  internal-record scrub call, the owner's M3 visual pass (both themes),
+  the admin lane's "fix shipped" reply (waits on the F-Droid store).
 
 ## SESSION STATE 2026-12-20 — RELEASE-CUT NIGHT: v26.12.20 CUT + LIVE; module rolled; the E2E train DONE; the discipline block LANDED
 
