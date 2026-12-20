@@ -41,6 +41,9 @@ import {
   formatGuruBalance,
   parseReferralFields,
   shareSheetMessage,
+  maskAccountTail,
+  parseRootzdMarriage,
+  parseRootzdSwitchOutcome,
   backupExpiryHoursLeft,
   matchTrackers,
   parseTrackerScanResult,
@@ -883,6 +886,44 @@ test('shareSheetMessage carries the referral link (owner order 2026-12-20)', () 
   expect(shareSheetMessage('abc234')).toBe(bare); // malformed degrades to the bare URL — never a broken link
   expect(shareSheetMessage('')).toBe(bare);
   expect(shareSheetMessage('TOOLONG7')).toBe(bare);
+});
+
+// ---------------------------------------------------------------------------
+// The relay-lane account panel (owner order 2026-12-20) — the Device-hub
+// surface that makes the rootzd marriage visible + drivable.
+// ---------------------------------------------------------------------------
+
+test('maskAccountTail masks all but the last group', () => {
+  expect(maskAccountTail('2610495395410159')).toBe('•••• •••• •••• 0159');
+  expect(maskAccountTail('123456789012345')).toBe(''); // 15 digits — never a partial mask
+  expect(maskAccountTail('')).toBe('');
+});
+
+test('parseRootzdMarriage reads the marker + device_id, fail-closed', () => {
+  const id = 'aa95e62b5fcf916a42d225db58e0d76259428edab110094f0b75dd29d610f4ce';
+  expect(parseRootzdMarriage(`2610495395410159\n${id}\n`)).toEqual({ account: '2610495395410159', deviceId: id });
+  // paired marker missing (fresh install) — only the id came back
+  expect(parseRootzdMarriage(`${id}\n`)).toEqual({ account: null, deviceId: id });
+  // nothing readable
+  expect(parseRootzdMarriage('')).toEqual({ account: null, deviceId: null });
+  // garbage never invents a marriage
+  expect(parseRootzdMarriage('not a marriage\n1234\n')).toEqual({ account: null, deviceId: null });
+});
+
+test('parseRootzdSwitchOutcome speaks the rootzd CLI contract honestly', () => {
+  expect(parseRootzdSwitchOutcome('OK switched to ••••• ••••• ••••• 0159 — device 4a53… → aa95…, old identity archived; daemon restarting')).toEqual({
+    ok: true,
+    message: 'switched to ••••• ••••• ••••• 0159 — device 4a53… → aa95…, old identity archived; daemon restarting',
+  });
+  expect(parseRootzdSwitchOutcome('ERR that account has no plan time — the relay lane is plan-gated (add plan time to it, then switch again) (HTTP 402) — nothing changed on the device')).toEqual({
+    ok: false,
+    message: 'that account has no plan time — the relay lane is plan-gated (add plan time to it, then switch again) (HTTP 402) — nothing changed on the device',
+  });
+  expect(parseRootzdSwitchOutcome('ERR already paired to this account — nothing to switch')).toEqual({
+    ok: false, message: 'already paired to this account — nothing to switch' });
+  // unknown output — surfaced verbatim, never guessed
+  expect(parseRootzdSwitchOutcome('   ')).toEqual({ ok: false, message: 'no answer from rootzd' });
+  expect(parseRootzdSwitchOutcome('rootzd: weird')).toEqual({ ok: false, message: 'rootzd: weird' });
 });
 
 test('parseAccountState rejects malformed payloads', () => {

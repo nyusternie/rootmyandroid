@@ -1,0 +1,128 @@
+// apps/android/android/app/src/main/java/com/rootmyandroid/RootzdLaneModule.kt
+package com.rootmyandroid
+
+/**
+ * The relay-lane account panel (owner order 2026-12-20): the Device-hub
+ * surface that makes the rootzd marriage VISIBLE (masked) and drivable —
+ * the silent stale-account incident class (HANDOFF-2026-12-20-api-relay-
+ * account-switch.md §1) dies here. Two ops, both over `su -c`
+ * (AppsModule.suRootzd's transport + canonical-path lesson):
+ *
+ *   rootzdMarriage      `cat` the paired marker + device_id out of the
+ *                       state dir (0600 + 644 — su reads both).
+ *   rootzdAccountSwitch `rootzd account <16 digits>` (account.rs, ships
+ *                       with module v26.12.20+): the daemon re-marries
+ *                       itself — pair-first-then-commit, archived old
+ *                       identity, audit-logged, self-restart.
+ *
+ * INJECTION BOUNDARY (AppsModule's charset-gate posture): the account
+ * argument is 16 ASCII digits or the call is refused Kotlin-side — a
+ * digits-only string can never escape its argument slot.
+ *
+ * WATCHDOG: the switch waits on the daemon's pair POST (up to 15 s) plus
+ * the restart — a 10 s cap would kill it mid-flight, so this method uses
+ * 45 s (suRootzd's is 10 s; do not share it blindly).
+ *
+ * OLD-MODULE EDGE: a binary predating `account` falls through the CLI
+ * dispatch into daemon mode and hangs until the watchdog — the JS side
+ * turns a timeout into the honest upgrade message.
+ */
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.module.annotations.ReactModule
+
+@ReactModule(name = RootzdLaneModule.NAME)
+class RootzdLaneModule(reactContext: ReactApplicationContext) :
+  ReactContextBaseJavaModule(reactContext) {
+
+  override fun getName(): String = NAME
+
+  companion object {
+    const val NAME = "RootzdLaneModule"
+    private const val STATE_DIR = "/data/local/tmp/rootzd"
+    private const val SWITCH_TIMEOUT_MS = 45_000L
+  }
+
+  /** digits-only gate — the injection boundary. */
+  private fun validAccount(account: String): Boolean =
+    account.length == 16 && account.all { it in '0'..'9' }
+
+  private class SuResult(val exit: Int, val stdout: String, val timedOut: Boolean)
+
+  private fun runSu(cmd: String, timeoutMs: Long): SuResult {
+    val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+    val timedOut = booleanArrayOf(false)
+    val watchdog = Thread {
+      try {
+        Thread.sleep(timeoutMs)
+      } catch (_: InterruptedException) {
+        return@Thread
+      }
+      if (process.isAlive) {
+        timedOut[0] = true
+        process.destroy()
+      }
+    }.also { it.isDaemon = true; it.start() }
+    val stdout = process.inputStream.bufferedReader().readText()
+    process.errorStream.bufferedReader().readText() // drain stderr
+    process.waitFor()
+    watchdog.interrupt()
+    return SuResult(process.exitValue(), stdout, timedOut[0])
+  }
+
+  /** The marriage: paired marker (16 digits) + device_id (64 hex). */
+  @ReactMethod
+  fun rootzdMarriage(promise: Promise) {
+    Thread {
+      try {
+        val out = runSu(
+          "cat $STATE_DIR/paired; cat $STATE_DIR/device_id",
+          10_000L,
+        )
+        if (out.timedOut) {
+          promise.reject("ROOTZD_TIMEOUT", "root did not answer within 10 s (grant or deny the superuser prompt)")
+        } else {
+          promise.resolve(out.stdout)
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+
+  /**
+   * The switch. Resolves with the CLI's own stdout (starts `OK ` or
+   * `ERR ` — the JS parses; the daemon's honest reasons must reach the
+   * user, so a non-zero exit with output still RESOLVES). Rejects only
+   * on timeout (the old-module edge) or when su itself is unavailable.
+   */
+  @ReactMethod
+  fun rootzdAccountSwitch(account: String, promise: Promise) {
+    if (!validAccount(account)) {
+      promise.reject("BAD_ACCOUNT", "the account number must be exactly 16 digits")
+      return
+    }
+    Thread {
+      try {
+        val out = runSu(
+          "/data/adb/modules/rootzd/rootzd account $account",
+          SWITCH_TIMEOUT_MS,
+        )
+        if (out.timedOut) {
+          promise.reject(
+            "ROOTZD_TIMEOUT",
+            "no answer within 45 s — the rootzd module on this phone may predate the account switch (v26.12.20+ required)",
+          )
+        } else if (out.stdout.isNotBlank()) {
+          promise.resolve(out.stdout)
+        } else {
+          promise.reject("ROOTZD_UNAVAILABLE", "rootzd is not available (is root enabled and the rootzd module installed?)")
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+}

@@ -798,6 +798,17 @@ export const VpnFirewallModule = NativeModules.VpnFirewallModule as
     }
   | undefined;
 
+// The relay-lane account panel module (owner order 2026-12-20): reads
+// the rootzd marriage and drives `rootzd account <16 digits>`. Parsed by
+// the pure functions in apps.ts. Undefined under jest; every call is
+// optional-chained.
+export const RootzdLaneModule = NativeModules.RootzdLaneModule as
+  | {
+      rootzdMarriage(): Promise<string>;
+      rootzdAccountSwitch(account: string): Promise<string>;
+    }
+  | undefined;
+
 // Native module (android/app/.../TrackersScannerModule.kt): the tracker
 // scanner (owner order 2026-12-10). Takes the slim signature array (the
 // parsed /v1/trackers mirror payload — apps.ts parseTrackersJson — so the

@@ -1226,6 +1226,52 @@ export function shareSheetMessage(code: string | null | undefined): string {
   return `${base} ${url} @RootMyAndroid_`;
 }
 
+// ---------------------------------------------------------------------------
+// The relay-lane account panel (owner order 2026-12-20): the Device-hub
+// surface that makes the rootzd marriage VISIBLE and drivable — the silent
+// stale-account incident class (HANDOFF-2026-12-20-api-relay-account-
+// switch.md §1) dies here. Pure spec — jest-pinned.
+// ---------------------------------------------------------------------------
+
+/** Masked account display: first three groups dotted, last 4 visible —
+ *  enough for the owner to disambiguate, never a full number on screen. */
+export function maskAccountTail(digits: string): string {
+  return /^\d{16}$/.test(digits) ? `•••• •••• •••• ${digits.slice(12)}` : '';
+}
+
+/** The rootzd marriage off `su -c "cat paired; cat device_id"` (the
+ * 0600 marker + the 644 id — both in the state dir). Missing files
+ *  yield null (cat errors go to stderr); garbage never invents a
+ *  marriage. */
+export interface RootzdMarriage {
+  account: string | null;
+  deviceId: string | null;
+}
+
+export function parseRootzdMarriage(raw: string): RootzdMarriage {
+  const account = raw
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => /^\d{16}$/.test(l)) ?? null;
+  const deviceId =
+    raw
+      .split('\n')
+      .map((l) => l.trim())
+      .find((l) => /^[0-9a-f]{64}$/.test(l)) ?? null;
+  return { account, deviceId };
+}
+
+/** The `rootzd account <digits>` CLI outcome (account.rs): stdout starts
+ *  with `OK ` (switch committed, daemon restarting) or `ERR ` (nothing
+ *  changed on the device — the honest reason follows). Anything else is
+ *  surfaced verbatim — never guessed. */
+export function parseRootzdSwitchOutcome(raw: string): { ok: boolean; message: string } {
+  const text = raw.trim();
+  if (text.startsWith('OK ')) return { ok: true, message: text.slice(3) };
+  if (text.startsWith('ERR ')) return { ok: false, message: text.slice(4) };
+  return { ok: false, message: text || 'no answer from rootzd' };
+}
+
 /** r.78: hours until a LITE ephemeral backup dies (per-backup creation+72h
  * clock), rounded UP; null for permanent rows (expires_at null/absent) and
  * unparseable stamps. 0 = expired but not yet pruned. Pure — jest-pinned. */

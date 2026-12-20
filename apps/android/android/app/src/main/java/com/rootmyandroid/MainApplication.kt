@@ -26,6 +26,7 @@ class MainApplication : Application(), ReactApplication {
           add(TrackersScannerPackage())
           add(TelemetryPackage())
           add(PrivacyPackage())
+          add(RootzdLanePackage())
         },
     )
   }

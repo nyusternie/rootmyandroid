@@ -403,6 +403,7 @@ function App() {
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}
               openTab={(t) => setTab(t)}
+              accountNumber={accountNumber}
             />
           )}
           {tab === 'device' && deviceScreen === 'apps' && (

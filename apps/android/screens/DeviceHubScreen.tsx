@@ -10,14 +10,28 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { parseRootzdAppsJson, parseVpnStatsJson, summarizeApps, type AppEntry } from '../apps';
+import { Text, TextInput, View } from 'react-native';
+import {
+  maskAccountTail,
+  parseRootzdAppsJson,
+  parseRootzdMarriage,
+  parseRootzdSwitchOutcome,
+  parseVpnStatsJson,
+  summarizeApps,
+  type AppEntry,
+  type RootzdMarriage,
+} from '../apps';
 import {
   AppsModule,
   Badge,
+  ConfirmSheet,
+  GhostButton,
   Panel,
+  RootzdLaneModule,
+  Row,
   ScreenTitle,
   ToolRow,
+  useM3,
   VpnFirewallModule,
   fmtBytes,
   useHealth,
@@ -29,9 +43,11 @@ import toolsTitle from '../assets/tools-title.json';
 export function DeviceHubScreen({
   onOpen,
   openTab,
+  accountNumber,
 }: {
   onOpen: (s: DeviceScreen) => void;
   openTab: (t: 'scan' | 'account') => void;
+  accountNumber: string;
 }) {
   // Inventory (read-only PackageManager listing — no su needed): the app
   // count chip. Reload is not exposed here; the sub-screens own their data.
@@ -71,6 +87,58 @@ export function DeviceHubScreen({
 
   const [health] = useHealth();
   const storage = useStorage();
+  const m3 = useM3();
+
+  // Relay lanes (owner order 2026-12-20): the rootzd marriage, VISIBLE —
+  // the silent stale-account incident class dies here. Root tier only
+  // (the reads ride su); fetched when the rootzd probe says the tier is
+  // up. Fail-closed: a failed read renders nothing, never a guessed
+  // marriage.
+  const [marriage, setMarriage] = useState<RootzdMarriage | null>(null);
+  const [switchInput, setSwitchInput] = useState('');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [switchBusy, setSwitchBusy] = useState(false);
+  const [switchOutcome, setSwitchOutcome] = useState<{ ok: boolean; message: string } | null>(null);
+  useEffect(() => {
+    if (!rootOk) return;
+    Promise.resolve(RootzdLaneModule?.rootzdMarriage?.())
+      .then((raw) => {
+        const parsed = parseRootzdMarriage(String(raw ?? ''));
+        setMarriage(parsed);
+        setSwitchInput(/^\d{16}$/.test(accountNumber) ? accountNumber : '');
+      })
+      .catch(() => {});
+  }, [rootOk, accountNumber]);
+
+  const runSwitch = () => {
+    const target = switchInput.trim();
+    if (!/^\d{16}$/.test(target)) {
+      setSwitchOutcome({ ok: false, message: 'the account number must be exactly 16 digits' });
+      return;
+    }
+    setSwitchBusy(true);
+    Promise.resolve(RootzdLaneModule?.rootzdAccountSwitch?.(target))
+      .then((raw) => {
+        setSwitchOutcome(parseRootzdSwitchOutcome(String(raw ?? '')));
+      })
+      .catch((e: unknown) => {
+        setSwitchOutcome({
+          ok: false,
+          // The honest module rejects: timeout (an old pre-account module
+          // hangs in daemon mode — v26.12.20+ required) or su unavailable.
+          message: String((e as { message?: string })?.message ?? e ?? 'switch failed'),
+        });
+      })
+      .finally(() => {
+        setSwitchBusy(false);
+        // Re-read the marriage — a committed switch changed it.
+        Promise.resolve(RootzdLaneModule?.rootzdMarriage?.())
+          .then((raw) => {
+            setMarriage(parseRootzdMarriage(String(raw ?? '')));
+          })
+          .catch(() => {});
+      });
+  };
 
   return (
     <View>
@@ -88,6 +156,52 @@ export function DeviceHubScreen({
         {storage ? <Badge label={`${fmtBytes(storage.free_bytes)} free`} /> : null}
         {health ? <Badge label={`battery ${health.level_percent}%`} /> : null}
       </View>
+      {/* Relay lanes (owner order 2026-12-20): the marriage is VISIBLE —
+          the stale-account incident class (rootzd quietly married to one
+          number while plans land on another; the 2026-12-20 outage) dies
+          here. Root tier only: the reads and the switch ride su. */}
+      {rootOk && marriage ? (
+        <Panel title="Relay lanes">
+          <Row label="Your app account" value={maskAccountTail(accountNumber) || 'not set'} />
+          <Row
+            label="rootzd identity"
+            value={
+              marriage.account
+                ? `married to ${maskAccountTail(marriage.account)}`
+                : 'not paired to any account'
+            }
+            tone={accountNumber && marriage.account && accountNumber !== marriage.account ? 'warn' : undefined}
+          />
+          {marriage.deviceId ? (
+            <Row label="rootzd device" value={`${marriage.deviceId.slice(0, 12)}…`} />
+          ) : null}
+          {accountNumber && marriage.account && accountNumber !== marriage.account ? (
+            <Text className="mt-1 text-bodySmall" style={{ color: m3.warn }}>
+              rootzd is married to a different account than your app account — its relay lane stays down until you switch it.
+            </Text>
+          ) : null}
+          {switchOutcome ? (
+            <Text
+              className="mt-1 text-bodySmall"
+              style={{ color: switchOutcome.ok ? m3.primary : m3.error }}
+            >
+              {switchOutcome.ok ? `✓ ${switchOutcome.message}` : `✗ ${switchOutcome.message}`}
+            </Text>
+          ) : null}
+          <TextInput
+            className="mt-2 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
+            placeholder="New 16-digit account number"
+            placeholderTextColor={m3.onSurfaceVariant}
+            keyboardType="number-pad"
+            maxLength={16}
+            value={switchInput}
+            onChangeText={setSwitchInput}
+          />
+          <View className="mt-2">
+            <GhostButton label="Switch rootzd account" onPress={() => setSheetOpen(true)} />
+          </View>
+        </Panel>
+      ) : null}
       <Panel title="Apps">
         <ToolRow
           name="App Manager"
@@ -143,6 +257,28 @@ export function DeviceHubScreen({
           onPress={() => openTab('scan')}
         />
       </Panel>
+      {/* The switch confirm (owner ruling 2026-11-29: never Alert.alert —
+          custom UI). Pair-first honesty in the copy: nothing changes on
+          the phone unless the new account accepts the pair. */}
+      {sheetOpen ? (
+        <ConfirmSheet
+          title="Switch rootzd to a different account?"
+          message={
+            marriage?.account
+              ? `The daemon re-marries from ${maskAccountTail(marriage.account)} to ${
+                  maskAccountTail(switchInput) || 'the number above'
+                }: it pairs first (nothing changes unless the new account accepts it), archives the old identity, and restarts its relay lane. The change is audit-logged.`
+              : 'The daemon creates a FRESH device identity for the number above: it pairs first (nothing changes unless the new account accepts it), archives the old identity, and restarts its relay lane. The change is audit-logged.'
+          }
+          confirmLabel="Switch"
+          busy={switchBusy}
+          onCancel={() => setSheetOpen(false)}
+          onConfirm={() => {
+            setSheetOpen(false);
+            runSwitch();
+          }}
+        />
+      ) : null}
     </View>
   );
 }
