@@ -239,3 +239,16 @@ const paymentParam = q.get('payment')
 if (paymentParam) {
   location.replace(`/account/payment/${encodeURIComponent(paymentParam)}`)
 }
+
+// r.67 parity with the scan page's prefilled save panel: restore the
+// saved account number on load and auto-run the lookup. The page wrote
+// the number to the shared key (rma.guardian.account) on every create
+// and lookup but never read it back — one-way persistence, fixed per
+// owner order 2026-12-20 ("SHOULDN'T IT SAVE!!"). requestSubmit rides
+// the existing submit handler: byte-identical path to the manual
+// lookup, so errors surface exactly as they would typed by hand.
+const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
+if (/^\d{16}$/.test(storedAccount)) {
+  numberInput.value = storedAccount
+  ($('lookup-form') as HTMLFormElement).requestSubmit()
+}
