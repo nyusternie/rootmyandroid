@@ -70,7 +70,21 @@ THEN USE THE BOT")
   "Resident Gurus" rename + 24-hour human-reply note + the scan honesty
   fix (deployed LIVE via run `50577477191` green).
 
-## 5. Open items for the next session
+## 5. fdroid-gate on the tag: red → FIXED (runner box, not the recipe)
+
+The `F-Droid recipe gate` (fdroid-gate.yml) fired on the v26.12.20 tag and
+failed at venv creation — `ensurepip is not available`: the **namecheap
+runner box never had `python3-venv`** (the workflow was verified on the OLD
+blackhost 2026-11-16; the [self-hosted, blackhost] label moved 2026-12-18).
+Same class as the 12-18 AVX + cargo-PATH discoveries. Fixed:
+`apt-get install -y python3-venv` on the box, job rerun → **GREEN (50s)**,
+`rewritemeta` says the recipe is canonical and stable. The gate red never
+touched the bot lane (the bot reads fdroiddata, not our gate), but the tag's
+run record is now green. NOTE: our committed recipe copy still ends at
+26.11.30 — pre-existing drift since the bot's own 26.12.3 append (the bot
+owns the appends in THEIR repo; our copy is only the gate's format subject).
+
+## 6. Open items for the next session
 
 1. **webhost runner is DEAD** — the Web CI for `5d4fca8` (run `50578226784`)
    failed with "runner lost communication" AFTER type-check + tests passed
