@@ -22,6 +22,7 @@ const notice = $('notice')
 const error = $('error')
 const balance = $('balance')
 const creditDays = $('credit-days')
+const guruBalance = $('guru-balance')
 const invitePanel = $('invite-panel')
 const referralCode = $('referral-code')
 const referralEarned = $('referral-earned')
@@ -62,8 +63,14 @@ function accountNumber(): string {
 // The account wire carries referral_code + referral_earned (µGURU string,
 // r.38/r.79): render the Invite card when a code exists (the API returns
 // null while the salt is unset — fail-closed: no code, no card). The
-// card is quiet product surface.
+// card is quiet product surface. The GURU wallet balance (µGURU string,
+// r.38 — the account's inference wallet, distinct from plan days: days
+// buy time, GURU buys inference) rides the same sync so every lookup
+// refreshes it.
 function syncInvite(data: Record<string, unknown>): void {
+  guruBalance.textContent = formatMicroUsd(
+    typeof data.guru_balance === 'string' ? data.guru_balance : '0',
+  )
   const code = typeof data.referral_code === 'string' && data.referral_code !== '' ? data.referral_code : null
   if (code === null) {
     invitePanel.hidden = true

@@ -21,6 +21,7 @@ import {
   getAccount,
   getPaypalConfig,
 } from '../lib/api.js'
+import { formatMicroUsd } from '../lib/micro-usd'
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id)
@@ -32,6 +33,7 @@ const mount = $<HTMLDivElement>('paypal-mount')
 const statusLine = $<HTMLParagraphElement>('checkout-msg')
 const numberInput = $<HTMLInputElement>('account-number')
 const creditDays = $<HTMLElement>('credit-days')
+const guruBalance = $<HTMLElement>('guru-balance')
 const balance = $<HTMLElement>('balance')
 
 const LS_ACCOUNT = 'rma.guardian.account'
@@ -178,6 +180,9 @@ async function boot(): Promise<void> {
               const acctRes = await getAccount(acct)
               if (acctRes.ok) {
                 creditDays.textContent = formatPlanDays(acctRes.data)
+                guruBalance.textContent = formatMicroUsd(
+                  typeof acctRes.data.guru_balance === 'string' ? acctRes.data.guru_balance : '0',
+                )
                 balance.hidden = false
               }
             }
