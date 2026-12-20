@@ -145,7 +145,7 @@ export function BillingChip({ balance, onPress }: { balance: string | null; onPr
   // (fetch in App.tsx), or null while there is no account / before the
   // first fetch resolves — the chip then shows a dash instead of a fake
   // number (the old mock was removed 2026-12-15 when billing was wired
-  // to the API; F-Droid builds never render this chip at all).
+  // to the API; every build renders it since the flavor convergence).
   const main = balance === null ? '—' : balance.slice(0, -4);
   const sup = balance === null ? '' : balance.slice(-4);
   return (
@@ -626,6 +626,11 @@ export const TelemetryModule = NativeModules.TelemetryModule as {
 /** Preference keys (AuditModule SharedPreferences). */
 export const PREF_ACCOUNT = 'account_number';
 export const PREF_DEVICES = 'paired_devices';
+// In-app update prefs (AuditModule store): the versionCode the user
+// explicitly skipped (never re-prompted for THAT version) + the last
+// automatic check (24h throttle; manual checks bypass it).
+export const PREF_UPDATE_SKIPPED = 'update_skipped';
+export const PREF_UPDATE_LAST = 'update_last_check';
 
 export type PairedDevice = { id: string; label: string; paired_at: string };
 
@@ -703,6 +708,25 @@ export const RootzInstallerModule = NativeModules.RootzInstallerModule as
       }>;
       downloadAndInstall(): Promise<string>;
       openRootz(): Promise<boolean>;
+    }
+  | undefined;
+
+// Native module (android/app/.../UpdateModule.kt): the consent-first
+// in-app update lane (owner order 2026-12-20 late): reports this build's
+// version + the OS install source + the "Install unknown apps" grant
+// state, and on the user's explicit Upgrade Now downloads the release
+// APK, verifies package + the pinned upload signer + a strictly-newer
+// versionCode, then hands it to the system installer. Undefined under
+// jest / older builds.
+export const UpdateModule = NativeModules.UpdateModule as
+  | {
+      getAppVersion(): Promise<{
+        versionName: string;
+        versionCode: number;
+        installerSource: string | null;
+        canInstall: boolean;
+      }>;
+      downloadUpdate(url: string): Promise<string>;
     }
   | undefined;
 
