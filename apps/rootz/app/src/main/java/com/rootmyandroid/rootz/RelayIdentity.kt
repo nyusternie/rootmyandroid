@@ -4,6 +4,7 @@ package com.rootmyandroid.rootz
 import android.content.Context
 import java.io.File
 import java.security.SecureRandom
+import java.time.Instant
 
 /**
  * The APK-daemon's persistent Ed25519 identity (relay-DAEMON role, owner
@@ -52,6 +53,48 @@ internal class RelayIdentity private constructor(
             }
             val pubkey = Ed25519.publicKey(seed)
             RelayIdentity(seed, pubkey, E2eSession.deviceIdFromPubkey(pubkey))
+        }
+
+        /**
+         * Switch-account archive name (owner order 2026-12-20):
+         * `relay.pre-<compact-iso-stamp>` — the SAME convention as
+         * rootzd's account op (account.rs archive_name). Pure — the
+         * unit test pins it without touching the clock.
+         */
+        fun archiveName(isoNow: String): String =
+            "relay.pre-" + isoNow.filter { it.isLetterOrDigit() }
+
+        /**
+         * The identity's TRUE marriage — the 16 digits in the paired
+         * marker, which may DIFFER from the account saved in prefs (the
+         * 2026-12-20 incident class: the marker is the marriage; the
+         * saved account is only what the user last typed). Read-only,
+         * for the switch confirm and support.
+         */
+        fun pairedAccount(context: Context): String? {
+            val marker = File(File(context.filesDir, DIR), "paired")
+            if (!marker.isFile) return null
+            val digits = marker.readText().trim()
+            return digits.takeIf { it.length == 16 && it.all { c -> c.isDigit() } }
+        }
+
+        /**
+         * Switch-account reset (owner order 2026-12-20: the clear-app-data
+         * path was "not too bad, but still BAD — correct it NOW"): archive
+         * the ENTIRE identity dir (device.key, paired/dropped markers — the
+         * marriage and its state), never delete — same posture as rootzd's
+         * account op. The next loadOrGenerate mints a fresh keypair = a
+         * fresh device_id; the daemon then pairs it to the newly saved
+         * account. Terminal bookmarks live elsewhere and survive.
+         * Returns the archive dir name, or null when nothing existed.
+         */
+        fun archiveForSwitch(context: Context): String? {
+            return synchronized(lock) {
+                val dir = File(context.filesDir, DIR)
+                if (!dir.isDirectory) return null
+                val name = archiveName(java.time.Instant.now().toString())
+                if (dir.renameTo(File(context.filesDir, name))) name else null
+            }
         }
     }
 }

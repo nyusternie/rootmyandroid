@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.zxing.BarcodeFormat
@@ -75,9 +76,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var relayQrWrap: LinearLayout
     private lateinit var relayQrHint: TextView
     private lateinit var relayDisconnect: MaterialButton
+    // Switch account (owner order 2026-12-20): archives the device
+    // identity for a fresh marriage — replaces the "delete app data"
+    // instruction the 409 park used to give.
+    private lateinit var relaySwitch: MaterialButton
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
+    private lateinit var relaySwitch: MaterialButton
     private lateinit var accountDisplay: TextView
     private lateinit var accountSetupDisplay: TextView
     /** Header dashboard (owner order 2026-12-01, fourth round): on/off
@@ -267,6 +273,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Switch account (owner order 2026-12-20): confirm, then archive the
+     * device identity + forget the saved account. The EXISTING flow then
+     * finishes the job — the QR/input reappears, the user scans or types
+     * the NEW number, taps Pair & Start, and the daemon mints a fresh
+     * keypair (RelayIdentity.archiveForSwitch left no device.key) and
+     * pairs it: no 409 is possible for a fresh key. The confirm shows the
+     * identity's TRUE marriage (the paired marker) — it can differ from
+     * the saved account, which was exactly the 2026-12-20 incident
+     * (HANDOFF-2026-12-20-api-relay-account-switch.md §1).
+     */
+    private fun confirmSwitchAccount() {
+        val marriage = RelayIdentity.pairedAccount(this)
+        val marriedLine = marriage?.let { "married to ${formatAccount(it)}" } ?: "not paired to any account"
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Create a fresh device identity?")
+            .setMessage(
+                "The current identity ($marriedLine) is permanently abandoned — a switched key can never re-pair. " +
+                    "It is archived on the device, not deleted. Terminal bookmarks are kept. " +
+                    "Next: scan the QR or enter the NEW account number to pair the fresh identity.",
+            )
+            .setPositiveButton("Switch") { _, _ ->
+                RelayService.stop(this)
+                val archived = RelayIdentity.archiveForSwitch(this)
+                getSharedPreferences(PREFS_RELAY, MODE_PRIVATE).edit().remove(KEY_ACCOUNT).apply()
+                relayDisconnect.isEnabled = false
+                RelayBus.set(
+                    "relay: identity archived${archived?.let { " ($it)" } ?: ""} — " +
+                        "scan the QR or enter your NEW 16-digit account number",
+                )
+                setPairingQrVisible(true)
+                refreshSetupState()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun disconnectRelay() {
         RelayService.stop(this)
         getSharedPreferences(PREFS_RELAY, MODE_PRIVATE).edit().remove(KEY_ACCOUNT).apply()
@@ -348,6 +391,9 @@ class MainActivity : AppCompatActivity() {
         // second round: the fixed strip carries NO buttons) — visible
         // once an account is saved.
         relayDisconnect.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        // Switch rides the same visibility rule as Disconnect (owner order
+        // 2026-12-20): only meaningful once an account is saved.
+        relaySwitch.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountCell.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.text = saved?.let { "Account: " + formatAccount(it) }.orEmpty()
         accountSetupDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
@@ -662,6 +708,17 @@ class MainActivity : AppCompatActivity() {
             textSize = 14f // M3 labelLarge button label
             isEnabled = false
         }
+        // Switch account (owner order 2026-12-20): outlined like Disconnect
+        // — the primary pair action keeps the visual weight. One tap opens
+        // a confirm; the reset itself archives the identity (never deletes).
+        relaySwitch = MaterialButton(
+            this,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle,
+        ).apply {
+            text = "Switch Account"
+            textSize = 14f
+        }
         step3State = stepState()
         // LARGE account display in the SETUP card (owner ruling 2026-12-01,
         // third round: the header carries the small account line; the
@@ -682,6 +739,7 @@ class MainActivity : AppCompatActivity() {
             relayAccountLayout,
             relayButton,
             relayDisconnect,
+            relaySwitch,
         )
 
         // Section 3 — WIRELESS ADB PAIRING (device setup, not control):
@@ -849,6 +907,12 @@ class MainActivity : AppCompatActivity() {
         // pairing QR returns. The relay pairing marker is kept — re-pairing
         // the same key is idempotent (API: POST /v1/relay/devices).
         relayDisconnect.setOnClickListener { disconnectRelay() }
+        // Switch account (owner order 2026-12-20): confirm, then archive the
+        // identity + forget the saved account — the EXISTING QR/input →
+        // Pair & Start flow then mints a fresh key and pairs it to the NEW
+        // number. Replaces the old "delete app data" path (bookmarks die
+        // there; here they survive — only filesDir/relay moves).
+        relaySwitch.setOnClickListener { confirmSwitchAccount() }
         // The daemon lives in RelayService (reboot survival); its status
         // reaches this card through RelayBus. Adding the listener delivers
         // the current line immediately, so a running lane paints as "up".

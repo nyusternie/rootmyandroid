@@ -189,9 +189,9 @@ internal class RelayDaemon(
         when (ensurePaired()) {
             is PostOutcome.Retry -> return scheduleRetry("relay: pairing failed")
             PostOutcome.Revoked ->
-                return park("relay: the account revoked this device (403) — unpair it in account settings to reuse this identity")
+                return park("relay: the account removed this device (403) — this identity is permanently retired; tap Switch Account in the app for a fresh one")
             PostOutcome.FatalConfig ->
-                return park("relay: this device identity is paired to another account (409) — delete app data to mint a new one")
+                return park("relay: this device identity is married to another account (409) — tap Switch Account in the app for a fresh one (bookmarks are kept)")
             PostOutcome.DeviceDropped ->
                 return park(DROPPED_MESSAGE)
             is PostOutcome.Ok -> Unit
@@ -201,9 +201,9 @@ internal class RelayDaemon(
         val challengeBody = when (val out = fetchChallenge()) {
             is PostOutcome.Retry -> return scheduleRetry("relay: challenge failed")
             PostOutcome.Revoked ->
-                return park("relay: the account revoked this device (403) — unpair it in account settings to reuse this identity")
+                return park("relay: the account removed this device (403) — this identity is permanently retired; tap Switch Account in the app for a fresh one")
             PostOutcome.FatalConfig ->
-                return park("relay: this device identity is paired to another account (409) — delete app data to mint a new one")
+                return park("relay: this device identity is married to another account (409) — tap Switch Account in the app for a fresh one (bookmarks are kept)")
             PostOutcome.DeviceDropped -> {
                 // The row is gone: a newer pairing hit the 5-device cap. Drop
                 // the paired marker, write the dropped marker so a reboot does
@@ -255,7 +255,7 @@ internal class RelayDaemon(
         override fun onClosed(code: Int, reason: String) = post {
             teardownTunnel()
             if (code == CLOSE_REVOKED) {
-                park("relay: the account revoked this device (4403) — unpair it in account settings to reuse this identity")
+                park("relay: the account removed this device (4403) — this identity is permanently retired; tap Switch Account in the app for a fresh one")
             } else {
                 scheduleRetry("relay: tunnel closed ($code${if (reason.isNotEmpty()) ": $reason" else ""})")
             }
