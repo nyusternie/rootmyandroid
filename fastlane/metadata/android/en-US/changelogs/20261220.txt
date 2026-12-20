@@ -1,0 +1,16 @@
+Fixed: the device scan no longer shows a table of "unknown" rows when it
+cannot read your device — that silent failure is now an explicit "this
+is a bug on our side, not an unsupported device" message with the
+technical reason attached, ready to paste into support chat. (Seen on
+some devices with the F-Droid build; if you hit it, tell support and
+include the message.)
+
+Relay lanes (rooted phones): the Device hub now shows which account
+the rootzd daemon is married to, next to your app account, and warns
+when they differ — the silent cause of a relay lane that stays down
+after changing accounts. Switching is one tap: pair-first (nothing
+changes unless the new account accepts it), the old identity is
+archived, the change is audit-logged.
+
+Sharing: the "Enjoying Root My Android?" share sheet now carries your
+invite link — every share can credit your account automatically.
