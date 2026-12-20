@@ -33,7 +33,7 @@ import {
   readUsageConsent,
   writeUsageConsent,
 } from '../telemetry';
-import { backupExpiryHoursLeft, parseReferralFields } from '../apps';
+import { backupExpiryHoursLeft, formatGuruUsd, parseReferralFields } from '../apps';
 import backupsTitle from '../assets/backups-title.json';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
@@ -183,15 +183,35 @@ export function AccountPanels({
         </Text>
       ) : (
         <>
+          {/* GURU wallet panel (owner-approved split 2026-12-20): the
+              balance in caps like USD, the EXACT USD mirror (µGURU = µUSD
+              at the fixed 1 GURU = $1 peg — identical digits, point moved),
+              and the spent-on clarifier — GURU is inference-only and never
+              buys plan time (the unit-split ruling, 2026-11-26). Ruled OUT
+              same night (owner: "WE DO NOT WANT THAT"): turn-by-turn spend
+              history and any turn-price preview — no additional GURU
+              details beyond these rows. */}
+          <Panel title="GURU balance">
+            <Row label="GURU balance" value={guruBalance ? `${guruBalance} GURU` : '—'} />
+            <Row label="Value" value={guruBalance ? `${formatGuruUsd(guruBalance)} (1 GURU = $1)` : '—'} />
+            <Row label="Spent on" value="AI agent turns — Sage & The Elder" wide />
+          </Panel>
+          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+            No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru
+          </Text>
+          {/* Active plans + time remaining, one labeled line per plan
+              (owner order 2026-12-20: labeled individually to avoid any
+              confusion); null = not fetched, [] = fetched, none active. */}
           <Panel title="Plan time">
             {planDays && planDays.length > 0 ? (
               planDays.map((p) => <Row key={p.label} label={p.label} value={p.value} />)
             ) : (
-              <Row label="Balance" value={planDays ? 'None yet' : '—'} />
+              <Row label="Active plans" value={planDays ? 'None yet' : '—'} />
             )}
-            <Row label="GURU balance" value={guruBalance ?? '—'} />
-            <Row label="Renewal" value="None — top up anytime" />
           </Panel>
+          <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+            Prepaid time — stack top-ups anytime, never auto-renews.
+          </Text>
           {PLAN_CATALOG.map((plan) => (
             <Panel key={plan.id} title={`${plan.label} — ${plan.price} / ${plan.period}`}>
               {plan.features.map((feature) => (

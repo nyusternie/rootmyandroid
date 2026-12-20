@@ -1237,6 +1237,16 @@ export function formatGuruBalance(micro: string): string {
   return `${padded.slice(0, -6)}.${padded.slice(-6)}`;
 }
 
+/** The USD mirror of a GURU display string — the fixed 1 GURU = $1 peg
+ * (owner ruling 2026-11-26) makes 1 µGURU exactly 1 µUSD, so the digits
+ * are identical and the USD figure is EXACT, not approximate:
+ * '1.336501' → '$1.336501'. Non-conforming input → '$0.000000' (never a
+ * fake number). Pure — the app never talks to the API for arithmetic. */
+export function formatGuruUsd(guru: string): string {
+  const t = guru.trim();
+  return /^\d+\.\d{6}$/.test(t) ? `$${t}` : '$0.000000';
+}
+
 /** r.38/r.79 referral wire fields on the account response: referral_code
  * (null while REFERRAL_SALT is unset — fail-closed: no code, no card) and
  * referral_earned (µGURU string, formatted with the 6-decimal GURU

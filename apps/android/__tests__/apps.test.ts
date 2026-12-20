@@ -39,6 +39,7 @@ import {
   parseTrackersJson,
   parseAccountState,
   formatGuruBalance,
+  formatGuruUsd,
   formatPlanDays,
   parseReferralFields,
   shareSheetMessage,
@@ -897,6 +898,14 @@ test('parseAccountState per-plan fields are lenient (absent → 0, never a fake)
     guru_balance: '0',
   })!;
   expect(bad.rootzProDays).toBe(0); // malformed → 0, never NaN
+});
+
+test('formatGuruUsd mirrors the GURU digits exactly (µGURU = µUSD at the fixed peg)', () => {
+  expect(formatGuruUsd('1.336501')).toBe('$1.336501'); // the live post-turn balance, exact
+  expect(formatGuruUsd('12.400000')).toBe('$12.400000');
+  expect(formatGuruUsd('0.000000')).toBe('$0.000000');
+  expect(formatGuruUsd('not-a-number')).toBe('$0.000000'); // never a fake
+  expect(formatGuruUsd('1.3365')).toBe('$0.000000'); // wrong precision → reject, never guess
 });
 
 test('formatPlanDays renders one line per active plan, catalog order', () => {
