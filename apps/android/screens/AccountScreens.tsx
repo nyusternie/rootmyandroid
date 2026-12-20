@@ -10,7 +10,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Share, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Modal, Share, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
   AuditModule,
@@ -50,6 +51,54 @@ type BackupRow = {
   created_at?: string;
   expires_at?: string | null;
 };
+
+type PlanCatalogEntry = (typeof PLAN_CATALOG)[number];
+
+/** Plan detail bottom-sheet (owner-approved design 2026-12-20): tapping
+ * a Plans row slides up the full pitch — features, price, term, the
+ * honest no-auto-renewal line, and the plain-text buy direction (r.15:
+ * the URL is TEXT, never a tappable payment link; the app takes no
+ * payment). Same M3 modal bottom-sheet scaffold as ConfirmSheet:
+ * slide-in, dimmed backdrop, backdrop tap closes. */
+function PlanSheet({ plan, onClose }: { plan: PlanCatalogEntry | null; onClose: () => void }) {
+  const m3 = useM3();
+  if (!plan) return null;
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel="Dismiss plan details" />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">{plan.label}</Text>
+          <Text className="mt-1 text-bodyMedium font-medium" style={{ color: m3.primary }}>
+            {plan.price} / {plan.period}
+          </Text>
+          <View className="mt-3">
+            {plan.features.map((f) => (
+              <View key={f} className="flex-row items-start gap-2 py-0.5">
+                <Text className="text-bodyMedium" style={{ color: m3.primary }}>•</Text>
+                <Text className="flex-1 text-bodyMedium text-onSurfaceVariant">{f}</Text>
+              </View>
+            ))}
+          </View>
+          <Text className="mt-3 text-bodySmall text-outline">
+            No auto-renewal — stack top-ups anytime.
+          </Text>
+          <Text className="mt-1 text-bodySmall text-outline">
+            To buy: visit https://rootmyandroid.com/account
+          </Text>
+          <TouchableOpacity
+            className="mt-4 items-center rounded-full border border-outline py-2.5"
+            onPress={onClose}
+            accessibilityLabel="Close plan details"
+          >
+            <Text className="text-labelLarge font-medium text-primary">Close</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
 
 export function AccountPanels({
   accountNumber,
@@ -114,6 +163,8 @@ export function AccountPanels({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
+  // Open plan detail sheet (owner-approved 2026-12-20): null = closed.
+  const [detailPlan, setDetailPlan] = useState<PlanCatalogEntry | null>(null);
 
   // Real account creation: POST /v1/accounts returns a fresh 16-digit
   // number (no email, no personal data). The number is the only credential
@@ -222,7 +273,13 @@ export function AccountPanels({
               ships billing or tappable payment links). */}
           <Panel title="Plans">
             {PLAN_CATALOG.map((plan) => (
-              <Row key={plan.id} label={plan.label} value={`${plan.price} / ${plan.period}`} />
+              <TouchableOpacity
+                key={plan.id}
+                onPress={() => setDetailPlan(plan)}
+                accessibilityLabel={`${plan.label} details`}
+              >
+                <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
+              </TouchableOpacity>
             ))}
           </Panel>
           <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
@@ -283,6 +340,7 @@ export function AccountPanels({
           for what is collected and how long it is kept.
         </Text>
       </Panel>
+      <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} />
     </View>
   );
 }
