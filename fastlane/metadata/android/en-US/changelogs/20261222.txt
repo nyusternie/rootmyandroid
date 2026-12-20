@@ -1,0 +1,14 @@
+New: in-app update notices. When a new release is out, a bottom sheet
+offers "Upgrade Now" (downloads the update, checks it against our
+release signature, and hands it to the phone's own installer — you
+confirm on the OS sheet; nothing is ever silent) or "Skip this version"
+(that version never asks again). Tapping away just snoozes it. You can
+also check manually: Account → About → "Check for updates".
+
+New: switching accounts is now visible — a number field in Account →
+Your account is always there; entering a different 16-digit number
+asks for confirmation, names the consequence, and never touches the
+old account server-side.
+
+Fixed: the Plans section lost its row titles on some builds — every
+plan row shows its name, price and term again.
