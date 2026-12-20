@@ -6,8 +6,19 @@
 > account-switch wave shipped on all three surfaces, and v26.12.20
 > released (app + module). The full completion record:
 > docs/HANDOFF-2026-12-20-RELEASE-CUT-SESSION.md — read THAT first now.
-> This doc remains the working brief for the remaining AI-turns phase
-> (account ready; test GURU balance now 1.337).
+>
+> **UPDATE 2026-12-20 (later that night): the remaining AI-turns phase is
+> ALSO COMPLETE — the E2E mission is now 100% closed.** Live receipts:
+> conversation `13f05f211e6a60bef7f809508e174d22`, Sage quote $0.000465
+> (mode assisted — rootz_pro correctly does not flip agentMode), the turn
+> `complete` in ~4 s (BE-1's NanoGPT rail is LIVE), receipt chargeUsd
+> `0.00049868` → ceil(498,680/1000) = 499 µGURU, and the ledger
+> 1337000 → 1336501 **byte-exact**. Two findings went to the api lane
+> as handoffs: the quote-cap exceed (docs/HANDOFF-2026-12-20-api-quote-
+cap-exceed.md — resolved by their actual-cost + estimate-language lock;
+> our web copy swept to match) and the agent-billing domain ruling
+> (docs/HANDOFF-2026-12-20-api-agent-billing-domain.md — final: ANY
+> active plan × rooting/un-rooting = covered on both surfaces).
 
 To: the next session (fresh context). From: the 2026-12-19/20 launch-day
 session. The AGENTS.md SESSION STATE 2026-12-20 + POST-LAUNCH NIGHT

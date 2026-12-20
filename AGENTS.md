@@ -1625,6 +1625,66 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
+## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
+
+**Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
+carries every design ruling from this session (the GURU/Plan split, the
+sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
+
+- **The AI-turns phase ran — the E2E mission is fully complete:**
+  conversation 13f05f21…, Sage quote $0.000465 (assisted — rootz_pro
+  correctly does NOT flip agentMode), the turn complete in ~4 s (BE-1's
+  NanoGPT rail is LIVE), receipt $0.00049868 → 499 µGURU, ledger
+  1337000 → 1336501 BYTE-EXACT. The quote-cap exceed (+7.3% over the
+  "maximum") went to the api lane as a handoff; they locked
+  ACTUAL-COST CHARGING + ESTIMATE LANGUAGE — our widget + /guru copy
+  swept to estimate language (×4 locales; zero cap-promises left).
+- **THE AGENT-BILLING RULING, FINAL (re-ruled same night):** ANY active
+  plan (Guardian Lite/Pro, Rootz Lite/Pro) × rooting/un-rooting topic =
+  $0.00 covered on BOTH surfaces (chat + automated rail); everything
+  else GURU-billed, no-plan included. The interim "ONLY ROOTZ
+  LITE/PRO" reading is superseded (preserved in the handoff history);
+  their cb5ad1e lock + lexicon classifier (fail-closed → billed,
+  quote+run parity, covered:true|false wire) matches our amended
+  handoff. Our r.85 widget rework waits for their wire.
+- **The app Account surface REDESIGNED (3 owner-review rounds):** the
+  GURU-wallet/Plan-time SPLIT (formatGuruUsd — the exact USD mirror;
+  Current plan + Time remaining labeled rows), Plans = compact rows +
+  M3 bottom-sheet details (chevron affordance), storage row deleted
+  (a strict duplicate of Backups' StatFs panel), Create-new-account
+  CONFIRM-GATED (the owner hit an instant no-confirmation wipe — the
+  incident that produced the gate), the direct 16-digit re-entry
+  field (only when no account is stored).
+- **THE ACCOUNT TAB IS REMOVED (owner-ruled; amends the 2026-11-29
+  4-tab hub ruling):** 3-tab bar (Scan · Device · Files); the profile
+  modal absorbs Invite/Backups/Devices; Device-hub deep links open
+  the modal. r.16 truthful-fdroid SHIPPED (the REAL chip + REAL
+  panels on fdroid; the 11-13 mock-chip hide is superseded).
+- **PayPal v6 beta drift FIXED LIVE:** the moving web-sdk renamed
+  createInstance's key client-id → clientId overnight (owner's live
+  probe: SdkInitError; the bundle: clientId ×36, client-id ×0); the
+  bare session await gained the failure banner. /account now REMEMBERS
+  the account number (was one-way localStorage; auto-lookup via a
+  cancelable synthetic submit event — requestSubmit is absent from the
+  pinned DOM lib types, run 50599339146, revert-first per 13e).
+- **Rule-15 scrub (owner order):** the account-model inspiration
+  source's name removed from 14 live surfaces (app UI, home+guardian
+  FAQs ×4 locales, /agents, support.ts, llms-txt); fastlane was clean;
+  the internal-record mentions remain, owner call pending.
+- **The µGURU unit system re-proven under owner challenge:** 1 µGURU =
+  0.000001 GURU = $0.000001 = 1,000 nUSD; pricing nano (token prices
+  sub-micro), ledger micro. The assistant's "~0.81 left" (a 1000×
+  unit blunder) is accountability-review material.
+- **API-team closures:** knowledge-base injection (gated), quote +
+  billing contracts locked, GlitchTip timer fix + F12 gate CLEARED
+  (the /v1/telemetry tunnel is LIVE — our web crash lane active
+  end-to-end), runner rescued, queued-command co-sign delivered.
+- **Gates at end:** jest 110/110, tsc clean, eslint 0 errors, gate-10
+  87/0; android.yml green ×4 (phone on the r.16 build e69293ba…);
+  web CI green on the final head. Open: the fdroid swap-install smoke,
+  the F-Droid bot append (their cycle), the accountability review, the
+  internal-record scrub call.
+
 ## SESSION STATE 2026-12-20 — RELEASE-CUT NIGHT: v26.12.20 CUT + LIVE; module rolled; the E2E train DONE; the discipline block LANDED
 
 **Read docs/HANDOFF-2026-12-20-RELEASE-CUT-SESSION.md FIRST — the full
