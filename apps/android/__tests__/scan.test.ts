@@ -2,7 +2,7 @@
 // scan rules engine (scan.ts, ported from apps/web/src/lib/scan-report.ts).
 // The redfin fixture was captured from the live device over USB adb
 // (2026-11-13) — CI has no USB device, so fixtures carry the device truth.
-import { analyzeScan, bootloaderLabel, bootloaderTone, integrityTone, parseGetprop } from '../scan';
+import { analyzeScan, bootloaderLabel, bootloaderTone, integrityTone, parseGetprop, scanReadFailure } from '../scan';
 import type { RawScanFacts } from '../scan';
 import fixture from './fixtures/scan/redfin-2026-11-13.json';
 
@@ -102,4 +102,24 @@ test('parseGetprop: format, CR tolerance, empty values, skipped garbage', () => 
   expect(m['ro.product.model']).toBe('Pixel 5');
   expect(m['empty']).toBe('');
   expect(Object.keys(m)).toHaveLength(2);
+});
+
+// The failed-read honesty contract (admin handoff
+// HANDOFF-2026-12-20-fdroid-scan-bug.md, ask 2): a null/blank getpropText
+// is an exec failure on our side — NEVER a table of "unknown" rows.
+test('scanReadFailure: a failed read is a bug state, not absent properties', () => {
+  // The native reason rides the message so support reads the diagnosis
+  // straight off the user's screen.
+  expect(scanReadFailure({ getpropText: null, getpropError: 'exec failed: IOException' })).toBe(
+    'The scan could not read your device properties (exec failed: IOException) — this is a bug on our side, not an unsupported device. Please tell support, and include this message.',
+  );
+  // Old-module shape (pre-fix builds never send getpropError): still the
+  // failure state — a real getprop dump is never blank.
+  expect(scanReadFailure({ getpropText: null })).toBe(
+    'The scan could not read your device properties — this is a bug on our side, not an unsupported device. Please tell support, and include this message.',
+  );
+  expect(scanReadFailure({ getpropText: '', getpropError: 'empty output' })).toContain('(empty output)');
+  expect(scanReadFailure({ getpropText: '   ' })).toMatch(/could not read your device properties/);
+  // A successful read passes through untouched.
+  expect(scanReadFailure({ getpropText: '[ro.product.model]: [Pixel 5]' })).toBeNull();
 });

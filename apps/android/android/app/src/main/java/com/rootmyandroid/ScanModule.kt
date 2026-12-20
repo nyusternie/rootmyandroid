@@ -30,15 +30,25 @@ class ScanModule(reactContext: ReactApplicationContext) :
    * Raw facts consumed by analyzeScan() in apps/android/scan.ts:
    *  - getpropText: full `getprop` dump (parsed client-side with the same
    *    parser as the web /scan — toybox getprop prints "[key]: [value]").
-   *  - suPath: resolved `command -v su` path, or null when absent/failed.
+   *    NULL when the read FAILED — and getpropError carries the native
+   *    reason (timeout / exception class / empty output) so the UI can
+   *    render the honest failure state instead of a table of unknowns
+   *    (admin handoff HANDOFF-2026-12-20-fdroid-scan-bug.md asks 2+4:
+   *    a failed read is NOT an absent property; the silent-null path
+   *    dressed the 2026-12-09 F-Droid user's exec failure up as
+   *    "unknown" rows for ten days).
+   *  - suPath: resolved `command -v su` path, or null when absent/failed
+   *    (null is the expected, honest answer on non-rooted devices).
    *  - rootPackages: KNOWN_ROOT_PACKAGES present in PackageManager.
    */
   @ReactMethod
   fun collectScan(promise: Promise) {
     try {
       val result = Arguments.createMap()
-      result.putString("getpropText", runCommand(CMD_TIMEOUT_MS, "/system/bin/getprop"))
-      result.putString("suPath", runCommand(CMD_TIMEOUT_MS, "/system/bin/sh", "-c", "command -v su"))
+      val getprop = runCommand(CMD_TIMEOUT_MS, "/system/bin/getprop")
+      result.putString("getpropText", getprop.text)
+      getprop.failure?.let { result.putString("getpropError", it) }
+      result.putString("suPath", runCommand(CMD_TIMEOUT_MS, "/system/bin/sh", "-c", "command -v su").text)
 
       val pm = reactApplicationContext.packageManager
       val packages = Arguments.createArray()
@@ -58,18 +68,29 @@ class ScanModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  /** Run a command with a hard timeout; null on failure/timeout/empty stdout. */
-  private fun runCommand(timeoutMs: Long, vararg cmd: String): String? {
+  /** One command outcome: the text on success, or the classified native
+   *  failure reason (timeout / exception class / empty output) — never a
+   *  bare null. The reason rides the wire (getpropError) so support can
+   *  read it straight off the user's screen. */
+  private class CmdOutcome(val text: String?, val failure: String?)
+
+  private fun runCommand(timeoutMs: Long, vararg cmd: String): CmdOutcome {
     return try {
       val process = ProcessBuilder(*cmd).start()
       val finished = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
       if (!finished) {
         process.destroyForcibly()
-        return null
+        CmdOutcome(null, "timeout after ${timeoutMs}ms")
+      } else {
+        val text = process.inputStream.bufferedReader().readText()
+        if (text.isBlank()) {
+          CmdOutcome(null, "empty output")
+        } else {
+          CmdOutcome(text, null)
+        }
       }
-      process.inputStream.bufferedReader().readText().ifBlank { null }
     } catch (e: Exception) {
-      null
+      CmdOutcome(null, "exec failed: ${e.javaClass.simpleName}")
     }
   }
 

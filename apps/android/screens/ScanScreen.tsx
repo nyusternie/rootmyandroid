@@ -16,6 +16,7 @@ import {
   bootloaderTone,
   integrityTone,
   parseGetprop,
+  scanReadFailure,
   type ScanResult,
 } from '../scan';
 import {
@@ -71,6 +72,15 @@ export function ScanScreen({
     setScanError('');
     try {
       const raw = await ScanModule.collectScan();
+      // The failed-read honesty contract (admin handoff
+      // HANDOFF-2026-12-20-fdroid-scan-bug.md ask 2): a null getpropText
+      // is an exec failure on our side, NOT a table of "unknown" rows —
+      // render the explicit bug state with the native reason instead.
+      const failure = scanReadFailure(raw);
+      if (failure) {
+        setScanError(failure);
+        return;
+      }
       setResult(
         analyzeScan({
           getprop: parseGetprop(raw.getpropText ?? ''),

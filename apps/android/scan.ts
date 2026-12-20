@@ -83,6 +83,30 @@ export function parseGetprop(text: string): Record<string, string> {
   return out
 }
 
+/**
+ * The FAILED-READ honesty contract (admin handoff
+ * HANDOFF-2026-12-20-fdroid-scan-bug.md, ask 2): a null/blank
+ * getpropText is NEVER a table of unknowns — a failed read is not an
+ * absent property. Returns the honest scan-failure message (with the
+ * native reason from getpropError when present, so support can read
+ * the diagnosis straight off the user's screen), or null when the read
+ * succeeded. Covers old builds too: text null/blank with NO error
+ * field (pre-fix modules) still yields the failure state — a real
+ * getprop dump is never blank.
+ */
+export function scanReadFailure(raw: {
+  getpropText?: string | null
+  getpropError?: string | null
+}): string | null {
+  const text = typeof raw.getpropText === 'string' ? raw.getpropText.trim() : ''
+  if (text !== '') return null
+  const reason =
+    typeof raw.getpropError === 'string' && raw.getpropError !== ''
+      ? ` (${raw.getpropError})`
+      : ''
+  return `The scan could not read your device properties${reason} — this is a bug on our side, not an unsupported device. Please tell support, and include this message.`
+}
+
 /** Reference time for patch-age math; inject in tests for determinism. */
 export interface AnalyzeOptions {
   now?: Date

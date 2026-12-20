@@ -918,7 +918,11 @@ export function useRootzInstaller() {
 // scan.ts rules engine. Undefined under jest.
 export const ScanModule = NativeModules.ScanModule as {
   collectScan(): Promise<{
-    getpropText: string;
+    getpropText: string | null;
+    /** The native failure reason when the getprop exec failed (admin
+     * handoff HANDOFF-2026-12-20-fdroid-scan-bug.md): absent when the
+     * read succeeded. Old builds never send it. */
+    getpropError?: string;
     suPath: string | null;
     rootPackages: string[];
   }>;
