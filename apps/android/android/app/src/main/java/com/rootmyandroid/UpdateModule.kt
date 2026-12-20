@@ -57,8 +57,12 @@ class UpdateModule(reactContext: ReactApplicationContext) :
     }
     val source = if (Build.VERSION.SDK_INT >= 30) {
       runCatching {
+        // SDK-37-verified getters (javap on the runner's android.jar,
+        // 2026-12-20): getInitiatingPackageName()/getInstallingPackageName()
+        // — the API-30 class exposes the *PackageName forms, not the
+        // short names guessed the first time around.
         val i = context.packageManager.getInstallSourceInfo(context.packageName)
-        i.initiatingPackage ?: i.installingPackages?.firstOrNull()
+        i.initiatingPackageName ?: i.installingPackageName
       }.getOrNull()
     } else {
       null
