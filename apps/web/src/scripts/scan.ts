@@ -18,7 +18,7 @@ import {
 } from '@yume-chan/adb-daemon-webusb'
 import AdbWebCredentialStore from '@yume-chan/adb-credential-web'
 import { analyzeDevice, parseGetprop, parsePmListPackages } from '../lib/scan-report'
-import { saveAudit } from '../lib/api.js'
+import { createAccount, saveAudit } from '../lib/api.js'
 import type { RawDeviceFacts, ScanReport } from '../lib/scan-report'
 
 function $(id: string): HTMLElement {
@@ -220,6 +220,7 @@ async function collectFacts(adb: Adb): Promise<RawDeviceFacts> {
 // charge — currently a 0-charge stub, so NO price copy is shown until the
 // api lane activates it. The device id is derived (SHA-256 of the build
 // fingerprint) so refreshes land in the same slot.
+const romCatalog = $('rom-catalog')
 const savePanel = $('save-panel')
 const saveAccountInput = $('save-account') as HTMLInputElement
 const saveBtn = $('save-btn') as HTMLButtonElement
@@ -290,6 +291,42 @@ saveBtn.addEventListener('click', () => {
     }
   })()
 })
+
+async function ensureSaveAccountNumber(): Promise<void> {
+  let stored = ''
+  try {
+    stored = localStorage.getItem('rma.guardian.account') ?? ''
+  } catch {
+    /* storage unavailable — fall through to a fresh mint */
+  }
+  if (/^\d{16}$/.test(stored)) {
+    saveAccountInput.value = stored
+    return
+  }
+  try {
+    const res = await createAccount()
+    const number = res.ok ? (res.data?.account_number ?? '') : ''
+    if (!/^\d{16}$/.test(number)) throw new Error('mint failed')
+    saveAccountInput.value = number
+    try {
+      localStorage.setItem('rma.guardian.account', number)
+    } catch {
+      /* storage unavailable — the number is in the field for this visit */
+    }
+    // The mint gave this visitor an account: the "Create an account"
+    // CTA is now stale — hide it for signed-in visitors (r.21 logic).
+    try {
+      $('scan-cta').hidden = true
+    } catch {
+      /* missing CTA — nothing to hide */
+    }
+  } catch {
+    saveSay(
+      'Could not generate an account number automatically — type your own number, or retry after checking your connection.',
+      false,
+    )
+  }
+}
 
 function renderReport(report: ScanReport): void {
   // --- Device hero ------------------------------------------------------------
@@ -380,15 +417,16 @@ function renderReport(report: ScanReport): void {
   } catch {
     scanCta.hidden = false // storage unavailable — show the CTA anyway
   }
-  // The save flow is available to every visitor; signed-in ones get the
-  // account number prefilled from the shared localStorage key (r.67).
+  // The save flow is available to every visitor; the account field is
+  // NEVER empty (owner order 2026-12-20): a stored number prefills it
+  // (r.67), and a visitor with none gets a freshly generated account
+  // minted through the API at the moment the save panel appears — the
+  // number only exists once the server assigns it, so the mint is the
+  // only honest "auto-generate". A failed mint leaves the field to the
+  // visitor with a visible note; the save validation still guards it.
   savePanel.hidden = false
-  try {
-    const stored = localStorage.getItem('rma.guardian.account') ?? ''
-    if (/^\d{16}$/.test(stored)) saveAccountInput.value = stored
-  } catch {
-    /* storage unavailable — the visitor types the number */
-  }
+  romCatalog.hidden = false
+  void ensureSaveAccountNumber()
 
   reportBox.hidden = false
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

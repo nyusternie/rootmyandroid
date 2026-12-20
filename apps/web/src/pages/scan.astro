@@ -118,10 +118,11 @@ const shareText = 'Scan your Android device right in your browser — free, no i
           the free-scan funnel + the referral scan-milestone hook; owner
           ruling A, 2026-12-20). */}
       <div id="save-panel" class="panel animate-scan-in [animation-delay:0.25s] motion-reduce:animate-none" hidden>
-        <h2>Save this report</h2>
+        <h2>3 · Create a NEW Account + Save Your Report</h2>
         <p class="small muted">
-          Save the scan to an account number and it appears with your device
-          audits. Saving is free.
+          The account number below is ready for you — saved from this device
+          or freshly generated. Saving adds this report to it, free. Keep the
+          number somewhere safe: it is the only way back into the account.
         </p>
         <div class="stack mt-2">
           <input
@@ -143,13 +144,48 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         <span>Create an account to save this result and unlock PRO.</span>
         <a class="btn" href="/account" data-rma-event="post_scan_cta">Create your account</a>
       </div>
+
+      {/* Section 4 of the scan flow: the custom-ROM catalog (/roms) as the
+          natural next step after a saved report. */}
+      <div id="rom-catalog" class="panel animate-scan-in [animation-delay:0.35s] motion-reduce:animate-none" hidden>
+        <h2>4 · Browse the ROM catalog</h2>
+        <p class="small muted">
+          A curated catalog of custom ROMs — LineageOS, GrapheneOS, and more —
+          with official sources and device support. See what your device can
+          run next.
+        </p>
+        <a class="btn" href="/roms" data-rma-event="scan_rom_catalog_cta">Browse custom ROMs</a>
+      </div>
     </div>
 
     <h2 class="mt-10">What the scan does</h2>
     <div class="panel">
-      <div class="flex justify-between gap-[1rem] border-b border-line py-[0.45rem] text-[0.95rem]"><span class="text-faint">Reads</span><span class="text-right">System properties (getprop), the installed-package list, and whether an <span class="mono">su</span> binary exists</span></div>
-      <div class="flex justify-between gap-[1rem] border-b border-line py-[0.45rem] text-[0.95rem]"><span class="text-faint">Derives</span><span class="text-right">Brand, model, Android version, security-patch age, bootloader/verified-boot indicators, heuristic root indicators</span></div>
-      <div class="flex justify-between gap-[1rem] py-[0.45rem] text-[0.95rem]"><span class="text-faint">Never does</span><span class="text-right">Write to the device, flash anything, run <span class="mono">su</span>, or send your data anywhere</span></div>
+      <div class="border-b border-line py-[0.45rem] text-[0.95rem]">
+        <span class="text-faint">Reads</span>
+        <ul class="mt-1 mb-0 list-disc pl-5 text-body">
+          <li>System properties (<span class="mono">getprop</span>)</li>
+          <li>The installed-package list</li>
+          <li>Whether an <span class="mono">su</span> binary exists</li>
+        </ul>
+      </div>
+      <div class="border-b border-line py-[0.45rem] text-[0.95rem]">
+        <span class="text-faint">Derives</span>
+        <ul class="mt-1 mb-0 list-disc pl-5 text-body">
+          <li>Brand, model, and Android version</li>
+          <li>Security-patch age</li>
+          <li>Bootloader/verified-boot indicators</li>
+          <li>Heuristic root indicators</li>
+        </ul>
+      </div>
+      <div class="py-[0.45rem] text-[0.95rem]">
+        <span class="text-faint">Never does</span>
+        <ul class="mt-1 mb-0 list-disc pl-5 text-body">
+          <li>Write to the device</li>
+          <li>Flash anything</li>
+          <li>Run <span class="mono">su</span></li>
+          <li>Send your data anywhere</li>
+        </ul>
+      </div>
     </div>
 
     <h2 class="mt-10">Privacy</h2>
