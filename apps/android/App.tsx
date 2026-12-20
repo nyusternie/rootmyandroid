@@ -133,6 +133,11 @@ function App() {
   // shows a dash, never a fake number (billing wired to the API
   // 2026-12-15; replaces the removed mock).
   const [guruBalance, setGuruBalance] = useState<string | null>(null);
+  // The account's referral code off the SAME account-state fetch — wired
+  // into the ShareSheet share text (owner order 2026-12-20). null = no
+  // account / no code / fetch failed — the share message falls back to
+  // the bare site URL, never an invented code.
+  const [referralCode, setReferralCode] = useState<string | null>(null);
 
   // First-party telemetry (owner rulings 2026-12-15, posture A — consent
   // FIRST, default OFF on every flavor): crash reports live in the
@@ -254,6 +259,7 @@ function App() {
   useEffect(() => {
     if (!accountNumber) {
       setGuruBalance(null);
+      setReferralCode(null);
       return;
     }
     let cancelled = false;
@@ -261,7 +267,10 @@ function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
         const state = parseAccountState(body);
-        if (!cancelled && state) setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
+        if (!cancelled && state) {
+          setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
+          setReferralCode(state.referralCode);
+        }
       })
       .catch(() => {});
     return () => {
@@ -541,6 +550,7 @@ function App() {
             handleScanComplete). */}
         {shareSheetOpen && (
           <ShareSheet
+            referralCode={referralCode}
             onShare={() => sink.record('share_clicked')}
             onDone={() => {
               setShareSheetOpen(false);

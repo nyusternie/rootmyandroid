@@ -37,6 +37,7 @@ import {
   parseTrackerScanResult,
   parseVpnStateJson,
   parseVpnStatsJson,
+  shareSheetMessage,
   type AppDetail,
   type AppEntry,
   type FirewallBlocked,
@@ -341,30 +342,34 @@ export function TelemetryConsentSheet({
  * gate in telemetry.ts), only after a completed scan, never in the same
  * session as the crash-consent sheet, and ANY dismissal (No thanks /
  * backdrop tap) is final. It collects NOTHING — the Share button opens
- * the Android system chooser (the user picks the destination); the only
- * URL is rootmyandroid.com, flavor-neutral. House M3 bottom-sheet
- * pattern, same Modal/slide/dim discipline, never Alert.alert. */
+ * the Android system chooser (the user picks the destination). Message
+ * (owner order 2026-12-20, superseding the 12-17 bare-URL wording): the
+ * single URL is the sharer's /r/<code> referral deep link when a code
+ * exists (App.tsx feeds it off the account-state fetch), else the
+ * flavor-neutral site root — the X-mention stays in both shapes. House
+ * M3 bottom-sheet pattern, same Modal/slide/dim discipline, never
+ * Alert.alert. */
 export function ShareSheet({
+  referralCode,
   onShare,
   onDone,
 }: {
+  referralCode?: string | null;
   onShare: () => void;
   onDone: () => void;
 }) {
   const m3 = useM3();
   const shareNow = () => {
     // Consent-gated beacon event FIRST (App.tsx), then the system
-    // chooser — the OS sheet, user's pick of destination. The message is
-    // our copy + the flavor-neutral site URL, nothing else.
+    // chooser — the OS sheet, user's pick of destination. The message
+    // is built by the pure shareSheetMessage (apps.ts, jest-pinned):
+    // copy + the referral /r/<code> URL when a code exists, else the
+    // bare site URL + the @RootMyAndroid_ mention either way.
     onShare();
     try {
       void Share.share({
         title: 'Root My Android',
-        // The trailing @RootMyAndroid_ (owner-provided X link 2026-12-17)
-        // becomes a mention when shared to X — organic reach — and reads
-        // as "follow them" anywhere else. One line + the site URL, nothing
-        // else.
-        message: 'I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com @RootMyAndroid_',
+        message: shareSheetMessage(referralCode),
       }).finally(onDone);
     } catch {
       onDone();

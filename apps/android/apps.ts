@@ -1157,10 +1157,14 @@ export function parseTrackerScanResult(text: string | null | undefined): Tracker
 // against rootmyandroid-api handleGetAccount: { ok, account_number,
 // credit_days, guru_balance: String(<integer µGURU>), created_at }; the
 // formatted account_number carries spaces — digits only here).
+// referralCode joined 2026-12-20 (owner order: wire the referral code
+// into the ShareSheet share text) — same strict shape as
+// parseReferralFields; null when absent/malformed, never invented.
 export interface AccountState {
   accountNumber: string;
   creditDays: number;
   guruBalanceMicro: string;
+  referralCode: string | null;
 }
 
 export function parseAccountState(body: unknown): AccountState | null {
@@ -1175,7 +1179,9 @@ export function parseAccountState(body: unknown): AccountState | null {
   if (!Number.isFinite(days) || days < 0) return null;
   const micro = typeof b.guru_balance === 'string' ? b.guru_balance.trim() : '';
   if (!/^\d+$/.test(micro)) return null;
-  return { accountNumber: num, creditDays: days, guruBalanceMicro: micro };
+  const refCode = typeof b.referral_code === 'string' ? b.referral_code.trim() : '';
+  const referralCode = /^[0-9A-Z]{6}$/.test(refCode) ? refCode : null;
+  return { accountNumber: num, creditDays: days, guruBalanceMicro: micro, referralCode };
 }
 
 // Integer µGURU string → 6-decimal GURU display string, pure string math
@@ -1203,6 +1209,21 @@ export function parseReferralFields(
   const earnedRaw = typeof b.referral_earned === 'string' ? b.referral_earned.trim() : '0';
   const earned = /^\d+$/.test(earnedRaw) ? formatGuruBalance(earnedRaw) : '0.000000';
   return { code, earned };
+}
+
+/** ShareSheet share text (owner order 2026-12-20: wire the referral
+ * codes into the sharing bottom sheet). With a validated code the single
+ * URL becomes the sharer's /r/<code> deep link — every organic share
+ * attributes the account; with no code (no account yet — the sheet
+ * fires after a free scan, offline, salt unset) the message is the
+ * 2026-12-17 flavor-neutral original, byte-identical. The X-mention
+ * (owner-provided 2026-12-17) stays in both shapes. A malformed code
+ * degrades to the bare-URL message — never a broken link, never an
+ * invented code. Pure — jest-pinned. */
+export function shareSheetMessage(code: string | null | undefined): string {
+  const base = 'I scanned my Android with Root My Android — free, right in the browser, no root needed.';
+  const url = typeof code === 'string' && /^[0-9A-Z]{6}$/.test(code) ? `https://rootmyandroid.com/r/${code}` : 'https://rootmyandroid.com';
+  return `${base} ${url} @RootMyAndroid_`;
 }
 
 /** r.78: hours until a LITE ephemeral backup dies (per-backup creation+72h

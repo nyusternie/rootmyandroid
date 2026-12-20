@@ -40,6 +40,7 @@ import {
   parseAccountState,
   formatGuruBalance,
   parseReferralFields,
+  shareSheetMessage,
   backupExpiryHoursLeft,
   matchTrackers,
   parseTrackerScanResult,
@@ -854,11 +855,34 @@ test('parseAccountState accepts the live wire shape', () => {
     account_number: '1234 5678 9012 3456',
     credit_days: 30,
     guru_balance: '12400000',
+    referral_code: 'ABC234',
     created_at: '2026-12-15T00:00:00Z',
   })!;
   expect(st.accountNumber).toBe('1234567890123456');
   expect(st.creditDays).toBe(30);
   expect(st.guruBalanceMicro).toBe('12400000');
+  expect(st.referralCode).toBe('ABC234');
+});
+
+test('parseAccountState referralCode is fail-closed (owner order 2026-12-20)', () => {
+  // Absent (REFERRAL_SALT unset → null on the wire), JSON null, and
+  // malformed/lowercase all yield null — never an invented code.
+  const absent = parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: 0, guru_balance: '0' })!;
+  expect(absent.referralCode).toBeNull();
+  const jsonNull = parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: 0, guru_balance: '0', referral_code: null })!;
+  expect(jsonNull.referralCode).toBeNull();
+  const malformed = parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: 0, guru_balance: '0', referral_code: 'abc234' })!;
+  expect(malformed.referralCode).toBeNull();
+});
+
+test('shareSheetMessage carries the referral link (owner order 2026-12-20)', () => {
+  const bare = 'I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com @RootMyAndroid_';
+  expect(shareSheetMessage(null)).toBe(bare); // no account/no code: the 12-17 original, byte-identical
+  expect(shareSheetMessage(undefined)).toBe(bare);
+  expect(shareSheetMessage('ABC234')).toBe('I scanned my Android with Root My Android — free, right in the browser, no root needed. https://rootmyandroid.com/r/ABC234 @RootMyAndroid_');
+  expect(shareSheetMessage('abc234')).toBe(bare); // malformed degrades to the bare URL — never a broken link
+  expect(shareSheetMessage('')).toBe(bare);
+  expect(shareSheetMessage('TOOLONG7')).toBe(bare);
 });
 
 test('parseAccountState rejects malformed payloads', () => {
