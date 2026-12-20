@@ -162,12 +162,21 @@ const checkoutMsgs =
           here ever. The DepositPanel (address + QR + poll) is shared with
           /guru and /pay. */}
       <p class="small muted mt-3 mb-0">{d.account.cryptoNote}</p>
+      {/* Default coins (owner order 2026-12-20): one-tap chips for the
+          common coins — tapping a chip selects it AND starts the
+          checkout; the input below is the search for every other coin. */}
+      <div id="coin-chips" class="mt-2 flex flex-wrap gap-[0.5rem]">
+        {d.account.coinChips.map((c) => (
+          <button type="button" class="btn btn-sm" data-coin={c.ticker}>{c.label}</button>
+        ))}
+      </div>
       <div class="stack mt-2">
         <input
           id="plan-coin-input"
           type="text"
           autocomplete="off"
           spellcheck="false"
+          aria-label={d.account.coinSearchLabel}
           placeholder={d.account.coinPlaceholder}
         />
         <div class="row">

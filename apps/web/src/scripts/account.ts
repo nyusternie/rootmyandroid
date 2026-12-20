@@ -175,53 +175,75 @@ const depositPanel = initDepositPanel({
   },
 })
 
+/* The checkout runner shared by the Pay button and the default-coin
+   chips (owner order 2026-12-20: the common coins are one-tap; the
+   input stays the search for every other coin). */
+async function runCryptoCheckout(payCurrency: string): Promise<void> {
+  const account = accountNumber().replace(/\s+/g, '')
+  if (!/^\d{16}$/.test(account)) {
+    show(cryptoMsg, msg('errNoAccountCheckout', 'Enter your account number above first — then pick a plan.'))
+    return
+  }
+  const planRadio = document.querySelector<HTMLInputElement>('input[name="plan"]:checked')
+  if (!planRadio) {
+    show(cryptoMsg, msg('errCryptoPickPlan', 'Choose a plan first.'))
+    return
+  }
+  cryptoBtn.disabled = true
+  show(cryptoMsg, msg('errCryptoWorking', 'Creating the payment…'))
+  try {
+    const res = await createPlanCryptoCheckout({ accountNumber: account, plan: planRadio.value, payCurrency })
+    const data = res.data
+    if (res.ok && data?.payment_id && data?.pay_address) {
+      window.rmaEvent?.('plan_crypto_checkout', { plan: planRadio.value })
+      show(cryptoMsg, '')
+      depositPanel.showDeposit({
+        payment_id: String(data.payment_id),
+        pay_address: String(data.pay_address),
+        pay_amount: Number(data.pay_amount),
+        pay_currency: String(data.pay_currency),
+        price_amount: Number(data.price_amount),
+        price_currency: String(data.price_currency),
+        expires_at: data.expires_at ? String(data.expires_at) : null,
+      } satisfies DepositData)
+    } else if (res.status === 400) {
+      show(cryptoMsg, msg('errCryptoInvalid', 'Check the plan and the coin ticker — e.g. btc or usdttrc20.'))
+    } else if (res.status === 503) {
+      show(cryptoMsg, msg('errCryptoDown', 'Crypto checkout is unavailable right now. Please try again in a moment.'))
+    } else {
+      // 502 = the rail answered but NOWPayments refused the pair (measured
+      // live 2026-12-20: every coin worked except dash — pair-specific,
+      // not a general outage; the copy says so honestly).
+      show(cryptoMsg, msg('errCryptoFail', 'Could not create the payment — that coin may be temporarily unavailable. Try another coin.'))
+    }
+  } catch {
+    show(cryptoMsg, msg('msgNetwork', 'Network error. Is the API reachable?'))
+  } finally {
+    cryptoBtn.disabled = false
+  }
+}
+
 cryptoBtn.addEventListener('click', () => {
-  void (async () => {
-    const account = accountNumber().replace(/\s+/g, '')
-    if (!/^\d{16}$/.test(account)) {
-      show(cryptoMsg, msg('errNoAccountCheckout', 'Enter your account number above first — then pick a plan.'))
-      return
-    }
-    const planRadio = document.querySelector<HTMLInputElement>('input[name="plan"]:checked')
-    if (!planRadio) {
-      show(cryptoMsg, msg('errCryptoPickPlan', 'Choose a plan first.'))
-      return
-    }
-    const payCurrency = coinInput.value.trim().toLowerCase()
-    if (!/^[a-z0-9]{2,20}$/.test(payCurrency)) {
-      show(cryptoMsg, msg('errCryptoCoin', 'Enter the coin you will send, e.g. dash.'))
-      return
-    }
-    cryptoBtn.disabled = true
-    show(cryptoMsg, msg('errCryptoWorking', 'Creating the payment…'))
-    try {
-      const res = await createPlanCryptoCheckout({ accountNumber: account, plan: planRadio.value, payCurrency })
-      const data = res.data
-      if (res.ok && data?.payment_id && data?.pay_address) {
-        window.rmaEvent?.('plan_crypto_checkout', { plan: planRadio.value })
-        show(cryptoMsg, '')
-        depositPanel.showDeposit({
-          payment_id: String(data.payment_id),
-          pay_address: String(data.pay_address),
-          pay_amount: Number(data.pay_amount),
-          pay_currency: String(data.pay_currency),
-          price_amount: Number(data.price_amount),
-          price_currency: String(data.price_currency),
-          expires_at: data.expires_at ? String(data.expires_at) : null,
-        } satisfies DepositData)
-      } else if (res.status === 400) {
-        show(cryptoMsg, msg('errCryptoInvalid', 'Check the plan and the coin ticker — e.g. dash or usdttrc20.'))
-      } else if (res.status === 503) {
-        show(cryptoMsg, msg('errCryptoDown', 'Crypto checkout is unavailable right now. Please try again in a moment.'))
-      } else {
-        show(cryptoMsg, msg('errCryptoFail', 'Could not create the payment. Please try again in a moment.'))
-      }
-    } catch {
-      show(cryptoMsg, msg('msgNetwork', 'Network error. Is the API reachable?'))
-    } finally {
-      cryptoBtn.disabled = false
-    }
-  })()
+  const payCurrency = coinInput.value.trim().toLowerCase()
+  if (!/^[a-z0-9]{2,20}$/.test(payCurrency)) {
+    show(cryptoMsg, msg('errCryptoCoin', 'Enter a coin ticker, e.g. btc or usdttrc20.'))
+    return
+  }
+  void runCryptoCheckout(payCurrency)
+})
+
+/* Default-coin chips (owner order 2026-12-20: "offer default options —
+   Bitcoin (BTC), Monero (XMR), Zcash (ZEC), Bitcoin Cash (BCH), Dash
+   (DASH), etc — then offer a search"): one tap selects the coin AND
+   starts the checkout; the search input covers every other coin. */
+document.querySelectorAll<HTMLButtonElement>('#coin-chips [data-coin]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const ticker = chip.dataset.coin ?? ''
+    if (!/^[a-z0-9]{2,20}$/.test(ticker)) return
+    coinInput.value = ticker
+    window.rmaEvent?.('crypto_coin_chip', { coin: ticker })
+    void runCryptoCheckout(ticker)
+  })
 })
 
 // Reflect ?paid=1 / ?cancelled=1 return URLs (legacy hosted-checkout flow).
