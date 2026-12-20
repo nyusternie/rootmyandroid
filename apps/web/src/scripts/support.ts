@@ -236,6 +236,17 @@ newChatLink.type = 'button'
 closedNote.appendChild(newChatLink)
 closedNote.hidden = true
 
+// Human-reply expectation (owner ruling 2026-12-20, admin handoff
+// HANDOFF-2026-12-20-web-tab-description.md ruling 2): human replies can
+// take up to 24 hours and the visitor should return for updates. Every
+// human-chat surface carries it — the signed-in human tab AND the
+// anonymous single-chat panel (the composer is the shared surface, so the
+// note rides the composer's own visibility). Never promises email — only
+// the A2-verified subset gets notified, and this note must stay true for
+// email-less visitors too.
+const humanReplyNote = el('p', 'support-note', 'Human replies can take up to 24 hours — check back here for updates.')
+humanReplyNote.hidden = true
+
 const rateNote = el('p', 'support-note', 'Slow down a little — message not sent. Try again in a minute.')
 rateNote.hidden = true
 
@@ -350,13 +361,15 @@ codeBox.hidden = true
 codeRow.appendChild(codeCopyBtn)
 codeRow.appendChild(codeBox)
 
-// Tabs (owner ruling 2026-12-19, r.57/68 + the owner's 1(a)): signed-in
-// visitors get TAB 1 = the AI agent (the PRIMARY interface) and TAB 2 = the
+// Tabs (owner ruling 2026-12-19, r.57/68 + the owner's 1(a); tab label
+// renamed by owner ruling 2026-12-20 — admin handoff
+// HANDOFF-2026-12-20-web-tab-description.md): signed-in visitors get
+// TAB 1 = the Resident Gurus (the PRIMARY interface) and TAB 2 = the
 // human support chat; anonymous visitors see exactly today's single-chat
 // panel — the tab row does not render without a stored account number.
 const tabRow = el('div', 'support-tabs')
 tabRow.hidden = true
-const agentTabBtn = el('button', 'support-tab', 'AI agent')
+const agentTabBtn = el('button', 'support-tab', 'Resident Gurus')
 agentTabBtn.type = 'button'
 const humanTabBtn = el('button', 'support-tab', 'Human support')
 humanTabBtn.type = 'button'
@@ -432,6 +445,7 @@ view.appendChild(nudgeCard)
 view.appendChild(verifyCard)
 view.appendChild(agentCard)
 view.appendChild(consentCard)
+view.appendChild(humanReplyNote)
 view.appendChild(composer)
 view.appendChild(codeRow)
 view.appendChild(sendError)
@@ -614,19 +628,21 @@ function syncStatus(status: string | undefined) {
   refreshAgentPick()
 }
 
-// Tab switching (r.57/68 + owner ruling 1(a), 2026-12-19): TAB 1 = the AI
-// agent is the default surface for signed-in visitors; TAB 2 = the human
-// chat. The thread is shared — both surfaces act on the same conversation.
-// The composer lives on the human tab, the agent card on the agent tab;
-// anonymous visitors never see the row and keep today's panel exactly.
+// Tab switching (r.57/68 + owner ruling 1(a), 2026-12-19; label renamed
+// 2026-12-20): TAB 1 = the Resident Gurus is the default surface for
+// signed-in visitors; TAB 2 = the human chat. The thread is shared — both
+// surfaces act on the same conversation. The composer lives on the human
+// tab, the agent card on the agent tab; anonymous visitors never see the
+// row and keep today's panel.
 function setTab(tab: 'agent' | 'human') {
   agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
   humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
-  headTitle.textContent = tab === 'agent' ? 'AI agent' : 'Chat with the team'
+  headTitle.textContent = tab === 'agent' ? 'Resident Gurus' : 'Chat with the team'
   agentCard.hidden = tab !== 'agent'
   agentPick.hidden = false
   agentQuote.hidden = true
   composer.hidden = tab !== 'human' && tabsVisible
+  humanReplyNote.hidden = tab !== 'human' && tabsVisible
   if (tab === 'agent') {
     refreshAgentPick()
     void resolveAgentMode()
@@ -1574,13 +1590,16 @@ if (resumeLinkToken) {
 }
 
 // Tabs (r.57/68 + 1(a)): signed-in visitors start on the AGENT tab — it is
-// the primary interface; anonymous visitors keep the single human chat.
+// the primary interface; anonymous visitors keep the single human chat
+// (whose 24-hour reply expectation is always visible — the anonymous
+// surface has no tab row, so the note shows with the composer).
 if (tabsVisible) {
   tabRow.hidden = false
   setTab('agent')
 } else {
   agentCard.hidden = true
   composer.hidden = false
+  humanReplyNote.hidden = false
 }
 
 export {}
