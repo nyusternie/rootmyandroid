@@ -10,6 +10,13 @@
 // <paypal-button> web component → createPayPalOneTimePaymentSession →
 // session.start({ presentationMode: 'auto' }, createOrder) — and v6's key
 // contract: createOrder must resolve { orderId: <our order_id> }.
+// 2026-12-20: PayPal's moving v6 beta renamed createInstance's key
+// client-id → clientId overnight (SdkInitError: "must provide either
+// clientToken or clientId"; the current core bundle carries clientId ×36,
+// client-id ×0 — the kebab form that worked at the 12-19 live verification
+// is dead). The session await now carries the same failure banner as every
+// other boot stage — it was the one bare await; if the beta moves the
+// session call too, the page says so instead of dying silently.
 // Amounts NEVER pass through the browser — the api creates the order for
 // the exact catalog amount and captures server-side (idempotent).
 // Runtime strings come from the data-msg-* attributes on non-English
@@ -138,7 +145,7 @@ async function boot(): Promise<void> {
   let instance: PaypalInstance
   try {
     instance = await window.paypal.createInstance({
-      'client-id': config.client_id,
+      clientId: config.client_id,
       components: ['paypal-payments'],
       pageType: 'checkout',
     })
@@ -161,7 +168,9 @@ async function boot(): Promise<void> {
 
   let lastOrderId: string | null = null
 
-  const session = await instance.createPayPalOneTimePaymentSession({
+  let session: PaypalSession
+  try {
+    session = await instance.createPayPalOneTimePaymentSession({
     onApprove: () => {
       void (async () => {
         const orderId = lastOrderId
@@ -201,7 +210,11 @@ async function boot(): Promise<void> {
     onError: () => {
       show(msg('msgCheckoutStart', 'Could not start checkout. Please try again in a moment.'), true)
     },
-  })
+    })
+  } catch {
+    show(msg('msgSdkLoad', 'The card checkout could not load. Please try again in a moment.'), true)
+    return
+  }
 
   const button = document.createElement('paypal-button')
   button.style.display = 'block'
