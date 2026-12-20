@@ -1,3 +1,90 @@
+/** GitHub public releases/latest — no auth (60 req/hr/IP; the app checks
+ * at most once per 24h automatically). The same distribution source the
+ * Rootz installer already uses. */
+const LATEST_RELEASE_API =
+  'https://api.github.com/repos/nyusternie/rootmyandroid/releases/latest';
+
+/** 24h throttle on the automatic check; manual checks bypass it. */
+const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+type LatestRelease = NonNullable<ReturnType<typeof parseLatestRelease>>;
+type UpdatePhase = 'idle' | 'downloading' | 'ready' | 'error';
+
+/** The update bottom sheet (owner spec 2026-12-20, Skip-vs-Dismiss confirmed):
+ * "Upgrade Now" + "Skip this version" buttons; a backdrop-tap or the
+ * slide-down onRequestClose merely DISMISSES (snoozes) — distinct from
+ * Skip, which is permanent for that version. ConfirmSheet's visual
+ * language, but a three-way control, so it is its own component rather
+ * than a ConfirmSheet overload. */
+function UpdateSheet({
+  release,
+  phase,
+  message,
+  onUpgrade,
+  onSkip,
+  onDismiss,
+}: {
+  release: LatestRelease;
+  phase: UpdatePhase;
+  message: string;
+  onUpgrade: () => void;
+  onSkip: () => void;
+  onDismiss: () => void;
+}) {
+  const m3 = useM3();
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onDismiss}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onDismiss} accessibilityLabel="Dismiss update notice" />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">Update available</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+            {`Version ${release.tag.replace(/^v/, '')}${release.apkBytes > 0 ? ` — ${Math.round(release.apkBytes / 1e6)} MB` : ''}`}
+          </Text>
+          {release.notes ? (
+            <ScrollView className="mt-2 max-h-40" contentContainerStyle={{ paddingVertical: 4 }}>
+              <Text className="text-bodyMedium text-onSurfaceVariant">{release.notes}</Text>
+            </ScrollView>
+          ) : null}
+          {phase === 'downloading' ? (
+            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">Downloading the update…</Text>
+          ) : null}
+          {phase === 'ready' ? (
+            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+              Installer opened — confirm the install on the phone.
+            </Text>
+          ) : null}
+          {phase === 'error' && message ? (
+            <Text className="mt-2 text-bodySmall" style={{ color: m3.error }}>
+              {message}
+            </Text>
+          ) : null}
+          <View className="mt-4 flex-row gap-3">
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              onPress={onSkip}
+              accessibilityLabel="Skip this version"
+            >
+              <Text className="text-labelLarge font-medium text-primary">Skip this version</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-1 items-center rounded-full py-2.5"
+              style={[{ backgroundColor: m3.primary }, phase === 'downloading' ? { opacity: 0.5 } : null]}
+              onPress={onUpgrade}
+              accessibilityLabel="Upgrade Now"
+            >
+              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>
+                {phase === 'downloading' ? 'Downloading…' : 'Upgrade Now'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
 /**
  * Root My Android (Android edition) — device scan, paired Guardian devices,
  * encrypted backups, root-powered device tools and the file explorer.
@@ -84,8 +171,20 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountPanels, BackupsPanels, DevicesPanels, InvitePanel } from './screens/AccountScreens';
-import { AuditModule } from './shared';
-import { formatGuruBalance, formatPlanDays, parseAccountState } from './apps';
+import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
+import {
+  formatGuruBalance,
+  formatPlanDays,
+  installerIsPlay,
+  parseAccountState,
+  parseLatestRelease,
+  shouldPromptUpdate,
+} from './apps';
+// The build flavor picks the APK ASSET to download (app-fdroid vs
+// app-appstore release binary) — a data match, NOT a feature gate: both
+// flavors ship the identical update feature (the convergence ruling,
+// AGENTS.md payments section).
+import { IS_FDROID_BUILD } from './build-flavor';
 // First-party telemetry (rulings 2026-12-15): pure sink + consent state
 // + the first-crash classifier; the native side arms Sentry itself.
 import {
@@ -154,6 +253,15 @@ function App() {
   // from the F-Droid corpus forensics): success-gated (a completed scan),
   // once EVER, never in the same session as the consent sheet.
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  // In-app update (owner order 2026-12-20 late, consent-first): the
+  // detected newer release, the sheet's download phase, and the
+  // manual-check line for the Profile-modal row.
+  const [update, setUpdate] = useState<LatestRelease | null>(null);
+  const [updateSheetOpen, setUpdateSheetOpen] = useState(false);
+  const [updatePhase, setUpdatePhase] = useState<UpdatePhase>('idle');
+  const [updateMsg, setUpdateMsg] = useState('');
+  const [versionLine, setVersionLine] = useState('');
+  const [checkNote, setCheckNote] = useState('');
   const sessionAskRef = useRef(false);
   const usageConsentRef = useRef(false);
   const sink = useMemo(
@@ -302,12 +410,117 @@ function App() {
       .catch(() => {});
   }, []);
 
+  // In-app update check (consent-first — owner order 2026-12-20): at most
+  // once per 24h on cold start, NEVER on Play-installed builds (Play owns
+  // updates there — detected by install source, not flavor). Silent on
+  // every failure; a newer non-skipped release opens the bottom sheet.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const app = await UpdateModule?.getAppVersion?.();
+        if (!alive || !app) return;
+        setVersionLine(`Version ${app.versionName}`);
+        if (installerIsPlay(app.installerSource)) return;
+        const last = await AuditModule?.getPref?.(PREF_UPDATE_LAST);
+        if (last && Date.now() - Number(last) < UPDATE_CHECK_INTERVAL_MS) return;
+        const res = await fetch(LATEST_RELEASE_API, {
+          headers: { accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) return;
+        const rel = parseLatestRelease(await res.json(), IS_FDROID_BUILD ? 'fdroid' : 'appstore');
+        if (!alive) return;
+        AuditModule?.setPref?.(PREF_UPDATE_LAST, String(Date.now())).catch(() => {});
+        const skipped = await AuditModule?.getPref?.(PREF_UPDATE_SKIPPED);
+        if (
+          rel &&
+          shouldPromptUpdate(rel.versionCode, app.versionCode, skipped ? Number(skipped) : null)
+        ) {
+          setUpdate(rel);
+          setUpdateSheetOpen(true);
+          sink.record('tool_launch', 'update_prompt');
+        }
+      } catch {
+        // Network/policy failures are invisible by design — the check
+        // must never disturb the app's own startup.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [sink]);
+
   // Stored form is DIGITS ONLY (the API normalizes too); display formatting
   // is applied by formatAccount at render time.
   const persistAccount = (raw: string) => {
     const digits = raw.replace(/\D/g, '').slice(0, 16);
     setAccountNumber(digits);
     AuditModule?.setPref?.(PREF_ACCOUNT, digits).catch(() => {});
+  };
+
+  // Update sheet actions (owner spec 2026-12-20): "Upgrade Now" is the
+  // ONLY download path (the OS's own installer sheet is the final say);
+  // "Skip this version" is PERMANENT for that versionCode; a plain
+  // backdrop-tap/slide-down dismissal only SNOOZES (the 24h gate above
+  // throttles the re-prompt) — the two are deliberately distinct.
+  const upgradeNow = () => {
+    if (!update || updatePhase === 'downloading') return;
+    setUpdatePhase('downloading');
+    setUpdateMsg('');
+    sink.record('tool_launch', 'update_download');
+    UpdateModule?.downloadUpdate?.(update.apkUrl)
+      .then((m) => {
+        setUpdatePhase('ready');
+        setUpdateMsg(m);
+      })
+      .catch((e: unknown) => {
+        setUpdatePhase('error');
+        setUpdateMsg(e instanceof Error ? e.message : String(e ?? 'update failed'));
+      });
+  };
+
+  const skipThisVersion = () => {
+    if (update) {
+      AuditModule?.setPref?.(PREF_UPDATE_SKIPPED, String(update.versionCode)).catch(() => {});
+    }
+    setUpdateSheetOpen(false);
+    setUpdatePhase('idle');
+    sink.record('tool_launch', 'update_skip');
+  };
+
+  const dismissUpdateSheet = () => {
+    setUpdateSheetOpen(false);
+    setUpdatePhase('idle');
+  };
+
+  // The Profile-modal row (owner-approved placement 2026-12-20): a manual
+  // check that bypasses the 24h gate. A manual check ignores a stored
+  // skip — the user is asking — and opens the same sheet on a newer find.
+  const manualUpdateCheck = () => {
+    if (checkNote === 'Checking…') return;
+    setCheckNote('Checking…');
+    (async () => {
+      const app = await UpdateModule?.getAppVersion?.();
+      if (!app) {
+        setCheckNote('');
+        return;
+      }
+      setVersionLine(`Version ${app.versionName}`);
+      const res = await fetch(LATEST_RELEASE_API, {
+        headers: { accept: 'application/vnd.github+json' },
+      });
+      const rel = res.ok
+        ? parseLatestRelease(await res.json(), IS_FDROID_BUILD ? 'fdroid' : 'appstore')
+        : null;
+      if (rel && shouldPromptUpdate(rel.versionCode, app.versionCode, null)) {
+        setUpdate(rel);
+        setUpdateSheetOpen(true);
+        setCheckNote('');
+        sink.record('tool_launch', 'update_check_found');
+      } else {
+        setCheckNote(`Up to date (${app.versionName})`);
+      }
+    })().catch(() => setCheckNote(''));
   };
 
   const persistDevices = (next: PairedDevice[]) => {
@@ -483,9 +696,34 @@ function App() {
                 onPair={() => openQrScan(true)}
                 onRemove={removeDevice}
               />
+              {/* The update "later" home (owner-approved placement
+                  2026-12-20: Profile modal): version + manual check.
+                  App-about meta, not a device feature — hence here, not
+                  a hub tile. */}
+              <Panel title="About">
+                <ToolRow
+                  name="Check for updates"
+                  desc={versionLine || 'Version —'}
+                  note={checkNote || undefined}
+                  onPress={manualUpdateCheck}
+                />
+              </Panel>
             </ScrollView>
           </SafeAreaView>
         </Modal>
+
+        {/* In-app update sheet (consent-first): renders only when a newer
+            non-skipped release was found. */}
+        {update && updateSheetOpen ? (
+          <UpdateSheet
+            release={update}
+            phase={updatePhase}
+            message={updateMsg}
+            onUpgrade={upgradeNow}
+            onSkip={skipThisVersion}
+            onDismiss={dismissUpdateSheet}
+          />
+        ) : null}
 
         {/* QR scanner modal — camera preview + decoded value footer. The
             native view starts the camera on attach and stops on detach.
