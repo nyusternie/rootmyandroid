@@ -775,14 +775,6 @@ internal class RelayDaemon(
 
     // --- HTTP (pairing + challenge — rootmyandroid-api contract, handoff §1) -----------
 
-    private sealed class PostOutcome {
-        data class Ok(val body: String) : PostOutcome()
-        object Retry : PostOutcome()
-        object Revoked : PostOutcome()
-        object FatalConfig : PostOutcome()
-        object DeviceDropped : PostOutcome()
-    }
-
     private fun ensurePaired(): PostOutcome {
         val relayDir = File(context.filesDir, "relay")
         val dropped = File(relayDir, "dropped")
