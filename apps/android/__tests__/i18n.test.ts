@@ -78,7 +78,7 @@ describe('the en dictionary (shape gate)', () => {
 
   it('carries the funnel keys the screens wire (spot-pins)', () => {
     expect(t('update_scanner_pre_warn')).toContain('Install anyway');
-    expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder (1 GURU = $1)');
+    expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder (1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('keep it forever with Guardian PRO');
   });
 });

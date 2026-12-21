@@ -230,7 +230,7 @@ export const en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'Value',
   acc_guru_spent_label: 'Spent on',
-  acc_guru_spent: 'AI agent turns — Sage & The Elder (1 GURU = $1)',
+  acc_guru_spent: 'AI agent turns — Sage & The Elder (1.00 GURU = $1.00)',
   acc_guru_note: 'No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan time',
   acc_current_plan: 'Current plan',
