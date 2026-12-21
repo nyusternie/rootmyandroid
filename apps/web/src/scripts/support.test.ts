@@ -1,0 +1,538 @@
+// @vitest-environment happy-dom
+// src/scripts/support.test.ts — boundary tests for the visitor support
+// widget: the module is imported FRESH per test (vi.resetModules — it
+// builds its DOM at import time and mounts to document.body), every /v1
+// call is answered by a fetch stub whose routes assert the wire contract
+// (the api.test.js pattern), and the UI is driven with real DOM events
+// (happy-dom supplies the document). Coverage plan Phase 2 (admin handoff
+// 2026-12-21): support.ts is the single largest uncovered file in the
+// repo (1,605 lines, 21% of the whole denominator).
+import { describe, expect, it, vi, afterEach } from 'vitest'
+import { resumeCodeFrom } from '../lib/support-code.js'
+
+const BASE = 'https://rootmyandroid.com/v1'
+
+type FetchMock = ReturnType<typeof vi.fn>
+type FetchCall = [input: RequestInfo | URL, init?: RequestInit]
+const callsOf = (m: FetchMock): FetchCall[] => m.mock.calls as unknown as FetchCall[]
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
+function bodyOf(init?: RequestInit): Record<string, unknown> {
+  return init?.body ? JSON.parse(String(init.body)) : {}
+}
+
+function header(init: RequestInit | undefined, name: string): string | undefined {
+  return new Headers(init?.headers).get(name) ?? undefined
+}
+
+async function mount(fetchMock: FetchMock): Promise<void> {
+  vi.stubGlobal('fetch', fetchMock)
+  await import('./support')
+}
+
+async function freshMount(fetchMock: FetchMock): Promise<void> {
+  vi.resetModules()
+  localStorage.clear()
+  history.replaceState(null, '', '/')
+  document.body.innerHTML = ''
+  await mount(fetchMock)
+}
+
+function q<T extends HTMLElement>(sel: string): T {
+  const el = document.querySelector(sel)
+  if (!el) throw new Error(`missing ${sel}`)
+  return el as T
+}
+
+function byClass(cls: string): HTMLElement {
+  const el = document.querySelector(`.${cls}`)
+  if (!el) throw new Error(`missing .${cls}`)
+  return el as HTMLElement
+}
+
+// The agent card holds TWO .support-guru-text paragraphs (picker note +
+// quote text) — the quote text is always the second.
+function quoteText(): HTMLElement {
+  return document.querySelectorAll('.support-guru-text')[1] as HTMLElement
+}
+
+function typeInto(input: HTMLInputElement | HTMLTextAreaElement, text: string): void {
+  input.value = text
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+function click(sel: string): void {
+  ;(document.querySelector(sel) as HTMLElement).click()
+}
+
+function openPanel(): void {
+  click('.support-pill')
+}
+
+// The conversation id is 32-hex (the API route regex) and the bearer is
+// 64-hex — the A0 save code is id ++ token (96 hex, support-code.ts).
+const CONV_ID = 'a1b2c3d4'.repeat(4)
+const CONV_TOKEN = 'e'.repeat(64)
+const ACCOUNT = '1234567890123456'
+
+function pollResponse(messages: unknown[] = [], status = 'open', pending?: unknown): Response {
+  return jsonResponse(200, {
+    ok: true,
+    messages,
+    conversation: { status },
+    ...(pending ? { pending_guru: pending } : {}),
+  })
+}
+
+describe('support widget', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('mounts to the page and opens onto the anonymous greeting with the recovery entry', async () => {
+    await freshMount(vi.fn(async () => pollResponse()))
+    expect(document.querySelector('.support-widget')).not.toBeNull()
+    expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(true)
+
+    openPanel()
+    expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(false)
+    const greeting = byClass('support-msg-system')
+    expect(greeting.textContent).toContain('no sign-in, no email needed')
+    // A0: the greeting carries the "Resume a previous chat" entry.
+    expect(greeting.textContent).toContain('Resume a previous chat')
+    // Anonymous visitors get the plain single chat — no tab row.
+    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
+  })
+
+  it('sends an anonymous first message: creates the conversation, renders the thread, shows the save-code card', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
+        return jsonResponse(200, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return pollResponse([
+          { id: 1, sender: 'visitor', body: 'How do I root a Pixel 5?', ts: 1_700_000_000 },
+        ])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await freshMount(fetchMock)
+    openPanel()
+
+    typeInto(q('textarea.support-composer-input'), 'How do I root a Pixel 5?')
+    expect((q('button.support-send') as HTMLButtonElement).disabled).toBe(false)
+    click('.support-send')
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-save-code')).not.toBeNull()
+    })
+    // Wire contract: the creation POST is anonymous realtime.
+    const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
+    expect(bodyOf(create?.[1])).toEqual({
+      mode: 'realtime',
+      body: 'How do I root a Pixel 5?',
+      email: undefined,
+      account_number: undefined,
+    })
+    // The poll presents the bearer on the wire.
+    const poll = callsOf(fetchMock).find(
+      ([u]) => String(u).startsWith(`${BASE}/support/conversations/${CONV_ID}/messages`),
+    )
+    expect(header(poll?.[1], 'x-support-token')).toBe(CONV_TOKEN)
+
+    // The visitor bubble renders with the exact body; the code card shows
+    // the id++token resume code; the persistent code row appears.
+    expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('How do I root a Pixel 5?')
+    expect(byClass('support-save-code').textContent).toContain(resumeCodeFrom(CONV_ID, CONV_TOKEN))
+    expect((byClass('support-code-row') as HTMLDivElement).hidden).toBe(false)
+    // The session persisted.
+    expect(JSON.parse(localStorage.getItem('rma-support')!).id).toBe(CONV_ID)
+  })
+
+  it('resumes from a pasted save-code through the recovery card (probe-then-store)', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return pollResponse([
+          { id: 2, sender: 'admin', body: 'Team reply from before', ts: 1_700_000_100 },
+        ])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await freshMount(fetchMock)
+    openPanel()
+
+    // Recovery entry on the greeting opens the card; the resume button
+    // stays disabled until a well-formed code is pasted.
+    click('.support-msg-system .support-link')
+    const recovery = byClass('support-recovery') as HTMLDivElement
+    expect(recovery.hidden).toBe(false)
+    const resumeBtn = [...recovery.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Resume chat',
+    ) as HTMLButtonElement
+    expect(resumeBtn.disabled).toBe(true)
+
+    typeInto(q('input.support-recovery-input'), 'garbage')
+    expect(resumeBtn.disabled).toBe(true)
+
+    typeInto(q('input.support-recovery-input'), resumeCodeFrom(CONV_ID, CONV_TOKEN))
+    expect(resumeBtn.disabled).toBe(false)
+    resumeBtn.click()
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-msg-team')).not.toBeNull()
+    })
+    // The code path PROBES the poll route with the pair before storing.
+    const probe = callsOf(fetchMock).find(
+      ([u, i]) =>
+        String(u) === `${BASE}/support/conversations/${CONV_ID}/messages` &&
+        header(i, 'x-support-token') === CONV_TOKEN,
+    )
+    expect(probe).toBeDefined()
+    expect(document.querySelector('.support-msg-team')!.textContent).toContain('Team reply from before')
+    expect((byClass('support-recovery') as HTMLDivElement).hidden).toBe(true)
+  })
+
+  it('renders resume failures neutrally for 404 and 401 (the codes never reach the visitor)', async () => {
+    for (const status of [404, 401]) {
+      const fetchMock = vi.fn(async () => jsonResponse(status, { ok: false, error: 'gone' }))
+      await freshMount(fetchMock)
+      openPanel()
+      click('.support-msg-system .support-link')
+      typeInto(q('input.support-recovery-input'), resumeCodeFrom(CONV_ID, CONV_TOKEN))
+      ;([...byClass('support-recovery').querySelectorAll('button')].find(
+        (b) => b.textContent === 'Resume chat',
+      ) as HTMLButtonElement).click()
+
+      await vi.waitFor(() => {
+        expect((byClass('support-recovery').querySelector('.support-error') as HTMLElement).hidden).toBe(false)
+      })
+      const text = byClass('support-recovery').querySelector('.support-error')!.textContent
+      expect(text).toContain('We couldn’t find that chat')
+      // Nothing was stored — a failed resume leaves the widget as it was.
+      expect(localStorage.getItem('rma-support')).toBeNull()
+    }
+  })
+
+  it('auto-resumes from a ?supportid= link and spends the param on success', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/support/resume` && init?.method === 'POST') {
+        return jsonResponse(200, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return pollResponse([{ id: 1, sender: 'visitor', body: 'resumed thread', ts: 1 }])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    vi.resetModules()
+    localStorage.clear()
+    document.body.innerHTML = ''
+    history.replaceState(null, '', `/?supportid=${'b'.repeat(64)}`)
+    await mount(fetchMock)
+
+    // The panel auto-opens directly on the resumed thread.
+    await vi.waitFor(() => {
+      expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(false)
+    })
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('resumed thread')
+    })
+    // Wire: the link token was exchanged server-side.
+    const exchange = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/resume`)
+    expect(bodyOf(exchange?.[1])).toEqual({ token: 'b'.repeat(64) })
+    // Spent param: the URL no longer carries it.
+    expect(window.location.search).toBe('')
+  })
+
+  it('disables the composer on a closed conversation and names it in the header', async () => {
+    const fetchMock = vi.fn(async () =>
+      pollResponse([{ id: 1, sender: 'visitor', body: 'hi', ts: 1 }], 'closed'),
+    )
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect((q('textarea.support-composer-input') as HTMLTextAreaElement).disabled).toBe(true)
+    })
+    const closedNote = [...document.querySelectorAll('.support-note')].find(
+      (n) => n.textContent!.includes('This conversation is closed'),
+    ) as HTMLElement
+    expect(closedNote.hidden).toBe(false)
+    expect(byClass('support-sub').textContent).toContain('closed')
+  })
+
+  it('surfaces a 429 send as the calm rate note, 503 as the down note, 401 as the stale note', async () => {
+    const cases: Array<[number, string, RegExp]> = [
+      [429, 'rate_limited', /Slow down a little/],
+      [503, 'support_not_configured', /support@rootmyandroid\.com/],
+      [401, 'gone', /This chat session expired/],
+    ]
+    for (const [status, wireError, noteText] of cases) {
+      const fetchMock = vi.fn(async () => jsonResponse(status, { ok: false, error: wireError }))
+      await freshMount(fetchMock)
+      localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+      vi.resetModules()
+      document.body.innerHTML = ''
+      await mount(fetchMock)
+      openPanel()
+
+      typeInto(q('textarea.support-composer-input'), 'hello?')
+      click('.support-send')
+      await vi.waitFor(() => {
+        const note = [...document.querySelectorAll('.support-note')].find((n) =>
+          n.textContent!.match(noteText),
+        )
+        expect(note).toBeDefined()
+        expect((note as HTMLElement).hidden).toBe(false)
+      })
+    }
+  })
+})
+
+describe('support widget — Guru tab (signed-in visitors)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  // Boots a signed-in widget with an existing conversation: account in
+  // localStorage + stored session, then import + open the panel.
+  async function mountSignedIn(fetchMock: FetchMock): Promise<void> {
+    await freshMount(fetchMock)
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+  }
+
+  it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
+    await mountSignedIn(vi.fn(async () => pollResponse()))
+    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
+    expect(byClass('support-title').textContent).toBe('Resident Gurus')
+    expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
+    expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)
+  })
+
+  it('runs a GURU-billed Sage turn: quote → consent → pending → completed receipt', async () => {
+    let phase = 0
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith(`/conversations/${CONV_ID}/guru/quote`)) {
+        return jsonResponse(200, {
+          ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '5.00', sufficient: true,
+        })
+      }
+      if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
+        phase = 1
+        return jsonResponse(200, { ok: true })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        // phase 1 (after the POST): the completed turn + its receipt AND
+        // the pending row — one deterministic poll payload, no 4 s timer
+        // dependency (the scheduled poll stays beyond waitFor's window).
+        return phase === 0
+          ? pollResponse()
+          : pollResponse(
+              [
+                {
+                  id: 3, sender: 'visitor', author: 'sage',
+                  guru: { name: 'Sage', status: 'complete', chargeUsd: '0.005', cachedShare: 1 },
+                  body: 'Reboot to bootloader, then flash.', ts: 5,
+                },
+              ],
+              'open',
+              { guru: 'sage', name: 'Sage', submitted_ts: 1 },
+            )
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+
+    // Pick Sage → the quote card shows the estimated charge verbatim.
+    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
+    })
+    expect(quoteText().textContent).toContain('Estimated charge 0.005 USD')
+    expect(quoteText().textContent).toContain('GURU balance 5.00 USD')
+
+    // The turn is POSTed against the stored account; pending renders a
+    // thinking row, not a message.
+    ;([...document.querySelectorAll('button')].find((b) => b.textContent === 'Send to Sage') as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-thinking')!.textContent).toContain('Sage is thinking')
+    })
+    const guruCall = callsOf(fetchMock).find(
+      ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+    )
+    expect(guruCall).toBeDefined()
+    expect(bodyOf(guruCall?.[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
+
+    // Complete: the receipt renders the charge string verbatim, and the
+    // first-Sage-turn transparency note rode the thread.
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-receipt')).not.toBeNull()
+    })
+    expect(document.querySelector('.support-receipt')!.textContent).toBe('Charged 0.005 USD from GURU balance')
+    expect(document.body.textContent).toContain('Sage is an AI Guru')
+  })
+
+  it('renders a failed Sage turn with the apology and the free retry (no new visitor message)', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return pollResponse([
+          {
+            id: 2, sender: 'visitor', author: 'sage',
+            guru: { name: 'Sage', status: 'failed', chargeUsd: null, cachedShare: 0 },
+            body: '…', ts: 4,
+          },
+        ])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-msg-failed-note')).not.toBeNull()
+    })
+    expect(document.querySelector('.support-msg-failed-note')!.textContent).toContain('Sage could not answer that turn.')
+    // The retry re-POSTs the guru route — no new visitor message.
+    ;(document.querySelector('.support-retry-row button') as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      const guruPost = callsOf(fetchMock).find(
+        ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+      )
+      expect(guruPost).toBeDefined()
+    })
+    const guruPost = callsOf(fetchMock).find(
+      ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+    )!
+    expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
+  })
+
+  it('degrades the Guru UI on a 404 quote (pre-BE-1 backends) and keeps the human chat', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/guru/quote')) return jsonResponse(404, { ok: false, error: 'not_found' })
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+    // Picking an agent hits the 404 quote → capability lost.
+    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
+    })
+    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
+    // The human tab still works.
+    ;([...document.querySelectorAll('.support-tab')].find((b) => b.textContent === 'Human support') as HTMLElement).click()
+    expect(byClass('support-title').textContent).toBe('Chat with the team')
+    expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
+  })
+
+  it('collapses the picker to Sage-only in AUTOMATED mode (plan-covered, no GURU burn)', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/guru/quote')) {
+        return jsonResponse(200, { ok: true, mode: 'automated', quoteUsd: '0', balanceUsd: '0', sufficient: true })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
+    })
+    // The Elder button is hidden; Sage runs the turn.
+    expect((document.querySelectorAll('.support-agent-pick-btn')[1] as HTMLElement).hidden).toBe(true)
+    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-title').textContent).toBe('Your plan covers this')
+    })
+    expect(quoteText().textContent).toContain('Sage is running it')
+  })
+})
+
+describe('support widget — email nudge + verify code', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('nudges for an email after a quiet minute, mints the code, and confirms it', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith(`/conversations/${CONV_ID}/email`) && init?.method === 'POST') {
+        return jsonResponse(200, { ok: true, email: 'visitor@example.com' })
+      }
+      if (url.endsWith(`/conversations/${CONV_ID}/email/verify`)) {
+        return jsonResponse(200, { ok: true, email: 'visitor@example.com' })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        // A visitor message sent over an hour ago and no team reply — the
+        // nudge condition (NUDGE_AFTER_MS = 60 s).
+        return pollResponse([
+          { id: 1, sender: 'visitor', body: 'anyone there?', ts: Math.floor(Date.now() / 1000) - 3600 },
+        ])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect((byClass('support-nudge') as HTMLDivElement).hidden).toBe(false)
+    })
+
+    // Invalid email is refused client-side.
+    typeInto(q('input.support-nudge-input'), 'not-an-email')
+    ;([...byClass('support-nudge').querySelectorAll('button')].find((b) => b.textContent === 'Save') as HTMLElement).click()
+    expect(byClass('support-nudge').querySelector('.support-error')!.textContent).toContain('Enter a valid email address')
+
+    // Valid email mints the code — the verify card takes over.
+    typeInto(q('input.support-nudge-input'), 'visitor@example.com')
+    ;([...byClass('support-nudge').querySelectorAll('button')].find((b) => b.textContent === 'Save') as HTMLElement).click()
+    const verifyCard = document.querySelectorAll('.support-nudge')[1] as HTMLDivElement
+    await vi.waitFor(() => {
+      expect(verifyCard.hidden).toBe(false)
+    })
+    expect(verifyCard.textContent).toContain('visitor@example.com')
+    const verifyInput = verifyCard.querySelector('input') as HTMLInputElement
+    const verifyBtn = [...verifyCard.querySelectorAll('button')].find((b) => b.textContent === 'Confirm') as HTMLButtonElement
+    expect(verifyBtn.disabled).toBe(true)
+
+    // A separated code unlocks Confirm; the wire carries it compacted.
+    const code = 'a1b2c3d4'.repeat(4) // the mailed one-time code is 32-hex
+    typeInto(verifyInput, `${code.slice(0, 16)}-${code.slice(16)}`)
+    expect(verifyBtn.disabled).toBe(false)
+    verifyBtn.click()
+    await vi.waitFor(() => {
+      const verifyCall = callsOf(fetchMock).find(([u]) => String(u).endsWith(`/conversations/${CONV_ID}/email/verify`))
+      expect(verifyCall).toBeDefined()
+      expect(bodyOf(verifyCall?.[1])).toEqual({ code })
+    })
+    // Confirmed + retired: the nudge never comes back.
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain('confirmed')
+    })
+  })
+})
