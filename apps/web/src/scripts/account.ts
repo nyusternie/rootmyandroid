@@ -217,8 +217,20 @@ async function runCryptoCheckout(payCurrency: string): Promise<void> {
     } else {
       // 502 = the rail answered but NOWPayments refused the pair (measured
       // live 2026-12-20: every coin worked except dash — pair-specific,
-      // not a general outage; the copy says so honestly).
-      show(cryptoMsg, msg('errCryptoFail', 'Could not create the payment — that coin may be temporarily unavailable. Try another coin.'))
+      // not a general outage; the copy says so honestly). The api lane
+      // (bc435af window) ships a `detail` field carrying NOWPayments'
+      // own refusal text — rendered raw when present so "coin
+      // unavailable" is tellable from "rail down" (server diagnostic,
+      // never translated).
+      const detail =
+        res.data && typeof res.data.detail === 'string' && res.data.detail.trim()
+          ? res.data.detail.trim()
+          : ''
+      show(
+        cryptoMsg,
+        msg('errCryptoFail', 'Could not create the payment — that coin may be temporarily unavailable. Try another coin.') +
+          (detail ? ` — ${detail}` : '')
+      )
     }
   } catch {
     show(cryptoMsg, msg('msgNetwork', 'Network error. Is the API reachable?'))

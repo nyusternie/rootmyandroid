@@ -70,7 +70,6 @@ const account = {
     { ticker: 'xmr', label: 'Monero (XMR)' },
     { ticker: 'zec', label: 'Zcash (ZEC)' },
     { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
-    { ticker: 'dash', label: 'Dash (DASH)' },
     { ticker: 'ltc', label: 'Litecoin (LTC)' },
   ],
   coinPlaceholder: 'search another coin, e.g. usdttrc20',

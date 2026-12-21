@@ -65,7 +65,6 @@ const account: typeof en = {
     { ticker: 'xmr', label: 'Monero (XMR)' },
     { ticker: 'zec', label: 'Zcash (ZEC)' },
     { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
-    { ticker: 'dash', label: 'Dash (DASH)' },
     { ticker: 'ltc', label: 'Litecoin (LTC)' },
   ],
   coinPlaceholder: 'поиск другой монеты, напр. usdttrc20',

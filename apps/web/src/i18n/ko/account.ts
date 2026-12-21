@@ -64,7 +64,6 @@ const account: typeof en = {
     { ticker: 'xmr', label: '모네로 (XMR)' },
     { ticker: 'zec', label: '제트캐시 (ZEC)' },
     { ticker: 'bch', label: '비트코인 캐시 (BCH)' },
-    { ticker: 'dash', label: '대시 (DASH)' },
     { ticker: 'ltc', label: '라이트코인 (LTC)' },
   ],
   coinPlaceholder: '다른 코인 검색, 예: usdttrc20',

@@ -64,7 +64,6 @@ const account: typeof en = {
     { ticker: 'xmr', label: '门罗币 (XMR)' },
     { ticker: 'zec', label: '大零币 (ZEC)' },
     { ticker: 'bch', label: '比特币现金 (BCH)' },
-    { ticker: 'dash', label: '达世币 (DASH)' },
     { ticker: 'ltc', label: '莱特币 (LTC)' },
   ],
   coinPlaceholder: '搜索其他币种，例如 usdttrc20',
