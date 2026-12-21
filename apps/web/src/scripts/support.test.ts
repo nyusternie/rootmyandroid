@@ -106,8 +106,12 @@ describe('support widget', () => {
     expect(greeting.textContent).toContain('no sign-in, no email needed')
     // A0: the greeting carries the "Resume a previous chat" entry.
     expect(greeting.textContent).toContain('Resume a previous chat')
-    // Anonymous visitors get the plain single chat — no tab row.
-    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
+    // The tab row renders for everyone (owner order 2026-12-21); the
+    // anonymous DEFAULT is the human chat, and the header no longer
+    // claims "Anonymous — no sign-in".
+    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
+    expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
+    expect(byClass('support-sub').textContent).toBe('No sign-in needed')
   })
 
   it('sends an anonymous first message: creates the conversation, renders the thread, shows the save-code card', async () => {
@@ -316,6 +320,197 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     document.body.innerHTML = ''
     await mount(fetchMock)
   }
+
+  // Signed-in but NO stored thread — the fresh-thread TAB-1 flows.
+  async function mountAccountOnly(fetchMock: FetchMock): Promise<void> {
+    await freshMount(fetchMock)
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+  }
+
+  it('swaps the launcher to THE ELDER and the header to the signed-in state', async () => {
+    await mountAccountOnly(vi.fn(async () => pollResponse()))
+    const icons = document.querySelectorAll('.support-toggle-icon')
+    expect(icons.length).toBe(2)
+    expect((icons[0] as HTMLElement).hidden).toBe(true) // chat bubble
+    expect((icons[1] as HTMLElement).hidden).toBe(false) // The Elder
+    expect((icons[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
+      '/img/brand/the-elder.webp',
+    )
+    openPanel()
+    expect(byClass('support-sub').textContent).toBe('Signed in — the Gurus bill your account')
+  })
+
+  it('gives unsigned visitors the Gurus tab with a real /account path (no silent no-op)', async () => {
+    await freshMount(vi.fn(async () => pollResponse()))
+    const icons = document.querySelectorAll('.support-toggle-icon')
+    expect((icons[0] as HTMLElement).hidden).toBe(false) // chat bubble
+    expect((icons[1] as HTMLElement).hidden).toBe(true) // The Elder
+    openPanel()
+    ;([...document.querySelectorAll('.support-tab')].find(
+      (b) => b.textContent === 'Resident Gurus',
+    ) as HTMLElement).click()
+    const signin = byClass('support-agent-signin') as HTMLDivElement
+    expect(signin.hidden).toBe(false)
+    expect(signin.textContent).toContain('bills your GURU balance')
+    const link = signin.querySelector('a') as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('/account')
+    // The picker + the TAB-1 input stay hidden for unsigned visitors.
+    expect((document.querySelector('.support-guru-state') as HTMLElement).hidden).toBe(true)
+    expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
+  })
+
+  it('fresh TAB-1 turn: the typed question creates the thread, and a cancelled quote says it went to the team', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
+        return jsonResponse(200, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
+      }
+      if (url.endsWith(`/conversations/${CONV_ID}/guru/quote`)) {
+        return jsonResponse(200, {
+          ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '5.00', sufficient: true,
+        })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return pollResponse([{ id: 1, sender: 'visitor', body: 'Unlock my bootloader?', ts: 1 }])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountAccountOnly(fetchMock)
+    openPanel()
+
+    // No thread yet: the picker waits for a typed question.
+    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
+    expect(byClass('support-guru-text').textContent).toContain('Type your question below')
+    typeInto(q('textarea.support-agent-input'), 'Unlock my bootloader?')
+    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(false)
+
+    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    // Wire: the create carried the typed question as its first message.
+    await vi.waitFor(() => {
+      const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
+      expect(create).toBeDefined()
+      expect(bodyOf(create?.[1])).toEqual({
+        mode: 'realtime',
+        body: 'Unlock my bootloader?',
+        email: undefined,
+        account_number: undefined,
+      })
+    })
+    // The A0 save-code card rode the creation; the question renders in the
+    // shared thread; the input was consumed.
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-save-code')).not.toBeNull()
+    })
+    expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('Unlock my bootloader?')
+    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
+
+    // The quote card rendered; cancelling says plainly where the message went.
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
+    })
+    ;([...byClass('support-agent-card').querySelectorAll('button')].find(
+      (b) => b.textContent === 'Cancel',
+    ) as HTMLElement).click()
+    const note = [...document.querySelectorAll('.support-note')].find((n) =>
+      n.textContent!.includes('went to the human team'),
+    ) as HTMLElement
+    expect(note).toBeDefined()
+    expect(note.hidden).toBe(false)
+  })
+
+  it('posts the typed TAB-1 question with the confirmed turn (message first, then the guru POST)', async () => {
+    let phase = 0
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith(`/conversations/${CONV_ID}/guru/quote`)) {
+        return jsonResponse(200, {
+          ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '5.00', sufficient: true,
+        })
+      }
+      if (url.endsWith(`/conversations/${CONV_ID}/messages`) && init?.method === 'POST') {
+        phase = 1
+        return jsonResponse(200, {
+          ok: true,
+          message: { id: 9, sender: 'visitor', body: 'Why is my bootloader locked?', ts: 2 },
+        })
+      }
+      if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
+        return jsonResponse(200, { ok: true })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) {
+        return phase === 0
+          ? pollResponse()
+          : pollResponse([
+              { id: 9, sender: 'visitor', body: 'Why is my bootloader locked?', ts: 2 },
+              {
+                id: 3, sender: 'visitor', author: 'sage',
+                guru: { name: 'Sage', status: 'complete', chargeUsd: '0.005', cachedShare: 0 },
+                body: 'Unlock it in Settings.', ts: 5,
+              },
+            ])
+      }
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+
+    typeInto(q('textarea.support-agent-input'), 'Why is my bootloader locked?')
+    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
+    })
+    // The input froze while the quote is open — the held question is the
+    // one being quoted (§2.2).
+    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).disabled).toBe(true)
+    ;([...document.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Send to Sage',
+    ) as HTMLElement).click()
+
+    await vi.waitFor(() => {
+      expect(callsOf(fetchMock).find(
+        ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+      )).toBeDefined()
+    })
+    // Wire: the visitor message POST precedes the turn POST, and carries
+    // the typed question verbatim.
+    const msgPost = callsOf(fetchMock).find(
+      ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/messages`) && i?.method === 'POST',
+    )!
+    const guruPost = callsOf(fetchMock).find(
+      ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+    )!
+    expect(bodyOf(msgPost[1])).toEqual({ body: 'Why is my bootloader locked?' })
+    expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
+    expect(callsOf(fetchMock).indexOf(msgPost)).toBeLessThan(callsOf(fetchMock).indexOf(guruPost))
+    // The held question is consumed after the confirmed turn.
+    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('surfaces the /guru top-up CTA when the quote wire reports an empty balance', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/guru/quote')) {
+        return jsonResponse(200, {
+          ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '0.00', sufficient: false,
+        })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+    await vi.waitFor(() => {
+      expect(byClass('support-guru-text').textContent).toContain('top up on /guru')
+    })
+    const topUp = [...document.querySelectorAll('.support-agent-card a')].find(
+      (a) => a.textContent === 'Top up your GURU balance →',
+    ) as HTMLAnchorElement
+    expect(topUp.hidden).toBe(false)
+    expect(topUp.getAttribute('href')).toBe('/guru')
+  })
 
   it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
     await mountSignedIn(vi.fn(async () => pollResponse()))

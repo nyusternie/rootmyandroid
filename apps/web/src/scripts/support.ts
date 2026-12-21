@@ -22,6 +22,15 @@
 // `author` + `guru` metadata. All USD amounts are strings rendered verbatim.
 // Graceful degradation: a 404 from any Guru endpoint hides the Guru UI
 // (pre-BE-1 backends) and the widget behaves exactly as before.
+// GURUS' OWN CHAT (owner order 2026-12-21, admin handoff
+// HANDOFF-2026-12-21-web-gurus-own-chat.md): TAB 1 is a full chat surface —
+// its own input + the shared thread; the typed question posts with the
+// confirmed turn. Fresh threads carry the question as the creation message
+// (the create endpoint requires one — api src/lib/support.js missing_body);
+// a cancelled fresh quote says plainly the message went to the human team.
+// Unsigned visitors get a real /account path on TAB 1. The launcher icon is
+// THE ELDER for signed-in visitors; an empty GURU balance (verbatim zero
+// string from the quote wire — never parsed) surfaces the /guru top-up CTA.
 // A0 RESUME (docs/HANDOFF-2026-12-09-support-emails-web.md §2): the API
 // returns the bearer token exactly ONCE, so the widget surfaces it
 // deliberately — a creation-moment "save your code" card + a persistent
@@ -106,6 +115,9 @@ const POLL_CLOSED_MS = 30000 // slow heartbeat while closed — powers the unrea
 const NUDGE_AFTER_MS = 60000 // no admin reply within a minute ⇒ team is likely away
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // mirrors src/lib/support.js
 const EMAIL_MAX_CHARS = 254
+// Verbatim zero test for USD strings off the quote wire — a display
+// decision, never numeric parsing (§4.1-F2). Matches '0', '0.00', '0.000000'.
+const ZERO_USD_RE = /^0+(?:\.0+)?$/
 const PLACEHOLDERS = [
   'Ask about rooting your phone…',
   'Question about your account or subscription?',
@@ -187,10 +199,29 @@ try {
 
 const toggle = el('button', 'support-toggle')
 toggle.type = 'button'
-toggle.setAttribute('aria-label', 'Chat with support')
 toggle.setAttribute('aria-expanded', 'false')
-toggle.innerHTML =
+// Launcher icon pair (owner order 2026-12-21): the chat bubble for
+// anonymous visitors; THE ELDER for signed-in ones — the Residents are
+// available to them, 100% clear before the panel even opens. Visibility +
+// the aria label are set at init, once the sign-in state is known.
+const toggleIconChat = el('span', 'support-toggle-icon')
+toggleIconChat.innerHTML =
   '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+const toggleIconGuru = el('span', 'support-toggle-icon')
+const toggleGuruImg = el('img') as HTMLImageElement
+toggleGuruImg.src = GURU_AVATARS.elder.src
+toggleGuruImg.alt = ''
+toggleGuruImg.width = 40
+toggleGuruImg.height = 40
+toggleGuruImg.loading = 'lazy'
+// Asset failure must never blank the launcher — fall back to the bubble.
+toggleGuruImg.onerror = () => {
+  toggleIconGuru.hidden = true
+  toggleIconChat.hidden = false
+}
+toggleIconGuru.appendChild(toggleGuruImg)
+toggle.appendChild(toggleIconChat)
+toggle.appendChild(toggleIconGuru)
 const badge = el('span', 'support-badge')
 badge.hidden = true
 toggle.appendChild(badge)
@@ -203,7 +234,7 @@ const head = el('header', 'support-head')
 const headText = el('div')
 const headTitle = el('p', 'support-title', 'Chat with the team')
 headText.appendChild(headTitle)
-const headStatus = el('p', 'support-sub', 'Anonymous — no sign-in')
+const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
 const closeBtn = el('button', 'support-close', '×')
 closeBtn.type = 'button'
@@ -388,6 +419,12 @@ agentPick.appendChild(agentPickNote)
 const agentPickError = el('p', 'support-error')
 agentPickError.hidden = true
 agentPick.appendChild(agentPickError)
+// Fresh-thread cancel note (§2.2 fallback): a TAB-1 create posts the
+// question to the team BEFORE the quote — cancelling must say so plainly.
+// A separate element: refreshAgentPick owns agentPickNote's text.
+const agentCancelNote = el('p', 'support-note')
+agentCancelNote.hidden = true
+agentPick.appendChild(agentCancelNote)
 const sageCardBtn = el('button', 'support-agent-pick-btn')
 sageCardBtn.type = 'button'
 sageCardBtn.innerHTML =
@@ -420,6 +457,33 @@ agentTopUp.hidden = true
 agentCard.appendChild(agentPick)
 agentCard.appendChild(agentQuote)
 agentCard.appendChild(agentTopUp)
+// Unsigned visitors on TAB 1 (§2.3): a real path, not a silent no-op —
+// agent turns bill the GURU balance; /account is the exclusive sign-in
+// surface (r.58/67).
+const agentSignInCard = el('div', 'support-guru-state support-agent-signin')
+agentSignInCard.appendChild(
+  el(
+    'p',
+    'support-guru-text',
+    'AI Gurus answer here — every turn bills your GURU balance. Sign in with your account number at /account, then pick a Guru.',
+  ),
+)
+const agentSignInLink = el('a', 'btn btn-primary btn-sm', 'Sign in at /account')
+agentSignInLink.href = '/account'
+agentSignInCard.appendChild(agentSignInLink)
+agentCard.appendChild(agentSignInCard)
+
+// TAB 1's own input (§2.1): type the question here, then tap a Guru —
+// the agent cards are the send (r.56: picker → quote → consent → run).
+// No send button and Enter makes a newline: a turn is always an explicit
+// agent tap. The question posts with the confirmed turn (existing
+// thread) or as the creation message (fresh thread).
+const agentInputRow = el('div', 'support-composer support-agent-input-row')
+const agentInput = el('textarea', 'support-input support-composer-input support-agent-input')
+agentInput.placeholder = 'Type your question for the Gurus…'
+agentInput.rows = 2
+agentInput.maxLength = MAX_BODY_CHARS
+agentInputRow.appendChild(agentInput)
 
 // Long-payload consent card (§3 step 5): preview what will be sent, name
 // the provider class, send only on explicit consent.
@@ -447,6 +511,7 @@ view.appendChild(agentCard)
 view.appendChild(consentCard)
 view.appendChild(humanReplyNote)
 view.appendChild(composer)
+view.appendChild(agentInputRow)
 view.appendChild(codeRow)
 view.appendChild(sendError)
 view.appendChild(closedNote)
@@ -482,10 +547,17 @@ let selectedAgent: 'sage' | 'elder' = 'sage'
 // conversation.
 let agentModeBy: { id: string; mode: 'automated' | 'assisted' } | null = null
 let agentModeProbedFor: string | null = null
-// Tabs render only for signed-in visitors (owner ruling 1(a), 2026-12-19):
-// a stored account number is the sign-in state; without it the panel is
-// exactly today's single human chat.
-const tabsVisible = storedAccountNumber() !== undefined
+// Sign-in state (r.67): a stored account number IS the sign-in. The tab
+// row renders for EVERYONE since 2026-12-21 (§2.3 — unsigned visitors get
+// the Gurus tab with a real /account path); the DEFAULT differs: signed-in
+// starts on the Gurus (r.57), unsigned keeps the anonymous human chat.
+const signedIn = storedAccountNumber() !== undefined
+let pendingAgentBody: string | null = null // TAB-1 question held for the confirmed turn
+let agentTabCreated = false // fresh thread created via the TAB-1 tap (create-with-body)
+// Empty-GURU-balance flag from the never-charging quote wire (owner order
+// 2026-12-21: surface the /guru top-up CTA proactively). Verbatim-string
+// zero test — no numeric parsing ever (§4.1-F2).
+let agentBalanceZero = false
 let guruSupported = true // optimistic; a 404 from any Guru endpoint degrades the agent tab (pre-BE-1 backends)
 let pendingConsentBody: string | null = null // long message awaiting the payload-consent card
 let pollTimer: ReturnType<typeof setTimeout> | null = null
@@ -618,40 +690,61 @@ function renderMessage(msg: SupportMessage) {
   }
 }
 
+// Header identity line (owner order 2026-12-21: "Anonymous — no sign-in"
+// read to SIGNED-IN visitors as their sign-in not being recognized —
+// handoff §1). The human chat needs no sign-in; the Gurus bill the
+// signed-in account (r.58/67).
+function syncHeadStatus() {
+  const base = signedIn ? 'Signed in — the Gurus bill your account' : 'No sign-in needed'
+  headStatus.textContent = conversationStatus === 'closed' ? `${base} · closed` : base
+}
+
 function syncStatus(status: string | undefined) {
   if (status === 'open' || status === 'closed') conversationStatus = status
   const closed = conversationStatus === 'closed'
   closedNote.hidden = !closed
   composerInput.disabled = closed
   sendBtn.disabled = closed || composerInput.value.trim() === ''
-  headStatus.textContent = closed ? 'Anonymous · closed' : 'Anonymous · open'
+  syncHeadStatus()
   refreshAgentPick()
 }
 
-// Tab switching (r.57/68 + owner ruling 1(a), 2026-12-19; label renamed
-// 2026-12-20): TAB 1 = the Resident Gurus is the default surface for
-// signed-in visitors; TAB 2 = the human chat. The thread is shared — both
-// surfaces act on the same conversation. The composer lives on the human
-// tab, the agent card on the agent tab; anonymous visitors never see the
-// row and keep today's panel.
+// Tab switching (r.57/68; owner ruling 1(a) 2026-12-19, extended
+// 2026-12-21): TAB 1 = the Resident Gurus is the DEFAULT for signed-in
+// visitors; TAB 2 = the human chat. The thread is shared — both surfaces
+// act on the same conversation. The Gurus' own input lives on the agent
+// tab, the human composer on the human tab; unsigned visitors get the
+// agent tab too, with the /account sign-in card instead of the picker.
 function setTab(tab: 'agent' | 'human') {
   agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
   humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
   headTitle.textContent = tab === 'agent' ? 'Resident Gurus' : 'Chat with the team'
   agentCard.hidden = tab !== 'agent'
-  agentPick.hidden = false
+  agentPick.hidden = !signedIn
+  agentSignInCard.hidden = signedIn
   agentQuote.hidden = true
-  composer.hidden = tab !== 'human' && tabsVisible
-  humanReplyNote.hidden = tab !== 'human' && tabsVisible
+  agentInputRow.hidden = tab !== 'agent' || !signedIn
+  composer.hidden = tab !== 'human' && signedIn
+  humanReplyNote.hidden = tab !== 'human' && signedIn
   if (tab === 'agent') {
     refreshAgentPick()
     void resolveAgentMode()
   }
 }
 
-// Refresh the picker's note + disabled states from live session state.
+// The TAB-1 input freezes while a quote is open or a turn is busy — the
+// held question is the one being quoted (§2.2) — and a closed
+// conversation accepts nothing.
+function syncAgentInput() {
+  agentInput.disabled = conversationStatus === 'closed' || agentBusy || !agentQuote.hidden
+}
+
+// Refresh the picker's note, disabled states and balance CTA from live
+// session state. agentBalanceZero arrives from the never-charging quote
+// wire (resolveAgentMode / askAgentQuote).
 function refreshAgentPick() {
-  if (!tabsVisible) return
+  syncAgentInput()
+  if (!signedIn) return
   if (!guruSupported) {
     agentPickNote.textContent = 'The AI agents are unavailable right now.'
     sageCardBtn.disabled = true
@@ -667,13 +760,24 @@ function refreshAgentPick() {
     agentModeBy.id === session.id &&
     agentModeBy.mode === 'automated'
   elderCardBtn.hidden = automated
-  sageCardBtn.disabled = !session || pendingGuru !== null
-  elderCardBtn.disabled = !session || pendingGuru !== null
+  // Fresh thread (no session yet): the TAB-1 tap needs a typed question
+  // first — the create endpoint requires a first message (§2.2).
+  const hasBody = agentInput.value.trim() !== ''
+  sageCardBtn.disabled = (!session && !hasBody) || pendingGuru !== null
+  elderCardBtn.disabled = (!session && !hasBody) || pendingGuru !== null
+  if (session && agentBalanceZero && !automated) {
+    // Owner order 2026-12-21: an empty GURU balance surfaces the /guru
+    // top-up CTA proactively (crypto is the only top-up rail there).
+    agentPickNote.textContent =
+      'Your GURU balance is empty — top up on /guru, then ask the Gurus here. Human support stays free on the other tab.'
+    agentTopUp.hidden = false
+    return
+  }
   agentPickNote.textContent = session
     ? automated
       ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
       : 'Both agents bill your GURU balance — the estimated charge is quoted before anything runs, and every turn is yours to approve.'
-    : 'The agent answers inside your support thread — send your first message on the Human support tab, then pick an agent here.'
+    : 'Type your question below, then pick a Guru — your question and the answer land right here in the thread.'
 }
 
 // r.85: resolve the conversation's agent mode once per conversation from
@@ -696,6 +800,9 @@ async function resolveAgentMode() {
     if (session && (q.mode === 'automated' || q.mode === 'assisted')) {
       agentModeBy = { id: session.id, mode: q.mode }
     }
+    // Zero-balance capture from the probe itself — the CTA shows on tab
+    // entry, before any turn is attempted (owner order 2026-12-21).
+    agentBalanceZero = q.mode === 'assisted' && ZERO_USD_RE.test(String(q.balanceUsd ?? '').trim())
   } catch {
     // Unknown mode: the full picker stays (assisted-style) until a quote answers.
   } finally {
@@ -1198,24 +1305,96 @@ function handleGuruError(err: unknown, target: HTMLElement) {
 
 function hideAgentCard() {
   agentCard.hidden = true
+  agentQuote.hidden = true // releases the TAB-1 input (syncAgentInput keys on it)
+}
+
+// §2.2 fallback: the fresh-thread question already went to the team as
+// the creation message — say so plainly wherever the quote dies.
+function showAgentWentToTeamNote() {
+  agentTabCreated = false
+  agentCancelNote.textContent =
+    'Your question went to the human team — they reply here. Continue on the Human support tab anytime.'
+  agentCancelNote.hidden = false
 }
 
 async function askAgentQuote(agent: 'sage' | 'elder') {
-  if (!session || agentBusy) return
-  selectedAgent = agent
+  if (agentBusy) return
   const accountNumber = storedAccountNumber()
   if (!accountNumber) return
+  // Fresh thread on TAB 1 (§2.2 fallback): the create endpoint REQUIRES a
+  // first message (api src/lib/support.js — 400 missing_body), so the
+  // typed question posts as the creation message BEFORE the quote.
+  // Staff-queue parity is intended (§2.4); a cancelled quote then says
+  // plainly the message went to the human team.
+  if (!session && agentInput.value.trim() === '') return
+  selectedAgent = agent
   agentBusy = true
   sageCardBtn.disabled = true
   elderCardBtn.disabled = true
   agentPickError.hidden = true
+  agentCancelNote.hidden = true
   try {
-    const q = await unwrap(
-      postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: agent, accountNumber }),
-    )
-    if (session && (q.mode === 'automated' || q.mode === 'assisted')) {
-      agentModeBy = { id: session.id, mode: q.mode }
+    let conv = session
+    if (!conv) {
+      const body = agentInput.value.trim()
+      try {
+        // Always anonymous realtime — identical to the human-tab create.
+        const data = await unwrap(
+          createSupportConversation({
+            mode: 'realtime',
+            body,
+            email: undefined,
+            accountNumber: undefined,
+          }),
+        )
+        conv = { id: String(data.conversation_id), token: String(data.token) }
+        session = conv
+        saveSession(session)
+        syncCodeRow()
+        pill.hidden = true
+        try {
+          localStorage.setItem(PILL_KEY, '1')
+        } catch {
+          // storage unavailable — pill reappears next load, harmless
+        }
+        window.rmaEvent?.('support_start', { mode: 'realtime' })
+        agentTabCreated = true
+        agentInput.value = ''
+        staleNote.hidden = true // the fresh thread is live — expiry notes die
+        await poll(lastMessageId || undefined) // renders the question in the thread
+        schedulePoll()
+        showSaveCodeCard() // A0: the bearer is surfaced exactly once, at creation
+      } catch (err) {
+        // Creation mirrors send()'s error mapping — the visitor sees the
+        // same notes as the human-tab path.
+        const code = (err as { code?: string }).code ?? ''
+        if (code === '503' || code === 'support_not_configured') {
+          downNote.hidden = false
+        } else if (code === '429') {
+          rateNote.hidden = false
+          setTimeout(() => {
+            rateNote.hidden = true
+          }, 15000)
+        } else {
+          agentPickError.textContent = (err as Error).message || 'Could not send — try again.'
+          agentPickError.hidden = false
+        }
+        return
+      }
+      pendingAgentBody = null // the question went in as the creation message
+    } else {
+      // Existing thread: the question is HELD — consent first, message
+      // after (§2.2 preferred ordering — a cancelled quote posts
+      // nothing; the text stays in the input).
+      pendingAgentBody = agentInput.value.trim() || null
     }
+    const q = await unwrap(
+      postSupportGuruQuote({ conversationId: conv.id, token: conv.token, guru: agent, accountNumber }),
+    )
+    if (q.mode === 'automated' || q.mode === 'assisted') {
+      agentModeBy = { id: conv.id, mode: q.mode }
+    }
+    agentBalanceZero = q.mode === 'assisted' && ZERO_USD_RE.test(String(q.balanceUsd ?? '').trim())
     const automated = q.mode === 'automated'
     agentPick.hidden = true
     agentQuote.hidden = false
@@ -1234,6 +1413,9 @@ async function askAgentQuote(agent: 'sage' | 'elder') {
     agentTopUp.hidden = sufficient
   } catch (err) {
     handleGuruError(err, agentPickError)
+    // A fresh-thread question already went to the team — the quote dying
+    // (network, capability loss) must still say so (§2.2).
+    if (agentTabCreated) showAgentWentToTeamNote()
   } finally {
     agentBusy = false
     refreshAgentPick()
@@ -1248,6 +1430,17 @@ async function confirmAgent() {
   agentConfirm.disabled = true
   agentQuoteError.hidden = true
   try {
+    // The TAB-1 question posts as a regular visitor message right before
+    // the turn fires (§2.1: one thread is the agent's memory; §2.4:
+    // staff-queue parity is intended). Fresh threads already carry it as
+    // the creation message — pendingAgentBody is null there.
+    if (pendingAgentBody) {
+      await unwrap(
+        postSupportMessage({ conversationId: session.id, token: session.token, body: pendingAgentBody }),
+      )
+      pendingAgentBody = null
+      agentInput.value = ''
+    }
     await unwrap(
       postSupportGuru({
         conversationId: session.id,
@@ -1351,6 +1544,10 @@ function startNewChat() {
   pendingGuru = null
   hideAgentCard()
   hideConsent()
+  pendingAgentBody = null
+  agentTabCreated = false
+  agentInput.value = ''
+  agentCancelNote.hidden = true
   staleNote.hidden = true
   closedNote.hidden = true
   downNote.hidden = true
@@ -1358,7 +1555,7 @@ function startNewChat() {
   nudgeCard.hidden = true
   composerInput.disabled = false
   sendBtn.disabled = true
-  headStatus.textContent = 'Anonymous — no sign-in'
+  syncHeadStatus()
   showGreeting()
   composerInput.focus()
 }
@@ -1500,7 +1697,9 @@ agentQuoteCancel.addEventListener('click', () => {
   agentPick.hidden = false
   agentPickError.hidden = true
   agentTopUp.hidden = true
+  pendingAgentBody = null // nothing was posted (existing-thread path)
   refreshAgentPick()
+  if (agentTabCreated) showAgentWentToTeamNote() // §2.2: say where the message went
 })
 agentConfirm.addEventListener('click', () => {
   void confirmAgent()
@@ -1557,6 +1756,11 @@ composerInput.addEventListener('input', () => {
   sendBtn.disabled =
     conversationStatus === 'closed' || composerInput.value.trim() === ''
 })
+// The TAB-1 question toggles the picker buttons while no thread exists
+// (the fresh-thread create needs a first message — §2.2).
+agentInput.addEventListener('input', () => {
+  refreshAgentPick()
+})
 composerInput.addEventListener('keydown', (e) => {
   // Chat convention: Enter sends, Shift+Enter inserts a newline.
   if (e.key === 'Enter' && !e.shiftKey) {
@@ -1589,17 +1793,25 @@ if (resumeLinkToken) {
   showGreeting()
 }
 
-// Tabs (r.57/68 + 1(a)): signed-in visitors start on the AGENT tab — it is
-// the primary interface; anonymous visitors keep the single human chat
-// (whose 24-hour reply expectation is always visible — the anonymous
-// surface has no tab row, so the note shows with the composer).
-if (tabsVisible) {
-  tabRow.hidden = false
+// Tabs (r.57/68 + 1(a), extended 2026-12-21): the tab row renders for
+// EVERYONE; signed-in visitors start on the AGENT tab (the primary
+// interface), unsigned visitors keep the anonymous human chat as their
+// default. The launcher icon + header follow the sign-in state (owner
+// order 2026-12-21): THE ELDER for signed-in visitors — the Residents are
+// available to them; the chat bubble otherwise.
+tabRow.hidden = false
+if (signedIn) {
   setTab('agent')
 } else {
-  agentCard.hidden = true
-  composer.hidden = false
-  humanReplyNote.hidden = false
+  setTab('human')
+}
+syncHeadStatus()
+if (signedIn) {
+  toggleIconChat.hidden = true
+  toggle.setAttribute('aria-label', 'Chat with the Resident Gurus')
+} else {
+  toggleIconGuru.hidden = true
+  toggle.setAttribute('aria-label', 'Chat with support')
 }
 
 export {}

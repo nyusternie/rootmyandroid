@@ -649,6 +649,14 @@ html[data-theme='light'] {
   .support-toggle {
     @apply relative flex h-[3.25rem] w-[3.25rem] cursor-pointer items-center justify-center rounded-full border border-accent bg-accent p-0 text-on-accent shadow-[0_4px_16px_rgba(0,0,0,0.45)] transition-[background,border-color] duration-150 hover:border-accent-hover hover:bg-accent-hover;
   }
+  /* Launcher icon pair (owner order 2026-12-21): the chat bubble for
+     anonymous visitors, THE ELDER for signed-in ones. */
+  .support-toggle-icon {
+    @apply flex items-center justify-center;
+  }
+  .support-toggle-icon img {
+    @apply h-10 w-10 rounded-full;
+  }
   /* Subtle ping ring draws the eye; disabled under prefers-reduced-motion. */
   .support-toggle::after {
     content: '';
