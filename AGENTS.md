@@ -1971,6 +1971,35 @@ MERGE IS A PUSH**; wait for its run to go green before the next
 same-lane push. Standing law from the wave: fastlane full_description
 = 4000 chars MAX, measured with `wc -m`.
 
+**ES LANDED (same evening, owner order "i want to see the new
+localization on the Pixel 5"): commit `5f2c79c`, Web CI 50873899836
+green, android.yml dispatch 50873968523 green** — `apps/android/i18n/es.ts`
+(all 585 keys, machine best-effort per the no-native-review ruling;
+tú voice; glossary/money/GURU-rate laws carried; token parity proven 0
+mismatches; key parity proven 585=585 three ways) + es registered in
+index.ts (resolveLocale es-ES/es_MX → es now answers) + i18n.test.ts
+updated (the anticipated flip + 5 new gates: runtime key parity, token
+parity, shape, Spanish copy-law pins, money law under es — jest
+132/132). Installed live on redfin (rolling android-apk asset, sha256
+92f756352b…, pm install -r over v26.12.22) and VERIFIED via
+uiautomator: scan screen, Device hub (all ten tiles + live badges),
+and the Account modal render full Spanish; the GURU balance keeps its
+exact 6-decimal display; the rate line is the 2-decimal law verbatim.
+**Demo mechanism (measured):** the per-app locale, NOT a device-language
+switch — `adb shell cmd locale set-app-locales com.rootmyandroid
+--locales es-US` → force-stop → relaunch (the locale is read once at
+App module scope); reversible with `--locales ""` or in system
+Settings → Apps → Root My Android → Language. **Known mixed-English
+pockets on es, all documented v1 boundary (pure-module pinned
+literals, moving them = the deliberate follow-up):** scan boot-status
+words (Unlocked/Locked/Unknown), privacy toggle labels + RELAY_CUT_
+WARNING, comp-state chips, the scan share-sheet text, maskAccountTail
+— PLUS one SERVER-sourced string: the active-plan period in the
+Account modal shows the API's English '365 days' (the app's own
+catalog rows render '365 días') — a future api-lane localization ask
+(period codes or localized periods), recorded not ruled. The es.ts
+review invite stands with DiSoRcc (issue #21).
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
