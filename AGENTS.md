@@ -1789,6 +1789,41 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   Live CSS verification: #96d5a6 in, #3d9df2 GONE, ladder hexes exact,
   both themes green. Docs: the full execution record is
   docs/HANDOFF-2026-12-20-WEB-LANE-M3-EXECUTION.md.
+- **APP LANE, 2026-12-21 early hours — TWO admin-lane handoffs executed
+  same-session.** (1) **The relay pair-loop fix** (handoff
+  HANDOFF-2026-12-21-app-relay-pairing-loop.md; the visitor's endless
+  "disconnect and retry" loop): postJson classified only 403/409 —
+  402/404-pair/429 all fell into Retry, so PERMANENT refusals looped
+  forever (2,356 not-found + 1,969 rate-limit + 136 plan-less events in
+  48h). Fixed: the classification lives in the fixture-tested pure
+  classifyRelayPost (RelayPostTest, 14 fixtures keyed to the api's real
+  bodies); 402 parks with a needs-Rootz-Lite-or-Pro message, the pair
+  call's 404 parks with a check-your-16-digit-number message, 429 keeps
+  retrying but surfaces AND respects the server's retry_after
+  (scheduleRetry minDelayMs floor); the setup card no longer tells
+  parked users to disconnect-and-retry (the parked branch points at the
+  daemon status line). Shipped as **rootz 26.12.21** (the rolling
+  prerelease APK; commits 60966fe/6248bf9/753b571; rootz.yml green;
+  reply: docs/HANDOFF-2026-12-21-REPLY-app-relay-pairing-loop.md).
+  (2) **The F-Droid all-unknown scan bug** (priority handoff, owner
+  order "IMMEDIATELY"; tracked as GitHub issue #19): the honesty
+  contract + classified getpropError wire (d833a6c) were already in
+  tags v26.12.20+; the scan_error telemetry wire landed (f71c1e6,
+  ScanScreen onScanFailedRead -> sink.record('scan_error', reason) —
+  the api collector accepts the name, no contract change); the ask-1
+  logcat session ran on redfin with the v26.12.22 FDROID-flavor APK
+  (sha 8e3c561f…, pm install -r swap) — **NO REPRO: full real
+  values, zero unknown rows, zero exec errors** (both admin suspects —
+  flavor diff, targetSdk-36 exec — tested negative on real hardware);
+  the reporter's failure is device-specific and his model is unknown
+  (asked via the admin lane); the honest-failure reason string IS the
+  diagnostic instrument on his next scan. The F-Droid append (bot
+  watch, MR lane if stalled) is the last mile to reach him. Reply:
+  docs/HANDOFF-2026-12-21-REPLY-fdroid-scan-bug.md. Incidents logged
+  in docs/VIOLATIONS.md: the rootz nested-class leftover (a
+  replacement left the old declaration behind — gate: grep the old
+  site after any declaration move; twice in one night with the web.yml
+  orphan).
 - **THE PAYMENT-RAIL EVENING (2026-12-21 early hours, owner-verified):
   "both rails failing" was TWO DIFFERENT THINGS, neither what it
   looked like.** CRYPTO: the rail is healthy — a live matrix (fresh
