@@ -145,3 +145,57 @@ Flow per the skill, no step skipped:
   hooks open in issue #21; his es.ts review invitation stands.
 - The GURU rail / api asks (release endpoint, plan-crypto, telemetry
   tunnel) remain with the api lane — not this task.
+
+---
+
+## EXECUTION RECORD — 2026-12-21 ~21:00 UTC (the task is DONE; the MR
+## is in the WAIT-FOR-APPROVAL state the owner ruled)
+
+1. **RTL glyph audit — PASSED, live on redfin** (before the tag, per
+   the standing rule). Fixes shipped as `f40941b`: pure helpers
+   chevronFor/backMarkFor/dirMarkFor in i18n/index.ts (jest-pinned;
+   140/140), logical marginStart/paddingStart on the chevron rows
+   (NativeWind 4.2.7 has NO ms-/ps- mapping — verified in dist; inline
+   style is the app's pattern for direction-dynamic values). Verified
+   under ar: hub 6×`‹` + sub-screen 8×`‹` forward chevrons, 1×`›`
+   back mark at the RIGHT edge (RTL start), 0 wrong-way glyphs; under
+   en: 6×`›`, 0 strays (LTR parity intact). `↑ Up` unchanged
+   (vertical glyph); copy arrows follow each locale's reading order
+   (en/es `→`, ar `←` — already correct). The `◂` dir marker rides the
+   identical isRTL+Text path proven by the other two glyphs + the
+   jest pin (the Files listing lane was unreachable in this window:
+   rootzd is down on redfin per the 12-20 handoff; SAF needs the
+   holder's finger on the system dialog).
+2. **Release CUT**: bump `2f4f946` (20261223 / "26.12.23" + en-US and
+   FIRST es-ES changelogs), Web CI green (50887974979), verification
+   build green (50888049091) and installed on redfin (sha 91919269…),
+   tag `v26.12.23` at 2f4f94632933d20212129028a7ce1a1b001be11d —
+   android.yml release build GREEN (50890103079) + fdroid recipe gate
+   GREEN (50890103107). Assets: app-fdroid-release.apk 14,441,670 B
+   sha256 0dbe8f6eecb440acef7cadacc48afc31bb0bc3a03d1e9052356ff685a371b089
+   · app-appstore-release.apk 14,441,722 B. Binaries URL answers 200.
+   Phone returned to English after the audit.
+3. **13a preflight PASSED on the exact committed bytes** (recipe
+   sha256 cedb54e259570b4c1cb4657b2a6e2e6e3b40932d5d5137c98a3b699ad5306674):
+   fdroid lint clean (only the documented upstream trailing-spaces
+   warning); fdroid scanner -e → ERROR count 0 (544 lines, 51 standard
+   notices). Entry cloned from the bot's own format; only
+   versionName/versionCode/commit changed + CurrentVersion bumped.
+4. **MR SUBMITTED — !63475 "Update Root My Android to 26.12.23"**:
+   https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475
+   branch com.rootmyandroid-26.12.23 @ 1328ba4756 (pushed to the fork
+   by SSH; MR via the fork API per the skill — the upstream endpoint
+   403s). Description carries: what's new, the proactive consent-
+   first telemetry disclosure, recipe notes, the reference-binary
+   sha256, AND the owner-approved factual line asking about the
+   pending 26.12.19/26.12.22 buildserver runs. **The bot race was WON**:
+   upstream master had NO 26.12.23 when the MR opened — the update
+   entered via the MR, exactly as the owner ruled. Pipeline running
+   (merge_request_event: fdroid build byte-compare + check apk).
+5. **THE STATE NOW — WAIT. Never merge, never edit the description,
+   never touch labels.** The tripwire after the next index deploy
+   (expected ~12-23/24 by the measured cadence): run the entry.json
+   diff probe — our package appears ⇒ published; absent again ⇒
+   escalate with the measured timeline (appended 12-20 15:26Z, deploys
+   12-13/16/20 carried nothing, the 26.12.3 precedent passed in 3.4
+   days) via the MR lane, then their forum.

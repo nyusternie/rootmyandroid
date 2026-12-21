@@ -2085,10 +2085,21 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ---
 ---
 
-## ⚠ NEXT SESSION MISSION — THE RELEASE TASK v26.12.23 + THE F-DROID
-## UPDATE MR (owner ruling 2026-12-21 evening; READ
-## docs/HANDOFF-2026-12-21-RELEASE-TASK.md FIRST — it is the complete
-## brief; this block is the pointer)
+## ⚠ CURRENT STATE (2026-12-21 ~21:00 UTC) — THE RELEASE IS CUT + THE
+## MR IS OPEN: !63475 "Update Root My Android to 26.12.23"
+## (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475).
+## WAIT FOR MAINTAINER APPROVAL — never merge, never edit, never touch
+## labels. Full execution record + the deploy tripwire:
+## docs/HANDOFF-2026-12-21-RELEASE-TASK.md §EXECUTION RECORD. Summary:
+## RTL glyph audit PASSED live on redfin (fix f40941b; ar: ‹ chevrons +
+## › back at the right edge; en parity intact); release v26.12.23 CUT
+## at 2f4f946 (both assets, fdroid asset sha256 0dbe8f6e…; Binaries
+## URL 200); 13a preflight PASSED (scanner ERROR count 0, recipe
+## cedb54e2…); MR via the fork API won the bot race (upstream master
+## had no 26.12.23); pipeline running. Next actions: watch the MR
+## pipeline + approval; after the next index deploy (~12-23/24) run the
+## entry.json diff probe — published or escalate with the timeline.
+## The historical mission brief (superseded by the execution record):
 
 **OWNER RULING (verbatim): "i want us to NOT USE THE BOT ON THE NEXT
 RELEASE AND GO THROUGH A MERGE REQUEST, THAT WE WAIT TO GET APPROVED!
