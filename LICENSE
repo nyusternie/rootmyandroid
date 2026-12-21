@@ -1,3 +1,15 @@
+License scope — read this first
+
+This repository contains two categories of content, licensed differently:
+
+1. SOFTWARE CODE — the source code in this repository is licensed under the MIT License (below).
+
+2. MEDIA AND BRAND ASSETS — licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0): https://creativecommons.org/licenses/by-nc-nd/4.0/. This covers every image, icon, illustration, photograph, video, and audio file, and all brand assets — including but not limited to the contents of apps/web/public/img/, apps/web/public/icon.svg, apps/web/public/og-image.png, apps/web/public/apple-touch-icon.png, and docs/screenshots/, wherever else such files appear in this repository.
+
+Under CC BY-NC-ND 4.0 you may share these assets non-commercially, unaltered and in full, with credit to Root My Android (a link to https://rootmyandroid.com is sufficient). Commercial use is NOT authorized. Editing, remixing, or building upon these assets is NOT permitted. © 2026 Rooted Software LLC.
+
+The "Root My Android" name and logos are trademarks of Rooted Software LLC. Trademark rights are NOT licensed by the above licenses; using the name or logos to promote a product requires written permission: hello@rootmyandroid.com.
+
 MIT License
 
 Copyright (c) 2026 Rooted Software LLC

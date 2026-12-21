@@ -148,4 +148,4 @@ before any image task):
 
 ## License
 
-[MIT](LICENSE) © 2026 Rooted Software LLC.
+Code: MIT. Media and brand assets: CC BY-NC-ND 4.0 — non-commercial sharing with credit, unaltered, no edits; commercial use is not authorized. The "Root My Android" name and logos are trademarks of Rooted Software LLC. See LICENSE.
