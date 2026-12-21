@@ -49,9 +49,13 @@ ran the scan through the UI with logcat capturing:
   model is still unknown. The honest-failure reason string IS the
   diagnosis instrument for his device: the next scan on it names the
   failing `runCommand` branch on his screen AND in the analytics lane.
-  The bytes-level residual (a 26.12.3-only build artifact) is only
-  testable by downgrading redfin to his exact APK — an uninstall/app-data
-  wipe, held for owner confirmation per rule 6.
+  The bytes-level residual is CLOSED: the owner sanctioned the
+  downgrade session, and the reporter's **exact bytes** — the v26.12.3
+  fdroid APK (sha256 `8bb3a972…`, the asset F-Droid serves) — ran on
+  redfin after the confirmed uninstall: **FULL REAL VALUES, NO REPRO**.
+  Closed three ways: 26.12.22 flavor clean, 26.12.3 bytes clean, exec
+  path identical. His device/OS build is the remaining unknown — the
+  model ask stands.
 
 **One ask back:** his device model — if the support thread can get it
 (manufacturer + model + Android version), we can chase the exec path

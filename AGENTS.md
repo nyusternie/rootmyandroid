@@ -1820,9 +1820,16 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   v26.12.3..v26.12.22 over the scan path shows the exec mechanics
   BYTE-IDENTICAL (same ProcessBuilder getprop, same 5000 ms timeout;
   the only delta is the honesty fix itself), so the session exercised
-  his exact exec code; his failure fired on his device. A bytes-level
-  downgrade test (uninstall = app-data wipe) is held for owner
-  confirmation per rule 6;
+  his exact exec code; his failure fired on his device. THE OWNER
+  SAID YES to the bytes-level test — the 26.12.3 fdroid APK (sha
+  8bb3a972…, the exact F-Droid-served bytes) ran on redfin after the
+  confirmed uninstall: **FULL REAL VALUES, NO REPRO** — closed three
+  ways (26.12.22 flavor clean, 26.12.3 bytes clean, exec path
+  identical); his device/OS build is the remaining unknown. The phone
+  was restored (26.12.22 appstore, account re-entered, balance +
+  plan live); the accidental second uninstall during cleanup is in
+  VIOLATIONS.md with its no-destructive-commands-in-compound-blocks
+  gate;
   the reporter's failure is device-specific and his model is unknown
   (asked via the admin lane); the honest-failure reason string IS the
   diagnostic instrument on his next scan. The F-Droid append (bot
