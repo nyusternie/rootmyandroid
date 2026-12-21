@@ -151,6 +151,19 @@ try {
 } catch {
   // Fail-safe: any native read failure leaves English active.
 }
+// RTL LAYOUT GATE (owner order 2026-12-21 evening: "how can I see RTL?" —
+// the preview wire): the manifest carries android:supportsRtl="true" but RN
+// keeps LTR layout until allowRTL is called (verified RN 0.88 surface:
+// I18nManager.d.ts:25 `allowRTL: (shouldAllow: boolean) => void`). Wired at
+// module scope so the direction settles before the first render; takes
+// effect on the next process start (the force-stop → relaunch demo path).
+// With NO RTL dictionary registered yet, an RTL system locale mirrors the
+// LAYOUT while strings stay English (the documented fallback) — this is the
+// phase-0 mirroring audit surface, NOT the finished RTL/AR phase: chevrons,
+// arrows and directional glyphs do not auto-flip, and that audit (plus
+// ar.ts) is the ruled follow-up. The release train must not ship RTL until
+// that audit passes (owner-gated sequence: M3 pass → RTL/AR phase).
+I18nManager.allowRTL(true);
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
