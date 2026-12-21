@@ -25,11 +25,13 @@ export default defineConfig({
       // commit; Phase 2's DOM waves (support.ts 1605 lines → 83%,
       // harness.ts 654 lines → 98.6%, scan.ts 584 lines → 92%,
       // guardian.ts 442 lines → 95.8%, terminal.ts 414 lines → 93.4%,
-      // account.ts 341 lines → 96%) delivered 72.87% lines and raised
-      // the floor to 72/80. RATCHET RULE: every phase raises the floor to
-      // its delivered level, NEVER lowers it; never delete a test to go
-      // green.
-      thresholds: { lines: 72, functions: 80 },
+      // account.ts 341 lines → 96%, audit.ts 312 lines → 94%,
+      // deposit.ts 245 lines → 99.4%, analytics.ts 234 lines → 82.5%)
+      // delivered 82.33% lines — past the owner's 80% floor — and raised
+      // the ratchet to 82/80. RATCHET RULE: every phase raises the floor
+      // to its delivered level, NEVER lowers it; never delete a test to
+      // go green.
+      thresholds: { lines: 82, functions: 80 },
     },
   },
 })
