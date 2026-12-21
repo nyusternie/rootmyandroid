@@ -214,3 +214,26 @@ violations of a gated class** — not zero mistakes overall. Rules live in
 - 2026-12-21 (evening) SAME-CLASS REPEAT — the merge+fix double-push: PR #20's squash-merge (0c22ed8) triggered web CI run 50866462004, and I pushed the es-ES fix wave (d084b46) 65 seconds later — the wave-3 gate above was written for push-after-push and I failed to apply it to a MERGE, reasoning "the merge is GitHub's action, not my push." It is a push to master like any other: cancel-in-progress fired, the merge's run died at 1m29s, and my run (50866683136, green) carried the superset tree, so verification was complete — but the merge commit's own checks read cancelled. Repeat violation of a gated class (the metric is ZERO repeats). Gate sharpened: a PR MERGE IS A PUSH — after `gh pr merge`, wait for the merge-triggered run to reach green (or be confirmed absent) before the next same-lane push; the quiet-window checklist now includes "did I merge anything in the last 4 minutes?"
 - 2026-12-21 coverage wave-5 local-gate miss (astro-check output read with tail): I ran the local `astro check` gate before pushing terminal.test.ts (0506063) and read its output with `tail` — the "- 0 errors" summary line had scrolled off the visible window, so I read absence-of-visible-errors as a pass. What was true: the output carried a ts(2345) type error (a happy-dom Event dispatched with a backwards DOM-lib cast) and CI failed 10 minutes into run 50841102321 — the second red push of the coverage campaign. Re-landed via the wave-6 commit (2236f69, fix 59eb804). Gate added: astro check's errors line is read EXPLICITLY every time (`… | grep -E "^- |error ts"`, never `tail`) — the "- 0 errors" line is the gate itself, not an impression from the last lines. This is the same read-the-output discipline as the 2026-12-20 "no changes added" gate.
 - 2026-12-21 F-Droid publish analysis — TWO errors in one investigation (13c class, owner-caught twice in a row): (1) "SMOKING GUN FOUND… no Binaries: line" announced from a PARTIAL read of the recipe (the tail only) — the Binaries: pattern is GLOBAL (top of file, line 18, v%v URL), so the claim was false; announced a conclusion before reading the whole artifact. (2) After the correction, the deploy-skip was explained with "the cycle snapshot started ~12-16/17, before the append" — a GUESS presented as analysis; measurement (the update-step timestamp cluster in the 12-20 deploy's own diff: 950 stamps at exactly 18:50Z, 3h24m AFTER the 15:26 append) disproved it. What settled the question: reading fdroidserver's publish.py (the publish gate for Binaries apps is source-build-then-compare) + the repo diff files (per-deploy package changes with insert timestamps). Gates added: (a) NEVER announce a finding from a partial read — read the full artifact (or the relevant region) before the word "found" is allowed; (b) pipeline-behavior claims must QUOTE the source (their code/docs) or carry a measurement — inferred mechanics are banned from the record; (c) "when did X happen" questions get answered from artifacts that carry timestamps (diffs, ledgers, commit APIs), never from cadence arithmetic.
+
+## 2026-12-21 (b) — the fdroiddata preflight gap: rewritemeta missing
+**What was claimed:** the 13a preflight (lint + scanner, 0 errors) made
+the MR branch submission-ready.
+**What was true:** the composed fdroiddata recipe lost ONE blank line
+(a `rstrip('\n')` in the compose script ate the separator between the
+last Builds entry and AllowedAPKSigningKeys). Their `fdroid rewritemeta`
+CI job failed on it (pipeline 3230194636) — while fdroid build (the
+source-build + byte-compare) and every other job was GREEN. Our own
+`.github/workflows/fdroid-gate.yml` header documents the exact check
+("must pass fdroidserver's own fdroid rewritemeta … the parsed content
+must be UNCHANGED by the rewrite") — but the 13a preflight set as
+practiced was lint + scanner only, and the local fdroiddata compose was
+never run through local rewritemeta before the push.
+**Which gate would have caught it:** `fdroid rewritemeta
+com.rootmyandroid` + a `git diff` empty check, locally, before the
+branch push.
+**Gate added:** the 13a preflight set for ANY fdroiddata push is now
+lint + scanner + REWRITEMETA-on-the-composed-file (rewrite must produce
+zero content changes). Applied the same session: the fix's bytes were
+proven locally first (the local rewrite's blob hashes 0fc21fb3ff..
+9f6130e307 matched their CI diff's blobs exactly) before the re-push —
+pipeline 3230329674 all-9-green on c4104927f5.

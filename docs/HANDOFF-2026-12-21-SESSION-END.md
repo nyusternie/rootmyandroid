@@ -39,15 +39,19 @@ Release assets: `app-fdroid-release.apk` 14,441,670 B sha256
   "keep latest" (never publishes). 26.12.19 + 26.12.22 sit in the
   recipe awaiting their buildserver runs; our app is absent from all
   monitor build-stage pages (not failed — not yet run).
-- **MR !63475 "Update Root My Android to 26.12.23" is OPEN**:
+- **MR !63475 "Update Root My Android to 26.12.23" is OPEN + FULLY
+  GREEN**:
   https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475
-  (branch `com.rootmyandroid-26.12.23` @ `1328ba4756`, pushed to the
-  fork by SSH, opened via the fork API per the fdroid-submission
-  skill; description carries the owner-approved factual line asking
-  about the pending 19/22 buildserver runs). **The bot race was WON**
-  — upstream master had no 26.12.23 when the MR opened.
-- 13a preflight passed on the exact committed bytes (recipe sha256
-  `cedb54e2…`): lint clean, scanner ERROR count 0.
+  (branch `com.rootmyandroid-26.12.23` @ `c4104927f5`; description
+  carries the owner-approved factual line asking about the pending
+  19/22 buildserver runs). **The bot race was WON** — upstream master
+  had no 26.12.23 when the MR opened. Round 1 failed ONLY fdroid
+  rewritemeta (a compose-script whitespace bug; fdroid build + byte-
+  compare were GREEN even then); the one-line fix `c4104927f5` was
+  proven locally first and pipeline 3230329674 is **all 9 jobs GREEN**.
+- 13a preflight (sharpened same session): lint + scanner ERROR 0 +
+  REWRITEMETA content-stable — final recipe sha256 `cdcaac46…`.
+  The missing-rewritemeta incident: docs/VIOLATIONS.md 2026-12-21 (b).
 
 ## 3. THE STANDING STATE — what the next session watches, in order
 

@@ -2091,10 +2091,13 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## §EXECUTION RECORD carries the release detail.
 
 **The standing state: v26.12.23 is CUT + MR !63475 "Update Root My
-Android to 26.12.23" is OPEN and AWAITING MAINTAINER APPROVAL**
+Android to 26.12.23" is OPEN, FULLY GREEN (pipeline 3230329674,
+all 9 jobs incl. the fdroid build source-build + byte-compare;
+branch @ c4104927f5 after the one-line rewritemeta fix, proven
+locally first) and AWAITING MAINTAINER APPROVAL**
 (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475;
-pipeline running; the bot race was WON — upstream master had no
-26.12.23 when the MR opened). Per the owner ruling: WAIT. Never
+the bot race was WON — upstream master had no 26.12.23 when the
+MR opened). Per the owner ruling: WAIT. Never
 merge, never edit the description, never touch labels. The watch
 queue: (1) the MR pipeline (fdroid build byte-compare) + review;
 (2) the bot residual race — the checkupdates bot may still append

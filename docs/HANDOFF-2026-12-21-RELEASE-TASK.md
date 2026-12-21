@@ -199,3 +199,15 @@ Flow per the skill, no step skipped:
    escalate with the measured timeline (appended 12-20 15:26Z, deploys
    12-13/16/20 carried nothing, the 26.12.3 precedent passed in 3.4
    days) via the MR lane, then their forum.
+
+6. **PIPELINE ROUND 2 — the fix, same evening.** The first pipeline
+   (3230194636) failed ONE job: fdroid rewritemeta — the composed file
+   lost the blank line before AllowedAPKSigningKeys (compose-script
+   rstrip; every other job GREEN incl. fdroid build, the source-build +
+   byte-compare). Fix commit `c4104927f5` on the MR branch adds exactly
+   that line (proven locally first: fdroid rewritemeta + lint + scanner
+   all pass on sha256 cdcaac46…; the local rewrite blob hashes matched
+   their CI diff's). Pipeline 3230329674: **ALL 9 JOBS GREEN**
+   (fdroid build, rewritemeta, lint, check apk, checkupdates…). The MR
+   is fully green and awaiting maintainer review. The incident +
+   the sharpened preflight set: docs/VIOLATIONS.md 2026-12-21 (b).
