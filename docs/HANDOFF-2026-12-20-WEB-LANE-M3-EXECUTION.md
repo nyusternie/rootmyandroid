@@ -157,7 +157,62 @@ toggle on any page; dark AND light should both read green.
 - Web CI runs: harness copy `50672000685`, scan `50676152824`, M3
   `50677882963` — all green + deployed.
 
-## 5. Where this leaves the family
+## 5. The payment-rail evening (2026-12-21 early hours, owner-verified)
+
+**"Neither PayPal nor Crypto working" — the owner's live report — was two
+different failures, neither the obvious one.** Full diagnosis + fixes:
+
+- **Crypto (live matrix, fresh account, real checkouts):** the rail is
+  healthy — monthly+btc / monthly+ltc / monthly+xmr / rootz_lite+ltc all
+  created real payments. **DASH is refused by NOWPayments outright** (the
+  pair fails at every price — their lane, handoff delivered), and **XMR
+  below the per-pair minimum fails at $2.50** (rootz_lite+xmr FAIL,
+  monthly+xmr OK, rootz_lite+btc OK — the owner's deduction confirmed).
+  The old placeholder example was 'dash' — it steered the owner into
+  the one broken coin.
+- **Shipped (commits 20ec4cc + c48a843, dispatch run 50708269806 green +
+  deployed):** one-tap coin chips (BTC/XMR/ZEC/BCH/DASH/LTC, i18n ×4,
+  `#coin-chips [data-coin]` — tap = select AND checkout via the shared
+  runner), the honest search input for every other coin, the deposit
+  panel CLEARS on coin input / chip tap / plan change (owner order),
+  and the 502 copy now says "that coin may be temporarily unavailable —
+  try another coin." The DYNAMIC per-plan chips (owner directive)
+  need the api lane's per-pair minimums — asked in the handoff, no
+  client-side guesses.
+- **PayPal:** the popup opened and closed instantly in the owner's
+  browser (title paypal.com, NO ad-blocker) — the **third-party-cookie
+  session block** (Chrome's modern default; the same popup was verified
+  working at the 12-19 launch). Fix: the popup session is RETIRED —
+  the SDK renders `<paypal-button>` only; the click creates the order
+  and navigates the top-level page to the API's `approve_url`, and
+  /account captures on the PayPal-appended `token` on return
+  (`?paid=1`), refreshing the plan display. **Owner-verified working
+  end-to-end: "PayPal working now!"**
+- **The api-lane handoff** (`docs/HANDOFF-2026-12-20-api-crypto-dash-pair.md`):
+  the dash pair (check with NOWPayments), surface the swallowed
+  NOWPayments error text, proxy the coin list WITH per-pair minimums
+  (for the dynamic chips + honest below-minimum copy).
+
+## 6. The CI wedge + the permanent web-runner fixes (same night)
+
+Three measured wedges inside `actions/setup-node@v7` (two 35-minute
+deploy-job hangs, one 20-minute dispatch grind): its nodejs.org manifest
+fetch hangs indefinitely on the webhost VM's degraded egress — even
+with the toolchain cached and the version exact-pinned (v7 fetches the
+manifest regardless). web.yml now pins the runner's cached node
+directly (`RUNNER_TOOL_CACHE/node/22.24.0/x64/bin` — zero network; the
+proof run went green in ~2 minutes vs the 12-17-minute norm), and
+gained `workflow_dispatch` — the sanctioned post-wedge recovery that
+runs the FULL gate on master including the deploy (the deploy `if`
+takes dispatch runs; a workflow-only push is silent by design, so the
+dispatch is how a fixed workflow gets exercised). Ops recipe: suspect
+a wedge → `ps aux | grep setup/index.js` on the VM + flatlined CPU
+time → cancel → `gh workflow run web.yml --ref master`.
+Incident logged: the first pin edit orphaned `cache: pnpm` (invalid
+YAML, 0s parse-fail run) — docs/VIOLATIONS.md; gate: parse workflow
+YAML before every workflow push.
+
+## 7. Where this leaves the family
 
 App (M3 since 12-01) + admin (their parallel local migration) + web
 (this migration) = one brand-seeded M3 system: the Android green as

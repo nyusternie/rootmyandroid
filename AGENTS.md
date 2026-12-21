@@ -516,17 +516,26 @@ image LLM itself, never composited in post (no PIL text).
   create → custom_id round-trip, admin session 2026-12-15).
 - **Direct checkout returns to the site** — the 2026-11-26 direction is
   REVERSED. The web checkout build rides the api lane's §4.2 contract
-  (`POST /v1/billing/paypal/checkout` → order create; capture server-side;
-  JS SDK v6 buttons; `createOrder` wraps our response as
-  `{ orderId: <order_id> }` — the v6 contract). The checkout copy sells
-  the monthly plan as **"30 days of PRO access"** (owner ruling
-  2026-12-15). Copy fixes (the "returns soon" line, marketplace copy,
-  Pricing footer) ship WITH the checkout build — never flipped early
-  (the site must not promise a checkout that answers 503).
+  (`POST /v1/billing/paypal/checkout` → order create; capture server-side).
+  **POPUP ERA DEAD (2026-12-21, owner-verified "PayPal working now!"):
+  the v6 SDK renders the `<paypal-button>` ONLY — the click creates the
+  order and navigates the TOP-LEVEL page to the API's `approve_url`
+  (the popup session died in third-party-cookie-blocked browsers — the
+  owner's live report: popup opens, title paypal.com, closes instantly,
+  NO ad-blocker — Chrome's modern default blocks the popup's 3P cookie
+  session; it worked at the 12-19 launch). Capture now fires on RETURN:
+  PayPal appends `token=<order_id>` to the api-wired `?paid=1` return
+  URL and /account captures + refreshes the plan display (the capture
+  the popup's onApprove used to fire). `session.start`/createOrder
+  machinery retired; never re-introduce a popup PayPal flow.**
+  The checkout copy sells the monthly plan as **"30 days of PRO access"**
+  (owner ruling 2026-12-15). Copy fixes (the "returns soon" line,
+  marketplace copy, Pricing footer) ship WITH the checkout build — never
+  flipped early (the site must not promise a checkout that answers 503).
   **SHIPPED 2026-12-19 (r.19/r.20 window, owner order "wire-up our PLAN
   PAYMENT RAILS")**: `/account` now carries the plan picker (all four
   r.41 catalog plans, dict-priced display + server-authoritative
-  amounts) + PayPal JS SDK v6 buttons (`src/scripts/checkout.ts`; the
+  amounts) + the PayPal button (`src/scripts/checkout.ts`; the
   client_id comes from the live `GET /v1/billing/paypal/config`).
   Live-verified to the buyer-approval boundary: real order create
   (guardian_pro $30/365d, real paypal.com token), honest 422 on capture
@@ -1780,6 +1789,42 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   Live CSS verification: #96d5a6 in, #3d9df2 GONE, ladder hexes exact,
   both themes green. Docs: the full execution record is
   docs/HANDOFF-2026-12-20-WEB-LANE-M3-EXECUTION.md.
+- **THE PAYMENT-RAIL EVENING (2026-12-21 early hours, owner-verified):
+  "both rails failing" was TWO DIFFERENT THINGS, neither what it
+  looked like.** CRYPTO: the rail is healthy — a live matrix (fresh
+  account, real checkouts) proved btc/ltc/xmr-at-$5 all create real
+  payments; DASH is refused by NOWPayments outright (pair broken at
+  every price — the API team owns that relationship, handoff
+  docs/HANDOFF-2026-12-20-api-crypto-dash-pair.md) and XMR below the
+  per-pair MINIMUM fails at $2.50 (the owner's own deduction,
+  confirmed: rootz_lite+xmr FAIL / monthly+xmr OK / rootz_lite+btc OK).
+  Shipped: one-tap coin chips (BTC/XMR/ZEC/BCH/DASH/LTC, i18n x4) +
+  the search input for every other coin; the "Complete your payment"
+  panel CLEARS on coin or plan change (owner order); honest 502 copy
+  ("that coin may be temporarily unavailable"); the dynamic per-plan
+  chips (owner directive) wait on the api lane surfacing per-pair
+  minimums — no client-side guesses. PAYPAL: the popup diagnosis
+  above (3P-cookie session block) + the redirect fix + capture-on-
+  return — **owner-verified working end-to-end** ("PayPal working
+  now!"). The old placeholder example 'dash' steered the owner into
+  the one broken coin — replaced everywhere with btc/usdttrc20
+  examples.
+- **THE WEB-RUNNER WEDGE, PERMANENTLY FIXED (2026-12-21):** three
+  measured wedges (two 35-min deploy-job hangs + one 20-min dispatch
+  grind) all inside `actions/setup-node@v7` — its nodejs.org manifest
+  fetch hangs indefinitely on the webhost VM's degraded egress, even
+  with the toolchain cached AND the version exact-pinned (v7 fetches
+  regardless). web.yml now pins the runner's cached node directly
+  (`RUNNER_TOOL_CACHE/node/22.24.0/x64/bin` >> GITHUB_PATH — zero
+  network, zero resolution; the dispatch run went green in ~2 MINUTES
+  vs the 12-17 min norm). web.yml also gained `workflow_dispatch`
+  (the sanctioned post-wedge recovery — runs the FULL gate on master
+  incl. the deploy, whose `if` now takes dispatch runs too; a
+  workflow-only push is paths-ignored/silent by design, so the dispatch
+  is how a fixed workflow gets exercised without manufacturing a code
+  change). Ops recipe: wedge suspected -> ps the VM for
+  setup/index.js + flatlined CPU time -> cancel the run ->
+  `gh workflow run web.yml --ref master`.
 - **Runner ops note (the harness-gating deploy):** the webhost VM ran
   the web deploy WHILE the api repo's runner was mid-job on the same
   box — the deploy step looked hung for ~40 min ("steps pending") but
