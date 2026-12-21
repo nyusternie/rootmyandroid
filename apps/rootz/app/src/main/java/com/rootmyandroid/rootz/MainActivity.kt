@@ -340,8 +340,21 @@ class MainActivity : AppCompatActivity() {
         val paired = pair.startsWith("pairing: SUCCESS") || adb.startsWith("ADB: Wireless (")
         val pairFailed = pair.startsWith("pairing: FAILED")
         val relayUp = relay.startsWith("relay: up")
-        val relayFailed = listOf("failed", "error", "dropped", "disconnected", "revoked", "fatal")
-            .any { relay.contains(it, ignoreCase = true) }
+        // Parked = a PERMANENT refusal: the daemon stopped and its status
+        // line names the cause and the fix. The card must NOT tell a
+        // parked user to "disconnect and retry" — following that
+        // instruction reproduces the same park forever (the visitor loop
+        // of 2026-12-21, HANDOFF-2026-12-21-app-relay-pairing-loop.md).
+        val relayParked = listOf(
+            "permanently retired", // 403 revoked-identity park
+            "married to another account", // 409 key-conflict park
+            "dropped by a newer pairing", // 5-device cap drop park
+            "no Rootz plan", // 402 plan_required park
+            "account not found", // 404 pair park
+        ).any { relay.contains(it, ignoreCase = true) }
+        val relayFailed = relayParked ||
+            listOf("failed", "error", "dropped", "disconnected", "revoked", "fatal")
+                .any { relay.contains(it, ignoreCase = true) }
         val accountSaved = saved != null
 
         // STEP #1 — Wireless debugging.
@@ -405,7 +418,10 @@ class MainActivity : AppCompatActivity() {
             )
             accountSaved && relayFailed -> setStepState(
                 step3State,
-                "✗ Account saved — relay is not up. Disconnect in this card, then re-enter the account.",
+                if (relayParked)
+                    "✗ Account saved — relay stopped. The relay status line above names the cause and the fix."
+                else
+                    "✗ Account saved — relay is not up. Disconnect in this card, then re-enter the account.",
                 done = false,
                 failed = true,
             )

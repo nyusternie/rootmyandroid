@@ -186,7 +186,7 @@ internal class RelayDaemon(
     private fun connectLane() {
         if (stopped || parked) return
         onStatus("relay: pairing…")
-        when (ensurePaired()) {
+        when (val pair = ensurePaired()) {
             is PostOutcome.Retry -> return scheduleRetry("relay: pairing failed")
             PostOutcome.Revoked ->
                 return park("relay: the account removed this device (403) — this identity is permanently retired; tap Switch Account in the app for a fresh one")
@@ -194,6 +194,25 @@ internal class RelayDaemon(
                 return park("relay: this device identity is married to another account (409) — tap Switch Account in the app for a fresh one (bookmarks are kept)")
             PostOutcome.DeviceDropped ->
                 return park(DROPPED_MESSAGE)
+            // 402 plan_required is PERMANENT until a Rootz plan is bought
+            // (r.102: the relay is a Rootz Lite/Pro surface) — park, never
+            // loop (the pair-loop incident, 2026-12-21).
+            PostOutcome.PlanRequired ->
+                return park("relay: this account has no Rootz plan — the relay needs Rootz Lite or Rootz Pro (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
+            // 404 on the pair call = account_not_found: a mistyped
+            // 16-digit number is permanent until re-entered — park, never
+            // loop (2,356 infinite-retry events in 48h).
+            PostOutcome.AccountNotFound ->
+                return park("relay: account not found — check your 16-digit account number, then Disconnect and re-enter it")
+            // 429 keeps retrying (transient) but the server's retry_after
+            // is surfaced AND respected — the local backoff may not retry
+            // before the server cap allows (hammering the cap produced
+            // 1,969 rate-limit events in 48h).
+            is PostOutcome.RateLimited ->
+                return scheduleRetry(
+                    "relay: rate-limited by the server",
+                    minDelayMs = (pair.retryAfterS ?: 0L) * 1000,
+                )
             is PostOutcome.Ok -> Unit
         }
         if (stopped || parked) return
@@ -214,6 +233,20 @@ internal class RelayDaemon(
                 File(relayDir, "dropped").writeText("$account\n")
                 return park(DROPPED_MESSAGE)
             }
+            // The challenge's 402 means the plan ENDED since pairing
+            // (the pair marker exists) — same permanent class, its own copy.
+            PostOutcome.PlanRequired ->
+                return park("relay: this account's Rootz plan ended — the relay needs Rootz Lite or Rootz Pro (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
+            // Unreachable from this call (the challenge maps 404 to
+            // DeviceDropped above), but the sealed when must be exhaustive —
+            // and if the API ever answers differently, parking beats looping.
+            PostOutcome.AccountNotFound ->
+                return park("relay: account not found — check your 16-digit account number, then Disconnect and re-enter it")
+            is PostOutcome.RateLimited ->
+                return scheduleRetry(
+                    "relay: rate-limited by the server",
+                    minDelayMs = (out.retryAfterS ?: 0L) * 1000,
+                )
             is PostOutcome.Ok -> out.body
         }
         val challenge = try {
@@ -290,9 +323,9 @@ internal class RelayDaemon(
         synchronized(outbound) { outbound.clear() }
     }
 
-    private fun scheduleRetry(why: String) {
+    private fun scheduleRetry(why: String, minDelayMs: Long = 0L) {
         if (stopped || parked) return
-        val delay = backoffMs + random.nextLong(JITTER_MAX_MS + 1)
+        val delay = maxOf(backoffMs, minDelayMs) + random.nextLong(JITTER_MAX_MS + 1)
         onStatus("$why — retrying in ${delay / 1000 + 1}s")
         backoffMs = (backoffMs * 2).coerceAtMost(BACKOFF_MAX_MS)
         try {
@@ -764,6 +797,10 @@ internal class RelayDaemon(
             JSONObject()
                 .put("account_number", account)
                 .put("device_pubkey", E2eSession.B64.encode(identity.pubkey)),
+            // 404 on the pair call means account_not_found — a mistyped
+            // 16-digit number — NOT the challenge call's device-dropped
+            // meaning (the pair-loop fix, 2026-12-21).
+            notFound = PostOutcome.AccountNotFound,
         )
         if (out is PostOutcome.Ok) {
             marker.writeText("$account\n")
@@ -818,12 +855,21 @@ internal class RelayDaemon(
         }
         return try {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            when (conn.responseCode) {
+            when (val code = conn.responseCode) {
                 in 200..299 -> PostOutcome.Ok(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-                403 -> PostOutcome.Revoked
-                404 -> notFound
-                409 -> PostOutcome.FatalConfig
-                else -> PostOutcome.Retry
+                // Every non-2xx classifies off status + error body —
+                // classifyRelayPost (fixture-tested): the permanent
+                // refusals land in their own park-class outcomes and the
+                // 429 wait rides along; everything else stays Retry.
+                else -> classifyRelayPost(
+                    code,
+                    try {
+                        conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    } catch (_: Exception) {
+                        null
+                    },
+                    notFound,
+                )
             }
         } catch (e: Exception) {
             PostOutcome.Retry
@@ -878,4 +924,56 @@ internal class RelayDaemon(
          *  sealing). A lone 0x00 byte can never begin valid JSON. */
         private val RAW_FRAME_SENTINEL = byteArrayOf(0)
     }
+}
+
+/** Outcome of a daemon POST to the API. The park-class outcomes are
+ *  PERMANENT refusals — they stop the retry loop (the pair-loop incident
+ *  of 2026-12-21: 402, 404 and 429 all fell into Retry, so permanent
+ *  refusals looped forever on the visitor's screen —
+ *  docs/HANDOFF-2026-12-21-app-relay-pairing-loop.md). */
+internal sealed class PostOutcome {
+    data class Ok(val body: String) : PostOutcome()
+    object Retry : PostOutcome()
+    object Revoked : PostOutcome()
+    object FatalConfig : PostOutcome()
+    object DeviceDropped : PostOutcome()
+    /** 402 plan_required — the account carries no active Rootz plan (r.102:
+     *  the relay is a Rootz Lite/Pro surface). Permanent until a plan is
+     *  bought: park, never loop. */
+    object PlanRequired : PostOutcome()
+    /** 404 account_not_found on the PAIR call — a mistyped 16-digit
+     *  number. Permanent until re-entered: park, never loop. (The
+     *  challenge call maps its own 404 to DeviceDropped via the
+     *  notFound parameter.) */
+    object AccountNotFound : PostOutcome()
+    /** 429 rate_limited — transient; the server's retry_after seconds
+     *  ride along so the wait is both surfaced and respected. */
+    data class RateLimited(val retryAfterS: Long?) : PostOutcome()
+}
+
+/** Pure classification of the API's non-2xx relay answers — every
+ *  permanent cause carries its own stable status (api handleRelayPair:
+ *  402 plan_required, 403 device_revoked, 404 account_not_found, 409
+ *  device_already_paired; 429 rate_limited carries retry_after in the
+ *  body). Fixture-tested in RelayPostTest. */
+internal fun classifyRelayPost(
+    code: Int,
+    errorBody: String?,
+    notFound: PostOutcome,
+): PostOutcome = when (code) {
+    402 -> PostOutcome.PlanRequired
+    403 -> PostOutcome.Revoked
+    404 -> notFound
+    409 -> PostOutcome.FatalConfig
+    429 -> PostOutcome.RateLimited(parseRetryAfterS(errorBody))
+    else -> PostOutcome.Retry
+}
+
+/** retry_after (seconds) from a 429 body; null when absent or
+ *  unparseable — the caller then retries on local backoff alone. */
+internal fun parseRetryAfterS(errorBody: String?): Long? = try {
+    val json = JSONObject(errorBody.orEmpty())
+    if (json.has("retry_after")) json.getLong("retry_after") else null
+} catch (_: Exception) {
+    null
 }
