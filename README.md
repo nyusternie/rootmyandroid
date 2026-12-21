@@ -43,7 +43,7 @@ password, just an account number.
 ## Products & pricing
 
 Top-ups are prepaid, Mullvad-style: add time anytime, no auto-renewal, no
-stored card. GURU packs are prepaid too.
+stored card.
 
 | Product | Plan | Price | Period |
 | ------- | ---- | ----- | ------ |
@@ -52,7 +52,9 @@ stored card. GURU packs are prepaid too.
 | Guardian Angel (up to 5 devices per account) | Pro | $30.00 | 365 days |
 | Rootz (Terminal Editor, Log Analysis) | Lite | $2.50 | 30 days |
 | Rootz (Terminal Editor, Log Analysis) | Pro | $15.00 | 365 days |
-| GURU credits — powers the AI agents (Sage, The Elder), per turn | — | 1 GURU = $1.00, top up any amount (minimum 1 GURU) | prepaid |
+| GURU credits — powers the AI agents (Sage, The Elder), per turn | — | 1.00 GURU = $1.00 | prepaid |
+
+GURU is an open top-up: add any amount, minimum 1.00 GURU ($1.00).
 
 ## Architecture
 
