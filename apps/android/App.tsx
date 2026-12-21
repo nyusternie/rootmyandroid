@@ -629,7 +629,14 @@ function App() {
         </View>
 
         <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-          {tab === 'scan' && <ScanScreen accountNumber={accountNumber} onAccountChange={persistAccount} onScanComplete={handleScanComplete} />}
+          {tab === 'scan' && (
+            <ScanScreen
+              accountNumber={accountNumber}
+              onAccountChange={persistAccount}
+              onScanComplete={handleScanComplete}
+              onScanFailedRead={(reason) => sink.record('scan_error', reason)}
+            />
+          )}
           {tab === 'device' && deviceScreen === 'hub' && (
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}

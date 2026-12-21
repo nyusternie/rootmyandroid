@@ -38,10 +38,17 @@ export function ScanScreen({
   accountNumber,
   onAccountChange,
   onScanComplete,
+  onScanFailedRead,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
   onScanComplete?: () => void;
+  /** Fired with the NATIVE failure reason (getpropError, or the pre-fix
+   *  no-error-field marker) when the failed-read honesty contract trips —
+   *  App.tsx wires it to the consent-gated telemetry sink (scan_error)
+   *  per the admin handoff ask 4: the next occurrence becomes visible
+   *  in the analytics lane without the user reporting it. */
+  onScanFailedRead?: (reason: string) => void;
 }) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
   const [scanning, setScanning] = useState(false);
@@ -79,6 +86,14 @@ export function ScanScreen({
       const failure = scanReadFailure(raw);
       if (failure) {
         setScanError(failure);
+        // Ask 4 (same handoff): the silent-null path reports the native
+        // reason to the telemetry lane — 'no error field' marks a pre-fix
+        // native module (an old-module read that can only fail blank).
+        onScanFailedRead?.(
+          typeof raw.getpropError === 'string' && raw.getpropError !== ''
+            ? raw.getpropError
+            : 'no error field',
+        );
         return;
       }
       setResult(
