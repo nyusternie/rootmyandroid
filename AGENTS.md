@@ -565,10 +565,28 @@ image LLM itself, never composited in post (no PIL text).
   option for GURU credits"). /account will offer PayPal AND crypto
   for PLANS once the api lane ships the plan whitelabel route (ask:
   docs/HANDOFF-2026-12-19-api-plan-crypto-rail.md).
+  **REWORKED 2026-12-21 (owner ruling — supersedes the $5/$20/$30 pack
+  surface): the pack cards are GONE; /guru is an OPEN TOP-UP** — one
+  amount input, any amount, minimum 1.00 GURU = $1.00, rate 1 GURU =
+  $1.00 unchanged, prepaid, no auto-renewal, CRYPTO-ONLY. The wire
+  carries the amount as an integer µGURU string (amountMicroGuru:
+  $2.50 → '2500000', $1.00 → '1000000') — the api lane's contract is
+  docs/HANDOFF-2026-12-21-REPLY-guru-topup-wire.md; until they ship the
+  amount-parameterized /v1/billing/guru/payment the page answers
+  invalid_pack/400 HONESTLY (the failure window is sanctioned), and the
+  pack-copy sweep in agents.js rides their same deploy.
 - **Crypto on-ramp links (owner ruling 2026-12-19):** `/guru` carries
   plain external links to Cash App + Robinhood ("one of the primary
   ways to access crypto" in the US) with honest not-affiliated copy —
   auto-tracked outbound links like every other external link.
+- **DASH chip RETIRED (2026-12-21, commit 5a2f755):** the NOWPayments
+  DASH pair is dead at every price (a guaranteed one-tap 502), so the
+  dash chip was removed from the /account `coinChips` in all four
+  locales — live /account ships exactly btc/xmr/zec/bch/ltc — and the
+  /guru coin example left dash for ltc. A 502's `detail` is rendered
+  RAW as server diagnostics, never translated. **relay_parked is CLOSED
+  by owner ruling (2026-12-21): NO** — no event, no dashboard parks;
+  the reply doc is sealed, do not re-offer.
 - **Marketplace DEPRECATED + PULLED** (owner order 2026-12-17,
   verbatim: "PULL IT OUT!" — it never was live, mock since 2026-11-26).
   The /marketplace page + footer links are REMOVED; /marketplace 301s
@@ -723,7 +741,18 @@ no stored card). The authoritative price table (also live on `/pricing`):
 
 (r.41 catalog swap, live 2026-12-19: guardian_pro $15/30d → $30/365d;
 rootz_lite $2 → $2.50/30d — the catalog frame is LITE = monthly, PRO =
-yearly. Rootz Lite is not sold on the web; the api catalog carries it.)
+yearly. **RE-PRICED 2026-12-21 (all-lanes ruling, supersedes the $2.50):
+Rootz LITE is $2.00/30d** — the live api catalog served price_amount: 2
+(api aaf2705) before the $2.00 display flip shipped (2759817); the
+"Rootz Lite is not sold on the web" line is stale — /pricing shows the
+LITE card and /account sells every catalog plan.)
+
+- **Style laws (owner orders 2026-12-21, ride every surface):** money is
+  written with EXPLICIT decimals ($2.00, $5.00, $15.00, $30.00 — never a
+  bare "$2"); the tier labels LITE and PRO are ALL CAPS everywhere
+  user-facing; Rootz presents first and foremost as **the Android AI
+  Harness** — open-model, on-device AI CATEGORY framing only, model
+  family names NEVER in public copy.
 
 - Guardian Angel Lite ↔ Pro: subscribers may switch plans anytime (Rootz
   Pro is a separate lane — no switching). Lite = `read_apps` +
@@ -1666,6 +1695,103 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   in a later release. The app's parked-403 copy ("unpair it in account
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
+
+## SESSION STATE 2026-12-21 — THE COVERAGE CAMPAIGN COMPLETE (18% → 91.87%); the all-lanes rulings EXECUTED; GURU is an open top-up; DASH retired; relay_parked closed
+
+**Read docs/HANDOFF-2026-12-21-SESSION-END.md FIRST — the full session
+record + the next-session queue.** The earlier same-session work (relay
+pair-loop fix → rootz 26.12.21, F-Droid issue #19 closed three ways on
+hardware, the PayPal redirect fix, the web-runner setup-node fix, M3,
+the updater, the account redesign) is recorded in the 2026-12-20 (LATE)
+section below and is not repeated here.
+
+**The owner's coverage order (verbatim): 18% is "ENTIRELY UNACCEPTABLE —
+WE NEED AN IMMEDIATE PLAN TO GET IT ABOVE 80% AND PRERABLY [sic] ABOVE
+90%."** Delivered the same day: a phased plan (admin lane handoff
+`docs/HANDOFF-2026-12-21-web-coverage-plan.md`, their repo), then every
+phase executed and pushed through green CI. Root cause: a 7,613-line
+denominator with `src/scripts/` (5,419 lines) at 0% — the framework-free
+page scripts had never been tested. Final: **91.87% lines at the push
+(91.96% on the post-deploy verification run — v8 run-to-run jitter),
+28 test files, 319/319 tests**, floor ratcheted to **91** in
+`apps/web/vitest.config.js` — the CI gate now PERMANENTLY fails any
+regression below 91%. Zero script files remain at 0%. The binding rules
+that rode the plan, now standing: never delete a test to go green; no
+denominator games (no widening globs with data files); behavior over
+lines; the ratchet raises and never lowers.
+
+The wave log (one wave per CI window — the discipline is 13g-logged,
+see VIOLATIONS.md): Phase 0+1 (1ea8ef4, run 50832792695): the honest
+floor + harness-relay.ts 0→100% via 15 tests with REAL protocol crypto
+→ 23.13%. Phase 2 waves: support.ts 83% (1475b05) → harness.ts 98.6%
+(662e1ef; its run 50837258620 was CANCELLED by the next push — the
+same-lane hold-rule gate) → scan.ts 92.5% (7131800, run 50837942697;
+the yume-chan WebUSB stack mocked at the module boundary, the ANALYSIS
+core real) → guardian.ts 95.8% (e68f734) → terminal.ts 93.4% (0506063 —
+CI RED, the astro-check-tail miss, fix 59eb804) → account.ts 96%
+(2236f69, run 50842182352) → audit.ts 94% + deposit.ts 99.4% +
+analytics.ts 82.5% (c722ae2, run 50843651531) → **82.33%, past the
+owner's 80% floor**. Phase 3 (4c6fc9c, run 50845485269 GREEN +
+deployed): checkout.ts 95.9% (the clientId kebab-form death pinned;
+the REDIRECT flow — no popup anywhere), guru.ts 91.5% (integer µGURU
+wire strings), payment.ts 100%, app-detail.ts ~96%, downloads.ts ~98%,
+referral.ts ~97%, telemetry.ts ~92% (the REAL beforeSend scrubber:
+query strings stripped, headers deleted, ≥6-digit runs redacted) →
+**91.87%**.
+
+**The Phase-2/3 DOM test architecture is now LAW for every future
+script test:** a fresh happy-dom `Window` per test +
+`win.happyDOM.close()` in afterEach (stale windows leave armed 450 ms
+de debounce timers that phantom-double later tests — measured); the
+per-file `// @vitest-environment happy-dom` pragma; happy-dom 21.0.4
+exact-pinned (rule 8); modules that register DOMContentLoaded on import
+get it dispatched manually; fetch-stub routes assert the WIRE through
+the real api.js client; the UI is driven with real DOM events; hidden
+note states are asserted via `.hidden === false` on the specific
+element — NEVER body.textContent (it matches hidden elements — the
+coverage lie caught in review); polls are made deterministic (deliver
+pending+completed in ONE payload — never depend on the 4 s scheduled
+timer); the real module sources are read for wire formats BEFORE
+writing tests (96-hex resume code vs 32-hex verify code, U+2019
+apostrophes in copy); and astro check's "- 0 errors" line is read
+EXPLICITLY (grep), never with tail.
+
+**The all-lanes rulings 2026-12-21 executed (2759817, run 50830717592
+green + live):** Rootz LITE $2.00 (amends r.41 — live api catalog
+verified at 2 BEFORE the display flip; no early copy), the money-
+decimal + LITE/PRO-caps + Harness-classification laws (now in the
+pricing section above), and the GURU OPEN TOP-UP — the pack cards are
+gone, `amountMicroGuru` (lib/micro-usd.ts, fixture-tested) converts
+USD→cents→µGURU in pure integer math, the wire posts the amount as an
+integer µGURU string. The api-lane ask is delivered:
+docs/HANDOFF-2026-12-21-REPLY-guru-topup-wire.md (they still validate
+GURU_PACKS — until their amount rail ships, /guru fails honestly with
+invalid_pack/400). Also this window: the DASH chip retired + the 502
+`detail` surfaced raw (5a2f755, run 50734808735 green, live-verified);
+relay_parked CLOSED by owner ruling NO (2f14cb9); the LICENSE entity
+line (Rooted Software LLC, c50ac37 — web.yml gained LICENSE on
+paths-ignore in the same commit per rule 8b); the README staleness
+sweep (263916c); the community es-ES fastlane PR #20 scanned clean.
+
+**Gates at end:** full web suite 28 files / 319 tests green, coverage
+91.87% (floor 91 enforced by CI), astro check 0 errors (the line read
+explicitly), check-web-styling OK, CI 50845485269 green + deployed,
+site live (200). **Queue:** the F-Droid bot append for v26.12.22 (then
+confirm to the admin lane; reporter's device model is issue #19's last
+thread); the api lane's GURU amount rail (agents.js pack-copy sweep
+rides their deploy); the rootz 26.12.21 relay soak follow-up (~48 h →
+request fresh relay_pair_failed/account_not_found counts, should trend
+to ~zero); the dynamic per-plan coin chips (blocked on per-coin
+NOWPayments minimums from the api lane); the Play publishing lane
+("sooner than later") → then DELETE the Play Protect pre-warn; the
+accountability review (mint bug, workflow-YAML orphan, nested-class
+leftover, pm-uninstall-in-cleanup-block, astro-tail — all in
+VIOLATIONS.md); the owner's M3 visual pass (both themes); the standing
+API asks (queueDeviceRun canonical-form proof, the `covered` wire, the
+r.85 widget); e2e.test.ts testTimeout raise (webhost VM flake). The
+admin lane's same-night Weblate deployment (translate.rootmyandroid.com,
+the r.119 two-track localization plan) is their record — the web-lane
+integration brief arrives via their handoff doc.
 
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
