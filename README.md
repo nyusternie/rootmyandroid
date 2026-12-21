@@ -48,10 +48,10 @@ stored card.
 | Product | Plan | Price | Period |
 | ------- | ---- | ----- | ------ |
 | — (free core: in-browser scan + rooting plan) | Free | $0.00 | — |
-| Guardian Angel (up to 5 devices per account) | Lite | $5.00 | 30 days |
-| Guardian Angel (up to 5 devices per account) | Pro | $30.00 | 365 days |
-| Rootz (Terminal Editor, Log Analysis) | Lite | $2.50 | 30 days |
-| Rootz (Terminal Editor, Log Analysis) | Pro | $15.00 | 365 days |
+| Guardian Angel (up to 5 devices per account) | LITE | $5.00 | 30 days |
+| Guardian Angel (up to 5 devices per account) | PRO | $30.00 | 365 days |
+| Rootz (Terminal Editor, Log Analysis) | LITE | $2.50 | 30 days |
+| Rootz (Terminal Editor, Log Analysis) | PRO | $15.00 | 365 days |
 | GURU tokens — energy for the Resident Gurus (Sage, The Elder) | — | 1.00 GURU = $1.00 | prepaid |
 
 *GURU is an open top-up: add any amount, minimum 1.00 GURU ($1.00) — inference is billed once per turn.*
