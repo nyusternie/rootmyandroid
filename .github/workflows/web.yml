@@ -88,7 +88,10 @@ jobs:
     name: Deploy to Cloudflare Pages
     needs: test
     # Deploy only from master, and only after lint+tests+build pass.
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    # workflow_dispatch deploys too (2026-12-21): the dispatch trigger is
+    # the sanctioned post-wedge recovery — it runs the full gate on master,
+    # so a deploy that skips it would be a gate with no ship step.
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     # Same lane split as the test job above — web stays on `webhost`.
     runs-on: [self-hosted, webhost]
     environment: production
