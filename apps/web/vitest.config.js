@@ -24,11 +24,11 @@ export default defineConfig({
       // lines / 81.18% functions and raised the floor to 23/80 in the same
       // commit; Phase 2's DOM waves (support.ts 1605 lines → 83%,
       // harness.ts 654 lines → 98.6%, scan.ts 584 lines → 92%,
-      // guardian.ts 442 lines → 95.8%) delivered 62.85% lines and raised
-      // the floor to 62/80. RATCHET RULE: every phase raises the floor to
-      // its delivered level, NEVER lowers it; never delete a test to go
-      // green.
-      thresholds: { lines: 62, functions: 80 },
+      // guardian.ts 442 lines → 95.8%, terminal.ts 414 lines → 93.4%)
+      // delivered 68.51% lines and raised the floor to 68/80. RATCHET
+      // RULE: every phase raises the floor to its delivered level, NEVER
+      // lowers it; never delete a test to go green.
+      thresholds: { lines: 68, functions: 80 },
     },
   },
 })
