@@ -15,7 +15,7 @@ on:
     # repo's sibling crate-gate workflow so a combined workflow-config
     # delivery push is silent too (suppression fires only when EVERY changed
     # file is on the list).
-    paths-ignore: ['**.md', 'docs/**', '.github/workflows/web.yml', '.github/workflows/rootzd.yml']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.github/workflows/web.yml', '.github/workflows/rootzd.yml']
   # Repo is PUBLIC and runs on a self-hosted runner: restrict PR runs to PRs
   # targeting master, and require maintainer approval for outside contributors
   # (set in repo Actions settings) so forks cannot execute arbitrary code on
