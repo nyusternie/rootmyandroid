@@ -77,13 +77,22 @@ es-ES translation drops into the identical shape. The strings.xml
 resource form remains for FUTURE store-adjacent needs; it is not the
 RN UI's mechanism.
 
-### 2.6 PR #20 merge mechanics (their Ask 1) — HELD by owner order; mechanics ready
+### 2.6 PR #20 merge mechanics (their Ask 1) — RESOLVED same evening: MERGED
+
+**STATUS UPDATE (2026-12-21 evening): the hold LIFTED and the PR
+MERGED** (0c22ed8) after the owner's verbiage rulings — the merge
+mechanics below ran exactly as planned. The full story (the same-
+session es-ES correction + the acceptance messages) is in
+`docs/HANDOFF-2026-12-21-LOCALIZATION-CONTRIBUTOR-SESSION.md`.
+
+The original hold + mechanics, for the record:
 
 **OWNER RULING 2026-12-21 (verbatim): "ignore this for now, as we
 STILL NEED TO FINALIZE OUR VERBIAGE BEFORE WE ACCEPT CONTRIBUTORS"**
-— the merge + the issue #21 contributor invitation are HELD until the
-verbiage finalizes. Nothing about the PR changes (content verified clean
-twice — our scan + their parity check); the merge path when released:
+— the merge + the issue #21 contributor invitation were HELD until the
+verbiage finalized. Nothing about the PR changed (content verified
+clean twice — our scan + their parity check); the merge path when
+released:
 first-time contributor → the Web CI workflow on the PR sits in
 `action_required` → maintainer approves the run → green → SQUASH-merge
 (contributor authorship preserved). NOTE: `fastlane *.txt` is NOT on

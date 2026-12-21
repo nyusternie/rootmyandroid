@@ -1924,6 +1924,53 @@ prices start at $2.00 (rootz LITE) — whether XMR accepts $2.00+ plan
 tops is UNPROBED; if a plan-rail chip ever misleads, the probe + any
 retirement is a fresh owner ask.
 
+---
+
+## SESSION STATE 2026-12-21 — EVENING CLOSE-OUT (read this block
+## FIRST after compaction; full record:
+## docs/HANDOFF-2026-12-21-LOCALIZATION-CONTRIBUTOR-SESSION.md)
+
+The evening segment shipped: the localization-plan REPLY (`5951968`),
+**app i18n WAVE 1** (`f70b645` — `apps/android/i18n/`: en.ts 229 keys,
+pure index.ts, `typeof en` compiler law, zero deps) + **WAVE 2**
+(`b978c75` — the ten Device-hub screens; en.ts **585 keys**; parity
+proven mechanically both ways), the **verbiage rulings executed**
+(`9018bba` — GURU 2-decimal law, the truthful convergence listing,
+CONTRIBUTING.md), **PR #20 MERGED** (`0c22ed8` — DiSoRcc's es-ES
+listing; his action_required CI approved via `gh api --method POST
+…/runs/<id>/approve`), the **es-ES correction + §G rebalanced listing**
+(`d084b46` — en 3788/4000 with the NEW Device-control section; es-ES
+3998/4000 corrected in his voice), the **updater-correction handoff**
+to the api lane (docs/HANDOFF-2026-12-21-api-release-endpoint.md —
+G2 was REVERSED: the app must NOT talk to api.github.com; no technical
+blockage; our swap is ONE COMMIT when their route ships), the
+acceptance messages (PR issuecomment-7922133583 + issue #21
+issuecomment-7922136300 — his review + the app-UI invitation + his
+first assignment + the translate.rootmyandroid.com join), and the
+r.120 NOWPayments record. Verbiage record preserved at
+docs/HANDOFF-2026-12-21-VERBIAGE-RULINGS.md. Gates at close: tsc 0
+errors, jest 127/127, eslint 0 errors, gate-10 91/0, web vitest
+319/319, `astro check` '- 0 errors' (grep'd, never tail'd), check-
+web-styling clean; latest green CI `50866683136`.
+
+**The open queue (owner-gated first):** (1) the api lane's release
+endpoint → our one-commit updater swap; (2) DE + ES web dictionaries
+(complete-or-nothing per LOCALIZED_ROUTES lockstep; machine best-effort
+per the no-native-review ruling); (3) DiSoRcc's four answers (es-ES
+paragraph review, Device-control translation, es.ts, platform join);
+(4) the app release train (owner version bump — i18n 1+2 + GURU law
+ride it; redfin runs v26.12.22, identical English rendering); (5)
+F-Droid bot append watch (syncs the new listings); (6) the M3 visual
+pass on redfin — READY now, gates RTL/AR; (7) standing smalls: Play
+Protect pre-warn deletion after Play publishing, admin b87ec2e rerun
+window, e2e.test.ts testTimeout raise. **The dynamic coin-chips item
+is CLOSED** (r.120: platform-owned curation — never hard-code minimums;
+web binds to $1.00-only copy). One same-class repeat logged
+(VIOLATIONS.md, b44d8fe): the merge+fix same-lane cancel — **A PR
+MERGE IS A PUSH**; wait for its run to go green before the next
+same-lane push. Standing law from the wave: fastlane full_description
+= 4000 chars MAX, measured with `wc -m`.
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
