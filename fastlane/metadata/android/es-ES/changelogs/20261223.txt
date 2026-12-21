@@ -1,0 +1,11 @@
+Novedad: la app ahora habla el idioma de tu teléfono — esta versión
+incluye traducciones completas al español y al árabe. Sigue el idioma
+del sistema automáticamente (Ajustes de Android -> Apps -> Root My
+Android -> Idioma si prefieres otro).
+
+Corregido: en árabe (derecha a izquierda), los iconos con dirección —
+chevrones de lista, botones atrás, marcadores de carpeta — ahora
+apuntan al lado correcto.
+
+Cambiado: los precios en GURU muestran ahora la tasa fija (1.00 GURU
+= $1.00) con importes en USD de dos decimales.

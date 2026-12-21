@@ -1,0 +1,10 @@
+New: the app now speaks your phone's language — complete Spanish and
+Arabic translations ship in this release. It follows the system
+language automatically (Android Settings -> Apps -> Root My Android ->
+Language if you want a different one).
+
+Fixed: under Arabic (right-to-left), directional icons — list
+chevrons, back buttons, folder markers — now point the correct way.
+
+Changed: GURU prices now show the fixed rate line (1.00 GURU = $1.00)
+with two-decimal USD amounts.
