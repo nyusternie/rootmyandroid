@@ -8,6 +8,9 @@
 [![Web CI](https://github.com/nyusternie/rootmyandroid/actions/workflows/web.yml/badge.svg?branch=master)](https://github.com/nyusternie/rootmyandroid/actions/workflows/web.yml)
 [![codecov](https://codecov.io/gh/nyusternie/rootmyandroid/branch/master/graph/badge.svg)](https://codecov.io/gh/nyusternie/rootmyandroid)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DDC84.svg)](LICENSE)
+![Tests](https://img.shields.io/badge/tests-319%20passing-brightgreen)
+![Node](https://img.shields.io/badge/node-%E2%89%A518.17-339933?logo=nodedotjs)
+![pnpm](https://img.shields.io/badge/pnpm-11.21.0-F69220?logo=pnpm)
 
 **Analyze ANY Android device directly from your web browser — NO installs,
 NO account — and get a REAL rooting plan.**
