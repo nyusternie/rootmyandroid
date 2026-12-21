@@ -2085,6 +2085,27 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ---
 ---
 
+## LATE SESSION ADDITION (2026-12-21 ~23:45 UTC) — THE GURUS' OWN CHAT
+## SHIPPED + LIVE (793e15a, Web CI 50926395799 green, deployed +
+## bundle-verified: support.ZIdFNwae.js carries all eight new strings).
+## Built from the admin handoff HANDOFF-2026-12-21-web-gurus-own-chat.md +
+## two owner orders: (1) TAB 1 is a full chat surface — its own input
+## (agent cards are the send, r.56 unchanged) + the shared thread; the
+## typed question posts with the confirmed turn (existing thread) or as
+## the creation message (fresh thread — the create REQUIRES a body, api
+## support.js:377-378; a cancelled fresh quote says plainly the message
+## went to the human team); unsigned visitors get the real /account
+## path on TAB 1; the "send your first message on the Human support
+## tab" line + the "Anonymous — no sign-in" header are DEAD; (2) the
+## launcher icon swaps to THE ELDER for signed-in visitors (chat bubble
+## otherwise, image-failure fallback to the bubble) and an empty GURU
+## balance (verbatim zero string off the quote wire, ZERO_USD_RE —
+## never parsed, §4.1-F2) surfaces the /guru top-up CTA (r.72 verified:
+## /guru carries ONLY the crypto whitelabel rail). Gates: vitest
+## 324/324 (18 support tests: 13 parity + 5 new), astro check 0 errors,
+## styling gate OK. The reply to the admin lane:
+## docs/HANDOFF-2026-12-21-REPLY-web-gurus-own-chat.md.
+
 ## SESSION STATE 2026-12-21 — END (the localization-to-release
 ## session). READ docs/HANDOFF-2026-12-21-SESSION-END.md FIRST — it is
 ## the complete close-out; docs/HANDOFF-2026-12-21-RELEASE-TASK.md
