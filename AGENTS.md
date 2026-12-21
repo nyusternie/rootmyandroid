@@ -1793,6 +1793,48 @@ admin lane's same-night Weblate deployment (translate.rootmyandroid.com,
 the r.119 two-track localization plan) is their record — the web-lane
 integration brief arrives via their handoff doc.
 
+**THE LOCALIZATION PLAN — RECEIVED, VERIFIED, EXECUTING (same night,
+owner order: PR #20 merge + contributor acceptance are HELD — verbatim:
+"we STILL NEED TO FINALIZE OUR VERBIAGE BEFORE WE ACCEPT CONTRIBUTORS —
+GO! FOR EVERYTHING ELSE").** The admin lane's robust plan
+(admin repo, `docs/HANDOFF-2026-12-21-localization-robust.md`) was read
+in FULL, verified against our tree (9 sections ✓, 8 LOCALIZED_ROUTES ✓,
+res/values en-only ✓, fastlane en-US-only ✓, 836 device files ✓; their
+394-key count corrected: the live corpus is 467+ after the same-day
+payment-wave commits), and answered by our reply doc
+`docs/HANDOFF-2026-12-21-REPLY-localization-plan.md` (commit 5951968).
+**THE APP I18N SCAFFOLD WAVE 1 IS LANDED GREEN (f70b645, CI 50852825842
+success — the public "structure this week" commitment satisfied):**
+`apps/android/i18n/` — en.ts (229-key dictionary) + index.ts (pure
+resolveLocale/interpolate/t; the verified RN 0.88 system-locale read
+I18nManager.getConstants().localeIdentifier wired ONCE at App module
+scope; English answers until a locale registers — a locale ships ONLY
+when complete: every future locale file is typed `typeof en`, the same
+compiler-enforced parity law as the web dictionaries; ZERO new
+dependencies — no i18next, no native bridge). PLAN_CATALOG const →
+planCatalog() function (call-time resolution; shape + money law
+jest-pinned). Swept: shared.tsx (the M3 design system), App.tsx
+(update sheet + tabs + account/QR modals + About), AccountScreens,
+ScanScreen. **1:1 parity PROVEN mechanically** — all 229 values trace
+byte-exact into the pre-change sources (multi-line JSX collapse +
+`{' '}` normalization); zero prose literals remain unwired in the four
+files; scan.ts's four jest-pinned rules-engine literals (Unlocked/
+Locked/Unknown/Failing) are the documented wave-2 decision point. Gates:
+tsc 0 errors, jest 127/127 (12 new i18n tests), eslint 0 errors, gate-10
+91/0, `pnpm check` '- 0 errors' read explicitly, `pnpm -r test` green
+(web 319 + android 127). **Wave 2 queue:** the ten Device-hub screens
+(AppManager 41 · DeviceHub 30 · RootRom 23 · Trackers 19 · Files 14 ·
+Components 14 · Privacy 11 · Firewall 11 · CorpseFinder 6 · Cleanup 6
+strings) + the apps.ts call-time strings (shareSheetMessage et al.) →
+then es-ES when the contributor is accepted; web DE + ES dictionary
+drafts (the #1/#3 analytics gaps) follow per the plan's Phase 1, native
+review MANDATORY before any locale activates; the RTL/AR sweep
+sequences AFTER the owner's M3 visual pass. es-ES store listing
+(PR #20): content verified clean TWICE, merge mechanics ready
+(action_required → approve → green → squash) — HELD until the verbiage
+finalizes; the issue #21 update inviting the contributor rides the same
+hold.
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it

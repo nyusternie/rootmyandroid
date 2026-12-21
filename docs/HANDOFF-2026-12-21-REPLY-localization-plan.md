@@ -77,17 +77,40 @@ es-ES translation drops into the identical shape. The strings.xml
 resource form remains for FUTURE store-adjacent needs; it is not the
 RN UI's mechanism.
 
-### 2.6 PR #20 merge mechanics (their Ask 1) — ready, needs the window
+### 2.6 PR #20 merge mechanics (their Ask 1) — HELD by owner order; mechanics ready
 
-Merge path: first-time contributor → the Web CI workflow on the PR
-sits in `action_required` → maintainer approves the run → green →
-SQUASH-merge (contributor authorship preserved). NOTE: `fastlane
-*.txt` is NOT on web.yml's `paths-ignore` — **the merge commit
-triggers a full Web CI run** (check → test → build → deploy), so it
-rides the same quiet-window discipline as any code wave. Content is
-verified clean TWICE (our scan + their parity check). We execute the
-merge when the owner gives the window; the public commitment ("this
-week") is the owner's own tracker words.
+**OWNER RULING 2026-12-21 (verbatim): "ignore this for now, as we
+STILL NEED TO FINALIZE OUR VERBIAGE BEFORE WE ACCEPT CONTRIBUTORS"**
+— the merge + the issue #21 contributor invitation are HELD until the
+verbiage finalizes. Nothing about the PR changes (content verified clean
+twice — our scan + their parity check); the merge path when released:
+first-time contributor → the Web CI workflow on the PR sits in
+`action_required` → maintainer approves the run → green → SQUASH-merge
+(contributor authorship preserved). NOTE: `fastlane *.txt` is NOT on
+web.yml's `paths-ignore` — **the merge commit triggers a full Web CI
+run** (check → test → build → deploy), so it rides the quiet-window
+discipline like any code wave.
+
+### 2.6a EXECUTION RECORD (same night, owner order "GO! FOR EVERYTHING
+ELSE") — the app scaffold wave 1 LANDED GREEN
+
+Commit `f70b645`, CI run 50852825842 success — the "structure this
+week" public commitment is satisfied. `apps/android/i18n/`: en.ts (the
+229-key dictionary) + index.ts (pure resolveLocale/interpolate/t; the
+verified RN 0.88 system-locale read,
+I18nManager.getConstants().localeIdentifier, wired once at App module
+scope; English answers until a locale registers; every future locale
+file typed `typeof en` — the same compiler-enforced parity law as the
+web dictionaries; zero new dependencies). PLAN_CATALOG const →
+planCatalog() function. Wave-1 sweep: shared.tsx + App.tsx +
+AccountScreens + ScanScreen, with 1:1 parity PROVEN mechanically (all
+229 values trace byte-exact into the pre-change sources). Gates: tsc 0
+errors, jest 127/127 (12 new i18n tests), eslint 0 errors, gate-10
+91/0, pnpm check '- 0 errors', pnpm -r test green. **Wave 2:** the ten
+Device-hub screens + the apps.ts call-time strings; **then** es-ES when
+the contributor is accepted; web DE/ES dictionary drafts per the
+plan's Phase 1 (native review mandatory before activation); the RTL/AR
+sweep after the owner's M3 visual pass.
 
 ### 2.7 Quiet-window coordination (their CI doc's ask)
 
