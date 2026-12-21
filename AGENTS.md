@@ -2082,6 +2082,42 @@ their template — the fdroid-submission skill covers the MR path).
 The keep-old-releases
 rule + Binaries: URLs are intact (all four recipe entries live).
 
+---
+---
+
+## ⚠ NEXT SESSION MISSION — THE RELEASE TASK v26.12.23 + THE F-DROID
+## UPDATE MR (owner ruling 2026-12-21 evening; READ
+## docs/HANDOFF-2026-12-21-RELEASE-TASK.md FIRST — it is the complete
+## brief; this block is the pointer)
+
+**OWNER RULING (verbatim): "i want us to NOT USE THE BOT ON THE NEXT
+RELEASE AND GO THROUGH A MERGE REQUEST, THAT WE WAIT TO GET APPROVED!
+I CAN'T AFFORD TO JUST KEEP DOING TRIAL AND ERROR. WHEN YOU ARE READY
+CUT THE NEXT RELEASE AND PROCEED"** — the sequence: (1) resolve the
+RTL glyph-audit gate (the standing rule: no RTL ships before the audit
+— either run it on redfin + fix trivial direction-glyph issues, or get
+the owner's explicit ship-as-is sign-off); (2) cut v26.12.23
+(versionCode 20261223 — 21 + 22 exist; bump mirrors c92c7d5: build.gradle
++ en-US/es-ES changelogs; local gates tsc/jest 136/eslint/gate-10;
+push master in a quiet window; tag v26.12.23 → android.yml auto-builds
+the release, fdroid asset MUST be app-fdroid-release.apk); (3) the
+fdroiddata update MR per the fdroid-submission skill (fetch upstream,
+compose from the bot's 22fb7ea977 26.12.3 format, 13a preflight —
+scanner ERROR count 0, branch locally + push SSH to the fork, MR via
+the FORK API 89251913 → target 36528, update-MR description with the
+localization story + proactive telemetry disclosure); (4) **WAIT FOR
+APPROVAL — never merge, never edit after posting; the session ENDS in
+the wait state.** THE BOT RACE IS REAL: !62803 (our 26.12.17 update
+MR, 12-18) was closed not merged the same day the bot appended 17
+itself — push the MR promptly after the tag. After merge, publish
+still needs THEIR buildserver source-build + binary comparison
+(publish.py:367-386) + the next index deploy (cadence 2.5–4d; the
+26.12.3 precedent: 3.4 days append→index) — probe with the entry.json
+diff grep. The owner's PIXEL 7 (the F-Droid phone, runs v26.12.3)
+gets the notification only when the index carries something newer;
+redfin (Pixel 5, dev phone) is back to English, running the
+26.12.22+i18n build (sha 2f8d3c3c…).
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
