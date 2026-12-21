@@ -1998,7 +1998,31 @@ WARNING, comp-state chips, the scan share-sheet text, maskAccountTail
 Account modal shows the API's English '365 days' (the app's own
 catalog rows render '365 días') — a future api-lane localization ask
 (period codes or localized periods), recorded not ruled. The es.ts
-review invite stands with DiSoRcc (issue #21).
+ review invite stands with DiSoRcc (issue #21).
+
+**RTL PREVIEW LANDED (same evening, owner ask "how can I see RTL?"):
+commit `30db693`, Web CI 50875865347 + android build 50875927572 both
+green; installed live on redfin (sha256 28430160…)** —
+`I18nManager.allowRTL(true)` wired at App module scope (the verified
+RN 0.88 surface, I18nManager.d.ts:25; manifest already carried
+android:supportsRtl="true"). **The mirroring is PROVEN by coordinates**
+on-device: the tab bar inverts (Scan left→x[860-939] right, Files
+right→x[142-218] left), the header chips swap, row labels/values swap
+edges — with English fallback strings, since NO RTL dictionary is
+registered (the documented fallback; only en+es exist). Demo path =
+the same per-app locale mechanism: `cmd locale set-app-locales
+com.rootmyandroid --locales ar` → force-stop → relaunch. **Measured
+demo artifacts:** (1) force-stop leaves the telemetry 'active' marker
+stale → the next boot fires the consent-at-first-crash sheet — DESIGNED
+detection, dismiss with Not now, not a real crash; (2) the layout
+mirrors but directional GLYPHS (chevrons, arrows) do not auto-flip —
+the documented phase-0 audit surface. **The full RTL/AR phase (ruled
+sequence: M3 pass → RTL/AR) still needs:** ar.ts (585 keys, machine
+Arabic per the no-native-review ruling), the glyph/direction audit
+(chevrons ›, back arrows, the ↑ Up row, progress direction), both
+themes, and the release train must not ship RTL before that audit
+passes. Revert one-liners: `--locales es-US` (Spanish) / `--locales ""`
+(system English) / system Settings → Apps → Root My Android → Language.
 
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
