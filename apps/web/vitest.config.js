@@ -23,11 +23,12 @@ export default defineConfig({
       // stragglers: harness-relay 293 lines → 100%) delivered 23.13%
       // lines / 81.18% functions and raised the floor to 23/80 in the same
       // commit; Phase 2's DOM waves (support.ts 1605 lines → 83%,
-      // harness.ts 654 lines → 98.6%, scan.ts 584 lines → 92%) delivered
-      // 57.06% lines and raised the floor to 57/80. RATCHET RULE: every
-      // phase raises the floor to its delivered level, NEVER lowers it;
-      // never delete a test to go green.
-      thresholds: { lines: 57, functions: 80 },
+      // harness.ts 654 lines → 98.6%, scan.ts 584 lines → 92%,
+      // guardian.ts 442 lines → 95.8%) delivered 62.85% lines and raised
+      // the floor to 62/80. RATCHET RULE: every phase raises the floor to
+      // its delivered level, NEVER lowers it; never delete a test to go
+      // green.
+      thresholds: { lines: 62, functions: 80 },
     },
   },
 })
