@@ -8,6 +8,7 @@
  */
 
 import { initI18n, interpolate, resolveLocale, setI18nLocaleForTests, t } from '../i18n';
+import { ar } from '../i18n/ar';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
 import { planCatalog } from '../shared';
@@ -85,16 +86,22 @@ describe('the en dictionary (shape gate)', () => {
   });
 });
 
-describe('the es dictionary (shape + copy-law gates)', () => {
+describe('the locale dictionaries (shape + parity gates, every registered locale)', () => {
   afterEach(() => {
     setI18nLocaleForTests();
   });
-  it('is key-complete against en (the typeof gate, re-proven at runtime)', () => {
+  it('es: key-complete against en (the typeof gate, re-proven at runtime)', () => {
     expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort());
   });
+  it('ar: key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort());
+  });
 
-  it('every key maps to a non-empty string and every token is a word token', () => {
-    for (const [, v] of Object.entries(es)) {
+  it.each([
+    ['es', es],
+    ['ar', ar],
+  ])('%s: every key a non-empty string, every token a word token', (_name, dict) => {
+    for (const [, v] of Object.entries(dict)) {
       expect(typeof v).toBe('string');
       expect((v as string).length).toBeGreaterThan(0);
       for (const tok of (v as string).match(/\{[^}]*\}/g) ?? []) {
@@ -103,10 +110,13 @@ describe('the es dictionary (shape + copy-law gates)', () => {
     }
   });
 
-  it('every en token set survives verbatim in the es template (interpolation parity)', () => {
+  it.each([
+    ['es', es],
+    ['ar', ar],
+  ])('%s: every en token set survives verbatim (interpolation parity)', (_name, dict) => {
     const tok = (s: string) => (s.match(/\{(\w+)\}/g) ?? []).sort().join(',');
     for (const [k, v] of Object.entries(en)) {
-      expect(tok(v as string)).toBe(tok(es[k as keyof typeof es] as string));
+      expect(tok(v as string)).toBe(tok(dict[k as keyof typeof dict] as string));
     }
   });
 
@@ -117,14 +127,25 @@ describe('the es dictionary (shape + copy-law gates)', () => {
     expect(t('backups_meta_expiry')).toContain('consérvala para siempre con Guardian PRO');
   });
 
-  it('keeps the money law under es: plan prices stay USD with explicit decimals', () => {
-    setI18nLocaleForTests('es');
-    const plans = planCatalog();
-    for (const plan of plans) {
-      expect(plan.price).toMatch(/^\$\d+\.\d{2}$/);
+  it('carries the copy laws (spot-pins, Arabic arm)', () => {
+    setI18nLocaleForTests('ar');
+    expect(t('update_scanner_pre_warn')).toContain('التثبيت على أي حال');
+    expect(t('acc_guru_spent')).toContain('Sage وThe Elder (1.00 GURU = $1.00)');
+    expect(t('backups_meta_expiry')).toContain('احتفظ بها للأبد مع Guardian PRO');
+  });
+
+  it('keeps the money law under every locale: plan prices stay USD with explicit decimals', () => {
+    for (const name of ['es', 'ar']) {
+      setI18nLocaleForTests(name);
+      for (const plan of planCatalog()) {
+        expect(plan.price).toMatch(/^\$\d+\.\d{2}$/);
+      }
+      expect(planCatalog()[0].label).toBe('Guardian Angel LITE'); // glossary — never translated
     }
-    expect(plans[0].label).toBe('Guardian Angel LITE'); // glossary — never translated
-    expect(plans[0].period).toBe('30 días');
+    setI18nLocaleForTests('es');
+    expect(planCatalog()[0].period).toBe('30 días');
+    setI18nLocaleForTests('ar');
+    expect(planCatalog()[0].period).toBe('30 يومًا');
   });
 });
 

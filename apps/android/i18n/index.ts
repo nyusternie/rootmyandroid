@@ -25,6 +25,7 @@
 
 import { en } from './en';
 import { es } from './es';
+import { ar } from './ar';
 
 export type Dict = typeof en;
 export type I18nKey = keyof Dict;
@@ -34,8 +35,10 @@ export type I18nKey = keyof Dict;
  *  keys — unknown languages fall back to English. es registered
  *  2026-12-21 evening (owner order: see it on the Pixel 5) — the first
  *  wave-1+2-complete locale, machine best-effort per the no-native-
- *  review ruling; the contributor's review is invited in issue #21. */
-const dicts: Record<string, Dict> = { en, es };
+ *  review ruling; the contributor's review is invited in issue #21.
+ *  ar registered same evening (owner order: "I WANT TO SEE RTL IN A
+ *  LANGUAGE THAT USES IT") — the first RTL locale; machine MSA. */
+const dicts: Record<string, Dict> = { en, es, ar };
 
 /** Pure: 'es-ES'/'es_MX' → 'es'; unknown/empty/undefined → 'en'. */
 export function resolveLocale(localeIdentifier?: string | null): string {
