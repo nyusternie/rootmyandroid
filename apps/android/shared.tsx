@@ -93,18 +93,19 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
 
 /**
  * The plan display catalog (owner ruling 2026-11-05 + the r.41 catalog swap
- * 2026-12-19: Guardian Angel Lite $5/30d, Guardian Angel Pro $30/365d,
- * Rootz Pro $15/365d; LITE = monthly, PRO = yearly). Display only —
+ * 2026-12-19, amended 2026-12-21: Guardian Angel LITE $5.00/30d, Guardian
+ * Angel PRO $30.00/365d, Rootz PRO $15.00/365d; LITE = monthly, PRO =
+ * yearly — money format is explicit decimals, tier names ALL CAPS). Display only —
  * purchases happen on the web at rootmyandroid.com/account (r.14/r.15:
  * the app never ships billing or tappable payment links). Guardian Angel
- * features are cumulative — Pro includes everything in Lite; Rootz Pro is
+ * features are cumulative — PRO includes everything in LITE; Rootz PRO is
  * a separate lane (no switching).
  */
 export const PLAN_CATALOG = [
   {
     id: 'guardian-lite',
-    label: 'Guardian Angel Lite',
-    price: '$5',
+    label: 'Guardian Angel LITE',
+    price: '$5.00',
     period: '30 days',
     features: [
       'Read installed apps',
@@ -115,11 +116,11 @@ export const PLAN_CATALOG = [
   },
   {
     id: 'guardian-pro',
-    label: 'Guardian Angel Pro',
-    price: '$30',
+    label: 'Guardian Angel PRO',
+    price: '$30.00',
     period: '365 days',
     features: [
-      'Everything in Lite',
+      'Everything in LITE',
       'Read call logs',
       'View photos & media',
       'View camera / video',
@@ -129,8 +130,8 @@ export const PLAN_CATALOG = [
   },
   {
     id: 'rootz-pro',
-    label: 'Rootz Pro',
-    price: '$15',
+    label: 'Rootz PRO',
+    price: '$15.00',
     period: '365 days',
     features: ['Terminal Editor', 'Log Analysis'],
   },

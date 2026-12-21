@@ -5,20 +5,20 @@
 import type en from '../en/rootz'
 
 const rootz: typeof en = {
-  metaTitle: 'Rootz —— Android 高级用户工具箱',
+  metaTitle: 'Rootz — the Android AI Harness',
   metaDescription:
-    'Rootz 是为你 Android 设备打造的高级用户工具箱：性能分析、自动化、防火墙、日志、文件和真正的终端——免费，Pro 专业工具 $15/年。客户端加密，AI 助手正在开发中。',
+    'Rootz 首先是 the Android AI Harness（开放模型、设备端 AI），也是为你 Android 设备打造的高级用户工具箱：性能分析、自动化、防火墙、日志、文件和真正的终端——免费，PRO 专业工具 $15.00/年。客户端加密。',
   schemaDescription:
-    'Android 高级用户工具箱：性能分析、自动化、防火墙、日志、文件和真正的终端——免费，Pro 专业工具与 AI 助手正在开发中。客户端加密。',
+    'the Android AI Harness（开放模型、设备端 AI）与 Android 高级用户工具箱：性能分析、自动化、防火墙、日志、文件和真正的终端——免费，PRO 专业工具。客户端加密。',
   heroH1Before: 'Rootz —— 你的 Android，',
   heroH1Highlight: '由你掌控',
   heroH1After: '。',
   heroLede:
-    'Rootz 是为你自己的设备打造的高级用户工具箱：原生系统对你隐藏的一切——性能分析、自动化、日志、防火墙、文件和真正的终端——尽在一处。它同步的一切数据都在你的设备上完成加密后才离开，AI 助手正在开发中，用于解释你设备的证据，绝不在你背后行动。',
+    'Rootz 首先是 the Android AI Harness——开放模型、设备端 AI——也是为你自己的设备打造的高级用户工具箱：原生系统对你隐藏的一切——性能分析、自动化、日志、防火墙、文件和真正的终端——尽在一处。它同步的一切数据都在你的设备上完成加密后才离开，AI 助手正在开发中，用于解释你设备的证据，绝不在你背后行动。',
   heroDownload: '下载 Rootz',
   heroPlans: '查看套餐与定价',
   heroImgAlt:
-    'Colonel Su 插画——Rootz Pro 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz Pro 专业工具',
+    'Colonel Su 插画——Rootz PRO 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz PRO 专业工具',
   videoH2: '观看影片',
   videoP:
     '90 秒真实录屏：守护进程、配对、网页终端，以及让设备持有者始终掌权的守卫。',
@@ -44,7 +44,7 @@ const rootz: typeof en = {
     'APK 安装器',
     '按键映射器',
   ],
-  proH2: 'Rootz Pro —— $15 / 365 天',
+  proH2: 'Rootz PRO —— $15.00 / 365 天',
   proPBefore: 'Pro 解锁专业工具：',
   proPStrong: '日志分析',
   proPMid:
@@ -139,18 +139,18 @@ const rootz: typeof en = {
     '硬件支持的身份有助于保护密钥并验证选定的设备属性。云端推理仍由指名的提供商执行，不会在 Android TEE 内运行。而且由于已 root 和已解锁的设备可能无法通过 verified-boot 或证明要求，Rootz 将提供受支持的低保障模式——清楚标注，绝不悄悄重新标注为已证明。',
   billH2: 'AI 用量与计费',
   billP1:
-    '四件事永远不会混为一谈：你的 Rootz Pro 升级时长、包含的 AI 用量额度、额外的预付费推理用量，以及你直接支付给自己提供商的 BYOK 用量。首次扣费前，你会看到功能与任务、提供商与模型等级、预计最高扣费、会话支出上限，以及你剩余的包含额度。使用中你会看到当前费用和剩余预算；会话在硬性上限处干净地停止。',
+    '四件事永远不会混为一谈：你的 Rootz PRO 升级时长、包含的 AI 用量额度、额外的预付费推理用量，以及你直接支付给自己提供商的 BYOK 用量。首次扣费前，你会看到功能与任务、提供商与模型等级、预计最高扣费、会话支出上限，以及你剩余的包含额度。使用中你会看到当前费用和剩余预算；会话在硬性上限处干净地停止。',
   billPanelStrong: '本地工具免费。云端 AI 使用你包含的额度或预付费 AI 用量。不自动超支。',
   billPanelRest: ' 无透支、不自动充值，你的使用历史也绝不包含消息或提示词内容。',
   faqH2: '常见问题',
   faqs: [
     {
       q: 'Rootz 是什么？',
-      a: 'Rootz 是我们为你自己的 Android 设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz Pro 增加专业工具——日志分析、压缩包管理器、VNC、RDP 等——以及正在开发中的 AI harness。',
+      a: 'Rootz 首先是 the Android AI Harness（开放模型、设备端 AI），也是我们为你自己的 Android 设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz PRO 增加专业工具——日志分析、压缩包管理器、VNC、RDP 等——以及正在开发中的 AI harness。',
     },
     {
-      q: 'Rootz Pro 包含什么？',
-      a: 'Rootz Pro 是 $15 / 365 天的有期限升级：日志分析现已提供，压缩包管理器、VNC、RDP 和 AI harness 将在就绪后陆续推出。它是独立的 1 年期限，可与任何 Guardian Angel 套餐组合——也可单独使用。',
+      q: 'Rootz PRO 包含什么？',
+      a: 'Rootz PRO 是 $15.00 / 365 天的有期限升级：日志分析现已提供，压缩包管理器、VNC、RDP 和 AI harness 将在就绪后陆续推出。它是独立的 1 年期限，可与任何 Guardian Angel 套餐组合——也可单独使用。',
     },
     {
       q: 'Rootz 使用 AI 吗？',

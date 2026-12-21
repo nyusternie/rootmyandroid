@@ -7,7 +7,9 @@
 // HANDOFF-2026-12-17-pricing-makeover.md): the two product sections
 // COLLAPSE into ONE four-card grid, display order [Rootz Lite, Rootz Pro,
 // Guardian Angel Lite, Guardian Angel Pro] (Lite→Pro within each pair) —
-// r.41 prices: $2.50/30d · $15/365d · $5/30d · $30/365d. The two raster
+// 2026-12-21 prices (owner ruling, amends r.41): $2.00/30d · $15.00/365d ·
+// $5.00/30d · $30.00/365d (money format = explicit decimals; tiers LITE/PRO;
+// Rootz presents first and foremost as the Android AI Harness). The two raster
 // Guardian badges are RETIRED: inline SVG marks (shield + halos, drawn on
 // the design tokens) ship IN the makeover doc and land here verbatim; the
 // dictionaries' alt strings remain the aria-label source. Colonel Su stays
@@ -81,7 +83,7 @@ const pricingSchema = {
   <section class="container pb-10">
     <div class="panel free-strip flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 class="m-0">{d.pricing.freeH2Name} <span class="muted free-price text-[1rem] font-normal">$0{d.pricing.freeH2PriceSuffix}</span></h2>
+        <h2 class="m-0">{d.pricing.freeH2Name} <span class="muted free-price text-[1rem] font-normal">$0.00{d.pricing.freeH2PriceSuffix}</span></h2>
         <p class="muted mt-1 max-w-[40rem]">
           {d.pricing.freeText}
         </p>

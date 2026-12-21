@@ -7,20 +7,20 @@
 // List items that render <strong>inline</strong> in the original markup are
 // modeled as { s, t } objects (strong part, rest); plain items are strings.
 const rootz = {
-  metaTitle: 'Rootz — the power-user toolkit for Android',
+  metaTitle: 'Rootz — the Android AI Harness',
   metaDescription:
-    'Rootz is the power-user toolkit for your Android device: profiler, automation, firewall, logs, files, and a real terminal — free, with Pro professional tools at $15/year. Client-side encrypted, with AI assistance in development.',
+    'Rootz is first and foremost the Android AI Harness — open-model, on-device AI — and the power-user toolkit for your Android device: profiler, automation, firewall, logs, files, and a real terminal. Free, with PRO professional tools at $15.00/year. Client-side encrypted.',
   schemaDescription:
-    'The power-user toolkit for Android: profiler, automation, firewall, logs, files, and a real terminal — free, with Pro professional tools and AI assistance in development. Client-side encrypted.',
+    'The Android AI Harness and power-user toolkit for Android: open-model, on-device AI plus profiler, automation, firewall, logs, files, and a real terminal — free, with PRO professional tools. Client-side encrypted.',
   heroH1Before: 'Rootz — your Android, ',
   heroH1Highlight: 'under your command',
   heroH1After: '.',
   heroLede:
-    "Rootz is the power-user toolkit for your own device: everything the stock system hides from you — profiling, automation, logs, firewall, files, and a real terminal — in one place. Everything it syncs is encrypted on your device before it leaves, and AI assistance is being built to explain your device's evidence, never to act behind your back.",
+    "Rootz is first and foremost the Android AI Harness — open-model, on-device AI — and the power-user toolkit for your own device: everything the stock system hides from you — profiling, automation, logs, firewall, files, and a real terminal — in one place. Everything it syncs is encrypted on your device before it leaves, and AI assistance is being built to explain your device's evidence, never to act behind your back.",
   heroDownload: 'Download Rootz',
   heroPlans: 'See plans & pricing',
   heroImgAlt:
-    'Illustration of Colonel Su — the wise green Android robot of Rootz Pro, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz Pro professional tools',
+    'Illustration of Colonel Su — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
   videoH2: 'Watch the film',
   videoP:
     'Ninety seconds of real recordings: the daemon, the pairing, the web terminal, and the guard that keeps the device holder in charge.',
@@ -47,8 +47,8 @@ const rootz = {
     'APK installer',
     'Key mapper',
   ],
-  proH2: 'Rootz Pro — $15 / 365 days',
-  proPBefore: 'Pro unlocks the professional instrument: ',
+  proH2: 'Rootz PRO — $15.00 / 365 days',
+  proPBefore: 'PRO unlocks the professional instrument: ',
   proPStrong: 'Log Analysis',
   proPMid:
     ' today, with the archive manager, VNC, RDP and more rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone. Like every plan here it is a term-limited upgrade: add time whenever you like — no auto-renew, no stored card. Feature packages are being finalized — the lineup on our ',
@@ -143,18 +143,18 @@ const rootz = {
     'Hardware-backed identity helps protect keys and verify selected device properties. Cloud inference still occurs with the named provider and is not executed inside the Android TEE. And because rooted and unlocked devices can fail verified-boot or attestation requirements, Rootz will offer a supported lower-assurance mode — clearly labeled, never silently relabeled as attested.',
   billH2: 'AI usage and billing',
   billP1:
-    'Four separate things will never be blurred together: your Rootz Pro upgrade time, an included AI usage allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you see the feature and task, the provider and model class, the estimated maximum charge, a session spending cap, and your remaining included allowance. During use you see the current charge and remaining budget; the session stops cleanly at the hard cap.',
+    'Four separate things will never be blurred together: your Rootz PRO upgrade time, an included AI usage allowance, additional prepaid inference usage, and BYOK usage you pay directly to your own provider. Before the first charge you see the feature and task, the provider and model class, the estimated maximum charge, a session spending cap, and your remaining included allowance. During use you see the current charge and remaining budget; the session stops cleanly at the hard cap.',
   billPanelStrong: 'Local tools are free. Cloud AI uses your included allowance or prepaid AI usage. No automatic overages.',
   billPanelRest: ' No overdraft, no automatic top-up, and your usage history never contains message or prompt contents.',
   faqH2: 'Frequently asked questions',
   faqs: [
     {
       q: 'What is Rootz?',
-      a: 'Rootz is our power-user toolkit for your own Android device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz Pro adds the professional instruments — Log Analysis, an archive manager, VNC, RDP and more — plus the AI harness now in development.',
+      a: 'Rootz is our power-user toolkit for your own Android device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds the professional instruments — Log Analysis, an archive manager, VNC, RDP and more — plus the AI harness now in development.',
     },
     {
-      q: 'What does Rootz Pro include?',
-      a: 'Rootz Pro is a $15 / 365-day term-limited upgrade: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone.',
+      q: 'What does Rootz PRO include?',
+      a: 'Rootz PRO is a $15.00 / 365-day term-limited upgrade: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone.',
     },
     {
       q: 'Does Rootz use AI?',

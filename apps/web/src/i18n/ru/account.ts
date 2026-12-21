@@ -1,7 +1,7 @@
 // src/i18n/ru/account.ts — русский словарь страницы аккаунта.
 // Контракт — en/account.ts. Формат номера аккаунта, формат кода
 // погашения и названия продуктов (Root My Android, Guardian Angel,
-// Rootz, Rootz Pro) не переводятся.
+// Rootz, Rootz PRO) не переводятся.
 import type en from '../en/account'
 
 const account: typeof en = {
@@ -32,10 +32,10 @@ const account: typeof en = {
   timeNoteB: ' для актуального набора. Оплата прямо ниже — карты обрабатываются через PayPal.',
   planLabel: 'Выберите план',
   plans: [
-    { id: 'monthly', name: 'Guardian Angel Lite', sub: '$5.00 · 30 дней' },
-    { id: 'guardian_pro', name: 'Guardian Angel Pro', sub: '$30.00 · 365 дней' },
-    { id: 'rootz_lite', name: 'Rootz Lite', sub: '$2.50 · 30 дней' },
-    { id: 'rootz_pro', name: 'Rootz Pro', sub: '$15.00 · 365 дней' },
+    { id: 'monthly', name: 'Guardian Angel LITE', sub: '$5.00 · 30 дней' },
+    { id: 'guardian_pro', name: 'Guardian Angel PRO', sub: '$30.00 · 365 дней' },
+    { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 дней' },
+    { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 дней' },
   ],
   checkoutNote:
     'Точная сумма и срок плана задаются на сервере при создании заказа — данные карты никогда не попадают на наши серверы.',

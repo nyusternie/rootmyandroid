@@ -63,20 +63,20 @@ const home: typeof en = {
   gaLiteLi1: '설치된 앱 읽기',
   gaLiteLi2: '메시지 읽기',
   gaLiteLi3: '최대 2대 기기 지원',
-  gaProLi1: 'Lite의 모든 기능',
+  gaProLi1: 'LITE의 모든 기능',
   gaProLi2: '통화 기록 읽기',
   gaProLi3: '사진 및 미디어 보기',
   gaProLi4: '카메라 및 동영상 보기',
   rootzH2: 'Rootz',
   rootzP1:
-    '내 기기를 위한 파워 유저 툴킷. 순정 시스템이 숨기는 모든 것 — 프로파일링, 자동화, 로그, 방화벽, 파일, 그리고 실제 터미널 — 이 한 곳에 있습니다. 무료 버전도 이미 완전한 도구 상자이며, Rootz Pro는 전문가용 도구를 추가합니다.',
+    'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 기기를 위한 파워 유저 툴킷입니다. 순정 시스템이 숨기는 모든 것 — 프로파일링, 자동화, 로그, 방화벽, 파일, 그리고 실제 터미널 — 이 한 곳에 있습니다. 무료 버전도 이미 완전한 도구 상자이며, Rootz PRO는 전문가용 도구를 추가합니다.',
   rootzExplore: 'Rootz 살펴보기',
   rootzDownload: 'Rootz 다운로드',
   rootzNewBefore: '루팅이 처음이신가요? 먼저 ',
   rootzLinkGuide: '루팅 가이드',
   rootzNewEnd: '를 읽어보세요.',
   rootzImgAlt:
-    'Colonel Su 일러스트 — Rootz Pro의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz Pro 전문가용 도구',
+    'Colonel Su 일러스트 — Rootz PRO의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz PRO 전문가용 도구',
   rootzFreeLi1: '시스템 프로파일러',
   rootzFreeLi2: '작업 관리자 및 자동화',
   rootzFreeLi3: 'Logcat 리더',
@@ -101,11 +101,11 @@ const home: typeof en = {
     },
     {
       q: 'Rootz는 무엇인가요?',
-      a: 'Rootz는 내 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz Pro는 현재 로그 분석을 제공하며, AI harness, 아카이브 관리자, VNC, RDP가 곧 추가될 예정입니다.',
+      a: 'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz PRO는 현재 로그 분석을 제공하며, AI harness, 아카이브 관리자, VNC, RDP가 곧 추가될 예정입니다.',
     },
     {
       q: 'Guardian Angel은 무엇인가요?',
-      a: 'Guardian Angel은 저희의 자녀 기기 관리 앱입니다: 자녀의 기기에 직접 설치하고 설정합니다. 무료 버전에는 모든 앱의 단기 사용 통계, DNS 기반 광고 차단, 정리 및 유지 관리가 포함됩니다. Guardian Angel Lite는 설치된 앱 및 메시지 읽기를 추가하고, Pro는 통화 기록, 사진 및 미디어, 카메라 및 동영상을 추가합니다 — Lite는 계정당 최대 2대, Pro는 최대 5대 기기를 지원합니다.',
+      a: 'Guardian Angel은 저희의 자녀 기기 관리 앱입니다: 자녀의 기기에 직접 설치하고 설정합니다. 무료 버전에는 모든 앱의 단기 사용 통계, DNS 기반 광고 차단, 정리 및 유지 관리가 포함됩니다. Guardian Angel LITE는 설치된 앱 및 메시지 읽기를 추가하고, PRO는 통화 기록, 사진 및 미디어, 카메라 및 동영상을 추가합니다 — LITE는 계정당 최대 2대, PRO는 최대 5대 기기를 지원합니다.',
     },
     {
       q: '폰을 스캔하려면 무언가를 설치해야 하나요?',

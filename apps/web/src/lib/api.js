@@ -155,10 +155,14 @@ export function createCryptoCheckout({ accountNumber, plan }) {
 // ONLY GURU purchase rail per owner ruling 2026-12-19): WE render the
 // deposit panel (address + amount + QR via src/scripts/deposit.ts);
 // pay_currency is the coin the customer chooses (server-validated).
-export function createGuruPayment({ accountNumber, pack, payCurrency }) {
+export function createGuruPayment({ accountNumber, amount, payCurrency }) {
+  // Open top-up (owner ruling 2026-12-21): `amount` is integer µGURU,
+  // typed String — the ledger's only representation (never a float);
+  // minimum 1,000,000 = 1.00 GURU = $1.00. Contract:
+  // docs/HANDOFF-2026-12-21-REPLY-guru-topup-wire.md
   return request('/billing/guru/payment', {
     method: 'POST',
-    body: { account_number: accountNumber, pack, pay_currency: payCurrency },
+    body: { account_number: accountNumber, amount, pay_currency: payCurrency },
   })
 }
 

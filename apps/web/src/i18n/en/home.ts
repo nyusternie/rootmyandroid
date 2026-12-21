@@ -67,20 +67,20 @@ const home = {
   gaLiteLi1: 'Read installed apps',
   gaLiteLi2: 'Read messages',
   gaLiteLi3: 'Cover up to 2 devices',
-  gaProLi1: 'Everything in Lite',
+  gaProLi1: 'Everything in LITE',
   gaProLi2: 'Read call logs',
   gaProLi3: 'View photos & media',
   gaProLi4: 'View camera & video',
   rootzH2: 'Rootz',
   rootzP1:
-    'The power-user toolkit for your own device. Everything the stock system hides from you — profiling, automation, logs, firewall, files, and a real terminal — in one place. The free tier is already a full toolbox; Rootz Pro adds the professional instruments.',
+    'The power-user toolkit for your own device. Everything the stock system hides from you — profiling, automation, logs, firewall, files, and a real terminal — in one place. The free tier is already a full toolbox; Rootz PRO adds the professional instruments.',
   rootzExplore: 'Explore Rootz',
   rootzDownload: 'Download Rootz',
   rootzNewBefore: 'New to rooting? Read the ',
   rootzLinkGuide: 'rooting guide',
   rootzNewEnd: ' first.',
   rootzImgAlt:
-    'Illustration of Colonel Su — the wise green Android robot of Rootz Pro, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz Pro professional tools',
+    'Illustration of Colonel Su — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
   rootzFreeLi1: 'System profiler',
   rootzFreeLi2: 'Task manager & automation',
   rootzFreeLi3: 'Logcat reader',
@@ -107,11 +107,11 @@ const home = {
     },
     {
       q: 'What is Rootz?',
-      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz Pro adds Log Analysis today, with an AI harness, an archive manager, VNC, and RDP coming soon.',
+      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds Log Analysis today, with an AI harness, an archive manager, VNC, and RDP coming soon.',
     },
     {
       q: 'What is Guardian Angel?',
-      a: "Guardian Angel is our parental device-management app: you install and configure it on your child's device yourself. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance. Guardian Angel Lite adds reading installed apps and messages; Pro adds call logs, photos & media, and camera & video — Lite covers up to 2 devices per account, Pro up to 5.",
+      a: "Guardian Angel is our parental device-management app: you install and configure it on your child's device yourself. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance. Guardian Angel LITE adds reading installed apps and messages; PRO adds call logs, photos & media, and camera & video — LITE covers up to 2 devices per account, PRO up to 5.",
     },
     {
       q: 'Do I need to install anything to scan my phone?',

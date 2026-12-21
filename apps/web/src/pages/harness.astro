@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: 'What does the Harness need?',
-    a: 'An active Rootz Lite or Rootz Pro term. The Harness registry, the on-device model chat, and the agent runtime are Rootz features — they never draw GURU. The remote Gurus (Sage, The Elder) are separate and are billed per turn in GURU.',
+    a: 'An active Rootz LITE or Rootz PRO term. The Harness registry, the on-device model chat, and the agent runtime are Rootz features — they never draw GURU. The remote Gurus (Sage, The Elder) are separate and are billed per turn in GURU.',
   },
 ]
 
@@ -109,7 +109,7 @@ const faqSchema = {
 
 <Base
   title="Harness — the Rootz on-device AI agent"
-  description="See the Rootz harness on your Android device: runtime, model, 4-bit quantization, memory budget, and sync status. Read-only, account-synced, and no prompts leave the device. Included with Rootz Lite or Pro."
+  description="See the Rootz harness on your Android device: runtime, model, 4-bit quantization, memory budget, and sync status. Read-only, account-synced, and no prompts leave the device. Included with Rootz LITE or PRO."
   banner
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -191,14 +191,14 @@ const faqSchema = {
         </div>
         <p class="small faint m-0">
           The Harness and its on-device AI are included with an active
-          Rootz Lite or Rootz Pro term. On-device inference never uses GURU.
+          Rootz LITE or Rootz PRO term. On-device inference never uses GURU.
         </p>
       </div>
       <p id="sync-status" class="text-body text-[1.15rem]">
         Sample snapshot loaded. Enter an account number to sync a real device.
       </p>
       <p id="plan-required" class="mb-0 hidden">
-        The Harness is included with an active Rootz Lite or Rootz Pro term —
+        The Harness is included with an active Rootz LITE or Rootz PRO term —
         it is not sold separately. Add one to use the on-device AI.
         <a class="btn btn-primary mt-2" href="/pricing">See Rootz plans</a>
       </p>
@@ -520,7 +520,7 @@ const faqSchema = {
           The heartbeat tool posts the snapshot to
           <code>POST /v1/harness/heartbeat</code> with the account number,
           relay device id, and the registry payload. The Harness is included
-          with an active Rootz Lite or Rootz Pro term — on-device inference
+          with an active Rootz LITE or Rootz PRO term — on-device inference
           never uses GURU.
         </li>
         <li class="mb-3">

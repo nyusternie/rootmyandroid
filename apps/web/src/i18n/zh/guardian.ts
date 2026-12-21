@@ -5,9 +5,9 @@ import type en from '../en/guardian'
 const guardian: typeof en = {
   metaTitle: 'Guardian Angel —— Android 家长设备管理',
   metaDescription:
-    'Guardian Angel 是隐私优先的家长设备管理应用：使用统计、广告拦截，以及 Lite（$5/30 天）和 Pro（$30/365 天）的消息/通话记录监控。客户端加密；AI 摘要正在开发中。',
+    'Guardian Angel 是隐私优先的家长设备管理应用：使用统计、广告拦截，以及 LITE（$5.00/30 天）和 PRO（$30.00/365 天）的消息/通话记录监控。客户端加密；AI 摘要正在开发中。',
   schemaDescription:
-    '为你的家庭提供家长设备管理：使用统计、广告拦截，以及 Pro 最多 5 台（Lite 2 台）设备的消息、通话记录和媒体监控——客户端加密，AI 活动摘要正在开发中。',
+    '为你的家庭提供家长设备管理：使用统计、广告拦截，以及 PRO 最多 5 台（LITE 2 台）设备的消息、通话记录和媒体监控——客户端加密，AI 活动摘要正在开发中。',
   heroH1Before: 'Guardian Angel —— ',
   heroH1Highlight: '守护他们',
   heroH1After: '，而不必监视一切。',
@@ -27,28 +27,28 @@ const guardian: typeof en = {
   tiers: [
     {
       name: 'Guardian Angel FREE',
-      price: '$0',
+      price: '$0.00',
       per: '永久',
       features: ['每个应用的短期使用统计', '基于 DNS 的广告拦截', '清理与维护'],
     },
     {
       name: 'Guardian Angel LITE',
-      price: '$5',
+      price: '$5.00',
       per: '30 天',
       features: ['读取已安装的应用', '读取消息', '72 小时加密云端备份（5 GB）', '最多覆盖 2 台设备', '每次充值 30 天——随时加时'],
     },
     {
       name: 'Guardian Angel PRO',
-      price: '$30',
+      price: '$30.00',
       per: '365 天',
       features: [
-        '包含 Guardian Angel Lite 全部功能',
+        '包含 Guardian Angel LITE 全部功能',
         '读取通话记录',
         '查看照片与媒体',
         '查看相机与视频',
         '永久加密云端备份（5 GB）',
         '每次充值 365 天——随时加时',
-        '随时在 Lite 与 Pro 之间切换',
+        '随时在 LITE 与 PRO 之间切换',
       ],
     },
   ],
@@ -118,15 +118,15 @@ const guardian: typeof en = {
   faqs: [
     {
       q: 'Guardian Angel 是什么？',
-      a: 'Guardian Angel 是我们的家长设备管理应用：你在孩子的设备上自行安装并配置，它向你的私密账户汇报。免费版包含每个应用的短期使用统计、基于 DNS 的广告拦截，以及清理与维护；Lite 和 Pro 增加消息、应用、通话记录和媒体可见性——Lite 最多 2 台设备，Pro 最多 5 台。',
+      a: 'Guardian Angel 是我们的家长设备管理应用：你在孩子的设备上自行安装并配置，它向你的私密账户汇报。免费版包含每个应用的短期使用统计、基于 DNS 的广告拦截，以及清理与维护；LITE 和 PRO 增加消息、应用、通话记录和媒体可见性——LITE 最多 2 台设备，PRO 最多 5 台。',
     },
     {
       q: '需要邮箱或账户吗？',
       a: '无需邮箱、无需密码——账户是随机生成的 16 位数字，号码本身就是凭证。你和孩子的任何信息都不会与姓名、地址或电话号码绑定。',
     },
     {
-      q: 'Lite 和 Pro 套餐包含什么？',
-      a: 'Lite（$5 / 30 天）读取已安装的应用和消息，每个账户最多覆盖 2 台设备。Pro（$30 / 365 天）增加通话记录、照片与媒体、相机与视频，以及每个账户最多 5 台设备。两者都是有期限的升级——不自动续费、不保存银行卡——并且可以随时在 Lite 与 Pro 之间切换。',
+      q: 'LITE 和 PRO 套餐包含什么？',
+      a: 'LITE（$5.00 / 30 天）读取已安装的应用和消息，每个账户最多覆盖 2 台设备。PRO（$30.00 / 365 天）增加通话记录、照片与媒体、相机与视频，以及每个账户最多 5 台设备。两者都是有期限的升级——不自动续费、不保存银行卡——并且可以随时在 LITE 与 PRO 之间切换。',
     },
     {
       q: '谁能读取我孩子的消息和照片？',

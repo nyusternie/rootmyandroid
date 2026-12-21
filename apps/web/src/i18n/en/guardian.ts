@@ -6,10 +6,10 @@
 const guardian = {
   metaTitle: 'Guardian Angel — parental device management for Android',
   metaDescription:
-    'Guardian Angel is the privacy-first parental device-management app: usage stats, ad blocking, and message/call-log monitoring on Lite ($5/30 days) and Pro ($30/365 days). Client-side encrypted; AI summaries in development.',
+    'Guardian Angel is the privacy-first parental device-management app: usage stats, ad blocking, and message/call-log monitoring on LITE ($5.00/30 days) and PRO ($30.00/365 days). Client-side encrypted; AI summaries in development.',
   // SoftwareApplication JSON-LD description (mirrors the visible copy).
   schemaDescription:
-    'Parental device management for your family: usage statistics, ad blocking, and message, call-log, and media monitoring for up to 5 devices on Pro (2 on Lite) — client-side encrypted, with AI activity summaries in development.',
+    'Parental device management for your family: usage statistics, ad blocking, and message, call-log, and media monitoring for up to 5 devices on PRO (2 on LITE) — client-side encrypted, with AI activity summaries in development.',
   heroH1Before: 'Guardian Angel — ',
   heroH1Highlight: 'watch over them',
   heroH1After: ', without watching everything.',
@@ -29,7 +29,7 @@ const guardian = {
   tiers: [
     {
       name: 'Guardian Angel FREE',
-      price: '$0',
+      price: '$0.00',
       per: 'forever',
       features: [
         'Short-term usage statistics of every app',
@@ -39,7 +39,7 @@ const guardian = {
     },
     {
       name: 'Guardian Angel LITE',
-      price: '$5',
+      price: '$5.00',
       per: '30 days',
       features: [
         'Read installed apps',
@@ -51,16 +51,16 @@ const guardian = {
     },
     {
       name: 'Guardian Angel PRO',
-      price: '$30',
+      price: '$30.00',
       per: '365 days',
       features: [
-        'Everything in Guardian Angel Lite',
+        'Everything in Guardian Angel LITE',
         'Read call logs',
         'View photos & media',
         'View camera & video',
         'Permanent encrypted cloud backups (5 GB)',
         '365 days per top-up — add time anytime',
-        'Switch between Lite and Pro anytime',
+        'Switch between LITE and PRO anytime',
       ],
     },
   ],
@@ -131,15 +131,15 @@ const guardian = {
   faqs: [
     {
       q: 'What is Guardian Angel?',
-      a: 'Guardian Angel is our parental device-management app: you install and configure it on your child\'s device yourself, and it reports back to your private account. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance; Lite and Pro add message, app, call-log, and media visibility for up to 2 devices on Lite, 5 on Pro.',
+      a: 'Guardian Angel is our parental device-management app: you install and configure it on your child\'s device yourself, and it reports back to your private account. The free tier includes short-term usage statistics of every app, a DNS-based ad blocker, and cleanup and maintenance; LITE and PRO add message, app, call-log, and media visibility for up to 2 devices on LITE, 5 on PRO.',
     },
     {
       q: 'Do I need an email or an account?',
       a: 'No email and no password — accounts are random 16-digit numbers, and the number itself is the credential. Nothing about you or your child is tied to a name, an address, or a phone number.',
     },
     {
-      q: 'What do the Lite and Pro plans include?',
-      a: 'Lite ($5 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. Pro ($30 / 365 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are term-limited upgrades — no auto-renew, no stored card — and you can switch between Lite and Pro anytime.',
+      q: 'What do the LITE and PRO plans include?',
+      a: 'LITE ($5.00 / 30 days) reads installed apps and reads messages, covering up to 2 devices per account. PRO ($30.00 / 365 days) adds call logs, photos & media, camera & video, and up to 5 devices per account. Both are term-limited upgrades — no auto-renew, no stored card — and you can switch between LITE and PRO anytime.',
     },
     {
       q: 'Who can read my child\u2019s messages and photos?',

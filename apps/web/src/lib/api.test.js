@@ -86,12 +86,12 @@ describe('api client', () => {
     expect(res.data.invoice_url).toContain('https://')
   })
 
-  it('createGuruPayment posts pack + account + coin to the GURU whitelabel rail', async () => {
+  it('createGuruPayment posts the open-top-up µGURU amount + account + coin to the GURU whitelabel rail', async () => {
     fetch.mockImplementation(() => jsonResponse(200, { payment_id: '77', pay_address: 'Xxxx1234' }))
-    const res = await createGuruPayment({ accountNumber: '1', pack: 'guru_30', payCurrency: 'dash' })
+    const res = await createGuruPayment({ accountNumber: '1', amount: '2500000', payCurrency: 'ltc' })
     const [url, init] = fetch.mock.calls[0]
     expect(url).toBe(`${BASE}/billing/guru/payment`)
-    expect(JSON.parse(init.body)).toEqual({ account_number: '1', pack: 'guru_30', pay_currency: 'dash' })
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', amount: '2500000', pay_currency: 'ltc' })
     expect(res.data.payment_id).toBe('77')
   })
 

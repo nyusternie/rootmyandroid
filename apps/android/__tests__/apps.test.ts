@@ -921,9 +921,9 @@ test('formatPlanDays renders one line per active plan, catalog order', () => {
     rootzProDays: 365,
   });
   expect(multi).toEqual([
-    { label: 'Guardian Angel Lite', value: '30 days' },
-    { label: 'Guardian Angel Pro', value: '365 days' },
-    { label: 'Rootz Pro', value: '365 days' },
+    { label: 'Guardian Angel LITE', value: '30 days' },
+    { label: 'Guardian Angel PRO', value: '365 days' },
+    { label: 'Rootz PRO', value: '365 days' },
   ]);
   const single = formatPlanDays({
     guardianLiteDays: 0,
@@ -931,7 +931,7 @@ test('formatPlanDays renders one line per active plan, catalog order', () => {
     rootzLiteDays: 0,
     rootzProDays: 365,
   });
-  expect(single).toEqual([{ label: 'Rootz Pro', value: '365 days' }]); // the owner-confirmed web rendering
+  expect(single).toEqual([{ label: 'Rootz PRO', value: '365 days' }]); // the owner-confirmed web rendering
   expect(
     formatPlanDays({ guardianLiteDays: 0, guardianProDays: 0, rootzLiteDays: 0, rootzProDays: 0 }),
   ).toEqual([]); // no active plan → honest empty, never a fake

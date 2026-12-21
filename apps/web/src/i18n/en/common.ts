@@ -2,9 +2,9 @@
 // header, footer, language switcher, sitewide default meta. This file's
 // shape is the contract for all other locales (typed `typeof en` there).
 // GLOSSARY — never translate: brand & product names (Root My Android,
-// Guardian Angel, Rootz, Gurus), plan names (Free / Lite / Pro),
+// Guardian Angel, Rootz, Gurus), plan names (Free / LITE / PRO),
 // third-party names (Magisk, TWRP, GrapheneOS…), technical commands/paths,
-// and all prices ($5 / $15 — AGENTS.md pricing table). Link anchor texts
+// and all prices ($5.00 / $15.00 — AGENTS.md pricing table). Link anchor texts
 // and feature descriptions DO get translated.
 const common = {
   // Sitewide fallback <meta name="description"> (Base.astro default).

@@ -22,7 +22,7 @@ const scriptMsgs =
     ? {}
     : {
         'data-err-no-account': d.guru.errNoAccount,
-        'data-err-pack': d.guru.errPack,
+        'data-err-amount': d.guru.errAmount,
         'data-err-coin': d.guru.errCoin,
         'data-err-payment': d.guru.errPayment,
         'data-err-network': d.guru.errNetwork,
@@ -52,29 +52,19 @@ const scriptMsgs =
     </div>
 
     <div id="purchase" hidden>
-      <h2 class="mt-8 mb-2">{d.guru.packsH2}</h2>
-      <div class="grid gap-3 min-[720px]:grid-cols-3">
-        <label class="panel flex cursor-pointer items-center gap-3 p-4">
-          <input type="radio" name="pack" value="guru_5" checked />
-          <span>
-            <strong>{d.guru.pack5}</strong><br />
-            <span class="small muted">{d.guru.pack5Sub}</span>
-          </span>
-        </label>
-        <label class="panel flex cursor-pointer items-center gap-3 p-4">
-          <input type="radio" name="pack" value="guru_20" />
-          <span>
-            <strong>{d.guru.pack20}</strong><br />
-            <span class="small muted">{d.guru.pack20Sub}</span>
-          </span>
-        </label>
-        <label class="panel flex cursor-pointer items-center gap-3 p-4">
-          <input type="radio" name="pack" value="guru_30" />
-          <span>
-            <strong>{d.guru.pack30}</strong><br />
-            <span class="small muted">{d.guru.pack30Sub}</span>
-          </span>
-        </label>
+      <h2 class="mt-8 mb-2">{d.guru.topUpH2}</h2>
+      <div class="panel p-4">
+        <label class="block" for="amount-input">{d.guru.amountLabel}</label>
+        <input
+          id="amount-input"
+          class="max-w-[12rem]"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={d.guru.amountPlaceholder}
+        />
+        <p class="small faint mb-0">{d.guru.amountHint}</p>
       </div>
 
       <h2 class="mt-8 mb-2">{d.guru.payH2}</h2>
@@ -89,7 +79,7 @@ const scriptMsgs =
           inputmode="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="dash"
+          placeholder="ltc"
         />
         <p class="small faint mb-0">{d.guru.coinHint}</p>
       </div>

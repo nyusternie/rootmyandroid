@@ -527,12 +527,12 @@ document.addEventListener('DOMContentLoaded', () => {
           'muted',
         )
       } else if (harness.status === 402) {
-        // r.102 FINAL: the harness routes are Rootz Lite/Pro-gated. The 402
+        // r.102 FINAL: the harness routes are Rootz LITE/PRO-gated. The 402
         // plan_required answer is its own state — the sample/audit fallback
         // is 404-only (the 402/404 distinction is load-bearing per the api
         // route contract), and the visitor gets a /pricing CTA.
         setStatus(
-          'This account needs an active Rootz Lite or Rootz Pro term to use the Harness.',
+          'This account needs an active Rootz LITE or Rootz PRO term to use the Harness.',
           'warn',
         )
         planRequiredEl.classList.remove('hidden')

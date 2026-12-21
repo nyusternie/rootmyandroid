@@ -1,16 +1,28 @@
 // src/scripts/guru.ts — /guru purchase flow (framework-free). Reads the
 // signed-in account number from localStorage (r.67 — this page never
-// collects one) and posts the chosen pack to the CRYPTO-ONLY whitelabel
-// rail (owner ruling 2026-12-19): /v1/billing/guru/payment → the shared
-// DepositPanel renders the address + QR (src/scripts/deposit.ts), polled
-// to 'finished'. The hosted NOWPayments invoice page is never surfaced
-// (white-label ruling; NOWPayments is crypto-only — no card rail exists
-// on NOWPayments, cards are PayPal-only on /account).
+// collects one) and posts the OPEN TOP-UP amount (owner ruling
+// 2026-12-21: NO packs — any amount, minimum 1.00 GURU / $1.00) to the
+// CRYPTO-ONLY whitelabel rail (owner ruling 2026-12-19):
+// /v1/billing/guru/payment → the shared DepositPanel renders the address +
+// QR (src/scripts/deposit.ts), polled to 'finished'. The hosted NOWPayments
+// invoice page is never surfaced (white-label ruling; NOWPayments is
+// crypto-only — no card rail exists on NOWPayments, cards are PayPal-only
+// on /account).
+// WIRE: the amount travels as integer µGURU typed String (the ledger's only
+// representation — never a float; 1 µGURU = 1,000 nUSD, so $1.00 = 1,000,000
+// µGURU = 100 cents × 10,000). Contract ask to the api lane:
+// docs/HANDOFF-2026-12-21-REPLY-guru-topup-wire.md — POST /v1/billing/guru/
+// payment accepts { account_number, amount, pay_currency } where amount is
+// a µGURU integer string with a server-enforced minimum of 1000000 (1.00
+// GURU). Until the api lane ships the amount-parameterized surface, this
+// page fails HONESTLY (the route answers invalid_pack/400 and the notice
+// copy shows) — the plan-crypto-entry precedent.
 // Graceful degradation: a 502/503 from the rail renders the notice copy —
 // the page never pretends a rail is down when it is up, or up when it is
 // down. Runtime error strings come from the data-err-* attributes on
 // non-English locales (Pay.astro pattern); English fallbacks live here.
 import { createGuruPayment } from '../lib/api.js'
+import { amountMicroGuru } from '../lib/micro-usd'
 import { initDepositPanel, type DepositData } from './deposit'
 
 function $<T extends HTMLElement>(id: string): T {
@@ -22,6 +34,7 @@ function $<T extends HTMLElement>(id: string): T {
 const signedOut = $<HTMLDivElement>('signed-out')
 const purchase = $<HTMLDivElement>('purchase')
 const errorBox = $<HTMLDivElement>('error')
+const amountInput = $<HTMLInputElement>('amount-input')
 const coinInput = $<HTMLInputElement>('coin-input')
 const buyBtn = $<HTMLButtonElement>('buy')
 
@@ -48,10 +61,10 @@ function showNotice(msg: string): void {
   errorBox.hidden = true
 }
 
-function selectedPack(): string {
-  const el = document.querySelector<HTMLInputElement>('input[name="pack"]:checked')
-  return el?.value ?? ''
-}
+// The open-top-up amount (owner ruling 2026-12-21) parses through the
+// pure, fixture-pinned converter in lib/micro-usd.ts (amountMicroGuru):
+// USD decimal → integer cents → integer µGURU string, minimum 1.00 GURU
+// ($1.00); '' = invalid or below the minimum and the purchase is refused.
 
 // r.67: the account number is the /account page's sign-in state, persisted
 // in localStorage — this page only reads it.
@@ -70,9 +83,9 @@ async function buy(): Promise<void> {
     showError(errText('errNoAccount', 'No account number found on this device. Sign in on the account page first.'))
     return
   }
-  const pack = selectedPack()
-  if (!pack) {
-    showError(errText('errPack', 'Choose a pack first.'))
+  const amount = amountMicroGuru(amountInput.value)
+  if (!amount) {
+    showError(errText('errAmount', 'Enter a top-up amount of at least $1.00 (e.g. 2.50).'))
     return
   }
   buyBtn.disabled = true
@@ -81,13 +94,13 @@ async function buy(): Promise<void> {
   try {
     const payCurrency = coinInput.value.trim().toLowerCase()
     if (!/^[a-z0-9]{2,20}$/.test(payCurrency)) {
-      showError(errText('errCoin', 'Enter the coin you will send, e.g. dash.'))
+      showError(errText('errCoin', 'Enter the coin you will send, e.g. ltc.'))
       return
     }
-    const res = await createGuruPayment({ accountNumber, pack, payCurrency })
+    const res = await createGuruPayment({ accountNumber, amount, payCurrency })
     const data = res.data
     if (res.ok && data?.payment_id && data?.pay_address) {
-      window.rmaEvent?.('guru_checkout', { pack, rail: 'crypto' })
+      window.rmaEvent?.('guru_checkout', { amount, rail: 'crypto' })
       panel.showDeposit({
         payment_id: String(data.payment_id),
         pay_address: String(data.pay_address),

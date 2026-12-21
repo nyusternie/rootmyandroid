@@ -195,10 +195,10 @@ internal class RelayDaemon(
             PostOutcome.DeviceDropped ->
                 return park(DROPPED_MESSAGE)
             // 402 plan_required is PERMANENT until a Rootz plan is bought
-            // (r.102: the relay is a Rootz Lite/Pro surface) — park, never
+            // (r.102: the relay is a Rootz LITE/PRO surface) — park, never
             // loop (the pair-loop incident, 2026-12-21).
             PostOutcome.PlanRequired ->
-                return park("relay: this account has no Rootz plan — the relay needs Rootz Lite or Rootz Pro (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
+                return park("relay: this account has no Rootz plan — the relay needs Rootz LITE or Rootz PRO (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
             // 404 on the pair call = account_not_found: a mistyped
             // 16-digit number is permanent until re-entered — park, never
             // loop (2,356 infinite-retry events in 48h).
@@ -236,7 +236,7 @@ internal class RelayDaemon(
             // The challenge's 402 means the plan ENDED since pairing
             // (the pair marker exists) — same permanent class, its own copy.
             PostOutcome.PlanRequired ->
-                return park("relay: this account's Rootz plan ended — the relay needs Rootz Lite or Rootz Pro (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
+                return park("relay: this account's Rootz plan ended — the relay needs Rootz LITE or Rootz PRO (upgrade at rootmyandroid.com/account, then Disconnect and re-enter your number)")
             // Unreachable from this call (the challenge maps 404 to
             // DeviceDropped above), but the sealed when must be exhaustive —
             // and if the API ever answers differently, parking beats looping.

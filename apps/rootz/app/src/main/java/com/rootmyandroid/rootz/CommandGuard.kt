@@ -235,7 +235,7 @@ private val RULES = listOf(
         v == "rootzd" && t.getOrNull(1) == "privacy" && t.getOrNull(2) == "set"
     },
     Rule(Risk.CAUTION, "reboot", "REBOOTS the device (or into a named mode).") { _, v -> v == "reboot" },
-    Rule(Risk.CAUTION, "logcat -c", "CLEARS the log buffer — destroys log evidence Rootz Pro Log Analysis relies on.") { t, v ->
+    Rule(Risk.CAUTION, "logcat -c", "CLEARS the log buffer — destroys log evidence Rootz PRO Log Analysis relies on.") { t, v ->
         v == "logcat" && t.drop(1).any { it == "-c" || it == "--clear" }
     },
     Rule(Risk.CAUTION, "input", "INJECTS keys/taps into the foreground app — acts on YOUR behalf in whatever is open.") { _, v -> v == "input" },

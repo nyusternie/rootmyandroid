@@ -1206,7 +1206,7 @@ export function parseAccountState(body: unknown): AccountState | null {
 }
 
 /** Per-plan day lines for the Account screen (owner-confirmed web
- * rendering 2026-12-20: one line per active plan, "Rootz Pro — 365
+ * rendering 2026-12-20: one line per active plan, "Rootz PRO — 365
  * days"). Active plans only, catalog order; [] when no plan is active —
  * the UI renders its honest empty state, never a fake. */
 export function formatPlanDays(
@@ -1217,13 +1217,13 @@ export function formatPlanDays(
 ): { label: string; value: string }[] {
   const lines: { label: string; value: string }[] = [];
   if (st.guardianLiteDays > 0)
-    lines.push({ label: 'Guardian Angel Lite', value: `${st.guardianLiteDays} days` });
+    lines.push({ label: 'Guardian Angel LITE', value: `${st.guardianLiteDays} days` });
   if (st.guardianProDays > 0)
-    lines.push({ label: 'Guardian Angel Pro', value: `${st.guardianProDays} days` });
+    lines.push({ label: 'Guardian Angel PRO', value: `${st.guardianProDays} days` });
   if (st.rootzLiteDays > 0)
-    lines.push({ label: 'Rootz Lite', value: `${st.rootzLiteDays} days` });
+    lines.push({ label: 'Rootz LITE', value: `${st.rootzLiteDays} days` });
   if (st.rootzProDays > 0)
-    lines.push({ label: 'Rootz Pro', value: `${st.rootzProDays} days` });
+    lines.push({ label: 'Rootz PRO', value: `${st.rootzProDays} days` });
   return lines;
 }
 

@@ -4,7 +4,7 @@
 // overflow rationale (an Int balance caps at $2,147.48 — strings must
 // survive far beyond float/Int precision unchanged).
 import { describe, expect, it } from 'vitest'
-import { formatMicroUsd } from './micro-usd'
+import { amountMicroGuru, formatMicroUsd } from './micro-usd'
 
 describe('formatMicroUsd', () => {
   it('formats the ledger examples', () => {
@@ -28,5 +28,31 @@ describe('formatMicroUsd', () => {
     expect(formatMicroUsd('12.5')).toBe('0')
     expect(formatMicroUsd('-5')).toBe('0')
     expect(formatMicroUsd('abc')).toBe('0')
+  })
+})
+
+describe('amountMicroGuru (open top-up, owner ruling 2026-12-21)', () => {
+  it('converts USD decimals to integer µGURU strings', () => {
+    expect(amountMicroGuru('1.00')).toBe('1000000')
+    expect(amountMicroGuru('1.01')).toBe('1010000') // 1 cent = 10,000 µGURU
+    expect(amountMicroGuru('2.50')).toBe('2500000')
+    expect(amountMicroGuru('20')).toBe('20000000')
+    expect(amountMicroGuru('$5.00')).toBe('5000000') // a leading $ is tolerated
+    expect(amountMicroGuru(' 12.34 ')).toBe('12340000')
+  })
+
+  it('enforces the 1.00 GURU ($1.00) minimum — below is refused', () => {
+    expect(amountMicroGuru('0.99')).toBe('')
+    expect(amountMicroGuru('0.01')).toBe('') // 1 cent converts (10,000 µGURU) but sits under the minimum
+    expect(amountMicroGuru('0')).toBe('')
+    expect(amountMicroGuru('')).toBe('')
+  })
+
+  it('fail-closes on junk — never invents an amount', () => {
+    expect(amountMicroGuru('abc')).toBe('')
+    expect(amountMicroGuru('1.234')).toBe('') // 3+ decimals: not money
+    expect(amountMicroGuru('-5')).toBe('')
+    expect(amountMicroGuru('1e5')).toBe('')
+    expect(amountMicroGuru('9999999')).toBe('') // 7+ whole digits: out of range
   })
 })

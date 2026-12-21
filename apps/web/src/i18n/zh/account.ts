@@ -1,6 +1,6 @@
 // src/i18n/zh/account.ts — 中文（简体）账户页词典。契约见
 // en/account.ts。账户号码格式与产品名（Root My Android、
-// Guardian Angel、Rootz、Rootz Pro）不翻译。
+// Guardian Angel、Rootz、Rootz PRO）不翻译。
 import type en from '../en/account'
 
 const account: typeof en = {
@@ -31,10 +31,10 @@ const account: typeof en = {
   timeNoteB: '了解当前产品。下方即可直接结算——银行卡支付通过 PayPal 进行。',
   planLabel: '选择方案',
   plans: [
-    { id: 'monthly', name: 'Guardian Angel Lite', sub: '$5.00 · 30 天' },
-    { id: 'guardian_pro', name: 'Guardian Angel Pro', sub: '$30.00 · 365 天' },
-    { id: 'rootz_lite', name: 'Rootz Lite', sub: '$2.50 · 30 天' },
-    { id: 'rootz_pro', name: 'Rootz Pro', sub: '$15.00 · 365 天' },
+    { id: 'monthly', name: 'Guardian Angel LITE', sub: '$5.00 · 30 天' },
+    { id: 'guardian_pro', name: 'Guardian Angel PRO', sub: '$30.00 · 365 天' },
+    { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 天' },
+    { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 天' },
   ],
   checkoutNote:
     '订单创建时，确切的方案金额与期限由服务端设定——银行卡信息永远不会经过我们的服务器。',

@@ -1,6 +1,6 @@
 // src/i18n/ko/account.ts — 한국어 계정 페이지 사전. 계약은
 // en/account.ts. 계정 번호 형식, 교환 코드 형식 및 제품명(Root My
-// Android, Guardian Angel, Rootz, Rootz Pro)은 번역하지 않는다.
+// Android, Guardian Angel, Rootz, Rootz PRO)은 번역하지 않는다.
 import type en from '../en/account'
 
 const account: typeof en = {
@@ -31,10 +31,10 @@ const account: typeof en = {
   timeNoteB: ' 페이지에서 현재 구성을 확인하세요. 바로 아래에서 결제하세요 — 카드 결제는 PayPal을 통해 처리됩니다.',
   planLabel: '요금제 선택',
   plans: [
-    { id: 'monthly', name: 'Guardian Angel Lite', sub: '$5.00 · 30일' },
-    { id: 'guardian_pro', name: 'Guardian Angel Pro', sub: '$30.00 · 365일' },
-    { id: 'rootz_lite', name: 'Rootz Lite', sub: '$2.50 · 30일' },
-    { id: 'rootz_pro', name: 'Rootz Pro', sub: '$15.00 · 365일' },
+    { id: 'monthly', name: 'Guardian Angel LITE', sub: '$5.00 · 30일' },
+    { id: 'guardian_pro', name: 'Guardian Angel PRO', sub: '$30.00 · 365일' },
+    { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30일' },
+    { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365일' },
   ],
   checkoutNote:
     '주문 생성 시 정확한 요금제 금액과 기간은 서버에서 설정됩니다 — 카드 정보는 절대 당사 서버를 거치지 않습니다.',

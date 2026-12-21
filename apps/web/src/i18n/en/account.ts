@@ -1,6 +1,6 @@
 // src/i18n/en/account.ts — English (default locale) account-page dictionary.
 // Contract for zh/ru/ko (typed `typeof en`). Account numbers
-// and product names (Root My Android, Guardian Angel, Rootz, Rootz Pro) are
+// and product names (Root My Android, Guardian Angel, Rootz, Rootz PRO) are
 // never translated (AGENTS.md glossary). Keys with split segments
 // (leadPre/Is/Post, devFup*, timeNote*) exist because inline links and the
 // <em> stay in the markup — the same split-key pattern as home.ts.
@@ -36,10 +36,10 @@ const account = {
   timeNoteB: ' for the current lineup. Checkout below — card payments run through PayPal.',
   planLabel: 'Choose a plan',
   plans: [
-    { id: 'monthly', name: 'Guardian Angel Lite', sub: '$5.00 · 30 days' },
-    { id: 'guardian_pro', name: 'Guardian Angel Pro', sub: '$30.00 · 365 days' },
-    { id: 'rootz_lite', name: 'Rootz Lite', sub: '$2.50 · 30 days' },
-    { id: 'rootz_pro', name: 'Rootz Pro', sub: '$15.00 · 365 days' },
+    { id: 'monthly', name: 'Guardian Angel LITE', sub: '$5.00 · 30 days' },
+    { id: 'guardian_pro', name: 'Guardian Angel PRO', sub: '$30.00 · 365 days' },
+    { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 days' },
+    { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 days' },
   ],
   checkoutNote:
     'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
