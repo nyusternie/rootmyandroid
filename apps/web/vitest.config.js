@@ -15,6 +15,16 @@ export default defineConfig({
       reporter: ['text', 'lcov'],
       reportsDirectory: './coverage',
       include: ['src/lib/**', 'src/scripts/**'],
+      // Phase 0 floor + Phase 1 ratchet (coverage plan, admin handoff
+      // 2026-12-21, docs receipt in the admin repo; owner order: 18%
+      // was ENTIRELY UNACCEPTABLE — target above 80%, then 90%). The floor
+      // is the honest measured level of the last delivered phase —
+      // Phase 0 set 18/18 (the 2026-12-21 baseline); Phase 1 (lib
+      // stragglers: harness-relay 293 lines → 100%) delivered 23.13%
+      // lines / 81.18% functions and raised the floor to 23/80 in the same
+      // commit. RATCHET RULE: every phase raises the floor to its
+      // delivered level, NEVER lowers it; never delete a test to go green.
+      thresholds: { lines: 23, functions: 80 },
     },
   },
 })
