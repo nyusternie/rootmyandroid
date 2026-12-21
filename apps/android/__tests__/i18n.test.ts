@@ -9,14 +9,15 @@
 
 import { initI18n, interpolate, resolveLocale, setI18nLocaleForTests, t } from '../i18n';
 import { en } from '../i18n/en';
+import { es } from '../i18n/es';
 import { planCatalog } from '../shared';
 
 describe('resolveLocale', () => {
   it('maps regional identifiers to the language key', () => {
-    expect(resolveLocale('es-ES')).toBe('en'); // 'es' not registered yet — English until it lands
-    expect(resolveLocale('es_MX')).toBe('en');
+    expect(resolveLocale('es-ES')).toBe('es'); // registered 2026-12-21 evening
+    expect(resolveLocale('es_MX')).toBe('es');
     expect(resolveLocale('en-US')).toBe('en');
-    expect(resolveLocale('de-DE')).toBe('en');
+    expect(resolveLocale('de-DE')).toBe('en'); // 'de' not registered yet — English until it lands
   });
 
   it('falls back to English for unknown, empty and undefined identifiers', () => {
@@ -36,9 +37,10 @@ describe('initI18n + t', () => {
     expect(t('tab_scan')).toBe('Scan');
   });
 
-  it('initI18n returns the resolved language and keeps English answers', () => {
-    expect(initI18n('es-ES')).toBe('en');
-    expect(t('tab_scan')).toBe('Scan');
+  it('initI18n returns the resolved language and the locale answers', () => {
+    expect(initI18n('es-ES')).toBe('es');
+    expect(t('tab_scan')).toBe('Escanear');
+    expect(t('about_version', { version: '26.12.22' })).toBe('Versión 26.12.22');
   });
 
   it('interpolates params into the active string', () => {
@@ -80,6 +82,49 @@ describe('the en dictionary (shape gate)', () => {
     expect(t('update_scanner_pre_warn')).toContain('Install anyway');
     expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder (1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('keep it forever with Guardian PRO');
+  });
+});
+
+describe('the es dictionary (shape + copy-law gates)', () => {
+  afterEach(() => {
+    setI18nLocaleForTests();
+  });
+  it('is key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it('every key maps to a non-empty string and every token is a word token', () => {
+    for (const [, v] of Object.entries(es)) {
+      expect(typeof v).toBe('string');
+      expect((v as string).length).toBeGreaterThan(0);
+      for (const tok of (v as string).match(/\{[^}]*\}/g) ?? []) {
+        expect(tok).toMatch(/^\{\w+\}$/);
+      }
+    }
+  });
+
+  it('every en token set survives verbatim in the es template (interpolation parity)', () => {
+    const tok = (s: string) => (s.match(/\{(\w+)\}/g) ?? []).sort().join(',');
+    for (const [k, v] of Object.entries(en)) {
+      expect(tok(v as string)).toBe(tok(es[k as keyof typeof es] as string));
+    }
+  });
+
+  it('carries the copy laws (spot-pins, Spanish arm)', () => {
+    setI18nLocaleForTests('es');
+    expect(t('update_scanner_pre_warn')).toContain('Instalar de todos modos');
+    expect(t('acc_guru_spent')).toBe('Turnos de agentes de IA — Sage y The Elder (1.00 GURU = $1.00)');
+    expect(t('backups_meta_expiry')).toContain('consérvala para siempre con Guardian PRO');
+  });
+
+  it('keeps the money law under es: plan prices stay USD with explicit decimals', () => {
+    setI18nLocaleForTests('es');
+    const plans = planCatalog();
+    for (const plan of plans) {
+      expect(plan.price).toMatch(/^\$\d+\.\d{2}$/);
+    }
+    expect(plans[0].label).toBe('Guardian Angel LITE'); // glossary — never translated
+    expect(plans[0].period).toBe('30 días');
   });
 });
 

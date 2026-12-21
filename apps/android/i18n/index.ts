@@ -24,14 +24,18 @@
  */
 
 import { en } from './en';
+import { es } from './es';
 
 export type Dict = typeof en;
 export type I18nKey = keyof Dict;
 
 /** Registered dictionaries. A locale registers HERE and only here; the
  *  Android system locale (e.g. 'es-ES' → 'es') resolves against these
- *  keys — unknown languages fall back to English. */
-const dicts: Record<string, Dict> = { en };
+ *  keys — unknown languages fall back to English. es registered
+ *  2026-12-21 evening (owner order: see it on the Pixel 5) — the first
+ *  wave-1+2-complete locale, machine best-effort per the no-native-
+ *  review ruling; the contributor's review is invited in issue #21. */
+const dicts: Record<string, Dict> = { en, es };
 
 /** Pure: 'es-ES'/'es_MX' → 'es'; unknown/empty/undefined → 'en'. */
 export function resolveLocale(localeIdentifier?: string | null): string {
