@@ -2024,6 +2024,34 @@ themes, and the release train must not ship RTL before that audit
 passes. Revert one-liners: `--locales es-US` (Spanish) / `--locales ""`
 (system English) / system Settings → Apps → Root My Android → Language.
 
+**AR LANDED — the first RTL locale, real Arabic (owner order: "I WANT
+TO SEE RTL IN A LANGUAGE THAT USES IT"): commit `16e37dc`, Web CI
+50878745377 + android build 50878806751 both green; installed live on
+redfin (sha256 2f8d3c3c…) and VERIFIED via uiautomator** — ar.ts (all
+585 keys, machine MSA best-effort; glossary/money/GURU-rate laws; no
+Arabic subscription-word; Latin tech terms kept per Arabic Android
+community usage; Western digits). The scan screen renders real Arabic
+RIGHT-ALIGNED with the mirrored layout ("فحص الجهاز" x[723-1025],
+labels right / values left, tabs inverted), Latin terms embedded
+correctly. jest 136/136 (the locale gates now parameterized over
+es+ar: key parity, token parity, copy-law pins per arm, money law per
+locale). The glyph/direction audit (chevrons, back arrows) remains
+the ruled follow-up — release train must not ship RTL before it.
+**F-DROID UPDATE-NOTIFICATION ANSWER (owner alarm 2026-12-21 evening,
+live-confirmed): NOTHING IS BROKEN.** The checkupdates bot appended
+EVERYTHING — 26.12.3 (12-10), 26.12.17 (12-18), 26.12.19 (12-20),
+26.12.22 (TODAY 09:13 UTC; linsui also touched the recipe 12-20
+"keep latest"); the fdroiddata master recipe carries 26.11.30 →
+26.12.3 → 26.12.19 → 26.12.22. The live f-droid.org index still
+serves suggestedVersionCode 20261203 (26.12.3) — the newer appends
+await the next index publish cycle (43–95h, median ~57h). The owner's
+phone runs versionCode 20261222 (adb installs) — AHEAD of the store's
+suggestion, and the F-Droid client notifies only when offered >
+installed, so "every app except ours notified" = CORRECT behavior.
+The first-ever F-Droid notification on this phone fires for a version
+ABOVE 20261222 — i.e., the NEXT release we cut. The keep-old-releases
+rule + Binaries: URLs are intact (all four recipe entries live).
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
