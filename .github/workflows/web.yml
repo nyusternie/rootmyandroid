@@ -50,9 +50,14 @@ jobs:
       - name: Pin pnpm store path
         run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22.24.0
+      # Self-hosted-runner node (2026-12-21): setup-node@v7's nodejs.org
+      # manifest fetch wedges indefinitely on this host's egress (measured:
+      # two 35-min deploy-job hangs + one 20-min dispatch grind, all with
+      # the toolchain already in the tool cache — the exact-version pin did
+      # not skip the fetch). The runner's RUNNER_TOOL_CACHE holds 22.24.0
+      # — the version the green runs resolved — pinned here directly:
+      # zero network, zero resolution.
+      - run: echo "$RUNNER_TOOL_CACHE/node/22.24.0/x64/bin" >> "$GITHUB_PATH"
           cache: pnpm
 
       - name: Install dependencies
@@ -101,9 +106,14 @@ jobs:
       - name: Pin pnpm store path
         run: pnpm config set store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22.24.0
+      # Self-hosted-runner node (2026-12-21): setup-node@v7's nodejs.org
+      # manifest fetch wedges indefinitely on this host's egress (measured:
+      # two 35-min deploy-job hangs + one 20-min dispatch grind, all with
+      # the toolchain already in the tool cache — the exact-version pin did
+      # not skip the fetch). The runner's RUNNER_TOOL_CACHE holds 22.24.0
+      # — the version the green runs resolved — pinned here directly:
+      # zero network, zero resolution.
+      - run: echo "$RUNNER_TOOL_CACHE/node/22.24.0/x64/bin" >> "$GITHUB_PATH"
           cache: pnpm
 
       - name: Install dependencies
