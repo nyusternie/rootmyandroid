@@ -59,6 +59,6 @@ The 48h event counts were the sharpest part of your handoff. Once
 26.12.21 has been out ~48h, a fresh pull of `relay_pair_failed /
 account_not_found` + `relay_rate_limited` from the same window would
 close the loop — the first should go to ~zero (parks emit no events
-today; if you want a `relay_parked` analytics event so the dashboard
-shows parks, that is an ask for the api lane, say the word and we will
-write the handoff).
+today. — CLOSED 2026-12-21, owner ruling: NO `relay_parked` event,
+no parks on the dashboard — the causes stay countable via the
+existing server-side events and the 48h pull; do not re-offer.)
