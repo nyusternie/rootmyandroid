@@ -9,11 +9,13 @@
 [![codecov](https://codecov.io/gh/nyusternie/rootmyandroid/branch/master/graph/badge.svg)](https://codecov.io/gh/nyusternie/rootmyandroid)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DDC84.svg)](LICENSE)
 
-**Analyze any Android in your browser — no installs, no account — and get a
-real rooting plan.** Root My Android is open source: the static website, the
+**Analyze ANY Android device directly from your web browser — NO installs,
+NO account — and get a REAL rooting plan.**
+
+Root My Android is free and open source (FOSS): the static website, the
 mobile apps, and the shared client libraries all live in this public
-monorepo. Accounts on the hosted service are Mullvad-style: no email, no
-password, just an account number.
+monorepo. Accounts on our cloud-based service are Mullvad-style: NO email,
+NO password, just an account number — for your ultimate privacy.
 
 **https://rootmyandroid.com**
 
@@ -52,7 +54,7 @@ stored card.
 | Guardian Angel (up to 5 devices per account) | PRO | $30.00 | 365 days |
 | **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | LITE | $2.00 | 30 days |
 | **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | PRO | $15.00 | 365 days |
-| GURU tokens — energy for the Resident Gurus (Sage, The Elder) | — | 1.00 GURU = $1.00 | prepaid |
+| GURU tokens — energy for our Resident Gurus (Sage, The Elder) | — | 1.00 GURU = $1.00 | prepaid |
 
 *GURU is an open top-up: add any amount, minimum 1.00 GURU ($1.00) — inference is billed once per turn.*
 
@@ -142,4 +144,4 @@ before any image task):
 
 ## License
 
-[MIT](LICENSE) © 2026 Root My Android LLC.
+[MIT](LICENSE) © 2026 Rooted Software LLC.
