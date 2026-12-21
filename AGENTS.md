@@ -2085,21 +2085,36 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ---
 ---
 
-## ⚠ CURRENT STATE (2026-12-21 ~21:00 UTC) — THE RELEASE IS CUT + THE
-## MR IS OPEN: !63475 "Update Root My Android to 26.12.23"
-## (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475).
-## WAIT FOR MAINTAINER APPROVAL — never merge, never edit, never touch
-## labels. Full execution record + the deploy tripwire:
-## docs/HANDOFF-2026-12-21-RELEASE-TASK.md §EXECUTION RECORD. Summary:
-## RTL glyph audit PASSED live on redfin (fix f40941b; ar: ‹ chevrons +
-## › back at the right edge; en parity intact); release v26.12.23 CUT
-## at 2f4f946 (both assets, fdroid asset sha256 0dbe8f6e…; Binaries
-## URL 200); 13a preflight PASSED (scanner ERROR count 0, recipe
-## cedb54e2…); MR via the fork API won the bot race (upstream master
-## had no 26.12.23); pipeline running. Next actions: watch the MR
-## pipeline + approval; after the next index deploy (~12-23/24) run the
-## entry.json diff probe — published or escalate with the timeline.
-## The historical mission brief (superseded by the execution record):
+## SESSION STATE 2026-12-21 — END (the localization-to-release
+## session). READ docs/HANDOFF-2026-12-21-SESSION-END.md FIRST — it is
+## the complete close-out; docs/HANDOFF-2026-12-21-RELEASE-TASK.md
+## §EXECUTION RECORD carries the release detail.
+
+**The standing state: v26.12.23 is CUT + MR !63475 "Update Root My
+Android to 26.12.23" is OPEN and AWAITING MAINTAINER APPROVAL**
+(https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63475;
+pipeline running; the bot race was WON — upstream master had no
+26.12.23 when the MR opened). Per the owner ruling: WAIT. Never
+merge, never edit the description, never touch labels. The watch
+queue: (1) the MR pipeline (fdroid build byte-compare) + review;
+(2) the bot residual race — the checkupdates bot may still append
+26.12.23 to master while the MR is open (!62803 precedent: closed
+as redundant; if it happens, record it and keep watching — after
+merge the bot goes idle on CurrentVersion 26.12.23); (3) the
+deploy tripwire: next index deploy ~12-23/24 → the entry.json diff
+probe — our package appears ⇒ published (the owner's Pixel 7 gets
+the notification), absent again ⇒ escalate with the measured
+timeline (26.12.3 precedent: 3.4 days append→index; 19/22 appended
+12-20/12-21, awaiting their buildserver per publish.py:367-386).
+Release facts: tag v26.12.23 @ 2f4f946; fdroid asset sha256
+0dbe8f6eecb440acef7cadacc48afc31bb0bc3a03d1e9052356ff685a371b089
+(14,441,670 B; Binaries URL 200); 13a preflight PASSED (scanner
+ERROR 0, recipe cedb54e2…). The RTL glyph audit PASSED live on
+redfin before the tag (f40941b: ar ‹ chevrons + › back at the right
+edge, en parity intact; the ◂ dir marker jest-pinned, SAF lane needs
+the holder's finger). Gates: tsc 0 · jest 140/140 · eslint 0 ·
+gate-10 91/0. redfin: English, 26.12.23 build. Then: DiSoRcc's four
+hooks (issue #21), DE+ES web dictionaries, the M3 visual pass.
 
 **OWNER RULING (verbatim): "i want us to NOT USE THE BOT ON THE NEXT
 RELEASE AND GO THROUGH A MERGE REQUEST, THAT WE WAIT TO GET APPROVED!
