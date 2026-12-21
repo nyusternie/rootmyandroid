@@ -2037,19 +2037,49 @@ correctly. jest 136/136 (the locale gates now parameterized over
 es+ar: key parity, token parity, copy-law pins per arm, money law per
 locale). The glyph/direction audit (chevrons, back arrows) remains
 the ruled follow-up — release train must not ship RTL before it.
-**F-DROID UPDATE-NOTIFICATION ANSWER (owner alarm 2026-12-21 evening,
-live-confirmed): NOTHING IS BROKEN.** The checkupdates bot appended
-EVERYTHING — 26.12.3 (12-10), 26.12.17 (12-18), 26.12.19 (12-20),
-26.12.22 (TODAY 09:13 UTC; linsui also touched the recipe 12-20
-"keep latest"); the fdroiddata master recipe carries 26.11.30 →
-26.12.3 → 26.12.19 → 26.12.22. The live f-droid.org index still
-serves suggestedVersionCode 20261203 (26.12.3) — the newer appends
-await the next index publish cycle (43–95h, median ~57h). The owner's
-phone runs versionCode 20261222 (adb installs) — AHEAD of the store's
-suggestion, and the F-Droid client notifies only when offered >
-installed, so "every app except ours notified" = CORRECT behavior.
-The first-ever F-Droid notification on this phone fires for a version
-ABOVE 20261222 — i.e., the NEXT release we cut. The keep-old-releases
+**F-DROID UPDATE-NOTIFICATION ANSWER (owner alarm 2026-12-21/22,
+REWRITTEN FROM MEASURED FACTS after two analysis errors — see
+VIOLATIONS.md):** the publish gate for OUR app (a Binaries: app) is
+SOURCE-BUILD-THEN-COMPARE — fdroidserver publish.py:367-386 verbatim:
+"It's an app where we build from source, and verify the apk contents
+against a developer's binary, and then publish their version if
+everything checks out." Every new version therefore waits for: bot
+append → buildserver slot → full RN source build → comparison vs our
+release APK → the next index deploy. MEASURED FACT CHAIN (f-droid.org
+repo diff files + entry.json ledger + GitLab commit log):
+(a) 26.12.3: appended 12-10 06:56Z → INSERTED into the index 12-13
+17:10Z (diff-file added-stamp; file com.rootmyandroid_20261203.apk
+sha256 8bb3a972… size 14245818 — byte-exact our release asset) →
+deployed 12-13 18:38Z. End-to-end latency: ~3.4 days. That insert is
+also the proof their buildserver comparison PASSED for 26.12.3.
+(b) 26.12.17: appended 12-18 09:07Z, then REMOVED from the recipe by
+linsui 12-20 16:35Z ("keep latest", bulk trim across many apps) BEFORE
+any deploy processed it — it will never publish (superseded same-day
+by 26.12.19 anyway).
+(c) 26.12.19: appended 12-20 15:26Z. The only deploy since (12-20
+20:13Z) ran its update step at 18:50Z (950 package timestamps cluster
+exactly 18:50) — 3h24m after the append; no buildserver verification
+could exist yet; the publish gate skips it. MEASURED: our package has
+ZERO changes in that deploy's diff (absent from
+/diff/1797442303038.json).
+(d) 26.12.22: appended 12-21 09:13Z; no deploy has run since (the live
+index is still the 12-20 20:13Z one).
+(e) Deploy cadence from the retained ledger: 12-13 18:38 → 12-16 17:31
+→ 12-20 20:13 (2.5d, then 4.1d).
+(f) The owner's Pixel 7 runs 26.12.3 = the index's current suggestion;
+the notification for it already fired long ago. The phone gets the
+next notification at the first deploy AFTER the buildserver verifies
+26.12.19/26.12.22 — by the 26.12.3 precedent, days-scale.
+NOT VERIFIABLE from outside: whether the buildserver builds for
+26.12.19/26.12.22 have already run (our app is absent from every
+monitor.f-droid.org stage page grepped: /builds, /builds/build,
+/builds/publish, /builds/update, /builds/running — measured). If a
+build FAILS on their side, the version never publishes and the reason
+lives only in their logs. THE FALSIFIABLE TEST: after the next deploy,
+re-run the diff grep — our package absent again ⇒ escalate with the
+diff-file evidence (their forum/IRC, linsui, or our own update MR per
+their template — the fdroid-submission skill covers the MR path).
+The keep-old-releases
 rule + Binaries: URLs are intact (all four recipe entries live).
 
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
