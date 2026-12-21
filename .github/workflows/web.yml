@@ -58,7 +58,6 @@ jobs:
       # — the version the green runs resolved — pinned here directly:
       # zero network, zero resolution.
       - run: echo "$RUNNER_TOOL_CACHE/node/22.24.0/x64/bin" >> "$GITHUB_PATH"
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
@@ -114,7 +113,6 @@ jobs:
       # — the version the green runs resolved — pinned here directly:
       # zero network, zero resolution.
       - run: echo "$RUNNER_TOOL_CACHE/node/22.24.0/x64/bin" >> "$GITHUB_PATH"
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/web"
