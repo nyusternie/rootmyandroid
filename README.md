@@ -24,7 +24,7 @@ password, just an account number.
 | **Web** | [`apps/web`](apps/web) | The Astro 7 static site behind rootmyandroid.com — free in-browser device scan (read-only ADB over WebUSB), guides library, product profiles, and the account portal. Content pages ship zero JavaScript. |
 | **Root My Android** (Android) | [`apps/android`](apps/android) | Device scan, paired Guardian Angel devices, encrypted backups, and tools (React Native 0.88, `com.rootmyandroid`). Backups are encrypted client-side with a user-held key — the API only ever sees ciphertext. |
 | **Root My Android** (iOS) | [`apps/ios`](apps/ios) | The iOS monitoring edition (React Native 0.88, `com.rootmyandroid`). |
-| **Rootz** | [`apps/rootz`](apps/rootz) | Plain Gradle/Kotlin app (`com.rootmyandroid.rootz`): wireless-ADB pairing (mDNS + SPAKE2), TLS connect, and in-app shell — complete 2026-11-09, measured on blueline (Pixel 3, Android 12); `v26.11.8`. The no-wipe tier product. Next milestone: linking devices to Root My Android account numbers. |
+| **Rootz** — the Android AI Harness | [`apps/rootz`](apps/rootz) | The Android AI Harness — open-model, on-device AI: wireless-ADB pairing (mDNS + SPAKE2), TLS connect, and in-app shell — complete 2026-11-09, measured on blueline (Pixel 3, Android 12); `v26.11.8`. The no-wipe tier product. Next milestone: linking devices to Root My Android account numbers. |
 | **Rootz daemon** | [`apps/rootzd`](apps/rootzd) | Rust daemon that runs on a rooted Android device (also runs at shell tier); the Rootz Pro professional tools (Terminal Editor, Log Analysis) attach here. Deployed and verified on the redfin test rig. |
 | **Guardian Angel** (Android) | [`apps/guardian-angel`](apps/guardian-angel) | Parental-control companion that runs in the background on the managed device and syncs to a Root My Android account (React Native 0.88, `com.rootmyandroid.guardian_angel`). Uninstall protection via the device-administrator API. |
 | **Shared client** | [`packages/shared`](packages/shared) | Theme + typed `/v1` API client shared by the mobile apps (TypeScript source, no build step). |
@@ -50,8 +50,8 @@ stored card.
 | — (free core: in-browser scan + rooting plan) | Free | $0.00 | — |
 | Guardian Angel (up to 5 devices per account) | LITE | $5.00 | 30 days |
 | Guardian Angel (up to 5 devices per account) | PRO | $30.00 | 365 days |
-| Rootz (Terminal Editor, Log Analysis) | LITE | $2.50 | 30 days |
-| Rootz (Terminal Editor, Log Analysis) | PRO | $15.00 | 365 days |
+| **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | LITE | $2.00 | 30 days |
+| **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | PRO | $15.00 | 365 days |
 | GURU tokens — energy for the Resident Gurus (Sage, The Elder) | — | 1.00 GURU = $1.00 | prepaid |
 
 *GURU is an open top-up: add any amount, minimum 1.00 GURU ($1.00) — inference is billed once per turn.*
