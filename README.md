@@ -15,7 +15,7 @@ NO account — and get a REAL rooting plan.**
 Root My Android is free and open source (FOSS): the static website, the
 mobile apps, and the shared client libraries all live in this public
 monorepo. Accounts on our cloud-based service are Mullvad-style: NO email,
-NO password, just an account number — for your ultimate privacy.
+NO password, just an account number — for your ultimate privacy protection.
 
 **https://rootmyandroid.com**
 
@@ -26,7 +26,7 @@ NO password, just an account number — for your ultimate privacy.
 | **Web** | [`apps/web`](apps/web) | The Astro 7 static site behind rootmyandroid.com — free in-browser device scan (read-only ADB over WebUSB), guides library, product profiles, and the account portal. Content pages ship zero JavaScript. |
 | **Root My Android** (Android) | [`apps/android`](apps/android) | Device scan, paired Guardian Angel devices, encrypted backups, and tools (React Native 0.88, `com.rootmyandroid`). Backups are encrypted client-side with a user-held key — the API only ever sees ciphertext. |
 | **Root My Android** (iOS) | [`apps/ios`](apps/ios) | The iOS monitoring edition (React Native 0.88, `com.rootmyandroid`). |
-| **Rootz** — the Android AI Harness | [`apps/rootz`](apps/rootz) | The Android AI Harness — open-model, on-device AI: wireless-ADB pairing (mDNS + SPAKE2), TLS connect, and in-app shell — complete 2026-11-09, measured on blueline (Pixel 3, Android 12); `v26.11.8`. The no-wipe tier product. Next milestone: linking devices to Root My Android account numbers. |
+| **Rootz** — the Android AI Harness | [`apps/rootz`](apps/rootz) | The Android AI Harness — open-model, on-device AI: wireless-ADB pairing (mDNS + SPAKE2), TLS connect, in-app shell, and account-linked device pairing via the relay. The no-wipe tier product. |
 | **Rootz daemon** | [`apps/rootzd`](apps/rootzd) | Rust daemon that runs on a rooted Android device (also runs at shell tier); the Rootz PRO professional tools (Terminal Editor, Log Analysis) attach here. Deployed and verified on the redfin test rig. |
 | **Guardian Angel** (Android) | [`apps/guardian-angel`](apps/guardian-angel) | Parental-control companion that runs in the background on the managed device and syncs to a Root My Android account (React Native 0.88, `com.rootmyandroid.guardian_angel`). Uninstall protection via the device-administrator API. |
 | **Shared client** | [`packages/shared`](packages/shared) | Theme + typed `/v1` API client shared by the mobile apps (TypeScript source, no build step). |
@@ -44,8 +44,8 @@ NO password, just an account number — for your ultimate privacy.
 
 ## Products & pricing
 
-Top-ups are prepaid, Mullvad-style: add time anytime, no auto-renewal, no
-stored card.
+Top-ups are PRE-PAID, Mullvad-style: add time ANY time, NO auto-renewal,
+NO stored credit card.
 
 | Product | Plan | Price | Period |
 | ------- | ---- | ----- | ------ |
@@ -113,10 +113,11 @@ build in CI, uploads lcov to Codecov (flag `web`), and only then deploys
 `apps/web/dist` to Cloudflare Pages. pnpm 11.x, Node ≥ 18.17 (CI uses 22).
 All dependencies are pinned to exact versions (CI-enforced).
 
-**Versioning is date-based, `YY.M.D`** (e.g. `v26.11.10`), bumped at each
-release across every package in the monorepo; Android `versionCode` integers
-keep incrementing independently. Mobile builds ship as rolling GitHub
-prereleases (`preview-apk`, `rootz-preview-apk`, `rootzd-preview`).
+**Versioning is date-based, `YY.M.D`** (e.g. `v26.12.22`), bumped at each
+release across every package in the monorepo; Android `versionCode` is the
+release date (`YYYYMMDD`). Mobile builds ship as rolling GitHub
+prereleases (`preview-apk`, `rootz-preview-apk`, `rootzd-preview`) plus
+dated releases.
 
 ## Brand
 
