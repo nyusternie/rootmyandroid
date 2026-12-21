@@ -1902,6 +1902,28 @@ the app-UI invitation (585 keys, es.ts typed typeof en), his first
 assignment (translate the new Device-control section), and the
 translate.rootmyandroid.com join request (owner instruction).
 
+**NOWPayments per-pair minimums — r.120 RECEIVED + RECORDED (owner
+relay, informational; the full live-probed table + method live in the
+ADMIN repo's `docs/HANDOFF-2026-12-21-nowpayments-minimums.md`, commit
+ec87562 — account-probing details belong in the private repo):** the
+$1.00 GURU top-up is buildable TODAY — **$1.00 is accepted on 18
+coins**, zero account changes (floors: LTC/XLM/XRP/ALGO ≈ 5¢; every
+USDT variant high-min or disabled — a USDT wallet adds NOTHING for
+$1.00 tops; `is_fee_paid` dead on our account). The rail was never
+the blocker; the binding constraint is OUR $1.00 GURU ruling. **Web
+lane's bindings from r.120:** (1) the /guru surfaces advertise ONLY
+the $1.00 product minimum (the per-coin floors are an implementation
+detail the platform owns); (2) NO USDT/wallet copy anywhere, and
+none exists; (3) NEVER hard-code or filter by the snapshot minimums —
+this RESOLVES the 'dynamic per-plan coin chips' queue item to
+platform-owned curation (the hosted page re-checks per invoice): no
+client-side per-coin minimum logic is ours to build. **Open flag from
+the table (not ruled, recorded only):** XMR's live minimum is ABOVE
+$1.00 — the /account PLAN-rail chips still serve xmr, and the plan
+prices start at $2.00 (rootz LITE) — whether XMR accepts $2.00+ plan
+tops is UNPROBED; if a plan-rail chip ever misleads, the probe + any
+retirement is a fresh owner ask.
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
