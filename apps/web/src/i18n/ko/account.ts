@@ -42,6 +42,7 @@ const account: typeof en = {
   errCheckoutStart: '결제를 시작할 수 없습니다. 잠시 후 다시 시도하세요.',
   errCapture: '결제가 승인되었지만 확정에 실패했습니다 — 결제대행사가 자동으로 입금 처리합니다; 재시도할 필요 없습니다.',
   errSdkLoad: '카드 결제를 불러올 수 없습니다. 잠시 후 다시 시도하세요.',
+  errCheckoutWorking: 'PayPal을 여는 중입니다…',
   errCancelledCheckout: '결제가 취소되었습니다. 청구된 금액이 없습니다.',
   payUnavailable: '현재 이 계정에서는 카드 결제를 사용할 수 없습니다.',
   msgCaptured: '결제 확인됨 — 요금제 시간이 계정에 추가되었습니다.',
@@ -83,6 +84,7 @@ const account: typeof en = {
   msgInvalidNumber: '유효한 16자리 계정 번호로 보이지 않습니다.',
   msgLookupFail: '조회에 실패했습니다.',
   msgPaid: '결제가 접수되었습니다 — 잔액은 곧 업데이트됩니다.',
+  msgPaidConfirming: '결제를 확인하는 중입니다…',
   msgCancelled: '결제가 취소되었습니다. 청구된 금액은 없습니다.',
 }
 

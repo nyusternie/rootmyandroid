@@ -42,6 +42,7 @@ const account: typeof en = {
   errCheckoutStart: '无法开始结算。请稍后重试。',
   errCapture: '付款已批准但确认失败——支付处理器会自动为你的账户入账，无需重试。',
   errSdkLoad: '银行卡结账无法加载。请稍后重试。',
+  errCheckoutWorking: '正在打开 PayPal…',
   errCancelledCheckout: '结算已取消。未产生任何扣费。',
   payUnavailable: '当前账户暂无法使用银行卡结账。',
   msgCaptured: '付款已确认——方案时间已加入你的账户。',
@@ -83,6 +84,7 @@ const account: typeof en = {
   msgInvalidNumber: '这看起来不是有效的 16 位账户号码。',
   msgLookupFail: '查询失败。',
   msgPaid: '已收到付款——你的余额稍后更新。',
+  msgPaidConfirming: '正在确认您的付款…',
   msgCancelled: '结算已取消。未产生任何扣款。',
 }
 

@@ -47,6 +47,7 @@ const account = {
   errCheckoutStart: 'Could not start checkout. Please try again in a moment.',
   errCapture: 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.',
   errSdkLoad: 'The card checkout could not load. Please try again in a moment.',
+  errCheckoutWorking: 'Opening PayPal…',
   errCancelledCheckout: 'Checkout cancelled. No charge was made.',
   payUnavailable: 'Card checkout is unavailable on this account right now.',
   msgCaptured: 'Payment confirmed — plan time added to your account.',
@@ -89,6 +90,7 @@ const account = {
   msgInvalidNumber: 'That does not look like a valid 16-digit account number.',
   msgLookupFail: 'Lookup failed.',
   msgPaid: 'Payment received — your balance will update shortly.',
+  msgPaidConfirming: 'Confirming your payment…',
   msgCancelled: 'Checkout cancelled. No charge was made.',
 }
 

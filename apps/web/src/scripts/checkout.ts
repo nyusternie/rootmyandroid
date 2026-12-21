@@ -6,10 +6,16 @@
 //   POST /billing/paypal/order/<id>/capture → capture on approval
 // Plan-time only — GURU is never sold on this rail (ruling 2026-12-15 #1;
 // GURU credits live on /guru). The PayPal JS SDK v6 flow (per the verified
-// handoff): createInstance(clientId) → findEligibleMethods → render the
-// <paypal-button> web component → createPayPalOneTimePaymentSession →
-// session.start({ presentationMode: 'auto' }, createOrder) — and v6's key
-// contract: createOrder must resolve { orderId: <our order_id> }.
+// handoff): createInstance(clientId) → render the <paypal-button> web
+// component. REDIRECT FLOW (owner report 2026-12-20: the v6 popup opens
+// and CLOSES INSTANTLY in third-party-cookie-blocked browsers — Chrome's
+// modern default; the owner runs NO ad-blocker, and the same popup was
+// verified working at the 12-19 launch): the click opens NO popup session
+// — it creates the order and navigates the TOP-LEVEL page to PayPal's
+// approve_url (first-party there, immune to the popup-session block). The
+// api wires returnUrl/cancelUrl on every order (?paid=1 / ?cancelled=1,
+// PayPal appends token=<order_id>) and the /account return handler
+// captures on the token.
 // 2026-12-20: PayPal's moving v6 beta renamed createInstance's key
 // client-id → clientId overnight (SdkInitError: "must provide either
 // clientToken or clientId"; the current core bundle carries clientId ×36,
@@ -155,66 +161,8 @@ async function boot(): Promise<void> {
   }
 
   const currency = config.currency || 'USD'
-  try {
-    const methods = await instance.findEligibleMethods({ currencyCode: currency })
-    if (!methods.isEligible('paypal')) {
-      show(msg('msgPayUnavailable', 'Card checkout is unavailable on this account right now.'), true)
-      return
-    }
-  } catch {
-    // eligibility probing is an optimization, not a gate — the button
-    // itself reports ineligibility through onError at click time.
-  }
-
   let lastOrderId: string | null = null
 
-  let session: PaypalSession
-  try {
-    session = await instance.createPayPalOneTimePaymentSession({
-    onApprove: () => {
-      void (async () => {
-        const orderId = lastOrderId
-        if (!orderId) {
-          show(msg('msgCapture', 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.'), true)
-          return
-        }
-        try {
-          const res = await capturePaypalOrder(orderId)
-          if (res.ok) {
-            window.rmaEvent?.('checkout_paid', { rail: 'paypal', order: orderId })
-            show(msg('msgCaptured', 'Payment confirmed — plan time added to your account.'))
-            // Refresh the visible plan time from the account record.
-            const acct = accountNumber()
-            if (acct) {
-              const acctRes = await getAccount(acct)
-              if (acctRes.ok) {
-                creditDays.textContent = formatPlanDays(acctRes.data)
-                guruBalance.textContent = formatMicroUsd(
-                  typeof acctRes.data.guru_balance === 'string' ? acctRes.data.guru_balance : '0',
-                )
-                balance.hidden = false
-              }
-            }
-          } else {
-            show(msg('msgCapture', 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.'), true)
-          }
-        } catch {
-          show(msg('msgCapture', 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.'), true)
-        }
-      })()
-    },
-    onCancel: () => {
-      window.rmaEvent?.('checkout_cancelled', { rail: 'paypal' })
-      show(msg('msgCancelledCheckout', 'Checkout cancelled. No charge was made.'), true)
-    },
-    onError: () => {
-      show(msg('msgCheckoutStart', 'Could not start checkout. Please try again in a moment.'), true)
-    },
-    })
-  } catch {
-    show(msg('msgSdkLoad', 'The card checkout could not load. Please try again in a moment.'), true)
-    return
-  }
 
   const button = document.createElement('paypal-button')
   button.style.display = 'block'
@@ -234,20 +182,25 @@ async function boot(): Promise<void> {
       show(msg('msgCheckoutStart', 'Could not start checkout. Please try again in a moment.'), true)
       return
     }
-    void session.start({ presentationMode: 'auto' }, async () => {
+    // Top-level redirect (see header): create the order, then navigate.
+    // No popup session — popups die instantly where the browser blocks
+    // third-party cookie sessions (the owner's live report).
+    void (async () => {
+      show(msg('msgCheckoutWorking', 'Opening PayPal…'), true)
       const res = await createPaypalCheckout({ accountNumber: acct, plan })
-      if (!res.ok || !res.data?.order_id) {
+      if (!res.ok || !res.data?.order_id || !res.data?.approve_url) {
         const detail = res.data?.error ?? ''
         if (detail === 'paypal_not_configured') {
           show(msg('msgPayUnavailable', 'Card checkout is unavailable on this account right now.'), true)
         } else {
           show(msg('msgCheckoutStart', 'Could not start checkout. Please try again in a moment.'), true)
         }
-        throw new Error(String(detail || 'checkout_failed'))
+        return
       }
       lastOrderId = String(res.data.order_id)
-      return { orderId: lastOrderId }
-    })
+      window.rmaEvent?.('paypal_order_created', { plan, order: lastOrderId })
+      location.href = String(res.data.approve_url)
+    })()
   })
 }
 

@@ -24,6 +24,38 @@ issue on their side), not our integration. Your lane owns the NOWPayments
 relationship — please check what NOWPayments says for the dash pair
 (dashboard or a direct createPayment probe with pay_currency=dash).
 
+## 1a. THE MINIMUM-AMOUNT FINDING (owner deduced it; live-confirmed)
+
+| plan (price) | coin | result |
+|---|---|---|
+| rootz_lite ($2.50) | **xmr** | **FAIL** (NOWPayments status 400 — below the pair minimum) |
+| rootz_lite ($2.50) | btc | 200 OK |
+| monthly ($5) | xmr | 200 OK |
+| rootz_lite ($2.50) | ltc | 200 OK |
+
+XMR works at $5 and fails at $2.50 → **NOWPayments enforces per-pair
+minimums and refuses below them** (DASH is separately broken outright —
+fails at both prices). This is exactly the owner's reading.
+
+## 1b. ASK (owner directive: "the coins must adjust dynamically based on
+the PLAN")
+
+The web chips must reflect which coins are payable for the SELECTED
+plan's amount. The web cannot know NOWPayments's per-pair minimums —
+please surface them, one of:
+- (preferred) `GET /v1/billing/crypto/currencies` (§3 below) extended to
+  carry each coin's USD minimum (`min_amount` from NOWPayments, e.g.
+  `GET /v1/min-amount?currency_from=usd&currency_to=xmr`) — the chips
+  then disable per-plan client-side with honest copy; OR
+- the checkout route pre-checks the pair minimum and returns a
+  DISTINGUISHABLE error, e.g. `{ ok:false, error:'below_minimum',
+  pay_currency:'xmr', min_amount:'3.00' }` — the client then says
+  "$2.50 is below the XMR minimum — try another coin."
+
+Until one of these lands, the web copy stays the honest generic
+("that coin may be temporarily unavailable — try another coin") — we
+will NOT hardcode minimum guesses client-side.
+
 ## 2. The 502 swallows NOWPayments's own error message
 
 `src/index.js` crypto handler: `catch (e) → { ok:false,

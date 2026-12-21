@@ -1,7 +1,7 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
+import { capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
 import { initDepositPanel, type DepositData } from './deposit'
 
@@ -179,6 +179,10 @@ const depositPanel = initDepositPanel({
    chips (owner order 2026-12-20: the common coins are one-tap; the
    input stays the search for every other coin). */
 async function runCryptoCheckout(payCurrency: string): Promise<void> {
+  // Owner order 2026-12-20: the "Complete your payment" section CLEARS
+  // when the coin changes — any new checkout starts from a hidden panel
+  // (the old address/amount is stale the moment coin or plan changes).
+  depositPanel.closeDeposit()
   const account = accountNumber().replace(/\s+/g, '')
   if (!/^\d{16}$/.test(account)) {
     show(cryptoMsg, msg('errNoAccountCheckout', 'Enter your account number above first — then pick a plan.'))
@@ -223,6 +227,19 @@ async function runCryptoCheckout(payCurrency: string): Promise<void> {
   }
 }
 
+/* The deposit panel clears the moment the coin CHANGES: typing in the
+   search input retires the shown address (owner order 2026-12-20), and
+   so does switching the plan — the amount on the panel was for the old
+   plan. */
+coinInput.addEventListener('input', () => {
+  depositPanel.closeDeposit()
+})
+document.querySelectorAll<HTMLInputElement>('input[name="plan"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    depositPanel.closeDeposit()
+  })
+})
+
 cryptoBtn.addEventListener('click', () => {
   const payCurrency = coinInput.value.trim().toLowerCase()
   if (!/^[a-z0-9]{2,20}$/.test(payCurrency)) {
@@ -246,11 +263,42 @@ document.querySelectorAll<HTMLButtonElement>('#coin-chips [data-coin]').forEach(
   })
 })
 
-// Reflect ?paid=1 / ?cancelled=1 return URLs (legacy hosted-checkout flow).
+// Reflect ?paid=1 / ?cancelled=1 return URLs. With the PayPal REDIRECT
+// flow (2026-12-20 — the popup session died in third-party-cookie-blocked
+// browsers), PayPal appends token=<order_id> to the wired return_url: the
+// capture that the popup's onApprove used to fire now happens HERE.
 const q = new URLSearchParams(location.search)
 if (q.get('paid')) {
-  show(notice, msg('msgPaid', 'Payment received — your balance will update shortly.'))
-  window.rmaEvent?.('checkout_paid', { rail: 'return' })
+  const token = (q.get('token') ?? '').trim()
+  if (/^[A-Za-z0-9-]{5,64}$/.test(token)) {
+    show(notice, msg('msgPaidConfirming', 'Confirming your payment…'))
+    void (async () => {
+      try {
+        const res = await capturePaypalOrder(token)
+        if (res.ok) {
+          show(notice, msg('msgCaptured', 'Payment confirmed — plan time added to your account.'))
+          window.rmaEvent?.('checkout_paid', { rail: 'paypal', order: token })
+          // Refresh the visible plan time from the account record.
+          const acct = accountNumber().replace(/\D/g, '')
+          if (/^\d{16}$/.test(acct)) {
+            const acctRes = await getAccount(acct)
+            if (acctRes.ok) {
+              creditDays.textContent = formatPlanDays(acctRes.data)
+              syncInvite(acctRes.data)
+              balance.hidden = false
+            }
+          }
+        } else {
+          show(notice, msg('msgCapture', 'Payment approved but the capture failed — your account is credited automatically by the payment processor; nothing to retry.'))
+        }
+      } catch {
+        show(notice, msg('msgNetwork', 'Network error. Is the API reachable?'))
+      }
+    })()
+  } else {
+    show(notice, msg('msgPaid', 'Payment received — your balance will update shortly.'))
+    window.rmaEvent?.('checkout_paid', { rail: 'return' })
+  }
 }
 if (q.get('cancelled')) {
   show(error, msg('msgCancelled', 'Checkout cancelled. No charge was made.'))
