@@ -27,11 +27,13 @@ export default defineConfig({
       // guardian.ts 442 lines → 95.8%, terminal.ts 414 lines → 93.4%,
       // account.ts 341 lines → 96%, audit.ts 312 lines → 94%,
       // deposit.ts 245 lines → 99.4%, analytics.ts 234 lines → 82.5%)
-      // delivered 82.33% lines — past the owner's 80% floor — and raised
-      // the ratchet to 82/80. RATCHET RULE: every phase raises the floor
-      // to its delivered level, NEVER lowers it; never delete a test to
-      // go green.
-      thresholds: { lines: 82, functions: 80 },
+      // delivered 82.33% lines — past the owner's 80% floor. Phase 3
+      // (checkout 95.9%, guru 91.5%, payment 100%, app-detail ~96%,
+      // downloads ~98%, referral ~97%, telemetry ~92%) delivered 91.87%
+      // — past the owner's 90% target — and raised the ratchet to 91/80.
+      // RATCHET RULE: every phase raises the floor to its delivered
+      // level, NEVER lowers it; never delete a test to go green.
+      thresholds: { lines: 91, functions: 80 },
     },
   },
 })

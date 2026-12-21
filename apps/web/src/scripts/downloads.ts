@@ -86,3 +86,7 @@ if (modal && continueBtn && cancelBtn) {
     if (e.key === 'Escape' && !modal.classList.contains('hidden')) close('escape')
   })
 }
+
+// This file has no imports/exports of its own; force module scope so the
+// test-side dynamic import type-checks (the analytics.ts pattern).
+export {}
