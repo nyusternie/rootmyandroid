@@ -1835,6 +1835,40 @@ sequences AFTER the owner's M3 visual pass. es-ES store listing
 finalizes; the issue #21 update inviting the contributor rides the same
 hold.
 
+**WAVE 2 LANDED SAME SESSION (owner order: "proceed thru Wave 2, until
+the end" — commit b978c75, CI 50857254943 GREEN + DEPLOYED): the ten
+Device-hub screens + every screen-owned string swept; en.ts 229 → 585
+keys (356 added); parity PROVEN mechanically both ways — all 356 new
+keys trace into the ten pre-change screens (349 byte-exact fragments,
+7 restructured interpolations proven at render level: the Battery
+health template + the plural-suffix splits); one duplicate-key
+collision caught by tsc (trackers_db_failed was already wave-1's
+useTrackers hook copy — the screen row now rides trackers_status_*).
+Documented v1 boundary, unchanged: pure-module pinned literals stay
+English (scan.ts status tokens, privacy.ts labels/stateLabels/
+RELAY_CUT_WARNING, apps.ts compStateLabel/shareSheetMessage/
+maskAccountTail) — moving any of them is a deliberate follow-up with
+test updates; ROOT_QUICK paths are technical data, not copy. Gates:
+tsc 0 errors, jest 127/127, eslint 0 errors, gate-10 91/0, pnpm check
+'- 0 errors', pnpm -r test green. THE ENTIRE APP UI IS NOW
+DICTIONARY-DRIVEN — a locale file (typed `typeof en`) is a complete
+translation; es-ES ships the moment the owner's verbiage review
+clears.** Verbiage draft delivered for owner edit: /tmp/
+RMA-VERBIAGE-DRAFT.md (§A copy laws, §B store listing, §C changelog
+style, §D the public contributor-facing record + acceptance-message
+draft, §E in-app voice samples, §F open ruling questions). **Native
+reviewer ruling (owner, same session): NOT waited on this round** —
+de/es web dictionaries proceed best-effort (machine-drafted, copy
+laws enforced by the typeof-en compiler + review); the DE + ES wave
+(9 sections × 2 locales, ~467 values each — must ship COMPLETE or
+LOCALIZED_ROUTES loses routes) is the NEXT session's first wave.
+**M3 visual pass: READY on the Pixel 5 NOW** — the phone runs the
+v26.12.22 appstore build (sha e7ab90f9, restored post-unroot), which
+carries the full M3 theme; both themes via the system dark-mode
+toggle. The on-device build predates the i18n sweep — identical
+English rendering, no visual difference; the pass reviews THEME, not
+strings.
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
