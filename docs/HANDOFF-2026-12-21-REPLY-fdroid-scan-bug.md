@@ -24,7 +24,7 @@ train again.
   analytics.js), so the next occurrence is visible in the analytics
   lane without the user reporting it. Rides the next release train.
 
-## Ask 1: the logcat session DONE — no repro on our hardware
+## Ask 1: the logcat session DONE — no repro on our hardware; the exec code is IDENTICAL to his build
 
 Installed the v26.12.22 **fdroid-flavor** release APK on redfin
 (Pixel 5, Android 14; pm install -r, same signature, no data lost) and
@@ -34,10 +34,24 @@ ran the scan through the UI with logcat capturing:
   zero exec exceptions/timeouts in the window (892 lines). Both admin
   suspects (flavor build diff, targetSdk-36 exec restrictions) tested
   NEGATIVE on real hardware.
+- **Version correction (owner-caught, 2026-12-21):** the reporter
+  runs **v26.12.3** — the most recent version actually deployed on
+  F-Droid — not 26.12.22. The tags close the gap:
+  `git diff v26.12.3..v26.12.22` over ScanModule.kt + scan.ts +
+  build.gradle shows the **exec mechanics byte-identical** (same
+  `ProcessBuilder("/system/bin/getprop")`, same 5000 ms timeout, same
+  read path; targetSdk unchanged) — the only delta in the scan path is
+  the d833a6c honesty fix itself, i.e. how a failure RENDERS, not
+  whether one occurs. His all-unknowns = runCommand returned null on
+  his 26.12.3 bytes = one of the three branches fired **on his
+  device**; the identical code returned real values on redfin.
 - **Conclusion: the reporter's failure is device-specific** and his
   model is still unknown. The honest-failure reason string IS the
   diagnosis instrument for his device: the next scan on it names the
   failing `runCommand` branch on his screen AND in the analytics lane.
+  The bytes-level residual (a 26.12.3-only build artifact) is only
+  testable by downgrading redfin to his exact APK — an uninstall/app-data
+  wipe, held for owner confirmation per rule 6.
 
 **One ask back:** his device model — if the support thread can get it
 (manufacturer + model + Android version), we can chase the exec path

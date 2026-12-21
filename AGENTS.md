@@ -1814,7 +1814,15 @@ sheet pattern, the tab removal, r.16) that a future agent MUST honor.**
   logcat session ran on redfin with the v26.12.22 FDROID-flavor APK
   (sha 8e3c561f…, pm install -r swap) — **NO REPRO: full real
   values, zero unknown rows, zero exec errors** (both admin suspects —
-  flavor diff, targetSdk-36 exec — tested negative on real hardware);
+  flavor diff, targetSdk-36 exec — tested negative on real hardware).
+  Owner correction (2026-12-21): the reporter runs v26.12.3, the most
+  recent version actually DEPLOYED on F-Droid — but git diff
+  v26.12.3..v26.12.22 over the scan path shows the exec mechanics
+  BYTE-IDENTICAL (same ProcessBuilder getprop, same 5000 ms timeout;
+  the only delta is the honesty fix itself), so the session exercised
+  his exact exec code; his failure fired on his device. A bytes-level
+  downgrade test (uninstall = app-data wipe) is held for owner
+  confirmation per rule 6;
   the reporter's failure is device-specific and his model is unknown
   (asked via the admin lane); the honest-failure reason string IS the
   diagnostic instrument on his next scan. The F-Droid append (bot
