@@ -19,6 +19,8 @@ import {
   scanReadFailure,
   type ScanResult,
 } from '../scan';
+// The app's string lookup (localization scaffold, owner order 2026-12-21).
+import { t } from '../i18n';
 import {
   API_BASE,
   AuditModule,
@@ -107,7 +109,7 @@ export function ScanScreen({
       // anti-annoyance gate; repeated calls are harmless there).
       onScanComplete?.();
     } catch (e: any) {
-      setScanError(e?.message || 'Scan failed on this device.');
+      setScanError(e?.message || t('scan_failed'));
     } finally {
       setScanning(false);
     }
@@ -133,7 +135,7 @@ export function ScanScreen({
         excludedLabels,
       });
     } catch (e: any) {
-      setAuditError(e?.message || 'Backup audit failed on this device.');
+      setAuditError(e?.message || t('scan_audit_failed'));
     } finally {
       setAuditing(false);
     }
@@ -144,7 +146,7 @@ export function ScanScreen({
     if (syncing || !auditSnapshot.current) return;
     if (!/^\d{16}$/.test(accountNumber)) {
       setSyncOk(false);
-      setSyncMsg('Enter the 16-digit account number.');
+      setSyncMsg(t('scan_enter_account'));
       return;
     }
     setSyncing(true);
@@ -169,20 +171,20 @@ export function ScanScreen({
       const body = await res.json().catch(() => null);
       if (res.ok) {
         setSyncOk(true);
-        setSyncMsg('Synced. The audit is on your account — view it at rootmyandroid.com/audit.');
+        setSyncMsg(t('scan_synced'));
       } else if (res.status === 404) {
         setSyncOk(false);
-        setSyncMsg('Account not found. Check the number and try again.');
+        setSyncMsg(t('scan_sync_404'));
       } else if (res.status === 400) {
         setSyncOk(false);
-        setSyncMsg('That does not look like a valid 16-digit account number.');
+        setSyncMsg(t('scan_sync_400'));
       } else {
         setSyncOk(false);
-        setSyncMsg(body?.error || 'Could not sync the audit. Please try again.');
+        setSyncMsg(body?.error || t('scan_sync_generic'));
       }
     } catch {
       setSyncOk(false);
-      setSyncMsg('Network error. Is the device online?');
+      setSyncMsg(t('scan_sync_network'));
     } finally {
       setSyncing(false);
     }
@@ -200,16 +202,16 @@ export function ScanScreen({
 
   return (
     <View>
-      <ScreenTitle title="Device scan" animation={scanSweep} />
+      <ScreenTitle title={t('scan_title')} animation={scanSweep} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Analyze this device to plan a root or upgrade. Scanning is free.
+        {t('scan_intro')}
       </Text>
-      <Panel title="Device">
-        <Row label="Model" value={result?.model ?? '—'} />
-        <Row label="Android" value={result?.android ?? '—'} />
-        <Row label="Build" value={result?.build ?? '—'} />
+      <Panel title={t('scan_device_panel')}>
+        <Row label={t('scan_model')} value={result?.model ?? '—'} />
+        <Row label={t('scan_android')} value={result?.android ?? '—'} />
+        <Row label={t('scan_build')} value={result?.build ?? '—'} />
         <Row
-          label="Bootloader"
+          label={t('scan_bootloader')}
           value={result ? bootloaderLabel(result.bootloader) : '—'}
           tone={result ? bootloaderTone(result.bootloader) : undefined}
         />
@@ -220,18 +222,18 @@ export function ScanScreen({
               ? ''
               : ` · oem_unlock_allowed=${result.oemUnlockAllowed ? 1 : 0}`}
             {'\n'}
-            {result.bootloaderEvidence.join(' · ') || 'no bootloader props exposed'}
+            {result.bootloaderEvidence.join(' · ') || t('scan_no_bootloader_props')}
           </Text>
         ) : null}
       </Panel>
-      <Panel title="Root status">
+      <Panel title={t('scan_root_panel')}>
         <Row
-          label="Rooted"
-          value={result ? (result.rooted ? 'Yes' : 'No') : '—'}
+          label={t('scan_rooted')}
+          value={result ? (result.rooted ? t('scan_yes') : t('scan_no')) : '—'}
           tone={result ? (result.rooted ? 'good' : 'warn') : undefined}
         />
         <Row
-          label="Integrity"
+          label={t('scan_integrity')}
           value={result?.integrity ?? '—'}
           tone={result ? integrityTone(result.integrity) : undefined}
         />
@@ -240,40 +242,40 @@ export function ScanScreen({
         ) : null}
         {result ? (
           <Text className="mt-1.5 text-bodySmall text-outline">
-            Integrity is derived from bootloader state on-device — not a Play Integrity verdict.
+            {t('scan_integrity_note')}
           </Text>
         ) : null}
       </Panel>
       {result ? (
-        <Panel title="Build details">
-          <Row label="Manufacturer" value={result.manufacturer} />
-          <Row label="Codename" value={result.codename} />
-          <Row label="Brand" value={result.brand} />
-          <Row label="Hardware" value={result.hardware} />
-          <Row label="ABI" value={result.abi} />
-          <Row label="Build tags" value={result.buildTags} />
+        <Panel title={t('scan_details_panel')}>
+          <Row label={t('scan_manufacturer')} value={result.manufacturer} />
+          <Row label={t('scan_codename')} value={result.codename} />
+          <Row label={t('scan_brand')} value={result.brand} />
+          <Row label={t('scan_hardware')} value={result.hardware} />
+          <Row label={t('scan_abi')} value={result.abi} />
+          <Row label={t('scan_build_tags')} value={result.buildTags} />
           <Row
-            label="Security patch"
+            label={t('scan_security_patch')}
             value={
               result.securityPatch
-                ? `${result.securityPatch} (${result.patchAgeDays === null ? 'age unknown' : `${result.patchAgeDays} days old`})`
-                : 'unknown'
+                ? `${result.securityPatch} (${result.patchAgeDays === null ? t('scan_age_unknown') : t('scan_age_days', { days: result.patchAgeDays })})`
+                : t('scan_unknown')
             }
           />
-          <Row label="Fingerprint" value={result.fingerprint} wide />
+          <Row label={t('scan_fingerprint')} value={result.fingerprint} wide />
         </Panel>
       ) : null}
-      <PrimaryButton label={scanning ? 'Scanning…' : 'Run scan'} onPress={runScan} />
+      <PrimaryButton label={scanning ? t('scan_scanning') : t('scan_run')} onPress={runScan} />
       <Text className="mt-3.5 text-bodySmall text-outline">
-        Scanning runs on-device. Nothing is sent until you choose to back up.
+        {t('scan_runs_note')}
       </Text>
       {scanError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{scanError}</Text> : null}
       {result ? (
         <Panel
           title={
             propQuery.trim()
-              ? `Device properties (${propKeys.length} of ${Object.keys(result.props).length})`
-              : `Device properties (${Object.keys(result.props).length})`
+              ? t('scan_props_filtered', { shown: propKeys.length, total: Object.keys(result.props).length })
+              : t('scan_props_all', { total: Object.keys(result.props).length })
           }
         >
           {/* Owner request 2026-11-13: the properties list gets its own
@@ -281,7 +283,7 @@ export function ScanScreen({
               alternating row backgrounds. */}
           <TextInput
             className="mb-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodySmall text-onSurface"
-            placeholder="Filter properties…"
+            placeholder={t('scan_filter_ph')}
             placeholderTextColor={m3.onSurfaceVariant}
             autoCapitalize="none"
             autoCorrect={false}
@@ -309,38 +311,36 @@ export function ScanScreen({
               </View>
             ))}
             {propKeys.length === 0 ? (
-              <Text className="px-2 py-2 font-mono text-[10px] text-outline">No matching properties.</Text>
+              <Text className="px-2 py-2 font-mono text-[10px] text-outline">{t('scan_no_props')}</Text>
             ) : null}
           </ScrollView>
           <Text className="mt-2 text-bodySmall text-outline">
-            Full getprop dump, read-only from the device. Nothing here leaves the phone.
+            {t('scan_props_note')}
           </Text>
         </Panel>
       ) : null}
-      <Panel title="Backup audit">
+      <Panel title={t('scan_audit_panel')}>
         <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-          Which installed apps are covered by Android backup, and which opted
-          out entirely. Read live from the OS — no root required.
+          {t('scan_audit_intro')}
         </Text>
-        <PrimaryButton label={auditing ? 'Auditing…' : 'Run backup audit'} onPress={runAudit} />
+        <PrimaryButton label={auditing ? t('scan_auditing') : t('scan_run_audit')} onPress={runAudit} />
         {auditError ? <Text className="mt-3.5 text-bodySmall" style={{ color: m3.warn }}>{auditError}</Text> : null}
         {audit ? (
           <View>
-            <Row label="Participating in backup" value={String(audit.participating)} tone="good" />
-            <Row label="Not covered at all" value={String(audit.excluded)} tone="warn" />
-            <Row label="Third-party apps installed" value={String(audit.userApps)} />
+            <Row label={t('scan_participating')} value={String(audit.participating)} tone="good" />
+            <Row label={t('scan_not_covered')} value={String(audit.excluded)} tone="warn" />
+            <Row label={t('scan_user_apps')} value={String(audit.userApps)} />
             {audit.excludedLabels.length > 0 ? (
               <Text className="mt-3.5 text-bodySmall text-outline">
-                Opted out of backup: {audit.excludedLabels.slice(0, 12).join(', ')}
-                {audit.excludedLabels.length > 12 ? ` +${audit.excludedLabels.length - 12} more` : ''}
+                {`${t('scan_opted_out', { labels: audit.excludedLabels.slice(0, 12).join(', ') })}${audit.excludedLabels.length > 12 ? t('scan_opted_more', { n: audit.excludedLabels.length - 12 }) : ''}`}
               </Text>
             ) : null}
             <Text className="mt-3.5 text-bodySmall text-outline">
-              Sync this audit to your account number to see it at rootmyandroid.com/audit.
+              {t('scan_sync_intro')}
             </Text>
             <TextInput
               className="mb-1 mt-2 rounded-m3xs border border-outline px-3.5 py-3 text-bodyLarge text-onSurface"
-              placeholder="1234 5678 9012 3456"
+              placeholder={t('scan_account_ph')}
               placeholderTextColor={m3.onSurfaceVariant}
               keyboardType="number-pad"
               autoCapitalize="none"
@@ -348,7 +348,7 @@ export function ScanScreen({
               value={auditAccount}
               onChangeText={setAuditAccount}
             />
-            <PrimaryButton label={syncing ? 'Syncing…' : 'Sync audit to account'} onPress={syncAudit} />
+            <PrimaryButton label={syncing ? t('scan_syncing') : t('scan_sync')} onPress={syncAudit} />
             {syncMsg ? (
               <Text className="mt-3.5 text-bodySmall" style={{ color: syncOk ? m3.primary : m3.warn }}>{syncMsg}</Text>
             ) : null}

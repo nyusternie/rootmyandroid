@@ -23,6 +23,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
+// The app's string lookup (localization scaffold, owner order 2026-12-21):
+// every user-facing literal in this file resolves through the typed
+// dictionary — future locale files are typed `typeof en` (tsc parity).
+import { t } from './i18n';
 // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
 // section): both builds are feature-identical; this module no longer
 // gates anything by flavor (telemetry keeps only the analytics label).
@@ -100,42 +104,50 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
  * the app never ships billing or tappable payment links). Guardian Angel
  * features are cumulative — PRO includes everything in LITE; Rootz PRO is
  * a separate lane (no switching).
+ *
+ * A FUNCTION since the localization scaffold (2026-12-21): the strings
+ * build from the ACTIVE dictionary at CALL time (render), never at
+ * module-eval time (the locale wires at App boot, after imports).
  */
-export const PLAN_CATALOG = [
-  {
-    id: 'guardian-lite',
-    label: 'Guardian Angel LITE',
-    price: '$5.00',
-    period: '30 days',
-    features: [
-      'Read installed apps',
-      'Read messages',
-      '72-hour encrypted cloud backups (5 GB)',
-      'Cover up to 2 devices',
-    ],
-  },
-  {
-    id: 'guardian-pro',
-    label: 'Guardian Angel PRO',
-    price: '$30.00',
-    period: '365 days',
-    features: [
-      'Everything in LITE',
-      'Read call logs',
-      'View photos & media',
-      'View camera / video',
-      'Permanent encrypted cloud backups (5 GB)',
-      'Cover up to 5 devices',
-    ],
-  },
-  {
-    id: 'rootz-pro',
-    label: 'Rootz PRO',
-    price: '$15.00',
-    period: '365 days',
-    features: ['Terminal Editor', 'Log Analysis'],
-  },
-];
+export type PlanEntry = { id: string; label: string; price: string; period: string; features: string[] };
+
+export function planCatalog(): PlanEntry[] {
+  return [
+    {
+      id: 'guardian-lite',
+      label: t('plan_guardian_lite_label'),
+      price: t('plan_guardian_lite_price'),
+      period: t('plan_guardian_lite_period'),
+      features: [
+        t('plan_guardian_lite_f1'),
+        t('plan_guardian_lite_f2'),
+        t('plan_guardian_lite_f3'),
+        t('plan_guardian_lite_f4'),
+      ],
+    },
+    {
+      id: 'guardian-pro',
+      label: t('plan_guardian_pro_label'),
+      price: t('plan_guardian_pro_price'),
+      period: t('plan_guardian_pro_period'),
+      features: [
+        t('plan_guardian_pro_f1'),
+        t('plan_guardian_pro_f2'),
+        t('plan_guardian_pro_f3'),
+        t('plan_guardian_pro_f4'),
+        t('plan_guardian_pro_f5'),
+        t('plan_guardian_pro_f6'),
+      ],
+    },
+    {
+      id: 'rootz-pro',
+      label: t('plan_rootz_pro_label'),
+      price: t('plan_rootz_pro_price'),
+      period: t('plan_rootz_pro_period'),
+      features: [t('plan_rootz_pro_f1'), t('plan_rootz_pro_f2')],
+    },
+  ];
+}
 
 /** The Guru⚡ chip (owner rulings 2026-11-13: 6 decimals, last 4
  * superscript AND RAISED — nested Text sits on the shared baseline
@@ -282,15 +294,13 @@ export function TelemetryConsentSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
       <View className="flex-1 justify-end bg-black/60">
-        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss telemetry consent" />
+        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel={t('consent_a11y_dismiss')} />
         <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
           <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">The app closed unexpectedly</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
-            Help us fix it? Both are anonymous, off by default, and can be changed anytime in Settings.
-          </Text>
-          {line('Send anonymous crash reports.', crash, setCrash)}
-          {line('Send anonymous usage statistics.', usage, setUsage)}
+          <Text className="text-titleLarge text-onSurface">{t('consent_title')}</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('consent_body')}</Text>
+          {line(t('consent_crash'), crash, setCrash)}
+          {line(t('consent_usage'), usage, setUsage)}
           <TouchableOpacity
             className="mt-3 self-start"
             onPress={() => {
@@ -298,22 +308,22 @@ export function TelemetryConsentSheet({
                 Linking.openURL('https://rootmyandroid.com/privacy');
               } catch {}
             }}
-            accessibilityLabel="Open the privacy policy on the website"
+            accessibilityLabel={t('consent_a11y_privacy')}
           >
-            <Text className="text-labelLarge font-medium text-primary">Privacy policy</Text>
+            <Text className="text-labelLarge font-medium text-primary">{t('consent_privacy')}</Text>
           </TouchableOpacity>
           {need ? (
             <Text className="mt-3 text-labelMedium" style={{ color: m3.error }}>
-              Select at least one option — or tap Not now.
+              {t('consent_need')}
             </Text>
           ) : null}
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
               className="flex-1 items-center rounded-full border border-outline py-2.5"
               onPress={onCancel}
-              accessibilityLabel="Not now"
+              accessibilityLabel={t('consent_a11y_not_now')}
             >
-              <Text className="text-labelLarge font-medium text-onSurface">Not now</Text>
+              <Text className="text-labelLarge font-medium text-onSurface">{t('consent_not_now')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
@@ -325,9 +335,9 @@ export function TelemetryConsentSheet({
                 }
                 onApply(crash, usage);
               }}
-              accessibilityLabel="Enable selected telemetry"
+              accessibilityLabel={t('consent_a11y_enable')}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Enable</Text>
+              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>{t('consent_enable')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -368,7 +378,7 @@ export function ShareSheet({
     onShare();
     try {
       void Share.share({
-        title: 'Root My Android',
+        title: t('share_sheet_title'),
         message: shareSheetMessage(referralCode),
       }).finally(onDone);
     } catch {
@@ -378,28 +388,26 @@ export function ShareSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onDone}>
       <View className="flex-1 justify-end bg-black/60">
-        <TouchableOpacity className="flex-1" onPress={onDone} accessibilityLabel="Dismiss share prompt" />
+        <TouchableOpacity className="flex-1" onPress={onDone} accessibilityLabel={t('share_a11y_dismiss')} />
         <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
           <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">Enjoying Root My Android?</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
-            Give us a share — it helps other Android owners find us.
-          </Text>
+          <Text className="text-titleLarge text-onSurface">{t('share_title')}</Text>
+          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('share_body')}</Text>
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
               className="flex-1 items-center rounded-full border border-outline py-2.5"
               onPress={onDone}
-              accessibilityLabel="No thanks"
+              accessibilityLabel={t('share_a11y_no_thanks')}
             >
-              <Text className="text-labelLarge font-medium text-onSurface">No thanks</Text>
+              <Text className="text-labelLarge font-medium text-onSurface">{t('share_no_thanks')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
               style={{ backgroundColor: m3.primary }}
               onPress={shareNow}
-              accessibilityLabel="Share Root My Android"
+              accessibilityLabel={t('share_a11y_share')}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>Share</Text>
+              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>{t('share_share')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -433,7 +441,7 @@ export function ConfirmSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
       <View className="flex-1 justify-end bg-black/60">
-        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel="Dismiss confirmation" />
+        <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel={t('confirm_a11y_dismiss')} />
         {/* M3 modal bottom sheet: surfaceContainerLow container, 28dp
             (extraLarge) top corners, 32x4dp drag handle. */}
         <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
@@ -446,9 +454,9 @@ export function ConfirmSheet({
             <TouchableOpacity
               className="flex-1 items-center rounded-full border border-outline py-2.5"
               onPress={onCancel}
-              accessibilityLabel="Cancel confirmation"
+              accessibilityLabel={t('confirm_a11y_cancel')}
             >
-              <Text className="text-labelLarge font-medium text-primary">Cancel</Text>
+              <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
@@ -546,7 +554,7 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
           <Text className={`text-bodyLarge font-medium ${enabled ? 'text-onSurface' : 'text-outline'}`}>{name}</Text>
-          {pro ? <Badge label="PRO" pro /> : null}
+          {pro ? <Badge label={t('badge_pro')} pro /> : null}
         </View>
         <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{desc}</Text>
         {note ? <Text className="mt-0.5 text-labelSmall text-outline">{note}</Text> : null}
@@ -562,7 +570,7 @@ export function BackRow({ label, onBack }: { label: string; onBack: () => void }
     <TouchableOpacity
       className="mb-1.5 flex-row items-center gap-1 self-start"
       onPress={onBack}
-      accessibilityLabel={`Back to ${label}`}
+      accessibilityLabel={t('back_a11y', { label })}
     >
       <Text className="text-labelLarge font-medium text-primary">‹</Text>
       <Text className="text-labelLarge font-medium text-primary">{label}</Text>
@@ -870,7 +878,7 @@ export function useTrackers() {
       })
       .catch(() => {
         setDbStatus('failed');
-        setMessage('Could not load the tracker database. Check your connection and try again.');
+        setMessage(t('trackers_db_failed'));
       });
   };
 
@@ -880,7 +888,7 @@ export function useTrackers() {
     setMessage('');
     setScan(null);
     const slim = JSON.stringify(
-      db.trackers.map((t) => ({ id: t.id, name: t.name, code_signature: t.code_signature })),
+      db.trackers.map((tr) => ({ id: tr.id, name: tr.name, code_signature: tr.code_signature })),
     );
     Promise.resolve(TrackersScannerModule?.scanTrackers?.(slim))
       .then((out) => {
@@ -889,7 +897,7 @@ export function useTrackers() {
         setScan(parsed);
       })
       .catch(() => {
-        setMessage('The scan failed.');
+        setMessage(t('trackers_scan_failed'));
       })
       .finally(() => setScanning(false));
   };
@@ -913,7 +921,7 @@ export function useRootzInstaller() {
   }, []);
   const install = async () => {
     if (!RootzInstallerModule) {
-      setMessage('The Rootz installer is not available in this build.');
+      setMessage(t('installer_unavailable'));
       return;
     }
     setBusy(true);
@@ -922,7 +930,7 @@ export function useRootzInstaller() {
       const result = await RootzInstallerModule.downloadAndInstall();
       setMessage(String(result));
     } catch (e: any) {
-      setMessage(e?.message || 'Could not start the Rootz install.');
+      setMessage(e?.message || t('installer_start_failed'));
     } finally {
       setBusy(false);
       refresh();
@@ -932,7 +940,7 @@ export function useRootzInstaller() {
     try {
       await RootzInstallerModule?.openRootz?.();
     } catch (e: any) {
-      setMessage(e?.message || 'Rootz is not installed yet.');
+      setMessage(e?.message || t('installer_not_installed'));
     }
   };
   return { status, busy, message, install, open, refresh };

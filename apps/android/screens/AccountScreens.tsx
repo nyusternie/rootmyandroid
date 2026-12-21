@@ -16,7 +16,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
   AuditModule,
-  PLAN_CATALOG,
   ConfirmSheet,
   Panel,
   PairedDevice,
@@ -25,9 +24,13 @@ import {
   Row,
   fmtBytes,
   formatAccount,
+  planCatalog,
   useM3,
   useStorage,
+  type PlanEntry,
 } from '../shared';
+// The app's string lookup (localization scaffold, owner order 2026-12-21).
+import { t } from '../i18n';
 import { TelemetryModule } from '../shared';
 import {
   PREF_TELEMETRY_CRASH,
@@ -51,7 +54,7 @@ type BackupRow = {
   expires_at?: string | null;
 };
 
-type PlanCatalogEntry = (typeof PLAN_CATALOG)[number];
+type PlanCatalogEntry = PlanEntry;
 
 /** Plan detail bottom-sheet (owner-approved design 2026-12-20): tapping
  * a Plans row slides up the full pitch — features, price, term, the
@@ -65,12 +68,12 @@ function PlanSheet({ plan, onClose }: { plan: PlanCatalogEntry | null; onClose: 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/60">
-        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel="Dismiss plan details" />
+        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('plan_sheet_a11y_dismiss')} />
         <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
           <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
           <Text className="text-titleLarge text-onSurface">{plan.label}</Text>
           <Text className="mt-1 text-bodyMedium font-medium" style={{ color: m3.primary }}>
-            {plan.price} / {plan.period}
+            {t('plan_price_term', { price: plan.price, period: plan.period })}
           </Text>
           <View className="mt-3">
             {plan.features.map((f) => (
@@ -81,17 +84,17 @@ function PlanSheet({ plan, onClose }: { plan: PlanCatalogEntry | null; onClose: 
             ))}
           </View>
           <Text className="mt-3 text-bodySmall text-outline">
-            No auto-renewal — stack top-ups anytime.
+            {t('plan_sheet_no_renew')}
           </Text>
           <Text className="mt-1 text-bodySmall text-outline">
-            To buy: visit https://rootmyandroid.com/account
+            {t('plan_sheet_buy')}
           </Text>
           <TouchableOpacity
             className="mt-4 items-center rounded-full border border-outline py-2.5"
             onPress={onClose}
-            accessibilityLabel="Close plan details"
+            accessibilityLabel={t('plan_sheet_a11y_close')}
           >
-            <Text className="text-labelLarge font-medium text-primary">Close</Text>
+            <Text className="text-labelLarge font-medium text-primary">{t('plan_sheet_close')}</Text>
           </TouchableOpacity>
         </SafeAreaView>
       </View>
@@ -162,6 +165,10 @@ export function AccountPanels({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
+  // The plan rows build from the ACTIVE dictionary at CALL time (the
+  // localization scaffold: strings resolve per-locale, the shape and the
+  // money law are jest-pinned via planCatalog()).
+  const PLAN_CATALOG = planCatalog();
   // Open plan detail sheet (owner-approved 2026-12-20): null = closed.
   const [detailPlan, setDetailPlan] = useState<PlanCatalogEntry | null>(null);
   // Direct re-entry input (owner order 2026-12-20: the number field MUST
@@ -196,14 +203,14 @@ export function AccountPanels({
       if (res.ok && body?.account_number) {
         onAccountChange(String(body.account_number).replace(/\s/g, ''));
         setOk(true);
-        setMsg('Account created. Write the number down — it cannot be recovered.');
+        setMsg(t('acc_created'));
       } else {
         setOk(false);
-        setMsg(body?.error || 'Could not create an account. Try again.');
+        setMsg(body?.error || t('acc_create_failed'));
       }
     } catch {
       setOk(false);
-      setMsg('Network error. Is the device online?');
+      setMsg(t('acc_network'));
     } finally {
       setBusy(false);
     }
@@ -219,7 +226,7 @@ export function AccountPanels({
     const digits = entryNumber.replace(/\D/g, '');
     if (!/^\d{16}$/.test(digits)) {
       setOk(false);
-      setMsg('That does not look like a valid 16-digit account number.');
+      setMsg(t('acc_invalid_16'));
       return;
     }
     if (accountNumber && digits !== accountNumber) {
@@ -230,7 +237,7 @@ export function AccountPanels({
     setEntryNumber('');
     onAccountChange(digits);
     setOk(true);
-    setMsg('Account connected.');
+    setMsg(t('acc_connected'));
   };
 
   // r.15 (owner ruling 2026-12-15): NO tappable payment links in-app —
@@ -242,15 +249,15 @@ export function AccountPanels({
   return (
     <View>
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        A 16-digit account number — no email, no password, no personal data.
+        {t('acc_intro')}
       </Text>
-      <Panel title="Your account">
+      <Panel title={t('acc_your_panel')}>
         {/* Real stored number (or "—" when none exists yet) — never a
             transplanted literal (F-Droid gates 5 + 9). Device storage
             moved OUT 2026-12-20 (owner: wrong place) — it was a strict
             subset duplicate of the Backups section's full
             Used/Free/Total StatFs panel, its natural home. */}
-        <Row label="Account number" value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
+        <Row label={t('acc_number')} value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
         {/* Direct re-entry (owner order 2026-12-20): the number field
             lives here too, not only in the scan-sync panel. ALWAYS
             visible — replacing a stored number is gated by the switch
@@ -259,7 +266,7 @@ export function AccountPanels({
         <>
           <TextInput
             className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
-            placeholder={accountNumber ? 'Enter a different 16-digit number' : '1234 5678 9012 3456'}
+            placeholder={accountNumber ? t('acc_entry_ph_saved') : t('acc_entry_ph')}
             placeholderTextColor={m3.onSurfaceVariant}
             keyboardType="number-pad"
             autoCapitalize="none"
@@ -268,15 +275,13 @@ export function AccountPanels({
             onChangeText={setEntryNumber}
           />
           <PrimaryButton
-            label={accountNumber ? 'Switch to this account' : 'Use this account'}
+            label={accountNumber ? t('acc_switch_btn') : t('acc_use_btn')}
             onPress={useExistingAccount}
           />
         </>
       </Panel>
       <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
-        {accountNumber
-          ? 'This number is the only credential — it cannot be recovered. It stays on this device.'
-          : 'No account connected yet. Paste an existing 16-digit number above, or create one below.'}
+        {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
         <Text className="mb-3 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
@@ -300,29 +305,29 @@ export function AccountPanels({
           same night (owner: "WE DO NOT WANT THAT"): turn-by-turn spend
           history and any turn-price preview — no additional GURU
           details beyond these rows. */}
-      <Panel title="GURU balance">
-        <Row label="GURU balance" value={guruBalance ? `${guruBalance} GURU` : '—'} />
-        <Row label="Value" value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
-        <Row label="Spent on" value="AI agent turns — Sage & The Elder (1 GURU = $1)" wide />
+      <Panel title={t('acc_guru_panel')}>
+        <Row label={t('acc_guru_balance')} value={guruBalance ? t('acc_guru_units', { balance: guruBalance }) : '—'} />
+        <Row label={t('acc_guru_value')} value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
+        <Row label={t('acc_guru_spent_label')} value={t('acc_guru_spent')} wide />
       </Panel>
       <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-        No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru
+        {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
           (owner order 2026-12-20: labeled individually to avoid any
           confusion); null = not fetched, [] = fetched, none active. */}
-      <Panel title="Plan time">
+      <Panel title={t('acc_plan_panel')}>
         {/* Owner review 2026-12-20: individual labeled rows per active
             plan — Current plan + Time remaining, no confusion. */}
         {planDays && planDays.length > 0
           ? planDays.flatMap((p) => [
-              <Row key={`${p.label}-plan`} label="Current plan" value={p.label} />,
-              <Row key={`${p.label}-time`} label="Time remaining" value={p.value} />,
+              <Row key={`${p.label}-plan`} label={t('acc_current_plan')} value={p.label} />,
+              <Row key={`${p.label}-time`} label={t('acc_time_remaining')} value={p.value} />,
             ])
-          : <Row label="Active plans" value={planDays ? 'None yet' : '—'} />}
+          : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
       <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-        Prepaid time — stack top-ups anytime, never auto-renews.
+        {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
           payments section): the fdroid flavor gates NOTHING — these
@@ -333,16 +338,16 @@ export function AccountPanels({
             per plan — name, price, term. Feature details live on the
             web pricing page (plain-text direction, r.15 — the app never
             ships billing or tappable payment links). */}
-        <Panel title="Plans">
+        <Panel title={t('acc_plans_panel')}>
           {PLAN_CATALOG.map((plan) => (
             <TouchableOpacity
               key={plan.id}
               onPress={() => setDetailPlan(plan)}
-              accessibilityLabel={`${plan.label} details`}
+              accessibilityLabel={t('plan_a11y_details', { label: plan.label })}
               className="flex-row items-center"
             >
               <View className="flex-1">
-                <Row label={plan.label} value={`${plan.price} / ${plan.period}`} />
+                <Row label={plan.label} value={t('plan_price_term', { price: plan.price, period: plan.period })} />
               </View>
               {/* Clickable affordance (owner review 2026-12-20): the M3
                   list chevron signals the row opens a detail sheet.
@@ -354,15 +359,12 @@ export function AccountPanels({
           ))}
         </Panel>
         <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-          Compare plans and features: https://rootmyandroid.com/pricing
+          {t('acc_pricing_note')}
         </Text>
-        <GhostButton label={busy ? 'Creating…' : 'Create new account'} onPress={() => setConfirmNewAccount(true)} />
+        <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
         <Text className="mt-3.5 text-bodySmall text-outline">
-          Top up on the web: visit https://rootmyandroid.com/account —
-          plans are term-limited upgrades, add time whenever you like, no
-            auto-renewal, no stored card. Your account number is the only
-            credential. Keep it safe — it cannot be recovered.
-          </Text>
+          {t('acc_topup_note')}
+        </Text>
       {/* Diagnostics & privacy (telemetry posture A, owner rulings
           2026-12-15): renders on EVERY flavor — the consent gate, not
           the build, is the control. Both toggles are independent,
@@ -370,43 +372,42 @@ export function AccountPanels({
           SDK immediately, usage statistics gate the first-party beacon
           (no identifiers — the server derives the same anonymous hash it
           uses for the website). */}
-      <Panel title="Diagnostics">
+      <Panel title={t('diag_panel')}>
         <TouchableOpacity
           className={`flex-row items-center justify-between py-2 ${diagBusy === 'crash' ? 'opacity-50' : ''}`}
           onPress={() => { void toggleCrash(); }}
           disabled={diagBusy !== ''}
-          accessibilityLabel="Toggle anonymous crash reports"
+          accessibilityLabel={t('diag_a11y_crash')}
           accessibilityRole="switch"
           accessibilityState={{ checked: crashOn }}
         >
-          <Text className="flex-1 text-bodyMedium text-onSurface">Crash reports</Text>
+          <Text className="flex-1 text-bodyMedium text-onSurface">{t('diag_crash')}</Text>
           <Text className="text-labelLarge font-medium" style={{ color: crashOn ? m3.primary : m3.outline }}>
-            {diagBusy === 'crash' ? '…' : crashOn ? 'On' : 'Off'}
+            {diagBusy === 'crash' ? '…' : crashOn ? t('diag_on') : t('diag_off')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           className={`flex-row items-center justify-between py-2 ${diagBusy === 'usage' ? 'opacity-50' : ''}`}
           onPress={() => { void toggleUsage(); }}
           disabled={diagBusy !== ''}
-          accessibilityLabel="Toggle anonymous usage statistics"
+          accessibilityLabel={t('diag_a11y_usage')}
           accessibilityRole="switch"
           accessibilityState={{ checked: usageOn }}
         >
-          <Text className="flex-1 text-bodyMedium text-onSurface">Usage statistics</Text>
+          <Text className="flex-1 text-bodyMedium text-onSurface">{t('diag_usage')}</Text>
           <Text className="text-labelLarge font-medium" style={{ color: usageOn ? m3.primary : m3.outline }}>
-            {diagBusy === 'usage' ? '…' : usageOn ? 'On' : 'Off'}
+            {diagBusy === 'usage' ? '…' : usageOn ? t('diag_on') : t('diag_off')}
           </Text>
         </TouchableOpacity>
         <Text className="mb-1 mt-1 text-bodySmall text-onSurfaceVariant">
-          Both are anonymous, off by default, and never include account numbers
-          or device identifiers. See the{' '}
+          {t('diag_note_a')}
           <Text
             className="text-bodySmall font-medium text-primary"
             onPress={() => { try { Linking.openURL('https://rootmyandroid.com/privacy'); } catch {} }}
           >
-            privacy policy
-          </Text>{' '}
-          for what is collected and how long it is kept.
+            {t('diag_privacy_link')}
+          </Text>
+          {t('diag_note_b')}
         </Text>
       </Panel>
       <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} />
@@ -419,9 +420,9 @@ export function AccountPanels({
           consequence named, reversible by the same field. */}
       {confirmSwitch && (
         <ConfirmSheet
-          title="Switch account?"
-          message={`This switches this device from ${maskAccountTail(accountNumber ?? '')} to the new number. Your current account is NOT deleted — its plans, GURU balance, and devices stay on our servers, and you can switch back anytime by entering its number here again.`}
-          confirmLabel="Switch account"
+          title={t('acc_switch_title')}
+          message={t('acc_switch_msg', { from: maskAccountTail(accountNumber ?? '') })}
+          confirmLabel={t('acc_switch_confirm')}
           onCancel={() => {
             setConfirmSwitch(false);
             setPendingDigits('');
@@ -432,19 +433,19 @@ export function AccountPanels({
             onAccountChange(pendingDigits);
             setPendingDigits('');
             setOk(true);
-            setMsg('Account connected.');
+            setMsg(t('acc_connected'));
           }}
         />
       )}
       {confirmNewAccount && (
         <ConfirmSheet
-          title="Replace this account?"
+          title={t('acc_replace_title')}
           message={
             accountNumber
-              ? `Creating a new account replaces the number stored on this device. Your current account ${maskAccountTail(accountNumber)} — with its plans, GURU balance, and devices — is NOT deleted, but this device can no longer reach it unless you write the number down first.`
-              : 'A fresh 16-digit account number will be created and stored on this device. Write it down — it cannot be recovered.'
+              ? t('acc_replace_msg_saved', { tail: maskAccountTail(accountNumber) })
+              : t('acc_replace_msg_fresh')
           }
-          confirmLabel="Create new account"
+          confirmLabel={t('acc_replace_confirm')}
           onCancel={() => setConfirmNewAccount(false)}
           onConfirm={() => {
             setConfirmNewAccount(false);
@@ -497,7 +498,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
     const account = accountNumber.replace(/\s/g, '');
     if (!/^\d{16}$/.test(account)) {
       setOk(false);
-      setMsg('Create or enter an account number first (Account → Create new account).');
+      setMsg(t('backups_need_account'));
       return;
     }
     setBusy(true);
@@ -520,15 +521,15 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
       const body = await res.json().catch(() => null);
       if (res.ok) {
         setOk(true);
-        setMsg('Backup stored — encrypted on this device before upload.');
+        setMsg(t('backups_stored'));
         await refresh(account);
       } else {
         setOk(false);
-        setMsg(body?.error === 'storage_limit' ? 'Storage limit reached for this account.' : body?.error || 'Backup upload failed.');
+        setMsg(body?.error === 'storage_limit' ? t('backups_limit') : body?.error || t('backups_upload_failed'));
       }
     } catch (e: any) {
       setOk(false);
-      setMsg(e?.message || 'Backup failed on this device.');
+      setMsg(e?.message || t('backups_failed'));
     } finally {
       setBusy(false);
     }
@@ -537,25 +538,25 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
   return (
     <View>
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Encrypted on this device with a key only you hold. We can't read or
-        recover them. Open source under the MIT License — anyone can review
-        the encryption at github.com/nyusternie/rootmyandroid.
+        {t('backups_intro')}
       </Text>
-      <Panel title="Device storage">
+      <Panel title={t('backups_storage_panel')}>
         {/* Real StatFs figures (AuditModule.getStorage) — "—" until the
             read lands, never a transplanted placeholder (gate 5). */}
-        <Row label="Used" value={storage ? fmtBytes(storage.used_bytes) : '—'} />
-        <Row label="Free" value={storage ? fmtBytes(storage.free_bytes) : '—'} />
-        <Row label="Total" value={storage ? fmtBytes(storage.total_bytes) : '—'} />
+        <Row label={t('backups_used')} value={storage ? fmtBytes(storage.used_bytes) : '—'} />
+        <Row label={t('backups_free')} value={storage ? fmtBytes(storage.free_bytes) : '—'} />
+        <Row label={t('backups_total')} value={storage ? fmtBytes(storage.total_bytes) : '—'} />
       </Panel>
-      <Panel title={`Backups (${backups.length})`}>
+      <Panel title={t('backups_panel', { n: backups.length })}>
         {used !== null ? (
-          <Row label="Account storage" value={`${fmtBytes(used)}${limit ? ` of ${fmtBytes(limit)}` : ''}`} />
+          <Row
+            label={t('backups_account_storage')}
+            value={limit !== null ? t('backups_used_of', { used: fmtBytes(used), limit: fmtBytes(limit) }) : fmtBytes(used)}
+          />
         ) : null}
         {backups.length === 0 ? (
           <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
-            No backups yet. Tap “New backup” to encrypt this device's audit
-            snapshot and store it on your account.
+            {t('backups_empty')}
           </Text>
         ) : (
           backups.map((b, i) => {
@@ -564,17 +565,10 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
               <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
                 <View className="flex-1">
                   <Text className="text-bodyLarge font-medium text-onSurface">
-                    {b.device_label || 'This device'}
+                    {b.device_label || t('backups_this_device')}
                   </Text>
                   <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
-                    {fmtBytes(b.size_bytes)} · encrypted
-                    {b.created_at ? ` · ${new Date(b.created_at).toLocaleDateString()}` : ''}
-                    {/* r.78: the countdown CTA is the funnel moment (owner:
-                        "LOVE IT!!") — expires in Xh, keep it forever with
-                        Guardian PRO. */}
-                    {expiry !== null
-                      ? ` · expires in ${expiry}h — keep it forever with Guardian PRO`
-                      : ''}
+                    {`${t('backups_meta_size', { size: fmtBytes(b.size_bytes) })}${b.created_at ? t('backups_meta_date', { date: new Date(b.created_at).toLocaleDateString() }) : ''}${expiry !== null ? t('backups_meta_expiry', { h: expiry }) : ''}`}
                   </Text>
                 </View>
               </View>
@@ -582,7 +576,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
           })
         )}
       </Panel>
-      <PrimaryButton label={busy ? 'Encrypting…' : 'New backup'} onPress={runBackup} />
+      <PrimaryButton label={busy ? t('backups_encrypting') : t('backups_new')} onPress={runBackup} />
       {msg ? (
         <Text className="mt-3.5 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
@@ -617,19 +611,18 @@ export function InvitePanel({ accountNumber }: { accountNumber: string }) {
 
   const share = () => {
     const link = `https://rootmyandroid.com/r/${fields.code}`;
-    Share.share({ message: `My Root My Android invite code: ${fields.code} — ${link}` }).catch(() => {});
+    Share.share({ message: t('invite_share_msg', { code: fields.code, link }) }).catch(() => {});
   };
 
   return (
-    <Panel title="Invite a friend">
-      <Row label="Your invite code" value={fields.code} />
-      <Row label="Rewards earned" value={`${fields.earned} GURU`} />
+    <Panel title={t('invite_panel')}>
+      <Row label={t('invite_code')} value={fields.code} />
+      <Row label={t('invite_earned')} value={t('invite_earned_units', { earned: fields.earned })} />
       <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-        When a friend links your code, referral rewards credit both of you as
-        their milestones complete (first scan, plan upgrades).
+        {t('invite_note')}
       </Text>
       <View className="mt-3">
-        <GhostButton label="Share invite link" onPress={share} />
+        <GhostButton label={t('invite_share')} onPress={share} />
       </View>
     </Panel>
   );
@@ -640,14 +633,12 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
   return (
     <View>
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Devices paired on this phone. A pairing code is scanned with the
-        camera and stored on the device — nothing is uploaded.
+        {t('devices_intro')}
       </Text>
-      <Panel title={`Paired devices (${devices.length})`}>
+      <Panel title={t('devices_panel', { n: devices.length })}>
         {devices.length === 0 ? (
           <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
-            No devices paired yet. Tap “Pair a new device” and scan the code
-            shown by the device or web client.
+            {t('devices_empty')}
           </Text>
         ) : (
           devices.map((d) => (
@@ -655,22 +646,21 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
               <View className="flex-1">
                 <Text className="text-bodyLarge font-medium text-onSurface">{d.label}</Text>
                 <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
-                  paired {new Date(d.paired_at).toLocaleDateString()}
+                  {t('devices_paired_at', { date: new Date(d.paired_at).toLocaleDateString() })}
                 </Text>
               </View>
               <TouchableOpacity className="px-2 py-1" onPress={() => onRemove(d.id)}>
                 <Text className="text-labelLarge font-medium" style={{ color: m3.warn }}>
-                  Remove
+                  {t('devices_remove')}
                 </Text>
               </TouchableOpacity>
             </View>
           ))
         )}
       </Panel>
-      <PrimaryButton label="Pair a new device" onPress={onPair} />
+      <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
       <Text className="mt-3.5 text-bodySmall text-outline">
-        Pairing stores the scanned code in this app only. Remove a device to
-        forget it.
+        {t('devices_note')}
       </Text>
     </View>
   );

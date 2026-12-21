@@ -1,0 +1,80 @@
+/**
+ * apps/android/i18n/index.ts — the app's string lookup (the localization
+ * scaffold, owner order 2026-12-21; plan:
+ * docs/HANDOFF-2026-12-21-localization-robust.md, our reply:
+ * docs/HANDOFF-2026-12-21-REPLY-localization-plan.md §2.5 — typed JS
+ * dictionaries mirroring the web's law: every future locale file is
+ * typed `typeof en`, so parity is compiler-enforced and a locale ships
+ * only when complete).
+ *
+ * PURE by design — this module imports NO react-native surface, so jest
+ * covers it whole. The DEVICE locale is read exactly once at App.tsx
+ * boot via the verified RN 0.88 surface
+ * (I18nManager.getConstants().localeIdentifier — types_generated/
+ * Libraries/ReactNative/I18nManager.d.ts; e.g. 'es-ES') and handed to
+ * initI18n; every t() call thereafter resolves against the active
+ * dictionary. Before initI18n (and under jest), English answers.
+ *
+ * Per-key FALLBACK to English is runtime-only: a registered locale is
+ * complete by construction (tsc parity gate), so a missing key can only
+ * mean a runtime drift — the English source of truth answers rather
+ * than an empty string.
+ *
+ * @format
+ */
+
+import { en } from './en';
+
+export type Dict = typeof en;
+export type I18nKey = keyof Dict;
+
+/** Registered dictionaries. A locale registers HERE and only here; the
+ *  Android system locale (e.g. 'es-ES' → 'es') resolves against these
+ *  keys — unknown languages fall back to English. */
+const dicts: Record<string, Dict> = { en };
+
+/** Pure: 'es-ES'/'es_MX' → 'es'; unknown/empty/undefined → 'en'. */
+export function resolveLocale(localeIdentifier?: string | null): string {
+  const lang = String(localeIdentifier ?? '')
+    .split(/[-_]/)[0]
+    ?.toLowerCase();
+  return lang && dicts[lang] ? lang : 'en';
+}
+
+/** The active dictionary — English until initI18n says otherwise. */
+let active: Dict = en;
+
+/**
+ * Wire the device locale ONCE at boot (App.tsx module scope). Returns
+ * the resolved language key (handy for tests + diagnostics).
+ */
+export function initI18n(localeIdentifier?: string | null): string {
+  const lang = resolveLocale(localeIdentifier);
+  active = dicts[lang] ?? en;
+  return lang;
+}
+
+/** Pure: replace every {token} with its param; unknown tokens are left
+ *  verbatim (a typo'd token must be VISIBLE, not swallowed). */
+export function interpolate(
+  template: string,
+  params?: Record<string, string | number>,
+): string {
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (m, k: string) =>
+    k in params ? String(params[k]) : m,
+  );
+}
+
+/** The lookup: every user-facing string in the app resolves through
+ *  here. t('key') → the active locale's string; t('key', {p}) →
+ *  interpolated. */
+export function t(key: I18nKey, params?: Record<string, string | number>): string {
+  return interpolate(active[key] ?? en[key], params);
+}
+
+/** Test hook ONLY (never call from app code): force the active
+ *  dictionary — an unregistered name resets to English. */
+export function setI18nLocaleForTests(locale?: string): void {
+  active = locale && dicts[locale] ? dicts[locale] : en;
+}

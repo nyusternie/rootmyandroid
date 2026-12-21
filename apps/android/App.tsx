@@ -35,12 +35,12 @@ function UpdateSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onDismiss}>
       <View className="flex-1 justify-end bg-black/60">
-        <TouchableOpacity className="flex-1" onPress={onDismiss} accessibilityLabel="Dismiss update notice" />
+        <TouchableOpacity className="flex-1" onPress={onDismiss} accessibilityLabel={t('update_a11y_dismiss')} />
         <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
           <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">Update available</Text>
+          <Text className="text-titleLarge text-onSurface">{t('update_title')}</Text>
           <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
-            {`Version ${release.tag.replace(/^v/, '')}${release.apkBytes > 0 ? ` — ${Math.round(release.apkBytes / 1e6)} MB` : ''}`}
+            {`${t('update_version', { version: release.tag.replace(/^v/, '') })}${release.apkBytes > 0 ? t('update_version_mb', { mb: Math.round(release.apkBytes / 1e6) }) : ''}`}
           </Text>
           {release.notes ? (
             <ScrollView className="mt-2 max-h-40" contentContainerStyle={{ paddingVertical: 4 }}>
@@ -55,19 +55,12 @@ function UpdateSheet({
               warnings. REMOVAL CONDITION (owner ruling): delete this
               line AFTER we deploy to the Play Store and the warning
               goes away. */}
-          <Text className="mt-2 text-bodySmall text-outline">
-            Your phone's security scanner may show a warning screen for
-            installs outside app stores — even "This app may be harmful."
-            That screen is expected; if it appears, tap "Install anyway" to
-            continue.
-          </Text>
+          <Text className="mt-2 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
           {phase === 'downloading' ? (
-            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">Downloading the update…</Text>
+            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_downloading')}</Text>
           ) : null}
           {phase === 'ready' ? (
-            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
-              Installer opened — confirm the install on the phone.
-            </Text>
+            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_installer_opened')}</Text>
           ) : null}
           {phase === 'error' && message ? (
             <Text className="mt-2 text-bodySmall" style={{ color: m3.error }}>
@@ -78,18 +71,18 @@ function UpdateSheet({
             <TouchableOpacity
               className="flex-1 items-center rounded-full border border-outline py-2.5"
               onPress={onSkip}
-              accessibilityLabel="Skip this version"
+              accessibilityLabel={t('update_a11y_skip')}
             >
-              <Text className="text-labelLarge font-medium text-primary">Skip this version</Text>
+              <Text className="text-labelLarge font-medium text-primary">{t('update_skip')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-full py-2.5"
               style={[{ backgroundColor: m3.primary }, phase === 'downloading' ? { opacity: 0.5 } : null]}
               onPress={onUpgrade}
-              accessibilityLabel="Upgrade Now"
+              accessibilityLabel={t('update_a11y_upgrade')}
             >
               <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>
-                {phase === 'downloading' ? 'Downloading…' : 'Upgrade Now'}
+                {phase === 'downloading' ? t('update_downloading_short') : t('update_upgrade_now')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -136,6 +129,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   DeviceEventEmitter,
+  I18nManager,
   Modal,
   NativeModules,
   ScrollView,
@@ -145,6 +139,18 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
+// The app's string lookup (localization scaffold, owner order 2026-12-21):
+// the device locale wires ONCE here at module scope — every screen's t()
+// call resolves against it thereafter (verified RN 0.88 surface:
+// I18nManager.getConstants().localeIdentifier, e.g. 'es-ES'; pure lookup
+// + parity-typed dictionaries live in ./i18n — English answers until a
+// locale registers, a locale ships only when complete).
+import { initI18n, t } from './i18n';
+try {
+  initI18n(I18nManager.getConstants().localeIdentifier);
+} catch {
+  // Fail-safe: any native read failure leaves English active.
+}
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
@@ -434,7 +440,7 @@ function App() {
       try {
         const app = await UpdateModule?.getAppVersion?.();
         if (!alive || !app) return;
-        setVersionLine(`Version ${app.versionName}`);
+        setVersionLine(t('about_version', { version: app.versionName }));
         if (installerIsPlay(app.installerSource)) return;
         const last = await AuditModule?.getPref?.(PREF_UPDATE_LAST);
         if (last && Date.now() - Number(last) < UPDATE_CHECK_INTERVAL_MS) return;
@@ -511,15 +517,15 @@ function App() {
   // check that bypasses the 24h gate. A manual check ignores a stored
   // skip — the user is asking — and opens the same sheet on a newer find.
   const manualUpdateCheck = () => {
-    if (checkNote === 'Checking…') return;
-    setCheckNote('Checking…');
+    if (checkNote === t('about_checking')) return;
+    setCheckNote(t('about_checking'));
     (async () => {
       const app = await UpdateModule?.getAppVersion?.();
       if (!app) {
         setCheckNote('');
         return;
       }
-      setVersionLine(`Version ${app.versionName}`);
+      setVersionLine(t('about_version', { version: app.versionName }));
       const res = await fetch(LATEST_RELEASE_API, {
         headers: { accept: 'application/vnd.github+json' },
       });
@@ -532,7 +538,7 @@ function App() {
         setCheckNote('');
         sink.record('tool_launch', 'update_check_found');
       } else {
-        setCheckNote(`Up to date (${app.versionName})`);
+        setCheckNote(t('about_up_to_date', { version: app.versionName }));
       }
     })().catch(() => setCheckNote(''));
   };
@@ -614,14 +620,14 @@ function App() {
               // into save-as-device mode. Show-only here (pre-existing bug,
               // caught by tsc on an ungated tree, fixed 2026-11-28).
               onPress={() => { void openQrScan(); }}
-              accessibilityLabel="Scan QR to sync with web"
+              accessibilityLabel={t('a11y_qr')}
             >
               <QrIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
             <TouchableOpacity
               className="p-2"
               onPress={() => setAccountOpen(true)}
-              accessibilityLabel="Account"
+              accessibilityLabel={t('a11y_account')}
             >
               <UserIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
@@ -640,7 +646,7 @@ function App() {
           {tab === 'device' && deviceScreen === 'hub' && (
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}
-              openTab={(t) => { if (t === 'account') setAccountOpen(true); else setTab(t); }}
+              openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }}
               accountNumber={accountNumber}
             />
           )}
@@ -666,7 +672,7 @@ function App() {
             <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootrom' && (
-            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(t) => { if (t === 'account') setAccountOpen(true); else setTab(t); }} />
+            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           {tab === 'files' && <FilesScreen />}
         </ScrollView>
@@ -677,9 +683,9 @@ function App() {
             become Device-hub tiles, never new tabs. */}
         {/* M3 navigation-bar band: surfaceContainer, no top border. */}
         <View className="flex-row bg-surfaceContainer">
-          <TabButton label="Scan" icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
-          <TabButton label="Device" icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
-          <TabButton label="Files" icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
+          <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
+          <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
+          <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
         </View>
 
         <Modal
@@ -689,12 +695,12 @@ function App() {
         >
           <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-              <Text className="text-titleLarge text-onSurface">Account</Text>
+              <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
               <TouchableOpacity
                 className="px-3 py-2"
                 onPress={() => setAccountOpen(false)}
               >
-                <Text className="text-labelLarge font-medium text-primary">Done</Text>
+                <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
               </TouchableOpacity>
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
@@ -721,10 +727,10 @@ function App() {
                   2026-12-20: Profile modal): version + manual check.
                   App-about meta, not a device feature — hence here, not
                   a hub tile. */}
-              <Panel title="About">
+              <Panel title={t('about_title')}>
                 <ToolRow
-                  name="Check for updates"
-                  desc={versionLine || 'Version —'}
+                  name={t('about_check_updates')}
+                  desc={versionLine || t('about_version_dash')}
                   note={checkNote || undefined}
                   onPress={manualUpdateCheck}
                 />
@@ -757,10 +763,10 @@ function App() {
           <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
               <Text className="text-titleLarge text-onSurface">
-                {qrPairing ? 'Pair a device' : 'Scan to sync with web'}
+                {qrPairing ? t('qr_pair_title') : t('qr_scan_title')}
               </Text>
               <TouchableOpacity className="px-3 py-2" onPress={() => setQrOpen(false)}>
-                <Text className="text-labelLarge font-medium text-primary">Close</Text>
+                <Text className="text-labelLarge font-medium text-primary">{t('qr_close')}</Text>
               </TouchableOpacity>
             </View>
             <View className="flex-1">
@@ -769,27 +775,26 @@ function App() {
             <View className="bg-surfaceContainer p-5">
               {qrResult ? (
                 <>
-                  <Text className="text-labelSmall text-onSurfaceVariant">Scanned</Text>
+                  <Text className="text-labelSmall text-onSurfaceVariant">{t('qr_scanned')}</Text>
                   <Text className="mt-1 font-mono text-bodySmall text-onSurface" selectable>
                     {qrResult}
                   </Text>
                   {qrPairing ? (
                     <>
-                      <PrimaryButton label="Save as paired device" onPress={pairDevice} />
+                      <PrimaryButton label={t('qr_save')} onPress={pairDevice} />
                       <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-                        The device is stored on this phone. Nothing is uploaded.
+                        {t('qr_saved_note')}
                       </Text>
                     </>
                   ) : (
                     <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-                      Decoded on-device. Use Account → Pair a new device to save a code as a
-                      paired device.
+                      {t('qr_decode_note')}
                     </Text>
                   )}
                 </>
               ) : (
                 <Text className="text-bodyMedium text-onSurfaceVariant">
-                  Point the camera at the QR code shown by the web client.
+                  {t('qr_hint')}
                 </Text>
               )}
             </View>
