@@ -1869,6 +1869,39 @@ toggle. The on-device build predates the i18n sweep — identical
 English rendering, no visual difference; the pass reviews THEME, not
 strings.
 
+**CONTRIBUTOR ACCEPTED + THE §G LISTING REBALANCE (same evening — the
+owner's verbiage rulings on the draft, then the merge):** rulings on
+the draft: GURU amounts carry 2 decimals (law amended; app rate line
+'1.00 GURU = $1.00' + pin updated; wallet BALANCE keeps its exact
+6-decimal ledger display — a balance, not a price, flagged not
+changed); cape line STAYS; acceptance tone warm/direct/no-emoji; es-ES
+= generic Spanish; **CONTRIBUTING.md created** (v1, the standard
+filename — the owner caught my CONTRIBUTOR.md miss); F-Droid-build
+paragraph + NonFreeNet note corrected in the shipped fastlane
+listing (ruled wording: 'optional cloud-based services: account sync
+and backup storage' / 'The cloud services are NOT FREE software
+(FOSS)'). §G rulings: **G1 YES** (Device-control section in), **G2
+REVERSED into a correction order** (the app must NOT talk to
+api.github.com — the 26.12.22 updater's GitHub check was a
+zero-backend convenience, NO technical blockage; handoff delivered:
+docs/HANDOFF-2026-12-21-api-release-endpoint.md — the API lane's
+route + R2-hosted APK; our swap is one commit when live), **G3 YES**
+(the rebalanced listing, G2 sentence removed, 'only network
+destination is rootmyandroid.com' RESTORED — truthful again once the
+correction ships). **PR #20 MERGED** (his CI approved via the runs
+API — gh api needs --method POST on the approve endpoint — squash
+merge, authorship preserved, 0c22ed8) and the SAME-SESSION es-ES fix
+landed: the two stale paragraphs translated in HIS voice (the English
+source had changed under his translation — flavor convergence),
+file tightened to 3998/4000 (his 3890 + the corrected paragraphs
+overran 4000; my paragraphs were the ones trimmed). The rebalanced
+en-US listing landed at 3788/4000 (G1's Device-control section +
+the approved trims). The acceptance message + the issue #21 update
+carry: his review of our two paragraphs (he is the native speaker),
+the app-UI invitation (585 keys, es.ts typed typeof en), his first
+assignment (translate the new Device-control section), and the
+translate.rootmyandroid.com join request (owner instruction).
+
 ## SESSION STATE 2026-12-20 (LATE) — THE E2E MISSION 100% CLOSED + THE ACCOUNT REDESIGN; PayPal beta-drift fixed live; the unit system re-proven
 
 **Read docs/HANDOFF-2026-12-20-ACCOUNT-REDESIGN-SESSION.md FIRST — it
