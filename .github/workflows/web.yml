@@ -1,6 +1,12 @@
 name: Web CI
 
 on:
+  # Manual dispatch (added 2026-12-21): the runner's egress can wedge the
+  # pipeline mid-step (setup-node's manifest fetch) and a workflow-only
+  # push is silent by design — this trigger is the sanctioned way to
+  # re-run the gate on the current master without manufacturing a code
+  # change (runs the LATEST workflow file on the head).
+  workflow_dispatch:
   push:
     branches: [master]
     # Zero-code pushes never pay a CI gate (owner order 2026-12-19, Pi AGENTS
