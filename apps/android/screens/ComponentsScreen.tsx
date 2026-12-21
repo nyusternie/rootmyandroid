@@ -17,7 +17,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   compActionFor,
   compShort,
@@ -38,7 +38,7 @@ import {
   type ComponentRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
-import { t, type I18nKey } from '../i18n';
+import { chevronFor, t, type I18nKey } from '../i18n';
 
 const KINDS = ['activities', 'services', 'receivers', 'providers'] as const;
 const KIND_KEYS: Record<(typeof KINDS)[number], I18nKey> = {
@@ -200,7 +200,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
                   <Text className="text-bodyMedium text-onSurface">{a.label}</Text>
                   <Text className="text-bodySmall text-onSurfaceVariant">{a.package}</Text>
                 </View>
-                <Text className="text-labelLarge text-primary">›</Text>
+                <Text className="text-labelLarge text-primary">{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ))
           )}

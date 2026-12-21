@@ -27,6 +27,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
+  I18nManager,
   Modal,
   ScrollView,
   Text,
@@ -52,7 +53,7 @@ import {
   useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
-import { t } from '../i18n';
+import { chevronFor, dirMarkFor, t } from '../i18n';
 
 type FsLane = 'root' | 'saf';
 
@@ -415,13 +416,13 @@ export function FilesScreen() {
               >
                 <View className="flex-1">
                   <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
-                    {e.dir ? `▸ ${e.name}` : e.name}
+                    {e.dir ? `${dirMarkFor(I18nManager.isRTL)} ${e.name}` : e.name}
                   </Text>
                   <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
                     {fmtLine(e)}
                   </Text>
                 </View>
-                <Text className="ml-3 text-[22px] text-onSurfaceVariant">{e.dir ? '' : '›'}</Text>
+                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 12 }}>{e.dir ? '' : chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ),
           )

@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Linking, Modal, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
@@ -30,7 +30,7 @@ import {
   type PlanEntry,
 } from '../shared';
 // The app's string lookup (localization scaffold, owner order 2026-12-21).
-import { t } from '../i18n';
+import { chevronFor, t } from '../i18n';
 import { TelemetryModule } from '../shared';
 import {
   PREF_TELEMETRY_CRASH,
@@ -354,7 +354,7 @@ export function AccountPanels({
                   EXPLICIT flex-row (regression fix 2026-12-20: the
                   bare-touchable column layout let the chevron swallow
                   the row on-device — labels vanished, chevrons only). */}
-              <Text className="pl-1 text-titleMedium text-outline">›</Text>
+              <Text className="text-titleMedium text-outline" style={{ paddingStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
             </TouchableOpacity>
           ))}
         </Panel>

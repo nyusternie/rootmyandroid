@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Text, TouchableOpacity, View } from 'react-native';
 import {
   parseRootzdCleanupListJson,
   parseRootzdCleanupResultJson,
@@ -30,7 +30,7 @@ import {
   fmtBytes,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
-import { t } from '../i18n';
+import { chevronFor, t } from '../i18n';
 
 export function CleanupScreen({ onBack }: { onBack: () => void }) {
   // Inventory (read-only PackageManager listing): labels for the cache rows —
@@ -166,7 +166,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
                 <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
                   {clearBusy === c.package ? t('cleanup_clearing') : fmtBytes(c.bytes)}
                 </Text>
-                <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
+                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ))}
             {cleanupNote ? (

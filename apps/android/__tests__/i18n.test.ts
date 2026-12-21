@@ -7,7 +7,7 @@
  * @format
  */
 
-import { initI18n, interpolate, resolveLocale, setI18nLocaleForTests, t } from '../i18n';
+import { backMarkFor, chevronFor, dirMarkFor, initI18n, interpolate, resolveLocale, setI18nLocaleForTests, t } from '../i18n';
 import { ar } from '../i18n/ar';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
@@ -170,5 +170,28 @@ describe('planCatalog() (the plan rows build from the dictionary)', () => {
       expect(plan.features.length).toBeGreaterThan(0);
       for (const f of plan.features) expect(f.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('direction glyphs (the 2026-12-21 glyph audit — chevronFor/backMarkFor/dirMarkFor)', () => {
+  it('the forward chevron points WITH the row-open direction', () => {
+    expect(chevronFor(false)).toBe('›');
+    expect(chevronFor(true)).toBe('‹');
+  });
+
+  it('the back-row marker points to the back direction', () => {
+    expect(backMarkFor(false)).toBe('‹');
+    expect(backMarkFor(true)).toBe('›');
+  });
+
+  it('the Files directory triangle points with the row-open direction', () => {
+    expect(dirMarkFor(false)).toBe('▸');
+    expect(dirMarkFor(true)).toBe('◂');
+  });
+
+  it('no glyph is the same character in both directions', () => {
+    expect(chevronFor(true)).not.toBe(chevronFor(false));
+    expect(backMarkFor(true)).not.toBe(backMarkFor(false));
+    expect(dirMarkFor(true)).not.toBe(dirMarkFor(false));
   });
 });

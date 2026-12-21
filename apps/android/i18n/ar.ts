@@ -21,9 +21,12 @@
  *
  * RTL notes: with allowRTL wired (commit 30db693) an ar system locale
  * mirrors the layout AND renders these strings right-to-left. This
- * file is the TEXT half of the RTL/AR phase; the glyph/direction audit
- * (chevrons ›, back arrows, ↑ Up) remains the ruled follow-up — the
- * release train must not ship RTL before it passes.
+ * file is the TEXT half of the RTL/AR phase; the glyph audit LANDED
+ * 2026-12-21 before the RTL release shipped: chevrons/back-marks/
+ * directory triangles are direction-aware via chevronFor/backMarkFor/
+ * dirMarkFor (i18n/index.ts), '↑ Up' stays as-is (vertical glyph —
+ * no horizontal direction to mirror), and the copy arrows follow each
+ * locale's reading order (en/es menu paths use '→', Arabic uses '←').
  *
  * @format
  */

@@ -19,7 +19,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   FIREWALL_SCOPES,
@@ -55,7 +55,7 @@ import {
   useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
-import { t } from '../i18n';
+import { chevronFor, t } from '../i18n';
 
 export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
@@ -353,7 +353,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     <Badge label={t('am_blocked')} />
                   </View>
                 ) : null}
-                <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
+                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             );
           })

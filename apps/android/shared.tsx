@@ -18,7 +18,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Linking, Modal, NativeModules, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
@@ -26,7 +26,7 @@ import { NavIcon, type NavIconName } from './icons';
 // The app's string lookup (localization scaffold, owner order 2026-12-21):
 // every user-facing literal in this file resolves through the typed
 // dictionary — future locale files are typed `typeof en` (tsc parity).
-import { t } from './i18n';
+import { backMarkFor, chevronFor, t } from './i18n';
 // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
 // section): both builds are feature-identical; this module no longer
 // gates anything by flavor (telemetry keeps only the analytics label).
@@ -559,7 +559,7 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
         <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{desc}</Text>
         {note ? <Text className="mt-0.5 text-labelSmall text-outline">{note}</Text> : null}
       </View>
-      {enabled ? <Text className="ml-3 text-[22px] text-onSurfaceVariant">›</Text> : null}
+      {enabled ? <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 12 }}>{chevronFor(I18nManager.isRTL)}</Text> : null}
     </TouchableOpacity>
   );
 }
@@ -572,7 +572,7 @@ export function BackRow({ label, onBack }: { label: string; onBack: () => void }
       onPress={onBack}
       accessibilityLabel={t('back_a11y', { label })}
     >
-      <Text className="text-labelLarge font-medium text-primary">‹</Text>
+      <Text className="text-labelLarge font-medium text-primary">{backMarkFor(I18nManager.isRTL)}</Text>
       <Text className="text-labelLarge font-medium text-primary">{label}</Text>
     </TouchableOpacity>
   );

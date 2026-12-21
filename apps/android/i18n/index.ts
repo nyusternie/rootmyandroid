@@ -80,6 +80,26 @@ export function t(key: I18nKey, params?: Record<string, string | number>): strin
   return interpolate(active[key] ?? en[key], params);
 }
 
+/** RTL direction glyphs (the 2026-12-21 glyph audit, ruled before the
+ *  RTL release could ship): PURE — the caller passes I18nManager.isRTL
+ *  so this module stays react-native-free. Layout mirroring is RN's
+ *  (allowRTL + Yoga direction); these helpers make the GLYPHS agree
+ *  with it: a forward chevron must point where the row opens.
+ *  chevronFor — row forward affordance: '›' in LTR, '‹' in RTL.
+ *  backMarkFor — the back-row marker: '‹' in LTR, '›' in RTL.
+ *  dirMarkFor — the Files directory triangle: '▸' in LTR, '◂' in RTL. */
+export function chevronFor(isRTL: boolean): string {
+  return isRTL ? '‹' : '›';
+}
+
+export function backMarkFor(isRTL: boolean): string {
+  return isRTL ? '›' : '‹';
+}
+
+export function dirMarkFor(isRTL: boolean): string {
+  return isRTL ? '◂' : '▸';
+}
+
 /** Test hook ONLY (never call from app code): force the active
  *  dictionary — an unregistered name resets to English. */
 export function setI18nLocaleForTests(locale?: string): void {
