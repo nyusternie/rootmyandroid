@@ -52,7 +52,7 @@ stored card. GURU packs are prepaid too.
 | Guardian Angel (up to 5 devices per account) | Pro | $30 | 365 days |
 | Rootz (Terminal Editor, Log Analysis) | Lite | $2.50 | 30 days |
 | Rootz (Terminal Editor, Log Analysis) | Pro | $15 | 365 days |
-| GURU credits — powers the AI agents (Sage, The Elder), per turn | — | $1 = 100 credits | prepaid |
+| GURU credits — powers the AI agents (Sage, The Elder), per turn | — | 1 GURU = $1 (flat packs: $5 / $20 / $30) | prepaid |
 
 ## Architecture
 
