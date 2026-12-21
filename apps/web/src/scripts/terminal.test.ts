@@ -142,7 +142,7 @@ async function freshStart(
   ;(globalThis as { WebSocket: unknown }).WebSocket = FakeWebSocket
   vi.stubGlobal('fetch', fetchMock)
   await import('./terminal')
-  win.document.dispatchEvent(new win.Event('DOMContentLoaded') as unknown as Event)
+  win.document.dispatchEvent(new win.Event('DOMContentLoaded'))
 }
 
 afterEach(() => {
