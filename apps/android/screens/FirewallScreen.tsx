@@ -25,6 +25,7 @@ import {
   useFirewallLane,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function FirewallScreen({ onBack }: { onBack: () => void }) {
   const lane = useFirewallLane();
@@ -70,83 +71,69 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
         ...(vpnState?.cell ?? []).map((p) => ({ pkg: p, scope: 'cell' })),
       ];
   const scopeLabel = (s: string) =>
-    s === 'any' ? 'all networks' : s === 'wifi' ? 'Wi-Fi only' : 'cellular only';
+    s === 'any' ? t('firewall_scope_any') : s === 'wifi' ? t('firewall_scope_wifi') : t('firewall_scope_cell');
 
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="Firewall" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('firewall_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Network control per app — root (rootzd) or the non-root local VPN
-        tier, whichever this phone has.
+        {t('firewall_intro')}
       </Text>
-      <Panel title="Status">
+      <Panel title={t('firewall_status_panel')}>
         <Row
-          label="Tier"
+          label={t('firewall_tier')}
           value={
             fwOk
-              ? 'root — rootzd (survives reboots)'
+              ? t('firewall_tier_root')
               : vpnStats?.running
-                ? 'local VPN (no root)'
-                : 'local VPN (not enforcing)'
+                ? t('firewall_tier_vpn')
+                : t('firewall_tier_vpn_off')
           }
           tone={fwOk ? 'good' : undefined}
         />
         <Row
-          label="Active network"
+          label={t('firewall_active_network')}
           value={
             activeNetwork === 'wifi'
-              ? 'Wi-Fi'
+              ? t('firewall_net_wifi')
               : activeNetwork === 'cell'
-                ? 'Cellular'
-                : 'Other / none'
+                ? t('firewall_net_cell')
+                : t('firewall_net_other')
           }
         />
         <Row
-          label="Blocked right now"
-          value={`${effectiveNow.length} app${effectiveNow.length === 1 ? '' : 's'}`}
+          label={t('firewall_blocked_now')}
+          value={effectiveNow.length === 1 ? t('firewall_blocked_one') : t('firewall_blocked_count', { n: effectiveNow.length })}
         />
         {fwOk ? (
           <Text className="mt-2 text-bodySmall text-outline">
-            A uid-scoped REJECT on both IPv4 and IPv6, written by the
-            purpose-built rootzd operation — never a raw iptables line.
-            Blocks apply per Linux user ID: apps that share a UID share one
-            verdict (de1984 review lesson).
+            {t('firewall_root_note')}
           </Text>
         ) : (
           <>
             <Text className="mt-2 text-bodySmall text-outline">
-              No root with rootzd — the non-root tier runs a local VPN on
-              this phone (blocked apps' traffic is routed into this app's
-              tunnel and dropped there). Android shows a VPN key while
-              blocking is on.
+              {t('firewall_vpn_note')}
             </Text>
             {vpnStats?.running ? (
               <Text className="mt-1 text-bodySmall text-outline">
-                VPN lane active: {vpnStats.blocked_count} blocked,
-                {vpnStats.dropped_packets} packet
-                {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
+                {vpnStats.dropped_packets === 1
+                  ? t('firewall_vpn_active_one', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })
+                  : t('firewall_vpn_active', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })}
               </Text>
             ) : blocked.length > 0 ? (
               <Text className="mt-1 text-bodySmall text-outline">
-                The blocked list is armed but the VPN is not enforcing —
-                grant the VPN permission in the system dialog, then block
-                an app again from its App Manager sheet.
+                {t('firewall_vpn_armed')}
               </Text>
             ) : null}
             {!fwOk &&
             (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
               <Text className="mt-1 text-bodySmall text-outline">
-                Scoped rules follow the phone across networks — the VPN
-                idles armed while the active network has no scoped rule
-                to apply.
+                {t('firewall_scoped_note')}
               </Text>
             ) : null}
             <Text className="mt-1 text-bodySmall text-outline">
-              If Android's VPN settings show "Block connections without VPN"
-              (lockdown) for this app, turn it OFF: this VPN routes only
-              blocked apps through the tunnel, and lockdown would cut every
-              allowed app instead.
+              {t('firewall_lockdown_note')}
             </Text>
           </>
         )}
@@ -159,16 +146,15 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
             }}
           >
             <Text className="text-labelLarge font-medium text-onSecondaryContainer">
-              Retry loading firewall state with root (rootzd)
+              {t('firewall_retry')}
             </Text>
           </TouchableOpacity>
         ) : null}
       </Panel>
-      <Panel title={`Blocked apps (${blocked.length})`}>
+      <Panel title={t('firewall_blocked_panel', { n: blocked.length })}>
         {blocked.length === 0 ? (
           <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
-            Nothing is blocked. Open an app's sheet in App Manager and use
-            the Network panel to block it.
+            {t('firewall_blocked_empty')}
           </Text>
         ) : (
           blocked.map(({ pkg, scope }) => (
@@ -180,7 +166,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
               }}
               disabled={netBusy}
               style={netBusy ? { opacity: 0.5 } : undefined}
-              accessibilityLabel={`Remove network block for ${labelOf(pkg)}`}
+              accessibilityLabel={t('firewall_a11y_remove', { label: labelOf(pkg) })}
             >
               <View className="flex-1">
                 <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
@@ -191,7 +177,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
                 </Text>
               </View>
               <Text className="ml-3 text-labelLarge font-medium text-primary">
-                {netBusy ? 'Working…' : 'Unblock'}
+                {netBusy ? t('common_working') : t('firewall_unblock')}
               </Text>
             </TouchableOpacity>
           ))

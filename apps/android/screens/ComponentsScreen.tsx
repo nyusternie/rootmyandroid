@@ -38,13 +38,14 @@ import {
   type ComponentRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t, type I18nKey } from '../i18n';
 
 const KINDS = ['activities', 'services', 'receivers', 'providers'] as const;
-const KIND_LABELS: Record<(typeof KINDS)[number], string> = {
-  activities: 'Activities',
-  services: 'Services',
-  receivers: 'Receivers',
-  providers: 'Providers',
+const KIND_KEYS: Record<(typeof KINDS)[number], I18nKey> = {
+  activities: 'comp_kind_activities',
+  services: 'comp_kind_services',
+  receivers: 'comp_kind_receivers',
+  providers: 'comp_kind_providers',
 };
 
 export function ComponentsScreen({ onBack }: { onBack: () => void }) {
@@ -108,14 +109,14 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
       return;
     }
     if (!rootOk) {
-      setNotice('Toggling components needs root with the rootzd module installed — browsing works without it.');
+      setNotice(t('comp_need_root'));
       return;
     }
     if (disabled) {
       setSheet({
         comp: c,
         disable: false,
-        reason: 'pm enable through the rootzd operation — the recovery path, never refused. The component returns to running.',
+        reason: t('comp_reason_enable'),
       });
     } else {
       setSheet({
@@ -123,7 +124,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
         disable: true,
         reason:
           (pkgDecision?.status === 'warn' ? `${pkgDecision.reason} ` : '') +
-          'pm disable through the rootzd operation — the component stops running until it is re-enabled.',
+          t('comp_reason_disable'),
       });
     }
   };
@@ -140,7 +141,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
         setNotice(`${compShort(sel.package, name)}: ${String(out ?? '').trim()}`);
         reload();
       })
-      .catch((e) => setNotice(`rootzd failed: ${String((e as { message?: string })?.message ?? e)}`))
+      .catch((e) => setNotice(t('comp_failed', { error: String((e as { message?: string })?.message ?? e) })))
       .finally(() => {
         setBusy(false);
         setSheet(null);
@@ -152,14 +153,14 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
   if (!sel) {
     return (
       <View className="flex-1">
-        <BackRow label="Device hub" onBack={onBack} />
-        <ScreenTitle title="Components" animation={toolsTitle} />
+        <BackRow label={t('comp_back_hub')} onBack={onBack} />
+        <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
         <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
-          Every activity, service, receiver and provider of any installed app, with its enabled state. Browsing is free; toggling needs the root tier.
+          {t('comp_intro')}
         </Text>
         <TextInput
           className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
-          placeholder="Search apps…"
+          placeholder={t('comp_search')}
           placeholderTextColor={m3.onSurfaceVariant}
           autoCapitalize="none"
           autoCorrect={false}
@@ -178,22 +179,22 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
               })
               .catch(() => {});
           }}
-          accessibilityLabel="Refresh the app list"
+          accessibilityLabel={t('comp_refresh_a11y')}
         >
-          <Text className="text-labelLarge font-medium text-primary">Refresh</Text>
+          <Text className="text-labelLarge font-medium text-primary">{t('comp_refresh')}</Text>
         </TouchableOpacity>
         <Panel>
           {apps === null ? (
-            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">Reading installed apps…</Text>
+            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('comp_reading_apps')}</Text>
           ) : visible.length === 0 ? (
-            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">No apps match.</Text>
+            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('comp_no_match')}</Text>
           ) : (
             visible.map((a) => (
               <TouchableOpacity
                 key={a.package}
                 className="flex-row items-center py-2"
                 onPress={() => openApp(a)}
-                accessibilityLabel={`Components of ${a.label}`}
+                accessibilityLabel={t('comp_apps_a11y', { label: a.label })}
               >
                 <View className="flex-1">
                   <Text className="text-bodyMedium text-onSurface">{a.label}</Text>
@@ -211,14 +212,14 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
   return (
     <View className="flex-1">
       <BackRow
-        label="All apps"
+        label={t('comp_back_all')}
         onBack={() => {
           setSel(null);
           setList(null);
           setNotice(null);
         }}
       />
-      <ScreenTitle title="Components" animation={toolsTitle} />
+      <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
       <Panel>
         <Text className="text-titleMedium text-onSurface">{sel.label}</Text>
         <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{sel.package}</Text>
@@ -234,7 +235,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
         ) : null}
         {list === null ? (
           <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
-            {listTried ? 'Components could not be read for this app.' : 'Reading components…'}
+            {listTried ? t('comp_unreadable') : t('comp_reading')}
           </Text>
         ) : (
           KINDS.map((kind) => {
@@ -243,7 +244,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
             return (
               <View key={kind} className="mt-3">
                 <Text className="text-labelLarge font-medium text-onSurfaceVariant">
-                  {KIND_LABELS[kind]} ({rows.length})
+                  {`${t(KIND_KEYS[kind])} (${rows.length})`}
                 </Text>
                 {rows.map((c) => {
                   const off = c.state >= 2;
@@ -252,7 +253,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
                       key={c.name}
                       className="flex-row items-center justify-between gap-3 py-1.5"
                       onPress={() => onCompTap(c)}
-                      accessibilityLabel={`Component ${compShort(sel.package, c.name)}, ${compStateLabel(c.state)}`}
+                      accessibilityLabel={t('comp_kind_a11y', { name: compShort(sel.package, c.name), state: compStateLabel(c.state) })}
                     >
                       <Text className="flex-1 text-bodySmall text-onSurface" numberOfLines={1} selectable>
                         {compShort(sel.package, c.name)}
@@ -273,9 +274,9 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
       </Panel>
       {sheet ? (
         <ConfirmSheet
-          title={sheet.disable ? 'Disable this component?' : 'Re-enable this component?'}
+          title={sheet.disable ? t('comp_sheet_disable') : t('comp_sheet_enable')}
           message={`${compShort(sel.package, sheet.comp.name)} — ${sheet.reason}`}
-          confirmLabel={busy ? 'Working…' : sheet.disable ? 'Disable' : 'Re-enable'}
+          confirmLabel={busy ? t('common_working') : sheet.disable ? t('comp_sheet_disable_btn') : t('comp_sheet_enable_btn')}
           destructive={sheet.disable}
           busy={busy}
           onCancel={() => {

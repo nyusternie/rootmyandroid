@@ -30,6 +30,7 @@ import {
   fmtBytes,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function CleanupScreen({ onBack }: { onBack: () => void }) {
   // Inventory (read-only PackageManager listing): labels for the cache rows —
@@ -78,9 +79,9 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
   // its own copy in App Manager); the note is local to this screen.
   const clearCache = (pkg: string, label: string, bytes: number) => {
     setConfirm({
-      title: `Clear ${label}'s cache?`,
-      message: `Frees ${fmtBytes(bytes)} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.`,
-      confirmLabel: 'Clear cache',
+      title: t('cleanup_confirm_title', { label }),
+      message: t('cleanup_confirm_msg', { size: fmtBytes(bytes) }),
+      confirmLabel: t('cleanup_confirm_label'),
       action: () => {
         void (async () => {
           setClearBusy(pkg);
@@ -91,9 +92,9 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
             const parsed =
               out === null ? null : parseRootzdCleanupResultJson(String(out));
             if (parsed) {
-              setCleanupNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
+              setCleanupNote(t('cleanup_freed', { size: fmtBytes(parsed.freed_bytes), label }));
             } else {
-              setCleanupNote(`Cache clear for ${label} failed — is root granted?`);
+              setCleanupNote(t('cleanup_failed', { label }));
             }
           } finally {
             setClearBusy(null);
@@ -116,11 +117,10 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="Disk cleanup" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('cleanup_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Reclaimable cache on this phone — per-app clears with the rootzd
-        operation (root), cache-side only.
+        {t('cleanup_intro')}
       </Text>
       {!cleanupOk && cleanupTried ? (
         <TouchableOpacity
@@ -130,7 +130,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
           }}
         >
           <Text className="text-labelLarge font-medium text-onSecondaryContainer">
-            Retry loading cache state with root (rootzd)
+            {t('cleanup_retry')}
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -139,11 +139,11 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
           reclaimable total and the biggest hogs. Analysis + writes both ride
           the dedicated rootzd op — the cache/data line is structural there,
           and stated here (owner requirement: the copy states the boundary). */}
-      <Panel title="Disk cleanup">
+      <Panel title={t('cleanup_panel')}>
         {cleanupOk ? (
           <>
             <Row
-              label="Cache, all apps"
+              label={t('cleanup_row_all')}
               value={fmtBytes(totalCacheBytes(cleanupList))}
             />
             {topCacheApps(cleanupList, apps, 5).map((c) => (
@@ -153,7 +153,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
                 onPress={() => clearCache(c.package, c.label, c.bytes)}
                 disabled={clearBusy !== null}
                 style={clearBusy !== null ? { opacity: 0.5 } : undefined}
-                accessibilityLabel={`Clear cache for ${c.label}`}
+                accessibilityLabel={t('cleanup_a11y', { label: c.label })}
               >
                 <View className="flex-1">
                   <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
@@ -164,7 +164,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
                   </Text>
                 </View>
                 <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
-                  {clearBusy === c.package ? 'Clearing…' : fmtBytes(c.bytes)}
+                  {clearBusy === c.package ? t('cleanup_clearing') : fmtBytes(c.bytes)}
                 </Text>
                 <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
               </TouchableOpacity>
@@ -173,17 +173,12 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
               <Text className="mt-2 text-bodySmall text-primary">{cleanupNote}</Text>
             ) : null}
             <Text className="mt-2 text-bodySmall text-outline">
-              Only the contents of an app's cache and code-cache directories
-              are ever deleted — app data, settings, accounts and files are
-              never touched (never `pm clear`). The app rebuilds its cache
-              as it runs. Tap any row to clear that app's cache.
+              {t('cleanup_note')}
             </Text>
           </>
         ) : (
           <Text className="py-1 text-bodySmall text-outline">
-            Per-app cache clearing needs root with the rootzd module
-            installed. Without root an app cannot clear another app's cache;
-            Android's own path is App Info → Storage → Clear cache.
+            {t('cleanup_need_root')}
           </Text>
         )}
       </Panel>

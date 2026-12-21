@@ -22,6 +22,7 @@ import {
   useTrackers,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function TrackersScreen({ onBack }: { onBack: () => void }) {
   const { db, dbStatus, loadDb, scan, scanning, runScan, message } = useTrackers();
@@ -40,53 +41,52 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <ScrollView className="flex-1 bg-surface px-4 pb-8" contentContainerStyle={{ paddingTop: 16 }}>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="Tracker scan" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('trackers_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Find the analytics and advertising SDKs embedded in your installed apps, matched against
-        the public Exodus Privacy database. Scanning runs on-device — nothing is uploaded.
+        {t('trackers_intro')}
       </Text>
 
-      <Panel title="Tracker database">
+      <Panel title={t('trackers_db_panel')}>
         {dbStatus === 'ready' && db ? (
           <>
-            <Row label="Signatures" value={`${db.trackers.length}`} />
-            <Row label="Source" value={db.source || 'Exodus Privacy'} />
-            <Row label="License" value={db.license || 'AGPL-3.0'} />
-            <Row label="Version" value={db.version.slice(0, 12) + '…'} />
+            <Row label={t('trackers_db_signatures')} value={`${db.trackers.length}`} />
+            <Row label={t('trackers_db_source')} value={db.source || t('trackers_db_source_default')} />
+            <Row label={t('trackers_db_license')} value={db.license || 'AGPL-3.0'} />
+            <Row label={t('trackers_db_version')} value={db.version.slice(0, 12) + '…'} />
           </>
         ) : (
           <Row
-            label="Status"
+            label={t('trackers_db_status')}
             value={
               dbStatus === 'loading'
-                ? 'Loading…'
+                ? t('trackers_status_loading')
                 : dbStatus === 'failed'
-                  ? 'Could not load — check your connection'
-                  : 'Not loaded'
+                  ? t('trackers_status_failed')
+                  : t('trackers_status_not_loaded')
             }
             tone={dbStatus === 'failed' ? 'warn' : undefined}
           />
         )}
-        {dbStatus === 'failed' ? <PrimaryButton label="Retry" onPress={loadDb} /> : null}
+        {dbStatus === 'failed' ? <PrimaryButton label={t('trackers_retry')} onPress={loadDb} /> : null}
       </Panel>
 
-      <Panel title="Scan">
+      <Panel title={t('trackers_scan_panel')}>
         <PrimaryButton
-          label={scanning ? 'Scanning…' : 'Scan user apps'}
+          label={scanning ? t('trackers_scanning') : t('trackers_scan_btn')}
           onPress={dbStatus === 'ready' && !scanning ? runScan : undefined}
           note={
             scanning
-              ? 'Reading every installed user app’s code — this can take a minute.'
-              : 'Scans the code of every installed user app (not system apps).'
+              ? t('trackers_scan_note_busy')
+              : t('trackers_scan_note')
           }
         />
         {scan ? (
           <View className="mt-2">
-            <Row label="Apps scanned" value={`${scan.scanned}`} />
-            <Row label="With trackers" value={`${withHits.length}`} tone={withHits.length > 0 ? 'warn' : 'good'} />
-            <Row label="Clean" value={`${clean}`} tone="good" />
-            {errored > 0 ? <Row label="Could not read" value={`${errored}`} tone="warn" /> : null}
+            <Row label={t('trackers_scanned')} value={`${scan.scanned}`} />
+            <Row label={t('trackers_with')} value={`${withHits.length}`} tone={withHits.length > 0 ? 'warn' : 'good'} />
+            <Row label={t('trackers_clean')} value={`${clean}`} tone="good" />
+            {errored > 0 ? <Row label={t('trackers_unreadable')} value={`${errored}`} tone="warn" /> : null}
           </View>
         ) : null}
         {message ? (
@@ -94,24 +94,24 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
         ) : null}
         {scan && sorted.length === 0 ? (
           <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-            No known tracker signatures found in any scanned app.
+            {t('trackers_none_found')}
           </Text>
         ) : null}
       </Panel>
 
       {sorted.length > 0 ? (
-        <Panel title={`Trackers found (${sorted.length} app${sorted.length === 1 ? '' : 's'})`}>
+        <Panel title={sorted.length === 1 ? t('trackers_found_one') : t('trackers_found_panel', { n: sorted.length })}>
           {sorted.map((r) => (
             <View key={r.package} className="py-2">
               <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
                 {r.label}
-                {r.own_app ? ' (this app)' : ''}
+                {r.own_app ? t('trackers_this_app') : ''}
               </Text>
               <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
                 {r.package}
               </Text>
               <Text className="mt-1 text-bodyMedium text-onSurface">
-                {r.hits.length} tracker{r.hits.length === 1 ? '' : 's'}: {r.hits.map((h) => h.name).join(', ')}
+                {`${t(r.hits.length === 1 ? 'trackers_count_one' : 'trackers_count', { n: r.hits.length })}: ${r.hits.map((h) => h.name).join(', ')}`}
               </Text>
             </View>
           ))}
@@ -119,7 +119,7 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
       ) : null}
 
       <Text className="mt-1 px-1 text-labelSmall text-outline">
-        Tracker database: Exodus Privacy (AGPL-3.0) · exodus-privacy.eu.org
+        {t('trackers_footer')}
       </Text>
     </ScrollView>
   );

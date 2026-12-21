@@ -55,6 +55,7 @@ import {
   useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
@@ -192,10 +193,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
 
   const disableApp = (a: AppEntry) => {
     setConfirm({
-      title: `Disable ${a.label}?`,
-      message:
-        'The app disappears from the launcher and stops running. Features, notifications and accounts tied to it stop working. You can re-enable it from this screen at any time.',
-      confirmLabel: 'Disable',
+      title: t('am_confirm_disable_title', { label: a.label }),
+      message: t('am_confirm_disable_msg'),
+      confirmLabel: t('am_confirm_disable_label'),
       destructive: true,
       action: () => {
         void (async () => {
@@ -222,9 +222,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   // system trio / launcher are refused by rootzd itself).
   const forceStopApp = (a: AppEntry) => {
     setConfirm({
-      title: `Force stop ${a.label}?`,
-      message: `The app is killed immediately — any unsaved state in it is lost. It starts normally the next time you open it; nothing on disk is touched.`,
-      confirmLabel: 'Force stop',
+      title: t('am_confirm_stop_title', { label: a.label }),
+      message: t('am_confirm_stop_msg'),
+      confirmLabel: t('am_confirm_stop_label'),
       destructive: true,
       action: () => {
         void (async () => {
@@ -246,9 +246,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   const [detailNote, setDetailNote] = useState('');
   const clearCache = (pkg: string, label: string, bytes: number) => {
     setConfirm({
-      title: `Clear ${label}'s cache?`,
-      message: `Frees ${fmtBytes(bytes)} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.`,
-      confirmLabel: 'Clear cache',
+      title: t('cleanup_confirm_title', { label }),
+      message: t('cleanup_confirm_msg', { size: fmtBytes(bytes) }),
+      confirmLabel: t('cleanup_confirm_label'),
       action: () => {
         void (async () => {
           setClearBusy(pkg);
@@ -259,9 +259,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
             const parsed =
               out === null ? null : parseRootzdCleanupResultJson(String(out));
             if (parsed) {
-              setDetailNote(`Freed ${fmtBytes(parsed.freed_bytes)} from ${label}.`);
+              setDetailNote(t('cleanup_freed', { size: fmtBytes(parsed.freed_bytes), label }));
             } else {
-              setDetailNote(`Cache clear for ${label} failed — is root granted?`);
+              setDetailNote(t('cleanup_failed', { label }));
             }
           } finally {
             setClearBusy(null);
@@ -285,20 +285,18 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="App Manager" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('am_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Every installed app on this phone, read-only.{' '}
-        {sizesOk
-          ? 'App data sizes are read once via rootzd (root).'
-          : 'Per-app data sizes need root with the rootzd module installed.'}
+        {t('am_intro')}{' '}
+        {sizesOk ? t('am_sizes_ok') : t('am_sizes_need_root')}
       </Text>
       {summary ? (
         <View className="mb-4 flex-row flex-wrap gap-2">
-          <Badge label={`${summary.total} installed`} />
-          <Badge label={`${summary.user} user`} />
-          <Badge label={`${summary.system} system`} />
-          {summary.updatedSystem > 0 ? <Badge label={`${summary.updatedSystem} updated system`} /> : null}
+          <Badge label={t('am_badge_installed', { n: summary.total })} />
+          <Badge label={t('am_badge_user', { n: summary.user })} />
+          <Badge label={t('am_badge_system', { n: summary.system })} />
+          {summary.updatedSystem > 0 ? <Badge label={t('am_badge_updated', { n: summary.updatedSystem })} /> : null}
         </View>
       ) : null}
       {!sizesOk && !fwOk && sizesTried && fwTried ? (
@@ -311,13 +309,13 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
           }}
         >
           <Text className="text-labelLarge font-medium text-onSecondaryContainer">
-            Retry loading data sizes and firewall state with root (rootzd)
+            {t('am_retry')}
           </Text>
         </TouchableOpacity>
       ) : null}
       <TextInput
         className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
-        placeholder="Search apps…"
+        placeholder={t('am_search')}
         placeholderTextColor={m3.onSurfaceVariant}
         autoCapitalize="none"
         autoCorrect={false}
@@ -327,7 +325,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       <Panel>
         {apps === null ? (
           <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
-            {listFailed ? 'Installed apps could not be read on this device.' : 'Reading installed apps…'}
+            {listFailed ? t('am_list_failed') : t('am_reading')}
           </Text>
         ) : (
           visible.map((a) => {
@@ -337,7 +335,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                 key={a.package}
                 className="flex-row items-center py-2"
                 onPress={() => openDetail(a)}
-                accessibilityLabel={`Details for ${a.label}`}
+                accessibilityLabel={t('am_details_a11y', { label: a.label })}
               >
                 <View className="flex-1">
                   <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
@@ -352,7 +350,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                 </Text>
                 {blockedNow(a.package) ? (
                   <View className="ml-2">
-                    <Badge label="blocked" />
+                    <Badge label={t('am_blocked')} />
                   </View>
                 ) : null}
                 <Text className="ml-1 text-[22px] text-onSurfaceVariant">›</Text>
@@ -361,7 +359,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
           })
         )}
         {apps !== null && visible.length === 0 ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">No apps match “{query}”.</Text>
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('am_no_match', { query })}</Text>
         ) : null}
       </Panel>
 
@@ -373,7 +371,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
               {selected?.label ?? ''}
             </Text>
             <TouchableOpacity className="px-3 py-2" onPress={closeDetail}>
-              <Text className="text-labelLarge font-medium text-primary">Done</Text>
+              <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
@@ -381,70 +379,70 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
               const sel = selected;
               const det = detail;
               if (!sel || !det) {
-                return <Text className="text-bodyMedium text-onSurfaceVariant">Reading app details…</Text>;
+                return <Text className="text-bodyMedium text-onSurfaceVariant">{t('am_reading_details')}</Text>;
               }
               const dataBytes = detailSizes?.data_bytes ?? dataBytesOf(sel, sizes);
               const cacheBytes = detailSizes?.cache_bytes;
               const codeCacheBytes = detailSizes?.code_cache_bytes;
               return (
                 <>
-                  <Panel title="Package">
-                    <Row label="Package" value={sel.package} wide />
+                  <Panel title={t('am_panel_package')}>
+                    <Row label={t('am_row_package')} value={sel.package} wide />
                     <Row
-                      label="Version"
-                      value={det.version_name ? `${det.version_name} (${det.version_code})` : 'unknown'}
+                      label={t('am_row_version')}
+                      value={det.version_name ? `${det.version_name} (${det.version_code})` : t('common_unknown')}
                     />
                     <Row
-                      label="Installed"
+                      label={t('am_row_installed')}
                       value={sel.first_install_ms > 0 ? new Date(sel.first_install_ms).toLocaleDateString() : '—'}
                     />
                     <Row
-                      label="Updated"
+                      label={t('am_row_updated')}
                       value={sel.last_update_ms > 0 ? new Date(sel.last_update_ms).toLocaleDateString() : '—'}
                     />
-                    <Row label="Installer" value={sel.installer || 'sideloaded / unknown'} />
-                    <Row label="Target SDK" value={det.target_sdk > 0 ? String(det.target_sdk) : '—'} />
+                    <Row label={t('am_row_installer')} value={sel.installer || t('am_installer_unknown')} />
+                    <Row label={t('am_row_target_sdk')} value={det.target_sdk > 0 ? String(det.target_sdk) : '—'} />
                     <Row
-                      label="Flags"
+                      label={t('am_row_flags')}
                       value={
                         [
                           sel.system_app
                             ? sel.updated_system_app
-                              ? 'updated system'
-                              : 'system'
-                            : 'user',
-                          sel.enabled ? '' : 'disabled',
-                          sel.own_app ? 'this app' : '',
+                              ? t('am_flag_updated_system')
+                              : t('am_flag_system')
+                            : t('am_flag_user'),
+                          sel.enabled ? '' : t('am_flag_disabled'),
+                          sel.own_app ? t('am_flag_this_app') : '',
                         ]
                           .filter(Boolean)
                           .join(' · ') || '—'
                       }
                     />
                   </Panel>
-                  <Panel title="Sizes">
-                    <Row label="APK" value={sel.apk_size_bytes >= 0 ? fmtBytes(sel.apk_size_bytes) : '—'} />
+                  <Panel title={t('am_panel_sizes')}>
+                    <Row label={t('am_row_apk')} value={sel.apk_size_bytes >= 0 ? fmtBytes(sel.apk_size_bytes) : '—'} />
                     <Row
-                      label="App data"
-                      value={dataBytes !== null && dataBytes !== undefined ? fmtBytes(dataBytes) : 'unknown (no root)'}
+                      label={t('am_row_data')}
+                      value={dataBytes !== null && dataBytes !== undefined ? fmtBytes(dataBytes) : t('am_unknown_no_root')}
                     />
                     <Row
-                      label="Cache"
+                      label={t('am_row_cache')}
                       value={
                         cacheBytes !== null && cacheBytes !== undefined
                           ? fmtBytes(cacheBytes)
                           : sizesOk
-                            ? 'none'
-                            : 'unknown (no root)'
+                            ? t('am_none')
+                            : t('am_unknown_no_root')
                       }
                     />
                     <Row
-                      label="Code cache"
+                      label={t('am_row_code_cache')}
                       value={
                         codeCacheBytes !== null && codeCacheBytes !== undefined
                           ? fmtBytes(codeCacheBytes)
                           : sizesOk
-                            ? 'none'
-                            : 'unknown (no root)'
+                            ? t('am_none')
+                            : t('am_unknown_no_root')
                       }
                     />
                     {sizesOk && ((cacheBytes ?? 0) > 0 || (codeCacheBytes ?? 0) > 0) ? (
@@ -463,19 +461,16 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                             );
                           }}
                           disabled={clearBusy !== null}
-                          accessibilityLabel={`Clear cache for ${sel.label}`}
+                          accessibilityLabel={t('cleanup_a11y', { label: sel.label })}
                         >
                           <Text className="text-labelLarge font-medium text-primary">
                             {clearBusy === sel.package
-                              ? 'Clearing…'
-                              : `Clear cache (frees ${fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0))})`}
+                              ? t('cleanup_clearing')
+                              : t('am_clear_cache_frees', { size: fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0)) })}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-bodySmall text-outline">
-                          Deletes only the contents of this app's cache and
-                          code-cache directories (rootzd operation) — app
-                          data, settings, accounts and files are never
-                          touched. The app rebuilds its cache as it runs.
+                          {t('am_cache_note')}
                         </Text>
                         {detailNote ? (
                           <Text className="mt-2 text-bodySmall text-primary">{detailNote}</Text>
@@ -484,32 +479,25 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     ) : null}
                     {sizesOk ? null : (
                       <Text className="mt-2 text-bodySmall text-outline">
-                        Data, cache and code-cache sizes are read through the
-                        rootzd module (root). Without root an app cannot see
-                        another app's private storage — the OS allows no API
-                        for it, so these fields stay unknown rather than
-                        estimated. Android's own cache-clear path on a phone
-                        without root: App Info → Storage → Clear cache.
+                        {t('am_sizes_need_root_note')}
                       </Text>
                     )}
                   </Panel>
-                  <Panel title="Network">
+                  <Panel title={t('am_panel_network')}>
                     <Row
-                      label={`Blocked (${
-                        fwScope === 'any'
-                          ? 'all networks'
-                          : fwScope === 'wifi'
-                            ? 'Wi-Fi only'
-                            : 'cellular only'
-                      })`}
-                      value={blockedOnScope(sel.package, fwScope) ? 'yes (IPv4 + IPv6)' : 'no'}
+                      label={t('am_row_blocked', {
+                        scope:
+                          fwScope === 'any'
+                            ? t('firewall_scope_any')
+                            : fwScope === 'wifi'
+                              ? t('firewall_scope_wifi')
+                              : t('firewall_scope_cell'),
+                      })}
+                      value={blockedOnScope(sel.package, fwScope) ? t('am_yes_blocked') : t('am_no')}
                     />
                     {isFamily(sel.package) ? (
                       <Text className="mt-2 text-bodySmall text-outline">
-                        The Root My Android app family is never blockable —
-                        blocking it would cut this app's own API, backup and
-                        relay routes (self-lockout invariant; enforced in
-                        every tier, not just hidden here).
+                        {t('am_family_note')}
                       </Text>
                     ) : (
                       <>
@@ -526,19 +514,20 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                                 ]}
                                 onPress={() => setFwScope(s)}
                                 disabled={netBusy}
-                                accessibilityLabel={`Network scope ${
-                                  s === 'any'
-                                    ? 'all networks'
-                                    : s === 'wifi'
-                                      ? 'Wi-Fi only'
-                                      : 'cellular only'
-                                }`}
+                                accessibilityLabel={t('am_scope_a11y', {
+                                  scope:
+                                    s === 'any'
+                                      ? t('firewall_scope_any')
+                                      : s === 'wifi'
+                                        ? t('firewall_scope_wifi')
+                                        : t('firewall_scope_cell'),
+                                })}
                               >
                                 <Text
                                   className="text-labelLarge font-medium"
                                   style={{ color: active ? m3.primary : m3.onSurface }}
                                 >
-                                  {s === 'any' ? 'All' : s === 'wifi' ? 'Wi-Fi' : 'Cellular'}
+                                  {s === 'any' ? t('am_scope_all_short') : s === 'wifi' ? t('firewall_net_wifi') : t('firewall_net_cell')}
                                 </Text>
                               </TouchableOpacity>
                             );
@@ -564,8 +553,16 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           disabled={netBusy}
                           accessibilityLabel={
                             blockedOnScope(sel.package, fwScope)
-                              ? `Remove ${fwScope === 'any' ? 'all-network' : fwScope} network block for ${sel.label}`
-                              : `Block ${fwScope === 'any' ? 'all network access' : fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'} for ${sel.label}`
+                              ? t('am_remove_block_a11y', { scope: fwScope === 'any' ? t('am_scope_all_word') : fwScope, label: sel.label })
+                              : t('am_block_a11y', {
+                                  scope:
+                                    fwScope === 'any'
+                                      ? t('am_all_access')
+                                      : fwScope === 'wifi'
+                                        ? t('firewall_net_wifi')
+                                        : t('firewall_net_cell'),
+                                  label: sel.label,
+                                })
                           }
                         >
                           <Text
@@ -577,64 +574,52 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                             }}
                           >
                             {netBusy
-                              ? 'Working…'
+                              ? t('common_working')
                               : blockedOnScope(sel.package, fwScope)
                                 ? fwScope === 'any'
-                                  ? 'Remove network block'
-                                  : `Remove ${fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'}-only block`
+                                  ? t('am_remove_block')
+                                  : t('am_remove_block_scoped', { net: fwScope === 'wifi' ? t('firewall_net_wifi') : t('firewall_net_cell') })
                                 : fwScope === 'any'
-                                  ? 'Block all network access'
-                                  : `Block on ${fwScope === 'wifi' ? 'Wi-Fi' : 'cellular'} only`}
+                                  ? t('am_block_all')
+                                  : t('am_block_scoped', { net: fwScope === 'wifi' ? t('firewall_net_wifi') : t('firewall_net_cell') })}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-bodySmall text-outline">
-                          {fwOk
-                            ? 'Runs the purpose-built rootzd firewall operation (root): a uid-scoped REJECT on both IPv4 and IPv6. The block survives reboots.'
-                            : 'Runs a local VPN on this phone (no root needed): blocked apps traffic is routed into this app tunnel and dropped there. Android shows a VPN key while blocking is on; the first block asks for VPN permission in a system dialog.'}
+                          {fwOk ? t('am_fw_root_note') : t('am_fw_vpn_note')}
                         </Text>
                         <Text className="mt-1 text-bodySmall text-outline">
-                          Blocks apply per Linux user ID — apps that share a
-                          UID share one verdict (de1984 review lesson).
+                          {t('am_uid_note')}
                         </Text>
                         {!fwOk ? (
                           <Text className="mt-1 text-bodySmall text-outline">
-                            If Android's VPN settings show “Block connections
-                            without VPN” (lockdown) for this app, turn it OFF:
-                            this VPN routes only blocked apps through the
-                            tunnel, and lockdown would cut every allowed app
-                            instead.
+                            {t('firewall_lockdown_note')}
                           </Text>
                         ) : null}
                         {!fwOk && vpnStats?.running ? (
                           <Text className="mt-1 text-bodySmall text-outline">
-                            VPN lane active: {vpnStats.blocked_count} blocked,
-                            {vpnStats.dropped_packets} packet
-                            {vpnStats.dropped_packets === 1 ? '' : 's'} dropped.
+                            {vpnStats.dropped_packets === 1
+                              ? t('firewall_vpn_active_one', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })
+                              : t('firewall_vpn_active', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })}
                           </Text>
                         ) : null}
                         {!fwOk &&
                         (vpnState?.any.length ?? 0) + (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 &&
                         !vpnStats?.running ? (
                           <Text className="mt-1 text-bodySmall text-outline">
-                            The blocked list is armed but the VPN is not
-                            enforcing — grant the VPN permission in the system
-                            dialog, then tap Block again.
+                            {t('am_vpn_armed')}
                           </Text>
                         ) : null}
                         {!fwOk && (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
                           <Text className="mt-1 text-bodySmall text-outline">
-                            Wi-Fi- and cellular-scoped rules follow the phone
-                            across networks (active now: {activeNetwork === 'none' ? 'other' : activeNetwork});
-                            the VPN idles armed when the active network has no
-                            scoped rule to apply.
+                            {t('am_scoped_follow', { net: activeNetwork === 'none' ? t('am_net_other') : activeNetwork })}
                           </Text>
                         ) : null}
                       </>
                     )}
                   </Panel>
-                  <Panel title={`Declared permissions (${det.declared_permissions.length})`}>
+                  <Panel title={t('am_panel_perms', { n: det.declared_permissions.length })}>
                     {det.declared_permissions.length === 0 ? (
-                      <Text className="py-1 text-bodyMedium text-onSurfaceVariant">No permissions declared.</Text>
+                      <Text className="py-1 text-bodyMedium text-onSurfaceVariant">{t('am_no_perms')}</Text>
                     ) : (
                       det.declared_permissions.map((p) => (
                         <Text key={p} className="py-0.5 text-bodySmall text-onSurfaceVariant" selectable>
@@ -643,12 +628,11 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       ))
                     )}
                     <Text className="mt-2 text-bodySmall text-outline">
-                      Manifest-declared only — whether an app was actually
-                      granted a permission is not readable by another app.
+                      {t('am_perms_note')}
                     </Text>
                   </Panel>
                   <PrimaryButton
-                    label="Open system App Info"
+                    label={t('am_open_app_info')}
                     onPress={() => {
                       void Promise.resolve(AppsModule?.openAppInfo?.(sel.package)).catch(() => {});
                     }}
@@ -662,15 +646,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           onPress={() => {
                             void enableApp(sel);
                           }}
-                          accessibilityLabel={`Re-enable ${sel.label}`}
+                          accessibilityLabel={t('am_reenable_a11y', { label: sel.label })}
                         >
                           <Text className="text-labelLarge font-medium text-primary">
-                            Re-enable this app
+                            {t('am_reenable')}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-bodySmall text-outline">
-                          pm enable through the rootzd operation — the
-                          recovery path is never refused.
+                          {t('am_reenable_note')}
                         </Text>
                       </>
                     ) : canDisable(sel, launcher) ? (
@@ -681,32 +664,28 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           onPress={() => {
                             disableApp(sel);
                           }}
-                          accessibilityLabel={`Disable ${sel.label}`}
+                          accessibilityLabel={t('am_disable_a11y', { label: sel.label })}
                         >
                           <Text className="text-labelLarge font-medium text-error">
-                            Disable this app…
+                            {t('am_disable')}
                           </Text>
                         </TouchableOpacity>
                         <Text className="mt-2 text-bodySmall text-outline">
-                          pm disable-user through the rootzd operation, with
-                          your tap here as the confirmation. The Root My
-                          Android family, the current launcher and core system
-                          components are never disableable.
+                          {t('am_disable_note')}
                         </Text>
                       </>
                     ) : (
                       <Text className="mt-3 text-bodySmall text-outline">
                         {isFamily(sel.package)
-                          ? 'The Root My Android app family is never disableable.'
+                          ? t('am_never_family')
                           : NEVER_DISABLE_SYSTEM.includes(sel.package)
-                            ? 'Core system components (framework, System UI, telephony) are never disableable.'
-                            : 'The current default launcher is never disableable.'}
+                            ? t('am_never_core')
+                            : t('am_never_launcher')}
                       </Text>
                     )
                   ) : (
                     <Text className="mt-3 text-bodySmall text-outline">
-                      Package control (disable/enable) needs root with the
-                      rootzd module installed.
+                      {t('am_pkg_control_need_root')}
                     </Text>
                   )}
                   {fwOk && canForceStop(sel, launcher) ? (
@@ -717,18 +696,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         onPress={() => {
                           forceStopApp(sel);
                         }}
-                        accessibilityLabel={`Force stop ${sel.label}`}
+                        accessibilityLabel={t('am_force_stop_a11y', { label: sel.label })}
                       >
                         <Text className="text-labelLarge font-medium text-error">
-                          Force stop
+                          {t('am_force_stop')}
                         </Text>
                       </TouchableOpacity>
                       <Text className="mt-2 text-bodySmall text-outline">
-                        am force-stop through the rootzd operation — kills the
-                        app now (unsaved state in it is lost); it starts fresh
-                        next time you open it. The Root My Android family, the
-                        current launcher and core system components are never
-                        force-stoppable.
+                        {t('am_force_stop_note')}
                       </Text>
                     </>
                   ) : null}
@@ -740,23 +715,21 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         onPress={() => {
                           void uninstall(sel);
                         }}
-                        accessibilityLabel={`Uninstall ${sel.label}`}
+                        accessibilityLabel={t('am_uninstall_a11y', { label: sel.label })}
                       >
                         <Text className="text-labelLarge font-medium text-error">
-                          Uninstall…
+                          {t('am_uninstall')}
                         </Text>
                       </TouchableOpacity>
                       <Text className="mt-2 text-bodySmall text-outline">
-                        Opens the system's uninstall dialog — you confirm (or
-                        cancel) there. This app never removes a package by
-                        itself.
+                        {t('am_uninstall_note')}
                       </Text>
                     </>
                   ) : (
                     <Text className="mt-3 text-bodySmall text-outline">
                       {sel.own_app
-                        ? 'This is the Root My Android app itself.'
-                        : 'System apps cannot be uninstalled from here; “Open system App Info” shows every option the OS offers.'}
+                        ? t('am_own_app')
+                        : t('am_system_no_uninstall')}
                     </Text>
                   )}
                 </>

@@ -44,6 +44,7 @@ import {
   ScreenTitle,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 type RunRow = { time: number; mode: string; applied: string[]; failed: string[] } | null;
 
@@ -99,12 +100,12 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
     Promise.resolve(PrivacyModule?.set?.(toggle.id, on))
       .then(() => {
         setSheet(null);
-        setNotice(`${toggle.label} ${on ? 'on' : 'off'}`);
+        setNotice(t('privacy_notice', { label: toggle.label, state: on ? t('privacy_on') : t('privacy_off') }));
         reload();
       })
       .catch((e: unknown) => {
         setSheet(null);
-        setNotice(`Could not write ${toggle.label}: ${String(e).slice(0, 80)}`);
+        setNotice(t('privacy_write_failed', { label: toggle.label, error: String(e).slice(0, 80) }));
       })
       .finally(() => setBusy(false));
   };
@@ -128,8 +129,8 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
     }
     setBusy(true);
     Promise.resolve(PrivacyModule?.setProfile?.(serializeProfile(profile)))
-      .then(() => setNotice('Automation profile saved'))
-      .catch((e: unknown) => setNotice(`Could not save: ${String(e).slice(0, 80)}`))
+      .then(() => setNotice(t('privacy_saved')))
+      .catch((e: unknown) => setNotice(t('privacy_save_failed', { error: String(e).slice(0, 80) })))
       .finally(() => setBusy(false));
   };
 
@@ -140,8 +141,8 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
     setCutSheet(null);
     setBusy(true);
     Promise.resolve(PrivacyModule?.setProfile?.(serializeProfile(p)))
-      .then(() => setNotice('Automation profile saved with the relay-cut override'))
-      .catch((e: unknown) => setNotice(`Could not save: ${String(e).slice(0, 80)}`))
+      .then(() => setNotice(t('privacy_saved_override')))
+      .catch((e: unknown) => setNotice(t('privacy_save_failed', { error: String(e).slice(0, 80) })))
       .finally(() => setBusy(false));
   };
 
@@ -163,20 +164,19 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="Privacy Lockdown" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('privacy_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Turn radios and sensors off when the screen locks, back on when you unlock — and flip
-        any of them yourself, any time.
+        {t('privacy_intro')}
       </Text>
       {notice ? (
         <View className="mb-3 flex-row flex-wrap gap-1">
           <Badge label={notice} />
         </View>
       ) : null}
-      <Panel title="Right now">
+      <Panel title={t('privacy_panel_now')}>
         {!tried ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">Reading states…</Text>
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('privacy_reading')}</Text>
         ) : (
           PRIVACY_TOGGLES.map((t) => (
             <View key={t.id} className="flex-row items-center justify-between py-2">
@@ -187,57 +187,53 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
         )}
         {status && status.saver === false && status.saver_charging === true ? (
           <Text className="mt-1 text-bodySmall text-onSurfaceVariant">
-            Battery saver engages only on battery — while charging the switch cannot engage
-            (measured on this Android build).
+            {t('privacy_saver_charging_note')}
           </Text>
         ) : null}
       </Panel>
-      <Panel title="Manual toggles">
+      <Panel title={t('privacy_panel_manual')}>
         <Text className="mb-1 text-bodySmall text-onSurfaceVariant">
-          Local writes need rootzd (root tier). Without root, the same toggles ride the relay
-          lane — each one approved by you on this phone.
+          {t('privacy_manual_note')}
         </Text>
-        {PRIVACY_TOGGLES.map((t) => (
+        {PRIVACY_TOGGLES.map((t2) => (
           <TouchableOpacity
-            key={t.id}
+            key={t2.id}
             className="flex-row items-center justify-between py-2.5"
-            onPress={() => setSheet({ toggle: t, on: statusOf(t.id) !== 'on' })}
-            accessibilityLabel={`Toggle ${t.label}`}
+            onPress={() => setSheet({ toggle: t2, on: statusOf(t2.id) !== 'on' })}
+            accessibilityLabel={t('privacy_toggle_a11y', { label: t2.label })}
           >
             <View className="flex-1 pr-3">
-              <Text className="text-bodyMedium text-onSurface">{t.label}</Text>
-              <Text className="text-bodySmall text-onSurfaceVariant">{t.desc}</Text>
-              {!t.automation ? (
+              <Text className="text-bodyMedium text-onSurface">{t2.label}</Text>
+              <Text className="text-bodySmall text-onSurfaceVariant">{t2.desc}</Text>
+              {!t2.automation ? (
                 <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
-                  Manual standing toggle — never part of lock automation.
+                  {t('privacy_manual_standing')}
                 </Text>
               ) : null}
             </View>
-            <Badge label={statusOf(t.id)} />
+            <Badge label={statusOf(t2.id)} />
           </TouchableOpacity>
         ))}
       </Panel>
-      <Panel title="Lock automation">
+      <Panel title={t('privacy_panel_automation')}>
         <Text className="mb-1 text-bodySmall text-onSurfaceVariant">
-          When the screen locks, every selected toggle turns off (battery saver turns on);
-          unlocking turns them back on (saver off). Camera and microphone privacy are excluded
-          — they cannot change while the screen is locked on this Android build (measured).
+          {t('privacy_automation_note')}
         </Text>
         {AUTOMATION_IDS.map((id) => {
-          const t = PRIVACY_TOGGLES.find((x) => x.id === id)!;
+          const tg = PRIVACY_TOGGLES.find((x) => x.id === id)!;
           const on = toggleInProfile(id);
           return (
             <TouchableOpacity
               key={id}
               className="flex-row items-center justify-between py-2.5"
               onPress={() => flipProfileId(id)}
-              accessibilityLabel={`Automation ${t.label}`}
+              accessibilityLabel={t('privacy_automation_a11y', { label: tg.label })}
             >
               <View className="flex-1 pr-3">
-                <Text className="text-bodyMedium text-onSurface">{t.label}</Text>
-                <Text className="text-bodySmall text-onSurfaceVariant">{t.desc}</Text>
+                <Text className="text-bodyMedium text-onSurface">{tg.label}</Text>
+                <Text className="text-bodySmall text-onSurfaceVariant">{tg.desc}</Text>
               </View>
-              <Badge label={on ? '✓ at lock' : 'off'} pro={on} />
+              <Badge label={on ? t('privacy_at_lock') : t('privacy_off')} pro={on} />
             </TouchableOpacity>
           );
         })}
@@ -246,7 +242,7 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
             <Text className="text-bodySmall text-onSurface">{RELAY_CUT_WARNING}</Text>
             {profile.override ? (
               <Text className="mt-1 text-bodySmall text-onSurfaceVariant">
-                Direct override confirmed.
+                {t('privacy_override_confirmed')}
               </Text>
             ) : null}
           </View>
@@ -256,25 +252,27 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
           onPress={saveProfile}
           disabled={!profile || busy}
           accessibilityState={{ disabled: !profile || busy }}
-          accessibilityLabel="Save automation profile"
+          accessibilityLabel={t('privacy_save_a11y')}
         >
           <Text className="text-labelLarge text-onPrimary">
-            {busy ? 'Working…' : 'Save automation profile'}
+            {busy ? t('common_working') : t('privacy_save')}
           </Text>
         </TouchableOpacity>
         {lastRun ? (
           <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-            Last run: {lastRun.mode === 'lock' ? 'locked' : 'unlocked'} —{' '}
-            {lastRun.applied.length > 0 ? lastRun.applied.join(', ') : 'nothing to apply'}
-            {lastRun.failed.length > 0 ? ` (failed: ${lastRun.failed.join(', ')})` : ''}
+            {t('privacy_last_run', {
+              mode: lastRun.mode === 'lock' ? t('privacy_mode_locked') : t('privacy_mode_unlocked'),
+              applied: lastRun.applied.length > 0 ? lastRun.applied.join(', ') : t('privacy_nothing'),
+              failed: lastRun.failed.length > 0 ? t('privacy_failed_suffix', { list: lastRun.failed.join(', ') }) : '',
+            })}
           </Text>
         ) : null}
       </Panel>
       {sheet ? (
         <ConfirmSheet
-          title={`${sheet.toggle.label} ${sheet.on ? 'on' : 'off'}`}
-          message={`${sheet.toggle.desc} Continue?`}
-          confirmLabel={`Turn ${sheet.on ? 'on' : 'off'}`}
+          title={t('privacy_confirm_title', { label: sheet.toggle.label, state: sheet.on ? t('privacy_on') : t('privacy_off') })}
+          message={t('privacy_confirm_msg', { desc: sheet.toggle.desc })}
+          confirmLabel={t('privacy_confirm_label', { state: sheet.on ? t('privacy_on') : t('privacy_off') })}
           busy={busy}
           onCancel={() => setSheet(null)}
           onConfirm={() => {
@@ -284,9 +282,9 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
       ) : null}
       {cutSheet ? (
         <ConfirmSheet
-          title="Relay-cut override"
-          message={`${RELAY_CUT_WARNING} Save this profile anyway?`}
-          confirmLabel="Override and save"
+          title={t('privacy_cut_title')}
+          message={t('privacy_cut_msg', { warning: RELAY_CUT_WARNING })}
+          confirmLabel={t('privacy_cut_confirm')}
           busy={busy}
           onCancel={() => setCutSheet(null)}
           onConfirm={confirmCutOverride}

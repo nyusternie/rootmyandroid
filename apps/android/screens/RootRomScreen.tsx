@@ -22,76 +22,77 @@ import {
   useStorage,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
-export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab: (t: 'scan' | 'account') => void }) {
+export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab: (tab: 'scan' | 'account') => void }) {
   const storage = useStorage();
   const [health, refreshHealth] = useHealth();
   const rootz = useRootzInstaller();
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="Root & ROM" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('rootrom_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Advanced features. PRO tools require time credit on your account.
+        {t('rootrom_intro')}
       </Text>
-      <Panel title="Root & ROM">
+      <Panel title={t('rootrom_title')}>
         <ToolRow
-          name="Integrity auditor"
-          desc="Audit bootloader state, root presence, and the derived integrity grade."
+          name={t('rootrom_scan_name')}
+          desc={t('rootrom_scan_desc')}
           onPress={() => openTab('scan')}
         />
         <ToolRow
-          name="Rooting guide"
-          desc="What rooting does, and what it costs you."
+          name={t('rootrom_rooting_name')}
+          desc={t('rootrom_rooting_desc')}
           onPress={openSite('/guides/what-is-rooting')}
         />
         <ToolRow
-          name="Bootloader guide"
-          desc="How to read your device's bootloader status."
+          name={t('rootrom_boot_name')}
+          desc={t('rootrom_boot_desc')}
           onPress={openSite('/guides/check-bootloader-status')}
         />
         <ToolRow
-          name="Logcat guide"
-          desc="What logcat is and when to read it."
+          name={t('rootrom_logcat_name')}
+          desc={t('rootrom_logcat_desc')}
           onPress={openSite('/guides/what-is-logcat')}
         />
       </Panel>
-      <Panel title="Device health">
+      <Panel title={t('rootrom_health_panel')}>
         <ToolRow
-          name="Health monitor"
+          name={t('rootrom_health_name')}
           desc={
             health
-              ? `Battery ${health.level_percent}%${
-                  health.temperature_c >= 0 ? ` · ${health.temperature_c.toFixed(1)}°C` : ''
-                } · ${health.health}`
-              : 'Reading battery state…'
+              ? health.temperature_c >= 0
+                ? t('rootrom_health_ready', { pct: health.level_percent, temp: health.temperature_c.toFixed(1), state: health.health })
+                : t('rootrom_health_no_temp', { pct: health.level_percent, state: health.health })
+              : t('rootrom_health_reading')
           }
           onPress={refreshHealth}
         />
         <ToolRow
-          name="Storage manager"
+          name={t('rootrom_storage_name')}
           desc={
             storage
-              ? `${fmtBytes(storage.used_bytes)} used of ${fmtBytes(storage.total_bytes)} on this device.`
-              : 'Reading device storage…'
+              ? t('rootrom_storage_ready', { used: fmtBytes(storage.used_bytes), total: fmtBytes(storage.total_bytes) })
+              : t('rootrom_storage_reading')
           }
           onPress={() => openTab('account')}
         />
       </Panel>
-      <Panel title="Rootz">
+      <Panel title={t('rootrom_rootz_panel')}>
         <ToolRow
-          name={rootz.status?.installed ? 'Rootz installed' : 'Install Rootz'}
+          name={rootz.status?.installed ? t('rootrom_rootz_installed_name') : t('rootrom_rootz_install_name')}
           desc={
             rootz.status?.installed
-              ? `Version ${rootz.status.versionName ?? 'unknown'} is installed on this phone.`
-              : 'Download and install the Rootz relay app (separate signed APK).'
+              ? t('rootrom_rootz_installed_desc', { version: rootz.status.versionName ?? t('rootrom_rootz_unknown') })
+              : t('rootrom_rootz_install_desc')
           }
           note={
             rootz.busy
-              ? 'Downloading the Rootz APK…'
+              ? t('rootrom_rootz_downloading')
               : rootz.message ||
                 (rootz.status?.canInstall === false
-                  ? 'Allow “Install unknown apps” for Root My Android when prompted, then tap again.'
+                  ? t('rootrom_rootz_allow')
                   : undefined)
           }
           onPress={() => {
@@ -100,8 +101,8 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
         />
         {rootz.status?.installed ? (
           <ToolRow
-            name="Open Rootz"
-            desc="Open the relay daemon app on this phone."
+            name={t('rootrom_rootz_open_name')}
+            desc={t('rootrom_rootz_open_desc')}
             onPress={() => {
               void rootz.open();
             }}

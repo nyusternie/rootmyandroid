@@ -39,6 +39,7 @@ import {
   type DeviceScreen,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function DeviceHubScreen({
   onOpen,
@@ -113,7 +114,7 @@ export function DeviceHubScreen({
   const runSwitch = () => {
     const target = switchInput.trim();
     if (!/^\d{16}$/.test(target)) {
-      setSwitchOutcome({ ok: false, message: 'the account number must be exactly 16 digits' });
+      setSwitchOutcome({ ok: false, message: t('hub_switch_invalid') });
       return;
     }
     setSwitchBusy(true);
@@ -126,7 +127,7 @@ export function DeviceHubScreen({
           ok: false,
           // The honest module rejects: timeout (an old pre-account module
           // hangs in daemon mode — v26.12.20+ required) or su unavailable.
-          message: String((e as { message?: string })?.message ?? e ?? 'switch failed'),
+          message: String((e as { message?: string })?.message ?? e ?? t('hub_switch_failed')),
         });
       })
       .finally(() => {
@@ -142,42 +143,41 @@ export function DeviceHubScreen({
 
   return (
     <View>
-      <ScreenTitle title="Device" animation={toolsTitle} />
+      <ScreenTitle title={t('hub_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Everything about this phone's apps, storage and control — read-only
-        facts, root-powered tools where they exist.
+        {t('hub_intro')}
       </Text>
       {/* One-glance status chips (absorbs the old Tools "Device health"
           role; the full health rows stay on the Root & ROM screen). */}
       <View className="mb-4 flex-row flex-wrap gap-2">
-        {summary ? <Badge label={`${summary.total} apps`} /> : null}
-        <Badge label={rootOk ? 'root via rootzd' : 'no rootzd'} pro={rootOk} />
-        {vpnRunning ? <Badge label="VPN firewall on" pro /> : null}
-        {storage ? <Badge label={`${fmtBytes(storage.free_bytes)} free`} /> : null}
-        {health ? <Badge label={`battery ${health.level_percent}%`} /> : null}
+        {summary ? <Badge label={t('hub_badge_apps', { n: summary.total })} /> : null}
+        <Badge label={rootOk ? t('hub_badge_root') : t('hub_badge_no_rootzd')} pro={rootOk} />
+        {vpnRunning ? <Badge label={t('hub_badge_vpn')} pro /> : null}
+        {storage ? <Badge label={t('hub_badge_free', { size: fmtBytes(storage.free_bytes) })} /> : null}
+        {health ? <Badge label={t('hub_badge_battery', { n: health.level_percent })} /> : null}
       </View>
       {/* Relay lanes (owner order 2026-12-20): the marriage is VISIBLE —
           the stale-account incident class (rootzd quietly married to one
           number while plans land on another; the 2026-12-20 outage) dies
           here. Root tier only: the reads and the switch ride su. */}
       {rootOk && marriage ? (
-        <Panel title="Relay lanes">
-          <Row label="Your app account" value={maskAccountTail(accountNumber) || 'not set'} />
+        <Panel title={t('hub_lanes_title')}>
+          <Row label={t('hub_lanes_app_account')} value={maskAccountTail(accountNumber) || t('hub_lanes_not_set')} />
           <Row
-            label="rootzd identity"
+            label={t('hub_lanes_rootzd')}
             value={
               marriage.account
-                ? `married to ${maskAccountTail(marriage.account)}`
-                : 'not paired to any account'
+                ? t('hub_lanes_married_to', { acct: maskAccountTail(marriage.account) })
+                : t('hub_lanes_not_paired')
             }
             tone={accountNumber && marriage.account && accountNumber !== marriage.account ? 'warn' : undefined}
           />
           {marriage.deviceId ? (
-            <Row label="rootzd device" value={`${marriage.deviceId.slice(0, 12)}…`} />
+            <Row label={t('hub_lanes_device')} value={`${marriage.deviceId.slice(0, 12)}…`} />
           ) : null}
           {accountNumber && marriage.account && accountNumber !== marriage.account ? (
             <Text className="mt-1 text-bodySmall" style={{ color: m3.warn }}>
-              rootzd is married to a different account than your app account — its relay lane stays down until you switch it.
+              {t('hub_lanes_mismatch')}
             </Text>
           ) : null}
           {switchOutcome ? (
@@ -190,7 +190,7 @@ export function DeviceHubScreen({
           ) : null}
           <TextInput
             className="mt-2 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
-            placeholder="New 16-digit account number"
+            placeholder={t('hub_switch_placeholder')}
             placeholderTextColor={m3.onSurfaceVariant}
             keyboardType="number-pad"
             maxLength={16}
@@ -198,62 +198,62 @@ export function DeviceHubScreen({
             onChangeText={setSwitchInput}
           />
           <View className="mt-2">
-            <GhostButton label="Switch rootzd account" onPress={() => setSheetOpen(true)} />
+            <GhostButton label={t('hub_switch_button')} onPress={() => setSheetOpen(true)} />
           </View>
         </Panel>
       ) : null}
-      <Panel title="Apps">
+      <Panel title={t('hub_panel_apps')}>
         <ToolRow
-          name="App Manager"
+          name={t('hub_apps_name')}
           desc={
             summary
-              ? `Every installed package — ${summary.user} user, ${summary.system} system — with sizes, permissions, network control and package control.`
-              : 'Every installed package, read-only, with sizes, permissions, network control and package control.'
+              ? t('hub_apps_desc_ready', { user: summary.user, system: summary.system })
+              : t('hub_apps_desc')
           }
           onPress={() => onOpen('apps')}
         />
         <ToolRow
-          name="Components"
-          desc="Activities, services, receivers and providers per app, with their enabled state — enable/disable on the root tier."
+          name={t('hub_comps_name')}
+          desc={t('hub_comps_desc')}
           onPress={() => onOpen('components')}
         />
         <ToolRow
-          name="Firewall & Package Control"
-          desc="See what is blocked from the network right now, on the root tier or the local VPN tier."
+          name={t('hub_fw_name')}
+          desc={t('hub_fw_desc')}
           onPress={() => onOpen('firewall')}
         />
         <ToolRow
-          name="Tracker scan"
-          desc="Find the analytics and advertising SDKs embedded in your installed apps (Exodus Privacy database)."
+          name={t('hub_trackers_name')}
+          desc={t('hub_trackers_desc')}
           onPress={() => onOpen('trackers')}
         />
       </Panel>
-      <Panel title="Storage">
+      <Panel title={t('hub_panel_storage')}>
         <ToolRow
-          name="Disk cleanup"
-          desc="Reclaimable cache per app — cleared cache-side only, never app data."
+          name={t('hub_cleanup_name')}
+          desc={t('hub_cleanup_desc')}
           onPress={() => onOpen('cleanup')}
         />
         <ToolRow
-          name="CorpseFinder"
-          desc="Leftover data from uninstalled apps, sized. Read-only."
+          name={t('hub_corpses_name')}
+          desc={t('hub_corpses_desc')}
           onPress={() => onOpen('corpses')}
         />
       </Panel>
-      <Panel title="Device">
+      <Panel title={t('hub_panel_device')}>
         <ToolRow
-          name="Privacy Lockdown"
-          desc="Radios and sensors off at lock, back on at unlock — plus manual camera/mic privacy switches."
+          name={t('hub_privacy_name')}
+          desc={t('hub_privacy_desc')}
           onPress={() => onOpen('privacy')}
         />
         <ToolRow
-          name="Root & ROM"
-          desc="Root and ROM facts, guides, device health and the Rootz installer."
+          name={t('hub_rootrom_name')}
+          desc={t('hub_rootrom_desc')}
           onPress={() => onOpen('rootrom')}
         />
         <ToolRow
-          name="Integrity auditor"
-          desc="Bootloader state, root presence, and the derived integrity grade."
+          name={t('hub_scan_name')}
+          desc={t('hub_scan_desc')}
           onPress={() => openTab('scan')}
         />
       </Panel>
@@ -262,15 +262,16 @@ export function DeviceHubScreen({
           the phone unless the new account accepts the pair. */}
       {sheetOpen ? (
         <ConfirmSheet
-          title="Switch rootzd to a different account?"
+          title={t('hub_switch_sheet_title')}
           message={
             marriage?.account
-              ? `The daemon re-marries from ${maskAccountTail(marriage.account)} to ${
-                  maskAccountTail(switchInput) || 'the number above'
-                }: it pairs first (nothing changes unless the new account accepts it), archives the old identity, and restarts its relay lane. The change is audit-logged.`
-              : 'The daemon creates a FRESH device identity for the number above: it pairs first (nothing changes unless the new account accepts it), archives the old identity, and restarts its relay lane. The change is audit-logged.'
+              ? t('hub_switch_sheet_married', {
+                  from: maskAccountTail(marriage.account),
+                  to: maskAccountTail(switchInput) || t('hub_switch_to_fallback'),
+                })
+              : t('hub_switch_sheet_fresh')
           }
-          confirmLabel="Switch"
+          confirmLabel={t('hub_switch_sheet_confirm')}
           busy={switchBusy}
           onCancel={() => setSheetOpen(false)}
           onConfirm={() => {

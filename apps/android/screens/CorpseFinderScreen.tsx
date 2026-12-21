@@ -26,6 +26,7 @@ import {
   fmtBytes,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
   const [corpsesTried, setCorpsesTried] = useState(false);
@@ -49,11 +50,10 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label="Device" onBack={onBack} />
-      <ScreenTitle title="CorpseFinder" animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <ScreenTitle title={t('corpses_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Directories left behind by apps you have uninstalled — sized,
-        read-only.
+        {t('corpses_intro')}
       </Text>
       {!corpseOk && corpsesTried ? (
         <TouchableOpacity
@@ -63,7 +63,7 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
           }}
         >
           <Text className="text-labelLarge font-medium text-onSecondaryContainer">
-            Retry the leftover scan with root (rootzd)
+            {t('corpses_retry')}
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -71,11 +71,11 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
           leftover directories of UNINSTALLED apps. v1 LIST ONLY — no
           delete exists; the copy says so plainly (a future delete op
           gets its own owner scoping + audit line). */}
-      <Panel title="CorpseFinder">
+      <Panel title={t('corpses_panel')}>
         {corpseOk ? (
           <>
             <Row
-              label="Leftovers, uninstalled apps"
+              label={t('corpses_row')}
               value={`${corpseList?.length ?? 0} • ${fmtBytes(totalCorpseBytes(corpseList))}`}
             />
             {(corpseList ?? []).map((c) => (
@@ -93,32 +93,27 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
                 </View>
                 <Text className="mt-0.5 text-labelSmall text-outline">
                   {c.scope === 'data'
-                    ? 'app data'
+                    ? t('corpses_scope_data')
                     : c.scope === 'de'
-                      ? 'device-encrypted data'
+                      ? t('corpses_scope_de')
                       : c.scope === 'app'
-                        ? 'APK staging'
+                        ? t('corpses_scope_app')
                         : c.scope === 'extdata'
-                          ? 'external data'
-                          : 'OBB expansions'}
+                          ? t('corpses_scope_extdata')
+                          : t('corpses_scope_obb')}
                 </Text>
               </View>
             ))}
             {(corpseList ?? []).length === 0 ? (
-              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">No leftovers — this phone is clean.</Text>
+              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">{t('corpses_none')}</Text>
             ) : null}
             <Text className="mt-2 text-bodySmall text-outline">
-              Directories left behind by apps that are no longer installed
-              (app data, device-encrypted data, APK staging, external).
-              This is a read-only report for now — nothing is ever
-              deleted from here.
+              {t('corpses_note')}
             </Text>
           </>
         ) : (
           <Text className="py-1 text-bodySmall text-outline">
-            Finding leftover data of uninstalled apps needs root with the
-            rootzd module installed. Without root an app cannot see other
-            apps' private storage or the app-staging directories.
+            {t('corpses_need_root')}
           </Text>
         )}
       </Panel>

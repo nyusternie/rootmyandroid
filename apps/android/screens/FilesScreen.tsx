@@ -52,6 +52,7 @@ import {
   useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
 
 type FsLane = 'root' | 'saf';
 
@@ -76,7 +77,7 @@ const ROOT_QUICK: Array<{ label: string; path: string }> = [
 ];
 
 function fmtMtime(ms: number | null): string {
-  if (ms === null || ms <= 0) return 'unknown';
+  if (ms === null || ms <= 0) return t('common_unknown');
   return new Date(ms).toLocaleString();
 }
 
@@ -252,10 +253,9 @@ export function FilesScreen() {
 
   return (
     <View>
-      <ScreenTitle title="Files" animation={toolsTitle} />
+      <ScreenTitle title={t('files_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        Browse this phone — root tier with full file facts, or the storage
-        tree you grant. Read-only: nothing is ever edited or deleted.
+        {t('files_intro')}
       </Text>
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an
           M3 segmented-button pair (one pill outline, the selected segment
@@ -268,13 +268,13 @@ export function FilesScreen() {
           onPress={() => switchLane('root')}
           disabled={!rootTierOk || listBusy}
           style={rootTierOk ? undefined : { opacity: 0.5 }}
-          accessibilityLabel="Browse with root"
+          accessibilityLabel={t('files_lane_root_a11y')}
         >
           <Text
             className="text-labelLarge font-medium"
             style={{ color: lane === 'root' && rootTierOk ? m3.onSecondaryContainer : m3.onSurfaceVariant }}
           >
-            {rootTierOk ? 'System (root)' : 'System — needs rootzd'}
+            {rootTierOk ? t('files_lane_root_label') : t('files_lane_root_off')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -283,22 +283,20 @@ export function FilesScreen() {
           }`}
           onPress={() => switchLane('saf')}
           disabled={listBusy}
-          accessibilityLabel="Browse your storage"
+          accessibilityLabel={t('files_lane_saf_a11y')}
         >
           <Text
             className="text-labelLarge font-medium"
             style={{ color: lane === 'saf' ? m3.onSecondaryContainer : m3.onSurfaceVariant }}
           >
-            Your storage (no root)
+            {t('files_lane_saf_label')}
           </Text>
         </TouchableOpacity>
       </View>
       {lane === 'root' && !rootTierOk && rootTierTried ? (
         <Panel>
           <Text className="text-bodyMedium text-onSurfaceVariant">
-            The root tier needs root with the rootzd module installed.
-            Without root an app cannot read system paths or other apps'
-            private storage — use the storage lane instead.
+            {t('files_root_needed')}
           </Text>
         </Panel>
       ) : null}
@@ -307,26 +305,23 @@ export function FilesScreen() {
           {safHasTree === false ? (
             <>
               <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
-                Pick the storage to browse — Android opens its own picker
-                and remembers your choice. Only that tree is ever visible;
-                revoke it anytime in system settings.
+                {t('files_saf_pick_intro')}
               </Text>
               <TouchableOpacity
                 className="items-center rounded-full bg-primary py-2.5"
                 onPress={pickTree}
                 disabled={pickBusy}
                 style={pickBusy ? { opacity: 0.5 } : undefined}
-                accessibilityLabel="Choose folder in system picker"
+                accessibilityLabel={t('files_saf_choose_a11y')}
               >
                 <Text className="text-labelLarge font-medium text-onPrimary">
-                  {pickBusy ? 'Opening picker…' : 'Choose folder'}
+                  {pickBusy ? t('files_saf_picking') : t('files_saf_choose')}
                 </Text>
               </TouchableOpacity>
             </>
           ) : (
             <Text className="text-bodySmall text-outline">
-              Browsing the tree you granted in the system picker. Revoke or
-              change it in Android Settings → Apps → Root My Android.
+              {t('files_saf_browsing')}
             </Text>
           )}
         </Panel>
@@ -345,7 +340,7 @@ export function FilesScreen() {
               }}
               disabled={listBusy}
               style={listBusy ? { opacity: 0.5 } : undefined}
-              accessibilityLabel={`Go to ${q.label}`}
+              accessibilityLabel={t('files_go_to', { label: q.label })}
             >
               <Text
                 className="font-mono text-[11px]"
@@ -365,9 +360,9 @@ export function FilesScreen() {
             onPress={goUp}
             disabled={!canGoUp || listBusy}
             style={!canGoUp || listBusy ? { opacity: 0.5 } : undefined}
-            accessibilityLabel="Go to parent folder"
+            accessibilityLabel={t('files_up_a11y')}
           >
-            <Text className="text-labelLarge font-medium text-primary">↑ Up</Text>
+            <Text className="text-labelLarge font-medium text-primary">{t('files_up')}</Text>
           </TouchableOpacity>
           <View className="flex-1">
             <Text className="font-mono text-bodySmall text-onSurfaceVariant" numberOfLines={2} selectable>
@@ -382,19 +377,19 @@ export function FilesScreen() {
           onPress={() => loadList(currentPath || '/')}
           disabled={listBusy}
           style={listBusy ? { opacity: 0.5 } : undefined}
-          accessibilityLabel="Retry listing"
+          accessibilityLabel={t('files_retry_a11y')}
         >
-          <Text className="text-labelLarge font-medium text-onSecondaryContainer">{listError} Tap to retry.</Text>
+          <Text className="text-labelLarge font-medium text-onSecondaryContainer">{t('files_list_error', { error: listError })}</Text>
         </TouchableOpacity>
       ) : null}
       <Panel>
         {listBusy && entries === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">Reading {currentPath || '/'}…</Text>
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('files_reading_path', { path: currentPath || '/' })}</Text>
         ) : entries === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">Nothing loaded yet.</Text>
+          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('files_nothing')}</Text>
         ) : entries.length === 0 ? (
           <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
-            {listError ? '' : 'This folder is empty.'}
+            {listError ? '' : t('files_empty')}
           </Text>
         ) : (
           entries.map((e) =>
@@ -406,7 +401,7 @@ export function FilesScreen() {
                   {e.name} →
                 </Text>
                 <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
-                  {e.symlink_target ?? 'unknown target'}
+                  {e.symlink_target ?? t('files_unknown_target')}
                 </Text>
               </View>
             ) : (
@@ -416,7 +411,7 @@ export function FilesScreen() {
                 onPress={() => openEntry(e)}
                 disabled={listBusy}
                 style={listBusy ? { opacity: 0.5 } : undefined}
-                accessibilityLabel={e.dir ? `Open folder ${e.name}` : `Details for ${e.name}`}
+                accessibilityLabel={e.dir ? t('files_open_folder_a11y', { name: e.name }) : t('files_details_a11y', { name: e.name })}
               >
                 <View className="flex-1">
                   <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
@@ -433,9 +428,7 @@ export function FilesScreen() {
         )}
       </Panel>
       <Text className="mt-2 text-bodySmall text-outline">
-        Read-only explorer: browse and inspect, never modify. Previews
-        read the first 256 KiB of a file. Nothing here is ever relayed to
-        another device or edited.
+        {t('files_footer')}
       </Text>
 
       {/* File detail sheet. */}
@@ -452,7 +445,7 @@ export function FilesScreen() {
                 setPreview(null);
               }}
             >
-              <Text className="text-labelLarge font-medium text-primary">Done</Text>
+              <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
@@ -461,22 +454,26 @@ export function FilesScreen() {
               if (!e) return null;
               return (
                 <>
-                  <Panel title="File">
-                    <Row label="Path" value={e.path} wide />
+                  <Panel title={t('files_panel_file')}>
+                    <Row label={t('files_path')} value={e.path} wide />
                     <Row
-                      label="Type"
+                      label={t('files_type')}
                       value={
-                        e.dir ? 'folder' : e.symlink ? `symlink → ${e.symlink_target ?? 'unknown'}` : 'file'
+                        e.dir
+                          ? t('files_type_folder')
+                          : e.symlink
+                            ? t('files_type_symlink', { target: e.symlink_target ?? t('common_unknown') })
+                            : t('files_type_file')
                       }
                     />
-                    <Row label="Size" value={fmtBytes(e.size)} />
-                    <Row label="Modified" value={fmtMtime(e.mtime_ms)} />
+                    <Row label={t('files_size')} value={fmtBytes(e.size)} />
+                    <Row label={t('files_modified')} value={fmtMtime(e.mtime_ms)} />
                     {lane === 'root' ? (
                       <>
-                        <Row label="Mode" value={e.mode ?? 'unknown'} />
+                        <Row label={t('files_mode')} value={e.mode ?? t('common_unknown')} />
                         <Row
-                          label="Owner"
-                          value={e.owner !== null ? `${e.owner}:${e.group ?? '?'}` : 'unknown'}
+                          label={t('files_owner')}
+                          value={e.owner !== null ? `${e.owner}:${e.group ?? '?'}` : t('common_unknown')}
                         />
                       </>
                     ) : null}
@@ -488,17 +485,15 @@ export function FilesScreen() {
                         style={[{ borderColor: m3.primary }, readBusy ? { opacity: 0.5 } : undefined]}
                         onPress={() => runPreview(e)}
                         disabled={readBusy}
-                        accessibilityLabel={`Preview ${e.name} as text`}
+                        accessibilityLabel={t('files_preview_a11y', { name: e.name })}
                       >
                         <Text className="text-labelLarge font-medium text-primary">
-                          {readBusy ? 'Reading…' : 'Preview text (first 256 KiB)'}
+                          {readBusy ? t('files_reading') : t('files_preview_btn')}
                         </Text>
                       </TouchableOpacity>
                       {e.size > 262144 ? (
                         <Text className="mt-2 text-bodySmall text-outline">
-                          This file is {fmtBytes(e.size)} — only the first
-                          256 KiB is read, and large previews can take a
-                          moment.
+                          {t('files_large_note', { size: fmtBytes(e.size) })}
                         </Text>
                       ) : null}
                       {preview?.kind === 'text' ? (
@@ -513,29 +508,25 @@ export function FilesScreen() {
                             </Text>
                           </ScrollView>
                           <Text className="mt-2 text-bodySmall text-outline">
-                            Decoded as UTF-8 on this device; invalid
-                            sequences render as �. The bytes never leave
-                            the phone.
+                            {t('files_preview_meta')}
                           </Text>
                         </View>
                       ) : null}
                       {preview?.kind === 'binary' ? (
                         <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
-                          Binary file — no text preview (a NUL byte was
-                          found in the first 512 bytes).
+                          {t('files_binary')}
                         </Text>
                       ) : null}
                       {preview?.kind === 'failed' ? (
                         <Text className="mt-2 text-bodyMedium" style={{ color: m3.warn }}>
-                          The preview could not be read on this device.
+                          {t('files_preview_failed')}
                         </Text>
                       ) : null}
                     </>
                   ) : null}
                   {e.symlink ? (
                     <Text className="mt-2 text-bodySmall text-outline">
-                      Symlinks are listed but never followed or read in v1 —
-                      the target shown above is where they point.
+                      {t('files_symlink_note')}
                     </Text>
                   ) : null}
                 </>
