@@ -776,14 +776,15 @@ internal class RelayDaemon(
      *  client is forgotten and every pending is denied — the next connect
      *  of ANY client re-asks. Returns the counts for the caller's copy. */
     fun forgetSyncClients(): Pair<Int, Int> {
-        val knownCount: Int
-        val deniedCount: Int
-        synchronized(knownClients) {
-            knownCount = knownClients.size
+        // synchronized takes a LAMBDA — captured val initialization is
+        // forbidden in Kotlin, so the count returns from the block.
+        val knownCount: Int = synchronized(knownClients) {
+            val n = knownClients.size
             knownClients.clear()
             persistKnownClients()
+            n
         }
-        deniedCount = pendingClients.size
+        val deniedCount: Int = pendingClients.size
         val it = pendingClients.entries.iterator()
         while (it.hasNext()) {
             val (clientId, _) = it.next()
