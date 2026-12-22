@@ -35,12 +35,8 @@ const { guardianTiers, rootzTiers } = d.pricing
 // doc §2.4): Rootz first, Lite→Pro within each pair. `product` is injected
 // here so the card renders the right mark (Guardian SVG halos vs Colonel Su).
 const tiers = [
-  ...rootzTiers.map((t) => ({ ...t, product: 'rootz' as const, mark: 'su' as const })),
-  ...guardianTiers.map((t, i) => ({
-    ...t,
-    product: 'guardian' as const,
-    mark: (i === 0 ? 'halo1' : 'halo2') as 'halo1' | 'halo2',
-  })),
+  ...rootzTiers.map((t) => ({ ...t, product: 'rootz' as const })),
+  ...guardianTiers.map((t) => ({ ...t, product: 'guardian' as const })),
 ]
 
 type Tier = (typeof tiers)[number]
@@ -101,35 +97,22 @@ const pricingSchema = {
       {tiers.map((t) => (
         <div class:list={['panel', 'tier-card', 'relative flex flex-col gap-1 text-center', { featured: t.featured, 'border-accent': t.featured }]}>
           {t.tag && <span class="tier-tag absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-[0.2rem] text-[0.75rem] font-bold tracking-[0.05em] text-on-accent">{t.tag}</span>}
-          {t.mark === 'halo1' ? (
-            <svg viewBox="0 0 64 64" fill="none" role="img" aria-label={t.alt} class="tier-mark mx-auto">
-              <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
-              <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
-              <path d="M26.5 38.5 L30.5 42.5 L38 34" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          ) : t.mark === 'halo2' ? (
-            <svg viewBox="0 0 64 64" fill="none" role="img" aria-label={t.alt} class="tier-mark mx-auto">
-              <ellipse cx="32" cy="9" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
-              <ellipse cx="32" cy="17" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
-              <path d="M32 27 L46 33 V43 C46 52 39.5 57 32 60 C24.5 57 18 52 18 43 V33 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
-              <path d="M26.5 42.5 L30.5 46.5 L38 38" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          ) : (
-            <img
-              class="app-badge"
-              src={t.badge}
-              alt={t.alt}
-              width="256"
-              height="256"
-              loading="lazy"
-            />
-          )}
+          <img
+            class="app-badge"
+            src={t.badge}
+            alt={t.alt}
+            width="256"
+            height="256"
+            loading="lazy"
+          />
           <h3>{t.name}</h3>
           <p class="tier-price mt-2 text-[1.75rem] font-bold">
             {t.price} <span class="muted text-[0.9rem] font-normal">/ {t.per}</span>
           </p>
           <ul class="tier-features mt-3 mb-5 grid list-none gap-[0.4rem] p-0 text-left">
-            {t.features.map((f) => <li class="before:font-bold before:text-ok before:content-['✓_']">{f}</li>)}
+            {t.features.map((f) => (
+              <li class="relative pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-ok before:content-['✓']">{f}</li>
+            ))}
           </ul>
           <a class:list={['btn', 'mt-auto', { 'btn-primary': t.featured }]} href={lp(locale, t.product === 'rootz' ? '/rootz' : '/guardian-angel')} data-rma-event="pricing_cta" data-rma-event-detail={t.name}>
             {t.ctaLabel}
