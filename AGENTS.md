@@ -2124,6 +2124,31 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## styling gate OK. The reply to the admin lane:
 ## docs/HANDOFF-2026-12-21-REPLY-web-gurus-own-chat.md.
 
+## /SCAN, TWO OWNER ORDERS — SHIPPED + DEPLOYED + LIVE-VERIFIED
+## (2026-12-22, 7536564, Web CI 50953616897 — cancelled once per the
+## two-runner collision discipline while the api lane's run 50951930794
+## finished, then rerun green 5m01s). (1) THE BUSY ALERT: the
+## device-busy error (another tab/program holds the USB interface) is a
+## STOP-EVERYTHING full-screen overlay — page-tint 70% + backdrop-blur,
+## centered card (role=alertdialog, aria-modal), "Device is busy" +
+## the adb devices / adb kill-server guidance in code chips, Esc /
+## backdrop-tap / Got-it dismiss, focus moves into the dialog (desktop
+## WebUSB only — no keyboard risk); the inline error box keeps the same
+## message. CSS: .scan-alert-* in @layer components (z-60 — above the
+## launcher). (2) STEP #4 READY TO ROOT (ROM catalog renumbered #5):
+## a pure rootReadiness() core in src/lib/scan-report.ts drives the
+## ok-tinted verdict panel — kinds: rooted (su/Magisk detected →
+## "already rooted" + the /rootz CTA) / ready (bootloader unlocked →
+## "READY TO ROOT ✓ ... immediately" + the rooting-guide CTA) /
+## ready_after_unlock / toggle_off / toggle_unknown (locked: "can be
+## rooted", the OEM-unlock toggle named, the guide-sourced WIPE warning)
+## / unverified (bootloader unknown → honest NO root promise — "we never
+## guess"). The scan_ready_root beacon carries the kind (funnel).
+## Tests 331/331 (six readiness branches + overlay + the no-overlay
+## negative), astro check 0, styling OK, build green; live-verified in
+## the deployed HTML (Ready to Root, #5, ready-panel) + bundle (all
+## verdict strings, the alertdialog builder) + CSS (tint + blur live).
+
 ## THE WIDGET REWORK — SHIPPED + DEPLOYED + LIVE-VERIFIED (2026-12-22,
 ## e6d6cfa, Web CI 50943798416 green 3m12s; owner verdict: "PERFECT!";
 ## full brief: docs/HANDOFF-2026-12-22-WIDGET-REWORK.md). Three owner
