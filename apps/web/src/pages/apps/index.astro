@@ -17,15 +17,13 @@ const apps = (await getCollection('apps')).sort((a, b) =>
   <div class="container px-5 py-12">
     <h1 class="mt-0">Android package names</h1>
     <p class="text-body text-[1.15rem]">
-      Every app on Android has a package name — the identifier you see in
-      <code>adb shell pm list packages</code> or in a device report. These
+      Every app on Android has a package name — the identifier you see in <code>adb shell pm list packages</code> or in a device report. These
       pages explain the ones people look up, with the facts quoted from each
       project's own listing.
     </p>
     <p class="text-body text-[1.05rem]">
       Curated on purpose: a page exists where the package name and the copy can
-      be sourced. Check any package on your own phone with the
-      <a href="/scan">read-only device scan</a>, or browse a device's whole list
+      be sourced. Check any package on your own phone with the <a href="/scan">read-only device scan</a>, or browse a device's whole list
       in <a href="/guardian">Guardian Angel</a>.
     </p>
 

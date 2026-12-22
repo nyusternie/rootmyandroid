@@ -75,15 +75,13 @@ import Base from '../layouts/Base.astro'
         <li class="mb-2">
           <strong class="text-ink">Pair the app.</strong>
           In Settings tap <em>Pair device with pairing code</em> — a 6-digit
-          code appears. Pull down the notification shade, tap
-          <strong>Pair</strong> on the Rootz notification, type the code and
+          code appears. Pull down the notification shade, tap <strong>Pair</strong> on the Rootz notification, type the code and
           send. The Settings dialog closes itself once the phone accepts the
           key. You only do this once per phone.
         </li>
         <li class="mb-2">
           <strong class="text-ink">Wait for “ready”, then connect.</strong>
-          The Rootz card shows
-          <code class="text-ink">wireless adb: ready — ip:port</code> and the
+          The Rootz card shows <code class="text-ink">wireless adb: ready — ip:port</code> and the
           relay card shows <code class="text-ink">relay: up</code>. Enter
           your 16-digit account number above and the phone appears in the
           device list.
@@ -93,8 +91,7 @@ import Base from '../layouts/Base.astro'
         After a reboot the relay reconnects on its own — Rootz runs it as a
         foreground service with a “Rootz relay” notification, so the device
         stays reachable with the app closed. Android can switch Wireless
-        debugging off during a reboot: if commands answer
-        <code class="text-ink">wireless adb not ready</code>, open Rootz →
+        debugging off during a reboot: if commands answer <code class="text-ink">wireless adb not ready</code>, open Rootz →
         <em>Open developer options</em> → <em>Wireless debugging</em> → turn it
         on, or off and on again if it was already on, then wait for the card
         to read <code class="text-ink">ready</code>.

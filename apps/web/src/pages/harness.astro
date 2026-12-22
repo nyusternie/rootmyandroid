@@ -201,8 +201,7 @@ const faqSchema = {
       </p>
       <p id="plan-required" class="mb-0 hidden">
         The Harness is included with an active Rootz LITE or Rootz PRO term —
-        it is not sold separately. Add one to use the on-device AI.
-        <a class="btn btn-primary mt-2" href="/pricing">See Rootz plans</a>
+        it is not sold separately. Add one to use the on-device AI. <a class="btn btn-primary mt-2" href="/pricing">See Rootz plans</a>
       </p>
       <p id="sync-source" class="small faint m-0">
         Sample data · no account request was made
@@ -334,8 +333,7 @@ const faqSchema = {
       them.
     </p>
     <p class="small faint">
-      Model chat needs the Rootz app build with the model extension; the
-      <a href="/downloads">downloads page</a> has the APK.
+      Model chat needs the Rootz app build with the model extension; the <a href="/downloads">downloads page</a> has the APK.
     </p>
     <div class="panel">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -400,8 +398,7 @@ const faqSchema = {
           heartbeat works without this; the live relay chat and test need it.
         </li>
         <li>
-          First time pairing the phone? The
-          <a href="/terminal">Terminal page</a> has the full four-step pairing
+          First time pairing the phone? The <a href="/terminal">Terminal page</a> has the full four-step pairing
           flow.
         </li>
       </ol>
@@ -436,8 +433,7 @@ const faqSchema = {
           <li>0.5B at Q4_K_M ≈ 0.46 GiB</li>
         </ul>
         <p class="small faint">
-          Sizes verified against Hugging Face on 2026-11-11 — see the
-          <a href="/models">on-device model catalog</a>.
+          Sizes verified against Hugging Face on 2026-11-11 — see the <a href="/models">on-device model catalog</a>.
         </p>
       </div>
       <div class="panel">
@@ -519,8 +515,7 @@ const faqSchema = {
       <ol class="text-body text-[1.05rem]">
         <li class="mb-3">
           <strong class="text-ink">The Rootz harness writes a heartbeat.</strong>
-          The heartbeat tool posts the snapshot to
-          <code>POST /v1/harness/heartbeat</code> with the account number,
+          The heartbeat tool posts the snapshot to <code>POST /v1/harness/heartbeat</code> with the account number,
           relay device id, and the registry payload. The Harness is included
           with an active Rootz LITE or Rootz PRO term — on-device inference
           never uses GURU.
@@ -539,9 +534,7 @@ const faqSchema = {
       </ol>
       <p class="text-body text-[1rem]">
         If the dedicated route has no snapshot (or is unavailable), the page
-        falls back to the same snapshot through
-        <code>POST /v1/device/audit/list</code> with
-        <code>audit_type: "harness-agents"</code>. The fallback remains for
+        falls back to the same snapshot through <code>POST /v1/device/audit/list</code> with <code>audit_type: "harness-agents"</code>. The fallback remains for
         older devices — and the device only ever publishes metadata.
       </p>
     </div>
@@ -580,8 +573,7 @@ const faqSchema = {
       <div class="panel">
         <h3>Account-scoped</h3>
         <p class="muted">
-          The 16-digit account number is the credential, exactly as on
-          <a href="/terminal">/terminal</a> and <a href="/guardian">/guardian</a>.
+          The 16-digit account number is the credential, exactly as on <a href="/terminal">/terminal</a> and <a href="/guardian">/guardian</a>.
           The page stores it in this browser only.
         </p>
       </div>

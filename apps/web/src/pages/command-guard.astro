@@ -111,9 +111,7 @@ const faqSchema = {
         <h3>1 · Split</h3>
         <p class="muted">
           Your line is split into individual commands on shell operators —
-          <code>; &amp;&amp; || |</code> — with quotes respected, so
-          <code>echo "a;b"</code> stays one command. Leading
-          <code>VAR=value</code> assignments are stripped so the real verb is
+          <code>; &amp;&amp; || |</code> — with quotes respected, so <code>echo "a;b"</code> stays one command. Leading <code>VAR=value</code> assignments are stripped so the real verb is
           what gets classified.
         </p>
       </div>
@@ -142,32 +140,28 @@ const faqSchema = {
       <div class="panel">
         <h3 class="text-ok">SAFE</h3>
         <p class="muted">
-          Reads and ordinary commands — <code>getprop</code>,
-          <code>ls</code>, <code>cat</code>. Auto-allowed. Anything the table
+          Reads and ordinary commands — <code>getprop</code>, <code>ls</code>, <code>cat</code>. Auto-allowed. Anything the table
           does not recognize lands here by design (see the FAQ for why).
         </p>
       </div>
       <div class="panel">
         <h3 class="text-accent">CAUTION</h3>
         <p class="muted">
-          Reversible system changes — <code>setprop</code>,
-          <code>svc</code>, <code>reboot</code>. Approved once, remembered for
+          Reversible system changes — <code>setprop</code>, <code>svc</code>, <code>reboot</code>. Approved once, remembered for
           the session; "always allow" is offered.
         </p>
       </div>
       <div class="panel">
         <h3 class="text-warn">DANGEROUS</h3>
         <p class="muted">
-          Significant but recoverable state changes — plain
-          <code>rm</code>, <code>am force-stop</code>, <code>mount</code>.
+          Significant but recoverable state changes — plain <code>rm</code>, <code>am force-stop</code>, <code>mount</code>.
           Needs "always allow" (persisted) to stop asking.
         </p>
       </div>
       <div class="panel">
         <h3 class="text-danger">DESTRUCTIVE</h3>
         <p class="muted">
-          Irreversible loss — <code>pm clear</code>, <code>rm -rf</code>,
-          <code>dd of=</code>, <code>mkfs</code>, bootloader unlock.
+          Irreversible loss — <code>pm clear</code>, <code>rm -rf</code>, <code>dd of=</code>, <code>mkfs</code>, bootloader unlock.
           Never auto-allowed, never remembered.
         </p>
       </div>
@@ -229,16 +223,11 @@ const faqSchema = {
         </p>
         <ul class="muted mt-2 list-disc pl-5 space-y-1">
           <li>On the <strong>Rootz app</strong>, a high-priority
-          notification with the exact command appears: the holder taps
-          <em>Allow once</em> (reversible changes), <em>Always allow</em>,
+          notification with the exact command appears: the holder taps <em>Allow once</em> (reversible changes), <em>Always allow</em>,
           or <em>Deny</em>.</li>
           <li>On <strong>rootzd</strong> (rooted phones), a system
           notification announces the pending command and the holder
-          decides from any root shell they hold:
-          <code>rootzd pending</code>,
-          <code>rootzd approve &lt;id&gt;</code>,
-          <code>rootzd approve &lt;id&gt; always</code>,
-          <code>rootzd deny &lt;id&gt;</code> — the decision channel is
+          decides from any root shell they hold: <code>rootzd pending</code>, <code>rootzd approve &lt;id&gt;</code>, <code>rootzd approve &lt;id&gt; always</code>, <code>rootzd deny &lt;id&gt;</code> — the decision channel is
           restricted to the device's root user by design.</li>
           <li>Nothing is decided remotely: the remote operator can never
           approve their own command. If the holder does not decide within

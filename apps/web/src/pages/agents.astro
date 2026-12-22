@@ -76,8 +76,7 @@ const faqSchema = {
     <h1 class="mt-0 mb-3">Root My Android for AI agents</h1>
     <p class="muted mb-6 text-[1.1rem] max-w-[44rem]">
       Root My Android is built to be driven by software, not just visited
-      by people. A public REST API and a
-      <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a>
+      by people. A public REST API and a <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a>
       server expose every customer-facing service — number-only accounts,
       Guardian Angel subscriptions, crypto checkout,
       payment status, and human support — to any agent. No API key, no
@@ -149,8 +148,7 @@ const faqSchema = {
         v0.1.0; protocol versions 2025-06-18, 2025-03-26, and 2024-11-05
         are negotiated on <code>initialize</code>; the transport is
         stateless — no <code>Mcp-Session-Id</code> is issued; capabilities
-        are tools only (no resources, no prompts). The
-        <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp page</a>
+        are tools only (no resources, no prompts). The <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp page</a>
         itself is the always-current reference — its tools table is
         generated from the same catalog as <code>tools/list</code>.
       </p>
@@ -158,32 +156,25 @@ const faqSchema = {
       <h2 id="capabilities">What agents can do</h2>
       <p>
         13 tools at the time of writing (December 2026). This is a
-        capability map — the exact, machine-generated reference lives at
-        <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp</a>.
+        capability map — the exact, machine-generated reference lives at <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp</a>.
       </p>
       <ul>
         <li>
           <strong>Accounts &amp; entitlements:</strong>
-          <code>create_account</code>, <code>get_account</code>, and
-          <code>get_entitlements</code> — the entitlement listing every
+          <code>create_account</code>, <code>get_account</code>, and <code>get_entitlements</code> — the entitlement listing every
           tier check reads: which features are unlocked for this account
           right now.
         </li>
         <li>
           <strong>Plans &amp; checkout:</strong>
           <code>list_subscription_plans</code> (flat prepaid Guardian Angel
-          tiers),
-          <code>create_hosted_checkout</code> (hosted crypto-invoice URL),
-          <code>create_crypto_checkout</code> (whitelabel deposit address,
+          tiers), <code>create_hosted_checkout</code> (hosted crypto-invoice URL), <code>create_crypto_checkout</code> (whitelabel deposit address,
           amount, and currency), and <code>get_payment_status</code>.
         </li>
         <li>
           <strong>Human support:</strong>
           <code>open_support_conversation</code>
-          (<code>realtime</code> = anonymous live chat;
-          <code>message</code> = asynchronous, requires an email),
-          <code>send_support_message</code>, and
-          <code>poll_support_messages</code>. Conversations opened via MCP
+          (<code>realtime</code> = anonymous live chat; <code>message</code> = asynchronous, requires an email), <code>send_support_message</code>, and <code>poll_support_messages</code>. Conversations opened via MCP
           share one 5/day quota, because all MCP calls originate from the
           same Worker.
         </li>
@@ -198,8 +189,7 @@ const faqSchema = {
 
       <h2 id="rest-api">The REST API behind it</h2>
       <p>
-        Every MCP tool is a thin proxy of the public REST API at
-        <code>rootmyandroid.com/v1</code>, which owns all validation and
+        Every MCP tool is a thin proxy of the public REST API at <code>rootmyandroid.com/v1</code>, which owns all validation and
         business logic. Device-facing endpoints (encrypted backups,
         Guardian Angel pairing, audit snapshots) remain REST-only for now —
         they need an on-device context an agent cannot fabricate.
@@ -207,8 +197,7 @@ const faqSchema = {
       <p>
         What agents sell or manage: Guardian Angel monitoring for up to 2 devices
         per account on LITE, 5 on PRO — LITE at $5.00 / 30 days, PRO at $30.00 / 365 days;
-        subscribers can switch between LITE and PRO anytime. Full details on our
-        <a href="/pricing">pricing page</a>.
+        subscribers can switch between LITE and PRO anytime. Full details on our <a href="/pricing">pricing page</a>.
       </p>
     </div>
 
@@ -216,8 +205,7 @@ const faqSchema = {
       <h2>Live capability matrix</h2>
       <p class="muted">
         Labels: <strong>LIVE</strong> works today; <strong>PLANNED</strong> is
-        in development and not part of anything purchasable;
-        <strong>LABS</strong> is experimental. Nothing AI-facing is LIVE yet —
+        in development and not part of anything purchasable; <strong>LABS</strong> is experimental. Nothing AI-facing is LIVE yet —
         every planned capability is labeled as such.
       </p>
       <div class="table-wrap overflow-x-auto">
