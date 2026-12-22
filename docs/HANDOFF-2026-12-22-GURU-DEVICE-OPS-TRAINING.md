@@ -101,14 +101,29 @@ credential everywhere.
 
 - **/scan — the WebUSB ADB transport, browser-side** (the free core):
   getprop-class read-only analysis in the browser, zero installs. A
-  Guru can DRIVE analysis through it. **Measured boundary:** flashing
-  is OUT OF /scan v1 SCOPE — no fastboot-over-WebUSB package is
-  verified to exist (npm registry check 2026-10-27); do NOT promise
-  browser-driven boot flashes anywhere until that engineering exists.
-- **/guides — the knowledge corpus** (incl. the universal rooting
+  Guru can DRIVE analysis through it. **Measured boundary, UPDATED
+  2026-12-22 late (the earlier npm-registry lookup is superseded):**
+  fastboot-over-WebUSB is now LIVE-VERIFIED on the real Pixel 5 — the
+  interface filter (class 0xFF / subclass 0x42 / protocol 0x03), the
+  ASCII command/response framing, and the bootloader-mode PID flip
+  (4ee7→4ee0 = a second picker gesture after the reboot) all proven on
+  hardware, zero writes (getvar suite: product redfin, unlocked yes,
+  256 MiB download budget). The existence proof at scale: Google's own
+  flash.android.com runs full Pixel flashing in Chrome over WebUSB. No
+  third-party package is needed — the protocol is ~100 lines of vanilla
+  JS (the admin lane's PoC implements it). The engineering spec EXISTS:
+  `rootmyandroid-admin/docs/HANDOFF-2026-12-22-web-browser-fastboot.md`
+  (Rootz-gated write surface, per-command consent, target-identity
+  check) — the fastboot class is specced, not blocked; build it when
+  ruled. Until the webapp build ships, that step stays guided.
+- **/guides — the public knowledge layer** (incl. the universal rooting
   procedure + the version-discipline + cable-or-wireless panels): the
-  Gurus' grounded source for device-behavior truth (the no-guessing
-  rule: every device fact cites our own captures).
+  Gurus' grounding layer is the **guru_knowledge D1 table + bge-m3
+  embeddings** (31 entries live, retrieval at turn time, LIVE since
+  2026-12-22 — `rootmyandroid-admin` owns it) — the guides are the
+  LINKED public layer the Gurus point users at (the tone law: link
+  guides, never duplicate). Device-behavior truth enters the Gurus'
+  context through the KB, and KB entries cite the guides.
 - **/terminal + /harness — the relay lanes**: E2E sessions to device
   daemons; the secure-sync client ceremony (shipped this session)
   gates every client behind on-device approval.
@@ -144,3 +159,33 @@ credential everywhere.
 - The browser client half deployed live (the ceremony wired into
   /terminal + /harness, 375/375 web tests).
 - rootzd 122/122; the every-connect policy on all three daemons.
+
+## 7. HOW the Gurus are actually trained (admin lane, 2026-12-22)
+
+The Gurus do not read this runbook at turn time. Their context is
+built from the **guru_knowledge** table (bge-m3 embeddings + lexical
+scoring, deployed + production-proven 2026-12-22). "Training the
+Gurus on the process" = **minting the process into the KB** — the
+admin lane's mint pass, owner-approved per the KB-mint law. The
+proposed entry set from this runbook (pending owner OK):
+
+1. **procedures — the redfin re-root** (Step A distilled: sha-verify
+   the patched boot → bootloader already unlocked → flash to the
+   ACTIVE slot only → reboot → preserved /data/adb modules mount;
+   rollback = reflash the pinned stock boot).
+2. **procedures — the module roll** (magisk --install-module with the
+   quoting trap verbatim: `su -c 'a; b; c'` strips quotes host-side;
+   verify by the BINARY — clients + relay-tunnel ops present — never
+   module.prop alone).
+3. **procedures — the relay re-pair** (fresh identity: account
+   bootstrap out of every repo → heartbeat → challenge → uid=0 shell
+   probe; the registry row for the old identity is gone by design).
+4. **procedures — the client ceremony** (enroll → key-mode connect →
+   on-device prompt on all three surfaces → client_authed; the
+   every-connect policy: approved clients re-ask each connect).
+5. **device_facts — redfin live state** (amending KB 23): unrooted
+   since 2026-12-20 on the pinned stock boot, slot _b, the staged
+   assets + their sha256s, the re-root image df97c699….
+
+Owner OK gates the mint; the embeddings auto-generate per the growth
+contract (mint → auto-embeds — verified three times live this session).
