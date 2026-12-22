@@ -56,10 +56,17 @@ So the shipped flow is your sanctioned fallback:
 
 ## 3. Owner additions, same session (verbatim orders)
 
-1. **The launcher icon swaps to THE ELDER** (`/img/brand/the-elder.webp`)
-   for signed-in visitors — the Residents are available, 100% clear
-   before the panel opens. Anonymous visitors keep the chat bubble. An
-   image-load failure falls back to the bubble (never a blank launcher).
+1. **The launcher icon swaps to COLONEL SU**
+   (`/img/brand/colonel-su-staff.webp` — the Rootz icon; owner order,
+   corrected same day: first asked as "the Elder icon", then named
+   Colonel Su) for signed-in visitors — the Residents are available,
+   100% clear before the panel opens. Anonymous visitors keep the chat
+   bubble. An image-load failure falls back to the bubble (never a
+   blank launcher). **Owner ruling on the record: Colonel Su fronts the
+   launcher AT LEAST UNTIL dedicated persona graphics for Sage and The
+   Elder exist** — the swap condition is theirs to trigger. The Elder
+   avatar still heads The Elder's own turns in the thread (the agent's
+   identity, unchanged).
 2. **Empty GURU balance → the /guru top-up CTA**: the never-charging
    quote wire (the r.85 mode probe already fires on tab entry) carries
    `balanceUsd`; a verbatim zero string (regex on the string — never

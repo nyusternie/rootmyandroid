@@ -330,14 +330,14 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mount(fetchMock)
   }
 
-  it('swaps the launcher to THE ELDER and the header to the signed-in state', async () => {
+  it('swaps the launcher to Colonel Su (the Rootz icon) and the header to the signed-in state', async () => {
     await mountAccountOnly(vi.fn(async () => pollResponse()))
     const icons = document.querySelectorAll('.support-toggle-icon')
     expect(icons.length).toBe(2)
     expect((icons[0] as HTMLElement).hidden).toBe(true) // chat bubble
-    expect((icons[1] as HTMLElement).hidden).toBe(false) // The Elder
+    expect((icons[1] as HTMLElement).hidden).toBe(false) // Colonel Su
     expect((icons[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      '/img/brand/the-elder.webp',
+      '/img/brand/colonel-su-staff.webp',
     )
     openPanel()
     expect(byClass('support-sub').textContent).toBe('Signed in — the Gurus bill your account')

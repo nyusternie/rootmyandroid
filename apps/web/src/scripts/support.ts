@@ -29,8 +29,9 @@
 // (the create endpoint requires one — api src/lib/support.js missing_body);
 // a cancelled fresh quote says plainly the message went to the human team.
 // Unsigned visitors get a real /account path on TAB 1. The launcher icon is
-// THE ELDER for signed-in visitors; an empty GURU balance (verbatim zero
-// string from the quote wire — never parsed) surfaces the /guru top-up CTA.
+// COLONEL SU (the Rootz icon) for signed-in visitors; an empty GURU balance
+// (verbatim zero string from the quote wire — never parsed) surfaces the
+// /guru top-up CTA.
 // A0 RESUME (docs/HANDOFF-2026-12-09-support-emails-web.md §2): the API
 // returns the bearer token exactly ONCE, so the widget surfaces it
 // deliberately — a creation-moment "save your code" card + a persistent
@@ -200,8 +201,9 @@ try {
 const toggle = el('button', 'support-toggle')
 toggle.type = 'button'
 toggle.setAttribute('aria-expanded', 'false')
-// Launcher icon pair (owner order 2026-12-21): the chat bubble for
-// anonymous visitors; THE ELDER for signed-in ones — the Residents are
+// Launcher icon pair (owner order 2026-12-21, corrected same day: "i want
+// the Rootz icon… Colonel Su"): the chat bubble for anonymous visitors;
+// COLONEL SU — the Rootz icon — for signed-in ones: the Residents are
 // available to them, 100% clear before the panel even opens. Visibility +
 // the aria label are set at init, once the sign-in state is known.
 const toggleIconChat = el('span', 'support-toggle-icon')
@@ -209,7 +211,7 @@ toggleIconChat.innerHTML =
   '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
 const toggleIconGuru = el('span', 'support-toggle-icon')
 const toggleGuruImg = el('img') as HTMLImageElement
-toggleGuruImg.src = GURU_AVATARS.elder.src
+toggleGuruImg.src = '/img/brand/colonel-su-staff.webp'
 toggleGuruImg.alt = ''
 toggleGuruImg.width = 40
 toggleGuruImg.height = 40
@@ -1797,8 +1799,9 @@ if (resumeLinkToken) {
 // EVERYONE; signed-in visitors start on the AGENT tab (the primary
 // interface), unsigned visitors keep the anonymous human chat as their
 // default. The launcher icon + header follow the sign-in state (owner
-// order 2026-12-21): THE ELDER for signed-in visitors — the Residents are
-// available to them; the chat bubble otherwise.
+// order 2026-12-21, corrected same day): COLONEL SU — the Rootz icon —
+// for signed-in visitors: the Residents are available to them; the chat
+// bubble otherwise.
 tabRow.hidden = false
 if (signedIn) {
   setTab('agent')

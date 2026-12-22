@@ -2097,8 +2097,12 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## went to the human team); unsigned visitors get the real /account
 ## path on TAB 1; the "send your first message on the Human support
 ## tab" line + the "Anonymous — no sign-in" header are DEAD; (2) the
-## launcher icon swaps to THE ELDER for signed-in visitors (chat bubble
-## otherwise, image-failure fallback to the bubble) and an empty GURU
+## launcher icon swaps to COLONEL SU — the Rootz icon
+## /img/brand/colonel-su-staff.webp (owner correction: first asked as
+## "the Elder icon", then named Colonel Su; he fronts the launcher AT
+## LEAST UNTIL dedicated Sage/Elder persona graphics exist — owner-ruled
+## swap condition; chat bubble otherwise, image-failure fallback to the
+## bubble) and an empty GURU
 ## balance (verbatim zero string off the quote wire, ZERO_USD_RE —
 ## never parsed, §4.1-F2) surfaces the /guru top-up CTA (r.72 verified:
 ## /guru carries ONLY the crypto whitelabel rail). Gates: vitest
