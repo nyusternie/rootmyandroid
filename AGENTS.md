@@ -2180,6 +2180,32 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## ko/es/ar typed typeof en; LOCALIZED_ROUTES + DICTS registered; all 6
 ## URLs in the sitemap). Tests 339/339 (7 new).
 
+## THE ACCOUNT-ENTRY RULING (owner, 2026-12-22, + two same-day
+## clarifications) — SHIPPED + LIVE (b79214b, CI 50989208297; e26b9f9,
+## CI 50990148708). /account IS THE ONLY ACCOUNT-NUMBER INPUT, "NO
+## WHERE ELSE"; all other locations DISPLAY the value only. The pattern
+## (every future page follows it — full brief:
+## docs/HANDOFF-2026-12-22-ACCOUNT-ENTRY-RULING.md): non-/account pages
+## render <input readonly disabled> PRE-POPULATED from the store
+## (rma.guardian.account; rma.terminal/rma.harness keys stay read-only
+## fallbacks) and every flow reads the STORE, never the field; no store
+## → the honest /account note, zero fetch. Converted: /rewards (lookup
+## form GONE — the page self-loads), /scan + /audit save panels (the
+## /scan account MINT died with the ruling), /guardian, /harness,
+## /terminal (typed-debounce auto-loads died; boot auto-load + Refresh
+## remain), and /r (the bind form GONE — the CTA carries the code to
+## /account?invite=<code>, account.ts strips the param + binds after
+## the sanctioned sign-in, source redirect, five honest outcomes ×6).
+## THE REFERRAL-HISTORY WIRE IS LIVE (api ff0ff44, GET /v1/referrals/{n},
+## deployed 06:07Z): /rewards renders REAL rows now — the real r.79
+## milestone slate (scan/monthly/guardian_pro/rootz_pro/rootz_lite —
+## their as-built answered our rule-3 ask; their doc:
+## docs/HANDOFF-2026-12-22-api-referral-history-route.md in the api
+## repo), three-state null semantics (not reached / "credit pending" —
+## their T+24h scan review or capped rows / credited amount + date),
+## masked accounts only, µGURU strings. Tests 337/337, astro check 0,
+## styling OK, build 942 pages, live-verified incl. the AR labels.
+
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
 ## 3m24s, owner verdict on READY TO ROOT: "YOU DID AN AMAZING JOB"):
