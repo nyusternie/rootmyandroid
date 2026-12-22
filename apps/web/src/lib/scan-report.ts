@@ -49,6 +49,89 @@ export interface ScanReport {
   nextSteps: { label: string; href: string }[]
 }
 
+
+/** Verdict kinds for the Step #4 "READY TO ROOT" panel (owner order
+ * 2026-12-22: a clear, unmissable confirmation that the device can be
+ * rooted). Driven ONLY by report fields — no new device claims; the
+ * unlock-wipes fact is guide-sourced
+ * (src/content/guides/check-bootloader-status.md: "Locked but
+ * unlockable → unlocking wipes the device. Back up first."). */
+export type RootReadinessKind =
+  | 'rooted' // su/Magisk already detected — nothing to do but enjoy it
+  | 'ready' // bootloader unlocked — root can proceed right now
+  | 'ready_after_unlock' // locked, OEM-unlock toggle ON — unlock is the one step first
+  | 'toggle_off' // locked, OEM-unlock toggle OFF — flip it, then unlock
+  | 'toggle_unknown' // locked, toggle state unreadable
+  | 'unverified' // bootloader state unknown — no claim, never a guess
+
+export interface RootReadiness {
+  kind: RootReadinessKind
+  /** Big headline for the panel. */
+  headline: string
+  /** The clear-guidance body; state-specific. */
+  body: string
+  /** Primary CTA — links to existing content ONLY. */
+  cta: { label: string; href: string }
+}
+
+/**
+ * The readiness verdict for the scan's Step #4 panel. Pure: report in,
+ * display strings out; UI renders verbatim (no client-side wording
+ * drift). Branch priority: an existing root environment outranks
+ * everything (the question is answered); then the bootloader state;
+ * the OEM-unlock toggle refines the locked case; unknown stays honest
+ * unknown (HANDOFF §10.4 — absent evidence is NEVER a promise).
+ */
+export function rootReadiness(r: ScanReport): RootReadiness {
+  const WIPE = 'Unlocking the bootloader wipes the device — back up first.'
+  if (r.rootIndicators.suPresent || r.rootIndicators.rootPackages.length > 0) {
+    return {
+      kind: 'rooted',
+      headline: 'This device is already rooted',
+      body: 'A root environment is live on it (su binary / Magisk detected — heuristic). It is ready for everything root unlocks, right now.',
+      cta: { label: 'Explore the Rootz Pro tools', href: '/rootz' },
+    }
+  }
+  if (r.bootloader.state === 'unlocked') {
+    return {
+      kind: 'ready',
+      headline: 'READY TO ROOT ✓',
+      body: 'Your bootloader is unlocked, so the rooting process can proceed immediately — nothing stands between this device and root.',
+      cta: { label: 'Start the rooting process', href: GUIDE_ROOTING },
+    }
+  }
+  if (r.bootloader.state === 'locked') {
+    if (r.oemUnlockAllowed === true) {
+      return {
+        kind: 'ready_after_unlock',
+        headline: 'READY TO ROOT — one step first',
+        body: `This device can be rooted. The OEM-unlocking toggle is already on, so the one step before the rooting process is unlocking the bootloader. ${WIPE}`,
+        cta: { label: 'Check your bootloader status', href: GUIDE_BOOTLOADER },
+      }
+    }
+    if (r.oemUnlockAllowed === false) {
+      return {
+        kind: 'toggle_off',
+        headline: 'READY TO ROOT — after one switch',
+        body: `This device can be rooted. Developer options currently has "OEM unlocking" turned off — flip that toggle, then unlock the bootloader, and the rooting process can proceed. ${WIPE}`,
+        cta: { label: 'Check your bootloader status', href: GUIDE_BOOTLOADER },
+      }
+    }
+    return {
+      kind: 'toggle_unknown',
+      headline: 'READY TO ROOT — one step first',
+      body: `This device can be rooted. The bootloader is locked; make sure "OEM unlocking" is enabled in Developer options, unlock it, and the rooting process can proceed. ${WIPE}`,
+      cta: { label: 'Check your bootloader status', href: GUIDE_BOOTLOADER },
+    }
+  }
+  return {
+    kind: 'unverified',
+    headline: 'Readiness not confirmed',
+    body: 'The bootloader state read "unknown" from this device\'s properties, so we can\'t confirm root readiness — we never guess. Check the state in Developer options; an unlocked or unlockable bootloader means the rooting process can proceed.',
+    cta: { label: 'Check your bootloader status', href: GUIDE_BOOTLOADER },
+  }
+}
+
 const UNKNOWN = 'unknown'
 
 // Known root-app package IDs. Heuristic ONLY — an installed app does not

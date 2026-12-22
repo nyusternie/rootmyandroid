@@ -141,10 +141,25 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         <p id="save-msg" class="small mt-2 mb-0" hidden></p>
       </div>
 
-      {/* Section 4 of the scan flow: the custom-ROM catalog (/roms) as the
+      {/* Owner order 2026-12-22: Step #4 is the READY TO ROOT verdict — a
+          clear, unmissable confirmation that the device can be rooted
+          (state-driven: rooted / ready now / one-step-first / honest
+          unverified). Filled by scan.ts from the pure rootReadiness()
+          core; the ok-tinted border + gradient make it the loudest panel
+          on the page. */}
+      <div
+        id="ready-panel"
+        class="panel animate-scan-in [animation-delay:0.3s] motion-reduce:animate-none border-ok/50 bg-linear-to-b from-ok/15 to-raise"
+        hidden
+      >
+        <h2>Step <span class="step-num">#4</span> · Ready to Root</h2>
+        <div id="ready-verdict"></div>
+      </div>
+
+      {/* Section 5 of the scan flow: the custom-ROM catalog (/roms) as the
           natural next step after a saved report. */}
       <div id="rom-catalog" class="panel animate-scan-in [animation-delay:0.35s] motion-reduce:animate-none" hidden>
-        <h2>Step <span class="step-num">#4</span> · Browse the ROM Catalog</h2>
+        <h2>Step <span class="step-num">#5</span> · Browse the ROM Catalog</h2>
         <p class="small muted">
           A curated catalog of custom ROMs — LineageOS, GrapheneOS, and more —
           with official sources and device support. See what your device can

@@ -17,7 +17,7 @@ import {
   AdbDaemonWebUsbDeviceManager,
 } from '@yume-chan/adb-daemon-webusb'
 import AdbWebCredentialStore from '@yume-chan/adb-credential-web'
-import { analyzeDevice, parseGetprop, parsePmListPackages } from '../lib/scan-report'
+import { analyzeDevice, parseGetprop, parsePmListPackages, rootReadiness } from '../lib/scan-report'
 import { createAccount, saveAudit } from '../lib/api.js'
 import type { RawDeviceFacts, ScanReport } from '../lib/scan-report'
 
@@ -167,6 +167,56 @@ function show(el: HTMLElement, msg: string): void {
   el.hidden = !msg
 }
 
+// §10.5.7 — the device-busy case is a STOP-EVERYTHING alert (owner order
+// 2026-12-22): a full-screen overlay — tinted, blurred backdrop, centered
+// card — that cannot be missed, instead of a line buried in the connect
+// panel. The inline error box keeps the same guidance for after the
+// dismiss. One overlay at a time; backdrop tap, Esc or the button
+// closes it. Reachable only on desktop WebUSB browsers, so focusing the
+// dismiss button moves keyboard focus into the dialog (a11y) with no
+// on-screen-keyboard risk.
+function showBusyAlert(): void {
+  document.querySelector('.scan-alert-overlay')?.remove()
+  const overlay = document.createElement('div')
+  overlay.className = 'scan-alert-overlay'
+  overlay.setAttribute('role', 'alertdialog')
+  overlay.setAttribute('aria-modal', 'true')
+  overlay.setAttribute('aria-labelledby', 'scan-alert-title')
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.remove()
+  })
+  const escClose = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      overlay.remove()
+      document.removeEventListener('keydown', escClose)
+    }
+  }
+  document.addEventListener('keydown', escClose)
+  const card = document.createElement('div')
+  card.className = 'scan-alert'
+  const title = document.createElement('h2')
+  title.id = 'scan-alert-title'
+  title.textContent = 'Device is busy'
+  const text = document.createElement('p')
+  text.append('Another browser tab or program already holds this device’s USB interface. Close it and try again. If a local ADB server is running, check with ')
+  const checkCode = document.createElement('code')
+  checkCode.textContent = 'adb devices'
+  text.append(checkCode)
+  text.append(', stop it with ')
+  const killCode = document.createElement('code')
+  killCode.textContent = 'adb kill-server'
+  text.append(killCode, ', and retry.')
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'btn btn-primary scan-alert-dismiss'
+  btn.textContent = 'Got it'
+  btn.addEventListener('click', () => overlay.remove())
+  card.append(title, text, btn)
+  overlay.appendChild(card)
+  document.body.appendChild(overlay)
+  btn.focus()
+}
+
 function progress(msg: string): void {
   const li = document.createElement('li')
   li.className =
@@ -220,6 +270,7 @@ async function collectFacts(adb: Adb): Promise<RawDeviceFacts> {
 // charge — currently a 0-charge stub, so NO price copy is shown until the
 // api lane activates it. The device id is derived (SHA-256 of the build
 // fingerprint) so refreshes land in the same slot.
+const readyPanel = $('ready-panel')
 const romCatalog = $('rom-catalog')
 const savePanel = $('save-panel')
 const saveAccountInput = $('save-account') as HTMLInputElement
@@ -413,6 +464,24 @@ function renderReport(report: ScanReport): void {
     )
     .join('')
 
+  // --- Step #4: the READY TO ROOT verdict (owner order 2026-12-22) --------
+  // The loudest panel on the page: ok-tinted card, big ✓ or !, the
+  // state-specific headline/body/CTA verbatim from the pure core. The
+  // scan_ready_root beacon carries the kind (the funnel answers "how
+  // many scans end in rooted/ready/one-step-first/unverified").
+  const ready = rootReadiness(report)
+  const readyMark = ready.kind === 'unverified' ? '!' : '✓'
+  const readyMarkTone = ready.kind === 'unverified' ? 'border-warn/60 text-warn' : 'border-ok/60 text-ok'
+  $('ready-verdict').innerHTML = `<div class="flex items-start gap-[1rem]">
+    <div class="flex h-[3rem] w-[3rem] flex-none items-center justify-center rounded-full border-2 ${readyMarkTone} text-[1.7rem] font-bold leading-none">${readyMark}</div>
+    <div>
+      <div class="text-[1.6rem] font-bold leading-tight text-ink">${escapeHtml(ready.headline)}</div>
+      <p class="mt-[0.4rem] mb-0 text-[0.95rem] leading-relaxed text-dim">${escapeHtml(ready.body)}</p>
+      <a class="btn btn-primary mt-[0.9rem]" href="${escapeHtml(ready.cta.href)}" data-rma-event="scan_ready_root_cta">${escapeHtml(ready.cta.label)}</a>
+    </div>
+  </div>`
+  window.rmaEvent?.('scan_ready_root', ready.kind)
+
   // The save flow is available to every visitor; the account field is
   // NEVER empty (owner order 2026-12-20): a stored number prefills it
   // (r.67), and a visitor with none gets a freshly generated account
@@ -423,6 +492,7 @@ function renderReport(report: ScanReport): void {
   // number; account switching lives on the Account screen). A failed
   // mint leaves the field to the visitor with a visible note; the save
   // validation still guards it.
+  readyPanel.hidden = false
   savePanel.hidden = false
   romCatalog.hidden = false
   void ensureSaveAccountNumber()
@@ -539,6 +609,7 @@ async function run(manager: AdbDaemonWebUsbDeviceManager): Promise<void> {
         errorBox,
         'The device is busy — another browser tab or program already holds its USB interface. Close it and try again. If a local ADB server is running (adb devices), stop it with `adb kill-server` and retry.'
       )
+      showBusyAlert()
     } else if (adb === null) {
       // Failure before/while authenticating: the RSA prompt was denied,
       // revoked, or USB debugging is off.

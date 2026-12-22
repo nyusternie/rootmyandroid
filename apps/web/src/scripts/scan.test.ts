@@ -9,6 +9,7 @@
 // page pipeline, not a mock of it. Coverage plan Phase 2 (admin handoff
 // 2026-12-21).
 import { describe, expect, it, vi, afterEach } from 'vitest'
+import { analyzeDevice, rootReadiness } from '../lib/scan-report'
 import type { ScanReport } from '../lib/scan-report'
 
 // Realistic raw device text (redfin-shaped; the confirming fixture is
@@ -126,6 +127,7 @@ const PAGE = `
   <div id="report-device"></div><div id="report-build"></div>
   <div id="report-boot"></div><div id="report-root"></div>
   <div id="report-next"></div>
+  <div id="ready-panel" hidden><div id="ready-verdict"></div></div>
 </div>
 <div id="rom-catalog" hidden>roms</div>
 <div id="save-panel" hidden>
@@ -233,6 +235,18 @@ describe('scan page — boot', () => {
     const links = [...document.querySelectorAll('report-next a'.replace('report-next', '#report-next'))] as HTMLAnchorElement[]
     expect(links.length).toBeGreaterThan(0)
     expect(links[0].className).toContain('btn-primary')
+    // Step #4 (owner order 2026-12-22): the READY TO ROOT panel —
+    // unhidden with the scan, fixture device is rooted (su + Magisk), so
+    // the verdict confirms it, green ✓, CTA to the Rootz tools, and the
+    // funnel event carries the kind.
+    expect(node('ready-panel').hidden).toBe(false)
+    expect(node('ready-verdict').textContent).toContain('already rooted')
+    expect(node('ready-verdict').querySelector('a')!.getAttribute('href')).toBe('/rootz')
+    expect(node('ready-verdict').textContent).toContain('✓')
+    const readyEvents = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(
+      (c) => c[0] === 'scan_ready_root',
+    )
+    expect(readyEvents[0][1]).toBe('rooted')
   })
 
   it('finishes with the USB interface released (adb.close) and the connect button re-armed', async () => {
@@ -274,9 +288,23 @@ describe('scan page — failure paths', () => {
     })
     expect(node('error').textContent).toContain('The device is busy')
     expect(node('error').textContent).toContain('adb kill-server')
+    // Owner order 2026-12-22: the busy case is a STOP-EVERYTHING overlay —
+    // full-screen (tint + blur), centered card, cannot be missed. It is a
+    // proper alertdialog carrying the guidance; the inline box keeps the
+    // same message for after the dismiss.
+    const overlay = document.querySelector('.scan-alert-overlay') as HTMLDivElement
+    expect(overlay).not.toBeNull()
+    expect(overlay.getAttribute('role')).toBe('alertdialog')
+    expect(overlay.getAttribute('aria-modal')).toBe('true')
+    expect(overlay.textContent).toContain('Device is busy')
+    expect(overlay.textContent).toContain('adb kill-server')
+    const dismiss = overlay.querySelector('.scan-alert-dismiss') as HTMLButtonElement
+    expect(document.activeElement).toBe(dismiss) // focus moved into the dialog
+    dismiss.click()
+    expect(document.querySelector('.scan-alert-overlay')).toBeNull()
   })
 
-  it('auth denied: the authorization guidance, fail stage auth', async () => {
+  it('auth denied: the authorization guidance, fail stage auth, NO overlay (only the busy case is stop-everything)', async () => {
     await freshMount(vi.fn())
     requestDevice.mockResolvedValue({
       name: 'Pixel 5',
@@ -290,6 +318,7 @@ describe('scan page — failure paths', () => {
       expect(node('error').hidden).toBe(false)
     })
     expect(node('error').textContent).toContain('Could not authorize with the device')
+    expect(document.querySelector('.scan-alert-overlay')).toBeNull() // only busy is stop-everything
     const failEvents = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(
       (c) => c[0] === 'scan_failed',
     )
@@ -460,3 +489,70 @@ describe('scan page — the explicit save flow', () => {
     })
   })
 })
+
+// ---- rootReadiness (Step #4 verdict): all branches through the REAL core ----
+describe('scan rootReadiness — the READY TO ROOT verdict (owner order 2026-12-22)', () => {
+  const analyze = (oem?: string, flash?: string): ScanReport =>
+    analyzeDevice({
+      getprop: {
+        'ro.product.brand': 'google',
+        'ro.product.model': 'Pixel 5',
+        'ro.product.device': 'redfin',
+        'ro.product.manufacturer': 'Google',
+        'ro.board.platform': 'sdm7150',
+        'ro.product.cpu.abi': 'arm64-v8a',
+        'ro.build.version.release': '14',
+        'ro.build.version.sdk': '34',
+        'ro.build.tags': 'release-keys',
+        'ro.build.fingerprint': 'google/redfin/redfin:14/x/y:user/release-keys',
+        ...(flash !== undefined ? { 'ro.boot.flash.locked': flash } : {}),
+        ...(oem !== undefined ? { 'sys.oem_unlock_allowed': oem } : {}),
+      },
+    })
+
+  it('rooted outranks everything: su/Magisk present → already rooted + the Rootz CTA', () => {
+    const r = rootReadiness(analyzeDevice({ getprop: {}, suPath: '/system/bin/su' }))
+    expect(r.kind).toBe('rooted')
+    expect(r.headline).toContain('already rooted')
+    expect(r.cta).toEqual({ label: 'Explore the Rootz Pro tools', href: '/rootz' })
+  })
+
+  it('unlocked + stock → READY TO ROOT now, guide CTA', () => {
+    const r = rootReadiness(analyze('1', '0'))
+    expect(r.kind).toBe('ready')
+    expect(r.headline).toContain('READY TO ROOT')
+    expect(r.body).toContain('immediately')
+    expect(r.cta.href).toBe('/guides/what-is-rooting')
+  })
+
+  it('locked + OEM unlock ON → one step first, with the guide-sourced wipe warning', () => {
+    const r = rootReadiness(analyze('1', '1'))
+    expect(r.kind).toBe('ready_after_unlock')
+    expect(r.body).toContain('can be rooted')
+    expect(r.body).toContain('wipes the device')
+    expect(r.cta.href).toBe('/guides/check-bootloader-status')
+  })
+
+  it('locked + OEM unlock OFF → the switch is named first', () => {
+    const r = rootReadiness(analyze('0', '1'))
+    expect(r.kind).toBe('toggle_off')
+    expect(r.body).toContain('"OEM unlocking"')
+    expect(r.body).toContain('wipes the device')
+  })
+
+  it('locked + toggle unreadable → the check-the-toggle guidance', () => {
+    const r = rootReadiness(analyze(undefined, '1'))
+    expect(r.kind).toBe('toggle_unknown')
+    expect(r.body).toContain('can be rooted')
+    expect(r.body).toContain('wipes the device')
+  })
+
+  it('bootloader unknown → honest unverified: NO root promise, never a guess', () => {
+    const r = rootReadiness(analyze(undefined, undefined))
+    expect(r.kind).toBe('unverified')
+    expect(r.body).toContain('never guess')
+    expect(r.body).not.toContain('can be rooted')
+    expect(r.cta.href).toBe('/guides/check-bootloader-status')
+  })
+})
+

@@ -580,6 +580,32 @@ html[data-theme='light'] {
   }
 }
 
+/* ---------- scan busy-alert overlay (/scan) ----------
+   Owner order 2026-12-22: the device-busy error is a STOP-EVERYTHING
+   alert — a full-screen overlay (tint + blur backdrop, centered card)
+   that cannot be missed, not a line buried under the connect panel.
+   Scoped under .scan-alert-* so no other page is affected. */
+@layer components {
+  .scan-alert-overlay {
+    @apply fixed inset-0 z-[60] flex items-center justify-center bg-page/70 p-4 backdrop-blur-sm;
+  }
+  .scan-alert {
+    @apply w-full max-w-[28rem] rounded-2xl border border-line bg-raise p-6 shadow-xl;
+  }
+  .scan-alert h2 {
+    @apply m-0 text-[1.25rem] font-semibold text-ink;
+  }
+  .scan-alert p {
+    @apply mt-3 mb-0 text-[0.95rem] leading-relaxed text-dim;
+  }
+  .scan-alert code {
+    @apply rounded-md border border-line bg-page px-[0.35rem] py-[0.1rem] font-mono text-[0.85em] text-ink;
+  }
+  .scan-alert .scan-alert-dismiss {
+    @apply mt-5 w-full;
+  }
+}
+
 /* ---------- device audit (/audit) ----------
    All rules scoped under .audit so no other page is affected. */
 @layer components {
