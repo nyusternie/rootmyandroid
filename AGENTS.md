@@ -1732,6 +1732,49 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
+## CROSS-LANE DELIVERY INGESTED 2026-12-22 (late) — SECURE SYNC server
+halves LIVE (admin/api + relay lanes); OUR HALF IS THE QUEUED BUILD
+
+The admin lane's design-of-record + AS-BUILT:
+`rootmyandroid-admin/docs/HANDOFF-2026-12-22-relay-secure-sync.md`.
+Shipped by them, deployed + probed: api worker `7bb8a89` (588/588 — the
+relay_clients registry mirroring the device registry: enrollment cap 10 +
+oldest-eviction + kill switch, the owner's transparency list (client
+type, IP, last-sync stamped at every challenge issuance), four routes:
+enroll / list / client-challenge / revoke; the account number's LAST
+life as a sync credential is ENROLLMENT) and relay node `f8ff769`
+(38/38 — key-mode /connect: client_auth handshake Ed25519 over
+single-use challenges, verify-before-consume; the ON-DEVICE APPROVAL
+CEREMONY: handshake ok → bridge held PENDING → approve_request to the
+daemon (name + type + fingerprint) → the phone prompts → approved =
+bridged / denied = 4403 + 60 s cooldown / unattended = 4408 fail-closed
+at 60 s; approvals live ON THE DEVICE, never server state; the
+CLIENT_KEY_ENFORCEMENT flip kills the legacy account-number connect —
+unset today, zero disruption). Enrollment is Rootz-plan-gated (r.102,
+rootzActive) — the terminal's honest 402 copy covers it.
+
+**Our reply + build scoping: `docs/HANDOFF-2026-12-22-REPLY-relay-secure-
+sync.md`** — the full wire contract extracted with citations (pubkey =
+base64 of the raw 32-byte Ed25519 key; client_id = SHA-256 hex of the
+raw bytes; the signature is over the DECODED challenge bytes — stablelib
+compat), the legacy-surface inventory (terminal.ts + harness-relay.ts
+BOTH dial account-param connect), and the four-surface plan: (1) the
+BROWSER half proposes to go first — @stablelib/ed25519 is ALREADY in
+the web bundle (e2e.ts:9), zero new deps, one browser keypair shared by
+/terminal + /harness, enrollment silent from the account store (the
+account-entry ruling untouched), PENDING/timeout/402/409/eviction UI
+states; (2) rootzd: approve_request handling mirroring approvals.rs,
+daemon-local approved-clients memory, `clients list|approve|deny|
+forget` ops, the 60 s deadline; (3) main app: the ceremony as a
+ConfirmSheet (Alert.alert stays banned), Keystore client keypair,
+enrollment + forget-clients; (4) Rootz app: same ceremony, own chrome,
+and the daemon-side handling on non-rooted phones. Known clients
+reconnect SILENTLY. Cutover = the owner's one env flip AFTER all client
+lanes ship + verify. OPEN for the owner: build staging, browser
+client_name default, transparency-list surfacing on /account, and
+whether the one-tap Sage embeddings verification (their deck's item) has
+any web-lane part.
+
 ## SESSION STATE 2026-12-22 — SESSION END: guide art + URL split live;
 the five-order ship (guide timeline, pricing tiers+tags, LEFT-aligned
 hanging-indent features, RAILS ON /rootz + /guardian-angel); symmetric
