@@ -75,9 +75,11 @@ const pricingSchema = {
 <Base title={d.pricing.metaTitle} description={d.pricing.metaDescription}>
   <section class="container px-0 pt-12 pb-8 text-center">
     <h1>{d.pricing.h1Before}<span class="hl text-accent">{d.pricing.h1Highlight}</span></h1>
-    <p class="lede mx-auto my-0 max-w-[46rem]">
-      {d.pricing.lede}
-    </p>
+    {d.pricing.ledeLines.map((l, i) => (
+      <p class:list={['mx-auto my-0 max-w-[46rem]', i === 0 ? 'lede' : 'lede mt-[0.4rem]']}>
+        {l}
+      </p>
+    ))}
   </section>
 
   <section class="container pb-10">
@@ -93,7 +95,7 @@ const pricingSchema = {
   </section>
 
   <section class="container pb-12">
-    <div class="grid grid-cols-1 items-stretch gap-[0.9rem] md:grid-cols-2 lg:grid-cols-4">
+    <div class="tier-grid grid grid-cols-1 items-stretch gap-[0.9rem] md:grid-cols-2 lg:grid-cols-4">
       {tiers.map((t) => (
         <div class:list={['panel', 'tier-card', 'relative flex flex-col gap-1 text-center', { featured: t.featured, 'border-accent': t.featured }]}>
           {t.tag && <span class="tier-tag absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-[0.2rem] text-[0.75rem] font-bold tracking-[0.05em] text-on-accent">{t.tag}</span>}
@@ -120,9 +122,13 @@ const pricingSchema = {
         </div>
       ))}
     </div>
-    <p class="muted mt-6 text-center">
-      {d.pricing.footnote}
-    </p>
+    <ul class="muted mx-auto mt-6 mb-0 max-w-[46rem] list-none p-0 text-left">
+      {d.pricing.footnotePoints.map((point) => (
+        <li class="relative mb-[0.35rem] pl-[1.2rem] before:absolute before:left-0 before:text-faint before:content-['•']">
+          {point}
+        </li>
+      ))}
+    </ul>
   </section>
 
   <script type="application/ld+json" set:html={JSON.stringify(pricingSchema)} />

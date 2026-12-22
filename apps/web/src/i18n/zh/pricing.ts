@@ -15,8 +15,11 @@ const pricing: typeof en = {
     'Guardian Angel 监控（LITE $5.00/月，PRO $30.00/年）与 Rootz — the Android AI Harness（LITE $2.00/月，PRO $15.00/年）。有期限的升级——无邮箱、无密码、不自动续费。',
   h1Before: '两款产品。',
   h1Highlight: '有期限的升级。',
-  lede:
-    'Guardian Angel 以月度与年度监控期限守护你的设备。Rootz — the Android AI Harness（开放模型、设备端 AI）以月度 LITE 与年度 PRO 期限解锁专业工具。两者运行在同一个隐私优先的账户上——无邮箱、无密码，只有你的账户号码。随时升级加时——不自动续费、不保存银行卡。',
+  ledeLines: [
+    'Guardian Angel 守护您的设备——提供按月与按年的监控期限。',
+    'Rootz —— Android AI 工具箱，开放模型、全程在设备上运行——以按月 LITE 与按年 PRO 期限解锁专业工具。',
+    '两者共用同一个隐私优先的账户：无需邮箱，无需密码，只需您的账户号码。随时升级加时——不自动续费，不保存银行卡。',
+  ],
   freeH2Name: '免费版',
   freeH2PriceSuffix: ' 永久',
   freeText:
@@ -95,8 +98,13 @@ const pricing: typeof en = {
     },
   ],
   offerSuffix: '一次性、有期限的升级——不自动续费，不保存银行卡。',
-  footnote:
-    '所有升级均有期限：随时加时——不自动续费、不保存银行卡。Guardian Angel 用户可随时在 LITE 与 PRO 之间切换；Rootz PRO 为 1 年期限，无论有无 Guardian Angel 套餐均可使用。套餐的银行卡结算在账户页面通过 PayPal 进行。GURU 仅用于推理：1.00 GURU = $1.00，按次用于 Guru，绝不用于套餐时间。功能包正在最终确定中——以上阵容为当前方案。',
+  footnotePoints: [
+    '所有升级均有期限限制——随时加时。不自动续费，不保存银行卡。',
+    'Guardian Angel 用户可随时在 LITE 与 PRO 之间切换；Rootz PRO 为一年期，可搭配任意 Guardian Angel 方案，也可单独使用。',
+    '支持 PayPal（银行卡）或加密货币付款——结账入口位于 Rootz、Guardian Angel 和账户页面。',
+    'GURU 仅作为推理计费单位：1.00 GURU = $1.00，按次付费用于 Gurus，绝不用于方案时间。',
+    '功能组合仍在最终确定中——以上为当前阵容。',
+  ],
 }
 
 export default pricing

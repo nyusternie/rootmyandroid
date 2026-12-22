@@ -24,8 +24,11 @@ const pricing: typeof en = {
     'Monitoreo Guardian Angel (LITE $5.00/mes, PRO $30.00/año) y Rootz — el Android AI Harness (LITE $2.00/mes, PRO $15.00/año). Mejoras con límite de plazo — sin correo, sin contraseña, sin renovación automática.',
   h1Before: 'Dos productos. ',
   h1Highlight: 'Mejoras con límite de plazo.',
-  lede:
-    'Guardian Angel vela por tus dispositivos con plazos de monitoreo mensuales y anuales. Rootz — el Android AI Harness, de modelos abiertos y en el dispositivo — desbloquea las herramientas profesionales con un plazo LITE mensual y un plazo PRO anual. Ambos funcionan con la misma cuenta privada — sin correo, sin contraseña, solo tu número de cuenta. Agrega tiempo con una mejora cuando quieras — sin renovación automática, sin tarjeta guardada.',
+  ledeLines: [
+    'Guardian Angel cuida tus dispositivos — términos de monitorización mensuales y anuales.',
+    'Rootz — el Android AI Harness, modelos abiertos y todo en tu dispositivo — desbloquea herramientas profesionales con un término LITE mensual y un PRO anual.',
+    'Ambos funcionan con la misma cuenta basada en privacidad: sin correo, sin contraseña, solo tu número de cuenta. Añade tiempo cuando quieras — sin renovación automática, sin tarjeta guardada.',
+  ],
   freeH2Name: 'Free',
   freeH2PriceSuffix: ' para siempre',
   freeText:
@@ -105,8 +108,13 @@ const pricing: typeof en = {
   ],
   offerSuffix:
     'Mejora única con límite de plazo — sin renovación automática, sin tarjeta guardada.',
-  footnote:
-    'Todas las mejoras tienen límite de plazo: agrega tiempo cuando quieras — sin renovación automática, sin tarjeta guardada. Los usuarios de Guardian Angel pueden cambiar entre LITE y PRO cuando quieran; Rootz PRO corre en un plazo de 1 año y funciona con o sin plan Guardian Angel. El pago con tarjeta de los planes se hace en la página de cuenta a través de PayPal. GURU es solo la unidad de inferencia: 1.00 GURU = $1.00, gastado por uso en los Gurus y nunca en tiempo de plan. Los paquetes de funciones se están finalizando — la alineación de arriba es la oferta vigente.',
+  footnotePoints: [
+    'Todas las mejoras tienen límite de plazo — añade tiempo cuando quieras. Sin renovación automática, sin tarjeta guardada.',
+    'Los usuarios de Guardian Angel pueden cambiar entre LITE y PRO en cualquier momento; Rootz PRO funciona un año y no requiere un plan de Guardian Angel.',
+    'Paga con PayPal (tarjetas) o cripto — el pago se hace en las páginas de Rootz, Guardian Angel y la cuenta.',
+    'GURU es solo la unidad de inferencia: 1.00 GURU = $1.00, se gasta por uso en los Gurus y nunca en tiempo de plan.',
+    'Los paquetes de funciones se están finalizando — la alineación de arriba es la oferta actual.',
+  ],
 }
 
 export default pricing

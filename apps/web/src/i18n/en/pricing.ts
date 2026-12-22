@@ -24,8 +24,11 @@ const pricing = {
     'Guardian Angel monitoring (LITE $5.00/mo, PRO $30.00/yr) and Rootz — the Android AI Harness (LITE $2.00/mo, PRO $15.00/yr). Term-limited upgrades — no email, no password, no auto-renew.',
   h1Before: 'Two products. ',
   h1Highlight: 'Upgrades with term limits.',
-  lede:
-    'Guardian Angel watches over your devices with monthly and yearly monitoring terms. Rootz — the Android AI Harness, open-model and on-device — unlocks professional tooling with a monthly LITE term and a yearly PRO term. Both run on the same privacy-first account — no email, no password, just your account number. Add time with an upgrade whenever you like — no auto-renew, no stored card.',
+  ledeLines: [
+    'Guardian Angel watches over your devices — monthly and yearly monitoring terms.',
+    'Rootz — the Android AI Harness, open-model and on-device — unlocks professional tooling with a monthly LITE term and a yearly PRO term.',
+    'Both run on the same privacy-first account: no email, no password, just your account number. Add time whenever you like — no auto-renew, no stored card.',
+  ],
   freeH2Name: 'Free',
   // Rendered after the literal '$0' amount in the component.
   freeH2PriceSuffix: ' forever',
@@ -108,8 +111,13 @@ const pricing = {
   // Appended to every Offer's schema description (mirrors the footnote).
   offerSuffix:
     'One-time upgrade with a term limit — no auto-renew, no stored card.',
-  footnote:
-    'All upgrades are term-limited: add time whenever you like — no auto-renew, no stored card. Guardian Angel users can switch between LITE and PRO anytime; Rootz PRO runs on a 1-year term and works with or without a Guardian Angel plan. Card checkout for plans runs on the account page through PayPal. GURU is the inference unit only: 1.00 GURU = $1.00, spent pay-per-use on the Gurus and never on plan time. Feature packages are being finalized — the lineup above is the current offer.',
+  footnotePoints: [
+    'All upgrades are term-limited — add time whenever you like. No auto-renew, no stored card.',
+    'Guardian Angel users can switch between LITE and PRO anytime; Rootz PRO runs on a 1-year term and works with or without a Guardian Angel plan.',
+    'Pay with PayPal (cards) or crypto — checkout runs on the Rootz, Guardian Angel, and account pages.',
+    'GURU is the inference unit only: 1.00 GURU = $1.00, spent pay-per-use on the Gurus and never on plan time.',
+    'Feature packages are being finalized — the lineup above is the current offer.',
+  ],
 }
 
 export default pricing

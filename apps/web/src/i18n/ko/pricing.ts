@@ -13,8 +13,11 @@ const pricing: typeof en = {
     'Guardian Angel 모니터링(LITE $5.00/월, PRO $30.00/년) 및 Rootz — the Android AI Harness(LITE $2.00/월, PRO $15.00/년). 기한이 있는 업그레이드 — 이메일 없음, 비밀번호 없음, 자동 갱신 없음.',
   h1Before: '두 가지 제품. ',
   h1Highlight: '기한이 있는 업그레이드.',
-  lede:
-    'Guardian Angel은 월간 및 연간 모니터링 기한으로 기기를 지켜줍니다. Rootz — the Android AI Harness(개방형 모델, 기기 내 AI)는 월간 LITE 기한과 연간 PRO 기한으로 전문가용 도구를 잠금 해제합니다. 두 제품 모두 동일한 프라이버시 우선 계정에서 실행됩니다 — 이메일 없음, 비밀번호 없음, 계정 번호만 있으면 됩니다. 원할 때마다 업그레이드로 시간을 추가하세요 — 자동 갱신 없음, 저장된 카드 없음.',
+  ledeLines: [
+    'Guardian Angel이 기기를 지켜줍니다 — 월간·연간 모니터링 기간.',
+    'Rootz — Android AI Harness, 오픈 모델, 기기 내 처리 — 월간 LITE와 연간 PRO 기간으로 전문 도구를 엽니다.',
+    '둘 다 같은 프라이버시 우선 계정에서 작동합니다: 이메일도 비밀번호도 없이, 계정 번호만으로. 원할 때 언제든 시간을 추가하세요 — 자동 갱신 없음, 카드 저장 없음.',
+  ],
   freeH2Name: '무료',
   freeH2PriceSuffix: ' 영구',
   freeText:
@@ -93,8 +96,13 @@ const pricing: typeof en = {
     },
   ],
   offerSuffix: '기한이 있는 일회성 업그레이드 — 자동 갱신 없음, 저장된 카드 없음.',
-  footnote:
-    '모든 업그레이드에는 기한이 있습니다: 원할 때마다 시간을 추가하세요 — 자동 갱신 없음, 저장된 카드 없음. Guardian Angel 사용자는 언제든 LITE와 PRO 사이를 전환할 수 있습니다; Rootz PRO는 1년 기한으로 운영되며 Guardian Angel 요금제 유무와 관계없이 작동합니다. 요금제의 카드 결제는 계정 페이지에서 PayPal을 통해 이루어집니다. GURU는 추론 전용 단위입니다: 1.00 GURU = $1.00이며, Guru 사용 시 종량제로 차감되고 요금제 시간에는 절대 사용되지 않습니다. 기능 패키지는 최종 조정 중입니다 — 위 라인업이 현재 제공 사항입니다.',
+  footnotePoints: [
+    '모든 업그레이드는 기간 제한형 — 원할 때 언제든 시간을 추가하세요. 자동 갱신 없음, 카드 저장 없음.',
+    'Guardian Angel 사용자는 LITE와 PRO를 언제든 전환할 수 있습니다; Rootz PRO는 1년 기간이며 Guardian Angel 플랜과 함께 또는 단독으로 사용할 수 있습니다.',
+    'PayPal(카드) 또는 암호화폐로 결제 — 결제는 Rootz, Guardian Angel, 계정 페이지에서 이루어집니다.',
+    'GURU는 추론 결제 단위일 뿐입니다: 1.00 GURU = $1.00, Gurus 요청에만 사용되고 플랜 시간에는 절대 사용되지 않습니다.',
+    '기능 구성은 확정 중입니다 — 위의 라인업이 현재 제공되는 구성입니다.',
+  ],
 }
 
 export default pricing
