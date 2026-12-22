@@ -288,3 +288,23 @@ pipeline 3230329674 all-9-green on c4104927f5.
   2026-12-20: land Rust in the smallest reviewable hunks and expect the
   first push to be the compile — the follow-up discipline applied here
   (fix-only commit, no logic drift, re-push inside two minutes).
+
+- **2026-12-22 (late) — TWO stale-operational-fact incidents, one
+  class.** (1) I ssh'd `blackhost` to stage the module download — the
+  host was RETIRED (the runner LABEL kept the name "blackhost" when
+  the fleet moved to the namecheap box; the HOST is gone). The owner
+  corrected: "there is NO blackhost anymore." No harm — the ssh
+  timed out, the 1.1 MB fetch completed on this host in one shot
+  (small file ≠ the sustained-transfer trap). (2) My runbook claimed
+  "no verified fastboot-over-WebUSB package" on a 2026-10-27 npm
+  lookup — STALE: the admin lane's same-day PoC live-verified the
+  protocol on redfin and the spec exists in the admin repo (their
+  d3ad6b7 correction).
+- **What was true vs claimed:** the facts were both TRUE when
+  recorded and ROTTED as the fleet/spec moved — the violation class
+  is executing/publishing on a stale fact without re-verifying
+  against the live state.
+- **Gate added:** operational facts (hosts, aliases, package
+  availability, infra topology) get re-checked against the CURRENT
+  AGENTS/state at execution time, not trusted from age; when a
+  lookup is older than the session, refresh or cite it as dated.

@@ -1883,6 +1883,41 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-22, PART 2 — SECURE SYNC SHIPPED END-TO-END +
+## TWO PRODUCT RULINGS (the late session; full record:
+## docs/HANDOFF-2026-12-22-SESSION-END-2.md)
+
+**Read docs/HANDOFF-2026-12-22-SESSION-END-2.md FIRST next session.**
+Shipped tonight, all gated green: (1) the secure-sync CLIENT HALVES —
+the browser half (`caa6463`, deployed + live-probed: relay-client.ts +
+key-mode dial in /terminal + /harness, 375/375), rootzd 26.12.22/12
+(`db505d2`+`95c90b1`, 122/122 — src/clients.rs: the ceremony, known
+clients silent, `rootzd clients list|approve|deny|forget`), the Rootz
+app ceremony (ClientNotifier + exported=false receiver + Forget
+button; unit tests + APK green) and WAVE 2 (`fbd44e9`): the main-app
+SyncClientsScreen (the ceremony as TAPS — jest 141/141, gate-10 96/0)
++ the EVERY-CONNECT prompt policy on all three daemons (default OFF;
+armed = even approved clients re-ask). (2) The MODULE RELEASED:
+rootzd-magisk-module-v26.12.22.zip on rootzd-preview (sha db629f24…,
+byte-verified + STAGED on redfin) + both app APK trains rebuilt.
+(3) RULING — GA IS REQUEST-DRIVEN (owner: "THAT WAS ALWAYS THE
+POINT!…REQUEST ANY AND ALL DATA FROM THE PHONE… FOR PARENTS &
+GUARDIANS"; brief: docs/HANDOFF-2026-12-22-GA-RELAY-RULING.md; three
+open rulings: child-phone approval surface, Pro data menu, GA plan
+gate). (4) RULING — DEVICE OPS BELONG TO THE WEBAPP + RESIDENT GURUS
+(the agent's manual adb/fastboot lane is SUPERSEDED; the Guru-training
+runbook: docs/HANDOFF-2026-12-22-GURU-DEVICE-OPS-TRAINING.md). (5) The
+admin-lane review (their d3ad6b7 + my 3f3fada): fastboot-over-WebUSB
+is LIVE-VERIFIED on redfin (specced in the admin repo — the old
+npm-lookup basis STALE), the Gurus ground on guru_knowledge + bge-m3
+embeddings (guides = the linked public layer), training = the KB mint
+pass. redfin: hands OFF (deliberately unrooted since 12-20, everything
+staged — the MANIFEST at
+/Workspace/hos/device-backups/redfin/pre-unroot-20261220/ is the
+state authority). PENDING: the owner's OK on the 5-entry KB mint →
+the Guru-driven process run; the flip (CLIENT_KEY_ENFORCEMENT) after
+the Guru-driven proof.
+
 ## SESSION STATE 2026-12-22 — SESSION END: guide art + URL split live;
 the five-order ship (guide timeline, pricing tiers+tags, LEFT-aligned
 hanging-indent features, RAILS ON /rootz + /guardian-angel); symmetric
