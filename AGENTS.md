@@ -2163,6 +2163,22 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## alertdialog builder) + CSS (tint + blur live). Full brief:
 ## docs/HANDOFF-2026-12-22-SCAN-BUSY-ALERT-READY-TO-ROOT.md.
 
+## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
+## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
+## 3m24s, owner verdict on READY TO ROOT: "YOU DID AN AMAZING JOB"):
+## (1) THE RESIDENT-GURU CTA: the /scan READY TO ROOT verdict carries
+## "Ask a Resident Guru" beside the guide CTA — support.ts exposes
+## window.rmaOpenGurus() (opens the drawer + lands TAB 1, the automated
+## lane); scan_ready_root_guru beacon rides the click. (2) THE × IS
+## BIGGER: 2.5rem round hit area, 1.7rem glyph, hover fill + focus
+## ring. (3) THE HEADER reads "24x7 Support Center" (amends the
+## same-day plain-Support word). (4) THE INTRO GREETING CENTERS
+## VERTICALLY in the tall drawer (.support-greeting my-auto =
+## margin-block:auto; the greeting is removed on first message so real
+## threads are unaffected). Tests 332/332 (rmaOpenGurus drawer+TAB-1
+## landing, the CTA click-through, the greeting class pin, both title
+## asserts).
+
 ## THE WIDGET REWORK — SHIPPED + DEPLOYED + LIVE-VERIFIED (2026-12-22,
 ## e6d6cfa, Web CI 50943798416 green 3m12s; owner verdict: "PERFECT!";
 ## full brief: docs/HANDOFF-2026-12-22-WIDGET-REWORK.md). Three owner
