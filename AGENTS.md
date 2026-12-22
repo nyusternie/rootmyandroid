@@ -1794,6 +1794,28 @@ real-hardware ceremony proof (the owner's plan'd account, chat-only) →
 then the owner's one-word CLIENT_KEY_ENFORCEMENT flip kills the legacy
 account-number connect everywhere.
 
+## RULING 2026-12-22 — DEVICE OPS BELONG TO THE WEBAPP + RESIDENT GURUS
+(owner, verbatim: "NO! NO! NO! that is NOW the job of the Webapp using
+the Resident Gurus — that was ALWAYS THE POINT"; "Admin team is
+currently TRAINING THE GURUS on the process — so that is how i want to
+proceed")
+
+The agent's manual adb/fastboot device operations (re-roots, boot
+flashes, daemon/module rolls) are SUPERSEDED as a working lane: the
+product path — the Webapp + the Resident Gurus — owns device ops, and
+the admin team is TRAINING the Gurus on the process right now. The
+agent: (a) wrote the canonical process runbook for that training
+(docs/HANDOFF-2026-12-22-GURU-DEVICE-OPS-TRAINING.md — the re-root +
+module-roll + re-pair + ceremony-proof procedures, every checksum +
+staged-asset inventory + the webapp-surface map incl. the measured
+NO-fastboot-over-WebUSB boundary), (b) builds webapp surfaces when
+ruled, (c) does NOT touch the device again without a fresh same-task
+order. redfin stays as it is (deliberately unrooted since 2026-12-20,
+all assets staged) until the Guru lane runs the process. The module
+release stands SHIPPED (26.12.22 on rootzd-preview, sha-verified +
+staged on the phone); the flip remains the owner's one word after the
+Guru-driven proof.
+
 ## PRODUCT RULING 2026-12-22 — GA IS REQUEST-DRIVEN (owner, verbatim:
 "THAT WAS ALWAYS THE POINT! WE WANT TO BE ABLE TO REQUEST ANY AND ALL
 DATA FROM THE PHONE, THAT IS THE CHIEF PURPOSE OF THE APP AND HOW IT
