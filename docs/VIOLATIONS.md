@@ -237,3 +237,14 @@ zero content changes). Applied the same session: the fix's bytes were
 proven locally first (the local rewrite's blob hashes 0fc21fb3ff..
 9f6130e307 matched their CI diff's blobs exactly) before the re-push —
 pipeline 3230329674 all-9-green on c4104927f5.
+
+- 2026-12-22 — /rewards copy feedback invisible in production: four
+  elements carried `hidden` as a Tailwind CLASS while the script toggled
+  the hidden ATTRIBUTE (display:none forever). Claimed: "copied"
+  confirmation shipped, tests green. Truth: it could never render; the
+  test fixture used the attribute form and passed against nothing.
+  Gate that would have caught it: fixture-mirrors-production-markup
+  review. Gate added: the session record (AGENTS /rewards block) pins
+  the attribute form as the house pattern for JS-toggled elements;
+  fixture markup must be byte-mirrored, and the toast tests now assert
+  the REAL DOM (the body-mounted toast), not the fixture's shape.
