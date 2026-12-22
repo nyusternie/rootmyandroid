@@ -1814,7 +1814,11 @@ success — the public "structure this week" commitment satisfied):**
 `apps/android/i18n/` — en.ts (229-key dictionary) + index.ts (pure
 resolveLocale/interpolate/t; the verified RN 0.88 system-locale read
 I18nManager.getConstants().localeIdentifier wired ONCE at App module
-scope; English answers until a locale registers — a locale ships ONLY
+scope — the app follows the DEVICE language, no in-app picker; **owner
+ruling 2026-12-22: an in-app language row (stored override of the
+device locale, offered after the es/ar launch) is DEFERRED — "maybe in
+a future session, not a priority right now" — do not re-offer**;
+English answers until a locale registers — a locale ships ONLY
 when complete: every future locale file is typed `typeof en`, the same
 compiler-enforced parity law as the web dictionaries; ZERO new
 dependencies — no i18next, no native bridge). PLAN_CATALOG const →
