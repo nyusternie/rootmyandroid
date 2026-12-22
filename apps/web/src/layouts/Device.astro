@@ -150,6 +150,26 @@ const related = [
       />
     </div>
 
+    {/* Device → full-guide cross-link (owner order 2026-12-22: add it,
+        make it VERY OBVIOUS). Renders only when the device's frontmatter
+        carries `guide` — a hand-written /guides/ walkthrough exists for
+        it. Styled as the loudest thing on the page: accent-edged panel +
+        the primary CTA button. */}
+    {d.guide && (
+      <div class="panel mb-7 max-w-[44rem] border-l-[3px] border-l-accent">
+        <h2 class="mt-0 mb-2">Full rooting guide — on this site</h2>
+        <p class="muted mb-4 m-0">
+          Every step, start to finish: unlock the bootloader, patch, flash, verify —
+          written for this exact phone.
+        </p>
+        <p class="mb-0">
+          <a class="btn btn-primary" href={d.guide}>
+            Read the guide: How to root the {title}
+          </a>
+        </p>
+      </div>
+    )}
+
     {
       d.notes && (
         <aside
