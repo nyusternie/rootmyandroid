@@ -872,8 +872,14 @@ binding rules are:
   2.1.0, `@types/w3c-web-usb` 1.0.14 — all MIT. Importing them from
   `src/scripts/scan.ts` follows the proven `qrcode-generator` pattern in
   `src/scripts/deposit.ts` (Astro/Vite bundles npm deps for page modules).
-  No fastboot-over-WebUSB npm package is verified to exist — flashing is
-  OUT OF SCOPE for /scan v1; do not promise it anywhere.
+  Flashing stays OUT OF SCOPE for /scan v1 and is
+  NOT promised anywhere — but the old 'no verified fastboot-over-WebUSB
+  package' basis is SUPERSEDED (2026-12-22): the protocol is LIVE-VERIFIED
+  on redfin by the admin lane's PoC (interface filter, ASCII framing, the
+  bootloader PID flip; getvar zero-writes) + flash.android.com is the
+  at-scale existence proof; the spec lives in the admin repo
+  (HANDOFF-2026-12-22-web-browser-fastboot.md) — specced, not blocked;
+  buildable when ruled.
 - READ-ONLY on the device. `getprop` + inspection shell commands only. Never
   write, never flash, never request `su`, and rule 6 (no data wipes) applies
   unconditionally.
