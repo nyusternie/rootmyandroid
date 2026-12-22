@@ -78,3 +78,23 @@ balance-header prefix, the one-line save-code and the went-to-team note.
 2. The owner's on-device mobile eyeball (the sheet, safe areas, keyboard).
 3. The ar-page RTL visual pass (dir=rtl shipped; physical-utility
    mirroring unaudited — the app glyph-audit precedent).
+
+---
+
+## ADDENDUM (same evening, f1f48ed, Web CI 50960234740 green) — four more
+owner orders on the shipped drawer:
+
+1. **"Ask a Resident Guru"** — /scan's READY TO ROOT verdict carries a
+   second CTA that opens this drawer straight onto the Gurus tab
+   (`window.rmaOpenGurus()`, exposed here; the automated lane).
+2. **The × is BIGGER** — 2.5rem round hit area, 1.7rem glyph, hover fill
+   + focus ring (was a 1.2rem text-only tap).
+3. **The header reads "24x7 Support Center"** (amends the same-day
+   plain-"Support" word; the tab row still carries the active surface).
+4. **The intro greeting centers vertically** — `.support-greeting`
+   (`margin-block:auto` / my-auto) splits the tall drawer's free space
+   above/below the "Hi! Ask us anything…" intro; the greeting is removed
+   on first message, so real threads are unaffected.
+
+Tests 332/332; astro check 0; styling gate OK; build green; all strings
+verified live in the deployed bundles + CSS.

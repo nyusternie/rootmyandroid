@@ -50,15 +50,24 @@ wording drift; UI renders verbatim):
 - The wipe warning is guide-sourced (`check-bootloader-status.md`:
   "Locked but unlockable → unlocking wipes the device. Back up first.")
   — no new device claims (rule 3).
+- **TWO CTAs ride every verdict (owner order, same evening — "YOU DID AN
+  AMAZING JOB WITH THAT NEW SECTION"):** the verdict-specific guide/product
+  link (primary) + **"Ask a Resident Guru"** (secondary) — support.ts
+  exposes `window.rmaOpenGurus()` (opens the 24x7 drawer + lands TAB 1,
+  the automated lane), scan.ts wires the freshly rendered button to it.
+  The verdict copy lives in the pure core; the Guru CTA is UI-layer only.
 - Funnel: `scan_ready_root` carries the kind; `scan_ready_root_cta` rides
-  the button. `scan_copy_command` rides each copy tap.
+  the guide/product button, `scan_ready_root_guru` rides the Guru button.
+  `scan_copy_command` rides each copy tap.
 - **Priority rule:** an existing root environment outranks everything
   (the question is answered); then bootloader state; the toggle refines
   the locked case; unknown stays honest unknown.
 
 ## 3. Verification
 
-- Tests 331/331: six readiness branches through the REAL `analyzeDevice`;
+- Tests 332/332: six readiness branches through the REAL `analyzeDevice`
+  (the Guru CTA click-through + the rmaOpenGurus drawer/TAB-1 landing
+  joined them in the four-order refinement, f1f48ed);
   the busy test pins the overlay (role/aria, emoji, both copy labels,
   clipboard write + done-state + Ctrl+C fallback, focus-in-dialog,
   dismiss) and the no-overlay negative.
