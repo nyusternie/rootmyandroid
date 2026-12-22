@@ -21,13 +21,17 @@ const { Content, headings } = await render(guide)
 // timeline + TOC below ride the existing design-system classes + the
 // prose container — zero JS (content-page law), 100% Tailwind, composes
 // with the in-flight M3 migration (token utilities, never raw hexes).
-// ART HELD (2026-12-22): the per-guide hero card, the og:image prop and
-// the success-state graphic are BLOCKED on the NanoGPT top-up — the
-// batch driver + prompts + manifest are ready
-// (tools/assets/og-guide-batch.sh); they wire in the moment the art
-// lands. URL RULING same day: guides serve from /guide/<id> (singular —
+// THE ART IS IN (2026-12-22, the Media team's dedicated NanoGPT account
+// — owner ruling): public/img/guides/<id>.png + rooted-success.png from
+// tools/assets/og-guide-batch.sh (the same pipeline as the device cards;
+// every card OCR-verified "rootmyandroid.com"; the first success render
+// OCR-FLAGGED and a re-render cleared it). Hero card below + og:image
+// into Base + the success frame before the upsell.
+// URL RULING same day: guides serve from /guide/<id> (singular —
 // the /device pattern) with /guides as the searchable index; old
 // /guides/<id> URLs 301 via _redirects.
+const ogImage = `/img/guides/${guide.id}.png`
+const ogImageAlt = `Root My Android guide — ${guide.data.title}`
 //
 // Step timeline vs plain TOC (their §3 suggestions — derived, not
 // hand-maintained): a guide whose h2s carry "Step N —" markers gets the
@@ -87,7 +91,14 @@ const breadcrumbSchema = {
 }
 ---
 
-<Base title={guide.data.title} description={guide.data.description}>
+<Base
+  title={guide.data.title}
+  description={guide.data.description}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+>
   <link
     slot="head"
     rel="alternate"
@@ -115,6 +126,18 @@ const breadcrumbSchema = {
         <a href={`/guide/${guide.id}.md`}>View as Markdown</a>
       </p>
     )}
+    {/* Visible hero art — the same card og:image points at (the
+        Device.astro pattern: art on the page, not only in the meta). */}
+    <img
+      class="m-0 mb-2 block h-auto w-full rounded-xl"
+      src={ogImage}
+      alt={ogImageAlt}
+      width="1200"
+      height="630"
+      loading="eager"
+      decoding="async"
+    />
+
     {isProcedure ? (
       <nav class="panel mb-2" aria-label="Guide path">
         <h2 class="mt-0 mb-3">The path</h2>
@@ -153,6 +176,20 @@ const breadcrumbSchema = {
     ) : null}
 
     <Content />
+
+    {/* The payoff frame on procedure guides — pairs with the RootzUpsell
+        close (admin handoff §3: success-state "rooted" graphic). */}
+    {isProcedure && (
+      <img
+        class="m-0 my-6 block h-auto w-full rounded-xl"
+        src="/img/guides/rooted-success.png"
+        alt="Rooted — your phone, unlocked and verified"
+        width="1200"
+        height="630"
+        loading="lazy"
+        decoding="async"
+      />
+    )}
 
     <RootzUpsell mode="guides" />
     <script type="application/ld+json" set:html={JSON.stringify(guideSchema)} />

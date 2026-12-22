@@ -27,6 +27,7 @@
 import argparse
 import base64
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -37,6 +38,15 @@ IMAGE_MODELS = ["google/gemini-nano-banana-3", "gemini-3-pro-image-preview"]
 
 
 def load_key() -> str:
+    # Transient env override (added 2026-12-22): the MEDIA team's
+    # dedicated NanoGPT account (owner ruling: "use the Media team's
+    # NanoGPT account — theirs is DEDICATED for this purpose") flows in
+    # via NANOGPT_API_KEY from a pipe/stdin launcher (rule 11: read
+    # secrets where they live, never copy them onto this workstation).
+    # Env-var wins; nothing is ever written to disk or git.
+    env_key = os.environ.get('NANOGPT_API_KEY', '').strip()
+    if env_key:
+        return env_key
     try:
         auth = json.loads(AUTH_STORE.read_text())
         key = auth["nanogpt"]["key"]
