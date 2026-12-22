@@ -867,6 +867,20 @@ html[data-theme='light'] {
   .support-agent-pick-btn small {
     @apply text-[0.75rem] text-dim;
   }
+  /* Side by side (owner order 2026-12-21): the two Guru cards in one row
+     — the stacked pair pushed the question box below the fold and forced a
+     scrollbar at open. flex-1 keeps the AUTOMATED single-card collapse
+     spanning the full row. */
+  .support-agent-pick-row {
+    @apply flex gap-[0.5rem];
+  }
+  .support-agent-pick-row .support-agent-pick-btn {
+    @apply flex-1;
+  }
+  /* The picked Guru (pick-then-ask flow): accent ring + tint. */
+  .support-agent-pick-btn-active {
+    @apply border-accent bg-accent/12;
+  }
 
   /* Tabs (r.57/68): signed-in visitors only — TAB 1 agent, TAB 2 human */
   .support-tabs {

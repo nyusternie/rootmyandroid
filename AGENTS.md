@@ -2096,13 +2096,17 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## support.js:377-378; a cancelled fresh quote says plainly the message
 ## went to the human team); unsigned visitors get the real /account
 ## path on TAB 1; the "send your first message on the Human support
-## tab" line + the "Anonymous — no sign-in" header are DEAD; (2) the
-## launcher icon swaps to COLONEL SU — the Rootz icon
-## /img/brand/colonel-su-staff.webp (owner correction: first asked as
-## "the Elder icon", then named Colonel Su; he fronts the launcher AT
-## LEAST UNTIL dedicated Sage/Elder persona graphics exist — owner-ruled
-## swap condition; chat bubble otherwise, image-failure fallback to the
-## bubble) and an empty GURU
+## tab" line + the "Anonymous — no sign-in" header are DEAD; the flow
+## is PICK-THEN-ASK (owner copy verbatim: "Pick a Resident Guru, then
+## ask your question below" — the Guru cards SELECT, the TAB-1 input
+## has a real Send button, the Gurus sit SIDE BY SIDE killing the
+## fresh-open scrollbar; r.56 intact — Send triggers the quote card);
+## (2) the
+## launcher icon swaps to SAGE /img/brand/sage.webp (owner journey,
+## same evening: "the Elder icon" → "Colonel Su, until dedicated
+## persona graphics" → final: "just change to Sage, NOT The Elder";
+## chat bubble otherwise, image-failure fallback to the bubble) and an
+## empty GURU
 ## balance (verbatim zero string off the quote wire, ZERO_USD_RE —
 ## never parsed, §4.1-F2) surfaces the /guru top-up CTA (r.72 verified:
 ## /guru carries ONLY the crypto whitelabel rail). Gates: vitest

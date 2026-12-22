@@ -56,17 +56,25 @@ So the shipped flow is your sanctioned fallback:
 
 ## 3. Owner additions, same session (verbatim orders)
 
-1. **The launcher icon swaps to COLONEL SU**
-   (`/img/brand/colonel-su-staff.webp` — the Rootz icon; owner order,
-   corrected same day: first asked as "the Elder icon", then named
-   Colonel Su) for signed-in visitors — the Residents are available,
-   100% clear before the panel opens. Anonymous visitors keep the chat
-   bubble. An image-load failure falls back to the bubble (never a
-   blank launcher). **Owner ruling on the record: Colonel Su fronts the
-   launcher AT LEAST UNTIL dedicated persona graphics for Sage and The
-   Elder exist** — the swap condition is theirs to trigger. The Elder
-   avatar still heads The Elder's own turns in the thread (the agent's
-   identity, unchanged).
+1. **The launcher icon swaps to SAGE** (`/img/brand/sage.webp`) for
+   signed-in visitors — the Residents are available, 100% clear before
+   the panel opens. Anonymous visitors keep the chat bubble. An
+   image-load failure falls back to the bubble (never a blank
+   launcher). The owner's same-evening journey, on the record: first
+   "the Elder icon", then "the Rootz icon… Colonel Su" (with an
+   until-dedicated-persona-graphics condition), then the final ruling
+   once he realized the Sage/Elder graphics already exist: **"just
+   change to Sage, NOT The Elder"**. The Elder avatar still heads The
+   Elder's own turns in the thread (the agent's identity, unchanged).
+3. **Pick-then-ask + the Gurus side by side** (same-evening owner
+   orders): the fresh-note copy is his exact string — *"Pick a Resident
+   Guru, then ask your question below"*; the two Guru cards now sit
+   SIDE BY SIDE (the stacked pair pushed the question box below the
+   fold — the source of his "I DO NOT WANT A SCROLLBAR AT THE START / I
+   COULDN'T EVEN FIND IT" complaint); the cards SELECT (accent
+   highlight, no network, no billing) and the TAB-1 input gained a real
+   Send button (Enter sends too). r.56 intact: Send triggers the quote
+   card — the consent gate — before anything runs.
 2. **Empty GURU balance → the /guru top-up CTA**: the never-charging
    quote wire (the r.85 mode probe already fires on tab entry) carries
    `balanceUsd`; a verbatim zero string (regex on the string — never

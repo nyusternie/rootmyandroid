@@ -29,7 +29,7 @@
 // (the create endpoint requires one — api src/lib/support.js missing_body);
 // a cancelled fresh quote says plainly the message went to the human team.
 // Unsigned visitors get a real /account path on TAB 1. The launcher icon is
-// COLONEL SU (the Rootz icon) for signed-in visitors; an empty GURU balance
+// SAGE for signed-in visitors; an empty GURU balance
 // (verbatim zero string from the quote wire — never parsed) surfaces the
 // /guru top-up CTA.
 // A0 RESUME (docs/HANDOFF-2026-12-09-support-emails-web.md §2): the API
@@ -201,17 +201,18 @@ try {
 const toggle = el('button', 'support-toggle')
 toggle.type = 'button'
 toggle.setAttribute('aria-expanded', 'false')
-// Launcher icon pair (owner order 2026-12-21, corrected same day: "i want
-// the Rootz icon… Colonel Su"): the chat bubble for anonymous visitors;
-// COLONEL SU — the Rootz icon — for signed-in ones: the Residents are
-// available to them, 100% clear before the panel even opens. Visibility +
-// the aria label are set at init, once the sign-in state is known.
+// Launcher icon pair (owner orders 2026-12-21, twice corrected same
+// day: "the Elder icon" → "the Rootz icon… Colonel Su" → "just change to
+// Sage, NOT The Elder"): the chat bubble for anonymous visitors; SAGE for
+// signed-in ones — the Residents are available to them, 100% clear before
+// the panel even opens. Visibility + the aria label are set at init, once
+// the sign-in state is known.
 const toggleIconChat = el('span', 'support-toggle-icon')
 toggleIconChat.innerHTML =
   '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
 const toggleIconGuru = el('span', 'support-toggle-icon')
 const toggleGuruImg = el('img') as HTMLImageElement
-toggleGuruImg.src = '/img/brand/colonel-su-staff.webp'
+toggleGuruImg.src = GURU_AVATARS.sage.src
 toggleGuruImg.alt = ''
 toggleGuruImg.width = 40
 toggleGuruImg.height = 40
@@ -435,8 +436,14 @@ const elderCardBtn = el('button', 'support-agent-pick-btn')
 elderCardBtn.type = 'button'
 elderCardBtn.innerHTML =
   '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong><small>Deep answers, premium.</small></span>'
-agentPick.appendChild(sageCardBtn)
-agentPick.appendChild(elderCardBtn)
+// Side by side (owner order 2026-12-21: "place the TWO Gurus side by
+// side" — kills the fresh-open scrollbar; the stacked cards pushed the
+// question box below the fold). Flex + flex-1 so the AUTOMATED
+// single-card collapse still spans the full row.
+const agentPickRow = el('div', 'support-agent-pick-row')
+agentPickRow.appendChild(sageCardBtn)
+agentPickRow.appendChild(elderCardBtn)
+agentPick.appendChild(agentPickRow)
 const agentQuote = el('div', 'support-guru-state')
 const agentQuoteTitle = el('p', 'support-guru-title')
 agentQuote.appendChild(agentQuoteTitle)
@@ -475,17 +482,25 @@ agentSignInLink.href = '/account'
 agentSignInCard.appendChild(agentSignInLink)
 agentCard.appendChild(agentSignInCard)
 
-// TAB 1's own input (§2.1): type the question here, then tap a Guru —
-// the agent cards are the send (r.56: picker → quote → consent → run).
-// No send button and Enter makes a newline: a turn is always an explicit
-// agent tap. The question posts with the confirmed turn (existing
-// thread) or as the creation message (fresh thread).
+// TAB 1's own input (§2.1): pick a Resident Guru FIRST (owner copy,
+// 2026-12-21: "Pick a Resident Guru, then ask your question below"),
+// then type + Send — the Guru cards SELECT (no network, no billing);
+// the Send triggers the quote, and the quote card is the consent gate
+// (r.56: picker → quote → consent → run — nothing auto-fires). Enter
+// sends, Shift+Enter makes a newline (chat convention).
 const agentInputRow = el('div', 'support-composer support-agent-input-row')
 const agentInput = el('textarea', 'support-input support-composer-input support-agent-input')
 agentInput.placeholder = 'Type your question for the Gurus…'
 agentInput.rows = 2
 agentInput.maxLength = MAX_BODY_CHARS
+const agentSendBtn = el('button', 'btn btn-primary support-send support-agent-send')
+agentSendBtn.type = 'button'
+agentSendBtn.disabled = true
+agentSendBtn.setAttribute('aria-label', 'Ask your Guru')
+agentSendBtn.innerHTML =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>'
 agentInputRow.appendChild(agentInput)
+agentInputRow.appendChild(agentSendBtn)
 
 // Long-payload consent card (§3 step 5): preview what will be sent, name
 // the provider class, send only on explicit consent.
@@ -555,7 +570,8 @@ let agentModeProbedFor: string | null = null
 // starts on the Gurus (r.57), unsigned keeps the anonymous human chat.
 const signedIn = storedAccountNumber() !== undefined
 let pendingAgentBody: string | null = null // TAB-1 question held for the confirmed turn
-let agentTabCreated = false // fresh thread created via the TAB-1 tap (create-with-body)
+let agentTabCreated = false // fresh thread created via the TAB-1 send (create-with-body)
+let agentPicked: 'sage' | 'elder' | null = null // the owner's pick-then-ask flow (2026-12-21): cards select, Send runs
 // Empty-GURU-balance flag from the never-charging quote wire (owner order
 // 2026-12-21: surface the /guru top-up CTA proactively). Verbatim-string
 // zero test — no numeric parsing ever (§4.1-F2).
@@ -741,9 +757,21 @@ function syncAgentInput() {
   agentInput.disabled = conversationStatus === 'closed' || agentBusy || !agentQuote.hidden
 }
 
-// Refresh the picker's note, disabled states and balance CTA from live
-// session state. agentBalanceZero arrives from the never-charging quote
-// wire (resolveAgentMode / askAgentQuote).
+// Pick-then-ask (owner order 2026-12-21): a Guru card tap SELECTS — no
+// network, no billing — and focuses the question box. The Send button
+// triggers the quote; the quote card is the consent gate (r.56).
+function selectAgent(agent: 'sage' | 'elder') {
+  if (agentBusy || pendingGuru !== null) return
+  agentPicked = agent
+  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'sage')
+  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'elder')
+  refreshAgentPick()
+  agentInput.focus()
+}
+
+// Refresh the picker's note, disabled states, Send state and balance CTA
+// from live session state. agentBalanceZero arrives from the
+// never-charging quote wire (resolveAgentMode / askAgentQuote).
 function refreshAgentPick() {
   syncAgentInput()
   if (!signedIn) return
@@ -751,6 +779,7 @@ function refreshAgentPick() {
     agentPickNote.textContent = 'The AI agents are unavailable right now.'
     sageCardBtn.disabled = true
     elderCardBtn.disabled = true
+    agentSendBtn.disabled = true
     return
   }
   // r.85: in AUTOMATED mode agent selection is SYSTEM-ONLY (The Elder
@@ -762,11 +791,16 @@ function refreshAgentPick() {
     agentModeBy.id === session.id &&
     agentModeBy.mode === 'automated'
   elderCardBtn.hidden = automated
-  // Fresh thread (no session yet): the TAB-1 tap needs a typed question
-  // first — the create endpoint requires a first message (§2.2).
-  const hasBody = agentInput.value.trim() !== ''
-  sageCardBtn.disabled = (!session && !hasBody) || pendingGuru !== null
-  elderCardBtn.disabled = (!session && !hasBody) || pendingGuru !== null
+  sageCardBtn.disabled = pendingGuru !== null
+  elderCardBtn.disabled = pendingGuru !== null
+  // The Send button gates on: a picked Guru, a typed question, a live
+  // thread state, and no busy turn.
+  agentSendBtn.disabled =
+    conversationStatus === 'closed' ||
+    agentBusy ||
+    agentPicked === null ||
+    agentInput.value.trim() === '' ||
+    pendingGuru !== null
   if (session && agentBalanceZero && !automated) {
     // Owner order 2026-12-21: an empty GURU balance surfaces the /guru
     // top-up CTA proactively (crypto is the only top-up rail there).
@@ -775,11 +809,13 @@ function refreshAgentPick() {
     agentTopUp.hidden = false
     return
   }
-  agentPickNote.textContent = session
-    ? automated
-      ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
-      : 'Both agents bill your GURU balance — the estimated charge is quoted before anything runs, and every turn is yours to approve.'
-    : 'Type your question below, then pick a Guru — your question and the answer land right here in the thread.'
+  agentPickNote.textContent = agentPicked
+    ? `${agentPicked === 'sage' ? 'Sage' : 'The Elder'} picked — ask your question below, then press Send.`
+    : session
+      ? automated
+        ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
+        : 'Both agents bill your GURU balance — the estimated charge is quoted before anything runs, and every turn is yours to approve.'
+      : 'Pick a Resident Guru, then ask your question below.'
 }
 
 // r.85: resolve the conversation's agent mode once per conversation from
@@ -1548,7 +1584,10 @@ function startNewChat() {
   hideConsent()
   pendingAgentBody = null
   agentTabCreated = false
+  agentPicked = null
   agentInput.value = ''
+  sageCardBtn.classList.remove('support-agent-pick-btn-active')
+  elderCardBtn.classList.remove('support-agent-pick-btn-active')
   agentCancelNote.hidden = true
   staleNote.hidden = true
   closedNote.hidden = true
@@ -1689,10 +1728,13 @@ sendBtn.addEventListener('click', () => {
 newChatLink.addEventListener('click', startNewChat)
 staleLink.addEventListener('click', startNewChat)
 sageCardBtn.addEventListener('click', () => {
-  void askAgentQuote('sage')
+  selectAgent('sage')
 })
 elderCardBtn.addEventListener('click', () => {
-  void askAgentQuote('elder')
+  selectAgent('elder')
+})
+agentSendBtn.addEventListener('click', () => {
+  if (agentPicked) void askAgentQuote(agentPicked)
 })
 agentQuoteCancel.addEventListener('click', () => {
   agentQuote.hidden = true
@@ -1758,10 +1800,16 @@ composerInput.addEventListener('input', () => {
   sendBtn.disabled =
     conversationStatus === 'closed' || composerInput.value.trim() === ''
 })
-// The TAB-1 question toggles the picker buttons while no thread exists
-// (the fresh-thread create needs a first message — §2.2).
+// The TAB-1 question toggles the Send button + picker states.
 agentInput.addEventListener('input', () => {
   refreshAgentPick()
+})
+agentInput.addEventListener('keydown', (e) => {
+  // Chat convention: Enter sends, Shift+Enter inserts a newline.
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault()
+    if (agentPicked && !agentSendBtn.disabled) void askAgentQuote(agentPicked)
+  }
 })
 composerInput.addEventListener('keydown', (e) => {
   // Chat convention: Enter sends, Shift+Enter inserts a newline.
@@ -1799,9 +1847,9 @@ if (resumeLinkToken) {
 // EVERYONE; signed-in visitors start on the AGENT tab (the primary
 // interface), unsigned visitors keep the anonymous human chat as their
 // default. The launcher icon + header follow the sign-in state (owner
-// order 2026-12-21, corrected same day): COLONEL SU — the Rootz icon —
-// for signed-in visitors: the Residents are available to them; the chat
-// bubble otherwise.
+// orders 2026-12-21, twice corrected same day): SAGE for signed-in
+// visitors — the Residents are available to them; the chat bubble
+// otherwise.
 tabRow.hidden = false
 if (signedIn) {
   setTab('agent')

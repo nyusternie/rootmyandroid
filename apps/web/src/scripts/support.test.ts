@@ -330,14 +330,14 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mount(fetchMock)
   }
 
-  it('swaps the launcher to Colonel Su (the Rootz icon) and the header to the signed-in state', async () => {
+  it('swaps the launcher to SAGE (owner pick over The Elder) and the header to the signed-in state', async () => {
     await mountAccountOnly(vi.fn(async () => pollResponse()))
     const icons = document.querySelectorAll('.support-toggle-icon')
     expect(icons.length).toBe(2)
     expect((icons[0] as HTMLElement).hidden).toBe(true) // chat bubble
-    expect((icons[1] as HTMLElement).hidden).toBe(false) // Colonel Su
+    expect((icons[1] as HTMLElement).hidden).toBe(false) // Sage
     expect((icons[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      '/img/brand/colonel-su-staff.webp',
+      '/img/brand/sage.webp',
     )
     openPanel()
     expect(byClass('support-sub').textContent).toBe('Signed in — the Gurus bill your account')
@@ -381,13 +381,18 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountAccountOnly(fetchMock)
     openPanel()
 
-    // No thread yet: the picker waits for a typed question.
-    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
-    expect(byClass('support-guru-text').textContent).toContain('Type your question below')
-    typeInto(q('textarea.support-agent-input'), 'Unlock my bootloader?')
-    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(false)
-
+    // No thread yet: the picker note asks for the pick first; Send stays
+    // disabled until a Guru is picked AND a question is typed.
+    expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true)
+    expect(byClass('support-guru-text').textContent).toContain('Pick a Resident Guru')
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    expect(
+      byClass('support-guru-text').textContent,
+    ).toContain('Sage picked — ask your question below')
+    expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true) // no text yet
+    typeInto(q('textarea.support-agent-input'), 'Unlock my bootloader?')
+    expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(false)
+    click('button.support-agent-send')
     // Wire: the create carried the typed question as its first message.
     await vi.waitFor(() => {
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
@@ -457,8 +462,9 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountSignedIn(fetchMock)
     openPanel()
 
-    typeInto(q('textarea.support-agent-input'), 'Why is my bootloader locked?')
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    typeInto(q('textarea.support-agent-input'), 'Why is my bootloader locked?')
+    click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-title').textContent).toContain('confirm charge')
     })
@@ -518,6 +524,11 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(byClass('support-title').textContent).toBe('Resident Gurus')
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
     expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)
+    // Side by side (owner order 2026-12-21): both cards share the row.
+    const row = byClass('support-agent-pick-row')
+    const cards = document.querySelectorAll('.support-agent-pick-btn')
+    expect(cards[0].parentElement).toBe(row)
+    expect(cards[1].parentElement).toBe(row)
   })
 
   it('runs a GURU-billed Sage turn: quote → consent → pending → completed receipt', async () => {
@@ -556,8 +567,11 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountSignedIn(fetchMock)
     openPanel()
 
-    // Pick Sage → the quote card shows the estimated charge verbatim.
+    // Pick Sage, ask, send → the quote card shows the estimated charge
+    // verbatim.
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    typeInto(q('textarea.support-agent-input'), 'How do I unlock the bootloader?')
+    click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-title').textContent).toContain('confirm charge')
     })
@@ -628,8 +642,10 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     })
     await mountSignedIn(fetchMock)
     openPanel()
-    // Picking an agent hits the 404 quote → capability lost.
+    // Picking Sage + sending hits the 404 quote → capability lost.
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    typeInto(q('textarea.support-agent-input'), 'hello?')
+    click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
     })
@@ -654,9 +670,11 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
     })
-    // The Elder button is hidden; Sage runs the turn.
+    // The Elder button is hidden; Sage runs the turn — pick, then ask.
     expect((document.querySelectorAll('.support-agent-pick-btn')[1] as HTMLElement).hidden).toBe(true)
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    typeInto(q('textarea.support-agent-input'), 'Run my morning audit')
+    click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-title').textContent).toBe('Your plan covers this')
     })
