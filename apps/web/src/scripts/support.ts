@@ -230,12 +230,16 @@ badge.hidden = true
 toggle.appendChild(badge)
 
 const panel = el('section', 'support-panel')
-panel.hidden = true
+// Docked drawer (owner order 2026-12-22): the panel is ALWAYS in the DOM
+// — closed = translate-x-full, open = .support-panel-open + the body push
+// class. The old hidden toggle died with the pop-up panel.
 panel.setAttribute('aria-label', 'Support chat')
 
 const head = el('header', 'support-head')
 const headText = el('div')
-const headTitle = el('p', 'support-title', 'Chat with the team')
+// Static title (owner de-clutter order 2026-12-22): the tab row directly
+// below carries the active surface — the header must not repeat it.
+const headTitle = el('p', 'support-title', 'Support')
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
@@ -428,43 +432,30 @@ agentPick.appendChild(agentPickError)
 const agentCancelNote = el('p', 'support-note')
 agentCancelNote.hidden = true
 agentPick.appendChild(agentCancelNote)
+// Side by side (owner order 2026-12-21: "place the TWO Gurus side by
+// side") + single-line cards (owner de-clutter order 2026-12-22: the
+// captions died — avatars + names carry the story, the quote card names
+// the charge). Flex + flex-1 so the AUTOMATED single-card collapse still
+// spans the full row.
 const sageCardBtn = el('button', 'support-agent-pick-btn')
 sageCardBtn.type = 'button'
-sageCardBtn.innerHTML =
-  '<img src="/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong><small>Standard answers, fast.</small></span>'
 const elderCardBtn = el('button', 'support-agent-pick-btn')
 elderCardBtn.type = 'button'
-elderCardBtn.innerHTML =
-  '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong><small>Deep answers, premium.</small></span>'
-// Side by side (owner order 2026-12-21: "place the TWO Gurus side by
-// side" — kills the fresh-open scrollbar; the stacked cards pushed the
-// question box below the fold). Flex + flex-1 so the AUTOMATED
-// single-card collapse still spans the full row.
 const agentPickRow = el('div', 'support-agent-pick-row')
+sageCardBtn.innerHTML =
+  '<img src="/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong></span>'
+elderCardBtn.innerHTML =
+  '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong></span>'
 agentPickRow.appendChild(sageCardBtn)
 agentPickRow.appendChild(elderCardBtn)
 agentPick.appendChild(agentPickRow)
-const agentQuote = el('div', 'support-guru-state')
-const agentQuoteTitle = el('p', 'support-guru-title')
-agentQuote.appendChild(agentQuoteTitle)
-const agentQuoteText = el('p', 'support-guru-text')
-agentQuote.appendChild(agentQuoteText)
-const agentQuoteRow = el('div', 'support-guru-row')
-const agentConfirm = el('button', 'btn btn-primary btn-sm', 'Send')
-agentConfirm.type = 'button'
-const agentQuoteCancel = el('button', 'support-link', 'Cancel')
-agentQuoteCancel.type = 'button'
-agentQuoteRow.appendChild(agentConfirm)
-agentQuoteRow.appendChild(agentQuoteCancel)
-agentQuote.appendChild(agentQuoteRow)
-const agentQuoteError = el('p', 'support-error')
-agentQuoteError.hidden = true
-agentQuote.appendChild(agentQuoteError)
+// (The per-turn quote card is GONE — owner ruling 2026-12-22: no
+// confirmation gate before engagements; the header balance + each
+// response's receipt are the transparency.)
 const agentTopUp = el('a', 'support-link', 'Top up your GURU balance →')
 agentTopUp.href = '/guru'
 agentTopUp.hidden = true
 agentCard.appendChild(agentPick)
-agentCard.appendChild(agentQuote)
 agentCard.appendChild(agentTopUp)
 // Unsigned visitors on TAB 1 (§2.3): a real path, not a silent no-op —
 // agent turns bill the GURU balance; /account is the exclusive sign-in
@@ -490,7 +481,7 @@ agentCard.appendChild(agentSignInCard)
 // sends, Shift+Enter makes a newline (chat convention).
 const agentInputRow = el('div', 'support-composer support-agent-input-row')
 const agentInput = el('textarea', 'support-input support-composer-input support-agent-input')
-agentInput.placeholder = 'Type your question for the Gurus…'
+agentInput.placeholder = 'Pick a Guru, then type your question…'
 agentInput.rows = 2
 agentInput.maxLength = MAX_BODY_CHARS
 const agentSendBtn = el('button', 'btn btn-primary support-send support-agent-send')
@@ -556,7 +547,6 @@ let transparencyShown = false // the first-Sage-turn transparency note (§3 step
 let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
 let agentBusy = false
-let selectedAgent: 'sage' | 'elder' = 'sage'
 // r.85 mode state, learned from the quote wire (the server owns billing
 // either way): 'automated' = an active Guardian plan covers the turn (zero
 // burn, The Elder plans, Sage executes); 'assisted' = GURU-billed, both
@@ -572,6 +562,11 @@ const signedIn = storedAccountNumber() !== undefined
 let pendingAgentBody: string | null = null // TAB-1 question held for the confirmed turn
 let agentTabCreated = false // fresh thread created via the TAB-1 send (create-with-body)
 let agentPicked: 'sage' | 'elder' | null = null // the owner's pick-then-ask flow (2026-12-21): cards select, Send runs
+// Balance display (owner ruling 2026-12-22: the GURU balance rides the
+// chat header — the user self-monitors; no per-turn confirmation gate).
+// Verbatim USD string off the never-charging quote wire — never parsed.
+let agentBalanceUsd: string | null = null
+let lastBalanceMsgId = 0 // newest completed Guru turn already balance-refreshed
 // Empty-GURU-balance flag from the never-charging quote wire (owner order
 // 2026-12-21: surface the /guru top-up CTA proactively). Verbatim-string
 // zero test — no numeric parsing ever (§4.1-F2).
@@ -582,6 +577,16 @@ let pollTimer: ReturnType<typeof setTimeout> | null = null
 let sending = false
 let resumeBusy = false
 let verifyBusy = false
+// Docked-drawer open state (owner order 2026-12-22): the panel never
+// hides — closed is translate-x-full; open adds .support-panel-open + the
+// body push class. This flag replaces every old panel.hidden read.
+let panelOpen = false
+// Newest Guru-answer timestamp — 2026-12-22 amendment to the 2026-11-08
+// nudge ruling (owner-approved): a thread whose NEWEST message is a Guru
+// answer is not "waiting" — the email nudge fires only when the newest
+// message is the visitor's own, unanswered (no team reply ever, no Guru
+// answer after it, and no turn mid-flight).
+let lastGuruTs = 0
 let pendingVerifyEmail: string | null = null // the address a code was minted for
 let unread = 0
 let placeholderIndex = 0
@@ -633,6 +638,20 @@ function renderMessage(msg: SupportMessage) {
     greetingEl = null
   }
   const author = authorOf(msg)
+  // Track the newest Guru answer — drives the nudge amendment (2026-12-22).
+  if ((author === 'sage' || author === 'elder') && msg.ts > lastGuruTs) {
+    lastGuruTs = msg.ts
+  }
+  // A completed turn changed the balance — refresh the header display
+  // silently (owner order 2026-12-22; once per turn).
+  if (
+    (author === 'sage' || author === 'elder') &&
+    msg.guru?.status === 'complete' &&
+    msg.id > lastBalanceMsgId
+  ) {
+    lastBalanceMsgId = msg.id
+    void refreshGuruBalance()
+  }
   // One-line transparency note rides the FIRST Sage turn of the thread (§3 step 2).
   if (author === 'sage' && !transparencyShown) {
     transparencyShown = true
@@ -699,7 +718,7 @@ function renderMessage(msg: SupportMessage) {
   }
   if (author !== 'visitor') {
     // Unread badge counts team + Sage + Elder turns (ruling 2026-11-08).
-    if (panel.hidden && session && msg.id > (session.seen ?? 0)) {
+    if (!panelOpen && session && msg.id > (session.seen ?? 0)) {
       unread += 1
       updateBadge()
     }
@@ -713,7 +732,11 @@ function renderMessage(msg: SupportMessage) {
 // handoff §1). The human chat needs no sign-in; the Gurus bill the
 // signed-in account (r.58/67).
 function syncHeadStatus() {
-  const base = signedIn ? 'Signed in — the Gurus bill your account' : 'No sign-in needed'
+  const base = !signedIn
+    ? 'No sign-in needed'
+    : agentBalanceUsd !== null
+      ? `GURU balance ${agentBalanceUsd}`
+      : 'Signed in — the Gurus bill your account'
   headStatus.textContent = conversationStatus === 'closed' ? `${base} · closed` : base
 }
 
@@ -736,11 +759,9 @@ function syncStatus(status: string | undefined) {
 function setTab(tab: 'agent' | 'human') {
   agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
   humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
-  headTitle.textContent = tab === 'agent' ? 'Resident Gurus' : 'Chat with the team'
   agentCard.hidden = tab !== 'agent'
   agentPick.hidden = !signedIn
   agentSignInCard.hidden = signedIn
-  agentQuote.hidden = true
   agentInputRow.hidden = tab !== 'agent' || !signedIn
   composer.hidden = tab !== 'human' && signedIn
   humanReplyNote.hidden = tab !== 'human' && signedIn
@@ -754,7 +775,26 @@ function setTab(tab: 'agent' | 'human') {
 // held question is the one being quoted (§2.2) — and a closed
 // conversation accepts nothing.
 function syncAgentInput() {
-  agentInput.disabled = conversationStatus === 'closed' || agentBusy || !agentQuote.hidden
+  agentInput.disabled = conversationStatus === 'closed' || agentBusy
+}
+
+// The Send button's paper-plane mark — restored whenever no Guru is
+// picked (picked state carries the words: "Ask Sage").
+const AGENT_SEND_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>'
+
+// Stateful Send (owner de-clutter order 2026-12-22): icon-only until a
+// Guru is picked, then the button IS the confirmation — "Ask Sage" /
+// "Ask The Elder". No instruction sentence needed.
+function syncAgentSendLabel() {
+  if (agentPicked) {
+    const name = agentPicked === 'sage' ? 'Sage' : 'The Elder'
+    agentSendBtn.textContent = `Ask ${name}`
+    agentSendBtn.setAttribute('aria-label', `Ask ${name}`)
+  } else {
+    agentSendBtn.innerHTML = AGENT_SEND_ICON
+    agentSendBtn.setAttribute('aria-label', 'Ask your Guru')
+  }
 }
 
 // Pick-then-ask (owner order 2026-12-21): a Guru card tap SELECTS — no
@@ -765,13 +805,14 @@ function selectAgent(agent: 'sage' | 'elder') {
   agentPicked = agent
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'elder')
+  syncAgentSendLabel()
   refreshAgentPick()
   agentInput.focus()
 }
 
 // Refresh the picker's note, disabled states, Send state and balance CTA
 // from live session state. agentBalanceZero arrives from the
-// never-charging quote wire (resolveAgentMode / askAgentQuote).
+// never-charging quote wire (resolveAgentMode / refreshGuruBalance).
 function refreshAgentPick() {
   syncAgentInput()
   if (!signedIn) return
@@ -806,16 +847,45 @@ function refreshAgentPick() {
     // top-up CTA proactively (crypto is the only top-up rail there).
     agentPickNote.textContent =
       'Your GURU balance is empty — top up on /guru, then ask the Gurus here. Human support stays free on the other tab.'
+    agentPickNote.hidden = false
     agentTopUp.hidden = false
     return
   }
-  agentPickNote.textContent = agentPicked
-    ? `${agentPicked === 'sage' ? 'Sage' : 'The Elder'} picked — ask your question below, then press Send.`
-    : session
-      ? automated
-        ? 'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
-        : 'Both agents bill your GURU balance — the estimated charge is quoted before anything runs, and every turn is yours to approve.'
-      : 'Pick a Resident Guru, then ask your question below.'
+  // Notes are SILENT in the default states (owner de-clutter order
+  // 2026-12-22): fresh, picked, and plain-assisted say nothing — the
+  // placeholder carries the pick hint and the stateful Ask button carries
+  // the pick. Only ACTIONABLE notes render: the zero-balance CTA above
+  // and the AUTOMATED plan-covered copy (both owner-ruled).
+  if (session && automated) {
+    agentPickNote.textContent =
+      'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
+    agentPickNote.hidden = false
+    return
+  }
+  agentPickNote.hidden = true
+}
+
+// Silent balance refresh (owner order 2026-12-22): the never-charging
+// quote wire is the balance display's source — fires after each completed
+// turn so the header stays current; mode + zero-CTA refresh with it.
+async function refreshGuruBalance() {
+  const accountNumber = storedAccountNumber()
+  if (!session || !accountNumber) return
+  try {
+    const q = await unwrap(
+      postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: 'sage', accountNumber }),
+    )
+    if (session && (q.mode === 'automated' || q.mode === 'assisted')) {
+      agentModeBy = { id: session.id, mode: q.mode }
+    }
+    agentBalanceZero = q.mode === 'assisted' && ZERO_USD_RE.test(String(q.balanceUsd ?? '').trim())
+    agentBalanceUsd = q.balanceUsd != null ? String(q.balanceUsd) : agentBalanceUsd
+  } catch {
+    // silent — the display keeps its last known value
+  } finally {
+    syncHeadStatus()
+    refreshAgentPick()
+  }
 }
 
 // r.85: resolve the conversation's agent mode once per conversation from
@@ -839,8 +909,11 @@ async function resolveAgentMode() {
       agentModeBy = { id: session.id, mode: q.mode }
     }
     // Zero-balance capture from the probe itself — the CTA shows on tab
-    // entry, before any turn is attempted (owner order 2026-12-21).
+    // entry, before any turn is attempted (owner order 2026-12-21) — and
+    // the balance rides the header (owner order 2026-12-22).
     agentBalanceZero = q.mode === 'assisted' && ZERO_USD_RE.test(String(q.balanceUsd ?? '').trim())
+    agentBalanceUsd = q.balanceUsd != null ? String(q.balanceUsd) : agentBalanceUsd
+    syncHeadStatus()
   } catch {
     // Unknown mode: the full picker stays (assisted-style) until a quote answers.
   } finally {
@@ -867,6 +940,7 @@ async function poll(after?: number) {
       pendingRowEl = null
       lastMessageId = 0
       lastVisitorTs = 0
+      lastGuruTs = 0
       hasTeamMessage = false
       transparencyShown = false // re-inserted before the first Sage turn of the re-rendered history
     }
@@ -877,7 +951,7 @@ async function poll(after?: number) {
       }
     }
     renderPendingGuru((data.pending_guru ?? null) as PendingGuru | null)
-    if (!panel.hidden) {
+    if (panelOpen) {
       session.seen = lastMessageId
       saveSession(session)
     }
@@ -903,7 +977,7 @@ async function poll(after?: number) {
 
 function nextPollDelay(): number | null {
   if (!session || document.visibilityState !== 'visible') return null
-  return panel.hidden ? POLL_CLOSED_MS : POLL_OPEN_MS
+  return !panelOpen ? POLL_CLOSED_MS : POLL_OPEN_MS
 }
 
 function schedulePoll() {
@@ -932,6 +1006,11 @@ function nudgeDue(): boolean {
     verifyCard.hidden && // the verify card owns the flow while it is open
     conversationStatus === 'open' &&
     lastVisitorTs > 0 &&
+    // 2026-12-22 amendment: only an UNANSWERED visitor message nags — the
+    // newest thread activity must be the visitor's own (a Guru answer or a
+    // mid-flight turn means someone IS responding).
+    lastVisitorTs > lastGuruTs &&
+    pendingGuru === null &&
     !hasTeamMessage &&
     Date.now() / 1000 - lastVisitorTs >= NUDGE_AFTER_MS / 1000
   )
@@ -1103,30 +1182,22 @@ async function copyCodeToClipboard(reveal: HTMLElement, btn: HTMLButtonElement) 
   }
 }
 
-// Creation-moment card (handoff §2): the token is returned by the API
-// exactly once — the widget says so, with the stakes, inline in the thread.
-// Wiped by the next full re-render (reload); the persistent affordance is
-// the codeRow under the composer.
+// Creation-moment line (A0 §2, amended 2026-12-22 — owner de-clutter
+// order): ONE compact system row pointing at the persistent code row —
+// the 96-hex wall is gone; the copy button + the codeRow's clipboard-
+// fallback reveal carry the value. The token still surfaces exactly
+// once, at creation.
 function showSaveCodeCard() {
   if (!session) return
   const card = el('div', 'support-msg support-msg-system support-save-code')
-  card.appendChild(el('p', '', 'Save this code — it reopens this chat on any device:'))
-  const box = el('p', 'support-code-box')
-  box.textContent = resumeCodeFrom(session.id, session.token)
-  card.appendChild(box)
+  card.appendChild(el('span', '', 'Chat saved — reopen it on any device with the code below.'))
   const copyBtn = el('button', 'btn btn-primary btn-sm', 'Copy code')
   copyBtn.type = 'button'
+  copyBtn.setAttribute('aria-label', 'Copy the resume code for this chat')
   copyBtn.addEventListener('click', () => {
-    void copyCodeToClipboard(box, copyBtn)
+    void copyCodeToClipboard(codeBox, copyBtn)
   })
   card.appendChild(copyBtn)
-  card.appendChild(
-    el(
-      'p',
-      'support-note-faint',
-      'We can’t recover it for you — without this code, this chat lives only in this browser.',
-    ),
-  )
   messagesEl.appendChild(card)
   messagesEl.scrollTop = messagesEl.scrollHeight
 }
@@ -1343,11 +1414,10 @@ function handleGuruError(err: unknown, target: HTMLElement) {
 
 function hideAgentCard() {
   agentCard.hidden = true
-  agentQuote.hidden = true // releases the TAB-1 input (syncAgentInput keys on it)
 }
 
 // §2.2 fallback: the fresh-thread question already went to the team as
-// the creation message — say so plainly wherever the quote dies.
+// the creation message — say so plainly wherever the turn dies.
 function showAgentWentToTeamNote() {
   agentTabCreated = false
   agentCancelNote.textContent =
@@ -1355,17 +1425,19 @@ function showAgentWentToTeamNote() {
   agentCancelNote.hidden = false
 }
 
-async function askAgentQuote(agent: 'sage' | 'elder') {
+// ---- Ask a Guru (owner ruling 2026-12-22: NO per-turn confirmation ----
+// ---- gate — amends r.56; the balance + per-response cost are the -----
+// ---- transparency, the user self-monitors) -----------------------------
+// Send = the question posts + the turn fires, one action, zero
+// interstitials. Fresh threads carry the question as the creation message
+// (the create endpoint requires one — api support.js missing_body). The
+// never-charging quote wire remains the SILENT source for the balance
+// display, the r.85 AUTOMATED collapse and the zero-balance CTA.
+async function askAgent(agent: 'sage' | 'elder') {
   if (agentBusy) return
   const accountNumber = storedAccountNumber()
   if (!accountNumber) return
-  // Fresh thread on TAB 1 (§2.2 fallback): the create endpoint REQUIRES a
-  // first message (api src/lib/support.js — 400 missing_body), so the
-  // typed question posts as the creation message BEFORE the quote.
-  // Staff-queue parity is intended (§2.4); a cancelled quote then says
-  // plainly the message went to the human team.
   if (!session && agentInput.value.trim() === '') return
-  selectedAgent = agent
   agentBusy = true
   sageCardBtn.disabled = true
   elderCardBtn.disabled = true
@@ -1421,82 +1493,39 @@ async function askAgentQuote(agent: 'sage' | 'elder') {
       }
       pendingAgentBody = null // the question went in as the creation message
     } else {
-      // Existing thread: the question is HELD — consent first, message
-      // after (§2.2 preferred ordering — a cancelled quote posts
-      // nothing; the text stays in the input).
+      // Existing thread: the typed question posts as a regular visitor
+      // message right before the turn fires (§2.1: one thread is the
+      // agent's memory; §2.4: staff-queue parity is intended).
       pendingAgentBody = agentInput.value.trim() || null
     }
-    const q = await unwrap(
-      postSupportGuruQuote({ conversationId: conv.id, token: conv.token, guru: agent, accountNumber }),
-    )
-    if (q.mode === 'automated' || q.mode === 'assisted') {
-      agentModeBy = { id: conv.id, mode: q.mode }
-    }
-    agentBalanceZero = q.mode === 'assisted' && ZERO_USD_RE.test(String(q.balanceUsd ?? '').trim())
-    const automated = q.mode === 'automated'
-    agentPick.hidden = true
-    agentQuote.hidden = false
-    agentQuoteError.hidden = true
-    agentQuoteTitle.textContent = automated
-      ? 'Your plan covers this'
-      : `${agent === 'sage' ? 'Sage' : 'The Elder'} — confirm charge`
-    agentConfirm.textContent = `Send to ${agent === 'sage' ? 'Sage' : 'The Elder'}`
-    const sufficient = q.sufficient === true
-    agentQuoteText.textContent = automated
-      ? 'Your plan covers this — Sage is running it. No GURU balance is charged.'
-      : sufficient
-        ? `Estimated charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD. The quote is an estimate — the receipt shows the actual charge.`
-        : `Estimated charge ${String(q.quoteUsd)} USD · GURU balance ${String(q.balanceUsd)} USD — insufficient balance. Top up first; nothing was charged.`
-    agentConfirm.disabled = !sufficient
-    agentTopUp.hidden = sufficient
-  } catch (err) {
-    handleGuruError(err, agentPickError)
-    // A fresh-thread question already went to the team — the quote dying
-    // (network, capability loss) must still say so (§2.2).
-    if (agentTabCreated) showAgentWentToTeamNote()
-  } finally {
-    agentBusy = false
-    refreshAgentPick()
-  }
-}
-
-async function confirmAgent() {
-  if (!session || agentBusy) return
-  const accountNumber = storedAccountNumber()
-  if (!accountNumber) return
-  agentBusy = true
-  agentConfirm.disabled = true
-  agentQuoteError.hidden = true
-  try {
-    // The TAB-1 question posts as a regular visitor message right before
-    // the turn fires (§2.1: one thread is the agent's memory; §2.4:
-    // staff-queue parity is intended). Fresh threads already carry it as
-    // the creation message — pendingAgentBody is null there.
     if (pendingAgentBody) {
       await unwrap(
-        postSupportMessage({ conversationId: session.id, token: session.token, body: pendingAgentBody }),
+        postSupportMessage({ conversationId: conv.id, token: conv.token, body: pendingAgentBody }),
       )
       pendingAgentBody = null
       agentInput.value = ''
     }
     await unwrap(
       postSupportGuru({
-        conversationId: session.id,
-        token: session.token,
-        guru: selectedAgent,
+        conversationId: conv.id,
+        token: conv.token,
+        guru: agent,
         // r.67: both agents bill the account number from localStorage.
         accountNumber,
       }),
     )
-    window.rmaEvent?.('support_guru_ask', { guru: selectedAgent })
+    window.rmaEvent?.('support_guru_ask', { guru: agent })
     hideAgentCard()
     await poll(lastMessageId || undefined) // picks up pending_guru
     schedulePoll()
   } catch (err) {
-    handleGuruError(err, agentQuoteError)
+    handleGuruError(err, agentPickError)
+    // A fresh-thread question already went to the team — the turn dying
+    // (network, capability loss, insufficient balance) must still say so.
+    if (agentTabCreated) showAgentWentToTeamNote()
   } finally {
     agentBusy = false
-    agentConfirm.disabled = false
+    refreshAgentPick()
   }
 }
 
@@ -1588,6 +1617,7 @@ function startNewChat() {
   agentInput.value = ''
   sageCardBtn.classList.remove('support-agent-pick-btn-active')
   elderCardBtn.classList.remove('support-agent-pick-btn-active')
+  syncAgentSendLabel()
   agentCancelNote.hidden = true
   staleNote.hidden = true
   closedNote.hidden = true
@@ -1683,8 +1713,16 @@ async function send(opts?: { consentGiven?: boolean }) {
 
 // ---- Panel + wiring --------------------------------------------------------
 
+// Docked drawer (owner order 2026-12-22, console-like): open slides the
+// full-height panel in AND pushes the page body left by the panel width
+// (body.support-dock-open). No auto-focus on open — MOBILE-FRIENDLY is
+// critical (owner order): popping the on-screen keyboard over a freshly
+// opened panel is hostile on phones; the visitor taps the input when
+// ready. Mid-flow focuses (recovery, new chat) stay.
 function openPanel() {
-  panel.hidden = false
+  panelOpen = true
+  panel.classList.add('support-panel-open')
+  document.body.classList.add('support-dock-open')
   toggle.setAttribute('aria-expanded', 'true')
   pill.hidden = true
   try {
@@ -1703,11 +1741,12 @@ function openPanel() {
     showGreeting()
   }
   schedulePoll()
-  composerInput.focus()
 }
 
 function closePanel() {
-  panel.hidden = true
+  panelOpen = false
+  panel.classList.remove('support-panel-open')
+  document.body.classList.remove('support-dock-open')
   toggle.setAttribute('aria-expanded', 'false')
   if (session) {
     session.seen = lastMessageId
@@ -1717,7 +1756,7 @@ function closePanel() {
 }
 
 toggle.addEventListener('click', () => {
-  if (panel.hidden) openPanel()
+  if (!panelOpen) openPanel()
   else closePanel()
 })
 pill.addEventListener('click', openPanel)
@@ -1734,19 +1773,7 @@ elderCardBtn.addEventListener('click', () => {
   selectAgent('elder')
 })
 agentSendBtn.addEventListener('click', () => {
-  if (agentPicked) void askAgentQuote(agentPicked)
-})
-agentQuoteCancel.addEventListener('click', () => {
-  agentQuote.hidden = true
-  agentPick.hidden = false
-  agentPickError.hidden = true
-  agentTopUp.hidden = true
-  pendingAgentBody = null // nothing was posted (existing-thread path)
-  refreshAgentPick()
-  if (agentTabCreated) showAgentWentToTeamNote() // §2.2: say where the message went
-})
-agentConfirm.addEventListener('click', () => {
-  void confirmAgent()
+  if (agentPicked) void askAgent(agentPicked)
 })
 agentTabBtn.addEventListener('click', () => {
   setTab('agent')
@@ -1808,7 +1835,7 @@ agentInput.addEventListener('keydown', (e) => {
   // Chat convention: Enter sends, Shift+Enter inserts a newline.
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
-    if (agentPicked && !agentSendBtn.disabled) void askAgentQuote(agentPicked)
+    if (agentPicked && !agentSendBtn.disabled) void askAgent(agentPicked)
   }
 })
 composerInput.addEventListener('keydown', (e) => {
@@ -1821,7 +1848,7 @@ composerInput.addEventListener('keydown', (e) => {
 
 // Rotating placeholder keeps the empty composer inviting; never while typing.
 setInterval(() => {
-  if (panel.hidden) return
+  if (!panelOpen) return
   if (composerInput.value || document.activeElement === composerInput) return
   placeholderIndex = (placeholderIndex + 1) % PLACEHOLDERS.length
   composerInput.placeholder = PLACEHOLDERS[placeholderIndex]

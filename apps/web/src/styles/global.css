@@ -673,7 +673,25 @@ html[data-theme='light'] {
     @apply animate-badge-pulse motion-reduce:animate-none;
   }
   .support-panel {
-    @apply absolute right-0 bottom-[4.25rem] flex max-h-[min(32rem,calc(100dvh-8rem))] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[0.75rem] border border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)];
+    /* Owner order 2026-12-22: the panel DOCKS to the right edge at full
+       window height and PUSHES the page (body margin) — the browser-console
+       model. Mobile: min(24rem, 100vw) → a full-screen sheet; 100dvh tracks
+       the dynamic viewport (URL-bar collapse); the view's bottom padding
+       clears the safe area (home indicator). Motion-reduce: no slide. */
+    @apply fixed right-0 top-0 z-40 flex h-[100dvh] w-[min(24rem,100vw)] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:translate-x-0 motion-reduce:transition-none;
+  }
+  .support-panel-open {
+    @apply translate-x-0;
+  }
+  /* The push: the page body yields the drawer's width (in-flow elements
+     slide left with it; the only fixed stragglers are the widget launcher
+     — hidden while open — and the downloads verify modal, a deliberate
+     overlay). */
+  body.support-dock-open {
+    @apply mr-[min(24rem,100vw)];
+  }
+  body {
+    @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;
   }
   .support-head {
     @apply flex items-center gap-[0.5rem] border-b border-line px-[1rem] py-[0.7rem];
@@ -688,10 +706,10 @@ html[data-theme='light'] {
     @apply absolute right-[0.6rem] top-[0.55rem] cursor-pointer rounded-[0.35rem] border-none bg-none px-[0.4rem] text-[1.2rem] leading-none text-dim hover:text-ink;
   }
   .support-body {
-    @apply overflow-y-auto;
+    @apply flex-1 overflow-y-auto;
   }
   .support-view {
-    @apply flex flex-col gap-[0.6rem] p-[1rem];
+    @apply flex min-h-full flex-col gap-[0.6rem] p-[1rem] pb-[calc(env(safe-area-inset-bottom)+1rem)];
   }
   .support-note {
     @apply m-0 text-[0.85rem] text-dim;
@@ -738,11 +756,11 @@ html[data-theme='light'] {
   .support-widget input.support-recovery-input {
     @apply flex-1 font-mono;
   }
-  /* A0 creation-moment save-code card — thread system row (handoff §2).
-     Chained ABOVE .support-msg-system's specificity so the card reads
-     upright regardless of rule order. */
+  /* A0 creation-moment line (amended 2026-12-22, owner de-clutter order):
+     ONE compact row pointing at the persistent code row — the 96-hex wall
+     is gone; the copy button + the codeRow reveal carry the value. */
   .support-widget .support-msg-system.support-save-code {
-    @apply flex flex-col items-center gap-[0.45rem] font-normal not-italic;
+    @apply flex-row flex-wrap items-center gap-[0.45rem] self-start text-left font-normal not-italic;
   }
   /* A0 persistent copy-code row + the code reveal (clipboard fallback). */
   .support-code-row {
@@ -776,7 +794,7 @@ html[data-theme='light'] {
     @apply m-0 rounded-[0.5rem] border border-danger/45 bg-danger/12 px-[0.75rem] py-[0.5rem] text-[0.82rem] text-danger-ink;
   }
   .support-messages {
-    @apply flex max-h-[16rem] min-h-[6rem] flex-col gap-[0.5rem] overflow-y-auto rounded-[0.5rem] border border-line bg-inset p-[0.75rem];
+    @apply flex min-h-[8rem] flex-1 flex-col gap-[0.5rem] overflow-y-auto rounded-[0.5rem] border border-line bg-inset p-[0.75rem];
   }
   .support-msg {
     @apply max-w-[85%];
@@ -838,8 +856,11 @@ html[data-theme='light'] {
   .support-msg-tag {
     @apply rounded-full border border-line px-[0.35rem] py-[0.05rem] text-[0.62rem] font-bold uppercase tracking-[0.05em] text-faint;
   }
+  /* Per-response cost (owner ruling 2026-12-22: the receipt is now the
+     PRIMARY transparency — the confirmation gate died; readable, not
+     faint). */
   .support-receipt {
-    @apply m-0 mt-[0.2rem] text-[0.72rem] text-faint;
+    @apply m-0 mt-[0.2rem] text-[0.78rem] text-dim;
   }
   .support-msg-failed-note {
     @apply m-0 mt-[0.25rem] text-[0.78rem] text-dim;

@@ -2124,6 +2124,33 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## styling gate OK. The reply to the admin lane:
 ## docs/HANDOFF-2026-12-21-REPLY-web-gurus-own-chat.md.
 
+## THE WIDGET REWORK (2026-12-22, LOCAL — HELD FOR THE CI WINDOW:
+## the api lane's run 50936942037 was in_progress at freeze; push waits
+## for the owner's idle-confirmation; all gates passed locally: vitest
+## 325/325, astro check 0, styling OK, build green). Three owner orders,
+## one package: (1) THE CONSOLE DOCK — the support panel is now a
+## full-height right drawer (100dvh, w-min(24rem,100vw)) that PUSHES the
+## page body (margin-right transition) — DevTools-style; mobile = a
+## full-screen sheet with safe-area bottom padding; NO auto-focus on open
+## (mobile-friendly ruling); the panel never hides, open = translate class
+## + body.dock class. (2) THE DE-CLUTTER — static header title (tabs
+## carry the surface), default-state notes SILENT (placeholder carries the
+## pick hint), Guru cards single-line (captions dead), stateful "Ask
+## Sage" Send button, the save-code hex wall replaced by a one-line
+## pointer at the persistent code row, the thread grows flex-1, the
+## email nudge NEVER fires while a Guru answer is the newest message
+## (amends the 2026-11-08 ruling) nor mid-turn. (3) NO CONFIRMATION GATE
+## (amends r.56, owner 2026-12-22): "JUST SHOW THE GURU BALANCE IN THE
+## CHAT ALONG WITH THE COST OF THE RESPONSES... THE USER CAN MONITOR FOR
+## THEMSELVES" — Send = the question posts + the turn fires, zero
+## interstitials; the GURU balance rides the header (verbatim string off
+## the never-charging quote wire, refreshed after each completed turn);
+## the per-response receipt (verbatim charge) is the primary transparency
+## (un-quieted); the 402 shows requiredUsd/balanceUsd + the /guru link.
+## The silent quote probe stays (mode collapse r.85 + zero-CTA + balance).
+## Tests: 19 in the support suite (the quote-card tests became direct-
+## fire + 402 + balance-header tests).
+
 ## SESSION STATE 2026-12-21 — END (the localization-to-release
 ## session). READ docs/HANDOFF-2026-12-21-SESSION-END.md FIRST — it is
 ## the complete close-out; docs/HANDOFF-2026-12-21-RELEASE-TASK.md

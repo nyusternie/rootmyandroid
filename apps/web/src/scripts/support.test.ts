@@ -56,12 +56,6 @@ function byClass(cls: string): HTMLElement {
   return el as HTMLElement
 }
 
-// The agent card holds TWO .support-guru-text paragraphs (picker note +
-// quote text) — the quote text is always the second.
-function quoteText(): HTMLElement {
-  return document.querySelectorAll('.support-guru-text')[1] as HTMLElement
-}
-
 function typeInto(input: HTMLInputElement | HTMLTextAreaElement, text: string): void {
   input.value = text
   input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -73,6 +67,13 @@ function click(sel: string): void {
 
 function openPanel(): void {
   click('.support-pill')
+}
+
+// Docked drawer (owner order 2026-12-22): open state = the panel class +
+// the body push class — the panel element itself is never display:none.
+function drawerOpen(): boolean {
+  const panel = byClass('support-panel')
+  return panel.classList.contains('support-panel-open') && document.body.classList.contains('support-dock-open')
 }
 
 // The conversation id is 32-hex (the API route regex) and the bearer is
@@ -98,10 +99,10 @@ describe('support widget', () => {
   it('mounts to the page and opens onto the anonymous greeting with the recovery entry', async () => {
     await freshMount(vi.fn(async () => pollResponse()))
     expect(document.querySelector('.support-widget')).not.toBeNull()
-    expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(true)
+    expect(drawerOpen()).toBe(false)
 
     openPanel()
-    expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(false)
+    expect(drawerOpen()).toBe(true)
     const greeting = byClass('support-msg-system')
     expect(greeting.textContent).toContain('no sign-in, no email needed')
     // A0: the greeting carries the "Resume a previous chat" entry.
@@ -154,7 +155,8 @@ describe('support widget', () => {
     // The visitor bubble renders with the exact body; the code card shows
     // the id++token resume code; the persistent code row appears.
     expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('How do I root a Pixel 5?')
-    expect(byClass('support-save-code').textContent).toContain(resumeCodeFrom(CONV_ID, CONV_TOKEN))
+    expect(byClass('support-save-code').textContent).toContain('reopen it on any device')
+    expect(byClass('support-save-code').textContent).not.toContain(resumeCodeFrom(CONV_ID, CONV_TOKEN)) // the hex wall is gone
     expect((byClass('support-code-row') as HTMLDivElement).hidden).toBe(false)
     // The session persisted.
     expect(JSON.parse(localStorage.getItem('rma-support')!).id).toBe(CONV_ID)
@@ -244,7 +246,7 @@ describe('support widget', () => {
 
     // The panel auto-opens directly on the resumed thread.
     await vi.waitFor(() => {
-      expect((byClass('support-panel') as HTMLDivElement).hidden).toBe(false)
+      expect(drawerOpen()).toBe(true)
     })
     await vi.waitFor(() => {
       expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('resumed thread')
@@ -362,15 +364,16 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
   })
 
-  it('fresh TAB-1 turn: the typed question creates the thread, and a cancelled quote says it went to the team', async () => {
+  it('fresh TAB-1 turn: the typed question creates the thread and the turn fires directly; a 402 says where the message went', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
         return jsonResponse(200, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
       }
-      if (url.endsWith(`/conversations/${CONV_ID}/guru/quote`)) {
-        return jsonResponse(200, {
-          ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '5.00', sufficient: true,
+      if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
+        // Insufficient balance — the honest numbers, verbatim.
+        return jsonResponse(402, {
+          ok: false, error: 'insufficient_guru_balance', requiredUsd: '0.005', balanceUsd: '0.00',
         })
       }
       if (url.startsWith(`${BASE}/support/conversations/`)) {
@@ -381,14 +384,14 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountAccountOnly(fetchMock)
     openPanel()
 
-    // No thread yet: the picker note asks for the pick first; Send stays
-    // disabled until a Guru is picked AND a question is typed.
+    // No thread yet: the default note is SILENT (de-clutter order) — the
+    // placeholder carries the pick hint; Send stays disabled until a Guru
+    // is picked AND a question is typed.
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true)
-    expect(byClass('support-guru-text').textContent).toContain('Pick a Resident Guru')
+    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).placeholder).toContain('Pick a Guru')
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
-    expect(
-      byClass('support-guru-text').textContent,
-    ).toContain('Sage picked — ask your question below')
+    // The picked state rides the button, not a sentence: "Ask Sage".
+    expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true) // no text yet
     typeInto(q('textarea.support-agent-input'), 'Unlock my bootloader?')
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(false)
@@ -412,13 +415,21 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('Unlock my bootloader?')
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
 
-    // The quote card rendered; cancelling says plainly where the message went.
+    // No confirmation gate (owner ruling 2026-12-22): the turn POST fired
+    // right after the create — and its 402 shows the balance story with
+    // the numbers verbatim, plus where the question went.
     await vi.waitFor(() => {
-      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
+      const guruPost = callsOf(fetchMock).find(
+        ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+      )
+      expect(guruPost).toBeDefined()
+      expect(bodyOf(guruPost?.[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
     })
-    ;([...byClass('support-agent-card').querySelectorAll('button')].find(
-      (b) => b.textContent === 'Cancel',
-    ) as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(byClass('support-agent-card').textContent).toContain('Insufficient GURU balance')
+    })
+    expect(byClass('support-agent-card').textContent).toContain('estimated at 0.005 USD')
+    expect(byClass('support-agent-card').textContent).toContain('your balance is 0.00 USD')
     const note = [...document.querySelectorAll('.support-note')].find((n) =>
       n.textContent!.includes('went to the human team'),
     ) as HTMLElement
@@ -426,7 +437,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(note.hidden).toBe(false)
   })
 
-  it('posts the typed TAB-1 question with the confirmed turn (message first, then the guru POST)', async () => {
+  it('posts the typed TAB-1 question with the turn — message first, then the guru POST, no gate', async () => {
     let phase = 0
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
@@ -462,19 +473,11 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountSignedIn(fetchMock)
     openPanel()
 
+    // The input froze while the turn is in flight — the held question is
+    // the one being asked (§2.2).
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'Why is my bootloader locked?')
     click('button.support-agent-send')
-    await vi.waitFor(() => {
-      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
-    })
-    // The input froze while the quote is open — the held question is the
-    // one being quoted (§2.2).
-    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).disabled).toBe(true)
-    ;([...document.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Send to Sage',
-    ) as HTMLElement).click()
-
     await vi.waitFor(() => {
       expect(callsOf(fetchMock).find(
         ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
@@ -491,7 +494,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(bodyOf(msgPost[1])).toEqual({ body: 'Why is my bootloader locked?' })
     expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
     expect(callsOf(fetchMock).indexOf(msgPost)).toBeLessThan(callsOf(fetchMock).indexOf(guruPost))
-    // The held question is consumed after the confirmed turn.
+    // The held question is consumed after the turn.
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
   })
 
@@ -511,6 +514,9 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('top up on /guru')
     })
+    // The balance rides the header (owner order 2026-12-22) — the user
+    // self-monitors.
+    expect(byClass('support-sub').textContent).toBe('GURU balance 0.00')
     const topUp = [...document.querySelectorAll('.support-agent-card a')].find(
       (a) => a.textContent === 'Top up your GURU balance →',
     ) as HTMLAnchorElement
@@ -521,7 +527,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
   it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
     await mountSignedIn(vi.fn(async () => pollResponse()))
     expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
-    expect(byClass('support-title').textContent).toBe('Resident Gurus')
+    expect(byClass('support-title').textContent).toBe('Support') // static — tabs carry the surface
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
     expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)
     // Side by side (owner order 2026-12-21): both cards share the row.
@@ -531,11 +537,12 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(cards[1].parentElement).toBe(row)
   })
 
-  it('runs a GURU-billed Sage turn: quote → consent → pending → completed receipt', async () => {
+  it('runs a GURU-billed Sage turn — NO confirmation gate: send fires it; the receipt carries the cost', async () => {
     let phase = 0
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url.endsWith(`/conversations/${CONV_ID}/guru/quote`)) {
+        // The silent balance probe (tab entry + post-turn refresh).
         return jsonResponse(200, {
           ok: true, mode: 'assisted', quoteUsd: '0.005', balanceUsd: '5.00', sufficient: true,
         })
@@ -567,20 +574,17 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountSignedIn(fetchMock)
     openPanel()
 
-    // Pick Sage, ask, send → the quote card shows the estimated charge
-    // verbatim.
+    // Owner ruling 2026-12-22: the balance rides the header (the silent
+    // probe answered at tab entry) — the user self-monitors.
+    await vi.waitFor(() => {
+      expect(byClass('support-sub').textContent).toBe('GURU balance 5.00')
+    })
+
+    // Pick Sage, ask, send → the turn FIRES — no quote card, no confirm
+    // button, nothing between the question and the thinking row.
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'How do I unlock the bootloader?')
     click('button.support-agent-send')
-    await vi.waitFor(() => {
-      expect(byClass('support-guru-title').textContent).toContain('confirm charge')
-    })
-    expect(quoteText().textContent).toContain('Estimated charge 0.005 USD')
-    expect(quoteText().textContent).toContain('GURU balance 5.00 USD')
-
-    // The turn is POSTed against the stored account; pending renders a
-    // thinking row, not a message.
-    ;([...document.querySelectorAll('button')].find((b) => b.textContent === 'Send to Sage') as HTMLElement).click()
     await vi.waitFor(() => {
       expect(document.querySelector('.support-thinking')!.textContent).toContain('Sage is thinking')
     })
@@ -589,6 +593,13 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     )
     expect(guruCall).toBeDefined()
     expect(bodyOf(guruCall?.[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
+    // The typed question posted as a visitor message right before the turn.
+    const msgPost = callsOf(fetchMock).find(
+      ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/messages`) && i?.method === 'POST',
+    )
+    expect(msgPost).toBeDefined()
+    expect(bodyOf(msgPost?.[1])).toEqual({ body: 'How do I unlock the bootloader?' })
+    expect(callsOf(fetchMock).indexOf(msgPost!)).toBeLessThan(callsOf(fetchMock).indexOf(guruCall!))
 
     // Complete: the receipt renders the charge string verbatim, and the
     // first-Sage-turn transparency note rode the thread.
@@ -633,16 +644,18 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
   })
 
-  it('degrades the Guru UI on a 404 quote (pre-BE-1 backends) and keeps the human chat', async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  it('degrades the Guru UI on a 404 turn (pre-BE-1 backends) and keeps the human chat', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url.endsWith('/guru/quote')) return jsonResponse(404, { ok: false, error: 'not_found' })
+      if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
+        return jsonResponse(404, { ok: false, error: 'not_found' })
+      }
       if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
       return jsonResponse(404, { ok: false, error: 'not_found' })
     })
     await mountSignedIn(fetchMock)
     openPanel()
-    // Picking Sage + sending hits the 404 quote → capability lost.
+    // Sending hits the 404 turn POST → capability lost.
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'hello?')
     click('button.support-agent-send')
@@ -652,7 +665,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
     // The human tab still works.
     ;([...document.querySelectorAll('.support-tab')].find((b) => b.textContent === 'Human support') as HTMLElement).click()
-    expect(byClass('support-title').textContent).toBe('Chat with the team')
+    expect(byClass('support-title').textContent).toBe('Support') // static — tabs carry the surface
     expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
   })
 
@@ -670,15 +683,20 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
     })
-    // The Elder button is hidden; Sage runs the turn — pick, then ask.
+    // The Elder button is hidden; Sage runs the turn — pick, then ask,
+    // and the turn fires with no gate.
     expect((document.querySelectorAll('.support-agent-pick-btn')[1] as HTMLElement).hidden).toBe(true)
     ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'Run my morning audit')
     click('button.support-agent-send')
     await vi.waitFor(() => {
-      expect(byClass('support-guru-title').textContent).toBe('Your plan covers this')
+      const guruPost = callsOf(fetchMock).find(
+        ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+      )
+      expect(guruPost).toBeDefined()
     })
-    expect(quoteText().textContent).toContain('Sage is running it')
+    // The plan-covered note stays (owner-ruled r.85 display).
+    expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
   })
 })
 
@@ -747,5 +765,32 @@ describe('support widget — email nudge + verify code', () => {
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain('confirmed')
     })
+  })
+
+  it('never nags while a Guru answer is the newest message (2026-12-22 amendment)', async () => {
+    const now = Math.floor(Date.now() / 1000)
+    const fetchMock = vi.fn(async () =>
+      pollResponse([
+        { id: 1, sender: 'visitor', body: 'is my phone the problem?', ts: now - 3600 },
+        {
+          id: 2, sender: 'visitor', author: 'sage',
+          guru: { name: 'Sage', status: 'complete', chargeUsd: '0.001', cachedShare: 0 },
+          body: 'Probably not the phone alone.', ts: now - 3500,
+        },
+      ]),
+    )
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-receipt')).not.toBeNull()
+    })
+    // The 60-second window is long past — but the NEWEST message is Sage's
+    // answer, so the "team looks away right now" nudge stays hidden.
+    expect((byClass('support-nudge') as HTMLDivElement).hidden).toBe(true)
   })
 })
