@@ -2,6 +2,7 @@
 // src/pages/guides/[...id].astro — render a single guide from the collection.
 import { getCollection, render } from 'astro:content'
 import Base from '../../layouts/Base.astro'
+import RootzUpsell from '../../components/RootzUpsell.astro'
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', ({ data }) => !data.draft)
@@ -85,6 +86,7 @@ const breadcrumbSchema = {
       </p>
     )}
     <Content />
+    <RootzUpsell mode="guides" />
     <script type="application/ld+json" set:html={JSON.stringify(guideSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   </div>

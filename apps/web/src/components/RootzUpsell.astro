@@ -1,0 +1,54 @@
+---
+// apps/web/src/components/RootzUpsell.astro
+// The ONE Rootz callout shared by every guide page (the [...id] wrapper)
+// and every device page (Device.astro, 837 pages) — admin handoff
+// 2026-12-22: docs/HANDOFF-2026-12-22-web-guides-rootz-upsell.md. The
+// sellable truth there was re-verified here before a word was written
+// (rule 3): prices against the LIVE /v1/billing/plans catalog + the
+// live /pricing cards (Rootz LITE $2.00 / 30 days, repriced from $2.50
+// by the 2026-12-21 owner ruling; Rootz PRO $15.00 / 365 days);
+// backups Rootz-gated per the api lane's agents.js ("Rootz LITE holds a
+// 72-hour backup window, Rootz PRO keeps backups 365 days (5 GB both
+// tiers)", encrypted on-device before upload); the harness framing
+// "open-model, on-device AI" (model families NEVER named); r.82 —
+// agent-guided rooting burns zero GURU with an active plan.
+// NOT sold here (handoff §2): done-for-you rooting (r.64, not built),
+// priority/SLA support (forbidden), discounts (dead word).
+// LAWS: zero JavaScript (content-page law — links only, no forms);
+// TIER caps + explicit decimals; dead words banned ("subscription",
+// "Nitro", "discount" — it is a plan); CTA verb "Upgrade" → /pricing.
+// Guides + device routes are English-only today — if they ever
+// localize, this copy moves into the dict system and rides the
+// `typeof en` parity gate (handoff §3).
+interface Props {
+  /** 'device' leads with the backup moment (the unlock resets the
+   *  phone); 'guides' leads with the harness + Guru pitch. */
+  mode?: 'device' | 'guides'
+}
+const { mode = 'guides' } = Astro.props
+---
+
+<section class="panel mb-6" id="rootz-upsell" aria-label="Rootz plans">
+  <h2 class="mt-0">Root with Rootz behind you</h2>
+  {
+    mode === 'device' ? (
+      <p class="muted max-w-[44rem]">
+        Unlocking factory-resets your phone. Rootz cloud backups are encrypted
+        on the device itself before upload — even we cannot read them — and hold
+        your data for 72 hours on LITE or 365 days on PRO (5 GB).
+      </p>
+    ) : (
+      <p class="muted max-w-[44rem]">
+        Root with the Android AI Harness at your side — open-model, on-device
+        AI. And with an active plan, the Resident Gurus guide the work too:
+        agent-guided rooting burns zero GURU on LITE or PRO.
+      </p>
+    )
+  }
+  <p class="muted max-w-[44rem]">
+    Rootz LITE is $2.00 / 30 days. Rootz PRO is $15.00 / 365 days. Both carry
+    the Harness and encrypted cloud backups — the strongest position you can
+    root from.
+  </p>
+  <p><a class="btn btn-primary" href="/pricing">Upgrade</a></p>
+</section>

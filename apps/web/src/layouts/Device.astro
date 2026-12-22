@@ -32,6 +32,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import Base from './Base.astro'
 import { deviceStatusLabel } from '../lib/devices.js'
+import RootzUpsell from '../components/RootzUpsell.astro'
 
 interface Props {
   device: CollectionEntry<'devices'>
@@ -297,6 +298,11 @@ const related = [
             . Read our <a href="/Magisk">Magisk profile</a> and stick to the
             official Magisk documentation for the exact steps.
           </p>
+          <p class="muted max-w-[44rem]">
+            Rootz plan holders can take this one with the{' '}
+            <a href="#rootz-upsell">Resident Gurus at their side</a> —
+            agent-guided rooting burns zero GURU with an active plan.
+          </p>
         </section>
       )
     }
@@ -350,6 +356,11 @@ const related = [
       <p>
         <a class="btn btn-primary" href="/scan">Scan your device now — free</a>
       </p>
+      <p class="muted max-w-[44rem]">
+        And before you unlock: the unlock itself factory-resets the phone —{' '}
+        <a href="#rootz-upsell">back it up with Rootz</a> first, encrypted on
+        the device before upload.
+      </p>
     </section>
 
     <nav class="panel mb-6" aria-label="Related topics">
@@ -358,6 +369,8 @@ const related = [
         {related.map((p) => <a href={p.href}>{p.label}</a>)}
       </div>
     </nav>
+
+    <RootzUpsell mode="device" />
 
     <p class="faint small max-w-[44rem]">
       Root My Android is an independent site and is not affiliated with, endorsed by,
