@@ -2212,6 +2212,22 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## Fixed on the 8dp grid (row mt-2 + the display input mt-2 under its
 ## intro line). LESSON: when porting a panel, port the SPACING TOKENS
 ## with it — margins ride sibling elements, not the classes.
+## THE COPY TOAST + THE HIDDEN-CLASS BUG (7f60ad5, CI 50994114418,
+## owner order: "add a toast... otherwise there's no way to know if
+## it even worked"): FOUR /rewards elements carried hidden as a
+## TAILWIND CLASS while the script toggles the hidden ATTRIBUTE —
+## display:none forever; the copy confirmation could NEVER appear and
+## the tests stayed green because the FIXTURE had the attribute form
+## (fixture/markup drift). Fixed to the /account attribute pattern +
+## THE TOAST: .toast in @layer components (M3-snackbar pill, bottom-
+## center, --animate-toast-in keyframe in @theme) + role=status +
+## aria-live=polite, auto-dismiss 2.5 s, success → "Invite link
+## copied.", clipboard-blocked → "Clipboard unavailable — the link is
+## shown below." + the inline link (msgClipboard ×6). Tests 338/338
+## incl. the auto-dismiss window under fake timers (bare setTimeout —
+## window.setTimeout is happy-dom's own, unfaked). LESSON: the test
+## PAGE fixture MUST mirror production markup byte-for-byte — a class-
+## vs-attribute drift ships invisible UI behind green tests.
 
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
