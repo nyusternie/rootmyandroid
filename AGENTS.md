@@ -2346,6 +2346,31 @@ SVGs are back live).
 byte-for-byte — the toast lesson), suite 352/352, astro check 0,
 styling OK, build 943 pages.
 
+**THE OWNER FOLLOW-UPS, same day — ea20973 + e8b129c (CI 51089057193
+green, live-verified):** (a) "WHAT HAPPENED TO THE GA GRAPHICS / the
+cards look completely mis-aligned" — root cause: the 12-17 makeover
+retired the raster GA badges for 56px inline SVG shields, but the
+'Lite'/'LITE' case bug kept the RETIRED 256px rasters rendering until
+the five-order fix restored the SVGs — 56px shields next to Colonel
+Su's 256px imgs = the misalignment the owner saw. FIXED PER THE OWNER
+ORDER ("generate NEW graphics, but the cards MUST be symmetrical"):
+**guardian-card-{lite,pro}.webp** — NEW canon art generated on the
+MEDIA team's dedicated NanoGPT account (green robot, ONE golden halo
+LITE / TWO stacked halos PRO, navy bg, 512x512 webp q92 = the Colonel
+Su card spec, OCR text-free) — and ALL FOUR pricing cards now render
+the SAME `<img class="app-badge">` at the same 256px: same element,
+same size, same margins. Alts rewritten x6. (b) The feature rows got
+the HANGING INDENT the owner asked for ("line-wraps INDENTED so they
+align better"): absolute checkmark + pl-[1.6rem] text — wrapped lines
+align under the text start (the Guardian page's own tier-card
+pattern), 20 rows live. The svg tier-mark branches are GONE from
+Pricing.astro (mark picked by dict badge path now). NOTE: the first
+push of this ship (ea20973) was a PARTIAL COMMIT — a bad git-add
+pathspec dropped the art + component; web.yml's cancel-in-progress
+concurrency killed its run before any deploy, the completing push
+(e8b129c) superseded it — logged in VIOLATIONS.md with the new
+post-commit completeness gate.
+
 ## THE ART IS IN — SHIPPED + LIVE (fd4da76, CI 51073996897, owner
 ## ruling: use the MEDIA team's DEDICATED NanoGPT account, "theirs is
 ## DEDICATED for this purpose"). 5 cards (4 guides + the ROOTED.

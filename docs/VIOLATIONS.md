@@ -248,3 +248,23 @@ pipeline 3230329674 all-9-green on c4104927f5.
   the attribute form as the house pattern for JS-toggled elements;
   fixture markup must be byte-mirrored, and the toast tests now assert
   the REAL DOM (the body-mounted toast), not the fixture's shape.
+
+### 2026-12-22 — the partial commit ea20973 (staging miss, caught pre-deploy)
+- **Claimed:** the commit message said the ship carried the new Guardian
+  card art, the raw sources, the prompts AND the Pricing.astro change,
+  "all four cards verified img-only in the built HTML".
+- **True:** ea20973 contained ONLY the six pricing dictionaries — a
+  typo'd `git add` pathspec (`src/i18i`) made the whole first add
+  command fail silently (the art/component files never staged), and the
+  commit was pushed without re-checking `git show --stat`.
+- **Would have caught it:** (a) post-commit `git show --stat HEAD`
+  against the intended file list before push; (b) the runner-side
+  artifact check: the dicts point at `img/brand/guardian-card-*.webp`,
+  which would 404 in the deployed state.
+- **What saved production:** web.yml's `cancel-in-progress` concurrency
+  auto-cancelled the incomplete commit's run when the completing push
+  landed ~40 s later — the broken state never built, never deployed.
+- **Gate added:** never push a multi-file ship without listing the
+  staged set first (`git show --stat HEAD` = the commit-completeness
+  check); a pathspec typo in one `git add` silently drops EVERY file
+  in that command — stage art and code in one verified add.
