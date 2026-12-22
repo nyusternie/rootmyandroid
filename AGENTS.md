@@ -2301,6 +2301,51 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## of the wrapper until the art exists (no 404ing <img> ever ships) —
 ## they re-apply the moment the top-up lands. Tests 341/341, astro
 ## check 0, styling OK, build 943 pages.
+## THE FIVE-ORDER SHIP (owner, 2026-12-22 — 42915c1, CI 51082524268
+## green 3m49s, every surface live-verified)
+
+1. **Guide "The path" → "The Path, Step by Step" + the vertical
+   timeline**: the old horizontal chip-wrap crowded 8 steps on mobile;
+   now an accent rail runs down the left with every numbered node ON
+   it (Title Case title per the order). Markup-only, zero JS.
+2. **Rootz PRO carries Recommended alongside GA PRO** (the owner said
+   "'Rootz — the Android AI Harness'" — the PRO tier got it, the GA
+   PRO parallel; the full featured treatment: accent border + primary
+   CTA + the chip). One-line flip if the owner meant both Rootz cards.
+3. **Pricing card titles carry the tiers**: Rootz LITE / Rootz PRO /
+   Guardian Angel LITE / Guardian Angel PRO, glossary-pure in ALL six
+   locales; the LITE/PRO tag lines below the titles are GONE (the
+   dict `level` field removed ×6).
+4. **Every pricing feature list is text-left** (cards stay centered).
+5. **The Upgrade CTAs funnel to the product pages — and the product
+   pages now SELL**: pricing Rootz cards → /rootz, Guardian cards →
+   /guardian-angel (the GA PRODUCT page — /guardian is the device-
+   registry app page, not a sales surface), and BOTH product pages
+   carry the SAME rails as /account (PayPal JS SDK v6 + the plan-time
+   whitelabel crypto rail + one-tap coin chips + the shared
+   DepositPanel) via the NEW shared component UpgradeRails.astro +
+   driver src/scripts/plan-rails.ts — family-scoped (rootz_lite +
+   rootz_pro on /rootz; monthly + guardian_pro on /guardian-angel).
+   ACCOUNT-ENTRY RULING upheld: the account is DISPLAYED
+   (readonly+disabled, prefilled from the store); no store → the
+   honest sign-in line; every flow reads the store, no typed path.
+   The PayPal return handler stays on /account (the api wires
+   return_url there server-side — buyers are captured + confirmed
+   there). New upgrade dict ×6 (three strings); the rails copy reuses
+   the account + pay dictionaries verbatim. /account's own rails are
+   UNTOUCHED (production-critical, test-pinned).
+
+**LIVE BUG FOUND + FIXED IN THE SAME SHIP**: the pricing mark picker
+compared `t.level === 'Lite'` against the dicts' `'LITE'` — never
+matched, so the RETIRED raster Guardian badges rendered on ALL FOUR
+cards live (caught during this build's read of Pricing.astro; the
+picker now goes by product+position — halo1/halo2/su — and the inline
+SVGs are back live).
+
+**Gates**: plan-rails 11/11 (fixture mirrors the component markup
+byte-for-byte — the toast lesson), suite 352/352, astro check 0,
+styling OK, build 943 pages.
+
 ## THE ART IS IN — SHIPPED + LIVE (fd4da76, CI 51073996897, owner
 ## ruling: use the MEDIA team's DEDICATED NanoGPT account, "theirs is
 ## DEDICATED for this purpose"). 5 cards (4 guides + the ROOTED.
