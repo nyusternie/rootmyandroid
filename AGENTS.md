@@ -1794,6 +1794,24 @@ real-hardware ceremony proof (the owner's plan'd account, chat-only) →
 then the owner's one-word CLIENT_KEY_ENFORCEMENT flip kills the legacy
 account-number connect everywhere.
 
+## PRODUCT RULING 2026-12-22 — GA IS REQUEST-DRIVEN (owner, verbatim:
+"THAT WAS ALWAYS THE POINT! WE WANT TO BE ABLE TO REQUEST ANY AND ALL
+DATA FROM THE PHONE, THAT IS THE CHIEF PURPOSE OF THE APP AND HOW IT
+WORKS AS A 'GUARDIAN ANGEL' FOR PARENTS & GUARDIANS")
+
+Guardian Angel's chief purpose = guardians REQUEST any and all data
+from the phone. The push-only GA build (grep-verified: zero inbound
+channels, outbound /v1/guardian/sync + /v1/device/audit only) was a
+stepping stone; the destination is the REQUEST-driven model: the GA
+app becomes a relay DEVICE (the Rootz RelayDaemon pattern + the client
+ceremony), the guardian's web surface is the CLIENT (relay-client.ts
+already shipped), the ops are a purpose-built READ-ONLY set (ga_apps,
+ga_messages, … — data requests, NEVER a shell), tier-gated (GA Lite =
+apps+messages ruled 2026-11-05; the Pro menu + the child-phone approval
+surface + the GA plan gate on client enroll are OPEN OWNER RULINGS —
+docs/HANDOFF-2026-12-22-GA-RELAY-RULING.md). The api lane's enroll
+route is Rootz-gated today (r.102) — GA clients need their handoff.
+
 ## CROSS-LANE DELIVERY INGESTED 2026-12-22 (late) — SECURE SYNC server
 halves LIVE (admin/api + relay lanes); OUR HALF IS THE QUEUED BUILD
 
