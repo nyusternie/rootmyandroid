@@ -562,7 +562,19 @@ image LLM itself, never composited in post (no PIL text).
   Live-verified to the buyer-approval boundary: real order create
   (guardian_pro $30/365d, real paypal.com token), honest 422 on capture
   of an unapproved order, `?paid/?cancelled` reflection + beacon
-  events. The "returns soon" line + the "no payment yet" Pricing
+  events.
+  **RAILS EVERYWHERE (owner order 2026-12-22 #5, ship 42915c1): the
+  SAME rails now ALSO run on `/rootz` and `/guardian-angel` — the new
+  shared component `src/components/UpgradeRails.astro` + driver
+  `src/scripts/plan-rails.ts` (family-scoped plan cards: rootz_lite +
+  rootz_pro on /rootz, monthly + guardian_pro on /guardian-angel;
+  PayPal JS SDK v6 top-level redirect; the plan-time whitelabel crypto
+  rail + one-tap coin chips + the shared DepositPanel; the account
+  DISPLAYED readonly from the store per the account-entry ruling, no
+  typed path; the ?paid capture handler stays on /account — the api
+  wires return_url there server-side). The /pricing Upgrade CTAs link
+  to the product pages (Rootz cards → /rootz, Guardian cards →
+  /guardian-angel). /account's own rails are UNTOUCHED. The "returns soon" line + the "no payment yet" Pricing
   footnote are DEAD in the same release. GURU is bought on `/guru`
   (owner ruling 2026-12-19); the plan-crypto entry waits for the api
   lane's plan whitelabel route (`/v1/billing/crypto/checkout` 404s),
@@ -574,7 +586,9 @@ image LLM itself, never composited in post (no PIL text).
   lane (route-table + handler comments + the create_card_checkout MCP
   tool name), repeated by the admin handoff, traced by the web lane's
   dossier and purged from all 10 admin artifacts (admin dbffdfc/d9d9cd1).
-  Cards are PayPal on /account, period. Hosted NOWPayments pages are
+  Cards are PayPal, period (on /account since 2026-12-19; the same
+  rails ALSO on /rootz + /guardian-angel since 2026-12-22 — the
+  UpgradeRails component). Hosted NOWPayments pages are
   banned outright (white-label ruling); the web surface for crypto is
   OUR deposit panel only. This extends the owner's r.4 (2026-11-28:
   "Guru Inference MUST be crypto ONLY") to the whole NOWPayments rail.
@@ -1717,6 +1731,46 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   in a later release. The app's parked-403 copy ("unpair it in account
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
+
+## SESSION STATE 2026-12-22 — SESSION END: guide art + URL split live;
+the five-order ship (guide timeline, pricing tiers+tags, LEFT-aligned
+hanging-indent features, RAILS ON /rootz + /guardian-angel); symmetric
+character-art pricing cards
+
+**Read docs/HANDOFF-2026-12-22-SESSION-END.md FIRST — the full session
+record + the next-session queue.** The session's ships, in order (all
+CI-green, live-verified, recorded in the blocks below): the guide art
+batch on the MEDIA team's DEDICATED NanoGPT account (owner ruling — the
+transient rule-11 key path: `ssh apecsdev cat
+~/.config/rootmyandroid/nanogpt.env` piped to the process env,
+gen-image.py reads NANOGPT_API_KEY BEFORE the pi store) + hero/og/
+success-frame wiring + index thumbnails; the guide URL split
+(/guide/<id> singular, /guides searchable index, one-way 301s); the
+Rootz upsell on all guides + 837 device pages; the five-order ship —
+guide "The Path, Step by Step" vertical timeline, Rootz PRO Recommended
++ tier-carrying card titles + level tags gone + LEFT-aligned features,
+Upgrade rails (PayPal + crypto) on BOTH product pages via the shared
+UpgradeRails.astro; NEW Guardian card art (guardian-card-{lite,pro}.webp,
+canon, OCR text-free) with all four pricing cards symmetric at the same
+256px img; the tier-grid alignment fix (the global stacked-panel margin
+was staggering the grid — any grid of .panels MUST carry tier-grid or
+steps-grid); the two walls of text reformatted (ledeLines +
+footnotePoints ×6, the stale checkout-locations sentence corrected).
+Test count at session end: 352/352 (31 files); build 943 pages; coverage
+ratchet unchanged (91/80). VIOLATIONS.md gained one line (the ea20973
+partial commit + the commit-completeness gate: never push a multi-file
+ship without `git show --stat HEAD` against the intended file list).
+
+**Standing queue for the next session** (nothing CI-blocking): the
+NanoGPT media-account balance watch (today's renders: 5 guide cards +
+1 re-render + 2 Guardian cards ≈ $0.29 total spend, all receipted in
+AGENTS/commit messages); GURU rail; updater; Play pre-warn; e2e
+timeout; admin rerun window; DiSoRcc #21; DE web dicts; M3 visual pass;
+api-lane display-formatted chargeUsd receipts; MR !63475 (F-Droid
+26.12.23) awaiting maintainer review + the index-deploy tripwire; the
+adb hold still live on Pixel 5 (`0C151FDD400648`, logcat busy-stream —
+owner says "release" → `adb kill-server`). The owner may want re-roll
+rounds on the new Guardian card art (one command per card).
 
 ## SESSION STATE 2026-12-21 — THE COVERAGE CAMPAIGN COMPLETE (18% → 91.87%); the all-lanes rulings EXECUTED; GURU is an open top-up; DASH retired; relay_parked closed
 
