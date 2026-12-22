@@ -2285,6 +2285,23 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## of the wrapper until the art exists (no 404ing <img> ever ships) —
 ## they re-apply the moment the top-up lands. Tests 341/341, astro
 ## check 0, styling OK, build 943 pages.
+## THE ART IS IN — SHIPPED + LIVE (fd4da76, CI 51073996897, owner
+## ruling: use the MEDIA team's DEDICATED NanoGPT account, "theirs is
+## DEDICATED for this purpose"). 5 cards (4 guides + the ROOTED.
+## success frame) via the committed batch — 4 OCR-OK first render, the
+## success card OCR-FLAGGED then cleared on a re-render (the flagged
+## original kept as a raw source); ~$0.215 total, ALL on the media
+## account (the web lane's own key stays drained, $0.0011). THE KEY
+## PATH (rule 11 compliant): gen-image.py reads NANOGPT_API_KEY from
+## the process env BEFORE the auth.json store; the launcher pipes the
+## key straight from apecsdev ~/.config/rootmyandroid/nanogpt.env —
+## never copied to this workstation, never in git. THE WIRING, all
+## live-verified: per-guide og:image into Base (guides shipped none
+## before), the hero card under the title on every guide, the success
+## frame before the upsell on procedure guides, thumbnails on the
+## /guides index cards. NEW-GUIDE LAW henceforth: every new guide
+## ships WITH its card (one og-batch-guides.txt manifest line + the
+## resumable batch) — no guide page ever renders a 404ing <img>.
 
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green

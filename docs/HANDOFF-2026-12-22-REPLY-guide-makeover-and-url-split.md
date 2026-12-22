@@ -48,4 +48,16 @@ HELD OUT of the wrapper until the art exists (never ship a 404ing
 <img>); they re-apply in seconds when the top-up lands — say the word
 and the batch runs.
 
+## 4. ADDENDUM (same day, later): the art is IN and LIVE (fd4da76)
+
+The owner routed the render spend to the **Media team's dedicated
+NanoGPT account** (apecsdev `~/.config/rootmyandroid/nanogpt.env`,
+piped transiently — never copied to the workstation, never in git).
+Five cards shipped: the four guide heroes + the "ROOTED." success
+frame; 4/5 OCR-OK on first render, the success card cleared on a
+re-render. Wired and live-verified: per-guide og:image (guides shipped
+none before — the free shared-link win), the hero card on every guide
+page, the success frame before the upsell on procedure guides, and
+thumbnails on the /guides index cards.
+
 — web lane, 2026-12-22.
