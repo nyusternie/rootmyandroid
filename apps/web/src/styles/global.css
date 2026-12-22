@@ -601,6 +601,17 @@ html[data-theme='light'] {
   .scan-alert code {
     @apply rounded-md border border-line bg-page px-[0.35rem] py-[0.1rem] font-mono text-[0.85em] text-ink;
   }
+  /* A CLI chip + its click-to-copy icon (owner order 2026-12-22): the
+     command and its icon sit inline, one tap copies. */
+  .scan-cmd {
+    @apply inline-flex items-center gap-[0.25rem];
+  }
+  .scan-alert-copy {
+    @apply inline-flex h-[1.35rem] w-[1.35rem] flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-page align-middle text-dim transition-colors hover:border-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-primary;
+  }
+  .scan-alert-copy-done {
+    @apply border-ok/60 text-ok;
+  }
   .scan-alert .scan-alert-dismiss {
     @apply mt-5 w-full;
   }

@@ -175,6 +175,51 @@ function show(el: HTMLElement, msg: string): void {
 // closes it. Reachable only on desktop WebUSB browsers, so focusing the
 // dismiss button moves keyboard focus into the dialog (a11y) with no
 // on-screen-keyboard risk.
+// A CLI command chip with its own click-to-copy icon (owner order
+// 2026-12-22): clipboard write, ✓ feedback, and the house fallback —
+// on a blocked clipboard the command text gets SELECTED so Ctrl+C
+// works (same posture as the support code row).
+function commandChip(cmd: string): HTMLSpanElement {
+  const wrap = document.createElement('span')
+  wrap.className = 'scan-cmd'
+  const code = document.createElement('code')
+  code.textContent = cmd
+  const copy = document.createElement('button')
+  copy.type = 'button'
+  copy.className = 'scan-alert-copy'
+  copy.setAttribute('aria-label', `Copy command: ${cmd}`)
+  copy.title = 'Copy'
+  const COPY_ICON =
+    '<svg viewBox="0 0 16 16" aria-hidden="true" class="h-[0.85rem] w-[0.85rem]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3.5V9A1.5 1.5 0 0 0 4 10.5h2"/></svg>'
+  copy.innerHTML = COPY_ICON
+  copy.addEventListener('click', () => {
+    void (async () => {
+      try {
+        await navigator.clipboard.writeText(cmd)
+        copy.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" class="h-[0.85rem] w-[0.85rem]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 5"/></svg>'
+        copy.classList.add('scan-alert-copy-done')
+        copy.setAttribute('aria-label', `Copied: ${cmd}`)
+        window.rmaEvent?.('scan_copy_command')
+        setTimeout(() => {
+          copy.innerHTML = COPY_ICON
+          copy.classList.remove('scan-alert-copy-done')
+          copy.setAttribute('aria-label', `Copy command: ${cmd}`)
+        }, 1600)
+      } catch {
+        // Clipboard blocked — select the visible command text instead.
+        const range = document.createRange()
+        range.selectNodeContents(code)
+        const sel = window.getSelection()
+        sel?.removeAllRanges()
+        sel?.addRange(range)
+        copy.title = 'Press Ctrl+C'
+      }
+    })()
+  })
+  wrap.append(code, copy)
+  return wrap
+}
+
 function showBusyAlert(): void {
   document.querySelector('.scan-alert-overlay')?.remove()
   const overlay = document.createElement('div')
@@ -196,16 +241,14 @@ function showBusyAlert(): void {
   card.className = 'scan-alert'
   const title = document.createElement('h2')
   title.id = 'scan-alert-title'
-  title.textContent = 'Device is busy'
+  // Owner order 2026-12-22: the BLOCKED emoji rides the title.
+  title.textContent = 'Device is busy 🛑'
   const text = document.createElement('p')
   text.append('Another browser tab or program already holds this device’s USB interface. Close it and try again. If a local ADB server is running, check with ')
-  const checkCode = document.createElement('code')
-  checkCode.textContent = 'adb devices'
-  text.append(checkCode)
+  text.append(commandChip('adb devices'))
   text.append(', stop it with ')
-  const killCode = document.createElement('code')
-  killCode.textContent = 'adb kill-server'
-  text.append(killCode, ', and retry.')
+  text.append(commandChip('adb kill-server'))
+  text.append(', and retry.')
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.className = 'btn btn-primary scan-alert-dismiss'

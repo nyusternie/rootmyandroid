@@ -296,10 +296,39 @@ describe('scan page — failure paths', () => {
     expect(overlay).not.toBeNull()
     expect(overlay.getAttribute('role')).toBe('alertdialog')
     expect(overlay.getAttribute('aria-modal')).toBe('true')
-    expect(overlay.textContent).toContain('Device is busy')
+    expect(overlay.textContent).toContain('Device is busy 🛑') // the STOP emoji (owner order 2026-12-22: 🛑 over 🚫 — halt-and-resolve, not permanent-prohibition)
     expect(overlay.textContent).toContain('adb kill-server')
     const dismiss = overlay.querySelector('.scan-alert-dismiss') as HTMLButtonElement
     expect(document.activeElement).toBe(dismiss) // focus moved into the dialog
+    // Both CLI commands carry their own click-to-copy icon; copying writes
+    // the exact command, flips the icon to the done state + the aria-label.
+    const copies = [...overlay.querySelectorAll('.scan-alert-copy')] as HTMLButtonElement[]
+    expect(copies.length).toBe(2)
+    expect(copies[0].getAttribute('aria-label')).toBe('Copy command: adb devices')
+    expect(copies[1].getAttribute('aria-label')).toBe('Copy command: adb kill-server')
+    const clip = vi.fn(async (text: string) => {
+      expect(['adb devices', 'adb kill-server']).toContain(text)
+    })
+    vi.stubGlobal('navigator', { clipboard: { writeText: clip } })
+    copies[0].click()
+    await vi.waitFor(() => {
+      expect(clip).toHaveBeenCalledWith('adb devices')
+    })
+    await vi.waitFor(() => {
+      expect(copies[0].getAttribute('aria-label')).toBe('Copied: adb devices')
+      expect(copies[0].classList.contains('scan-alert-copy-done')).toBe(true)
+    })
+    // Blocked clipboard fallback (owner-facing posture: the command text
+    // gets SELECTED so Ctrl+C works) — same house pattern as the support
+    // code row.
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn(async () => { throw new Error('denied') }) } })
+    copies[1].click()
+    await vi.waitFor(() => {
+      const sel = window.getSelection()
+      expect(sel?.toString()).toBe('adb kill-server')
+      expect(copies[1].title).toBe('Press Ctrl+C')
+    })
+    vi.unstubAllGlobals()
     dismiss.click()
     expect(document.querySelector('.scan-alert-overlay')).toBeNull()
   })
