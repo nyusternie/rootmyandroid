@@ -2229,6 +2229,32 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## PAGE fixture MUST mirror production markup byte-for-byte — a class-
 ## vs-attribute drift ships invisible UI behind green tests.
 
+## THE ROOTZ UPSELL ON ALL GUIDES + ALL 837 DEVICE PAGES — SHIPPED
+## + LIVE (42362ad, CI 50997087755; admin handoff
+## docs/HANDOFF-2026-12-22-web-guides-rootz-upsell.md in the ADMIN repo —
+## owner order: REMEMBER THE POINT IS TO UPSELL ONE OF OUR ROOTZ PLANS).
+## ONE shared src/components/RootzUpsell.astro included by BOTH
+## surfaces: mode=device (leads with the backup moment — the unlock
+## factory-resets the phone; encrypted-on-device backups, LITE 72h /
+## PRO 365d, 5 GB) and mode=guides (leads with the harness —
+## open-model on-device AI, model families never named — + the r.82
+## Guru line: agent-guided rooting burns zero GURU on an active plan).
+## PRICES verified against the LIVE catalog + live /pricing BEFORE
+## writing: Rootz LITE $2.00 / 30 days (the 2026-12-21 reprice from
+## $2.50; the r.41 AGENTS note was STALE — rule 3 caught it), Rootz
+## PRO $15.00 / 365 days. TIER caps, explicit decimals, dead words
+## banned, CTA Upgrade → /pricing. NOT sold: done-for-you rooting
+## (r.64 not built), SLA (forbidden), discounts (dead word). ZERO JS —
+## links only (both surfaces ship ld+json only). Placements: device
+## pages get the close-of-page panel + a Before-you-root backups
+## pointer + a no-recovery Guru line (same-page #rootz-upsell
+## anchors); the guides [...id] wrapper gets the end-of-guide
+## callout. En-only today (guides/device routes not in
+## LOCALIZED_ROUTES); if they localize, the copy moves to dicts and
+## rides the typeof-en parity gate. Live-verified on all 3 guides +
+## scout/redfin/blueline/panther/flame device pages. Tests 338/338,
+## astro check 0, styling OK, build 942 pages (no new routes).
+
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
 ## 3m24s, owner verdict on READY TO ROOT: "YOU DID AN AMAZING JOB"):
