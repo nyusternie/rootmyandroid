@@ -139,6 +139,7 @@ const breadcrumbSchema = {
     />
 
     {isProcedure ? (
+      <>
       <nav class="panel mb-2" aria-label="Guide path">
         {/* The step timeline (owner order 2026-12-22 #1: "The path" got a
             BETTER MAKEOVER and a BETTER TITLE, Title Case): a vertical
@@ -180,6 +181,7 @@ const breadcrumbSchema = {
           cable handy for those two windows; that&apos;s by design, so the most destructive steps stay physical.
         </p>
       </aside>
+      </>
     ) : tocHeadings.length >= 3 ? (
       <nav class="panel mb-2" aria-label="On this page">
         <h2 class="mt-0 mb-3">On this page</h2>
