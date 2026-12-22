@@ -26,8 +26,7 @@ const pricing: typeof en = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE — щит с одним нимбом',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'мес',
       features: [
@@ -45,7 +44,6 @@ const pricing: typeof en = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO — щит с двумя нимбами',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: 'год',
       features: [
@@ -66,8 +64,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — мудрый старый робот Android с посохом с эмблемой SU',
-      name: 'Rootz — the Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: 'мес',
       features: [
@@ -83,8 +80,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — мудрый старый робот Android с посохом с эмблемой SU',
-      name: 'Rootz — the Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: 'год',
       features: [
@@ -94,8 +90,8 @@ const pricing: typeof en = {
         'Сочетается с любым планом Guardian Angel — или работает сам по себе',
       ],
       ctaLabel: 'Обновить',
-      tag: null,
-      featured: false,
+      tag: 'Рекомендуем',
+      featured: true,
     },
   ],
   offerSuffix: 'Однократное обновление с ограниченным сроком — без автопродления, без сохранённой карты.',

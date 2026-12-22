@@ -32,8 +32,7 @@ const pricing: typeof en = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE — درع بهالة واحدة',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'شهر',
       features: [
@@ -51,7 +50,6 @@ const pricing: typeof en = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO — درع بهالتين',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: 'سنة',
       features: [
@@ -72,8 +70,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
-      name: 'Rootz — الـ Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: 'شهر',
       features: [
@@ -89,8 +86,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
-      name: 'Rootz — الـ Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: 'سنة',
       features: [
@@ -100,8 +96,8 @@ const pricing: typeof en = {
         'يجتمع مع أي خطة Guardian Angel — أو يعمل وحده',
       ],
       ctaLabel: 'ترقية',
-      tag: null as string | null,
-      featured: false,
+      tag: 'موصى به' as string | null,
+      featured: true,
     },
   ],
   offerSuffix:

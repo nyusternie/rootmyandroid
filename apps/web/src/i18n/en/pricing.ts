@@ -37,8 +37,7 @@ const pricing = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE — shield with one halo',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'month',
       features: [
@@ -56,7 +55,6 @@ const pricing = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO — shield with two halos',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: 'year',
       features: [
@@ -77,8 +75,7 @@ const pricing = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
-      name: 'Rootz — the Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: 'month',
       features: [
@@ -94,8 +91,7 @@ const pricing = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
-      name: 'Rootz — the Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: 'year',
       features: [
@@ -105,8 +101,8 @@ const pricing = {
         'Combines with any Guardian Angel plan — or stands alone',
       ],
       ctaLabel: 'Upgrade',
-      tag: null as string | null,
-      featured: false,
+      tag: 'Recommended' as string | null,
+      featured: true,
     },
   ],
   // Appended to every Offer's schema description (mirrors the footnote).

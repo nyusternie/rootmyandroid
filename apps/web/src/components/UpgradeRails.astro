@@ -1,0 +1,197 @@
+---
+// src/components/UpgradeRails.astro — the SHARED plan-checkout rails
+// (owner order 2026-12-22 #5: "/rootz and /guardian must ALSO have the
+// SAME upgrade rails — PayPal AND crypto — as the account page; a new
+// shared component may make sense"). ONE component, three surfaces:
+//   /account          — Account.astro keeps its own rails panel
+//                      (production-critical, test-pinned; untouched).
+//   /rootz            — family="rootz"   (rootz_lite + rootz_pro).
+//   /guardian-angel   — family="guardian" (monthly + guardian_pro).
+// The PLAN CARDS, PayPal mount, coin chips, search input, Pay button and
+// DepositPanel below are lifted 1:1 from Account.astro's rails panel —
+// same markup, same classes, same ids — so the buyer sees the SAME rails
+// everywhere. The plan + rails copy comes from the ACCOUNT dictionary
+// (same rails, same copy, zero drift); the DepositPanel copy from the
+// PAY dictionary; only the panel heading + the honest no-account line
+// are new (src/i18n/{en,zh,ru,ko,es,ar}/upgrade.ts).
+//
+// ACCOUNT-ENTRY RULING (owner, 2026-12-22): /account is the ONLY
+// account-number input sitewide. This component DISPLAYS the stored
+// account (rma.guardian.account — written only by /account) in a
+// READONLY + DISABLED input pre-populated by the script; with no stored
+// account it renders the honest sign-in line linking to /account. The
+// driver (src/scripts/plan-rails.ts) never reads this field — every
+// flow uses the stored account, so the display is fail-proof.
+//
+// The PayPal return handler (?paid/?cancelled + capture) stays on
+// /account: the api wires return_url there server-side, so a buyer who
+// starts on a product page is captured and confirmed on /account.
+import DepositPanel from './DepositPanel.astro'
+import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../i18n/i18n'
+import type enAccount from '../i18n/en/account'
+
+interface Props {
+  family: 'rootz' | 'guardian'
+}
+
+const { family } = Astro.props
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const a: typeof enAccount = d.account
+
+// Family filter (owner order #5 "respective"): the Rootz page sells the
+// Rootz term plans; the Guardian Angel page sells the Guardian plans.
+// The ids are the live catalog's (r.41): monthly = Guardian Angel LITE
+// $5/30d, guardian_pro, rootz_lite $2/30d, rootz_pro.
+const plans = a.plans.filter((p) =>
+  family === 'rootz' ? p.id.startsWith('rootz') : !p.id.startsWith('rootz'),
+)
+
+// Non-English locales carry their runtime strings as data-msg-*
+// attributes (the locale-neutral pattern); English fallbacks live in the
+// driver script. The PayPal status line and the crypto status line each
+// carry their own set.
+const checkoutMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-msg-checkout-start': a.errCheckoutStart,
+        'data-msg-sdk-load': a.errSdkLoad,
+        'data-msg-pay-unavailable': a.payUnavailable,
+        'data-msg-checkout-working': a.errCheckoutWorking,
+        'data-msg-err-no-account': d.upgrade.errNoAccount,
+      }
+const cryptoMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-msg-err-crypto-pick-plan': a.errCryptoPickPlan,
+        'data-msg-err-crypto-coin': a.errCryptoCoin,
+        'data-msg-err-crypto-working': a.errCryptoWorking,
+        'data-msg-err-crypto-invalid': a.errCryptoInvalid,
+        'data-msg-err-crypto-down': a.errCryptoDown,
+        'data-msg-err-crypto-fail': a.errCryptoFail,
+        'data-msg-msg-crypto-credited': a.msgCryptoCredited,
+        'data-msg-msg-network': a.msgNetwork,
+        'data-msg-err-no-account': d.upgrade.errNoAccount,
+      }
+---
+
+<div class="panel">
+  <h2>{d.upgrade.h2}</h2>
+
+  {/* The account DISPLAY (account-entry ruling): readonly + disabled,
+      pre-populated from the store by the script; the honest sign-in
+      line renders when no stored account exists. NEVER an input that
+      accepts typing — /account is the only entry. */}
+  <p class="small muted">{d.upgrade.accountLabel}</p>
+  <input
+    class="input mono mt-2"
+    id="rails-account"
+    type="text"
+    readonly
+    disabled
+    aria-readonly="true"
+    placeholder="—"
+  />
+  <p class="small mt-2 mb-0" id="rails-no-account" hidden>
+    {d.upgrade.noAccountPre}<a href={lp(locale, '/account')}>{d.upgrade.noAccountLink}</a>{d.upgrade.noAccountPost}
+  </p>
+
+  <p id="checkout-msg" class="small mt-3" hidden {...checkoutMsgs}></p>
+
+  {/* The plan cards — Account.astro's rails markup 1:1 (family-scoped);
+      the first family plan is checked by default (the /account default
+      is its first plan, Guardian Angel LITE). */}
+  <fieldset class="mt-3 border-0 p-0">
+    <legend class="small muted">{a.planLabel}</legend>
+    <div class="grid grid-cols-1 items-stretch gap-3 min-[720px]:grid-cols-2">
+      {plans.map((p, i) => (
+        <label
+          class:list={[
+            'relative flex h-full cursor-pointer flex-col gap-2 rounded-[0.75rem] border border-line p-4 transition-colors has-[:checked]:border-accent',
+            p.id === 'monthly' || p.id === 'guardian_pro'
+              ? 'bg-linear-to-br from-accent/15 to-raise'
+              : 'bg-linear-to-br from-ok/15 to-raise',
+          ]}
+        >
+          <span
+            class="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[0.8rem] font-bold text-on-accent opacity-0 transition-opacity has-[:checked]:opacity-100"
+          >
+            ✓
+          </span>
+          <input class="sr-only" type="radio" name="plan" value={p.id} checked={i === 0} />
+          {p.id === 'monthly' ? (
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
+              <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+              <path d="M26.5 38.5 L30.5 42.5 L38 34" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          ) : p.id === 'guardian_pro' ? (
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
+              <ellipse cx="32" cy="9" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <ellipse cx="32" cy="17" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
+              <path d="M32 27 L46 33 V43 C46 52 39.5 57 32 60 C24.5 57 18 52 18 43 V33 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>
+              <path d="M26.5 42.5 L30.5 46.5 L38 38" stroke="var(--color-ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          ) : (
+            <img
+              src="/img/brand/colonel-su-staff.webp"
+              alt=""
+              width="256"
+              height="256"
+              loading="lazy"
+              class="h-12 w-12 rounded-full"
+            />
+          )}
+          <span class="text-[1.05rem] font-bold">{p.name}</span>
+          <span class="mt-auto">
+            <span class="text-[1.5rem] font-bold">{p.sub.split('·')[0].trim()}</span>
+            <span class="muted text-[0.9rem]"> / {p.sub.split('·')[1]?.trim() ?? ''}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <p class="small muted mt-2">{a.checkoutNote}</p>
+  <div id="paypal-mount" class="mt-3"></div>
+
+  {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%
+      crypto-only, cards are the PayPal buttons above; no card language
+      here ever. The DepositPanel (address + QR + poll) is the same
+      shared component as /account, /guru and /pay. */}
+  <p class="small muted mt-3 mb-0">{a.cryptoNote}</p>
+  {/* Default coins (owner order 2026-12-20): one-tap chips for the
+      common coins — tapping a chip selects it AND starts the checkout;
+      the input below is the search for every other coin. */}
+  <div id="coin-chips" class="mt-2 flex flex-wrap gap-[0.5rem]">
+    {a.coinChips.map((c) => (
+      <button type="button" class="btn btn-sm" data-coin={c.ticker}>{c.label}</button>
+    ))}
+  </div>
+  <div class="stack mt-2">
+    <input
+      id="plan-coin-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label={a.coinSearchLabel}
+      placeholder={a.coinPlaceholder}
+    />
+    <div class="row">
+      <button type="button" class="btn" id="plan-crypto-btn">{a.cryptoBtn}</button>
+    </div>
+  </div>
+  <p id="crypto-msg" class="small mt-2 mb-0" hidden {...cryptoMsgs}></p>
+  <div class="mt-3">
+    <DepositPanel d={d.pay} />
+  </div>
+</div>
+
+<script>
+  // The product-page rails driver + the first-party analytics beacon
+  // (the funnel events — paypal_button_click, plan_crypto_checkout,
+  // checkout_paid — ride the same collector as /account's rails).
+  import '../scripts/plan-rails.ts'
+  import '../scripts/analytics.ts'
+</script>

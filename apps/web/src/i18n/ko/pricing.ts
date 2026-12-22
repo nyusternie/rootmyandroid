@@ -24,8 +24,7 @@ const pricing: typeof en = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE — 후광이 하나인 방패',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: '월',
       features: [
@@ -43,7 +42,6 @@ const pricing: typeof en = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO — 후광이 둘인 방패',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: '년',
       features: [
@@ -64,8 +62,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
-      name: 'Rootz — the Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: '월',
       features: [
@@ -81,8 +78,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
-      name: 'Rootz — the Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: '년',
       features: [
@@ -92,8 +88,8 @@ const pricing: typeof en = {
         '모든 Guardian Angel 요금제와 조합 가능 — 단독 사용도 가능',
       ],
       ctaLabel: '업그레이드',
-      tag: null,
-      featured: false,
+      tag: '추천',
+      featured: true,
     },
   ],
   offerSuffix: '기한이 있는 일회성 업그레이드 — 자동 갱신 없음, 저장된 카드 없음.',

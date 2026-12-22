@@ -26,8 +26,7 @@ const pricing: typeof en = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE —— 盾牌与一道光环',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: '月',
       features: [
@@ -45,7 +44,6 @@ const pricing: typeof en = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO —— 盾牌与两道光环',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: '年',
       features: [
@@ -66,8 +64,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
-      name: 'Rootz — the Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: '月',
       features: [
@@ -83,8 +80,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
-      name: 'Rootz — the Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: '年',
       features: [
@@ -94,8 +90,8 @@ const pricing: typeof en = {
         '可与任何 Guardian Angel 套餐组合——也可独立使用',
       ],
       ctaLabel: '升级',
-      tag: null,
-      featured: false,
+      tag: '推荐',
+      featured: true,
     },
   ],
   offerSuffix: '一次性、有期限的升级——不自动续费，不保存银行卡。',

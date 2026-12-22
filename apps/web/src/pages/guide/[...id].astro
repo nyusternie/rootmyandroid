@@ -140,22 +140,26 @@ const breadcrumbSchema = {
 
     {isProcedure ? (
       <nav class="panel mb-2" aria-label="Guide path">
-        <h2 class="mt-0 mb-3">The path</h2>
-        <ol class="m-0 list-none flex flex-wrap items-center gap-x-2 gap-y-3 p-0">
-          {stepHeadings.map((h, i) => (
-            <li class="flex items-center gap-2">
+        {/* The step timeline (owner order 2026-12-22 #1: "The path" got a
+            BETTER MAKEOVER and a BETTER TITLE, Title Case): a vertical
+            timeline — the accent rail runs down the left, every numbered
+            node sits ON it, the step titles carry medium weight. The old
+            horizontal chip-wrap crowded on mobile with 8 steps; the rail
+            reads top-to-bottom like the guide itself. Zero JS (the
+            content-page law), pure utilities + tokens (rule 7). */}
+        <h2 class="mt-0 mb-4">The Path, Step by Step</h2>
+        <ol class="relative m-0 list-none space-y-4 border-l border-line p-0 pl-6">
+          {stepHeadings.map((h) => (
+            <li class="relative">
               <span
-                class="inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/10 font-bold text-accent"
+                class="absolute -left-[2.5rem] top-[0.1rem] inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-full border border-accent/50 bg-raise font-bold text-accent"
                 aria-hidden="true"
               >
                 {stepNumberOf(h.text)}
               </span>
-              <a class="text-dim underline-offset-2 hover:text-ink hover:underline" href={`#${h.slug}`}>
+              <a class="text-dim font-medium underline-offset-2 hover:text-ink hover:underline" href={`#${h.slug}`}>
                 {h.text.replace(/^Step \d+ — /, '')}
               </a>
-              {i < stepHeadings.length - 1 && (
-                <span class="text-faint" aria-hidden="true">→</span>
-              )}
             </li>
           ))}
         </ol>

@@ -35,12 +35,16 @@ import ruDownload from './ru/download'
 import koDownload from './ko/download'
 import enAccount from './en/account'
 import enRewards from './en/rewards'
+import enUpgrade from './en/upgrade'
 import zhAccount from './zh/account'
 import zhRewards from './zh/rewards'
+import zhUpgrade from './zh/upgrade'
 import ruAccount from './ru/account'
 import ruRewards from './ru/rewards'
+import ruUpgrade from './ru/upgrade'
 import koAccount from './ko/account'
 import koRewards from './ko/rewards'
+import koUpgrade from './ko/upgrade'
 import enPay from './en/pay'
 import zhPay from './zh/pay'
 import ruPay from './ru/pay'
@@ -57,6 +61,7 @@ import esRootz from './es/rootz'
 import esDownload from './es/download'
 import esAccount from './es/account'
 import esRewards from './es/rewards'
+import esUpgrade from './es/upgrade'
 import esPay from './es/pay'
 import esGuru from './es/guru'
 import arCommon from './ar/common'
@@ -67,6 +72,7 @@ import arRootz from './ar/rootz'
 import arDownload from './ar/download'
 import arAccount from './ar/account'
 import arRewards from './ar/rewards'
+import arUpgrade from './ar/upgrade'
 import arPay from './ar/pay'
 import arGuru from './ar/guru'
 
@@ -118,12 +124,12 @@ export const OG_LOCALES: Record<Locale, string> = {
 export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/pay', '/guru', '/rewards']
 
 const DICTS = {
-  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, rewards: enRewards, pay: enPay, guru: enGuru },
-  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, rewards: zhRewards, pay: zhPay, guru: zhGuru },
-  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, rewards: ruRewards, pay: ruPay, guru: ruGuru },
-  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, rewards: koRewards, pay: koPay, guru: koGuru },
-  es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, rewards: esRewards, pay: esPay, guru: esGuru },
-  ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, rewards: arRewards, pay: arPay, guru: arGuru },
+  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, rewards: enRewards, upgrade: enUpgrade, pay: enPay, guru: enGuru },
+  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, rewards: zhRewards, upgrade: zhUpgrade, pay: zhPay, guru: zhGuru },
+  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, rewards: ruRewards, upgrade: ruUpgrade, pay: ruPay, guru: ruGuru },
+  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, rewards: koRewards, upgrade: koUpgrade, pay: koPay, guru: koGuru },
+  es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, rewards: esRewards, upgrade: esUpgrade, pay: esPay, guru: esGuru },
+  ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, rewards: arRewards, upgrade: arUpgrade, pay: arPay, guru: arGuru },
 }
 
 export function localeOf(currentLocale: string | undefined): Locale {

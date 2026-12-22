@@ -11,6 +11,7 @@
 // all three in sync. FAQ entries render visibly below AND feed the FAQPage
 // JSON-LD — the two stay text-identical per locale.
 import Base from '../../layouts/Base.astro'
+import UpgradeRails from '../UpgradeRails.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -107,6 +108,14 @@ const appSchema = {
     <p class="muted mt-5">
       {d.guardian.plansNoteBefore}<a href={lp(locale, '/pricing')}>{d.guardian.plansNoteLink}</a>{d.guardian.plansNoteEnd}
     </p>
+  </section>
+
+  {/* Owner order 2026-12-22 #5: the SAME upgrade rails as /account —
+      PayPal + crypto — right here on the product page (family-scoped:
+      monthly = Guardian Angel LITE + guardian_pro). Shared component:
+      UpgradeRails.astro. */}
+  <section class="container pb-8">
+    <UpgradeRails family="guardian" />
   </section>
 
   <section class="container pb-8">

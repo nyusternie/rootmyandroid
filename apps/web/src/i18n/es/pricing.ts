@@ -35,8 +35,7 @@ const pricing: typeof en = {
     {
       badge: '/img/badge-guardian-lite.webp',
       alt: 'Guardian Angel LITE — escudo con un halo',
-      name: 'Guardian Angel',
-      level: 'LITE',
+      name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'mes',
       features: [
@@ -54,7 +53,6 @@ const pricing: typeof en = {
       badge: '/img/badge-guardian-pro.webp',
       alt: 'Guardian Angel PRO — escudo con dos halos',
       name: 'Guardian Angel PRO',
-      level: 'PRO',
       price: '$30.00',
       per: 'año',
       features: [
@@ -75,8 +73,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — robot android anciano y sabio con un báculo que lleva el emblema SU',
-      name: 'Rootz — el Android AI Harness',
-      level: 'LITE',
+      name: 'Rootz LITE',
       price: '$2.00',
       per: 'mes',
       features: [
@@ -92,8 +89,7 @@ const pricing: typeof en = {
     {
       badge: '/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — robot android anciano y sabio con un báculo que lleva el emblema SU',
-      name: 'Rootz — el Android AI Harness',
-      level: 'PRO',
+      name: 'Rootz PRO',
       price: '$15.00',
       per: 'año',
       features: [
@@ -103,8 +99,8 @@ const pricing: typeof en = {
         'Se combina con cualquier plan Guardian Angel — o va solo',
       ],
       ctaLabel: 'Mejorar',
-      tag: null as string | null,
-      featured: false,
+      tag: 'Recomendado' as string | null,
+      featured: true,
     },
   ],
   offerSuffix:
