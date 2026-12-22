@@ -2205,6 +2205,13 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## their T+24h scan review or capped rows / credited amount + date),
 ## masked accounts only, µGURU strings. Tests 337/337, astro check 0,
 ## styling OK, build 942 pages, live-verified incl. the AR labels.
+## SPACING FIX same day (09da87a, CI 50992133289): the owner caught the
+## Copy-invite button flush against the balance card — the /account
+## card's gap rides the earned line's mb-2, but this panel folded both
+## values into .balance (no bottom margin) and the row had NO token.
+## Fixed on the 8dp grid (row mt-2 + the display input mt-2 under its
+## intro line). LESSON: when porting a panel, port the SPACING TOKENS
+## with it — margins ride sibling elements, not the classes.
 
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
