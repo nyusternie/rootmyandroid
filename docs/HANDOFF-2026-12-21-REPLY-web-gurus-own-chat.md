@@ -94,3 +94,25 @@ card, the fresh-thread create-with-body + honest cancel note, the
 message-then-turn wire order, the zero-balance CTA) · `astro check`
 **0 errors** · the rule-7/14 styling gate **OK**. Web CI ran on the
 push (see the repo run for the deploy).
+
+---
+
+## ADDENDUM 2026-12-22 — the flow you specced has since been REWORKED by
+## owner orders (same-evening). For your lane's contract docs:
+
+1. **The per-turn quote + consent gate is DEAD** (owner: "I DON'T THINK
+   IT'S A GOOD UX TO ASK FOR CONFIRMATION BEFORE EVERY GURU ENGAGEMENT").
+   Send now posts the question + fires the turn directly. Your §2.2
+   ordering analysis stays historically true; the shipped flow is:
+   pick → ask → run. The never-charging quote wire is still used —
+   silently — for the AUTOMATED collapse (r.85), the zero-balance CTA,
+   and the header balance display.
+2. **The GURU balance rides the panel header** + each response keeps its
+   verbatim-charge receipt (the primary transparency) — "the user can
+   monitor for themselves". A display-formatted `chargeUsd` remains an
+   api-lane ask (micro-charges show wire-verbatim decimals).
+3. **The panel is now a full-height right drawer that pushes the page**
+   (console-style), a full-screen mobile sheet — plus the de-clutter
+   package (static header, silent notes, single-line Guru cards,
+   stateful Ask button, one-line save-code, nudge-never-after-a-Guru-
+   answer). Full brief: docs/HANDOFF-2026-12-22-WIDGET-REWORK.md.

@@ -2124,11 +2124,10 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## styling gate OK. The reply to the admin lane:
 ## docs/HANDOFF-2026-12-21-REPLY-web-gurus-own-chat.md.
 
-## THE WIDGET REWORK (2026-12-22, LOCAL — HELD FOR THE CI WINDOW:
-## the api lane's run 50936942037 was in_progress at freeze; push waits
-## for the owner's idle-confirmation; all gates passed locally: vitest
-## 325/325, astro check 0, styling OK, build green). Three owner orders,
-## one package: (1) THE CONSOLE DOCK — the support panel is now a
+## THE WIDGET REWORK — SHIPPED + DEPLOYED + LIVE-VERIFIED (2026-12-22,
+## e6d6cfa, Web CI 50943798416 green 3m12s; owner verdict: "PERFECT!";
+## full brief: docs/HANDOFF-2026-12-22-WIDGET-REWORK.md). Three owner
+## orders, one package: (1) THE CONSOLE DOCK — the support panel is now a
 ## full-height right drawer (100dvh, w-min(24rem,100vw)) that PUSHES the
 ## page body (margin-right transition) — DevTools-style; mobile = a
 ## full-screen sheet with safe-area bottom padding; NO auto-focus on open
@@ -2149,7 +2148,13 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## (un-quieted); the 402 shows requiredUsd/balanceUsd + the /guru link.
 ## The silent quote probe stays (mode collapse r.85 + zero-CTA + balance).
 ## Tests: 19 in the support suite (the quote-card tests became direct-
-## fire + 402 + balance-header tests).
+## fire + 402 + balance-header tests). Live-verified in the deployed
+## bundle: the dock CSS + body-push rule, the dock class wiring, the
+## placeholder, the Ask-${name} button, the GURU-balance header, the
+## one-line save-code, the went-to-team note, the static header. OPEN:
+## the api-lane ask (display-formatted chargeUsd — the 8-decimal
+## receipt), the owner's on-device mobile eyeball, the ar-page RTL
+## visual pass.
 
 ## SESSION STATE 2026-12-21 — END (the localization-to-release
 ## session). READ docs/HANDOFF-2026-12-21-SESSION-END.md FIRST — it is
