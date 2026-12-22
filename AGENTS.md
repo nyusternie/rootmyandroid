@@ -2371,6 +2371,25 @@ concurrency killed its run before any deploy, the completing push
 (e8b129c) superseded it — logged in VIOLATIONS.md with the new
 post-commit completeness gate.
 
+**ROUND 3, same day — d3f260e (CI 51092841610 green, live-verified):**
+(a) "ROOTZ LITE IS HIGHER" — the owner blamed the Recommended tag, but
+the real cause was the GLOBAL STACKED-PANEL MARGIN: `.panel + .panel`
+carries mt-[1.25rem], and INSIDE a grid it lands on every card after
+the first — Rootz PRO, GA LITE and GA PRO each got 20px of top margin
+in their grid cells while card 1 (Rootz LITE) had none. The structural
+override (`.tier-grid .panel + .panel { mt-0 }`) has existed since the
+tier-grid rule was written; the pricing grid simply never carried the
+class. FIX: the grid now rides `tier-grid` — all four cards
+top-aligned identically, zero new CSS. LAW: any grid of `.panel`s must
+carry `tier-grid` (or `steps-grid`) or the sibling margin will stagger
+it. (b) BOTH WALLS OF TEXT REFORMATTED (owner order): the pricing hero
+lede is now `ledeLines` — three short stacked lines ×6 locales; the
+footnote is now `footnotePoints` — a left-aligned list of five short
+hanging-indent bullet rows ×6 (the feature-row pattern). The stale
+"card checkout runs on the account page" sentence was corrected inside
+the reformat: checkout runs on the Rootz, Guardian Angel, and account
+pages (true since the rails-everywhere ship this morning).
+
 ## THE ART IS IN — SHIPPED + LIVE (fd4da76, CI 51073996897, owner
 ## ruling: use the MEDIA team's DEDICATED NanoGPT account, "theirs is
 ## DEDICATED for this purpose"). 5 cards (4 guides + the ROOTED.
