@@ -72,3 +72,16 @@ GET /v1/referrals/{account_number}
 - If you prefer the route under `/v1/accounts/{n}/referrals`, that works
   for us — say so and we will point the client there instead.
 - The bind route (`POST /v1/referral/bind`) is untouched and stays as-is.
+
+---
+## CLOSE-OUT (2026-12-22): the route is LIVE — this ask is answered
+
+The api lane shipped `GET /v1/referrals/{n}` (their commit ff0ff44,
+run 50986330908, deployed 06:07Z; their as-built lives in THEIR repo:
+docs/HANDOFF-2026-12-22-api-referral-history-route.md — the real r.79
+milestone slate: scan/monthly/guardian_pro/rootz_pro/rootz_lite, with
+the three-state null semantics). The web side is aligned + live
+(commit e26b9f9): /rewards renders REAL production rows — masked
+accounts, bind dates, three-state milestones ("credit pending" for
+reached-but-uncredited, per their T+24h scan review window), unknown
+keys verbatim. Nothing in this ask remains open.

@@ -8,6 +8,20 @@ description: Root My Android brand canon for generated imagery — palette, the 
 Engine: the workspace-level `image-generation` skill provides `gen-image.py`, verified
 nano-gpt model roster, and QA doctrine. This file is the PROJECT layer: what to draw.
 
+**Engine routing (owner ruling 2026-12-22):** brand/site art renders on the
+MEDIA team's DEDICATED NanoGPT account — the key lives at
+`apecsdev:~/.config/rootmyandroid/nanogpt.env` (rule 11 location, mode 600).
+`apps/web/tools/gen-image.py` reads `NANOGPT_API_KEY` from the process env
+BEFORE the pi auth store; the sanctioned invocation pipes the key from the
+VM (`ssh apecsdev cat ~/.config/rootmyandroid/nanogpt.env | launcher`) —
+never copied to the workstation, never on disk, never in git. The web lane's
+own pi-login key measured $0.0011 on 2026-12-22 (drained by a probe render)
+and is NOT the art budget. Model note: the roster lists
+`gemini-3-pro-image-preview` but the /images/generations endpoint 400s on
+it (measured 2026-12-22) — renders run on the default
+`google/gemini-nano-banana-3`, the same Gemini-3 image family ($0.036
+per 1200x630 card).
+
 ## Brand tokens (owner-set, 2026-11-04)
 
 - **Robot body: ANDROID GREEN `#3DDC84`** — owner: "ALL ROBOTS GREEN! THAT IS ANDROID!"
@@ -65,6 +79,8 @@ nano-gpt model roster, and QA doctrine. This file is the PROJECT layer: what to 
 | `public/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
 | `public/img/brand/{sage,the-elder}.webp` | 512x512 | webp q88 | square persona prompt → resize |
 | `public/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) |
+| `public/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |
+| `public/img/guides/rooted-success.png` | 1200x630 | PNG | the fixed success-state card ("ROOTED." + the robot triumphant) — `og-guide-success-prompt.txt`, same batch; renders before the upsell on procedure guides. MEASURED LESSON: the first render OCR-FLAGGED (no URL read) — a re-render cleared it; an OCR-FLAG is a re-render/review gate, never ship it uncleared |
 
 - Source arts (jpg) for every published raster live in `apps/web/tools/assets/` — commit
   them so derivatives/reruns are free. Fallback local compositor: `apps/web/tools/gen-og-image.py`
@@ -74,7 +90,10 @@ nano-gpt model roster, and QA doctrine. This file is the PROJECT layer: what to 
 
 ## Ship procedure
 
-Branch → commit → push → PR → CI green → merge → verify live (sha256 hash-compare each
-asset, expect 200 + MATCH) → report ALL links (canonical + variants) and per-image costs.
+Web lane standing flow (amended 2026-12-22 — the PR/branch step is gone; the
+repo ships master-push + Web CI): commit → push master → CI green → verify
+live (sha256 hash-compare each asset, expect 200 + MATCH) → report ALL
+links (canonical + variants) and per-image costs. The owner reviews every
+art-bearing page live; a re-roll is one batch command per card.
 Open question parked: `/rootz` page art (`hero.webp`, roots+padlock) — topical exception,
 owner has not called it.

@@ -39,11 +39,23 @@ records the correction.
 ## Verified live (deployed HTML)
 
 `id="rootz-upsell"` + "Root with Rootz behind you" + the /pricing CTA on
-/guides/what-is-rooting, /guides/check-bootloader-status,
-/guides/what-is-logcat, /device/scout, /device/redfin,
-/device/blueline, /device/panther, /device/flame — and both surfaces
-still ship ZERO executable scripts (ld+json only — the content-page
-law).
+the guide pages (what-is-rooting, check-bootloader-status,
+what-is-logcat), /device/scout, /device/redfin, /device/blueline,
+/device/panther, /device/flame — and both surfaces still ship ZERO
+executable scripts (ld+json only — the content-page law).
+
+## ADDENDUM (same day, later): the guide URL split re-based the links
+
+The owner's same-day ruling moved individual guides to
+`/guide/<id>` (singular — the `/device` pattern) with `/guides` as
+the searchable index and one-way 301s on the old URLs; the live
+verification above ran against the pre-split URLs. The upsell is
+unaffected: it rides the `[...id]` wrapper wherever it lives, the
+device-page placements + anchors are untouched, and the guide pages
+at their new `/guide/<id>` routes carry the callout live (verified in
+the same day's split ship). The post-split, post-art state of the
+full guide surface is recorded in
+`HANDOFF-2026-12-22-REPLY-guide-makeover-and-url-split.md`.
 
 ## Notes for your lane
 

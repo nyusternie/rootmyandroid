@@ -170,9 +170,25 @@ testTimeout; rerun-failed-job is the interim recovery.
    not reappear on later page loads, which static HTML + CSS alone cannot
    do; the banner therefore renders ONLY on the JS-shipping pages — /,
    /account, /audit, /pay, /scan — via Base.astro's `banner` prop).
+   A SECOND sanctioned exception (owner ruling 2026-12-22): the
+   `/guides` INDEX ships a search filter (the owner ordered it "a
+   searchable index of ALL guides") — the complete static card list
+   renders unfiltered without JS; `src/scripts/guides-index.ts` is the
+   progressive-enhancement filter (individual guide pages at
+   `/guide/<id>` stay zero-JS).
 5. **Guides are Astro content collections** (`src/content/guides/*.md`, schema
    in `src/content.config.ts`). Real, device-accurate content only — per the
    no-guessing rule, do not invent device behavior.
+   **URL split (owner ruling 2026-12-22):** individual guides serve
+   from `/guide/<id>` SINGULAR (the `/device/<id>` pattern);
+   `/guides` is the searchable index. One-way 301s in
+   `public/_redirects` (`/guides/:id` → `/guide/:id`, incl. the `.md`
+   agent endpoint; bare `/guide` → `/guides`). Every guide ships WITH
+   its hero card (`public/img/guides/<id>.png` + the ROOTED. success
+   frame on procedure guides — see the brand-image skill's asset
+   table); a new guide = one `og-batch-guides.txt` manifest line +
+   `tools/assets/og-guide-batch.sh` (resumable, OCR-verified) — no
+   guide page ever renders a 404ing image.
    **App detail pages** (`/app/<package>`, `src/content/apps/*.md`, shell
    `src/layouts/AppDetail.astro`) are a store-style listing per Android
    package: `/app/com.topjohnwu.magisk` answers the package-name query while
