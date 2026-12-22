@@ -759,4 +759,41 @@ export const en = {
   am_own_app: 'This is the Root My Android app itself.',
   am_system_no_uninstall:
     'System apps cannot be uninstalled from here; “Open system App Info” shows every option the OS offers.',
+  hub_clients_name: 'Sync clients',
+  hub_clients_desc:
+    'Approve or deny every client that wants to sync with this device — the decision is made here, on the phone.',
+  clients_title: 'Sync clients',
+  clients_intro:
+    'Every client that wants to sync with this device asks here first. Nothing bridges without your approval on this phone.',
+  clients_unavailable_title: 'rootzd unreachable',
+  clients_state: 'State',
+  clients_loading: 'Reading the client list from rootzd…',
+  clients_unavailable:
+    'rootzd did not answer. Is the daemon running and root enabled?',
+  clients_pending_title: 'Waiting for your approval',
+  clients_pending_empty: 'No clients are waiting right now.',
+  clients_known_title: 'Approved clients',
+  clients_known_empty: 'No clients are approved yet.',
+  clients_name: 'Client',
+  clients_type: 'Type',
+  clients_id: 'Key id',
+  clients_left: 'You have',
+  clients_left_val: '{n}s to decide (then it fails closed)',
+  clients_approve: 'Approve',
+  clients_deny: 'Deny',
+  clients_working: 'Working…',
+  clients_prompt_every: 'Prompt on every connect',
+  clients_prompt_every_desc:
+    'Default: only NEW clients prompt — approved ones reconnect silently. Armed: every connect asks you again, even approved clients.',
+  clients_on: 'ON',
+  clients_off: 'OFF',
+  clients_prompt_arm: 'Require approval on every connect',
+  clients_prompt_restore: 'Restore default (new clients only)',
+  clients_forget: 'Forget all clients',
+  clients_approve_sheet_title: 'Approve this client?',
+  clients_approve_sheet_msg:
+    'Approving lets this client sync without asking again — until you forget all clients. Deny just closes this ask; it can ask again after a short cooldown.',
+  clients_forget_sheet_title: 'Forget every approved client?',
+  clients_forget_sheet_msg:
+    'Every approved client is wiped and every pending ask is denied. Each client will have to be approved again on its next connect.',
 };

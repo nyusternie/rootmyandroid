@@ -81,6 +81,7 @@ class MainActivity : AppCompatActivity() {
     // instruction the 409 park used to give.
     private lateinit var relaySwitch: MaterialButton
     private lateinit var relayClients: MaterialButton
+    private lateinit var relayPromptMode: MaterialButton
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
@@ -289,6 +290,15 @@ class MainActivity : AppCompatActivity() {
      * with the consequence named — every approved sync client is
      * forgotten and must be re-approved on its next connect.
      */
+    /** The strict-policy button label — always the LIVE pref state,
+     * never a cached guess (the daemon is the source; unpaired shows the
+     * app-default OFF). */
+    private fun refreshPromptModeButton() {
+        val on = RelayDaemon.activeInstance?.promptEveryConnect() ?: false
+        relayPromptMode.text =
+            if (on) "Prompt on every connect: ON" else "Prompt on every connect: OFF"
+    }
+
     private fun confirmForgetClients() {
         val daemon = RelayDaemon.activeInstance
         val known = daemon?.knownClientCount() ?: 0
@@ -433,6 +443,8 @@ class MainActivity : AppCompatActivity() {
         // Sync-clients rides the same rule: the ceremony only runs once
         // the relay daemon is on an account.
         relayClients.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        relayPromptMode.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        refreshPromptModeButton()
         accountCell.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.text = saved?.let { "Account: " + formatAccount(it) }.orEmpty()
         accountSetupDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
@@ -771,6 +783,17 @@ class MainActivity : AppCompatActivity() {
             text = "Forget Sync Clients"
             textSize = 14f
         }
+        // The strict prompt policy (owner ruling 2026-12-22): armed = even
+        // APPROVED clients re-ask on every connect; default = only new
+        // clients prompt. One tap toggles; the label shows the live state.
+        relayPromptMode = MaterialButton(
+            this,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle,
+        ).apply {
+            text = "Prompt on every connect: …"
+            textSize = 14f
+        }
         step3State = stepState()
         // LARGE account display in the SETUP card (owner ruling 2026-12-01,
         // third round: the header carries the small account line; the
@@ -793,6 +816,7 @@ class MainActivity : AppCompatActivity() {
             relayDisconnect,
             relaySwitch,
             relayClients,
+            relayPromptMode,
         )
 
         // Section 3 — WIRELESS ADB PAIRING (device setup, not control):
@@ -967,6 +991,21 @@ class MainActivity : AppCompatActivity() {
         // there; here they survive — only filesDir/relay moves).
         relaySwitch.setOnClickListener { confirmSwitchAccount() }
         relayClients.setOnClickListener { confirmForgetClients() }
+        relayPromptMode.setOnClickListener {
+            // The toggle is reversible + non-destructive — direct action,
+            // the daemon reads the pref at ceremony time (no restart).
+            val daemon = RelayDaemon.activeInstance
+            val next = !(daemon?.promptEveryConnect() ?: false)
+            daemon?.setPromptEveryConnect(next)
+            refreshPromptModeButton()
+            RelayBus.set(
+                if (next) {
+                    "sync policy: EVERY connect asks for approval — even approved clients"
+                } else {
+                    "sync policy: only new clients ask (default)"
+                },
+            )
+        }
         // The daemon lives in RelayService (reboot survival); its status
         // reaches this card through RelayBus. Adding the listener delivers
         // the current line immediately, so a running lane paints as "up".

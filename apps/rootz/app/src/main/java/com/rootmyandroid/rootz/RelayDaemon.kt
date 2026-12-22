@@ -714,7 +714,10 @@ internal class RelayDaemon(
 
     /** approve_request arrived. KNOWN client → approve immediately
      *  (silent reconnect — trust was already extended); NEW client →
-     *  hold PENDING + the notification with Approve/Deny actions. */
+     *  hold PENDING + the notification with Approve/Deny actions.
+     *  STRICT policy (owner ruling 2026-12-22): when the holder armed
+     *  "prompt on every connect", even KNOWN clients re-ask — no silent
+     *  fast path. */
     private fun onApproveRequest(text: String) {
         val frame = try {
             JSONObject(text)
@@ -726,7 +729,7 @@ internal class RelayDaemon(
         if (!Regex("^[0-9a-f]{64}$").matches(clientId)) return
         val name = frame.optString("client_name", "unknown client")
         val type = frame.optString("client_type", "unknown")
-        if (knownClients.containsKey(clientId)) {
+        if (knownClients.containsKey(clientId) && !promptEveryConnect()) {
             sendClientResult(clientId, true)
             onReceipt("✓ sync client ${clientId.take(8)}… reconnected (already approved)")
             return
@@ -798,6 +801,23 @@ internal class RelayDaemon(
 
     /** The approved-client count for the UI row. */
     fun knownClientCount(): Int = knownClients.size
+
+    /** The strict prompt policy (owner ruling 2026-12-22): default OFF —
+     *  known clients reconnect silently; ON = every connect re-asks the
+     *  holder, even approved clients. App-private prefs, read at ceremony
+     *  time so the toggle is instant (no daemon restart). */
+    fun promptEveryConnect(): Boolean =
+        context.getSharedPreferences("relay", Context.MODE_PRIVATE)
+            .getBoolean("prompt_every_connect", false)
+
+    fun setPromptEveryConnect(every: Boolean) {
+        context.getSharedPreferences("relay", Context.MODE_PRIVATE)
+            .edit().putBoolean("prompt_every_connect", every).apply()
+        onReceipt(
+            if (every) "! sync policy: every connect now asks for approval"
+            else "! sync policy: only new clients ask (default)"
+        )
+    }
 
     private fun clientsFile(): File = File(File(context.filesDir, "relay"), "clients.json")
 

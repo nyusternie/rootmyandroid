@@ -49,6 +49,7 @@ import {
   parseReferralFields,
   shareSheetMessage,
   maskAccountTail,
+  parseRootzdClients,
   parseRootzdMarriage,
   parseRootzdSwitchOutcome,
   backupExpiryHoursLeft,
@@ -967,6 +968,48 @@ test('maskAccountTail masks all but the last group', () => {
   expect(maskAccountTail('2610495395410159')).toBe('•••• •••• •••• 0159');
   expect(maskAccountTail('123456789012345')).toBe(''); // 15 digits — never a partial mask
   expect(maskAccountTail('')).toBe('');
+});
+
+test('parseRootzdClients reads the ceremony summary — policy, known, pending, fail-closed', () => {
+  // The daemon's exact wire (pending_summary): OK head carries the count
+  // + the prompt policy; rows are known/pending with the notice id.
+  const list = [
+    'OK 2 known, prompt every connect',
+    'known ab12cd34 — Laptop browser (web) since 1766491234',
+    'no clients waiting for approval',
+  ].join('\n');
+  expect(parseRootzdClients(list)).toEqual({
+    ok: true,
+    everyPrompt: true,
+    known: [{ id: 'ab12cd34', name: 'Laptop browser', type: 'web', since: 1766491234 }],
+    pending: [],
+  });
+
+  const pending = [
+    'OK 1 known, prompt new clients',
+    'known ab12cd34 — K (web) since 42',
+    '1 client(s) waiting:',
+    'pending ef567890 — Stranger (web) 42s left',
+  ].join('\n');
+  const parsed = parseRootzdClients(pending);
+  expect(parsed.ok).toBe(true);
+  expect(parsed.everyPrompt).toBe(false);
+  expect(parsed.known).toEqual([{ id: 'ab12cd34', name: 'K', type: 'web', since: 42 }]);
+  expect(parsed.pending).toEqual([{ id: 'ef567890', name: 'Stranger', type: 'web', leftSec: 42 }]);
+
+  // Fail-closed: any non-OK first line is the honest unavailable state —
+  // never a guessed list (the daemon's ERR reaches the user verbatim).
+  const bad = parseRootzdClients('ERR daemon not reachable');
+  expect(bad.ok).toBe(false);
+  expect(bad.known).toEqual([]);
+  expect(bad.pending).toEqual([]);
+  expect(bad.raw).toBe('ERR daemon not reachable');
+
+  // Forward-compat: unknown trailing lines are ignored, never fatal.
+  const future = parseRootzdClients('OK 0 known, prompt new clients\nsome future field\n');
+  expect(future.ok).toBe(true);
+  expect(future.known).toEqual([]);
+  expect(future.pending).toEqual([]);
 });
 
 test('parseRootzdMarriage reads the marker + device_id, fail-closed', () => {

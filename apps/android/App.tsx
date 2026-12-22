@@ -202,6 +202,7 @@ import { PrivacyLockdownScreen } from './screens/PrivacyLockdownScreen';
 import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
+import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountPanels, BackupsPanels, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
@@ -677,6 +678,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'trackers' && (
             <TrackersScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'clients' && (
+            <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'cleanup' && (
             <CleanupScreen onBack={() => setDeviceScreen('hub')} />

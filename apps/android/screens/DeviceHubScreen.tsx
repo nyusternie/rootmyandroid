@@ -200,6 +200,16 @@ export function DeviceHubScreen({
           <View className="mt-2">
             <GhostButton label={t('hub_switch_button')} onPress={() => setSheetOpen(true)} />
           </View>
+          {/* The secure-sync client ceremony (owner orders 2026-12-22):
+              the on-phone TAP UI — root tier, same lane as the marriage
+              panel above. */}
+          <View className="mt-2">
+            <ToolRow
+              name={t('hub_clients_name')}
+              desc={t('hub_clients_desc')}
+              onPress={() => onOpen('clients')}
+            />
+          </View>
         </Panel>
       ) : null}
       <Panel title={t('hub_panel_apps')}>

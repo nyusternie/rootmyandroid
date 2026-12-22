@@ -746,4 +746,41 @@ export const ar: typeof en = {
   am_own_app: 'هذا هو تطبيق Root My Android نفسه.',
   am_system_no_uninstall:
     'تطبيقات النظام لا يمكن إزالتها من هنا؛ «فتح معلومات التطبيق» يعرض كل الخيارات التي يتيحها النظام.',
+  hub_clients_name: 'عملاء المزامنة',
+  hub_clients_desc:
+    'وافق أو ارفض كل عميل يريد المزامنة مع هذا الجهاز — القرار يُتخذ هنا، على الهاتف.',
+  clients_title: 'عملاء المزامنة',
+  clients_intro:
+    'كل عميل يريد المزامنة مع هذا الجهاز يطلب الإذن هنا أولًا. لا شيء يتصل دون موافقتك على هذا الهاتف.',
+  clients_unavailable_title: 'rootzd غير متاح',
+  clients_state: 'الحالة',
+  clients_loading: 'قراءة قائمة العملاء من rootzd…',
+  clients_unavailable:
+    'لم يستجب rootzd. هل البرنامج الخفي يعمل وهل الجذر مفعّل؟',
+  clients_pending_title: 'بانتظار موافقتك',
+  clients_pending_empty: 'لا يوجد عملاء ينتظرون الآن.',
+  clients_known_title: 'العملاء المعتمدون',
+  clients_known_empty: 'لم يُعتمد أي عميل بعد.',
+  clients_name: 'العميل',
+  clients_type: 'النوع',
+  clients_id: 'معرّف المفتاح',
+  clients_left: 'لديك',
+  clients_left_val: '{n} ثانية للبتّ (ثم يُغلق الطلب)',
+  clients_approve: 'موافقة',
+  clients_deny: 'رفض',
+  clients_working: 'جارٍ العمل…',
+  clients_prompt_every: 'السؤال عند كل اتصال',
+  clients_prompt_every_desc:
+    'الافتراضي: العملاء الجدد فقط يسألون — المعتمدون يعيدون الاتصال بصمت. عند التفعيل: كل اتصال يسألك مجددًا، حتى العملاء المعتمدون.',
+  clients_on: 'مفعّل',
+  clients_off: 'معطّل',
+  clients_prompt_arm: 'اشتراط الموافقة عند كل اتصال',
+  clients_prompt_restore: 'استعادة الافتراضي (العملاء الجدد فقط)',
+  clients_forget: 'نسيان كل العملاء',
+  clients_approve_sheet_title: 'الموافقة على هذا العميل؟',
+  clients_approve_sheet_msg:
+    'الموافقة تتيح لهذا العميل المزامنة دون سؤال مرة أخرى — حتى تنسى كل العملاء. الرفض يغلق هذا الطلب فقط؛ يمكنه الطلب مجددًا بعد فترة قصيرة.',
+  clients_forget_sheet_title: 'نسيان كل العملاء المعتمدين؟',
+  clients_forget_sheet_msg:
+    'سيُمسح كل عميل معتمد ويُرفض كل طلب معلّق. سيحتاج كل عميل إلى موافقة جديدة عند اتصاله التالي.',
 };

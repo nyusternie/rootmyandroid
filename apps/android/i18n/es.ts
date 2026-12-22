@@ -743,4 +743,41 @@ export const es: typeof en = {
   am_own_app: 'Esta es la propia app de Root My Android.',
   am_system_no_uninstall:
     'Las apps del sistema no se pueden desinstalar desde aquí; “Abrir Información de la app” muestra todas las opciones que ofrece el sistema.',
+  hub_clients_name: 'Clientes de sincronización',
+  hub_clients_desc:
+    'Aprueba o rechaza cada cliente que quiera sincronizarse con este dispositivo — la decisión se toma aquí, en el teléfono.',
+  clients_title: 'Clientes de sincronización',
+  clients_intro:
+    'Cada cliente que quiera sincronizarse con este dispositivo pide aquí primero. Nada se conecta sin tu aprobación en este teléfono.',
+  clients_unavailable_title: 'rootzd inaccesible',
+  clients_state: 'Estado',
+  clients_loading: 'Leyendo la lista de clientes de rootzd…',
+  clients_unavailable:
+    'rootzd no respondió. ¿Está el demonio en marcha y el root activado?',
+  clients_pending_title: 'Esperando tu aprobación',
+  clients_pending_empty: 'Ningún cliente está esperando ahora mismo.',
+  clients_known_title: 'Clientes aprobados',
+  clients_known_empty: 'Todavía no hay clientes aprobados.',
+  clients_name: 'Cliente',
+  clients_type: 'Tipo',
+  clients_id: 'Id de clave',
+  clients_left: 'Tienes',
+  clients_left_val: '{n}s para decidir (luego se cierra sin conectar)',
+  clients_approve: 'Aprobar',
+  clients_deny: 'Rechazar',
+  clients_working: 'Trabajando…',
+  clients_prompt_every: 'Preguntar en cada conexión',
+  clients_prompt_every_desc:
+    'Por defecto: solo los clientes NUEVOS preguntan — los aprobados se reconectan en silencio. Activado: cada conexión te pregunta de nuevo, incluso los aprobados.',
+  clients_on: 'SÍ',
+  clients_off: 'NO',
+  clients_prompt_arm: 'Exigir aprobación en cada conexión',
+  clients_prompt_restore: 'Restaurar por defecto (solo clientes nuevos)',
+  clients_forget: 'Olvidar todos los clientes',
+  clients_approve_sheet_title: '¿Aprobar este cliente?',
+  clients_approve_sheet_msg:
+    'Aprobar permite a este cliente sincronizar sin volver a preguntar — hasta que olvides todos los clientes. Rechazar solo cierra esta petición; puede volver a pedir tras una breve pausa.',
+  clients_forget_sheet_title: '¿Olvidar todos los clientes aprobados?',
+  clients_forget_sheet_msg:
+    'Se borra cada cliente aprobado y se rechaza cada petición pendiente. Cada cliente tendrá que ser aprobado de nuevo en su próxima conexión.',
 };

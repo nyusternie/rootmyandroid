@@ -1292,6 +1292,59 @@ export function maskAccountTail(digits: string): string {
   return /^\d{16}$/.test(digits) ? `•••• •••• •••• ${digits.slice(12)}` : '';
 }
 
+/** The secure-sync client ceremony (owner orders 2026-12-22): the
+ * `rootzd clients list` summary — pending asks + approved (known)
+ * clients + the prompt policy. First line is
+ * `OK <n> known, prompt <new clients|every connect>`; rows are
+ * `known <8hex> — <name> (<type>) since <unix>` and
+ * `pending <8hex> — <name> (<type>) <n>s left`. Anything else on the
+ * first line = the daemon answered honestly with a non-OK result — ok:false,
+ * the screen shows the honest state, never a guessed list. Pure — jest-pinned. */
+export interface RootzdClientRow {
+  id: string;
+  name: string;
+  type: string;
+}
+export interface RootzdKnownClient extends RootzdClientRow {
+  since: number;
+}
+export interface RootzdPendingClient extends RootzdClientRow {
+  leftSec: number;
+}
+export interface RootzdClientsSummary {
+  ok: boolean;
+  everyPrompt: boolean;
+  known: RootzdKnownClient[];
+  pending: RootzdPendingClient[];
+  raw?: string;
+}
+
+export function parseRootzdClients(raw: string): RootzdClientsSummary {
+  const lines = raw.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+  const head = lines[0] ?? '';
+  const headMatch = /^OK (\d+) known, prompt (new clients|every connect)$/.exec(head);
+  if (!headMatch) {
+    return { ok: false, everyPrompt: false, known: [], pending: [], raw: raw.trim() };
+  }
+  const everyPrompt = headMatch[2] === 'every connect';
+  const known: RootzdKnownClient[] = [];
+  const pending: RootzdPendingClient[] = [];
+  for (const line of lines.slice(1)) {
+    let m = /^known ([0-9a-f]{8}) — (.+) \((.+)\) since (\d+)$/.exec(line);
+    if (m) {
+      known.push({ id: m[1], name: m[2], type: m[3], since: Number(m[4]) });
+      continue;
+    }
+    m = /^pending ([0-9a-f]{8}) — (.+) \((.+)\) (\d+)s left$/.exec(line);
+    if (m) {
+      pending.push({ id: m[1], name: m[2], type: m[3], leftSec: Number(m[4]) });
+    }
+    // Non-matching lines (the waiting-header, future fields) are ignored —
+    // forward-compatible by design.
+  }
+  return { ok: true, everyPrompt, known, pending };
+}
+
 /** The rootzd marriage off `su -c "cat paired; cat device_id"` (the
  * 0600 marker + the 644 id — both in the state dir). Missing files
  *  yield null (cat errors go to stderr); garbage never invents a

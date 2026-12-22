@@ -67,7 +67,8 @@ export type DeviceScreen =
   | 'components'
   | 'privacy'
   | 'rootrom'
-  | 'trackers';
+  | 'trackers'
+  | 'clients';
 
 /**
  * The active Material 3 scheme's role values — the JS side of the token
@@ -831,13 +832,19 @@ export const VpnFirewallModule = NativeModules.VpnFirewallModule as
   | undefined;
 
 // The relay-lane account panel module (owner order 2026-12-20): reads
-// the rootzd marriage and drives `rootzd account <16 digits>`. Parsed by
-// the pure functions in apps.ts. Undefined under jest; every call is
-// optional-chained.
+// the rootzd marriage and drives `rootzd account <16 digits>`. The
+// secure-sync client ceremony ops (owner orders 2026-12-22) ride the
+// same module: list/approve/deny/forget/mode — the on-phone TAP UI for
+// rooted devices. Parsed by the pure functions in apps.ts. Undefined
+// under jest; every call is optional-chained.
 export const RootzdLaneModule = NativeModules.RootzdLaneModule as
   | {
       rootzdMarriage(): Promise<string>;
       rootzdAccountSwitch(account: string): Promise<string>;
+      rootzdClientsList(): Promise<string>;
+      rootzdClientsDecide(id: string, approve: boolean): Promise<string>;
+      rootzdClientsForget(): Promise<string>;
+      rootzdClientsSetPromptMode(every: boolean): Promise<string>;
     }
   | undefined;
 

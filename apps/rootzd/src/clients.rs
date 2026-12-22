@@ -56,6 +56,10 @@ pub const CLIENT_TTL: Duration = Duration::from_secs(60);
 /// (approvals.rs owns "rootzd") so both queues can be visible at once.
 const NOTICE_TAG: &str = "rootzd-clients";
 const CLIENTS_FILE: &str = "clients";
+/// The per-device prompt policy (owner ruling 2026-12-22: a per-device
+/// "prompt on every connect" toggle, default OFF — known clients
+/// reconnect silently unless the holder arms the strict mode).
+const MODE_FILE: &str = "clients-mode";
 
 struct PendingClient {
     client_id: String,
@@ -90,6 +94,18 @@ fn known_clients() -> &'static Mutex<Vec<KnownClient>> {
 fn result_channel() -> &'static Mutex<Option<SyncSender<String>>> {
     static C: OnceLock<Mutex<Option<SyncSender<String>>>> = OnceLock::new();
     C.get_or_init(|| Mutex::new(None))
+}
+
+/// The strict-mode flag: false = only NEW clients prompt (the default),
+/// true = EVERY connect prompts — even known clients re-ask the holder
+/// (owner ruling 2026-12-22). Persisted in $STATE_DIR/clients-mode 0600.
+fn prompt_every() -> &'static Mutex<bool> {
+    static M: OnceLock<Mutex<bool>> = OnceLock::new();
+    M.get_or_init(|| Mutex::new(false))
+}
+
+fn mode_label(every: bool) -> &'static str {
+    if every { "every connect" } else { "new clients" }
 }
 
 /// Relay-loop hook: arm the reply channel for THIS tunnel dial.
@@ -137,6 +153,13 @@ pub fn load() {
     if count > 0 {
         eprintln!("rootzd: {count} approved client(s) loaded");
     }
+    // The prompt policy rides the same boot hook (approvals.rs loads its
+    // grants the same way — one file, one flag).
+    if let Ok(text) = std::fs::read_to_string(state_dir().join(MODE_FILE)) {
+        if text.trim() == "every" {
+            *prompt_every().lock().unwrap() = true;
+        }
+    }
 }
 
 fn persist_known() {
@@ -148,6 +171,18 @@ fn persist_known() {
         .iter()
         .map(|c| format!("{}\t{}\t{}\t{}\n", c.client_id, c.client_name, c.client_type, c.approved_at))
         .collect();
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).write(true).truncate(true).open(&path) {
+        let _ = file.write_all(body.as_bytes());
+    }
+    let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+}
+
+fn persist_mode() {
+    let dir = state_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join(MODE_FILE);
+    let every = *prompt_every().lock().unwrap();
+    let body = if every { "every\n" } else { "new\n" };
     if let Ok(mut file) = std::fs::OpenOptions::new().create(true).write(true).truncate(true).open(&path) {
         let _ = file.write_all(body.as_bytes());
     }
@@ -216,8 +251,11 @@ pub fn handle_approve_request(text: &str) {
         .unwrap_or("unknown")
         .to_string();
 
-    // Known client: reconnect silently — no prompt, immediate approval.
-    {
+    // Known client: reconnect silently — no prompt, immediate approval
+    // — UNLESS the holder armed the strict policy (owner ruling
+    // 2026-12-22): every connect re-asks, even known clients.
+    let every = *prompt_every().lock().unwrap();
+    if !every {
         let k = known_clients().lock().unwrap();
         if k.iter().any(|c| c.client_id == client_id) {
             crate::audit::event(&format!(
@@ -259,7 +297,14 @@ pub fn approve(id_or_prefix: &str) -> Result<String, String> {
         let req = p.remove(&full).expect("find_pending held the lock");
         (req.client_name, req.client_type)
     };
-    {
+    // Strict mode re-approves KNOWN clients (every connect prompts) — a
+    // duplicate known row would grow the store per connect, so the push
+    // only happens for genuinely new trust.
+    let already_known = {
+        let k = known_clients().lock().unwrap();
+        k.iter().any(|c| c.client_id == full)
+    };
+    if !already_known {
         let mut k = known_clients().lock().unwrap();
         k.push(KnownClient {
             client_id: full.clone(),
@@ -269,8 +314,9 @@ pub fn approve(id_or_prefix: &str) -> Result<String, String> {
         });
     }
     persist_known();
+    let why = if already_known { "strict-mode re-approval" } else { "new client — now known" };
     crate::audit::event(&format!(
-        "client APPROVED id={} name={} (new client — now known)",
+        "client APPROVED id={} name={} ({why})",
         &full[..16.min(full.len())],
         name
     ));
@@ -348,7 +394,8 @@ fn find_pending(id_or_prefix: &str) -> Result<Option<String>, String> {
 pub fn pending_summary() -> String {
     let p = pending_clients().lock().unwrap();
     let k = known_clients().lock().unwrap();
-    let mut out = format!("OK {} known client(s)", k.len());
+    let every = *prompt_every().lock().unwrap();
+    let mut out = format!("OK {} known, prompt {}", k.len(), mode_label(every));
     for c in k.iter() {
         let short: String = c.client_id.chars().take(8).collect();
         out.push_str(&format!(
@@ -399,29 +446,67 @@ pub fn sweep() {
     expire_due();
 }
 
+/// The strict-policy toggle (owner ruling 2026-12-22). Query or set;
+/// setting persists + audits. `Some("new"|"every")` sets, None queries.
+pub fn prompt_mode(set: Option<bool>) -> String {
+    match set {
+        None => {
+            let every = *prompt_every().lock().unwrap();
+            format!("OK prompt mode: {}", mode_label(every))
+        }
+        Some(every) => {
+            *prompt_every().lock().unwrap() = every;
+            persist_mode();
+            crate::audit::event(&format!(
+                "client PROMPT MODE {}",
+                mode_label(every)
+            ));
+            format!("OK prompt mode set: {}", mode_label(every))
+        }
+    }
+}
+
 /// Approvals-socket protocol arms (approvals.rs handle_conn delegates):
-/// CLIENTS | CLIENTS APPROVE <id> | CLIENTS DENY <id> | CLIENTS FORGET.
+/// CLIENTS | CLIENTS APPROVE <id> | CLIENTS DENY <id> | CLIENTS FORGET
+/// | CLIENTS MODE [new|every].
 pub fn socket_command(parts: &[&str]) -> Option<String> {
     match parts {
         ["CLIENTS"] => Some(pending_summary()),
         ["CLIENTS", "APPROVE", id] => Some(approve(id).unwrap_or_else(|e| format!("ERR {e}"))),
         ["CLIENTS", "DENY", id] => Some(deny(id).unwrap_or_else(|e| format!("ERR {e}"))),
         ["CLIENTS", "FORGET"] => Some(format!("OK {}", forget())),
+        ["CLIENTS", "MODE"] => Some(prompt_mode(None)),
+        ["CLIENTS", "MODE", val] => {
+            let set = match *val {
+                "every" => Some(true),
+                "new" => Some(false),
+                _ => None,
+            };
+            match set {
+                Some(v) => Some(prompt_mode(Some(v))),
+                None => Some("ERR mode must be new or every".to_string()),
+            }
+        }
         _ => None,
     }
 }
 
-/// CLI client — `rootzd clients list|approve <id>|deny <id>|forget`.
-/// Rides the approvals socket (the 0600 socket file is the authority
-/// gate; one command per connection, the daemon half-closes).
+/// CLI client — `rootzd clients list|approve <id>|deny <id>|forget|mode
+/// [new|every]`. Rides the approvals socket (the 0600 socket file is
+/// the authority gate; one command per connection, the daemon
+/// half-closes).
 pub fn cli(args: &[String]) -> i32 {
     let line = match args {
         [sub] if sub == "list" => "CLIENTS".to_string(),
         [sub, id] if sub == "approve" => format!("CLIENTS APPROVE {id}"),
         [sub, id] if sub == "deny" => format!("CLIENTS DENY {id}"),
         [sub] if sub == "forget" => "CLIENTS FORGET".to_string(),
+        [sub] if sub == "mode" => "CLIENTS MODE".to_string(),
+        [sub, val] if sub == "mode" && (val == "new" || val == "every") => {
+            format!("CLIENTS MODE {val}")
+        }
         _ => {
-            eprintln!("usage: rootzd clients list | rootzd clients approve <id> | rootzd clients deny <id> | rootzd clients forget");
+            eprintln!("usage: rootzd clients list | rootzd clients approve <id> | rootzd clients deny <id> | rootzd clients forget | rootzd clients mode [new|every]");
             return 2;
         }
     };
@@ -530,13 +615,47 @@ mod tests {
         let pending_id = "22".repeat(32);
         handle_approve_request(&fake_frame(&pending_id, "p", "web"));
         let summary_before = pending_summary();
-        assert!(summary_before.contains("1 known client(s)"), "{summary_before}");
+        assert!(summary_before.contains("1 known, prompt new clients"), "{summary_before}");
         assert!(summary_before.contains("1 client(s) waiting"), "{summary_before}");
         let reply = forget();
         assert!(reply.contains("forgot 1 client(s); 1 pending denied"), "{reply}");
         let frame = rx.recv_timeout(Duration::from_secs(1)).expect("pending denied on forget");
         assert!(frame.contains("\"approved\":false"), "{frame}");
         assert!(known_clients().lock().unwrap().is_empty());
+        assert!(pending_clients().lock().unwrap().is_empty());
+
+        // -- phase 7: the strict policy (owner ruling 2026-12-22). Query
+        //    the default, arm EVERY-CONNECT, and the KNOWN client now
+        //    re-prompts instead of bridging silently.
+        let known_id = "ab".repeat(32);
+        handle_approve_request(&fake_frame(&known_id, "K", "web"));
+        approve(&known_id[..8]).expect("approve the first known");
+        let _ = rx.recv_timeout(Duration::from_secs(1)); // drain its approve_result
+        let mode_reply = prompt_mode(None);
+        assert!(mode_reply.contains("prompt mode: new clients"), "{mode_reply}");
+        let set_reply = prompt_mode(Some(true));
+        assert!(set_reply.contains("prompt mode set: every connect"), "{set_reply}");
+        let summary = pending_summary();
+        assert!(summary.contains("prompt every connect"), "{summary}");
+        handle_approve_request(&fake_frame(&known_id, "K", "web"));
+        assert!(
+            rx.recv_timeout(Duration::from_millis(50)).is_err(),
+            "strict mode: even a known client waits for the holder"
+        );
+        assert!(pending_clients().lock().unwrap().contains_key(&known_id));
+
+        // -- phase 8: strict-mode approval answers WITHOUT duplicating the
+        //    known row (the store must not grow per connect); disarming
+        //    restores the silent known-client reconnect.
+        approve(&known_id[..8]).expect("strict-mode re-approval");
+        let frame = rx.recv_timeout(Duration::from_secs(1)).expect("re-approval replies");
+        assert!(frame.contains("\"approved\":true"), "{frame}");
+        let known_rows = known_clients().lock().unwrap().len();
+        assert_eq!(known_rows, 1, "no duplicate known row from strict-mode re-approval");
+        prompt_mode(Some(false));
+        handle_approve_request(&fake_frame(&known_id, "K", "web"));
+        let frame = rx.recv_timeout(Duration::from_secs(1)).expect("silent again once disarmed");
+        assert!(frame.contains("\"approved\":true"), "{frame}");
         assert!(pending_clients().lock().unwrap().is_empty());
     }
 }

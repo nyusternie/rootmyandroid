@@ -49,6 +49,13 @@ class RootzdLaneModule(reactContext: ReactApplicationContext) :
   private fun validAccount(account: String): Boolean =
     account.length == 16 && account.all { it in '0'..'9' }
 
+  /** hex-only id gate — the same injection-boundary posture: a
+   * charset-validated string can never escape its argument slot in
+   * the su command line. Accepts the 8-char notice prefixes up to
+   * the full 64-char client id. */
+  private fun validClientId(id: String): Boolean =
+    id.length in 1..64 && id.all { it in '0'..'9' || it in 'a'..'f' }
+
   private class SuResult(val exit: Int, val stdout: String, val timedOut: Boolean)
 
   private fun runSu(cmd: String, timeoutMs: Long): SuResult {
@@ -115,6 +122,101 @@ class RootzdLaneModule(reactContext: ReactApplicationContext) :
             "ROOTZD_TIMEOUT",
             "no answer within 45 s — the rootzd module on this phone may predate the account switch (v26.12.20+ required)",
           )
+        } else if (out.stdout.isNotBlank()) {
+          promise.resolve(out.stdout)
+        } else {
+          promise.reject("ROOTZD_UNAVAILABLE", "rootzd is not available (is root enabled and the rootzd module installed?)")
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+
+  // -- The secure-sync client ceremony (owner orders 2026-12-22): the
+  // on-phone TAP UI for rooted devices. All four ride the same module
+  // binary path + the 0600 approvals socket (the holder's authority
+  // gate); stdout resolves verbatim (OK/ERR — the JS parses the honest
+  // reasons), rejects only on timeout / su-unavailable (the switch's
+  // contract). The 10 s cap is the fast-socket cadence — these are
+  // one-line round-trips, not the 45 s pair-and-restart of the switch.
+
+  /** `rootzd clients list` — pending asks + approved clients + the
+   * prompt policy (the screen parses with parseRootzdClients). */
+  @ReactMethod
+  fun rootzdClientsList(promise: Promise) {
+    Thread {
+      try {
+        val out = runSu("/data/adb/modules/rootzd/rootzd clients list", 10_000L)
+        if (out.timedOut) {
+          promise.reject("ROOTZD_TIMEOUT", "no answer within 10 s (is the rootzd daemon running?)")
+        } else if (out.stdout.isNotBlank()) {
+          promise.resolve(out.stdout)
+        } else {
+          promise.reject("ROOTZD_UNAVAILABLE", "rootzd is not available (is root enabled and the rootzd module installed?)")
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+
+  /** `rootzd clients approve|deny <id>` — the holder's decision, one tap.
+   * The id is charset-gated (validClientId) — the injection boundary. */
+  @ReactMethod
+  fun rootzdClientsDecide(id: String, approve: Boolean, promise: Promise) {
+    if (!validClientId(id)) {
+      promise.reject("BAD_CLIENT_ID", "the client id must be 1-64 hex characters")
+      return
+    }
+    Thread {
+      try {
+        val verb = if (approve) "approve" else "deny"
+        val out = runSu("/data/adb/modules/rootzd/rootzd clients $verb $id", 10_000L)
+        if (out.timedOut) {
+          promise.reject("ROOTZD_TIMEOUT", "no answer within 10 s (is the rootzd daemon running?)")
+        } else if (out.stdout.isNotBlank()) {
+          promise.resolve(out.stdout)
+        } else {
+          promise.reject("ROOTZD_UNAVAILABLE", "rootzd is not available (is root enabled and the rootzd module installed?)")
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+
+  /** `rootzd clients forget` — the one-tap mass revoke (every known
+   * client forgotten, every pending denied — all of them re-ask). */
+  @ReactMethod
+  fun rootzdClientsForget(promise: Promise) {
+    Thread {
+      try {
+        val out = runSu("/data/adb/modules/rootzd/rootzd clients forget", 10_000L)
+        if (out.timedOut) {
+          promise.reject("ROOTZD_TIMEOUT", "no answer within 10 s (is the rootzd daemon running?)")
+        } else if (out.stdout.isNotBlank()) {
+          promise.resolve(out.stdout)
+        } else {
+          promise.reject("ROOTZD_UNAVAILABLE", "rootzd is not available (is root enabled and the rootzd module installed?)")
+        }
+      } catch (e: Exception) {
+        promise.reject("ROOTZD_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
+
+  /** `rootzd clients mode new|every` — the per-device prompt policy
+   * (owner ruling 2026-12-22): default = only NEW clients prompt;
+   * EVERY-CONNECT = even known clients re-ask on every connect. */
+  @ReactMethod
+  fun rootzdClientsSetPromptMode(every: Boolean, promise: Promise) {
+    Thread {
+      try {
+        val mode = if (every) "every" else "new"
+        val out = runSu("/data/adb/modules/rootzd/rootzd clients mode $mode", 10_000L)
+        if (out.timedOut) {
+          promise.reject("ROOTZD_TIMEOUT", "no answer within 10 s (is the rootzd daemon running?)")
         } else if (out.stdout.isNotBlank()) {
           promise.resolve(out.stdout)
         } else {
