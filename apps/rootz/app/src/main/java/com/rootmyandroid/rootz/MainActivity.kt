@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
     // identity for a fresh marriage — replaces the "delete app data"
     // instruction the 409 park used to give.
     private lateinit var relaySwitch: MaterialButton
+    private lateinit var relayClients: MaterialButton
     private lateinit var relayAccount: TextInputEditText
     private lateinit var relayAccountLayout: TextInputLayout
     private lateinit var relayButton: MaterialButton
@@ -283,6 +284,29 @@ class MainActivity : AppCompatActivity() {
      * the saved account, which was exactly the 2026-12-20 incident
      * (HANDOFF-2026-12-20-api-relay-account-switch.md §1).
      */
+    /**
+     * Secure-sync "forget clients" (owner orders 2026-12-22): mass revoke
+     * with the consequence named — every approved sync client is
+     * forgotten and must be re-approved on its next connect.
+     */
+    private fun confirmForgetClients() {
+        val daemon = RelayDaemon.activeInstance
+        val known = daemon?.knownClientCount() ?: 0
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Forget sync clients?")
+            .setMessage(
+                "All $known approved client(s) are forgotten and every pending ask is denied. " +
+                    "Each client must be approved again on its next connect — approvals live on " +
+                    "this device, so nothing changes anywhere else.",
+            )
+            .setPositiveButton("Forget") { _, _ ->
+                val (known, denied) = RelayDaemon.activeInstance?.forgetSyncClients() ?: (0 to 0)
+                RelayBus.set("relay: $known sync client(s) forgotten, $denied pending denied — every client re-asks")
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun confirmSwitchAccount() {
         val marriage = RelayIdentity.pairedAccount(this)
         val marriedLine = marriage?.let { "married to ${formatAccount(it)}" } ?: "not paired to any account"
@@ -406,6 +430,9 @@ class MainActivity : AppCompatActivity() {
         // Switch rides the same visibility rule as Disconnect (owner order
         // 2026-12-20): only meaningful once an account is saved.
         relaySwitch.visibility = if (accountSaved) View.VISIBLE else View.GONE
+        // Sync-clients rides the same rule: the ceremony only runs once
+        // the relay daemon is on an account.
+        relayClients.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountCell.visibility = if (accountSaved) View.VISIBLE else View.GONE
         accountDisplay.text = saved?.let { "Account: " + formatAccount(it) }.orEmpty()
         accountSetupDisplay.visibility = if (accountSaved) View.VISIBLE else View.GONE
@@ -734,6 +761,16 @@ class MainActivity : AppCompatActivity() {
             text = "Switch Account"
             textSize = 14f
         }
+        // Secure-sync clients (owner orders 2026-12-22): one-tap mass
+        // revoke — every approved sync client is forgotten and re-asks.
+        relayClients = MaterialButton(
+            this,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle,
+        ).apply {
+            text = "Forget Sync Clients"
+            textSize = 14f
+        }
         step3State = stepState()
         // LARGE account display in the SETUP card (owner ruling 2026-12-01,
         // third round: the header carries the small account line; the
@@ -755,6 +792,7 @@ class MainActivity : AppCompatActivity() {
             relayButton,
             relayDisconnect,
             relaySwitch,
+            relayClients,
         )
 
         // Section 3 — WIRELESS ADB PAIRING (device setup, not control):
@@ -928,6 +966,7 @@ class MainActivity : AppCompatActivity() {
         // number. Replaces the old "delete app data" path (bookmarks die
         // there; here they survive — only filesDir/relay moves).
         relaySwitch.setOnClickListener { confirmSwitchAccount() }
+        relayClients.setOnClickListener { confirmForgetClients() }
         // The daemon lives in RelayService (reboot survival); its status
         // reaches this card through RelayBus. Adding the listener delivers
         // the current line immediately, so a running lane paints as "up".

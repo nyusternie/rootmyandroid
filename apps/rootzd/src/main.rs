@@ -36,6 +36,7 @@ mod account;
 mod apps;
 mod approvals;
 mod audit;
+mod clients;
 mod cleanup;
 mod comp;
 mod commands;
@@ -108,6 +109,11 @@ fn main() {
     // Disk Cleanup pair (owner order 2026-11-28: per-app cache analysis
     // + a clear op that can only ever touch cache/ and code_cache/
     // contents; the cache/data line is structural, not a list).
+    // clients.rs — the secure-sync CLIENT approval
+    // ceremony (owner orders 2026-12-22): `rootzd clients list | approve
+    // <id> | deny <id> | forget` over the approvals socket; the device
+    // holder decides on every NEW sync client, approvals live ON THE
+    // DEVICE.
     let args: Vec<String> = std::env::args().collect();
     if args.len() >= 2 {
         match args[1].as_str() {
@@ -117,6 +123,7 @@ fn main() {
             "pkg" => std::process::exit(pkg::cli(&args[2..])),
             "comp" => std::process::exit(comp::cli(&args[2..])),
             "cleanup" => std::process::exit(cleanup::cli(&args[2..])),
+            "clients" => std::process::exit(clients::cli(&args[2..])),
             "corpses" => std::process::exit(corpses::cli(&args[2..])),
             "privacy" => std::process::exit(privacy::cli(&args[2..])),
             "fs" => std::process::exit(fsbrowse::cli(&args[2..])),
@@ -130,6 +137,9 @@ fn main() {
     let t = tier();
     eprintln!("rootzd: starting, tier={t:?}");
     approvals::load();
+    // Secure-sync approved-client store (the daemon-local trust anchor —
+    // approvals live ON THE DEVICE, never server state).
+    clients::load();
 
     // Device identity (v26.11.9): Ed25519 keypair persisted in the state
     // dir; its derived device_id is the pairing + relay address.

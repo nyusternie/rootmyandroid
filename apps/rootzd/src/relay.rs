@@ -28,6 +28,7 @@ use x25519_dalek::{EphemeralSecret, PublicKey as X25519Public};
 use crate::e2e::{self, SessionCipher};
 use crate::identity::{self, Identity};
 use crate::proto::{self, Frame, Inner};
+use crate::clients;
 use crate::session::{self, Outbound, SessionHandle};
 
 const DEFAULT_API: &str = "https://rootmyandroid.com/v1";
@@ -419,6 +420,12 @@ fn session_loop(
 
     let mut sessions: HashMap<[u8; 16], SessionEntry> = HashMap::new();
     let (out_tx, out_rx): (SyncSender<Outbound>, Receiver<Outbound>) = sync_channel(1024);
+    // Secure-sync ceremony (owner orders 2026-12-22): the daemon's
+    // approve_result replies ride a dedicated plain-frame channel — they
+    // are relay control frames, NOT e2e session frames. Re-armed on every
+    // dial (the old socket is gone after a re-dial).
+    let (client_tx, client_rx): (SyncSender<String>, Receiver<String>) = sync_channel(64);
+    clients::arm_result_channel(client_tx);
     let mut last_sweep = Instant::now();
     let mut window_start = Instant::now();
     let mut sent_in_window: u32 = 0;
@@ -497,6 +504,14 @@ fn session_loop(
             }
             sent_in_window += 1;
         }
+        // Ceremony replies (approve_result) — rare by construction (one
+        // per new-client ceremony), never paced with session frames.
+        while let Ok(frame) = client_rx.try_recv() {
+            if ws.send(Message::text(frame)).is_err() {
+                eprintln!("rootzd: relay send failed (ceremony reply)");
+                return Outcome::Retry;
+            }
+        }
         if window_start.elapsed() >= Duration::from_secs(1) {
             window_start = Instant::now();
             sent_in_window = 0;
@@ -531,6 +546,14 @@ fn handle_frame(
     version: &'static str,
     device_name: &Option<String>,
 ) {
+    // Relay-generated control frame (never payload, never e2e): a new
+    // secure-sync client completed its key handshake and the node is
+    // holding the bridge PENDING for the DEVICE HOLDER's decision
+    // (clients.rs — known clients reconnect silently; new clients prompt).
+    if text.starts_with("{\"type\":\"approve_request\"") {
+        clients::handle_approve_request(text);
+        return;
+    }
     match proto::parse_frame(text) {
         Frame::Hello { sid, eph } => {
             let sid_arr: [u8; 16] = sid.as_slice().try_into().expect("parse_frame checks sid length");

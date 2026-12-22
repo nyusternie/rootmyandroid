@@ -305,6 +305,8 @@ pub fn run_sweeper() {
     loop {
         std::thread::sleep(Duration::from_secs(5));
         expire_due();
+        // Secure-sync pending clients (clients.rs) share the cadence.
+        crate::clients::sweep();
     }
 }
 
@@ -358,6 +360,13 @@ fn handle_conn(mut stream: UnixStream) {
         // client has the outcome (account.rs restart()).
         let mut restart_after_reply = false;
         let reply = match parts.as_slice() {
+            // Secure-sync client ceremony (owner orders 2026-12-22 —
+            // clients.rs): one holder surface, the same 0600 socket.
+            ["CLIENTS", ..] => {
+                crate::clients::socket_command(&parts).unwrap_or_else(|| {
+                    "ERR usage: CLIENTS | CLIENTS APPROVE <id> | CLIENTS DENY <id> | CLIENTS FORGET".to_string()
+                })
+            }
             ["PENDING"] => {
                 let p = pending().lock().unwrap();
                 if p.is_empty() {
@@ -381,7 +390,7 @@ fn handle_conn(mut stream: UnixStream) {
                 }
                 Err(e) => format!("ERR {e}"),
             },
-            _ => "ERR usage: PENDING | ALLOW <id> [ALWAYS] | DENY <id> | ACCOUNT <16 digits>".to_string(),
+            _ => "ERR usage: PENDING | ALLOW <id> [ALWAYS] | DENY <id> | ACCOUNT <16 digits> | CLIENTS ...".to_string(),
         };
         let _ = writeln!(stream, "{reply}");
         let _ = stream.flush();

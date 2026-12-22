@@ -59,6 +59,13 @@
         <receiver
             android:name=".ApprovalReceiver"
             android:exported="false" />
+        <!-- Secure-sync client-ceremony taps (owner orders 2026-12-22).
+             Exported FALSE for the same reason as ApprovalReceiver: the
+             decision is the device holder's tap, and no other local app
+             may approve a new sync client. -->
+        <receiver
+            android:name=".ClientApprovalReceiver"
+            android:exported="false" />
         <!-- Inline-reply target for notification-based same-device pairing.
              Exported so adb shell can also drive it directly (development
              hook: am broadcast with a pair_code string extra — pairs

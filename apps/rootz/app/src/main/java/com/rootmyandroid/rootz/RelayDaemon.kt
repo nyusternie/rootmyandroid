@@ -142,6 +142,27 @@ internal class RelayDaemon(
         Thread(r).apply { isDaemon = true; name = "relay-approval" }
     }
 
+    // --- secure-sync client ceremony (owner orders 2026-12-22) --------------------
+
+    /** One pending NEW client awaiting the device holder's notification tap. */
+    private class PendingClient(
+        val clientId: String,
+        val name: String,
+        val type: String,
+        val createdAtMs: Long,
+    )
+
+    private val pendingClients = java.util.concurrent.ConcurrentHashMap<String, PendingClient>()
+
+    /**
+     * Approved sync clients — the daemon-LOCAL trust anchor (approvals
+     * live ON THE DEVICE, never server state; server breach cannot
+     * silently attach a client, wiping the phone resets trust). Keyed by
+     * client_id, value is the display row "name (type)"; persisted in
+     * filesDir/relay/clients.json next to the device identity.
+     */
+    private val knownClients = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     // --- lifecycle ---------------------------------------------------------------
 
     fun start() {
@@ -150,6 +171,7 @@ internal class RelayDaemon(
         stopped = false
         parked = false
         backoffMs = BACKOFF_INIT_MS
+        loadKnownClients()
         activeInstance = this
         val loop = Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r).apply { isDaemon = true; name = "relay-daemon" }
@@ -344,6 +366,16 @@ internal class RelayDaemon(
     // --- session multiplex (event-loop thread) --------------------------------------
 
     private fun handleFrame(text: String) {
+        // Relay-generated control frame (secure sync, owner orders
+        // 2026-12-22): a new client finished its Ed25519 key handshake
+        // and the node holds the bridge PENDING for the DEVICE HOLDER's
+        // decision. Prefix-sniffed exactly like the node sniffs
+        // approve_result (relay control frames never collide with the
+        // e2e protocol's frames).
+        if (text.startsWith("{\"type\":\"approve_request\"")) {
+            onApproveRequest(text)
+            return
+        }
         when (val frame = E2eSession.parseFrame(text)) {
             is E2eSession.Frame.Hello -> onHello(frame)
             is E2eSession.Frame.Enc -> onEnc(frame)
@@ -655,11 +687,148 @@ internal class RelayDaemon(
             lastSweepMs = now
             sessions.entries.removeIf { now - it.value.lastActiveMs > IDLE_REAP_MS }
             expireApprovals()
+            expirePendingClients()
         }
     }
 
     private fun enqueueInner(sidKey: String, innerJson: ByteArray) {
         synchronized(outbound) { outbound.addLast(sidKey to innerJson) }
+    }
+
+    // --- secure-sync client ceremony (owner orders 2026-12-22) ----------------------
+
+    /** The node's fail-close deadline (tunnel.js KEY_APPROVAL_TIMEOUT_MS)
+     *  — the daemon-side pending entry mirrors it so notices stay honest
+     *  and a decision racing the node's 60 s close still resolves. */
+    private fun sendClientResult(clientId: String, approved: Boolean) {
+        val frame = JSONObject()
+            .put("type", "approve_result")
+            .put("client_id", clientId)
+            .put("approved", approved)
+        try {
+            ws?.send(frame.toString())
+        } catch (_: Exception) {
+            // Tunnel mid-redial: the node already fail-closed its side.
+        }
+    }
+
+    /** approve_request arrived. KNOWN client → approve immediately
+     *  (silent reconnect — trust was already extended); NEW client →
+     *  hold PENDING + the notification with Approve/Deny actions. */
+    private fun onApproveRequest(text: String) {
+        val frame = try {
+            JSONObject(text)
+        } catch (_: Exception) {
+            return
+        }
+        if (frame.optString("type") != "approve_request") return
+        val clientId = frame.optString("client_id")
+        if (!Regex("^[0-9a-f]{64}$").matches(clientId)) return
+        val name = frame.optString("client_name", "unknown client")
+        val type = frame.optString("client_type", "unknown")
+        if (knownClients.containsKey(clientId)) {
+            sendClientResult(clientId, true)
+            onReceipt("✓ sync client ${clientId.take(8)}… reconnected (already approved)")
+            return
+        }
+        pendingClients[clientId] = PendingClient(clientId, name, type, SystemClock.elapsedRealtime())
+        ClientNotifier.post(context, clientId, name, type, frame.optString("fingerprint", clientId.take(16)))
+        onReceipt("? sync client ${clientId.take(8)}… ($name, $type) asking to connect — the device holder decides")
+    }
+
+    /** The notification tap (Approve or Deny). Resolves on the approval
+     *  executor; an approval persists the client as KNOWN — it reconnects
+     *  silently from now on. */
+    fun resolveClientApproval(clientId: String, approved: Boolean) {
+        approvalExecutor.execute {
+            val pending = pendingClients.remove(clientId) ?: return@execute
+            ClientNotifier.cancel(context, clientId)
+            if (approved) {
+                knownClients[clientId] = "${pending.name} (${pending.type})"
+                persistKnownClients()
+                sendClientResult(clientId, true)
+                onReceipt("✓ sync client ${clientId.take(8)}… approved (${pending.name})")
+            } else {
+                sendClientResult(clientId, false)
+                onReceipt("! sync client ${clientId.take(8)}… denied by the device holder")
+            }
+        }
+    }
+
+    /** TTL sweep on the drain cadence — the node fail-closed at 60 s
+     *  governs the client socket; this clears the queue entry, answers
+     *  late best-effort, and cancels the stale notification. */
+    private fun expirePendingClients() {
+        val now = SystemClock.elapsedRealtime()
+        val it = pendingClients.entries.iterator()
+        while (it.hasNext()) {
+            val (clientId, pending) = it.next()
+            if (now - pending.createdAtMs > CLIENT_TTL_S * 1000) {
+                it.remove()
+                ClientNotifier.cancel(context, clientId)
+                sendClientResult(clientId, false)
+                onReceipt("! sync client ${clientId.take(8)}… approval expired (no decision within ${CLIENT_TTL_S} s)")
+            }
+        }
+    }
+
+    /** One-tap mass revoke (the handoff's "forget clients"): every known
+     *  client is forgotten and every pending is denied — the next connect
+     *  of ANY client re-asks. Returns the counts for the caller's copy. */
+    fun forgetSyncClients(): Pair<Int, Int> {
+        val knownCount: Int
+        val deniedCount: Int
+        synchronized(knownClients) {
+            knownCount = knownClients.size
+            knownClients.clear()
+            persistKnownClients()
+        }
+        deniedCount = pendingClients.size
+        val it = pendingClients.entries.iterator()
+        while (it.hasNext()) {
+            val (clientId, _) = it.next()
+            it.remove()
+            ClientNotifier.cancel(context, clientId)
+            sendClientResult(clientId, false)
+        }
+        onReceipt("! sync clients forgotten: $knownCount revoked, $deniedCount pending denied")
+        return knownCount to deniedCount
+    }
+
+    /** The approved-client count for the UI row. */
+    fun knownClientCount(): Int = knownClients.size
+
+    private fun clientsFile(): File = File(File(context.filesDir, "relay"), "clients.json")
+
+    private fun loadKnownClients() {
+        try {
+            val file = clientsFile()
+            if (!file.exists()) return
+            val arr = JSONObject(file.readText(Charsets.UTF_8)).optJSONArray("clients") ?: return
+            for (i in 0 until arr.length()) {
+                val row = arr.optJSONObject(i) ?: continue
+                val id = row.optString("id")
+                if (Regex("^[0-9a-f]{64}$").matches(id)) {
+                    knownClients[id] = row.optString("row")
+                }
+            }
+        } catch (_: Exception) {
+            // Unreadable store = empty store (fail closed, re-ask everyone).
+        }
+    }
+
+    private fun persistKnownClients() {
+        try {
+            val dir = File(context.filesDir, "relay")
+            if (!dir.exists()) dir.mkdirs()
+            val arr = JSONArray()
+            for ((id, row) in knownClients) {
+                arr.put(JSONObject().put("id", id).put("row", row))
+            }
+            clientsFile().writeText(JSONObject().put("clients", arr).toString(), Charsets.UTF_8)
+        } catch (_: Exception) {
+            // Persistence failure = re-ask on next boot (fail closed).
+        }
     }
 
     // --- interactive approval flow (owner order 2026-11-28) ------------------------
@@ -880,8 +1049,18 @@ internal class RelayDaemon(
         /** rootzd approvals.rs parity — 180 s decision window. */
         const val APPROVAL_TTL_S = 180L
 
+        /** The node's client-ceremony fail-close deadline (60 s — the
+         *  relay's KEY_APPROVAL_TIMEOUT_MS; rootzd clients.rs parity). */
+        const val CLIENT_TTL_S = 60L
+
         fun resolveFromNotification(id: String, choice: ApprovalChoice) {
             activeInstance?.resolveApproval(id, choice)
+        }
+
+        /** Secure-sync client ceremony taps resolve the same way — the
+         *  active daemon owns the pending queue + the known-client store. */
+        fun resolveClientFromNotification(clientId: String, approved: Boolean) {
+            activeInstance?.resolveClientApproval(clientId, approved)
         }
 
         private const val API_BASE = "https://rootmyandroid.com/v1"
