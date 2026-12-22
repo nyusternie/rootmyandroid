@@ -2163,6 +2163,23 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## alertdialog builder) + CSS (tint + blur live). Full brief:
 ## docs/HANDOFF-2026-12-22-SCAN-BUSY-ALERT-READY-TO-ROOT.md.
 
+## /REWARDS — THE REFERRAL-TRACKING PAGE (owner order 2026-12-22,
+## 1ca38d9, Web CI 50984949636 green 2m56s, LIVE ×6 locales). The
+## /account Invite card links to it ("Track rewards"). The summary
+## (invite code + lifetime referral_earned) rides the EXISTING account
+## wire and works TODAY; the per-friend history rides the PROPOSED
+## GET /v1/referrals/{n} — handoff to the API team:
+## docs/HANDOFF-2026-12-22-API-REFERRAL-HISTORY-ROUTE.md (masked_account
+## rows — NEVER the full number, the number IS the credential; milestone
+## keys + credited µGURU as String; the API owns the key vocabulary —
+## unknown keys render VERBATIM). Until their route answers 200 the
+## section shows the honest "on its way" line — ZERO MOCK DATA; the day
+## it goes live the rows fill in with zero web-side changes. Fail-closed
+## no-code state (no card share button), µGURU formatter reused,
+## referral_invite_copy beacon. LOCALIZED ×6 (rewards dicts en/zh/ru/
+## ko/es/ar typed typeof en; LOCALIZED_ROUTES + DICTS registered; all 6
+## URLs in the sitemap). Tests 339/339 (7 new).
+
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
 ## 3m24s, owner verdict on READY TO ROOT: "YOU DID AN AMAZING JOB"):
