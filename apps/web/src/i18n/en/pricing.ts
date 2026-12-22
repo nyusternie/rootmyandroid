@@ -35,8 +35,8 @@ const pricing = {
   freeCta: 'Start free',
   guardianTiers: [
     {
-      badge: '/img/badge-guardian-lite.webp',
-      alt: 'Guardian Angel LITE — shield with one halo',
+      badge: '/img/brand/guardian-card-lite.webp',
+      alt: 'Guardian Angel LITE — green robot with one golden halo',
       name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'month',
@@ -52,8 +52,8 @@ const pricing = {
       featured: false,
     },
     {
-      badge: '/img/badge-guardian-pro.webp',
-      alt: 'Guardian Angel PRO — shield with two halos',
+      badge: '/img/brand/guardian-card-pro.webp',
+      alt: 'Guardian Angel PRO — green robot with two golden halos',
       name: 'Guardian Angel PRO',
       price: '$30.00',
       per: 'year',

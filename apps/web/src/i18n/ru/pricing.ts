@@ -24,8 +24,8 @@ const pricing: typeof en = {
   freeCta: 'Начать бесплатно',
   guardianTiers: [
     {
-      badge: '/img/badge-guardian-lite.webp',
-      alt: 'Guardian Angel LITE — щит с одним нимбом',
+      badge: '/img/brand/guardian-card-lite.webp',
+      alt: 'Guardian Angel LITE — зелёный робот с одним золотым нимбом',
       name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'мес',
@@ -41,8 +41,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: '/img/badge-guardian-pro.webp',
-      alt: 'Guardian Angel PRO — щит с двумя нимбами',
+      badge: '/img/brand/guardian-card-pro.webp',
+      alt: 'Guardian Angel PRO — зелёный робот с двумя золотыми нимбами',
       name: 'Guardian Angel PRO',
       price: '$30.00',
       per: 'год',

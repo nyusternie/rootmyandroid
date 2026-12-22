@@ -30,8 +30,8 @@ const pricing: typeof en = {
   freeCta: 'ابدأ مجانًا',
   guardianTiers: [
     {
-      badge: '/img/badge-guardian-lite.webp',
-      alt: 'Guardian Angel LITE — درع بهالة واحدة',
+      badge: '/img/brand/guardian-card-lite.webp',
+      alt: 'Guardian Angel LITE — روبوت أخضر بهالة ذهبية واحدة',
       name: 'Guardian Angel LITE',
       price: '$5.00',
       per: 'شهر',
@@ -47,8 +47,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: '/img/badge-guardian-pro.webp',
-      alt: 'Guardian Angel PRO — درع بهالتين',
+      badge: '/img/brand/guardian-card-pro.webp',
+      alt: 'Guardian Angel PRO — روبوت أخضر بهالتين ذهبيتين',
       name: 'Guardian Angel PRO',
       price: '$30.00',
       per: 'سنة',

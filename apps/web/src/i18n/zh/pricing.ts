@@ -24,8 +24,8 @@ const pricing: typeof en = {
   freeCta: '免费开始',
   guardianTiers: [
     {
-      badge: '/img/badge-guardian-lite.webp',
-      alt: 'Guardian Angel LITE —— 盾牌与一道光环',
+      badge: '/img/brand/guardian-card-lite.webp',
+      alt: 'Guardian Angel LITE —— 绿色机器人，一道金色光环',
       name: 'Guardian Angel LITE',
       price: '$5.00',
       per: '月',
@@ -41,8 +41,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: '/img/badge-guardian-pro.webp',
-      alt: 'Guardian Angel PRO —— 盾牌与两道光环',
+      badge: '/img/brand/guardian-card-pro.webp',
+      alt: 'Guardian Angel PRO —— 绿色机器人，两道金色光环',
       name: 'Guardian Angel PRO',
       price: '$30.00',
       per: '年',
