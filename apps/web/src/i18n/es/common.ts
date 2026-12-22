@@ -1,0 +1,49 @@
+// src/i18n/es/common.ts — diccionario de chrome en español (encabezado,
+// pie, selector de idioma, meta por defecto). Contrato: en/common.ts
+// (cada archivo no inglés se tipa `typeof en`). GLOSARIO — nunca se
+// traduce: nombres de marca y producto (Root My Android, Guardian Angel,
+// Rootz, Gurus), nombres de plan (Free / LITE / PRO), terceros (Magisk,
+// TWRP, GrapheneOS…), comandos y rutas técnicas, y todos los precios
+// ($5.00 / $15.00 — tabla de precios de AGENTS.md). Los textos de
+// enlaces y las descripciones de funciones SÍ se traducen.
+import type en from '../en/common'
+
+const common: typeof en = {
+  metaDescription:
+    'Root My Android — escanea tu dispositivo Android y recibe un plan de rooteo / actualización. Sin correo, sin contraseña. Mejoras con límite de plazo, sencillas.',
+  navGuides: 'Guías',
+  navRoms: 'ROMs',
+  navGurus: 'Gurus',
+  navScan: '¡ESCANEA AHORA!',
+  navAccount: 'Mi cuenta',
+  navMenu: 'Menú',
+  langLabel: 'Idioma',
+  footerTagline:
+    'Escanea tu dispositivo Android y recibe un plan de rooteo / actualización. Sin correo, sin contraseña.',
+  footerProduct: 'Producto',
+  footerResources: 'Recursos',
+  footerModels: 'Modelos',
+  footerLegal: 'Legal',
+  footerAccount: 'Mi cuenta',
+  footerScan: 'Escaneo',
+  footerGuides: 'Guías',
+  footerCommandGuard: 'CommandGuard',
+  footerWhy: '¿Por qué rotear?',
+  footerRoms: 'ROMs',
+  footerDevices: 'Dispositivos',
+  footerRootz: 'Rootz',
+  footerGa: 'Guardian Angel',
+  footerGurus: 'Gurus',
+  footerHarness: 'Harness',
+  footerParents: 'Para padres',
+  footerAgents: 'Para agentes',
+  footerMcp: 'MCP',
+  footerTerms: 'Términos',
+  footerPrivacy: 'Privacidad',
+  footerRefunds: 'Reembolsos',
+  bannerText:
+    'Google exigirá que toda app en dispositivos Android certificados venga de un desarrollador verificado por Google — el despliegue global empieza en 2027. Tu teléfono está a punto de dejar de ser tuyo.',
+  bannerDismiss: 'Descartar el aviso',
+}
+
+export default common

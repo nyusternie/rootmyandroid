@@ -45,8 +45,32 @@ import enGuru from './en/guru'
 import zhGuru from './zh/guru'
 import ruGuru from './ru/guru'
 import koGuru from './ko/guru'
+import esCommon from './es/common'
+import esHome from './es/home'
+import esPricing from './es/pricing'
+import esGuardian from './es/guardian'
+import esRootz from './es/rootz'
+import esDownload from './es/download'
+import esAccount from './es/account'
+import esPay from './es/pay'
+import esGuru from './es/guru'
+import arCommon from './ar/common'
+import arHome from './ar/home'
+import arPricing from './ar/pricing'
+import arGuardian from './ar/guardian'
+import arRootz from './ar/rootz'
+import arDownload from './ar/download'
+import arAccount from './ar/account'
+import arPay from './ar/pay'
+import arGuru from './ar/guru'
 
-export const LOCALES = ['en', 'zh', 'ru', 'ko'] as const
+// es + ar registered 2026-12-22 (owner order: the app gained es/ar on
+// 2026-12-21 — "the [web] selection still only shows 4"). es = generic
+// Spanish, informal tú; ar = formal MSA with Latin tech terms and Western
+// digits — the same per-locale rulings as the app dictionaries
+// (apps/android/i18n). ar is the FIRST RTL web locale (Base.astro sets
+// dir="rtl" on <html> for it).
+export const LOCALES = ['en', 'zh', 'ru', 'ko', 'es', 'ar'] as const
 export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'en'
 
@@ -56,6 +80,8 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   zh: '中文',
   ru: 'Русский',
   ko: '한국어',
+  es: 'Español',
+  ar: 'العربية',
 }
 
 // Flag emoji per locale — display-only, used by the language-switcher
@@ -67,6 +93,8 @@ export const LOCALE_FLAGS: Record<Locale, string> = {
   zh: '🇨🇳',
   ru: '🇷🇺',
   ko: '🇰🇷',
+  es: '🇪🇸',
+  ar: '🇸🇦',
 }
 
 // Open Graph locale codes (og:locale uses the language_TERRITORY form).
@@ -75,6 +103,8 @@ export const OG_LOCALES: Record<Locale, string> = {
   zh: 'zh_CN',
   ru: 'ru_RU',
   ko: 'ko_KR',
+  es: 'es_ES',
+  ar: 'ar_AR',
 }
 
 // Default-locale paths ('/' = homepage; no trailing slash) that exist in
@@ -86,6 +116,8 @@ const DICTS = {
   zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, pay: zhPay, guru: zhGuru },
   ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, pay: ruPay, guru: ruGuru },
   ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, pay: koPay, guru: koGuru },
+  es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, pay: esPay, guru: esGuru },
+  ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, pay: arPay, guru: arGuru },
 }
 
 export function localeOf(currentLocale: string | undefined): Locale {
