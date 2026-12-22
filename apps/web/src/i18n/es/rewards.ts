@@ -13,6 +13,7 @@ export const rewards: Rewards = {
   earnedUnit: 'GURU',
   noCode: 'Esta cuenta aún no tiene código de invitación.',
   copyBtn: 'Copiar enlace de invitación',
+  msgClipboard: 'Portapapeles no disponible — el enlace se muestra abajo.',
   msgCopied: 'Enlace de invitación copiado.',
   msgNotFound: 'Cuenta no encontrada. Revisa el número e inténtalo de nuevo.',
   msgLookupFail: 'La consulta falló.',

@@ -239,10 +239,52 @@ describe('rewards page', () => {
     ).toBe(true)
     expect(node('rewards-notice').textContent).toContain('copied')
 
-    // Clipboard unavailable → the link surfaces for manual copy.
+    // THE TOAST (owner order 2026-12-22): unmissable copy feedback —
+    // role=status, the copied text, the open class.
+    const toast = win.document.querySelector('p.toast') as HTMLElement | null
+    expect(toast).not.toBeNull()
+    expect(toast!.getAttribute('role')).toBe('status')
+    expect(toast!.textContent).toContain('Invite link copied.')
+    await vi.waitFor(() => {
+      expect(toast!.classList.contains('toast-open')).toBe(true)
+    })
+
+    // Clipboard unavailable → the link surfaces for manual copy + the
+    // unavailable toast says so.
     vi.stubGlobal('navigator', {})
     ;(node('invite-copy') as HTMLButtonElement).click()
     await settle()
     expect(node('rewards-notice').textContent).toContain('/r/MMJKE7')
+    expect(toast!.textContent).toContain('Clipboard unavailable')
+  })
+
+  it('the toast auto-dismisses after its timeout (one show, one open window)', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+        return ok({ referrals: [] })
+      })
+      // Real timers must run for the module load, then fake for the
+      // toast window: mount with real timers first is complex — simpler,
+      // run the whole test under fake timers and flush microtasks.
+      await freshStart(fetchMock)
+      await Promise.resolve()
+      await Promise.resolve()
+      const clip = vi.fn(async (_text: string) => {})
+      vi.stubGlobal('navigator', { clipboard: { writeText: clip } })
+      ;(node('invite-copy') as HTMLButtonElement).click()
+      await Promise.resolve()
+      await Promise.resolve()
+      const toast = win.document.querySelector('p.toast') as HTMLElement | null
+      await vi.waitFor(() => {
+        expect(toast!.classList.contains('toast-open')).toBe(true)
+      })
+      vi.advanceTimersByTime(2600)
+      expect(toast!.classList.contains('toast-open')).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

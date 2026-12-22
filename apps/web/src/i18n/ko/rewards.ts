@@ -13,6 +13,7 @@ export const rewards: Rewards = {
   earnedUnit: 'GURU',
   noCode: '이 계정에는 아직 초대 코드가 없습니다.',
   copyBtn: '초대 링크 복사',
+  msgClipboard: '클립보드를 사용할 수 없습니다 — 링크가 아래에 표시됩니다.',
   msgCopied: '초대 링크가 복사되었습니다.',
   msgNotFound: '계정을 찾을 수 없습니다. 번호를 확인하고 다시 시도하세요.',
   msgLookupFail: '조회에 실패했습니다.',

@@ -214,6 +214,17 @@
   }
 
   /* downloads-page featured-art float (used with motion-reduce:animate-none) */
+  --animate-toast-in: toast-in 0.25s ease-out both;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
   --animate-float: float 6s ease-in-out infinite;
   @keyframes float {
     0%,
@@ -744,6 +755,18 @@ html[data-theme='light'] {
      text-only tap). */
   .support-close {
     @apply absolute right-[0.55rem] top-[0.5rem] flex h-[2.5rem] w-[2.5rem] cursor-pointer items-center justify-center rounded-full border-none bg-none p-0 text-[1.7rem] font-light leading-none text-dim hover:bg-raise hover:text-ink focus-visible:outline-2 focus-visible:outline-primary;
+  }
+  /* Toast (owner order 2026-12-22: unmissable copy feedback) — an M3
+     snackbar adapted to the token system: bottom-center pill, slides
+     up + fades via the --animate-toast-in keyframe, auto-dismisses
+     (rewards.ts owns the timer). role=status + aria-live=polite carry
+     the announcement to screen readers. */
+  .toast {
+    @apply pointer-events-none fixed bottom-[1.5rem] left-1/2 z-[70] rounded-full border border-line bg-raise px-[1.1rem] py-[0.55rem] text-[0.9rem] font-medium text-ink opacity-0 shadow-lg;
+    animation: var(--animate-toast-in);
+  }
+  .toast-open {
+    @apply opacity-100;
   }
   .support-body {
     @apply flex-1 overflow-y-auto;

@@ -17,6 +17,7 @@ const scriptMsgs =
     ? {}
     : {
         'data-msg-copied': d.rewards.msgCopied,
+        'data-msg-clipboard': d.rewards.msgClipboard,
         'data-msg-not-found': d.rewards.msgNotFound,
         'data-msg-lookup-fail': d.rewards.msgLookupFail,
         'data-msg-network': d.rewards.msgNetwork,
@@ -47,11 +48,11 @@ const scriptMsgs =
         aria-readonly="true"
         placeholder="—"
       />
-      <p class="small mt-2 mb-0 hidden" id="no-account">
+      <p class="small mt-2 mb-0" id="no-account" hidden>
         {d.rewards.noAccountPre} <a href={lp(locale, '/account')}>{d.rewards.noAccountLink}</a>
       </p>
-      <p class="small mt-2 mb-0 hidden text-ok" id="rewards-notice"></p>
-      <p class="small mt-2 mb-0 hidden" id="rewards-error" role="alert"></p>
+      <p class="small mt-2 mb-0 text-ok" id="rewards-notice" hidden></p>
+      <p class="small mt-2 mb-0" id="rewards-error" role="alert" hidden></p>
     </div>
 
     <div class="panel mt-6" id="summary-panel" hidden>
@@ -66,7 +67,7 @@ const scriptMsgs =
           <span class="days"><span id="referral-earned">0</span> {d.rewards.earnedUnit}</span>
         </span>
       </div>
-      <p class="small muted mt-2 mb-0 hidden" id="no-code">{d.rewards.noCode}</p>
+      <p class="small muted mt-2 mb-0" id="no-code" hidden>{d.rewards.noCode}</p>
       <div class="row mt-2">
         <button type="button" class="btn" id="invite-copy" hidden>{d.rewards.copyBtn}</button>
       </div>

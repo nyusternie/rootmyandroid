@@ -13,6 +13,7 @@ export const rewards: Rewards = {
   earnedUnit: 'GURU',
   noCode: '该账号尚未生成邀请码。',
   copyBtn: '复制邀请链接',
+  msgClipboard: '剪贴板不可用——链接已显示在下方。',
   msgCopied: '邀请链接已复制。',
   msgNotFound: '账号不存在。请核对后重试。',
   msgLookupFail: '查询失败。',

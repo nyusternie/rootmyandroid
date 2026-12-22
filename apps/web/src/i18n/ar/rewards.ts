@@ -13,6 +13,7 @@ export const rewards: Rewards = {
   earnedUnit: 'GURU',
   noCode: 'لا يوجد رمز دعوة لهذا الحساب بعد.',
   copyBtn: 'نسخ رابط الدعوة',
+  msgClipboard: 'الحافظة غير متاحة — الرابط معروض أدناه.',
   msgCopied: 'تم نسخ رابط الدعوة.',
   msgNotFound: 'الحساب غير موجود. تحقق من الرقم وحاول مجددًا.',
   msgLookupFail: 'فشل البحث.',

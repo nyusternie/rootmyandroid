@@ -13,6 +13,7 @@ export const rewards = {
   earnedUnit: 'GURU',
   noCode: 'This account has no invite code yet.',
   copyBtn: 'Copy invite link',
+  msgClipboard: 'Clipboard unavailable — the link is shown below.',
   msgCopied: 'Invite link copied.',
   msgNotFound: 'Account not found. Check the number and try again.',
   msgLookupFail: 'Lookup failed.',

@@ -90,6 +90,33 @@ function esc(text: string): string {
   return div.innerHTML
 }
 
+// The toast (owner order 2026-12-22: unmissable feedback after the
+// copy click — "otherwise, there's no way to know if it even worked").
+// One element, reused; .toast-open rides the --animate-toast-in
+// keyframe; auto-dismiss after 2.5 s with the timer reset per show.
+const TOAST_MS = 2500
+let toastEl: HTMLElement | null = null
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+function showToast(text: string): void {
+  if (toastEl === null) {
+    toastEl = document.createElement('p')
+    toastEl.className = 'toast'
+    toastEl.setAttribute('role', 'status')
+    toastEl.setAttribute('aria-live', 'polite')
+    document.body.appendChild(toastEl)
+  }
+  toastEl.textContent = text
+  toastEl.classList.remove('toast-open')
+  // A frame closed-first so the animation replays on rapid re-taps.
+  const raf = window.requestAnimationFrame?.bind(window) ?? ((cb: () => void) => setTimeout(cb, 16))
+  raf(() => toastEl?.classList.add('toast-open'))
+  if (toastTimer !== undefined) clearTimeout(toastTimer)
+  // Bare setTimeout: identical to window.setTimeout in the browser, and
+  // the test suite's fake timers can drive the auto-dismiss window.
+  toastTimer = setTimeout(() => toastEl?.classList.remove('toast-open'), TOAST_MS)
+}
+
 async function loadHistory(accountNumber: string): Promise<void> {
   historyPanel.hidden = false
   try {
@@ -192,11 +219,14 @@ copyBtn.addEventListener('click', async () => {
     errorEl.hidden = true
     noticeEl.hidden = false
     noticeEl.textContent = msg('msg-copied', 'Invite link copied.')
+    showToast(msg('msg-copied', 'Invite link copied.'))
     window.rmaEvent?.('referral_invite_copy', {})
   } catch {
-    // Clipboard unavailable: surface the link for manual copy.
+    // Clipboard unavailable: the toast says so, the line below carries
+    // the link for manual copy.
     errorEl.hidden = true
     noticeEl.hidden = false
     noticeEl.textContent = `Invite link: ${link}`
+    showToast(msg('msg-clipboard', 'Clipboard unavailable — the link is shown below.'))
   }
 })
