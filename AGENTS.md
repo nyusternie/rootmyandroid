@@ -1767,6 +1767,26 @@ same ceremony in Kotlin: ClientNotifier + ClientApprovalReceiver
 "Forget Sync Clients" button; the rootz.yml compile gate was dispatched
 (51169428776). GA + MAIN APPS: zero relay usage (grep-verified) — they
 enroll + receive the ceremony when their client lanes ever land.
+WAVE 2 (same session, `fbd44e9` — all gates green): the ON-PHONE TAP
+UI + the EVERY-CONNECT policy. MAIN APP: RootzdLaneModule +4 ops
+(clients list/decide/forget/set-prompt-mode — module-binary path + the
+0600 approvals socket, hex-gated ids) + SyncClientsScreen (pending asks:
+Approve behind a consequence-naming ConfirmSheet, Deny direct; the
+approved list; the policy toggle; Forget-all destructive ConfirmSheet;
+5s refresh while asks decay; async buttons disable+dim) + the relay-lane
+hub tile + i18n en/es/ar + the jest-pinned parseRootzdClients. ROOTZD:
+`rootzd clients mode [new|every]` persisted+audited; armed → even known
+clients re-ask (no silent fast path); strict re-approval never duplicates
+the known row; list head carries the policy; test phases 7-8. ROOTZ APP:
+prompt-every-connect prefs read at ceremony time + the ON/OFF button.
+THE GUARANTEE: the node fail-closes every bridge without an on-device
+approve_result; every new client = a physical-device decision; policy
+armed = every connect re-asks; known-store device-local; Forget-all +
+the kill switch revoke instantly. GA has NO relay lane (grep-verified —
+outbound push only; nothing can request from a GA device). Gates: cargo
+122/122, Rootz MVP 1m34s, Web CI green, jest 141/141, tsc 0, eslint 0,
+gate-10 96/0.
+
 REMAINING: the rootz.yml compile → the rootzd 26.12.22 module release
 (manual dispatch) + the app release train → the redfin roll (the phone
 runs the OLD 26.12.9 daemon — key-mode fails 4408 until rolled) → the

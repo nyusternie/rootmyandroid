@@ -267,3 +267,45 @@ in one session") and ruled the admin/api decks off-limits to this lane.
 3. The legacy account-param path stays live (CLIENT_KEY_ENFORCEMENT
    unset — zero disruption) until the owner's one-word flip after all
    client lanes verify.
+
+---
+
+## ADDENDUM 2 (same session, later): the ON-PHONE TAP UI + the
+## EVERY-CONNECT policy (owner orders: "YES! let's move fwd with this" +
+## "YES!" to the toggle; the GUARANTEE question answered in chat)
+
+Commit `fbd44e9` — all lanes gated green (rootzd cargo **122/122**
+18 s warm-cache, Rootz MVP build 1m34s incl. the release APK + unit
+tests, Web CI 2m55s; main-app gates jest 141/141, tsc 0, eslint 0,
+gate-10 **96/0**).
+
+- **MAIN APP (rooted phones) — the ceremony as real TAPS**:
+  `RootzdLaneModule` +4 ops (`rootzdClientsList/Decide/Forget/
+  SetPromptMode` — same module-binary path + the 0600 approvals socket;
+  the client id rides a 1–64-hex charset gate, the injection boundary;
+  stdout resolves verbatim, rejects only timeout/su-unavailable) +
+  `screens/SyncClientsScreen.tsx` (pending asks: Approve behind a
+  consequence-naming ConfirmSheet, Deny direct — the node's cooldown
+  governs re-asks; the approved list; the policy toggle; Forget-all
+  behind a destructive ConfirmSheet; 5 s refresh while asks decay to
+  the 60 s fail-close; async buttons disable+dim, Alert.alert banned)
+  + the hub tile inside the relay-lanes panel + i18n en/es/ar.
+- **rootzd**: `rootzd clients mode [new|every]` (socket arm + CLI),
+  persisted `$STATE_DIR/clients-mode` 0600, audit-logged; armed → even
+  KNOWN clients go PENDING (no silent fast path); strict-mode
+  re-approval never duplicates the known row; the list head carries the
+  policy (`OK <n> known, prompt <mode>`); test phases 7–8 (arm → known
+  re-prompts → re-approval no-dup → disarm → silent again).
+- **Rootz app (non-rooted)**: `promptEveryConnect` app-private prefs
+  read AT CEREMONY TIME (instant toggle, no restart) + the
+  "Prompt on every connect: ON/OFF" outlined button in the account card.
+- **The GUARANTEE, stated plainly**: the relay NODE fail-closes every
+  bridge without an approve_result from the device (60 s deadline);
+  every NEW client must be decided on the physical device; with the
+  policy armed, every CONNECT (even approved clients) re-asks; the
+  known-store lives only on the device; Forget-all + the account-side
+  kill switch revoke instantly. The GA app has NO relay lane
+  (grep-verified: zero wss/WebSocket/listener anywhere in its tree —
+  all its network is voluntary outbound push: POST /v1/guardian/sync
+  + POST /v1/device/audit; nobody can REQUEST anything from a GA
+  device — there is no inbound channel to control).
