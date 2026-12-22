@@ -9,6 +9,8 @@ import {
   createPaypalCheckout,
   getPaypalOrderStatus,
   capturePaypalOrder,
+  enrollRelayClient,
+  requestClientChallenge,
   getAccount,
   getGuardianApp,
   getPaymentStatus,
@@ -59,6 +61,36 @@ describe('api client', () => {
     const [url, init] = fetch.mock.calls[0]
     expect(url).toBe(`${BASE}/accounts`)
     expect(init.method).toBe('POST')
+  })
+
+  it('enrollRelayClient posts the raw-pubkey enrollment (the account number\'s last sync life)', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(201, { ok: true, client_id: 'a'.repeat(64), evicted_client_name: null })
+    )
+    const res = await enrollRelayClient('1234 5678 9012 3456', 'pubkey-b64', 'Web terminal', 'web')
+    expect(res.ok).toBe(true)
+    expect(res.data.client_id).toBe('a'.repeat(64))
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/relay/clients`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({
+      account_number: '1234 5678 9012 3456',
+      client_pubkey: 'pubkey-b64',
+      client_name: 'Web terminal',
+      client_type: 'web',
+    })
+  })
+
+  it('requestClientChallenge posts account + client id for the single-use connect challenge', async () => {
+    fetch.mockImplementation(() =>
+      jsonResponse(200, { ok: true, challenge: 'chg', expires_at: 1, ttl_seconds: 300 })
+    )
+    const res = await requestClientChallenge('1234', 'b'.repeat(64))
+    expect(res.ok).toBe(true)
+    expect(res.data.challenge).toBe('chg')
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(`${BASE}/relay/client-challenge`)
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1234', client_id: 'b'.repeat(64) })
   })
 
   it('getAccount fetches the balance', async () => {

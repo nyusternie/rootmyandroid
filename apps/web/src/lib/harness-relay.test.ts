@@ -6,9 +6,9 @@
 // same @stablelib primitives the daemon uses (the e2e.test.ts pattern).
 // Coverage plan Phase 1 (admin handoff 2026-12-21): this was the largest
 // fully-untested lib module (293 lines, 0%).
-import { describe, expect, it, beforeEach, afterEach } from 'vitest'
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import { ChaCha20Poly1305 } from '@stablelib/chacha20poly1305'
-import { generateKeyPairFromSeed } from '@stablelib/ed25519'
+import { generateKeyPairFromSeed, verify } from '@stablelib/ed25519'
 import { randomBytes } from '@stablelib/random'
 import {
   daemonHello,
@@ -55,14 +55,76 @@ class FakeWebSocket {
 
 const origWebSocket = globalThis.WebSocket
 
+// Secure-sync stubs (key-mode connect, owner orders 2026-12-22): the dial
+// enrolls this browser's keypair + fetches a single-use challenge through
+// the REAL api.js wire (fetch stubbed below) and stores its seed in
+// localStorage (memory-backed here — the node environment has none).
+const store = new Map<string, string>()
+const memoryLocalStorage = {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => void store.set(key, value),
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes.slice().buffer)
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+function b64ToBytes(value: string): Uint8Array {
+  const bin = atob(value)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
+/** The enroll/challenge fetch the dial performs — the api.js wrapper runs
+ *  for real on top of this. Also verifies the client_auth signature the
+ *  socket sends (the exact convention the relay node checks). */
+let lastEnrollPubkey = ''
+let lastChallenge = ''
+function secureSyncFetchMock() {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {}
+    if (url.endsWith('/relay/clients')) {
+      lastEnrollPubkey = String(body.client_pubkey)
+      const clientId = await sha256Hex(b64ToBytes(lastEnrollPubkey))
+      return jsonResponse(201, { ok: true, client_id: clientId, evicted_client_name: null })
+    }
+    if (url.endsWith('/relay/client-challenge')) {
+      const bytes = new Uint8Array(32).map((_, i) => (i * 7 + 3) & 0xff)
+      let bin = ''
+      for (const b of bytes) bin += String.fromCharCode(b)
+      lastChallenge = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      return jsonResponse(200, { ok: true, challenge: lastChallenge, expires_at: 1, ttl_seconds: 300 })
+    }
+    return jsonResponse(404, { ok: false, error: 'not_found' })
+  })
+}
+
+function jsonResponse(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
 beforeEach(() => {
   FakeWebSocket.instances = []
   FakeWebSocket.throwOnConstruct = false
+  store.clear()
+  lastEnrollPubkey = ''
+  lastChallenge = ''
   ;(globalThis as { WebSocket: unknown }).WebSocket = FakeWebSocket
+  vi.stubGlobal('localStorage', memoryLocalStorage)
+  vi.stubGlobal('fetch', secureSyncFetchMock())
 })
 
 afterEach(() => {
   ;(globalThis as { WebSocket: unknown }).WebSocket = origWebSocket
+  vi.unstubAllGlobals()
 })
 
 // Daemon-side sealing: the daemon seals with the same session key the
@@ -78,14 +140,51 @@ interface Handshake {
   sid: Uint8Array
 }
 
-// Complete the E2E handshake on the captured socket: the client's hello
-// (sent on open) is answered with a real daemonHello welcome.
-function driveHandshake(ws: FakeWebSocket, daemonSeed: Uint8Array): Handshake {
+// Key-mode dial phase: the socket's first message is the client_auth
+// handshake (Ed25519 over the issued challenge — verified here with the
+// enrolled pubkey), answered by the relay's client_authed control frame.
+async function driveDial(ws: FakeWebSocket): Promise<void> {
   ws.dispatch('open', {})
-  const hello = parseFrame(ws.sent[0])
+  const auth = JSON.parse(ws.sent[0]) as {
+    type: string
+    client_id: string
+    challenge: string
+    signature: string
+  }
+  expect(auth.type).toBe('client_auth')
+  // The exact convention the node verifies: sig over the DECODED
+  // challenge, standard base64, verified with the enrolled pubkey.
+  const challengeBytes = b64ToBytes(auth.challenge.replace(/-/g, '+').replace(/_/g, '/'))
+  const sig = b64ToBytes(auth.signature)
+  expect(sig.length).toBe(64)
+  const pub = b64ToBytes(lastEnrollPubkey)
+  expect(verify(pub, challengeBytes, sig)).toBe(true)
+  ws.dispatch('message', { data: JSON.stringify({ type: 'client_authed', client_id: auth.client_id }) })
+}
+
+// Complete the E2E handshake on the captured socket: the client's hello
+// (sent after client_authed) is answered with a real daemonHello welcome.
+async function driveHandshake(ws: FakeWebSocket, daemonSeed: Uint8Array): Promise<Handshake> {
+  await driveDial(ws)
+  // The dial resolves on client_authed; runRelayCommand's continuation
+  // sends the E2E hello a few microtask ticks later — wait for it.
+  await vi.waitFor(() => {
+    if (ws.sent.length < 2) throw new Error('hello not sent yet')
+  })
+  const hello = parseFrame(ws.sent[1])
   const daemon = daemonHello(daemonSeed, hello)
   ws.dispatch('message', { data: daemon.welcome })
   return { key: daemon.key, sid: (hello.kind === 'hello' ? hello.sid : daemon.key) as Uint8Array }
+}
+
+/** The dial is async (enroll + challenge fetches before the socket): wait
+ *  for the WebSocket to exist, then hand it back. vi.waitFor resolves when
+ *  the callback STOPS THROWING — a false return would resolve instantly. */
+async function dialSocket(): Promise<FakeWebSocket> {
+  await vi.waitFor(() => {
+    if (FakeWebSocket.instances.length < 1) throw new Error('socket not opened yet')
+  })
+  return lastSocket()
 }
 
 function lastSocket(): FakeWebSocket {
@@ -112,24 +211,29 @@ describe('runRelayCommand', () => {
       command: 'id',
       onStatus: (s) => statuses.push(s),
     })
-    const ws = lastSocket()
+    const ws = await dialSocket()
+    // KEY MODE (secure sync): NO account param on the connect URL — the
+    // account number is no longer a tunnel credential.
     expect(ws.url).toContain('wss://relay.rootmyandroid.com/connect?')
     expect(ws.url).toContain(`device=${encodeURIComponent(device)}`)
-    expect(ws.url).toContain('account=1234567890123456')
+    expect(ws.url).not.toContain('account=')
 
-    const { key, sid } = driveHandshake(ws, daemonSeed)
-    expect(statuses[0]).toBe('Connecting through the relay…')
-    expect(statuses[1]).toBe('Handshaking with the device…')
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
+    expect(statuses[0]).toBe('Registering this browser for secure sync…')
+    expect(statuses[1]).toBe('Requesting a connect challenge…')
+    expect(statuses[2]).toBe('Connecting through the relay…')
+    expect(statuses[3]).toBe('Waiting for approval on the device — check the phone (up to 60 s)…')
+    expect(statuses[4]).toBe('Handshaking with the device…')
 
     // The stdin frame the client sent after the welcome is sealed with the
     // session key and carries the command + newline.
-    const stdinInner = openInnerFrom(ws.sent[1], key)
+    const stdinInner = openInnerFrom(ws.sent[2], key)
     expect(stdinInner?.kind).toBe('stdin')
     expect(new TextDecoder().decode((stdinInner as { d: Uint8Array }).d)).toBe('id\n')
-    expect(statuses[2]).toBe('Sent — waiting for the device…')
+    expect(statuses[5]).toBe('Sent — waiting for the device…')
 
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'session_info', name: 'Pixel 5', tier: 'shell', version: '26.11.26' }) })
-    expect(statuses[3]).toBe('Connected — Pixel 5 · shell · v26.11.26')
+    expect(statuses[6]).toBe('Connected — Pixel 5 · shell · v26.11.26')
 
     // Non-string data is ignored by the guard.
     ws.dispatch('message', { data: null })
@@ -147,7 +251,7 @@ describe('runRelayCommand', () => {
     expect(res.version).toBe('26.11.26')
     expect(res.error).toBeUndefined()
     // The runner closes the session cleanly: a sealed close frame + ws.close().
-    expect(parseFrame(ws.sent[2]).kind).toBe('enc')
+    expect(parseFrame(ws.sent[3]).kind).toBe('enc')
     expect(ws.closed).toBe(true)
   })
 
@@ -156,8 +260,8 @@ describe('runRelayCommand', () => {
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const marker = '__ROOTZ_HARNESS_DONE__'
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'bench', doneMarker: marker })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', {
       data: daemonSeal(key, sid, { kind: 'stdout', d: new TextEncoder().encode(`tpsmc: 12.5\n${marker}0\n`) }),
     })
@@ -171,8 +275,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'x', doneMarker: 'DONE__' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', {
       data: daemonSeal(key, sid, { kind: 'stdout', d: new TextEncoder().encode('partial\nDONE__3\n') }),
     })
@@ -186,8 +290,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', {
       data: daemonSeal(key, sid, { kind: 'stderr', d: new TextEncoder().encode('relay: wireless adb not ready') }),
     })
@@ -201,8 +305,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     // The not-ready text parks the session the moment it arrives on stderr;
     // the exit-0 frame that follows cannot re-settle the promise.
     ws.dispatch('message', {
@@ -219,8 +323,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'false' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'stdout', d: new TextEncoder().encode('boom\n') }) })
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'stderr', d: new TextEncoder().encode('sh: boom\n') }) })
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'exit', code: 127 }) })
@@ -237,8 +341,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     const otherSid = randomBytes(16)
     ws.dispatch('message', { data: daemonSeal(key, otherSid, { kind: 'stdout', d: new TextEncoder().encode('not for us') }) })
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'exit', code: 0 }) })
@@ -251,8 +355,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    const { sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { sid } = await driveHandshake(ws, daemonSeed)
     // Sealed with a key that is NOT the session key → AEAD open fails.
     const forged = daemonSeal(randomBytes(32), sid, { kind: 'stdout', d: new TextEncoder().encode('x') })
     ws.dispatch('message', { data: forged })
@@ -266,9 +370,12 @@ describe('runRelayCommand', () => {
     const imposterSeed = randomBytes(32)
     const dialed = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device: dialed, command: 'id' })
-    const ws = lastSocket()
-    ws.dispatch('open', {})
-    const daemon = daemonHello(imposterSeed, parseFrame(ws.sent[0]))
+    const ws = await dialSocket()
+    await driveDial(ws)
+    await vi.waitFor(() => {
+      if (ws.sent.length < 2) throw new Error('hello not sent yet')
+    })
+    const daemon = daemonHello(imposterSeed, parseFrame(ws.sent[1]))
     ws.dispatch('message', { data: daemon.welcome })
     const res = await p
     expect(res.ok).toBe(false)
@@ -279,8 +386,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', { data: encodeFrame({ kind: 'error', sid: null, error: 'session_gone' }) })
     const res = await p
     expect(res.ok).toBe(false)
@@ -291,8 +398,11 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    ws.dispatch('open', {})
+    const ws = await dialSocket()
+    await driveDial(ws)
+    await vi.waitFor(() => {
+      if (ws.sent.length < 2) throw new Error('hello not sent yet')
+    })
     ws.dispatch('error', {})
     const res = await p
     expect(res.ok).toBe(false)
@@ -303,8 +413,8 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     // After the handshake the session holds a key, so finish() tries to
     // seal a close frame and then close the socket — both throws must be
     // swallowed (the relay was already going down).
@@ -324,8 +434,11 @@ describe('runRelayCommand', () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
     const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
-    const ws = lastSocket()
-    ws.dispatch('open', {})
+    const ws = await dialSocket()
+    await driveDial(ws)
+    await vi.waitFor(() => {
+      if (ws.sent.length < 2) throw new Error('hello not sent yet')
+    })
     ws.dispatch('close', {})
     const res = await p
     expect(res.ok).toBe(false)
@@ -343,9 +456,9 @@ describe('runRelayCommand', () => {
   it('times out with the partial stdout when nothing settles in time', async () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
-    const p = runRelayCommand({ account: '1234567890123456', device, command: 'id', timeoutMs: 25 })
-    const ws = lastSocket()
-    const { key, sid } = driveHandshake(ws, daemonSeed)
+    const p = runRelayCommand({ account: '1234567890123456', device, command: 'id', timeoutMs: 250 })
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
     ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'stdout', d: new TextEncoder().encode('partial output') }) })
     const res = await p
     expect(res.ok).toBe(false)

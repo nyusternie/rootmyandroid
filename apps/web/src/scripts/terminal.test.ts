@@ -175,14 +175,42 @@ function devicesFetch(overrides: () => Response = () =>
   return devicesFetchWith(DEVICE, overrides)
 }
 
+// Secure-sync routes (key-mode connect): enroll derives the client_id the
+// way the api does — SHA-256 hex of the raw 32-byte pubkey — and the
+// challenge issues a fixed base64url 32-byte challenge.
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes.slice().buffer)
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+function b64ToBytesTest(value: string): Uint8Array {
+  const bin = atob(value.replace(/-/g, '+').replace(/_/g, '/'))
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
 function devicesFetchWith(device: string, overrides?: () => Response): FetchMock {
-  return vi.fn(async (input: RequestInfo | URL) => {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input)
     if (url === `${BASE}/relay/devices/list`) {
       return (
         overrides?.() ??
         jsonResponse(200, { ok: true, devices: [{ device_id: device, device_name: 'Pixel 5' }] })
       )
+    }
+    if (url === `${BASE}/relay/clients`) {
+      const body = JSON.parse(String(init?.body)) as { client_pubkey: string }
+      const clientId = await sha256Hex(b64ToBytesTest(body.client_pubkey))
+      return jsonResponse(201, { ok: true, client_id: clientId, evicted_client_name: null })
+    }
+    if (url === `${BASE}/relay/client-challenge`) {
+      let bin = ''
+      for (let i = 0; i < 32; i++) bin += String.fromCharCode((i * 11 + 5) & 0xff)
+      const challenge = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      return jsonResponse(200, { ok: true, challenge, expires_at: 1, ttl_seconds: 300 })
     }
     return jsonResponse(404, { ok: false, error: 'not_found' })
   })
@@ -320,14 +348,26 @@ describe('terminal page — the live E2E session', () => {
       expect(status()).toBe('Device found — press Connect.')
     })
     ;(node('connect-btn') as HTMLButtonElement).click()
+    // The dial is async (enroll + challenge fetches) — wait for the socket.
+    await vi.waitFor(() => {
+      if (FakeWebSocket.instances.length < 1) throw new Error('socket not opened yet')
+    })
     const sock = FakeWebSocket.instances.at(-1)!
-    // The connect URL carries the device + the SPACED account (the relay
-    // entry normalizes both sides to raw digits).
-    expect(sock.url).toBe(
-      `wss://relay.rootmyandroid.com/connect?device=${device}&account=${encodeURIComponent(ACCOUNT_SPACED)}`,
-    )
+    // KEY MODE (secure sync): the connect URL carries the device ONLY —
+    // the account number is no longer a tunnel credential.
+    expect(sock.url).toBe(`wss://relay.rootmyandroid.com/connect?device=${device}`)
     sock.serverOpen()
-    const hello = parseFrame(sock.sent[0])
+    // The socket's first message is the client_auth handshake; the relay
+    // answers client_authed once the device holder approves.
+    const auth = JSON.parse(sock.sent[0]) as { type: string; client_id: string }
+    expect(auth.type).toBe('client_auth')
+    sock.dispatch('message', {
+      data: JSON.stringify({ type: 'client_authed', client_id: auth.client_id }),
+    })
+    await vi.waitFor(() => {
+      if (sock.sent.length < 2) throw new Error('hello not sent yet')
+    })
+    const hello = parseFrame(sock.sent[1])
     const daemon = daemonHello(daemonSeed, hello as Frame)
     sock.dispatch('message', { data: daemon.welcome })
     if (hello.kind !== 'hello') throw new Error('no hello')
@@ -376,16 +416,27 @@ describe('terminal page — the live E2E session', () => {
       expect(status()).toBe('Device found — press Connect.')
     })
     ;(node('connect-btn') as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      if (FakeWebSocket.instances.length < 1) throw new Error('socket not opened yet')
+    })
     const sock = FakeWebSocket.instances.at(-1)!
     sock.serverOpen()
+    const auth = JSON.parse(sock.sent[0]) as { type: string; client_id: string }
+    expect(auth.type).toBe('client_auth')
+    sock.dispatch('message', {
+      data: JSON.stringify({ type: 'client_authed', client_id: auth.client_id }),
+    })
+    await vi.waitFor(() => {
+      if (sock.sent.length < 2) throw new Error('hello not sent yet')
+    })
     // The visitor types while the handshake is still in flight: with no
     // session yet the command queues AND a fresh hello goes out.
     sendCommand('id')
-    expect(sock.sent.length).toBe(2) // the open-time hello + the retry hello
-    expect(parseFrame(sock.sent[1]).kind).toBe('hello')
+    expect(sock.sent.length).toBe(3) // client_auth + the open-time hello + the retry hello
+    expect(parseFrame(sock.sent[2]).kind).toBe('hello')
     // The welcome must answer the hello the SESSION is bound to — the
     // retry hello (the module's `session` is the latest one).
-    const hello = parseFrame(sock.sent[1])
+    const hello = parseFrame(sock.sent[2])
     const daemon = daemonHello(daemonSeed, hello as Frame)
     sock.dispatch('message', { data: daemon.welcome })
     if (hello.kind !== 'hello') throw new Error('no hello')
@@ -393,7 +444,7 @@ describe('terminal page — the live E2E session', () => {
       expect(status()).toBe('Connected — E2E encrypted ✓')
     })
     // The queued command rode the session as sealed stdin.
-    const sealedStdin = sock.sent.slice(2).find((f) => parseFrame(f).kind === 'enc')
+    const sealedStdin = sock.sent.slice(3).find((f) => parseFrame(f).kind === 'enc')
     const stdin = sealedStdin ? openInnerFrom(sealedStdin, daemon.key) : null
     expect(new TextDecoder().decode((stdin as { d: Uint8Array }).d)).toBe('id\n')
   })
@@ -465,11 +516,12 @@ describe('terminal page — the live E2E session', () => {
     expect(logText()).toContain('The device is busy (too many sessions)')
   })
 
-  it('relay close codes map to their honest statuses; unknown stays generic', async () => {
+  it('mid-session relay close codes map to their honest statuses; unknown stays generic', async () => {
     const cases: Array<[number, string]> = [
-      [4401, 'Relay rejected the connection (account not paired to this device?).'],
+      [4401, 'Relay rejected the connection — click Connect to redial.'],
       [4403, 'This device pairing was revoked.'],
       [4404, 'Device is offline — start rootzd on the device, then retry.'],
+      [4408, 'The approval window closed — click Connect to redial.'],
       [4429, 'Rate limited by the relay — retry shortly.'],
       [1012, 'Relay is restarting — click Connect to redial.'],
       [4999, 'Disconnected (code 4999).'],
@@ -482,10 +534,55 @@ describe('terminal page — the live E2E session', () => {
         expect(status()).toBe('Device found — press Connect.')
       })
       ;(node('connect-btn') as HTMLButtonElement).click()
+      await vi.waitFor(() => {
+        if (FakeWebSocket.instances.length < 1) throw new Error('socket not opened yet')
+      })
       const sock = FakeWebSocket.instances.at(-1)!
+      sock.serverOpen()
+      const auth = JSON.parse(sock.sent[0]) as { type: string; client_id: string }
+      sock.dispatch('message', {
+        data: JSON.stringify({ type: 'client_authed', client_id: auth.client_id }),
+      })
+      await vi.waitFor(() => {
+        if (sock.sent.length < 2) throw new Error('hello not sent yet')
+      })
       sock.readyState = FakeWebSocket.OPEN
       sock.dispatch('close', { code })
-      expect(status()).toBe(expected)
+      await vi.waitFor(() => {
+        expect(status()).toBe(expected)
+      })
+      expect((node('connect-btn') as HTMLButtonElement).disabled).toBe(false)
+    }
+  })
+
+  it('ceremony dial failures land their honest statuses (secure sync)', async () => {
+    const cases: Array<[number, string | undefined, string]> = [
+      // denied by the device holder (with the relay's reason string)
+      [4403, 'client_denied', 'The device holder denied this browser — ask them, then retry (60 s cooldown).'],
+      // unattended ceremony fail-closes at 60 s
+      [4408, 'approval_timeout', 'No one approved this browser on the device (60 s) — unlock the phone and retry.'],
+      // the browser's key was revoked on the account (kill switch)
+      [4403, 'client_revoked', "This browser\u2019s access was revoked on your account — clear this site\u2019s stored data to register a fresh client."],
+      // device offline
+      [4404, 'device_offline', 'Device is offline — start rootzd on the device, then retry.'],
+    ]
+    for (const [code, reason, expected] of cases) {
+      await freshStart(devicesFetch(), () => {
+        localStorage.setItem('rma.terminal.account', ACCOUNT_SPACED)
+      })
+      await vi.waitFor(() => {
+        expect(status()).toBe('Device found — press Connect.')
+      })
+      ;(node('connect-btn') as HTMLButtonElement).click()
+      await vi.waitFor(() => {
+        if (FakeWebSocket.instances.length < 1) throw new Error('socket not opened yet')
+      })
+      const sock = FakeWebSocket.instances.at(-1)!
+      sock.serverOpen()
+      sock.dispatch('close', { code, reason })
+      await vi.waitFor(() => {
+        expect(status()).toBe(expected)
+      })
       expect((node('connect-btn') as HTMLButtonElement).disabled).toBe(false)
     }
   })

@@ -1,10 +1,15 @@
 // src/scripts/terminal.ts — /terminal page logic (framework-free).
-// Connects to a Rootz device through the relay
-// (wss://relay.rootmyandroid.com/connect?device=…&account=…) and runs an
-// E2E-encrypted shell session (src/lib/e2e.ts; canonical spec:
-// apps/rootzd/docs/e2e-protocol.md). The relay bridges frames opaquely —
-// account-number auth happens at the relay; device identity is proven
-// inside the E2E handshake (device-id binding + transcript signature).
+// Connects to a Rootz device through the relay and runs an E2E-encrypted
+// shell session (src/lib/e2e.ts; canonical spec:
+// apps/rootzd/docs/e2e-protocol.md). The relay bridges frames opaquely.
+//
+// SECURE SYNC (owner orders 2026-12-22): the account number is NO LONGER a
+// connect credential. This browser enrolls its Ed25519 public key ONCE
+// (src/lib/relay-client.ts — the number's last life as a sync credential)
+// and every connect is key-mode: the client_auth handshake + the ON-DEVICE
+// APPROVAL CEREMONY — the device holder approves THIS browser on the phone
+// before the bridge opens. Device identity is still proven inside the E2E
+// handshake (device-id binding + transcript signature).
 //
 // The device is picked from the account's paired devices
 // (POST /v1/relay/devices/list — owner order 2026-11-24); a ?device=<64hex>
@@ -20,8 +25,7 @@ import {
   sealInner,
   type ClientSession,
 } from '../lib/e2e.js'
-
-const RELAY_CONNECT = 'wss://relay.rootmyandroid.com/connect'
+import { dialKeyMode, type DialError } from '../lib/relay-client.js'
 const LS_ACCOUNT = 'rma.terminal.account'
 // ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
 // same-day clarifications): the field is DISABLED+READONLY and
@@ -269,19 +273,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     localStorage.setItem(LS_DEVICE, device)
 
-    setStatus('Connecting through the relay…', 'muted')
     setConnectedUi(true)
     window.rmaEvent?.('terminal_connect')
 
-    const url = `${RELAY_CONNECT}?device=${encodeURIComponent(device)}&account=${encodeURIComponent(account)}`
-    const sock = new WebSocket(url)
-    ws = sock
+    // Key-mode connect (secure sync): enroll/reuse this browser's keypair,
+    // fetch the single-use challenge, then client_auth → the device holder
+    // approves on the phone → client_authed → the E2E session rides on.
+    void dialKeyMode({
+      device,
+      account,
+      storage: {
+        get: (key) => localStorage.getItem(key),
+        set: (key, value) => localStorage.setItem(key, value),
+      },
+      onStage: (stage, detail) => {
+        if (stage === 'enrolling') {
+          setStatus(
+            detail
+              ? `Registering this browser… (${detail} was signed out — 10-client cap.)`
+              : 'Registering this browser for secure sync…',
+            'muted',
+          )
+        } else if (stage === 'challenge') {
+          setStatus('Requesting a connect challenge…', 'muted')
+        } else if (stage === 'connecting') {
+          setStatus('Connecting through the relay…', 'muted')
+        } else if (stage === 'awaiting_approval') {
+          setStatus('Waiting for approval on the device — check the phone (up to 60 s)…', 'muted')
+        }
+      },
+    }).then((dial) => {
+      if (!dial.ok) {
+        setConnectedUi(false)
+        setStatus(dialErrorText(dial.error), 'warn')
+        return
+      }
+      window.rmaEvent?.('terminal_ceremony', { detail: 'approved' })
+      const sock = dial.socket
+      ws = sock
 
-    sock.addEventListener('open', () => {
+      // The dialer already consumed client_authed; the socket is open and
+      // bridged — the E2E session starts exactly as before.
       handshakeAndSend()
-    })
 
-    sock.addEventListener('message', (event) => {
+      sock.addEventListener('message', (event) => {
       if (typeof event.data !== 'string' || ws !== sock) return
       const frame = parseFrame(event.data)
       switch (frame.kind) {
@@ -360,9 +395,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ws = null
       setConnectedUi(false)
       const known: Record<number, string> = {
-        4401: 'Relay rejected the connection (account not paired to this device?).',
+        4401: 'Relay rejected the connection — click Connect to redial.',
         4403: 'This device pairing was revoked.',
         4404: 'Device is offline — start rootzd on the device, then retry.',
+        4408: 'The approval window closed — click Connect to redial.',
         4409: 'Device is busy (too many clients) — retry shortly.',
         4429: 'Rate limited by the relay — retry shortly.',
         4000: 'Relay cycled the connection — click Connect to redial.',
@@ -374,7 +410,41 @@ document.addEventListener('DOMContentLoaded', () => {
     sock.addEventListener('error', () => {
       // The paired close event carries the details.
     })
+    })
   })
+
+  // The honest ceremony-error copy (the dialer's typed outcomes — the
+  // device holder decides, the browser never talks around them).
+  function dialErrorText(error: DialError): string {
+    switch (error) {
+      case 'already_enrolled':
+        return 'This browser\u2019s key is already registered — click Connect to retry.'
+      case 'revoked':
+        return 'This browser\u2019s key was revoked — clear this site\u2019s stored data to register a fresh client.'
+      case 'plan_required':
+        return 'The relay needs an active Rootz plan — see rootmyandroid.com/pricing, then retry.'
+      case 'not_found':
+        return 'Account not found — check the 16-digit number on the account page.'
+      case 'rate_limited':
+        return 'Too many requests — wait a minute, then retry.'
+      case 'network':
+        return 'Network error — is the API reachable? Retry in a moment.'
+      case 'challenge_failed':
+        return 'The relay rejected this browser\u2019s handshake — click Connect to retry.'
+      case 'denied':
+        return 'The device holder denied this browser — ask them, then retry (60 s cooldown).'
+      case 'revoked_client':
+        return 'This browser\u2019s access was revoked on your account — clear this site\u2019s stored data to register a fresh client.'
+      case 'timeout':
+        return 'No one approved this browser on the device (60 s) — unlock the phone and retry.'
+      case 'offline':
+        return 'Device is offline — start rootzd on the device, then retry.'
+      case 'busy':
+        return 'Device is busy (too many clients) — retry shortly.'
+      case 'closed':
+        return 'Relay refused the connection — click Connect to redial.'
+    }
+  }
 
   disconnectBtn.addEventListener('click', () => {
     if (ws && ws.readyState === WebSocket.OPEN && session?.key) {

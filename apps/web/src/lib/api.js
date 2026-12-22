@@ -89,6 +89,40 @@ export function listRelayDevices(accountNumber) {
   })
 }
 
+// POST /v1/relay/clients — secure-sync CLIENT enrollment (owner orders
+// 2026-12-22; the admin lane's AS-BUILT: rootmyandroid-api 7bb8a89). This
+// is the account number's LAST life as a sync credential: the browser
+// enrolls its Ed25519 public key ONCE and authenticates by key afterwards
+// (key-mode /connect + the on-device approval ceremony). client_pubkey is
+// standard base64 of the RAW 32-byte key; client_id is derived server-side
+// as SHA-256 hex of it. Responses: 201/200 {client_id, …}; 409
+// client_already_enrolled (a key never moves accounts); 403
+// client_revoked (kill switch — permanent per key); 402 plan_required
+// (the relay surface's Rootz LITE-or-PRO gate, r.102); evicted_client_name
+// when the 10-client cap's oldest eviction fires.
+export function enrollRelayClient(accountNumber, clientPubkey, clientName, clientType) {
+  return request('/relay/clients', {
+    method: 'POST',
+    body: {
+      account_number: accountNumber,
+      client_pubkey: clientPubkey,
+      client_name: clientName,
+      client_type: clientType,
+    },
+  })
+}
+
+// POST /v1/relay/client-challenge — the single-use connect challenge an
+// enrolled client signs with its Ed25519 key at the relay node's key-mode
+// /connect handshake. Issuance is the sync-start moment: it stamps the
+// client's last_ip + last_sync_at (the owner's transparency list).
+export function requestClientChallenge(accountNumber, clientId) {
+  return request('/relay/client-challenge', {
+    method: 'POST',
+    body: { account_number: accountNumber, client_id: clientId },
+  })
+}
+
 /**
  * Devices paired to an account (web /guardian picker).
  * Contract: docs/HANDOFF-2026-11-25-guardian-device-list.md — the route is

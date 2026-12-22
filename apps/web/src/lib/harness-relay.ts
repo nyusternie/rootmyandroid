@@ -4,6 +4,12 @@
 // readiness check. It speaks the same E2E protocol as /terminal
 // (apps/rootzd/docs/e2e-protocol.md v1) and the Rootz app daemon.
 //
+// SECURE SYNC (owner orders 2026-12-22): connects in KEY MODE via
+// src/lib/relay-client.ts (dialKeyMode) — this browser's enrolled Ed25519
+// keypair authenticates the connect and the DEVICE HOLDER approves on the
+// phone before the bridge opens; the account number is no longer a connect
+// credential. The E2E session itself is unchanged.
+//
 // The model command is a protocol extension (e2e-protocol.md §3.1):
 // a stdin line beginning `__harness_model__` is handled by the Rootz app
 // daemon BEFORE CommandGuard and calls the on-device llama-server. The
@@ -20,8 +26,7 @@ import {
   sealInner,
   type ClientSession,
 } from './e2e.js'
-
-const RELAY_CONNECT = 'wss://relay.rootmyandroid.com/connect'
+import { dialKeyMode, type DialError } from './relay-client.js'
 
 export type RelayError =
   | 'handshake'
@@ -30,6 +35,42 @@ export type RelayError =
   | 'timeout'
   | 'wireless_adb_not_ready'
   | 'device_error'
+  | 'approval_denied'
+  | 'client_revoked'
+
+/** Honest dial-error mapping for the harness surfaces. */
+function dialRelayError(error: DialError): RelayError {
+  switch (error) {
+    case 'denied':
+      return 'approval_denied'
+    case 'revoked_client':
+      return 'client_revoked'
+    case 'timeout':
+      return 'timeout'
+    case 'offline':
+      return 'relay_closed'
+    default:
+      return 'relay_error'
+  }
+}
+
+/** The stderr detail for a failed dial (rendered by the error paths). */
+function dialStderr(error: DialError): string {
+  switch (error) {
+    case 'denied':
+      return 'The device holder denied this browser.'
+    case 'revoked_client':
+      return "This browser's access was revoked on the account — clear this site's stored data to register a fresh client."
+    case 'timeout':
+      return 'No one approved this browser on the device (60 s).'
+    case 'offline':
+      return 'Device is offline — start rootzd on the device, then retry.'
+    case 'plan_required':
+      return 'The relay needs an active Rootz plan.'
+    default:
+      return 'The relay connection failed.'
+  }
+}
 
 export interface RelayResult {
   ok: boolean
@@ -50,9 +91,11 @@ export interface RelayOptions {
   doneMarker?: string
   timeoutMs?: number
   onStatus?: (status: string) => void
+  /** Browser client-key storage (defaults to localStorage). */
+  storage?: { get: (key: string) => string | null; set: (key: string, value: string) => void }
 }
 
-export function runRelayCommand(opts: RelayOptions): Promise<RelayResult> {
+export async function runRelayCommand(opts: RelayOptions): Promise<RelayResult> {
   const {
     account,
     device,
@@ -61,6 +104,38 @@ export function runRelayCommand(opts: RelayOptions): Promise<RelayResult> {
     timeoutMs = 30_000,
     onStatus,
   } = opts
+
+  // Key-mode connect (secure sync): enroll/reuse this browser's keypair,
+  // fetch the single-use challenge, then the ON-DEVICE APPROVAL CEREMONY —
+  // the device holder approves on the phone before the bridge opens.
+  const dial = await dialKeyMode({
+    device,
+    account,
+    storage:
+      opts.storage ?? {
+        get: (key) => localStorage.getItem(key),
+        set: (key, value) => localStorage.setItem(key, value),
+      },
+    onStage: (stage) => {
+      if (stage === 'enrolling') onStatus?.('Registering this browser for secure sync…')
+      else if (stage === 'challenge') onStatus?.('Requesting a connect challenge…')
+      else if (stage === 'connecting') onStatus?.('Connecting through the relay…')
+      else if (stage === 'awaiting_approval')
+        onStatus?.('Waiting for approval on the device — check the phone (up to 60 s)…')
+    },
+  })
+  if (!dial.ok) {
+    return {
+      ok: false,
+      stdout: '',
+      stderr: dialStderr(dial.error),
+      code: null,
+      name: null,
+      tier: '',
+      version: '',
+      error: dialRelayError(dial.error),
+    }
+  }
 
   return new Promise((resolve) => {
     let ws: WebSocket | null = null
@@ -110,33 +185,15 @@ export function runRelayCommand(opts: RelayOptions): Promise<RelayResult> {
     }, timeoutMs)
 
     let socket: WebSocket
-    try {
-      socket = new WebSocket(
-        `${RELAY_CONNECT}?device=${encodeURIComponent(device)}&account=${encodeURIComponent(account)}`,
-      )
-      ws = socket
-    } catch {
-      finish({
-        ok: false,
-        stdout: '',
-        stderr: '',
-        code: null,
-        name: null,
-        tier: '',
-        version: '',
-        error: 'relay_error',
-      })
-      return
-    }
+    socket = dial.socket
+    ws = socket
 
-    onStatus?.('Connecting through the relay…')
-
-    socket.addEventListener('open', () => {
-      const hello = clientHello()
-      session = hello.session
-      ws?.send(hello.frame)
-      onStatus?.('Handshaking with the device…')
-    })
+    // The dialer consumed client_authed; the socket is open and bridged —
+    // the E2E handshake starts exactly as before.
+    const hello = clientHello()
+    session = hello.session
+    ws.send(hello.frame)
+    onStatus?.('Handshaking with the device…')
 
     socket.addEventListener('message', (event) => {
       if (typeof event.data !== 'string' || !session) return
