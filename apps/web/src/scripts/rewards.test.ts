@@ -1,15 +1,20 @@
 // @vitest-environment happy-dom
 // src/scripts/rewards.test.ts — boundary tests for the /rewards page:
-// the lookup → summary flow (the EXISTING account wire), the honest
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+// same-day clarification: the display field is a READONLY, pre-populated
+// input — typed entry impossible; the code only writes .value, never
+// reads it; every flow uses the stored account). Tests cover the
+// stored-account summary flow (the EXISTING account wire), the honest
 // history states (404-pending / empty / rows with unknown-key
-// passthrough), the no-code fail-closed card, and the invite-link copy.
-// Every /v1 call runs through the real api.js client against a routed
-// fetch stub.
+// passthrough), the no-store sign-in line, the no-code fail-closed
+// card, and the invite-link copy. Every /v1 call runs through the real
+// api.js client against a routed fetch stub.
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { Window } from 'happy-dom'
 
 const BASE = 'https://rootmyandroid.com/v1'
 const ACCOUNT = '1234567890123456'
+const ACCOUNT_SPACED = '1234 5678 9012 3456'
 
 type FetchMock = ReturnType<typeof vi.fn>
 
@@ -20,10 +25,8 @@ const ACCOUNT_DATA = {
 }
 
 const PAGE = `
-<form id="lookup-form">
-  <input id="rewards-account">
-  <button id="lookup-btn" type="submit">Look up</button>
-</form>
+<p id="no-account" hidden>Go to the account page</p>
+<input id="rewards-account" readonly>
 <p id="rewards-notice" hidden></p>
 <p id="rewards-error" hidden></p>
 <div id="summary-panel" hidden>
@@ -39,7 +42,7 @@ const PAGE = `
 
 let win: Window = new Window()
 
-async function freshStart(fetchMock: FetchMock): Promise<void> {
+async function freshStart(fetchMock: FetchMock, stored = true): Promise<void> {
   win.happyDOM.close()
   vi.resetModules()
   win = new Window()
@@ -49,6 +52,7 @@ async function freshStart(fetchMock: FetchMock): Promise<void> {
   vi.stubGlobal('location', win.location)
   win.location.href = 'https://rootmyandroid.com/rewards'
   win.document.body.innerHTML = PAGE
+  if (stored) win.localStorage.setItem('rma.guardian.account', ACCOUNT)
   vi.stubGlobal('fetch', fetchMock)
   await import('./rewards')
 }
@@ -64,16 +68,6 @@ function node(id: string): HTMLElement {
   return el as unknown as HTMLElement
 }
 
-function lookup(): void {
-  const input = node('rewards-account') as unknown as HTMLInputElement
-  input.value = ACCOUNT
-  ;(node('lookup-form') as unknown as HTMLFormElement).dispatchEvent(
-    new win.Event('submit', { cancelable: true }) as unknown as Event,
-  )
-}
-
-// happy-dom resolves microtasks; a couple of awaits suffice for the
-// fetch stubs to settle.
 const settle = async (): Promise<void> => {
   await Promise.resolve()
   await Promise.resolve()
@@ -81,25 +75,35 @@ const settle = async (): Promise<void> => {
   await Promise.resolve()
 }
 
+function ok(body: unknown): Response {
+  return new (win.document.defaultView ?? window).Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  }) as unknown as Response
+}
+
+function status(body: unknown, code: number): Response {
+  return new (win.document.defaultView ?? window).Response(JSON.stringify(body), {
+    status: code,
+    headers: { 'content-type': 'application/json' },
+  }) as unknown as Response
+}
+
 describe('rewards page', () => {
-  it('renders the summary from the account wire and the honest pending line while the history route is not live', async () => {
+  it('renders the summary from the stored account and the honest pending line while the history route is not live', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === `${BASE}/accounts/${ACCOUNT}`) {
-        return new (win.document.defaultView ?? window).Response(JSON.stringify(ACCOUNT_DATA), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
       // The history route (not live yet on the API lane) — 404.
-      return new (win.document.defaultView ?? window).Response('{"error":"not_found"}', {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      })
+      return status({ error: 'not_found' }, 404)
     })
     await freshStart(fetchMock)
-    lookup()
     await settle()
+
+    // The readonly display is PRE-POPULATED from the store, formatted.
+    expect((node('rewards-account') as unknown as HTMLInputElement).value).toBe(ACCOUNT_SPACED)
+    expect(node('rewards-account').hasAttribute('readonly')).toBe(true)
+    expect(node('no-account').hidden).toBe(true)
 
     expect(node('summary-panel').hidden).toBe(false)
     expect(node('referral-code').textContent).toBe('MMJKE7')
@@ -121,45 +125,33 @@ describe('rewards page', () => {
   it('renders history rows when the route answers 200 — masked accounts, milestone labels, unknown keys verbatim, pending as —', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === `${BASE}/accounts/${ACCOUNT}`) {
-        return new (win.document.defaultView ?? window).Response(JSON.stringify(ACCOUNT_DATA), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
-      return new (
-        win.document.defaultView ?? window
-      ).Response(
-        JSON.stringify({
-          referrals: [
-            {
-              masked_account: '•••• 1234',
-              bound_at: '2026-12-22T01:23:45Z',
-              milestones: [
-                { key: 'first_scan', at: '2026-12-22T02:00:00Z', credited_micro_guru: '525000' },
-                { key: 'plan_upgrade', at: null, credited_micro_guru: null },
-                { key: 'stellar_launch', at: '2026-12-23T02:00:00Z', credited_micro_guru: '1000000' },
-              ],
-            },
-            {
-              masked_account: '•••• 9876',
-              bound_at: '2026-12-21T01:23:45Z',
-              milestones: [],
-            },
-          ],
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      )
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      return ok({
+        referrals: [
+          {
+            masked_account: '•••• 1234',
+            bound_at: '2026-12-22T01:23:45Z',
+            milestones: [
+              { key: 'first_scan', at: '2026-12-22T02:00:00Z', credited_micro_guru: '525000' },
+              { key: 'plan_upgrade', at: null, credited_micro_guru: null },
+              { key: 'stellar_launch', at: '2026-12-23T02:00:00Z', credited_micro_guru: '1000000' },
+            ],
+          },
+          {
+            masked_account: '•••• 9876',
+            bound_at: '2026-12-21T01:23:45Z',
+            milestones: [],
+          },
+        ],
+      })
     })
     await freshStart(fetchMock)
-    lookup()
     await settle()
     await vi.waitFor(() => {
       expect(node('history-body').textContent).toContain('•••• 1234')
     })
 
     const body = node('history-body')
-    expect(body.textContent).toContain('•••• 1234')
     expect(body.textContent).toContain('linked 2026-12-22')
     // Known key → localized label; the credited µGURU renders as GURU.
     expect(body.textContent).toContain('First scan')
@@ -175,19 +167,10 @@ describe('rewards page', () => {
   it('renders the empty-history line on an empty 200', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === `${BASE}/accounts/${ACCOUNT}`) {
-        return new (win.document.defaultView ?? window).Response(JSON.stringify(ACCOUNT_DATA), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
-      return new (win.document.defaultView ?? window).Response('{"referrals":[]}', {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      })
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      return ok({ referrals: [] })
     })
     await freshStart(fetchMock)
-    lookup()
     await settle()
     await vi.waitFor(() => {
       expect(node('history-body').textContent).toContain('No referrals yet')
@@ -195,14 +178,8 @@ describe('rewards page', () => {
   })
 
   it('stays fail-closed when the account has no invite code: no-code line, no copy button', async () => {
-    const fetchMock = vi.fn(async () =>
-      new (win.document.defaultView ?? window).Response(
-        JSON.stringify({ ...ACCOUNT_DATA, referral_code: null }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
-    )
+    const fetchMock = vi.fn(async () => ok({ ...ACCOUNT_DATA, referral_code: null }))
     await freshStart(fetchMock)
-    lookup()
     await settle()
     expect(node('summary-panel').hidden).toBe(false)
     expect(node('no-code').hidden).toBe(false)
@@ -210,28 +187,20 @@ describe('rewards page', () => {
     expect(node('referral-code').textContent).toBe('——')
   })
 
-  it('rejects a malformed number with the honest message and no fetch', async () => {
+  it('shows the sign-in line and stays silent with no stored account — ZERO input, ZERO fetch', async () => {
     const fetchMock = vi.fn()
-    await freshStart(fetchMock)
-    const input = node('rewards-account') as unknown as HTMLInputElement
-    input.value = '12345'
-    ;(node('lookup-form') as unknown as HTMLFormElement).dispatchEvent(
-      new win.Event('submit', { cancelable: true }) as unknown as Event,
-    )
+    await freshStart(fetchMock, /* stored */ false)
     await settle()
-    expect(node('rewards-error').textContent).toContain('16-digit')
+    expect(node('no-account').hidden).toBe(false)
+    expect(node('no-account').textContent).toContain('account page')
+    expect((node('rewards-account') as unknown as HTMLInputElement).value).toBe('')
+    expect(node('summary-panel').hidden).toBe(true)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('surfaces account-not-found on a 404 wire', async () => {
-    const fetchMock = vi.fn(async () =>
-      new (win.document.defaultView ?? window).Response('{"error":"not_found"}', {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      }),
-    )
+  it('surfaces account-not-found on a 404 wire (stored account deleted server-side)', async () => {
+    const fetchMock = vi.fn(async () => status({ error: 'not_found' }, 404))
     await freshStart(fetchMock)
-    lookup()
     await settle()
     expect(node('rewards-error').textContent).toContain('Account not found')
     expect(node('summary-panel').hidden).toBe(true)
@@ -240,19 +209,10 @@ describe('rewards page', () => {
   it('copies the invite link, reports the event; clipboard failure surfaces the link', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === `${BASE}/accounts/${ACCOUNT}`) {
-        return new (win.document.defaultView ?? window).Response(JSON.stringify(ACCOUNT_DATA), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        })
-      }
-      return new (win.document.defaultView ?? window).Response('{"referrals":[]}', {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      })
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      return ok({ referrals: [] })
     })
     await freshStart(fetchMock)
-    lookup()
     await settle()
     window.rmaEvent = vi.fn() as unknown as typeof window.rmaEvent
     const clip = vi.fn(async (_text: string) => {})

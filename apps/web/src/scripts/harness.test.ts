@@ -91,7 +91,7 @@ const SNAPSHOT = {
 }
 
 const PAGE = `
-<input id="account-number">
+<input id="account-number" readonly disabled>
 <select id="device-select"></select>
 <button id="load-devices-btn">Load devices</button>
 <button id="sync-btn">Sync agents</button>
@@ -173,10 +173,10 @@ function status(): string {
   return byId<HTMLParagraphElement>('sync-status').textContent ?? ''
 }
 
-function typeAccount(text: string): void {
-  const input = byId<HTMLInputElement>('account-number')
-  input.value = text
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+// ACCOUNT-ENTRY IS /account-ONLY (ruling 2026-12-22): the field is
+// display-only; tests seed the store /account writes.
+function seedAccount(text: string): void {
+  localStorage.setItem('rma.guardian.account', text)
 }
 
 // Default happy /v1 routing: one paired device + a live harness snapshot.
@@ -272,26 +272,23 @@ describe('harness page — boot + device picker', () => {
   })
 
   it('load devices: 404 says the account was not found', async () => {
-    await freshStart(happyFetch({ devices: () => jsonResponse(404, { ok: false, error: 'account_not_found' }) }))
-    typeAccount(ACCOUNT)
+    await freshStart(happyFetch({ devices: () => jsonResponse(404, { ok: false, error: 'account_not_found' }) }), () => seedAccount(ACCOUNT))
     byId<HTMLButtonElement>('load-devices-btn').click()
     await vi.waitFor(() => {
       expect(status()).toContain('Account not found — check the 16-digit number.')
     })
   })
 
-  it('load devices: an empty account refuses client-side, zero requests', async () => {
+  it('load devices: no stored account → the honest account-page prompt, zero requests', async () => {
     const fetchMock = happyFetch()
     await freshStart(fetchMock)
-    typeAccount('12345')
     byId<HTMLButtonElement>('load-devices-btn').click()
-    expect(status()).toContain('Enter your 16-digit account number first.')
+    expect(status()).toContain('account page')
     expect(callsOf(fetchMock).length).toBe(0)
   })
 
   it('load devices: zero paired accounts say so honestly', async () => {
-    await freshStart(happyFetch({ devices: () => jsonResponse(200, { ok: true, devices: [] }) }))
-    typeAccount(ACCOUNT)
+    await freshStart(happyFetch({ devices: () => jsonResponse(200, { ok: true, devices: [] }) }), () => seedAccount(ACCOUNT))
     byId<HTMLButtonElement>('load-devices-btn').click()
     await vi.waitFor(() => {
       expect(status()).toContain('No devices paired to this account yet')
@@ -301,33 +298,30 @@ describe('harness page — boot + device picker', () => {
     )
   })
 
-  it('typing a complete number auto-loads once after the 450 ms debounce', async () => {
+  it('the disabled field cannot type-load: boot auto-loads the store once (r. account-entry)', async () => {
     const fetchMock = happyFetch()
-    await freshStart(fetchMock)
-    typeAccount(ACCOUNT)
-    await new Promise((r) => setTimeout(r, 550))
-    const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/relay/devices/list'))
-    expect(listCalls.length).toBe(1)
-    expect(bodyOf(listCalls[0][1])).toEqual({ account_number: ACCOUNT })
-    expect(localStorage.getItem('rma.harness.account')).toBe(ACCOUNT_SPACED)
-  })
-
-  it('typing a DIFFERENT complete number after a load resets the picker', async () => {
-    const fetchMock = happyFetch()
-    await freshStart(fetchMock)
-    typeAccount(ACCOUNT)
+    await freshStart(fetchMock, () => seedAccount(ACCOUNT))
     await vi.waitFor(() => {
       expect(status()).toBe('Snapshot synced from the dedicated harness route.')
     })
-    typeAccount('6543210987654321')
-    await new Promise((r) => setTimeout(r, 550))
-    // Two loads ran — one per completed number; the happy default routing
-    // answers the second account with the same device/snapshot set.
-    expect(status()).toBe('Snapshot synced from the dedicated harness route.')
-    const numbers = callsOf(fetchMock)
-      .filter(([u]) => String(u).endsWith('/relay/devices/list'))
-      .map(([u, i]) => bodyOf(i).account_number)
-    expect(numbers).toEqual([ACCOUNT, '6543210987654321'])
+    const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/relay/devices/list'))
+    expect(listCalls.length).toBe(1)
+    expect(bodyOf(listCalls[0][1])).toEqual({ account_number: ACCOUNT })
+    // The page never writes the store — /account owns it.
+    expect(localStorage.getItem('rma.guardian.account')).toBe(ACCOUNT)
+  })
+
+  it('the legacy rma.harness.account key still boots the page (pre-ruling visitors)', async () => {
+    const fetchMock = happyFetch()
+    await freshStart(fetchMock, () => {
+      localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
+    })
+    await vi.waitFor(() => {
+      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+    })
+    const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/relay/devices/list'))
+    expect(listCalls.length).toBe(1)
+    expect(bodyOf(listCalls[0][1])).toEqual({ account_number: ACCOUNT })
   })
 })
 

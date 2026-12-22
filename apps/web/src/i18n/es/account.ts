@@ -66,6 +66,11 @@ const account: typeof en = {
   inviteEarnedUnit: 'GURU',
   inviteTrackBtn: 'Ver recompensas',
   inviteCopyBtn: 'Copiar enlace de invitación',
+  msgInviteLinked: 'Invitación vinculada — las recompensas se abonarán a ambas cuentas a medida que se completen los hitos.',
+  msgInviteBad: 'Este código de invitación no se reconoce — no se vinculó.',
+  msgInviteSelf: 'Este código de invitación ya pertenece a esta cuenta.',
+  msgInviteTaken: 'Esta cuenta ya tiene una invitación vinculada — una por cuenta, para siempre.',
+  msgInviteFail: 'No se pudo vincular la invitación. Inténtalo de nuevo en un momento.',
   msgInviteCopied: 'Enlace de invitación copiado.',
   cryptoNote:
     'O paga con cripto — elige un plan arriba y luego una moneda abajo. El monto exacto lo fija el servidor.',

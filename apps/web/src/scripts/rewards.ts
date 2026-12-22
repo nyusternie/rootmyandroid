@@ -13,9 +13,12 @@ function $<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T
 }
 
-const form = $<HTMLFormElement>('lookup-form')
-const input = $<HTMLInputElement>('rewards-account')
-const lookupBtn = $<HTMLButtonElement>('lookup-btn')
+// The display field: READONLY, pre-populated from the store — typed
+// input is impossible (owner clarification 2026-12-22), and the code
+// below only ever WRITES .value, never reads it: every flow uses the
+// stored account.
+const accountEl = $<HTMLInputElement>('rewards-account')
+const noAccountEl = $<HTMLElement>('no-account')
 const errorEl = $<HTMLElement>('rewards-error')
 const noticeEl = $<HTMLElement>('rewards-notice')
 const summaryPanel = $<HTMLElement>('summary-panel')
@@ -28,15 +31,29 @@ const historyBody = $<HTMLElement>('history-body')
 
 // The locale-neutral message pattern (rule 4): English fallbacks live
 // here; non-English locales ride the data-msg-* attributes the component
-// renders. accountNumber() strips spaces — the input tolerates the
-// space-formatted form the wire returns elsewhere.
+// renders.
 const msg = (key: string, fallback: string): string => {
   const val = document.querySelector(`[data-msg-${key}]`)?.getAttribute(`data-msg-${key}`)
   return val && val !== '' ? val : fallback
 }
 
-function accountNumber(): string {
-  return input.value.trim()
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22): this page
+// never accepts or processes an account-number input. It READS the
+// store /account writes (rma.guardian.account) and displays the value;
+// no store, no session — the honest sign-in line instead.
+const ACCOUNT_KEY = 'rma.guardian.account'
+
+function spaced(digits: string): string {
+  return digits.replace(/(.{4})(?=.)/g, '$1 ')
+}
+
+function storedAccount(): string {
+  try {
+    const raw = localStorage.getItem(ACCOUNT_KEY) ?? ''
+    return raw.replace(/\D/g, '')
+  } catch {
+    return ''
+  }
 }
 
 function showError(text: string): void {
@@ -110,17 +127,13 @@ async function loadHistory(accountNumber: string): Promise<void> {
   }
 }
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault()
-  lookupBtn.disabled = true
-  errorEl.hidden = true
-  noticeEl.hidden = true
-  const account = accountNumber()
-  if (!/^\d{16}$/.test(account)) {
-    showError(msg('msg-invalid-number', 'That does not look like a valid 16-digit account number.'))
-    lookupBtn.disabled = false
+async function load(): Promise<void> {
+  const account = storedAccount()
+  if (account === '') {
+    noAccountEl.hidden = false
     return
   }
+  accountEl.value = spaced(account)
   try {
     const res = await getAccount(account)
     if (res.ok) {
@@ -149,10 +162,10 @@ form.addEventListener('submit', async (e) => {
     }
   } catch {
     showError(msg('msg-network', 'Network error. Is the API reachable?'))
-  } finally {
-    lookupBtn.disabled = false
   }
-})
+}
+
+void load()
 
 // Copy the shareable /r/<code> deep link (the exact /account posture).
 copyBtn.addEventListener('click', async () => {

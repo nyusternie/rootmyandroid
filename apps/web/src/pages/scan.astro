@@ -120,16 +120,18 @@ const shareText = 'Scan your Android device right in your browser — free, no i
       <div id="save-panel" class="panel animate-scan-in [animation-delay:0.25s] motion-reduce:animate-none" hidden>
         <h2>Step <span class="step-num">#3</span> · Create a NEW Account + Save Your Report</h2>
         <p class="small muted">
-          The number below is your account — saved from this device or
-          created for you automatically. Saving adds this report to it, free.
-          Keep the number somewhere safe: it is the only way back into the
-          account.
+          The number below is your account — the one you signed in with on
+          the account page. Saving adds this report to it, free. No account
+          yet? Create one or look yours up at rootmyandroid.com/account,
+          then come back and scan again.
         </p>
         <div class="stack mt-2">
           <input
             id="save-account"
             type="text"
-            inputmode="numeric"
+            readonly
+            disabled
+            aria-readonly="true"
             autocomplete="off"
             spellcheck="false"
             placeholder="1234 5678 9012 3456"

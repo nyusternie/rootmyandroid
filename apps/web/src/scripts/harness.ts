@@ -32,6 +32,12 @@ import {
 } from '../lib/harness.js'
 
 const LS_ACCOUNT = 'rma.harness.account'
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+// same-day clarifications): the field is DISABLED+READONLY and
+// PRE-POPULATED — typed entry is impossible; every flow reads the
+// store /account writes, with this page's legacy key as a fallback
+// for visitors who loaded before the ruling.
+const ACCOUNT_STORE = 'rma.guardian.account'
 const LS_DEVICE = 'rma.harness.device'
 const AUDIT_TYPE = 'harness-agents'
 
@@ -190,8 +196,14 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
+  function storedDigits(): string {
+    return (
+      localStorage.getItem(ACCOUNT_STORE) ?? localStorage.getItem(LS_ACCOUNT) ?? ''
+    ).replace(/[^0-9]/g, '')
+  }
+
   function chatTarget(): { account: string; device: string } | null {
-    const digits = accountInput.value.replace(/[^0-9]/g, '')
+    const digits = storedDigits()
     const device = deviceSelect.value.trim().toLowerCase()
     if (digits.length !== 16) {
       setChatStatus('Enter your 16-digit account number above first.', 'warn')
@@ -433,9 +445,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadDevices(): Promise<void> {
-    const account = accountInput.value.replace(/[^0-9]/g, '')
+    const account = storedDigits()
     if (account.length !== 16) {
-      setStatus('Enter your 16-digit account number first.', 'warn')
+      setStatus(
+        'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
+        'warn',
+      )
       return
     }
     loadBtn.disabled = true
@@ -447,7 +462,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         setDeviceOptions(devices)
         loadedAccount = account
-        localStorage.setItem(LS_ACCOUNT, formatAccountNumber(account))
         setStatus(
           devices.length
             ? `Loaded ${devices.length} device${devices.length === 1 ? '' : 's'} — syncing the selected device.`
@@ -480,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function syncAgents(): Promise<void> {
-    const account = accountInput.value.replace(/[^0-9]/g, '')
+    const account = storedDigits()
     const deviceId = deviceSelect.value.trim().toLowerCase()
     if (account.length !== 16) {
       setStatus('Enter your 16-digit account number first.', 'warn')
@@ -592,33 +606,15 @@ document.addEventListener('DOMContentLoaded', () => {
     setSource('Sample data · no account request was made')
   }
 
-  const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
-  accountInput.value = storedAccount
+  const storedAccount =
+    localStorage.getItem(ACCOUNT_STORE) ?? localStorage.getItem(LS_ACCOUNT) ?? ''
+  accountInput.value = formatAccountNumber(storedAccount)
   renderSnapshot(HARNESS_SAMPLE, 'sample')
   if (storedAccount.replace(/[^0-9]/g, '').length === 16) {
     void loadDevices()
   } else {
     setDeviceOptions([])
   }
-
-  // Auto-load the moment the number is complete (same 450 ms debounce as
-  // /terminal and /guardian — one request per completed number).
-  accountInput.addEventListener('input', () => {
-    window.clearTimeout(autoLoadTimer)
-    const digits = accountInput.value.replace(/[^0-9]/g, '')
-    if (digits.length !== 16) {
-      if (loadedAccount && digits !== loadedAccount) {
-        loadedAccount = ''
-        setDeviceOptions([])
-        setStatus('Enter your 16-digit account number.', 'muted')
-      }
-      return
-    }
-    if (digits === loadedAccount || digits === loadingAccount) return
-    autoLoadTimer = window.setTimeout(() => {
-      void loadDevices()
-    }, 450)
-  })
 
   loadBtn.addEventListener('click', () => {
     void loadDevices()

@@ -107,7 +107,7 @@ function openInnerFrom(frameText: string, key: Uint8Array): Inner | null {
 }
 
 const PAGE = `
-<input id="account-number">
+<input id="account-number" readonly disabled>
 <select id="device-select"></select>
 <button id="load-devices-btn">Load</button>
 <button id="connect-btn">Connect</button>
@@ -160,10 +160,10 @@ function node(id: string): HTMLElement {
 const status = (): string => node('conn-status').textContent ?? ''
 const logText = (): string => node('terminal-log').textContent ?? ''
 
-function typeAccount(text: string): void {
-  const input = node('account-number') as HTMLInputElement
-  input.value = text
-  input.dispatchEvent(new win.Event('input') as unknown as Event)
+// ACCOUNT-ENTRY IS /account-ONLY (ruling 2026-12-22): the field is
+// display-only; tests seed the store /account writes.
+function seedAccount(text: string): void {
+  localStorage.setItem('rma.guardian.account', text)
 }
 
 function devicesFetch(overrides: () => Response = () =>
@@ -253,8 +253,7 @@ describe('terminal page — boot + device list', () => {
       [() => jsonResponse(500, { ok: false }), 'Could not load devices. Retry in a moment.'],
     ]
     for (const [responder, expected] of cases) {
-      await freshStart(devicesFetch(responder as () => Response))
-      typeAccount(ACCOUNT)
+      await freshStart(devicesFetch(responder as () => Response), () => seedAccount(ACCOUNT))
       ;(node('load-devices-btn') as HTMLButtonElement).click()
       await vi.waitFor(() => {
         expect(status()).toBe(expected)
@@ -264,30 +263,40 @@ describe('terminal page — boot + device list', () => {
       vi.fn(async () => {
         throw new TypeError('fetch failed')
       }),
+      () => seedAccount(ACCOUNT),
     )
-    typeAccount(ACCOUNT)
     ;(node('load-devices-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
       expect(status()).toBe('Network error. Is the API reachable?')
     })
   })
 
-  it('typing a complete number auto-loads after the 450 ms debounce', async () => {
+  it('the disabled field cannot type-load: boot auto-loads the store once; refresh re-reads it (r. account-entry)', async () => {
     const fetchMock = devicesFetch()
-    await freshStart(fetchMock)
-    typeAccount(ACCOUNT)
-    await new Promise((r) => setTimeout(r, 550))
-    const calls = (fetchMock.mock.calls as unknown as Array<[RequestInfo]>).filter(([u]) =>
+    await freshStart(fetchMock, () => seedAccount(ACCOUNT))
+    await vi.waitFor(() => {
+      expect(status()).toContain('Device found')
+    })
+    const bootCalls = (fetchMock.mock.calls as unknown as Array<[RequestInfo]>).filter(([u]) =>
       String(u).endsWith('/relay/devices/list'),
-    )
-    expect(calls.length).toBe(1)
+    ).length
+    expect(bootCalls).toBe(1)
+    ;(node('load-devices-btn') as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      expect(
+        (fetchMock.mock.calls as unknown as Array<[RequestInfo]>).filter(([u]) =>
+          String(u).endsWith('/relay/devices/list'),
+        ).length,
+      ).toBe(bootCalls + 1)
+    })
   })
 
-  it('connect guards: no account, or none picked, never opens a socket', async () => {
+  it('connect guards: no stored account, or none picked, never opens a socket', async () => {
     await freshStart(devicesFetch())
     ;(node('connect-btn') as HTMLButtonElement).click()
-    expect(status()).toBe('Enter your 16-digit account number.')
-    typeAccount(ACCOUNT)
+    expect(status()).toContain('account page')
+    const seeded = await freshStart(devicesFetch(), () => seedAccount(ACCOUNT))
+    void seeded
     ;(node('connect-btn') as HTMLButtonElement).click()
     expect(status()).toBe('Pick a device from the list (or load your account first).')
     expect(FakeWebSocket.instances.length).toBe(0)

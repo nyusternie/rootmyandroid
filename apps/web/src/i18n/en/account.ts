@@ -63,6 +63,11 @@ const account = {
   inviteEarnedUnit: 'GURU',
   inviteTrackBtn: 'Track rewards',
   inviteCopyBtn: 'Copy invite link',
+  msgInviteLinked: 'Invite linked — rewards will credit both accounts as milestones complete.',
+  msgInviteBad: 'This invite code is not recognized — it did not link.',
+  msgInviteSelf: 'This invite code belongs to this account already.',
+  msgInviteTaken: 'This account is already linked to an invite — one invite per account, lifetime.',
+  msgInviteFail: 'Could not link the invite. Please try again in a moment.',
   msgInviteCopied: 'Invite link copied.',
   cryptoNote:
     'Or pay with crypto — pick a plan above, then pick a coin below. The exact amount is set server-side.',

@@ -57,6 +57,11 @@ const account: typeof en = {
   inviteEarnedUnit: 'GURU',
   inviteTrackBtn: '보상 추적',
   inviteCopyBtn: '초대 링크 복사',
+  msgInviteLinked: '초대가 연결되었습니다 — 마일스톤이 완료되면 두 계정 모두에 보상이 쌓입니다.',
+  msgInviteBad: '이 초대 코드는 인식되지 않았습니다 — 연결되지 않았습니다.',
+  msgInviteSelf: '이 초대 코드는 이미 이 계정의 것입니다.',
+  msgInviteTaken: '이 계정에는 이미 초대가 연결되어 있습니다 — 계정당 평생 한 번입니다.',
+  msgInviteFail: '초대를 연결하지 못했습니다. 잠시 후 다시 시도하세요.',
   msgInviteCopied: '초대 링크가 복사되었습니다.',
   cryptoNote:
     '또는 암호화폐로 결제하세요 — 먼저 위에서 요금제를 선택한 후 아래에서 코인을 선택하세요. 정확한 금액은 서버에서 설정됩니다.',

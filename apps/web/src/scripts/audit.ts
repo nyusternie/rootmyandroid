@@ -22,6 +22,26 @@ const deviceNameInput = $('save-device-name') as HTMLInputElement
 
 const DEVICE_ID_KEY = 'rma_audit_device_id'
 
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+// same-day clarifications): the field is DISABLED+READONLY and
+// PRE-POPULATED from the store /account writes — typed entry is
+// impossible, and the save flow reads the STORE, never the field.
+const ACCOUNT_KEY = 'rma.guardian.account'
+
+function storedAccount(): string {
+  try {
+    return (localStorage.getItem(ACCOUNT_KEY) ?? '').replace(/\D/g, '')
+  } catch {
+    return ''
+  }
+}
+
+function spacedAccount(digits: string): string {
+  return digits.replace(/(.{4})(?=.)/g, '$1 ')
+}
+
+accountInput.value = spacedAccount(storedAccount())
+
 type Row = [string, string]
 
 interface Snapshot {
@@ -273,9 +293,12 @@ scanBtn.addEventListener('click', async () => {
 saveForm.addEventListener('submit', async (e) => {
   e.preventDefault()
   if (!lastSnapshot) return
-  const accountNumber = accountInput.value.trim()
-  if (!accountNumber) {
-    show(error, 'Enter your 16-digit account number to save the scan.')
+  const accountNumber = storedAccount()
+  if (!/^\d{16}$/.test(accountNumber)) {
+    show(
+      error,
+      'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then scan again to save.',
+    )
     return
   }
   saveBtn.disabled = true

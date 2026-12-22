@@ -8,7 +8,7 @@
 // byte-identical to the pre-i18n pattern (the English fallbacks live in
 // the script itself).
 import Base from '../../layouts/Base.astro'
-import { DEFAULT_LOCALE, dictFor, localeOf } from '../../i18n/i18n'
+import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
@@ -17,7 +17,6 @@ const scriptMsgs =
     ? {}
     : {
         'data-msg-copied': d.rewards.msgCopied,
-        'data-msg-invalid-number': d.rewards.msgInvalidNumber,
         'data-msg-not-found': d.rewards.msgNotFound,
         'data-msg-lookup-fail': d.rewards.msgLookupFail,
         'data-msg-network': d.rewards.msgNetwork,
@@ -34,18 +33,18 @@ const scriptMsgs =
     <h1 class="hero">{d.rewards.h2}</h1>
 
     <div class="panel mt-8">
-      <p class="small muted">{d.rewards.lookupNote}</p>
-      <form id="lookup-form" class="row mt-3">
-        <input
-          class="input mono"
-          id="rewards-account"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="1234 5678 9012 3456"
-          aria-label={d.rewards.lookupNote}
-        />
-        <button type="submit" class="btn btn-primary" id="lookup-btn">{d.rewards.lookupBtn}</button>
-      </form>
+      <p class="small muted">{d.rewards.accountLine}</p>
+      <input
+        class="input mono"
+        id="rewards-account"
+        type="text"
+        readonly
+        aria-readonly="true"
+        placeholder="—"
+      />
+      <p class="small mt-2 mb-0 hidden" id="no-account">
+        {d.rewards.noAccountPre} <a href={lp(locale, '/account')}>{d.rewards.noAccountLink}</a>
+      </p>
       <p class="small mt-2 mb-0 hidden text-ok" id="rewards-notice"></p>
       <p class="small mt-2 mb-0 hidden" id="rewards-error" role="alert"></p>
     </div>

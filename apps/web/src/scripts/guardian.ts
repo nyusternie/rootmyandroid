@@ -95,6 +95,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
   const storedDevice = localStorage.getItem(LS_DEVICE) ?? ''
+  // ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+  // same-day clarifications): the field is DISABLED+READONLY and
+  // PRE-POPULATED from the store /account writes — typed entry is
+  // impossible; every flow below reads the STORE, never the field.
   accountInput.value = storedAccount
 
   function setAppsStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
@@ -213,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /** Load the selected device's app inventory (audit_type guardian-apps). */
   async function loadApps(): Promise<void> {
-    const account = loadedAccount || accountInput.value.replace(/[^0-9]/g, '')
+    const account = loadedAccount || storedDigits()
     const deviceId = deviceSelect.value
     apps = []
     appsPageNo = 1
@@ -296,10 +300,17 @@ document.addEventListener('DOMContentLoaded', () => {
     showDevice(list.find((d) => d.device_id === deviceSelect.value) ?? null)
   }
 
+  function storedDigits(): string {
+    return (localStorage.getItem(LS_ACCOUNT) ?? '').replace(/[^0-9]/g, '')
+  }
+
   async function loadDevices(): Promise<void> {
-    const account = accountInput.value.replace(/[^0-9]/g, '')
+    const account = storedDigits()
     if (account.length !== 16) {
-      setStatus('Enter your 16-digit account number first.', 'warn')
+      setStatus(
+        'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
+        'warn',
+      )
       return
     }
     loadBtn.disabled = true
@@ -311,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const list: GuardianDevice[] = res.data?.devices ?? []
         setDevices(list)
         loadedAccount = account
-        localStorage.setItem(LS_ACCOUNT, account)
         void loadApps()
         setStatus(
           list.length === 1
@@ -351,25 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
       loadBtn.disabled = false
     }
   }
-
-  // Auto-load the moment the number is complete (same behaviour as
-  // /terminal): one request per completed number, 450 ms debounce.
-  accountInput.addEventListener('input', () => {
-    window.clearTimeout(autoLoadTimer)
-    const digits = accountInput.value.replace(/[^0-9]/g, '')
-    if (digits.length !== 16) {
-      if (loadedAccount && digits !== loadedAccount) {
-        loadedAccount = ''
-        setDevices([])
-        setStatus('Enter your 16-digit account number.', 'muted')
-      }
-      return
-    }
-    if (digits === loadedAccount || digits === loadingAccount) return
-    autoLoadTimer = window.setTimeout(() => {
-      void loadDevices()
-    }, 450)
-  })
 
   loadBtn.addEventListener('click', () => {
     void loadDevices()

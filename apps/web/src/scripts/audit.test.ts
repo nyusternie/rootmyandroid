@@ -45,7 +45,7 @@ const PAGE = `
 </div>
 <p id="notice" hidden></p><p id="error" hidden></p>
 <form id="save-form">
-  <input id="save-account-number"><input id="save-device-name">
+  <input id="save-account-number" readonly disabled><input id="save-device-name">
   <button id="save-btn" type="submit">Save</button>
 </form>
 `
@@ -199,18 +199,19 @@ describe('audit page — the save flow', () => {
     expect(callsOf(fetchMock).filter(([u]) => String(u).endsWith('/device/audit'))).toEqual([])
 
     await runScan()
-    ;(node('save-account-number') as HTMLInputElement).value = ''
+    // No stored account → the honest account-page prompt; ZERO fetch
+    // (account entry is /account-only — the field is display-only).
     ;(node('save-form') as unknown as HTMLFormElement).dispatchEvent(
       new win.Event('submit', { cancelable: true }) as unknown as Event,
     )
-    expect(err()).toBe('Enter your 16-digit account number to save the scan.')
+    expect(err()).toContain('account page')
     expect(callsOf(fetchMock).filter(([u]) => String(u).endsWith('/device/audit'))).toEqual([])
   })
 
   it('saves the snapshot with audit_type device, stores the returned device id, reuses it', async () => {
     const fetchMock = happyFetch()
     await scannedTree(fetchMock)
-    ;(node('save-account-number') as HTMLInputElement).value = ACCOUNT
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
     ;(node('save-device-name') as HTMLInputElement).value = 'My laptop'
     ;(node('save-form') as unknown as HTMLFormElement).dispatchEvent(
       new win.Event('submit', { cancelable: true }) as unknown as Event,
@@ -250,7 +251,7 @@ describe('audit page — the save flow', () => {
         return jsonResponse(404, { ok: false })
       })
       await scannedTree(fetchMock)
-      ;(node('save-account-number') as HTMLInputElement).value = ACCOUNT
+      localStorage.setItem('rma.guardian.account', ACCOUNT)
       ;(node('save-form') as unknown as HTMLFormElement).dispatchEvent(
         new win.Event('submit', { cancelable: true }) as unknown as Event,
       )
@@ -265,7 +266,7 @@ describe('audit page — the save flow', () => {
       throw new TypeError('fetch failed')
     })
     await scannedTree(throwFetch)
-    ;(node('save-account-number') as HTMLInputElement).value = ACCOUNT
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
     ;(node('save-form') as unknown as HTMLFormElement).dispatchEvent(
       new win.Event('submit', { cancelable: true }) as unknown as Event,
     )

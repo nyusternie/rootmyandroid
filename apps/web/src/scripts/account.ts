@@ -1,7 +1,7 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
+import { bindReferral, capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
 import { initDepositPanel, type DepositData } from './deposit'
 
@@ -56,6 +56,51 @@ function clearMessages(): void {
   show(error, '')
 }
 
+// Referral bind (ruling 2026-12-22): the /r landing sends
+// /account?invite=<code>; the invite is remembered and STRIPPED from the
+// URL, and the bind fires right after the sanctioned sign-in below —
+// /r itself takes no account input anymore.
+const pendingInvite = (() => {
+  const params = new URLSearchParams(location.search)
+  const code = (params.get('invite') ?? '').trim().toUpperCase()
+  if (code === '') return null
+  params.delete('invite')
+  const clean = params.toString()
+  try {
+    history.replaceState(null, '', `${location.pathname}${clean ? '?' + clean : ''}`)
+  } catch {
+    /* replaceState unavailable — the param lingers harmlessly */
+  }
+  return code
+})()
+
+async function bindPendingInvite(): Promise<void> {
+  if (pendingInvite === null) return
+  try {
+    const res = await bindReferral({
+      accountNumber: accountNumber().replace(/\s+/g, ''),
+      code: pendingInvite,
+      source: 'redirect',
+    })
+    if (res.ok) {
+      show(notice, msg('msgInviteLinked', 'Invite linked — rewards will credit both accounts as milestones complete.'))
+    } else if (res.status === 404) {
+      show(error, msg('msgInviteBad', 'This invite code is not recognized — it did not link.'))
+    } else if (res.status === 409) {
+      show(
+        error,
+        res.data?.error === 'self_referral'
+          ? msg('msgInviteSelf', 'This invite code belongs to this account already.')
+          : msg('msgInviteTaken', 'This account is already linked to an invite — one invite per account, lifetime.'),
+      )
+    } else {
+      show(error, msg('msgInviteFail', 'Could not link the invite. Please try again in a moment.'))
+    }
+  } catch {
+    show(error, msg('msgInviteFail', 'Could not link the invite. Please try again in a moment.'))
+  }
+}
+
 function accountNumber(): string {
   return numberInput.value.trim()
 }
@@ -101,6 +146,7 @@ createBtn.addEventListener('click', async () => {
       balance.hidden = false
       syncInvite(res.data)
       show(notice, msg('msgSaved', 'Save this number — it is the only way to access your account.'))
+      if (pendingInvite !== null) await bindPendingInvite()
     } else {
       show(error, res.data?.error || msg('msgCreateFail', 'Could not create an account. Please try again.'))
     }
@@ -126,6 +172,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
       creditDays.textContent = formatPlanDays(res.data)
       balance.hidden = false
       syncInvite(res.data)
+      if (pendingInvite !== null) await bindPendingInvite()
     } else if (res.status === 404) {
       balance.hidden = true
       show(error, msg('msgNotFound', 'Account not found. Check the number and try again.'))

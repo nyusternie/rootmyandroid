@@ -33,7 +33,9 @@ import Base from '../layouts/Base.astro'
           id="account-number"
           class="text-[1.2rem]"
           type="text"
-          inputmode="numeric"
+          readonly
+          disabled
+          aria-readonly="true"
           autocomplete="off"
           spellcheck="false"
           placeholder="1234 5678 9012 3456"

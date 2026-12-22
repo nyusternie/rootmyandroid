@@ -59,7 +59,7 @@ const APPS_SNAPSHOT = {
 }
 
 const PAGE = `
-<input id="account-number">
+<input id="account-number" readonly disabled>
 <select id="device-select"></select>
 <button id="load-devices-btn">Load</button>
 <p id="conn-status"></p>
@@ -113,10 +113,10 @@ function node(id: string): HTMLElement {
   return el as unknown as HTMLElement
 }
 
-function typeAccount(text: string): void {
-  const input = node('account-number') as HTMLInputElement
-  input.value = text
-  input.dispatchEvent(domEvent('input'))
+// ACCOUNT-ENTRY IS /account-ONLY (ruling 2026-12-22): the field is
+// display-only; tests seed the store /account writes.
+function seedAccount(text: string): void {
+  localStorage.setItem('rma.guardian.account', text)
 }
 
 // Default routing: devices list + the guardian-apps audit for DEVICE.
@@ -199,8 +199,7 @@ describe('guardian page — device list', () => {
       ],
     ]
     for (const [, responder, expected] of cases) {
-      await freshStart(happyFetch({ devices: responder }))
-      typeAccount(ACCOUNT)
+      await freshStart(happyFetch({ devices: responder }), () => seedAccount(ACCOUNT))
       ;(node('load-devices-btn') as HTMLButtonElement).click()
       await vi.waitFor(() => {
         expect(status()).toBe(expected)
@@ -222,8 +221,7 @@ describe('guardian page — device list', () => {
               return jsonResponse(404, { ok: false })
             })
           : happyFetch({ devices: mode as () => Response })
-      await freshStart(fetchMock)
-      typeAccount(ACCOUNT)
+      await freshStart(fetchMock, () => seedAccount(ACCOUNT))
       ;(node('load-devices-btn') as HTMLButtonElement).click()
       await vi.waitFor(() => {
         expect(status()).toContain(expected)
@@ -232,23 +230,35 @@ describe('guardian page — device list', () => {
   })
 
   it('an empty list and a single device each get their exact copy', async () => {
-    await freshStart(happyFetch({ devices: () => jsonResponse(200, { ok: true, devices: [] }) }))
-    typeAccount(ACCOUNT)
+    await freshStart(
+      happyFetch({ devices: () => jsonResponse(200, { ok: true, devices: [] }) }),
+      () => seedAccount(ACCOUNT),
+    )
     ;(node('load-devices-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
       expect(status()).toContain('No devices on this account yet — sync one in the Guardian Angel app.')
     })
   })
 
-  it('typing a complete number auto-loads once after the 450 ms debounce', async () => {
+  it('the disabled field cannot type-load: boot auto-loads the store once; a refresh re-reads the same store (r. account-entry)', async () => {
     const fetchMock = happyFetch()
-    await freshStart(fetchMock)
-    typeAccount(ACCOUNT)
-    await new Promise((r) => setTimeout(r, 550))
-    const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/guardian/devices/list'))
-    expect(listCalls.length).toBe(1)
-    // The account persisted for the next visit.
+    await freshStart(fetchMock, () => seedAccount(ACCOUNT))
+    await vi.waitFor(() => {
+      expect(status()).toContain('Loaded 2 devices')
+    })
+    const bootCalls = callsOf(fetchMock).filter(([u]) =>
+      String(u).endsWith('/guardian/devices/list'),
+    ).length
+    expect(bootCalls).toBe(1)
+    // The store stays untouched — the page never writes it.
     expect(localStorage.getItem('rma.guardian.account')).toBe(ACCOUNT)
+    // The refresh button re-loads from the store.
+    ;(node('load-devices-btn') as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      expect(
+        callsOf(fetchMock).filter(([u]) => String(u).endsWith('/guardian/devices/list')).length,
+      ).toBe(bootCalls + 1)
+    })
   })
 })
 

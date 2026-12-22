@@ -88,6 +88,7 @@ async function freshStart(fetchMock: FetchMock, url = '/', seed?: () => void): P
   vi.stubGlobal('window', win)
   vi.stubGlobal('localStorage', win.localStorage)
   vi.stubGlobal('location', win.location)
+  vi.stubGlobal('history', win.history)
   win.location.href = `https://rootmyandroid.com${url}`
   win.document.body.innerHTML = PAGE
   seed?.()
@@ -446,5 +447,70 @@ describe('account page — PayPal redirect return', () => {
     await freshStart(happyFetch(), '/?payment=abc%2F123')
     // location.replace ran against the (stubbed) window location.
     expect(win.location.href).toBe('https://rootmyandroid.com/account/payment/abc%2F123')
+  })
+})
+
+
+// ---- the /r invite bind (ruling 2026-12-22: account-entry is
+// /account-ONLY — the landing sends ?invite= here and the bind fires
+// right after the sanctioned sign-in) ----
+describe('account page — the ?invite= referral bind', () => {
+  function routedFetch(bindStatus = 200, bindBody: Record<string, unknown> | null = { ok: true }): FetchMock {
+    return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return jsonResponse(200, ACCOUNT_DATA)
+      if (url === `${BASE}/referral/bind`) return jsonResponse(bindStatus, bindBody ?? { ok: false })
+      return jsonResponse(200, { ok: true })
+    })
+  }
+
+  function bindCall(m: FetchMock): Record<string, unknown> | undefined {
+    const call = callsOf(m).find(([u]) => String(u) === `${BASE}/referral/bind`)
+    return call ? bodyOf(call[1]) : undefined
+  }
+
+  it('a lookup on /account?invite=CODE binds with source redirect + the linked notice', async () => {
+    const fetchMock = routedFetch()
+    await freshStart(fetchMock, '/account?invite=MMJKE7')
+    ;(node('account-number') as HTMLInputElement).value = ACCOUNT
+    submitLookup()
+    await vi.waitFor(() => {
+      expect(node('notice').textContent).toContain('Invite linked')
+    })
+    expect(bindCall(fetchMock)).toEqual({ account_number: ACCOUNT, code: 'MMJKE7', source: 'redirect' })
+  })
+
+  it('the invite is stripped from the URL after read', async () => {
+    const fetchMock = routedFetch()
+    await freshStart(fetchMock, '/account?invite=MMJKE7')
+    expect(win.location.search).toBe('')
+  })
+
+  it('no invite param → the bind never fires', async () => {
+    const fetchMock = routedFetch()
+    await freshStart(fetchMock)
+    ;(node('account-number') as HTMLInputElement).value = ACCOUNT
+    submitLookup()
+    await vi.waitFor(() => {
+      expect(node('credit-days')).toBeTruthy()
+    })
+    expect(callsOf(fetchMock).some(([u]) => String(u) === `${BASE}/referral/bind`)).toBe(false)
+  })
+
+  it('409 self vs already-linked each land their own copy; 404 says unrecognized', async () => {
+    const cases: Array<[number, Record<string, unknown> | null, string]> = [
+      [409, { ok: false, error: 'self_referral' }, 'belongs to this account already'],
+      [409, { ok: false }, 'already linked to an invite'],
+      [404, { ok: false }, 'not recognized'],
+    ]
+    for (const [status, body, expected] of cases) {
+      const fetchMock = routedFetch(status, body)
+      await freshStart(fetchMock, '/account?invite=MMJKE7')
+      ;(node('account-number') as HTMLInputElement).value = ACCOUNT
+      submitLookup()
+      await vi.waitFor(() => {
+        expect(node('error').textContent).toContain(expected)
+      })
+    }
   })
 })

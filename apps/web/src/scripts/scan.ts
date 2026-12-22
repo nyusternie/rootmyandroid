@@ -18,7 +18,7 @@ import {
 } from '@yume-chan/adb-daemon-webusb'
 import AdbWebCredentialStore from '@yume-chan/adb-credential-web'
 import { analyzeDevice, parseGetprop, parsePmListPackages, rootReadiness } from '../lib/scan-report'
-import { createAccount, saveAudit } from '../lib/api.js'
+import { saveAudit } from '../lib/api.js'
 import type { RawDeviceFacts, ScanReport } from '../lib/scan-report'
 
 function $(id: string): HTMLElement {
@@ -342,9 +342,19 @@ saveBtn.addEventListener('click', () => {
   void (async () => {
     const report = currentReport
     if (report === null) return
-    const account = saveAccountInput.value.replace(/\s+/g, '')
+    // Fail-proof source: the store — never the (disabled) field.
+    const account = (() => {
+      try {
+        return (localStorage.getItem('rma.guardian.account') ?? '').replace(/\D/g, '')
+      } catch {
+        return ''
+      }
+    })()
     if (!/^\d{16}$/.test(account)) {
-      saveSay('That does not look like a valid 16-digit account number.', false)
+      saveSay(
+        'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then scan again to save.',
+        false,
+      )
       return
     }
     saveBtn.disabled = true
@@ -361,11 +371,6 @@ saveBtn.addEventListener('click', () => {
       if (res.ok) {
         window.rmaEvent?.('scan_report_saved', {})
         saveSay('Report saved to your account — it appears with your device audits.', true)
-        try {
-          localStorage.setItem('rma.guardian.account', account)
-        } catch {
-          /* storage unavailable — the save still happened */
-        }
       } else if (res.status === 402) {
         saveSay(
           'Saving reports requires an active Guardian plan (Lite or Pro). Plans are on the account page: rootmyandroid.com/account',
@@ -390,41 +395,27 @@ function spacedAccount(digits: string): string {
   return digits.replace(/(.{4})(?=.)/g, '$1 ')
 }
 
-async function ensureSaveAccountNumber(): Promise<void> {
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+// same-day clarifications): the field below is DISABLED+READONLY and
+// PRE-POPULATED from the store /account writes — typed entry is
+// impossible, and NO account is ever created or accepted here. No
+// store → the honest account-page note; the visitor signs in there.
+function ensureSaveAccountNumber(): void {
   let stored = ''
   try {
     stored = localStorage.getItem('rma.guardian.account') ?? ''
   } catch {
-    /* storage unavailable — fall through to a fresh mint */
+    /* storage unavailable — the honest note below */
   }
   if (/^\d{16}$/.test(stored)) {
     saveAccountInput.value = spacedAccount(stored)
     saveSay('Using the account saved on this device.', true)
     return
   }
-  try {
-    const res = await createAccount()
-    // The API returns the number space-formatted ("1234 5678 9012 3456" —
-    // formatAccountNumber, api src/lib/accounts.js); the shared key and
-    // the 16-digit test are bare-digits, so normalize before both.
-    const number = res.ok ? String(res.data?.account_number ?? '').replace(/\D/g, '') : ''
-    if (!/^\d{16}$/.test(number)) throw new Error('mint failed')
-    saveAccountInput.value = spacedAccount(number)
-    try {
-      localStorage.setItem('rma.guardian.account', number)
-    } catch {
-      /* storage unavailable — the number is in the field for this visit */
-    }
-    saveSay(
-      'Created a new account for you — the number above is yours. Keep it somewhere safe: it is the only way back in.',
-      true,
-    )
-  } catch {
-    saveSay(
-      'Could not generate an account number automatically — type your own number, or retry after checking your connection.',
-      false,
-    )
-  }
+  saveSay(
+    'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then scan again to save.',
+    false,
+  )
 }
 
 function renderReport(report: ScanReport): void {
@@ -548,7 +539,7 @@ function renderReport(report: ScanReport): void {
   readyPanel.hidden = false
   savePanel.hidden = false
   romCatalog.hidden = false
-  void ensureSaveAccountNumber()
+  ensureSaveAccountNumber()
 
   reportBox.hidden = false
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

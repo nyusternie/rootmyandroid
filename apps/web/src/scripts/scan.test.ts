@@ -131,7 +131,7 @@ const PAGE = `
 </div>
 <div id="rom-catalog" hidden>roms</div>
 <div id="save-panel" hidden>
-  <input id="save-account"><button id="save-btn">Save</button>
+  <input id="save-account" readonly disabled><button id="save-btn">Save</button>
   <p id="save-msg" hidden></p>
 </div>
 `
@@ -431,17 +431,18 @@ describe('scan page — the explicit save flow', () => {
     })
   }
 
-  it('mints a fresh account when none is stored and reveals the save panel', async () => {
+  it('with no stored account: the disabled field stays empty, the honest account-page note shows, and a save click never fetches (r. account-entry)', async () => {
     const fetchMock = vi.fn(async () => jsonResponse(200, MINT))
     await mountWithReport(fetchMock)
-    expect(node('save-msg').textContent).toContain('Created a new account for you')
-    expect(localStorage.getItem('rma.guardian.account')).toBe('1234567890123456')
+    expect(node('save-msg').textContent).toContain('account page')
+    expect((node('save-account') as HTMLInputElement).value).toBe('')
+    const callsBefore = callsOf(fetchMock).length
+    ;(node('save-btn') as HTMLButtonElement).click()
+    expect(node('save-msg').textContent).toContain('account page')
+    expect(callsOf(fetchMock).length).toBe(callsBefore)
     // The save panel + ROM catalog are visible with the report.
     expect(node('save-panel').hidden).toBe(false)
     expect(node('rom-catalog').hidden).toBe(false)
-    // The mint wire.
-    const mintCall = callsOf(fetchMock).find(([u]) => String(u).endsWith('/accounts'))
-    expect(mintCall?.[0]).toBeDefined()
   })
 
   it('prefills a stored account instead of minting (r.67)', async () => {
@@ -450,25 +451,19 @@ describe('scan page — the explicit save flow', () => {
       localStorage.setItem('rma.guardian.account', '1111222233334444')
     })
     expect((node('save-account') as HTMLInputElement).value).toBe('1111 2222 3333 4444')
+    // Disabled + readonly by default (owner clarification 2026-12-22).
+    expect(node('save-account').hasAttribute('disabled')).toBe(true)
+    expect(node('save-account').hasAttribute('readonly')).toBe(true)
     expect(node('save-msg').textContent).toContain('Using the account saved on this device.')
     // No mint call was made.
     expect(callsOf(fetchMock).some(([u]) => String(u).includes('/accounts'))).toBe(false)
   })
 
-  it('a failed mint leaves the field to the visitor with a visible note', async () => {
-    const fetchMock = vi.fn(async () => jsonResponse(500, { ok: false }))
-    await mountWithReport(fetchMock)
-    expect(node('save-msg').textContent).toContain('Could not generate an account number automatically')
-    expect((node('save-account') as HTMLInputElement).value).toBe('')
-  })
-
-  it('saves the report: device id is the derived SHA-256 slot key, audit_type device', async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input)
-      if (String(url).endsWith('/accounts')) return jsonResponse(200, MINT)
-      return jsonResponse(201, { ok: true, charged: 0 })
+  it('saves the report from the STORED account: device id is the derived SHA-256 slot key, audit_type device', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(201, { ok: true, charged: 0 }))
+    await mountWithReport(fetchMock, () => {
+      localStorage.setItem('rma.guardian.account', '1234567890123456')
     })
-    await mountWithReport(fetchMock)
     ;(node('save-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
       expect(node('save-msg').textContent).toContain('Report saved to your account')
@@ -487,16 +482,6 @@ describe('scan page — the explicit save flow', () => {
     expect(events).toContain('scan_report_saved')
   })
 
-  it('rejects a malformed account number client-side, no request', async () => {
-    const fetchMock = vi.fn(async () => jsonResponse(200, MINT))
-    await mountWithReport(fetchMock)
-    ;(node('save-account') as HTMLInputElement).value = '12345'
-    const callsBefore = callsOf(fetchMock).length
-    ;(node('save-btn') as HTMLButtonElement).click()
-    expect(node('save-msg').textContent).toContain('does not look like a valid 16-digit account number')
-    expect(callsOf(fetchMock).length).toBe(callsBefore)
-  })
-
   it('surfaces 402, 404, 413 and network failures honestly', async () => {
     const cases: Array<[number, RegExp]> = [
       [402, /requires an active Guardian plan/],
@@ -505,22 +490,22 @@ describe('scan page — the explicit save flow', () => {
       [500, /Could not save the report/],
     ]
     for (const [status, text] of cases) {
-      const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input).endsWith('/accounts')) return jsonResponse(200, MINT)
-        return jsonResponse(status, { ok: false })
+      const fetchMock = vi.fn(async () => jsonResponse(status, { ok: false }))
+      await mountWithReport(fetchMock, () => {
+        localStorage.setItem('rma.guardian.account', '1234567890123456')
       })
-      await mountWithReport(fetchMock)
       ;(node('save-btn') as HTMLButtonElement).click()
       await vi.waitFor(() => {
         expect(node('save-msg').textContent).toMatch(text)
       })
     }
     // A network throw.
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      if (String(input).endsWith('/accounts')) return jsonResponse(200, MINT)
+    const fetchMock = vi.fn(async () => {
       throw new TypeError('fetch failed')
     })
-    await mountWithReport(fetchMock)
+    await mountWithReport(fetchMock, () => {
+      localStorage.setItem('rma.guardian.account', '1234567890123456')
+    })
     ;(node('save-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
       expect(node('save-msg').textContent).toContain('Network error')

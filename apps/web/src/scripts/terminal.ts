@@ -23,6 +23,12 @@ import {
 
 const RELAY_CONNECT = 'wss://relay.rootmyandroid.com/connect'
 const LS_ACCOUNT = 'rma.terminal.account'
+// ACCOUNT-ENTRY IS /account-ONLY (owner ruling 2026-12-22 + the
+// same-day clarifications): the field is DISABLED+READONLY and
+// PRE-POPULATED — typed entry is impossible; every flow reads the
+// store /account writes, with this page's legacy key as a fallback
+// for visitors who connected before the ruling.
+const ACCOUNT_STORE = 'rma.guardian.account'
 const LS_DEVICE = 'rma.terminal.device'
 
 // API formatAccountNumber parity: digits grouped in 4s ("1234 5678 …").
@@ -67,9 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let outDecoder = new TextDecoder()
   let errDecoder = new TextDecoder()
 
-  const storedAccount = localStorage.getItem(LS_ACCOUNT) ?? ''
+  const storedAccount =
+    localStorage.getItem(ACCOUNT_STORE) ?? localStorage.getItem(LS_ACCOUNT) ?? ''
   const storedDevice = localStorage.getItem(LS_DEVICE) ?? ''
-  accountInput.value = storedAccount
+  accountInput.value = formatAccountNumber(storedAccount)
 
   // QR handoff (owner order 2026-11-24): the Rootz app's pairing QR opens
   // this page with ?device=<64-hex>. A device that is not in the account's
@@ -116,10 +123,19 @@ document.addEventListener('DOMContentLoaded', () => {
     deviceSelect.value = preferred ?? deviceSelect.options[0].value
   }
 
+  function storedDigits(): string {
+    return (
+      localStorage.getItem(ACCOUNT_STORE) ?? localStorage.getItem(LS_ACCOUNT) ?? ''
+    ).replace(/[^0-9]/g, '')
+  }
+
   async function loadDevices(): Promise<void> {
-    const account = accountInput.value.replace(/[^0-9]/g, '')
+    const account = storedDigits()
     if (account.length !== 16) {
-      setStatus('Enter your 16-digit account number first.', 'warn')
+      setStatus(
+        'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
+        'warn',
+      )
       return
     }
     loadDevicesBtn.disabled = true
@@ -224,25 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // The button stays as a manual refresh (a device paired after this page
   // loaded would not appear otherwise). The 450 ms debounce keeps a typed
   // number to one request (limits: 20/IP/hour, 30/account/hour).
-  let autoLoadTimer = 0
-  accountInput.addEventListener('input', () => {
-    window.clearTimeout(autoLoadTimer)
-    const digits = accountInput.value.replace(/[^0-9]/g, '')
-    if (digits.length !== 16) {
-      // An edited account must not keep another account's devices.
-      if (loadedAccount && digits !== loadedAccount) {
-        loadedAccount = ''
-        setDeviceOptions([])
-        setStatus('Enter your 16-digit account number.', 'muted')
-      }
-      return
-    }
-    if (digits === loadedAccount || digits === loadingAccount) return
-    autoLoadTimer = window.setTimeout(() => {
-      void loadDevices()
-    }, 450)
-  })
-
   loadDevicesBtn.addEventListener('click', () => {
     void loadDevices()
   })
@@ -257,17 +254,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   connectBtn.addEventListener('click', () => {
-    const account = formatAccountNumber(accountInput.value)
+    const account = formatAccountNumber(storedDigits())
     const device = deviceSelect.value.trim().toLowerCase()
     if (account.replace(/[^0-9]/g, '').length !== 16) {
-      setStatus('Enter your 16-digit account number.', 'warn')
+      setStatus(
+        'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
+        'warn',
+      )
       return
     }
     if (!/^[0-9a-f]{64}$/.test(device)) {
       setStatus('Pick a device from the list (or load your account first).', 'warn')
       return
     }
-    localStorage.setItem(LS_ACCOUNT, account)
     localStorage.setItem(LS_DEVICE, device)
 
     setStatus('Connecting through the relay…', 'muted')

@@ -57,6 +57,11 @@ const account: typeof en = {
   inviteEarnedUnit: 'GURU',
   inviteTrackBtn: '跟踪奖励',
   inviteCopyBtn: '复制邀请链接',
+  msgInviteLinked: '邀请已绑定——里程碑完成后，奖励将计入双方账号。',
+  msgInviteBad: '无法识别该邀请码——未绑定。',
+  msgInviteSelf: '该邀请码已属于此账号。',
+  msgInviteTaken: '此账号已绑定一个邀请——每个账号终身限绑一次。',
+  msgInviteFail: '绑定邀请失败。请稍后再试。',
   msgInviteCopied: '邀请链接已复制。',
   cryptoNote:
     '或使用加密货币付款 — 先在上方选择套餐，再在下方选择币种。确切金额由服务器端设定。',
