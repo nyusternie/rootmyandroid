@@ -135,7 +135,7 @@ describe('analytics beacon', () => {
     document.body.innerHTML = `
       <a href="/files/rootzd.zip">module</a>
       <a href="https://gitlab.com/fdroid/fdroiddata">upstream</a>
-      <a href="/guides/unlock">internal</a>
+      <a href="/guide/unlock">internal</a>
       <a href="/data/report.json" download>json</a>
     `
     await boot()

@@ -78,6 +78,17 @@
 /marketplace  /pricing  301
 /marketplace/  /pricing  301
 
+# Guides split (owner ruling 2026-12-22): individual guides serve from
+# /guide/<id> SINGULAR (the /device pattern); /guides is the searchable
+# index. Old /guides/<id> URLs 301 to the new singular route — the
+# placeholder matches the full segment (incl. the .md agent endpoint),
+# and the bare /guide form lands on the /guides index (the /device →
+# /devices precedent). NEVER add rules in the opposite direction.
+/guides/:id  /guide/:id  301
+/guides/:id/  /guide/:id/  301
+/guide  /guides  301
+/guide/  /guides/  301
+
 # The Gurus renamed URL (owner ruling 2026-12-19): the AI-agents page moved
 # /gurus -> /the-gurus so /guru is 100% the GURU inference-credits page.
 # One-way only (direct traffic, no backlinks to preserve — same pattern as

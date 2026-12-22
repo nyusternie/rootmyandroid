@@ -19,7 +19,7 @@ export interface LlmsRom {
 
 export function buildLlmsTxt(guides: LlmsGuide[], roms: LlmsRom[], deviceCount: number): string {
   const guideLines = guides
-    .map((g) => `- [${g.title}](https://rootmyandroid.com/guides/${g.id}.md): ${g.description}`)
+    .map((g) => `- [${g.title}](https://rootmyandroid.com/guide/${g.id}.md): ${g.description}`)
     .join('\n')
   const romLines = roms
     .map((r) => `- [${r.name}](https://rootmyandroid.com/roms/${r.id}.md): ${r.description}`)

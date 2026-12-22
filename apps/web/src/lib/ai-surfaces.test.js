@@ -4,7 +4,7 @@
 //     in it resolves to a real route (src/pages file, content entry, or an
 //     allowlisted Worker-owned URL)
 //  3. guide/ROM frontmatter dates stay well-formed (published <= updated)
-//  4. buildGuideMarkdown (the /guides/<id>.md endpoint logic) keeps its
+//  4. buildGuideMarkdown (the /guide/<id>.md endpoint logic) keeps its
 //     byte-exact output shape
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -108,7 +108,7 @@ describe('generated /llms.txt', () => {
     expect(guides.length).toBeGreaterThan(0)
     for (const g of guides) {
       expect(txt).toContain(
-        `- [${g.data.title}](https://rootmyandroid.com/guides/${g.id}.md): ${g.data.description}`,
+        `- [${g.data.title}](https://rootmyandroid.com/guide/${g.id}.md): ${g.data.description}`,
       )
     }
   })
@@ -133,10 +133,13 @@ describe('generated /llms.txt', () => {
       seen.add(path)
       if (external.has(path)) continue
       if (path.endsWith('.md')) {
-        // /guides/<id>.md or /roms/<id>.md -> content collection entry
+        // /guide/<id>.md or /roms/<id>.md -> content collection entry
+        // (the guide URL is SINGULAR per the 2026-12-22 ruling; the
+        // content collection dir stays plural 'guides')
         const [section, file] = path.slice(1).split('/')
+        const collection = section === 'guide' ? 'guides' : section
         expect(
-          existsSync(join(WEB, 'src/content', section, file)),
+          existsSync(join(WEB, 'src/content', collection, file)),
           `${path} has no content entry`,
         ).toBe(true)
         continue
@@ -186,7 +189,7 @@ describe('buildGuideMarkdown', () => {
     })
     expect(md).toContain('# Test Guide\n')
     expect(md).toContain('> A description.\n')
-    expect(md).toContain('Source: https://rootmyandroid.com/guides/test-guide/\n')
+    expect(md).toContain('Source: https://rootmyandroid.com/guide/test-guide/\n')
     expect(md).toContain('Published: 2026-01-05\n')
     expect(md).toContain('Last updated: 2026-02-07\n')
     expect(md.indexOf('Published:')).toBeLessThan(md.indexOf('Last updated:'))
@@ -202,12 +205,12 @@ describe('buildGuideMarkdown', () => {
       body: 'B',
     })
     expect(md).toBe(
-      '# T\n\n> D\n\nSource: https://rootmyandroid.com/guides/x/\n\nLast updated: 2026-10-16\n\nB\n',
+      '# T\n\n> D\n\nSource: https://rootmyandroid.com/guide/x/\n\nLast updated: 2026-10-16\n\nB\n',
     )
   })
 
   it('omits date lines when no dates are set', () => {
     const md = buildGuideMarkdown({ id: 'x', title: 'T', description: 'D', body: 'B' })
-    expect(md).toBe('# T\n\n> D\n\nSource: https://rootmyandroid.com/guides/x/\n\nB\n')
+    expect(md).toBe('# T\n\n> D\n\nSource: https://rootmyandroid.com/guide/x/\n\nB\n')
   })
 })

@@ -545,7 +545,7 @@ describe('scan rootReadiness — the READY TO ROOT verdict (owner order 2026-12-
     expect(r.kind).toBe('ready')
     expect(r.headline).toContain('READY TO ROOT')
     expect(r.body).toContain('immediately')
-    expect(r.cta.href).toBe('/guides/what-is-rooting')
+    expect(r.cta.href).toBe('/guide/what-is-rooting')
   })
 
   it('locked + OEM unlock ON → one step first, with the guide-sourced wipe warning', () => {
@@ -553,7 +553,7 @@ describe('scan rootReadiness — the READY TO ROOT verdict (owner order 2026-12-
     expect(r.kind).toBe('ready_after_unlock')
     expect(r.body).toContain('can be rooted')
     expect(r.body).toContain('wipes the device')
-    expect(r.cta.href).toBe('/guides/check-bootloader-status')
+    expect(r.cta.href).toBe('/guide/check-bootloader-status')
   })
 
   it('locked + OEM unlock OFF → the switch is named first', () => {
@@ -575,7 +575,7 @@ describe('scan rootReadiness — the READY TO ROOT verdict (owner order 2026-12-
     expect(r.kind).toBe('unverified')
     expect(r.body).toContain('never guess')
     expect(r.body).not.toContain('can be rooted')
-    expect(r.cta.href).toBe('/guides/check-bootloader-status')
+    expect(r.cta.href).toBe('/guide/check-bootloader-status')
   })
 })
 

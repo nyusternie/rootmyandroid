@@ -87,7 +87,7 @@ const devices = defineCollection({
     // Cautionary note (original prose, source-linked) rendered as a
     // callout — e.g. Google's anti-rollback bootloader warnings for Pixels.
     notes: z.string().optional(),
-    // Full rooting guide on this site for THIS device (/guides/<slug>),
+    // Full rooting guide on this site for THIS device (/guide/<slug>),
     // when one exists. Renders as a prominent callout near the top of
     // the device page — the device → guide cross-link (owner order
     // 2026-12-22: make it VERY OBVIOUS). Optional: most catalog devices

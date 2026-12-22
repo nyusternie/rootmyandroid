@@ -47,5 +47,5 @@ scan figures out for you.
 
 ## Next step
 
-[Check your bootloader status](/guides/check-bootloader-status) — it takes two
+[Check your bootloader status](/guide/check-bootloader-status) — it takes two
 minutes and decides everything that comes after.

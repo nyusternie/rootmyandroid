@@ -148,8 +148,8 @@ const KNOWN_ROOT_PACKAGES: readonly string[] = ['com.topjohnwu.magisk']
 // The ROM catalog (/roms) has its own dedicated scan section (owner order
 // 2026-12-20: "4 · Browse the ROM catalog" in scan.astro) — it no longer
 // rides next_steps (the owner had the duplicate removed the same night).
-const GUIDE_BOOTLOADER = '/guides/check-bootloader-status'
-const GUIDE_ROOTING = '/guides/what-is-rooting'
+const GUIDE_BOOTLOADER = '/guide/check-bootloader-status'
+const GUIDE_ROOTING = '/guide/what-is-rooting'
 
 /**
  * Parse `adb shell getprop` output into a key→value map.

@@ -1169,7 +1169,7 @@ html[data-theme='light'] {
     @apply rounded-[0.3rem] border border-line bg-inset px-[0.35rem] py-[0.1rem] text-[0.9em];
   }
   .prose pre {
-    @apply overflow-x-auto rounded-[0.5rem] border border-line bg-inset p-[1rem];
+    @apply overflow-x-auto rounded-[0.75rem] border border-line border-l-[3px] border-l-accent/60 bg-inset p-[1rem];
   }
   .prose pre code {
     @apply border-none bg-none p-0;

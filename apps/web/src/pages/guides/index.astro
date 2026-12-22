@@ -1,5 +1,12 @@
 ---
-// src/pages/guides/index.astro — guides listing.
+// src/pages/guides/index.astro — the SEARCHABLE index of ALL guides
+// (owner ruling 2026-12-22: individual guides serve from /guide/<id>
+// singular — the /device pattern — and this /guides page is the hub
+// with a search box). The full static list ships in the HTML
+// (crawlable, zero-JS-readable); src/scripts/guides-index.ts is the
+// owner-sanctioned progressive-enhancement filter on this page. Art
+// thumbnails ride these cards when the per-guide OG art batch lands
+// (tools/assets/og-guide-batch.sh — held on the NanoGPT top-up).
 import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 
@@ -8,22 +15,50 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
 )
 ---
 
-<Base title="Guides" description="Step-by-step Android rooting, bootloader, and custom-ROM guides.">
+<Base
+  title="Guides"
+  description="Searchable step-by-step Android rooting, bootloader, and device guides — every guide on the site in one index."
+>
   <div class="container px-5 py-12">
     <h1 class="mt-0 mb-2">Guides</h1>
-    <p class="muted">Step-by-step, device-specific. No fluff.</p>
+    <p class="muted">
+      Step-by-step, device-specific. No fluff. Search or browse every guide on
+      the site — <span id="guide-count">{guides.length} {guides.length === 1 ? 'guide' : 'guides'}</span>.
+    </p>
 
-    <div class="stack mt-8">
+    <div class="mt-6">
+      <input
+        class="input"
+        id="guide-search"
+        type="search"
+        placeholder="Search guides…"
+        aria-label="Search guides"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <div class="stack mt-4" id="guide-grid">
       {
         guides.map((g) => (
-          <a class="panel block text-inherit" href={`/guides/`}>
+          <a
+            class="panel block text-inherit"
+            href={`/guide/${g.id}`}
+            data-search={`${g.data.title} ${g.data.description}`.toLowerCase()}
+          >
             <h2 class="mt-0 mb-[0.35rem]">{g.data.title}</h2>
-            <p class="muted m-0">
-              {g.data.description}
-            </p>
+            <p class="muted m-0">{g.data.description}</p>
           </a>
         ))
       }
     </div>
+    <p class="small muted mt-2 mb-0" id="guide-empty" hidden>
+      No guides match that search.
+    </p>
+
+    <script>
+      import '../../scripts/analytics.ts'
+      import '../../scripts/guides-index.ts'
+    </script>
   </div>
 </Base>

@@ -21,7 +21,7 @@ export function buildGuideMarkdown(g: GuideMarkdownInput): string {
   return (
     `# ${g.title}\n\n` +
     `> ${g.description}\n\n` +
-    `Source: https://rootmyandroid.com/guides/${g.id}/\n` +
+    `Source: https://rootmyandroid.com/guide/${g.id}/\n` +
     dateBlock +
     `\n${g.body}\n`
   )

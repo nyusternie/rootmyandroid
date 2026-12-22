@@ -1,0 +1,161 @@
+---
+// src/pages/guide/[...id].astro — render a single guide from the collection
+import { getCollection, render } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import RootzUpsell from '../../components/RootzUpsell.astro'
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', ({ data }) => !data.draft)
+  return guides.map((guide) => ({
+    params: { id: guide.id },
+    props: { guide },
+  }))
+}
+
+const { guide } = Astro.props
+const { Content, headings } = await render(guide)
+
+// Guide-page full makeover (admin handoff 2026-12-22,
+// docs/HANDOFF-2026-12-22-web-guide-makeover.md — owner order: the
+// og-device card family on the guides, MORE graphics/media). The step
+// timeline + TOC below ride the existing design-system classes + the
+// prose container — zero JS (content-page law), 100% Tailwind, composes
+// with the in-flight M3 migration (token utilities, never raw hexes).
+// ART HELD (2026-12-22): the per-guide hero card, the og:image prop and
+// the success-state graphic are BLOCKED on the NanoGPT top-up — the
+// batch driver + prompts + manifest are ready
+// (tools/assets/og-guide-batch.sh); they wire in the moment the art
+// lands. URL RULING same day: guides serve from /guide/<id> (singular —
+// the /device pattern) with /guides as the searchable index; old
+// /guides/<id> URLs 301 via _redirects.
+//
+// Step timeline vs plain TOC (their §3 suggestions — derived, not
+// hand-maintained): a guide whose h2s carry "Step N —" markers gets the
+// numbered path panel (accent chips on a rail — the visual family's
+// accent styling); every longer guide gets the anchor-row TOC. Built
+// from Astro's own `headings` — the MD auto-ids make every row a
+// working same-page anchor, no JS, no hand-maintained slug list.
+const stepHeadings = headings.filter(
+  (h) => h.depth === 2 && /^Step \d+/.test(h.text),
+)
+const isProcedure = stepHeadings.length >= 3
+const tocHeadings = headings.filter((h) => h.depth === 2)
+const stepNumberOf = (text: string): string => {
+  const m = /^Step (\d+)/.exec(text)
+  return m ? m[1] : ''
+}
+
+// Freshness + Markdown-alternate signals for search/answer engines: the
+// "Published"/"Updated" lines render VISIBLY and the TechArticle JSON-LD
+// carries the same dates as datePublished/dateModified (structured data
+// mirrors copy); the BreadcrumbList mirrors the "← All guides" link; the
+// <link rel="alternate"> in <head> points at the raw-Markdown endpoint
+// ([...id].md.ts).
+const updatedIso = guide.data.updated
+  ? guide.data.updated.toISOString().slice(0, 10)
+  : undefined
+const publishedIso = guide.data.published
+  ? guide.data.published.toISOString().slice(0, 10)
+  : undefined
+const canonical = new URL(`/guide/${guide.id}/`, Astro.site).href
+const org = { '@type': 'Organization', name: 'Root My Android', url: Astro.site }
+const guideSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: guide.data.title,
+  description: guide.data.description,
+  mainEntityOfPage: canonical,
+  author: org,
+  publisher: org,
+  ...(updatedIso ? { dateModified: updatedIso } : {}),
+  ...(publishedIso ? { datePublished: publishedIso } : {}),
+}
+
+// Mirrors the visible "← All guides" breadcrumb link rendered below.
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Guides',
+      item: new URL('/guides/', Astro.site).href,
+    },
+    { '@type': 'ListItem', position: 2, name: guide.data.title, item: canonical },
+  ],
+}
+---
+
+<Base title={guide.data.title} description={guide.data.description}>
+  <link
+    slot="head"
+    rel="alternate"
+    type="text/markdown"
+    href={`/guide/${guide.id}.md`}
+    title={`${guide.data.title} (Markdown)`}
+  />
+  <div class="container prose px-5 py-12">
+    <p><a href="/guides">← All guides</a></p>
+    <h1>{guide.data.title}</h1>
+    {(publishedIso || updatedIso) && (
+      <p class="muted">
+        {publishedIso && (
+          <>
+            Published <time datetime={publishedIso}>{publishedIso}</time>
+          </>
+        )}
+        {publishedIso && updatedIso && ' · '}
+        {updatedIso && (
+          <>
+            Updated <time datetime={updatedIso}>{updatedIso}</time>
+          </>
+        )}
+        {' · '}
+        <a href={`/guide/${guide.id}.md`}>View as Markdown</a>
+      </p>
+    )}
+    {isProcedure ? (
+      <nav class="panel mb-2" aria-label="Guide path">
+        <h2 class="mt-0 mb-3">The path</h2>
+        <ol class="m-0 list-none flex flex-wrap items-center gap-x-2 gap-y-3 p-0">
+          {stepHeadings.map((h, i) => (
+            <li class="flex items-center gap-2">
+              <span
+                class="inline-flex h-[2rem] w-[2rem] shrink-0 items-center justify-center rounded-full border border-accent/50 bg-accent/10 font-bold text-accent"
+                aria-hidden="true"
+              >
+                {stepNumberOf(h.text)}
+              </span>
+              <a class="text-dim underline-offset-2 hover:text-ink hover:underline" href={`#${h.slug}`}>
+                {h.text.replace(/^Step \d+ — /, '')}
+              </a>
+              {i < stepHeadings.length - 1 && (
+                <span class="text-faint" aria-hidden="true">→</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    ) : tocHeadings.length >= 3 ? (
+      <nav class="panel mb-2" aria-label="On this page">
+        <h2 class="mt-0 mb-3">On this page</h2>
+        <ul class="m-0 list-none flex flex-wrap gap-x-4 gap-y-1 p-0">
+          {tocHeadings.map((h) => (
+            <li>
+              <a class="text-dim underline-offset-2 hover:text-ink hover:underline" href={`#${h.slug}`}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ) : null}
+
+    <Content />
+
+    <RootzUpsell mode="guides" />
+    <script type="application/ld+json" set:html={JSON.stringify(guideSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </div>
+</Base>

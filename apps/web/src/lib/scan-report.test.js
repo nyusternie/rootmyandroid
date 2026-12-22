@@ -121,7 +121,7 @@ describe('analyzeDevice', () => {
 
   it('links only to content that exists in this repo', () => {
     // Href set verified on disk 2026-10-29 (see scan-report.ts comments).
-    const EXISTING = new Set(['/guides/check-bootloader-status', '/guides/what-is-rooting', '/roms'])
+    const EXISTING = new Set(['/guide/check-bootloader-status', '/guide/what-is-rooting', '/roms'])
     for (const getprop of [{}, { 'ro.boot.flash.locked': '0' }]) {
       const r = analyzeDevice({ getprop }, { now: NOW })
       expect(r.nextSteps.length).toBeGreaterThan(0)

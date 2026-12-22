@@ -1,5 +1,5 @@
-// src/pages/guides/[...id].md.ts — raw-Markdown alternate of each guide.
-// Prerendered at build time to /guides/<id>.md and linked from the guide's
+// src/pages/guide/[...id].md.ts — raw-Markdown alternate of each guide.
+// Prerendered at build time to /guide/<id>.md and linked from the guide's
 // HTML page via <link rel="alternate" type="text/markdown"> and from
 // /llms.txt, so LLM crawlers and agents can consume the source Markdown
 // directly. The content-type is enforced in production by public/_headers
