@@ -164,6 +164,22 @@ const breadcrumbSchema = {
           ))}
         </ol>
       </nav>
+      {/* The cable truth (owner order 2026-12-22, late): wireless ADB
+          covers most of the journey, but the two fastboot windows — the
+          bootloader unlock and flashing the patched image — are USB-only,
+          because the wireless debugging service only exists while Android
+          is running. Deliberate on both ends: the two most destructive
+          steps stay physical. Shared across every procedure guide; zero JS
+          (the content-page law), pure utilities + tokens (rule 7). */}
+      <aside class="panel mb-2">
+        <h2 class="mt-0 mb-2">Cable or wireless?</h2>
+        <p class="m-0 text-dim">
+          Wireless ADB (Android 11+ pairs over Wi-Fi with a code — no cable even for setup) covers most of the journey: shell access,
+          pushing files, rebooting to the bootloader, and everything after you&apos;re rooted. The two steps it can never reach are the
+          <strong>bootloader unlock</strong> and <strong>flashing the patched image</strong> — both speak fastboot, a USB-only protocol. Keep a data
+          cable handy for those two windows; that&apos;s by design, so the most destructive steps stay physical.
+        </p>
+      </aside>
     ) : tocHeadings.length >= 3 ? (
       <nav class="panel mb-2" aria-label="On this page">
         <h2 class="mt-0 mb-3">On this page</h2>
