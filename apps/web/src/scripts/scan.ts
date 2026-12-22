@@ -520,9 +520,19 @@ function renderReport(report: ScanReport): void {
     <div>
       <div class="text-[1.6rem] font-bold leading-tight text-ink">${escapeHtml(ready.headline)}</div>
       <p class="mt-[0.4rem] mb-0 text-[0.95rem] leading-relaxed text-dim">${escapeHtml(ready.body)}</p>
-      <a class="btn btn-primary mt-[0.9rem]" href="${escapeHtml(ready.cta.href)}" data-rma-event="scan_ready_root_cta">${escapeHtml(ready.cta.label)}</a>
+      <div class="mt-[0.9rem] flex flex-wrap gap-[0.6rem]">
+        <a class="btn btn-primary" href="${escapeHtml(ready.cta.href)}" data-rma-event="scan_ready_root_cta">${escapeHtml(ready.cta.label)}</a>
+        <button type="button" class="btn" data-rma-event="scan_ready_root_guru" id="ready-guru-cta">Ask a Resident Guru</button>
+      </div>
     </div>
   </div>`
+  // The Resident Gurus CTA (owner order 2026-12-22): opens the 24x7
+  // Support drawer straight onto the Gurus tab — the automated lane.
+  // The button lives inside the freshly rendered #ready-verdict, so the
+  // listener attaches here, once per render.
+  $('ready-verdict')
+    .querySelector('#ready-guru-cta')
+    ?.addEventListener('click', () => window.rmaOpenGurus?.())
   window.rmaEvent?.('scan_ready_root', ready.kind)
 
   // The save flow is available to every visitor; the account field is

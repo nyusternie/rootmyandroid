@@ -739,8 +739,11 @@ html[data-theme='light'] {
   .support-sub {
     @apply flex-1 text-[0.75rem] text-faint;
   }
+  /* (2) Owner order 2026-12-22: the × is BIGGER — a round 2.5rem hit
+     area with a 1.7rem glyph, hover fill + focus ring (was a 1.2rem
+     text-only tap). */
   .support-close {
-    @apply absolute right-[0.6rem] top-[0.55rem] cursor-pointer rounded-[0.35rem] border-none bg-none px-[0.4rem] text-[1.2rem] leading-none text-dim hover:text-ink;
+    @apply absolute right-[0.55rem] top-[0.5rem] flex h-[2.5rem] w-[2.5rem] cursor-pointer items-center justify-center rounded-full border-none bg-none p-0 text-[1.7rem] font-light leading-none text-dim hover:bg-raise hover:text-ink focus-visible:outline-2 focus-visible:outline-primary;
   }
   .support-body {
     @apply flex-1 overflow-y-auto;
@@ -835,6 +838,13 @@ html[data-theme='light'] {
   }
   .support-msg {
     @apply max-w-[85%];
+  }
+  /* The intro greeting centers vertically in the tall drawer (owner
+     order 2026-12-22): auto margins split the free space above/below
+     while the greeting is the only child; it is removed on first
+     message, so real threads are never affected. */
+  .support-greeting {
+    @apply my-auto;
   }
   .support-msg-visitor {
     @apply self-end;

@@ -243,6 +243,15 @@ describe('scan page — boot', () => {
     expect(node('ready-verdict').textContent).toContain('already rooted')
     expect(node('ready-verdict').querySelector('a')!.getAttribute('href')).toBe('/rootz')
     expect(node('ready-verdict').textContent).toContain('✓')
+    // The Resident Gurus CTA (owner order 2026-12-22): rides beside the
+    // guide CTA and opens the 24x7 support drawer on the Gurus tab.
+    const guruCta = node('ready-verdict').querySelector('#ready-guru-cta') as HTMLButtonElement
+    expect(guruCta.textContent).toBe('Ask a Resident Guru')
+    const openGurus = vi.fn()
+    vi.stubGlobal('rmaOpenGurus', openGurus)
+    guruCta.click()
+    expect(openGurus).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
     const readyEvents = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(
       (c) => c[0] === 'scan_ready_root',
     )

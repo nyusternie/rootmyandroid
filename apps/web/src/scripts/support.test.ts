@@ -105,6 +105,9 @@ describe('support widget', () => {
     expect(drawerOpen()).toBe(true)
     const greeting = byClass('support-msg-system')
     expect(greeting.textContent).toContain('no sign-in, no email needed')
+    // Vertically centered intro (owner order 2026-12-22): the greeting
+    // rides the support-greeting class (my-auto in the tall drawer).
+    expect(greeting.classList.contains('support-greeting')).toBe(true)
     // A0: the greeting carries the "Resume a previous chat" entry.
     expect(greeting.textContent).toContain('Resume a previous chat')
     // The tab row renders for everyone (owner order 2026-12-21); the
@@ -524,10 +527,23 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(topUp.getAttribute('href')).toBe('/guru')
   })
 
+  it('exposes window.rmaOpenGurus: opens the drawer straight onto the Resident Gurus tab (the /scan CTA lane)', async () => {
+    await mountSignedIn(vi.fn(async () => pollResponse()))
+    expect(typeof window.rmaOpenGurus).toBe('function')
+    expect(drawerOpen()).toBe(false)
+    window.rmaOpenGurus!()
+    await vi.waitFor(() => {
+      expect(drawerOpen()).toBe(true)
+    })
+    // Lands on the agent tab (TAB 1) — the automated lane.
+    expect(byClass('support-agent-card').hidden).toBe(false)
+    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).hidden).toBe(false)
+  })
+
   it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
     await mountSignedIn(vi.fn(async () => pollResponse()))
     expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
-    expect(byClass('support-title').textContent).toBe('Support') // static — tabs carry the surface
+    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
     expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)
     // Side by side (owner order 2026-12-21): both cards share the row.
@@ -665,7 +681,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
     // The human tab still works.
     ;([...document.querySelectorAll('.support-tab')].find((b) => b.textContent === 'Human support') as HTMLElement).click()
-    expect(byClass('support-title').textContent).toBe('Support') // static — tabs carry the surface
+    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
     expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
   })
 

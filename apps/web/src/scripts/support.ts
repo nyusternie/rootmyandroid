@@ -237,9 +237,10 @@ panel.setAttribute('aria-label', 'Support chat')
 
 const head = el('header', 'support-head')
 const headText = el('div')
-// Static title (owner de-clutter order 2026-12-22): the tab row directly
-// below carries the active surface — the header must not repeat it.
-const headTitle = el('p', 'support-title', 'Support')
+// Static title (owner order 2026-12-22, same-day amendment): the header
+// carries the 24x7 Support Center brand line — the tab row directly below
+// still carries the active surface, so the header never repeats it.
+const headTitle = el('p', 'support-title', '24x7 Support Center')
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
@@ -594,6 +595,14 @@ let greetingEl: HTMLElement | null = null
 
 // ---- Thread rendering + polling ------------------------------------------
 
+declare global {
+  interface Window {
+    /** Opens the support drawer on the Resident Gurus tab (set by
+     * support.ts; consumed by in-page CTAs like /scan's READY TO ROOT). */
+    rmaOpenGurus?: () => void
+  }
+}
+
 function updateBadge() {
   badge.hidden = unread === 0
   badge.textContent = unread > 9 ? '9+' : String(unread)
@@ -604,9 +613,12 @@ function updateBadge() {
 
 function showGreeting() {
   if (greetingEl || session) return
+  // 'support-greeting' centers the intro vertically in the tall drawer
+  // (owner order 2026-12-22: my-auto splits the free space above/below
+  // while the greeting is the only child; it is removed on first message).
   greetingEl = el(
     'div',
-    'support-msg support-msg-system',
+    'support-msg support-msg-system support-greeting',
     'Hi! Ask us anything about rooting, your account, or payments — no sign-in, no email needed.',
   )
   greetingEl.appendChild(resumeLink) // A0: recovery entry rides the greeting (handoff §2)
@@ -1759,6 +1771,14 @@ toggle.addEventListener('click', () => {
   if (!panelOpen) openPanel()
   else closePanel()
 })
+// In-page CTAs (the /scan READY TO ROOT "Ask a Resident Guru" button,
+// owner order 2026-12-22) open the drawer directly ON the Resident
+// Gurus tab — the automated solution lane. Declared once here; other
+// page scripts call it through the merged Window interface.
+window.rmaOpenGurus = () => {
+  openPanel()
+  setTab('agent')
+}
 pill.addEventListener('click', openPanel)
 closeBtn.addEventListener('click', closePanel)
 sendBtn.addEventListener('click', () => {
