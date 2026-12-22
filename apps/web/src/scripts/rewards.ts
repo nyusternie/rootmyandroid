@@ -1,0 +1,174 @@
+// src/scripts/rewards.ts — the /rewards referral-tracking page (owner
+// order 2026-12-22). Lookup by account number → the EXISTING account
+// wire renders the summary (invite code + lifetime referral_earned,
+// µGURU string); then GET /v1/referrals/{n} renders the per-friend
+// history. NO MOCK DATA, EVER (standing rule): while the history route
+// 404s (the API lane's handoff is fresh —
+// docs/HANDOFF-2026-12-22-API-REFERRAL-HISTORY-ROUTE.md), the section
+// shows the honest pending line; the day it answers 200, the rows
+// render themselves with zero web-side changes.
+import { getAccount, getReferralHistory } from '../lib/api.js'
+
+function $<T extends HTMLElement>(id: string): T {
+  return document.getElementById(id) as T
+}
+
+const form = $<HTMLFormElement>('lookup-form')
+const input = $<HTMLInputElement>('rewards-account')
+const lookupBtn = $<HTMLButtonElement>('lookup-btn')
+const errorEl = $<HTMLElement>('rewards-error')
+const noticeEl = $<HTMLElement>('rewards-notice')
+const summaryPanel = $<HTMLElement>('summary-panel')
+const codeEl = $<HTMLElement>('referral-code')
+const earnedEl = $<HTMLElement>('referral-earned')
+const noCodeEl = $<HTMLElement>('no-code')
+const copyBtn = $<HTMLButtonElement>('invite-copy')
+const historyPanel = $<HTMLElement>('history-panel')
+const historyBody = $<HTMLElement>('history-body')
+
+// The locale-neutral message pattern (rule 4): English fallbacks live
+// here; non-English locales ride the data-msg-* attributes the component
+// renders. accountNumber() strips spaces — the input tolerates the
+// space-formatted form the wire returns elsewhere.
+const msg = (key: string, fallback: string): string => {
+  const val = document.querySelector(`[data-msg-${key}]`)?.getAttribute(`data-msg-${key}`)
+  return val && val !== '' ? val : fallback
+}
+
+function accountNumber(): string {
+  return input.value.trim()
+}
+
+function showError(text: string): void {
+  errorEl.hidden = false
+  errorEl.textContent = text
+}
+
+function formatMicroUsd(raw: string): string {
+  const micro = BigInt(/^\d+$/.test(raw) ? raw : '0')
+  const whole = micro / 1000000n
+  const frac = (micro % 1000000n).toString().padStart(6, '0').replace(/0+$/, '')
+  return frac === '' ? whole.toString() : `${whole}.${frac}`
+}
+
+// Known milestone keys map to localized labels — carried by the
+// component's data-msg-m-* attributes (the locale-neutral pattern); msg
+// is a const arrow defined above, so the map initializes after it.
+// Unknown keys render VERBATIM — honest, never guessed (the API owns
+// the key vocabulary).
+const MILESTONE_LABELS: Record<string, string> = {
+  first_scan: msg('m-first-scan', 'First scan'),
+  plan_upgrade: msg('m-plan-upgrade', 'Plan upgrade'),
+}
+
+function esc(text: string): string {
+  const div = document.createElement('div')
+  div.textContent = text
+  return div.innerHTML
+}
+
+async function loadHistory(accountNumber: string): Promise<void> {
+  historyPanel.hidden = false
+  try {
+    const res = await getReferralHistory(accountNumber)
+    if (!res.ok) {
+      // 404 while the route is not live yet (or any transient failure):
+      // the honest pending line — never an error state, never mock rows.
+      historyBody.innerHTML = `<p class="small muted mb-0">${esc(msg('history-pending', 'Per-friend tracking is on its way — your total above is live.'))}</p>`
+      return
+    }
+    const rows = Array.isArray(res.data?.referrals) ? res.data.referrals : []
+    if (rows.length === 0) {
+      historyBody.innerHTML = `<p class="small muted mb-0">${esc(msg('history-empty', 'No referrals yet — share your invite link.'))}</p>`
+      return
+    }
+    const items = rows
+      .map((row: Record<string, unknown>) => {
+        const masked = typeof row.masked_account === 'string' ? row.masked_account : '—'
+        const boundAt = typeof row.bound_at === 'string' ? row.bound_at.slice(0, 10) : '—'
+        const milestones = Array.isArray(row.milestones) ? row.milestones : []
+        const chips = milestones
+          .map((m: Record<string, unknown>) => {
+            const key = typeof m.key === 'string' ? m.key : ''
+            const label = MILESTONE_LABELS[key] ?? key
+            const credited =
+              typeof m.credited_micro_guru === 'string' && m.credited_micro_guru !== ''
+                ? `${formatMicroUsd(m.credited_micro_guru)} GURU`
+                : null
+            const at = typeof m.at === 'string' && m.at !== '' ? m.at.slice(0, 10) : null
+            // Reached milestones: label + date + credited amount; pending
+            // milestones: label + a quiet "—" — progress, not pressure.
+            return `<li class="small">${esc(label)} — ${credited !== null ? `${esc(credited)} ${at !== null ? `(${esc(at)})` : ''}` : '—'}</li>`
+          })
+          .join('')
+        return `<div class="mt-3 rounded-[0.5rem] border border-line bg-inset p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0">${chips || '<li class="small">—</li>'}</ul></div>`
+      })
+      .join('')
+    historyBody.innerHTML = items
+  } catch {
+    historyBody.innerHTML = `<p class="small muted mb-0">${esc(msg('history-pending', 'Per-friend tracking is on its way — your total above is live.'))}</p>`
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  lookupBtn.disabled = true
+  errorEl.hidden = true
+  noticeEl.hidden = true
+  const account = accountNumber()
+  if (!/^\d{16}$/.test(account)) {
+    showError(msg('msg-invalid-number', 'That does not look like a valid 16-digit account number.'))
+    lookupBtn.disabled = false
+    return
+  }
+  try {
+    const res = await getAccount(account)
+    if (res.ok) {
+      summaryPanel.hidden = false
+      const data = res.data as Record<string, unknown>
+      const code = typeof data.referral_code === 'string' && data.referral_code !== '' ? data.referral_code : null
+      if (code === null) {
+        // Fail-closed, same as the /account invite card: no code, no
+        // share button — the honest no-code line instead.
+        codeEl.textContent = '——'
+        noCodeEl.hidden = false
+        copyBtn.hidden = true
+      } else {
+        codeEl.textContent = code
+        noCodeEl.hidden = true
+        copyBtn.hidden = false
+      }
+      earnedEl.textContent = formatMicroUsd(
+        typeof data.referral_earned === 'string' ? data.referral_earned : '0',
+      )
+      void loadHistory(account)
+    } else if (res.status === 404) {
+      showError(msg('msg-not-found', 'Account not found. Check the number and try again.'))
+    } else {
+      showError(msg('msg-lookup-fail', 'Lookup failed.'))
+    }
+  } catch {
+    showError(msg('msg-network', 'Network error. Is the API reachable?'))
+  } finally {
+    lookupBtn.disabled = false
+  }
+})
+
+// Copy the shareable /r/<code> deep link (the exact /account posture).
+copyBtn.addEventListener('click', async () => {
+  const code = codeEl.textContent?.trim() ?? ''
+  if (code === '' || code === '——') return
+  const link = `${location.origin}/r/${encodeURIComponent(code)}`
+  try {
+    await navigator.clipboard.writeText(link)
+    errorEl.hidden = true
+    noticeEl.hidden = false
+    noticeEl.textContent = msg('msg-copied', 'Invite link copied.')
+    window.rmaEvent?.('referral_invite_copy', {})
+  } catch {
+    // Clipboard unavailable: surface the link for manual copy.
+    errorEl.hidden = true
+    noticeEl.hidden = false
+    noticeEl.textContent = `Invite link: ${link}`
+  }
+})

@@ -63,6 +63,7 @@ const account: typeof en = {
   inviteCodeLabel: 'رمز الدعوة الخاص بك',
   inviteEarnedLabel: 'مكافآت الإحالة المكتسبة:',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: 'تتبَّع المكافآت',
   inviteCopyBtn: 'نسخ رابط الدعوة',
   msgInviteCopied: 'تم نسخ رابط الدعوة.',
   cryptoNote:

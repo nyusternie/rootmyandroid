@@ -61,6 +61,7 @@ const account = {
   inviteCodeLabel: 'Your invite code',
   inviteEarnedLabel: 'Referral rewards earned:',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: 'Track rewards',
   inviteCopyBtn: 'Copy invite link',
   msgInviteCopied: 'Invite link copied.',
   cryptoNote:

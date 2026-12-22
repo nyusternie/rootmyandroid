@@ -55,6 +55,7 @@ const account: typeof en = {
   inviteCodeLabel: '내 초대 코드',
   inviteEarnedLabel: '획득한 추천 보상:',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: '보상 추적',
   inviteCopyBtn: '초대 링크 복사',
   msgInviteCopied: '초대 링크가 복사되었습니다.',
   cryptoNote:

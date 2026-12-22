@@ -1,0 +1,91 @@
+---
+// src/components/pages/Rewards.astro — the /rewards referral-tracking
+// page, shared by every locale (route wrappers in src/pages/rewards.astro
+// and src/pages/<locale>/). Copy comes from src/i18n/<locale>/rewards.ts.
+// Vanilla-JS app page (rule 4): src/scripts/rewards.ts is locale-neutral
+// and sources its runtime messages from the data-msg-* attributes below —
+// rendered ONLY on non-English locales so the default-locale output stays
+// byte-identical to the pre-i18n pattern (the English fallbacks live in
+// the script itself).
+import Base from '../../layouts/Base.astro'
+import { DEFAULT_LOCALE, dictFor, localeOf } from '../../i18n/i18n'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const scriptMsgs =
+  locale === DEFAULT_LOCALE
+    ? {}
+    : {
+        'data-msg-copied': d.rewards.msgCopied,
+        'data-msg-invalid-number': d.rewards.msgInvalidNumber,
+        'data-msg-not-found': d.rewards.msgNotFound,
+        'data-msg-lookup-fail': d.rewards.msgLookupFail,
+        'data-msg-network': d.rewards.msgNetwork,
+        'data-msg-history-pending': d.rewards.historyPending,
+        'data-msg-history-empty': d.rewards.historyEmpty,
+        'data-msg-bound-label': d.rewards.boundLabel,
+        'data-msg-m-first-scan': d.rewards.mFirstScan,
+        'data-msg-m-plan-upgrade': d.rewards.mPlanUpgrade,
+      }
+---
+
+<Base title={d.rewards.title} description={d.rewards.description} banner>
+  <main class="mx-auto max-w-[46rem] px-4 pt-10 pb-20" {...scriptMsgs}>
+    <h1 class="hero">{d.rewards.h2}</h1>
+
+    <div class="panel mt-8">
+      <p class="small muted">{d.rewards.lookupNote}</p>
+      <form id="lookup-form" class="row mt-3">
+        <input
+          class="input mono"
+          id="rewards-account"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="1234 5678 9012 3456"
+          aria-label={d.rewards.lookupNote}
+        />
+        <button type="submit" class="btn btn-primary" id="lookup-btn">{d.rewards.lookupBtn}</button>
+      </form>
+      <p class="small mt-2 mb-0 hidden text-ok" id="rewards-notice"></p>
+      <p class="small mt-2 mb-0 hidden" id="rewards-error" role="alert"></p>
+    </div>
+
+    <div class="panel mt-6" id="summary-panel" hidden>
+      <h2>{d.rewards.title}</h2>
+      <div class="balance">
+        <span>
+          <span class="label">{d.rewards.codeLabel}</span><br />
+          <span class="days"><code id="referral-code">——</code></span>
+        </span>
+        <span>
+          <span class="label">{d.rewards.earnedLabel}</span><br />
+          <span class="days"><span id="referral-earned">0</span> {d.rewards.earnedUnit}</span>
+        </span>
+      </div>
+      <p class="small muted mt-2 mb-0 hidden" id="no-code">{d.rewards.noCode}</p>
+      <div class="row">
+        <button type="button" class="btn" id="invite-copy" hidden>{d.rewards.copyBtn}</button>
+      </div>
+    </div>
+
+    <div class="panel mt-6" id="history-panel" hidden>
+      <h2>{d.rewards.historyH2}</h2>
+      <p class="small muted">{d.rewards.historyNote}</p>
+      <div id="history-body" class="mt-3"></div>
+    </div>
+
+    <div class="panel mt-6">
+      <h2>{d.rewards.howH2}</h2>
+      <ul class="list mt-2 mb-0">
+        {d.rewards.howItems.map((item: string) => <li class="small">{item}</li>)}
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    import '../../scripts/telemetry.ts'
+    import '../../scripts/analytics.ts'
+    import '../../scripts/rewards.ts'
+    import '../../scripts/support.ts'
+  </script>
+</Base>

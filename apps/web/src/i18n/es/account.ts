@@ -64,6 +64,7 @@ const account: typeof en = {
   inviteCodeLabel: 'Tu código de invitación',
   inviteEarnedLabel: 'Recompensas de referidos ganadas:',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: 'Ver recompensas',
   inviteCopyBtn: 'Copiar enlace de invitación',
   msgInviteCopied: 'Enlace de invitación copiado.',
   cryptoNote:

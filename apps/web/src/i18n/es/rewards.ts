@@ -1,0 +1,35 @@
+// src/i18n/es/rewards.ts — /rewards, diccionario español 1:1 con el inglés.
+import type { Rewards } from '../en/rewards'
+
+export const rewards: Rewards = {
+  title: 'Recompensas por referidos',
+  description: 'Consulta tu código de invitación, tus recompensas por referidos y cómo cada hito de tus amigos abona tu saldo de GURU.',
+  h2: 'Sigue tus recompensas por referidos',
+  lookupNote: 'Escribe tu número de cuenta de 16 dígitos para ver tu código de invitación, tus recompensas y tus referidos.',
+  lookupBtn: 'Consultar',
+  codeLabel: 'Tu código de invitación',
+  earnedLabel: 'Recompensas por referidos ganadas:',
+  earnedUnit: 'GURU',
+  noCode: 'Esta cuenta aún no tiene código de invitación.',
+  copyBtn: 'Copiar enlace de invitación',
+  msgCopied: 'Enlace de invitación copiado.',
+  msgInvalidNumber: 'Eso no parece un número de cuenta de 16 dígitos válido.',
+  msgNotFound: 'Cuenta no encontrada. Revisa el número e inténtalo de nuevo.',
+  msgLookupFail: 'La consulta falló.',
+  msgNetwork: 'Error de red. ¿Se puede acceder a la API?',
+  historyH2: 'Tus referidos',
+  historyNote: 'Amigos que vincularon tu código de invitación — y los hitos que abonaron recompensas.',
+  historyPending: 'El seguimiento por amigo está en camino — el total de arriba es real y está al día.',
+  historyEmpty: 'Aún no hay referidos — comparte tu enlace de invitación.',
+  mFirstScan: 'Primer análisis',
+  mPlanUpgrade: 'Mejora de plan',
+  boundLabel: 'vinculado',
+  howH2: 'Cómo funciona',
+  howItems: [
+    'Comparte tu enlace de invitación — un amigo vincula tu código a su cuenta. Una invitación por cuenta, para siempre.',
+    'Cuando sus hitos se completan (primer análisis, mejoras de plan), las recompensas se abonan a AMBAS cuentas.',
+    'Las recompensas llegan a tu saldo de GURU — el mismo que usan los Gurus residentes.',
+  ],
+}
+
+export default rewards

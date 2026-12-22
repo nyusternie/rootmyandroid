@@ -55,6 +55,7 @@ const account: typeof en = {
   inviteCodeLabel: '你的邀请码',
   inviteEarnedLabel: '已获得推荐奖励：',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: '跟踪奖励',
   inviteCopyBtn: '复制邀请链接',
   msgInviteCopied: '邀请链接已复制。',
   cryptoNote:

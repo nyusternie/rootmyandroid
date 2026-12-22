@@ -69,6 +69,16 @@ export function bindReferral({ accountNumber, code, source = 'link' }) {
   })
 }
 
+// GET /v1/referrals/{n} — the per-friend referral history (API-lane
+// proposal 2026-12-22, docs/HANDOFF-2026-12-22-API-REFERRAL-HISTORY-
+// ROUTE.md): masked_account rows + milestone keys + credited µGURU
+// strings. Ships client-side BEFORE the route exists — callers treat
+// any non-200 as "history not live yet" and render the honest pending
+// line; the section fills itself in the day the API answers 200.
+export function getReferralHistory(accountNumber) {
+  return request(`/referrals/${encodeURIComponent(accountNumber)}`)
+}
+
 // POST /v1/relay/devices/list — the relay devices paired to an account
 // (device_id, device_name, created_at). POST so the account number travels
 // in the body, never the URL. Rate-limited per IP and per account.

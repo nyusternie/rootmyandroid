@@ -56,6 +56,7 @@ const account: typeof en = {
   inviteCodeLabel: 'Ваш код приглашения',
   inviteEarnedLabel: 'Заработано по приглашениям:',
   inviteEarnedUnit: 'GURU',
+  inviteTrackBtn: 'Куда идут награды',
   inviteCopyBtn: 'Скопировать ссылку-приглашение',
   msgInviteCopied: 'Ссылка-приглашение скопирована.',
   cryptoNote:
