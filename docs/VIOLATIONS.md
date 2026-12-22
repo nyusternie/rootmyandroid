@@ -268,3 +268,23 @@ pipeline 3230329674 all-9-green on c4104927f5.
   staged set first (`git show --stat HEAD` = the commit-completeness
   check); a pathspec typo in one `git add` silently drops EVERY file
   in that command — stage art and code in one verified add.
+
+- **2026-12-22 — the secure-sync rootzd landing was CI-red on the FIRST
+  push (db505d2 → rootzd run 51167897236, 1m16s).** The new
+  `src/clients.rs` `load()` bound the clients-file TSV's 4th column with
+  a `let (Some(id), Some(name), Some(kind), ts) = …` let-else — `ts`
+  stayed `Option<&str>` and the following `ts.parse::<u64>()` was
+  E0599. No local rustc exists (the runner compile IS the gate, per the
+  2026-12-20 harness-consumer lesson), so the push was the first
+  compile — and the gate caught it 76 s later.
+- **What was true vs claimed:** nothing was claimed — the push was the
+  test. The lane is test-only on push (no deploy follows a red cargo
+  run; the module release is a manual dispatch), so nothing reached a
+  device; the fix (one line, `ts.and_then(|t| t.parse::<u64>().ok())`)
+  landed in the same minute (95c90b1 → 122/122 green, warm-cache 21 s).
+- **Gate that would have caught it earlier:** none exists on this host
+  (no rustc by design — rule 7 forbids local builds); the runner IS the
+  gate. The honest lesson is the ALREADY-STANDING one from
+  2026-12-20: land Rust in the smallest reviewable hunks and expect the
+  first push to be the compile — the follow-up discipline applied here
+  (fix-only commit, no logic drift, re-push inside two minutes).

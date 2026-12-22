@@ -1732,6 +1732,48 @@ tests auto-run on every push, the full pipeline — incl. Android SDK setup
   settings to reuse this identity", `RelayDaemon.kt`) contradicts the
   permanent-revoke ruling — flag, not fixed.
 
+## SECURE SYNC — THE CLIENT HALVES SHIPPED (owner order: "YES!
+preferably in one session, when ready"; admin/api decks ruled off-limits)
+
+Full AS-BUILT + the verification ladder:
+`docs/HANDOFF-2026-12-22-REPLY-relay-secure-sync.md` (§ AS-BUILT).
+(1) THE BROWSER HALF — `caa6463`, deployed + live-probed: the new
+`src/lib/relay-client.ts` (browser Ed25519 identity via @stablelib —
+ALREADY in the e2e bundle, zero new deps; per-account seed record
+`rma.relay.client`; ensureClient decision table; buildClientAuth —
+Ed25519 over the DECODED challenge, cross-verified against WebCrypto
+crypto.subtle in the tests; dialKeyMode — the shared key-mode dialer:
+enroll → single-use challenge → /connect?device= NO account param →
+client_auth → the ON-DEVICE APPROVAL CEREMONY → client_authed → the E2E
+session unchanged). terminal.ts + harness-relay.ts BOTH dial key-mode;
+honest stage + error copy (denied+60s cooldown, 4408 timeout, revoked
+browser, 402 plan_required r.102, offline, busy, caps, the 10-client
+eviction line). api.js: enrollRelayClient + requestClientChallenge + pins.
+Tests 375/375 (32 files; +20 relay-client fixture tests). LIVE-PROBED:
+fresh-account enroll → honest 402 plan_required; 404 uniformity; the
+deployed chunks carry the ceremony core. (2) THE ROOTZD HALF — `db505d2`
++ fix `95c90b1` → 122/122: `src/clients.rs` (approve_request
+prefix-sniffed before the e2e parse; KNOWN clients silent+immediate —
+`$STATE_DIR/clients` 0600 is the trust anchor; NEW clients PENDING with
+the node's 60s deadline + the one-tag notification card; holder decides
+over the same 0600 approvals socket: `rootzd clients list | approve |
+deny | forget`; replies ride a dedicated plain-frame channel re-armed
+per dial; audit at every transition). Version 26.12.22/12. First push
+was compile-red (E0599 — the runner is the ONLY rustc; fixed
+same-minute; VIOLATIONS.md line added). (3) THE ROOTZ APP HALF — the
+same ceremony in Kotlin: ClientNotifier + ClientApprovalReceiver
+(exported=false) + RelayDaemon (filesDir/relay/clients.json known-store,
+60s TTL on the drain sweep, forgetSyncClients) + the MainActivity
+"Forget Sync Clients" button; the rootz.yml compile gate was dispatched
+(51169428776). GA + MAIN APPS: zero relay usage (grep-verified) — they
+enroll + receive the ceremony when their client lanes ever land.
+REMAINING: the rootz.yml compile → the rootzd 26.12.22 module release
+(manual dispatch) + the app release train → the redfin roll (the phone
+runs the OLD 26.12.9 daemon — key-mode fails 4408 until rolled) → the
+real-hardware ceremony proof (the owner's plan'd account, chat-only) →
+then the owner's one-word CLIENT_KEY_ENFORCEMENT flip kills the legacy
+account-number connect everywhere.
+
 ## CROSS-LANE DELIVERY INGESTED 2026-12-22 (late) — SECURE SYNC server
 halves LIVE (admin/api + relay lanes); OUR HALF IS THE QUEUED BUILD
 

@@ -174,3 +174,96 @@ client-key treatment in the same build.
 — web + app lanes, 2026-12-22. The server halves are banked and
 dormant-safe; our build adds the client keypairs + the ceremony UIs,
 and nothing breaks until the flip.
+
+---
+
+## AS-BUILT (2026-12-22, this session — the client halves shipped,
+## gated, and live-verified to the boundary the deployed servers allow)
+
+The owner ordered the whole client half in one session ("YES! preferably
+in one session") and ruled the admin/api decks off-limits to this lane.
+
+### 1. The browser half — SHIPPED + DEPLOYED + LIVE-PROBED (`caa6463`,
+### rides the deployed bundle `relay-client.L5RlvNVJ.js`)
+
+- `src/lib/relay-client.ts` — the browser client identity + the shared
+  dialer. @stablelib/ed25519 (already in the e2e bundle — zero new
+  deps), 32-byte seed in `rma.relay.client` (per-account record: a key
+  never moves accounts — account switches, revoked keys, and cleared
+  site data all mint a fresh identity; the 10-client cap + the
+  ceremony absorb the churn by design), `client_id` = SHA-256 hex of the
+  raw pubkey, `ensureClient` (the enroll-or-reuse decision table),
+  `buildClientAuth` (Ed25519 over the DECODED challenge — cross-verified
+  in the tests against WebCrypto's crypto.subtle, the worker's own
+  primitive), `dialKeyMode` (enroll → challenge → key-mode /connect →
+  client_auth → the ceremony → client_authed → the E2E session rides
+  unchanged).
+- `terminal.ts` + `harness-relay.ts` BOTH dial key-mode; honest stage
+  lines + full ceremony error copy (denied+cooldown, timeout, revoked
+  browser, plan_required r.102, offline, busy, rate caps, the
+  10-client eviction notice). api.js gained the two wire fns + pins.
+- Tests: **375/375 (32 files)** — +20 relay-client fixture tests
+  (identity determinism, the client_id math, the sig conventions incl.
+  the WebCrypto cross-check, the storage validation, the full
+  ensureClient decision table, the challenge error mapping) and the
+  harness/terminal suites reworked to the key-mode flow (the client_auth
+  signature verified against the enrolled pubkey inside the fakes).
+- LIVE-PROBED: a fresh account's enroll answers the honest
+  **402 plan_required** (feature: relay, tier: rootz) — the route is
+  live and the r.102 gate fires exactly as mapped; 404 uniformity for
+  unknown accounts holds. The deployed chunks carry the ceremony core
+  (client_auth ×3, rma.relay.client, client_authed, the enroll +
+  challenge routes).
+
+### 2. The rootzd half — SHIPPED + GATED GREEN (`db505d2` + the
+### one-line fix `95c90b1` → **122/122**, run 51168474315)
+
+- `src/clients.rs` (the approvals.rs pattern mirrored): the
+  approve_request control frame is prefix-sniffed before the e2e parse
+  (relay.rs — exactly how the node sniffs approve_result); KNOWN clients
+  reconnect silently + immediately (the daemon-local trust anchor:
+  `$STATE_DIR/clients`, 0600 TSV); NEW clients are held PENDING with
+  the node's 60 s deadline mirrored, a one-tag self-updating
+  `cmd notification` card, and the holder decides over the SAME 0600
+  approvals socket: `rootzd clients list | approve <id> | deny <id> |
+  forget` (unambiguous 8-char prefix ids — the notice shows them);
+  forget = the one-tap mass revoke (every known wiped, every pending
+  denied, every client re-asks). Replies ride a dedicated plain-frame
+  channel re-armed per tunnel dial. Audit-logged at every transition.
+  Version 26.12.22 / versionCode 12 (Cargo.toml + Cargo.lock +
+  module.prop together — the zip-name lesson).
+- The first push was compile-red (the E0599 Option parse — the runner
+  IS the rustc gate; fixed same-minute, logged in VIOLATIONS.md).
+
+### 3. The Rootz app half — SHIPPED, the Kotlin compile gate (rootz.yml
+### dispatch 51169428776) in flight at this writing
+
+- The same ceremony in Kotlin: `ClientNotifier` (IMPORTANCE_HIGH card:
+  client name + type + key fingerprint + Approve/Deny actions) +
+  `ClientApprovalReceiver` (**exported=false** — the decision is the
+  holder's tap; no local app may synthesize one) + RelayDaemon:
+  handleFrame prefix-sniffs approve_request, known-clients persisted in
+  `filesDir/relay/clients.json` (silent reconnects), 60 s TTL on the
+  drain sweep, resolution on the approval executor, `forgetSyncClients()`
+  + `knownClientCount()`; MainActivity gains the "Forget Sync Clients"
+  outlined button (rides the Disconnect/Switch visibility rule) with a
+  MaterialAlertDialog confirm naming the consequence.
+- **GA + main apps: ZERO relay usage today** (verified by grep — the GA
+  app is REST /v1/guardian/sync; the main app is the local rootzd
+  lane). When a relay-client lane lands in them, it enrolls + receives
+  the ceremony — the server contract is already there for it.
+
+### What remains (the verification ladder + the flip)
+
+1. The rootz.yml Kotlin compile (in flight) → then the rootzd 26.12.22
+   MODULE RELEASE (rootzd.yml manual dispatch) + the Rootz app release
+   train → the redfin roll (owner device window; the phone currently
+   runs the rolled-back 26.12.9 daemon, which cannot answer
+   approve_request — key-mode connects fail 4408 until the roll).
+2. The full ceremony proof on real hardware: enroll with the owner's
+   plan'd account → key-mode connect → the phone prompts → approve →
+   bridge → `id` through the tunnel (the account number stays
+   chat-only, rule 3a/11).
+3. The legacy account-param path stays live (CLIENT_KEY_ENFORCEMENT
+   unset — zero disruption) until the owner's one-word flip after all
+   client lanes verify.
