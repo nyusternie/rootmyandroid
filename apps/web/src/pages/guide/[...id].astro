@@ -181,6 +181,22 @@ const breadcrumbSchema = {
           cable handy for those two windows; that&apos;s by design, so the most destructive steps stay physical.
         </p>
       </aside>
+      {/* The version-discipline panel (owner order 2026-12-22, late —
+          "make sure this is in the GUIDES"): the patched image must come
+          from the exact installed build, no OTA may land mid-journey, and
+          flashing only ever goes matching-or-newer (anti-rollback). Universal
+          procedure truth — rides every procedure guide like the cable panel
+          above. Zero JS (content-page law), utilities + tokens only (rule 7). */}
+      <aside class="panel mb-2">
+        <h2 class="mt-0 mb-2">Match the build — no updates mid-journey</h2>
+        <p class="m-0 text-dim">
+          Before you start: open Settings → System → System update and confirm no update is pending — if an OTA installs mid-journey, the
+          image you patched no longer matches the installed build and the next boot fails. The image you patch must come from the
+          <strong>exact build number</strong> on your phone (Settings → About phone), and flashing only ever goes
+          <strong>matching or newer</strong> — never older (anti-rollback). Check the build number now, download the factory image for it,
+          and don&apos;t let the phone update until you&apos;re rooted.
+        </p>
+      </aside>
       </>
     ) : tocHeadings.length >= 3 ? (
       <nav class="panel mb-2" aria-label="On this page">
