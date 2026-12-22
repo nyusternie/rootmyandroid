@@ -124,7 +124,7 @@ pub fn load() {
             if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
                 continue;
             }
-            let approved_at = ts.parse::<u64>().unwrap_or(0);
+            let approved_at = ts.and_then(|t| t.parse::<u64>().ok()).unwrap_or(0);
             k.push(KnownClient {
                 client_id: id.to_string(),
                 client_name: name.to_string(),
