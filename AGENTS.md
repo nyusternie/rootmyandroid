@@ -2135,7 +2135,18 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## backdrop-tap / Got-it dismiss, focus moves into the dialog (desktop
 ## WebUSB only — no keyboard risk); the inline error box keeps the same
 ## message. CSS: .scan-alert-* in @layer components (z-60 — above the
-## launcher). (2) STEP #4 READY TO ROOT (ROM catalog renumbered #5):
+## launcher). REFINED + LIVE-TESTED BY THE OWNER same day (0b5582c, Web
+## CI 50957654103 green 4m08s, owner verdict: "PERFECT! WELL DONE!!"):
+## the title carries the STOP emoji — "Device is busy 🛑" (owner pick
+## over 🚫: halt-and-resolve, not permanent-prohibition; 🔒 explicitly
+## avoided — "locked" is bootloader vocabulary in this product); BOTH
+## CLI commands carry one-tap copy icons (clipboard write, ✓ icon +
+## aria-label "Copied:" feedback, scan_copy_command beacon; blocked-
+## clipboard fallback SELECTS the command text for Ctrl+C — the support
+## code-row posture). The live test: adb held the Pixel 5 (server + a
+## logcat stream), owner clicked Connect on the production page → the
+## overlay fired as ordered.
+## (2) STEP #4 READY TO ROOT (ROM catalog renumbered #5):
 ## a pure rootReadiness() core in src/lib/scan-report.ts drives the
 ## ok-tinted verdict panel — kinds: rooted (su/Magisk detected →
 ## "already rooted" + the /rootz CTA) / ready (bootloader unlocked →
@@ -2145,9 +2156,12 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## / unverified (bootloader unknown → honest NO root promise — "we never
 ## guess"). The scan_ready_root beacon carries the kind (funnel).
 ## Tests 331/331 (six readiness branches + overlay + the no-overlay
-## negative), astro check 0, styling OK, build green; live-verified in
-## the deployed HTML (Ready to Root, #5, ready-panel) + bundle (all
-## verdict strings, the alertdialog builder) + CSS (tint + blur live).
+## negative; the busy test also pins the emoji, both copy labels, the
+## clipboard write + done-state + the Ctrl+C fallback), astro check 0,
+## styling OK, build green; live-verified in the deployed HTML (Ready
+## to Root, #5, ready-panel) + bundle (all verdict strings, the
+## alertdialog builder) + CSS (tint + blur live). Full brief:
+## docs/HANDOFF-2026-12-22-SCAN-BUSY-ALERT-READY-TO-ROOT.md.
 
 ## THE WIDGET REWORK — SHIPPED + DEPLOYED + LIVE-VERIFIED (2026-12-22,
 ## e6d6cfa, Web CI 50943798416 green 3m12s; owner verdict: "PERFECT!";
