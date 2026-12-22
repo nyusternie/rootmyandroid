@@ -26,7 +26,7 @@ const ACCOUNT_DATA = {
 
 const PAGE = `
 <p id="no-account" hidden>Go to the account page</p>
-<input id="rewards-account" readonly>
+<input id="rewards-account" readonly disabled>
 <p id="rewards-notice" hidden></p>
 <p id="rewards-error" hidden></p>
 <div id="summary-panel" hidden>
@@ -103,6 +103,7 @@ describe('rewards page', () => {
     // The readonly display is PRE-POPULATED from the store, formatted.
     expect((node('rewards-account') as unknown as HTMLInputElement).value).toBe(ACCOUNT_SPACED)
     expect(node('rewards-account').hasAttribute('readonly')).toBe(true)
+    expect(node('rewards-account').hasAttribute('disabled')).toBe(true)
     expect(node('no-account').hidden).toBe(true)
 
     expect(node('summary-panel').hidden).toBe(false)
@@ -126,15 +127,18 @@ describe('rewards page', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      // The API's real r.79 slate (their as-built) + one fake key.
       return ok({
         referrals: [
           {
             masked_account: '•••• 1234',
             bound_at: '2026-12-22T01:23:45Z',
             milestones: [
-              { key: 'first_scan', at: '2026-12-22T02:00:00Z', credited_micro_guru: '525000' },
-              { key: 'plan_upgrade', at: null, credited_micro_guru: null },
-              { key: 'stellar_launch', at: '2026-12-23T02:00:00Z', credited_micro_guru: '1000000' },
+              { key: 'scan', at: '2026-12-22T02:00:00Z', credited_micro_guru: '500000' },
+              { key: 'monthly', at: '2026-12-23T02:00:00Z', credited_micro_guru: '1000000' },
+              { key: 'guardian_pro', at: null, credited_micro_guru: null },
+              { key: 'rootz_pro', at: null, credited_micro_guru: null },
+              { key: 'stellar_launch', at: '2026-12-24T02:00:00Z', credited_micro_guru: null },
             ],
           },
           {
@@ -153,13 +157,20 @@ describe('rewards page', () => {
 
     const body = node('history-body')
     expect(body.textContent).toContain('linked 2026-12-22')
-    // Known key → localized label; the credited µGURU renders as GURU.
+    // The real slate maps to labels; credited µGURU renders as GURU.
     expect(body.textContent).toContain('First scan')
-    expect(body.textContent).toContain('0.525 GURU')
-    // Unknown milestone key renders VERBATIM — honest, never guessed.
+    expect(body.textContent).toContain('0.5 GURU')
+    expect(body.textContent).toContain('Monthly plan')
+    expect(body.textContent).toContain('1 GURU')
+    // NOT-reached milestones: the quiet em dash (at=null).
+    expect(body.textContent).toContain('Guardian Pro plan — —')
+    expect(body.textContent).toContain('Rootz Pro plan — —')
+    // REACHED but uncredited (their null semantics: the T+24h scan
+    // review window or capped rows) → "credit pending", never a promise.
+    expect(body.textContent).toContain('credit pending')
+    // Unknown milestone key renders VERBATIM — honest, never guessed
+    // (at set + credited null on the fake key → the pending state).
     expect(body.textContent).toContain('stellar_launch')
-    // Pending milestone: the quiet em dash, no date, no amount.
-    expect(body.textContent).toContain('Plan upgrade — —')
     // A referral with no milestones yet still renders its row.
     expect(body.textContent).toContain('•••• 9876')
   })

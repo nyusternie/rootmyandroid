@@ -71,11 +71,17 @@ function formatMicroUsd(raw: string): string {
 // Known milestone keys map to localized labels — carried by the
 // component's data-msg-m-* attributes (the locale-neutral pattern); msg
 // is a const arrow defined above, so the map initializes after it.
-// Unknown keys render VERBATIM — honest, never guessed (the API owns
-// the key vocabulary).
+// The keys are the API's r.79 FINAL reward slate (their as-built
+// 2026-12-22, docs/HANDOFF-2026-12-22-api-referral-history-route.md):
+// scan / monthly / guardian_pro / rootz_pro / rootz_lite. Unknown keys
+// render VERBATIM — honest, never guessed (they never add unlisted
+// keys without a handoff).
 const MILESTONE_LABELS: Record<string, string> = {
-  first_scan: msg('m-first-scan', 'First scan'),
-  plan_upgrade: msg('m-plan-upgrade', 'Plan upgrade'),
+  scan: msg('m-scan', 'First scan'),
+  monthly: msg('m-monthly', 'Monthly plan'),
+  guardian_pro: msg('m-guardian-pro', 'Guardian Pro plan'),
+  rootz_pro: msg('m-rootz-pro', 'Rootz Pro plan'),
+  rootz_lite: msg('m-rootz-lite', 'Rootz Lite plan'),
 }
 
 function esc(text: string): string {
@@ -113,9 +119,18 @@ async function loadHistory(accountNumber: string): Promise<void> {
                 ? `${formatMicroUsd(m.credited_micro_guru)} GURU`
                 : null
             const at = typeof m.at === 'string' && m.at !== '' ? m.at.slice(0, 10) : null
-            // Reached milestones: label + date + credited amount; pending
-            // milestones: label + a quiet "—" — progress, not pressure.
-            return `<li class="small">${esc(label)} — ${credited !== null ? `${esc(credited)} ${at !== null ? `(${esc(at)})` : ''}` : '—'}</li>`
+            // The API's null semantics (as-built §"Null semantics"):
+            // at=null → NOT reached → the quiet "—"; at set + credited
+            // null → REACHED but uncredited (the scan's T+24h review
+            // window, or capped rows) → "credit pending", never a
+            // promise; credited set → the amount + date.
+            if (at === null) {
+              return `<li class="small">${esc(label)} — —</li>`
+            }
+            if (credited === null) {
+              return `<li class="small">✓ ${esc(label)} — ${esc(msg('m-pending', 'credit pending'))} (${esc(at)})</li>`
+            }
+            return `<li class="small">✓ ${esc(label)} — ${esc(credited)} (${esc(at)})</li>`
           })
           .join('')
         return `<div class="mt-3 rounded-[0.5rem] border border-line bg-inset p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0">${chips || '<li class="small">—</li>'}</ul></div>`

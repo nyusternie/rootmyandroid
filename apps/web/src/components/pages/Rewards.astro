@@ -23,8 +23,12 @@ const scriptMsgs =
         'data-msg-history-pending': d.rewards.historyPending,
         'data-msg-history-empty': d.rewards.historyEmpty,
         'data-msg-bound-label': d.rewards.boundLabel,
-        'data-msg-m-first-scan': d.rewards.mFirstScan,
-        'data-msg-m-plan-upgrade': d.rewards.mPlanUpgrade,
+        'data-msg-m-scan': d.rewards.mScan,
+        'data-msg-m-monthly': d.rewards.mMonthly,
+        'data-msg-m-guardian-pro': d.rewards.mGuardianPro,
+        'data-msg-m-rootz-pro': d.rewards.mRootzPro,
+        'data-msg-m-rootz-lite': d.rewards.mRootzLite,
+        'data-msg-m-pending': d.rewards.mPending,
       }
 ---
 
@@ -39,6 +43,7 @@ const scriptMsgs =
         id="rewards-account"
         type="text"
         readonly
+        disabled
         aria-readonly="true"
         placeholder="—"
       />
