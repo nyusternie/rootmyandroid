@@ -2255,6 +2255,37 @@ rule + Binaries: URLs are intact (all four recipe entries live).
 ## scout/redfin/blueline/panther/flame device pages. Tests 338/338,
 ## astro check 0, styling OK, build 942 pages (no new routes).
 
+## THE GUIDE URL SPLIT + THE SEARCHABLE INDEX (owner ruling
+## 2026-12-22, SHIPPED + LIVE 309da62, CI 51069756973): individual
+## guides serve from /guide/<id> SINGULAR (the /device pattern) and
+## /guides is the SEARCHABLE INDEX of ALL guides. _redirects carries
+## the automatic one-way 301s (/guides/:id → /guide/:id incl. the .md
+## agent endpoint; bare /guide → /guides). The index ships the FULL
+## static card list (crawlable; the complete index renders without JS)
+## PLUS the owner-sanctioned search filter (src/scripts/guides-index.ts
+## — the JS exception on /guides is THIS ruling, recorded here like the
+## landing-page exception; live title+description filtering, honest
+## empty state, live count). Every internal reference re-pointed
+## (scan-report CTAs, llms.txt, guide-markdown, scout frontmatter,
+## Device.astro, what-is-rooting cross-link, content.config) + tests;
+## the ai-surfaces route test maps singular URL → plural content dir.
+## THE GUIDE MAKEOVER, non-art half (admin handoff
+## HANDOFF-2026-12-22-web-guide-makeover.md): the derived step timeline
+## ("The path" — accent chips from Astro headings on Step-N guides) +
+## the plain TOC on conceptual guides + the .prose pre accent polish.
+## THE ART HALF IS HELD ON THE NANOGPT TOP-UP (owner-gated): the
+## per-guide OG/hero cards + the success graphic + og:image are BLOCKED
+## — the account measured $0.0011 after the probe render drained it
+## ($0.0359/render, ~$0.18 for the 5-card batch). The pipeline is
+## COMMITTED AND READY: tools/assets/og-guide-batch.sh + the prompts +
+## the manifest (same family as the device cards; the roster still
+## lists gemini-3-pro-image-preview but the endpoint 400s — the batch
+## runs the default google/gemini-nano-banana-3, probe-verified). The
+## hero <img> + ogImage Base props + success-frame hunks are held out
+## of the wrapper until the art exists (no 404ing <img> ever ships) —
+## they re-apply the moment the top-up lands. Tests 341/341, astro
+## check 0, styling OK, build 943 pages.
+
 ## FOUR MORE OWNER ORDERS ON THE SUPPORT SURFACE — SHIPPED + DEPLOYED
 ## + LIVE-VERIFIED (2026-12-22, f1f48ed, Web CI 50960234740 green
 ## 3m24s, owner verdict on READY TO ROOT: "YOU DID AN AMAZING JOB"):
