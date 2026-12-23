@@ -327,3 +327,24 @@ pipeline 3230329674 all-9-green on c4104927f5.
   contracts; any future flow that resets agent-pick or
   agent-card state must preserve them or update those tests
   deliberately.
+
+- **2026-12-23 — the audit tooling itself masked the space-swallow bug
+  class ("Magiskmodules", owner-reported).** The text-dump acceptance
+  step strips tags and joins with spaces — MANUFACTURING the missing
+  spaces, so the read-through could never see "Magiskmodules"; and the
+  junction-scan pattern matched only tag→tag chains, never the
+  `</tag>text` shape. 59 real glued sites across 23 files shipped
+  through green gates, some for weeks (the profile-family dashes), 6 of
+  them added by a same-day page upgrade that passed the full triad.
+  A second miss: the manual triage of the rebuilt sweep classified
+  Profile.astro's package-link boundary as a false positive — the new
+  detector caught it one pass later (every profile page rendered
+  "kernelsu —what this package is").
+- **What was true vs claimed:** "junction scan clean + text-dump
+  read-through" was true of the TOOL's coverage, not of the page —
+  the tools had a blind spot exactly matching the bug class.
+- **Gate added:** the boundary detector in check-web-styling.mjs
+  (CI) fails the build on all three newline-boundary shapes; the
+  manual sweep now uses letter-glue signatures on the BUILT HTML
+  (tags are replaced with a MARKER, never a space, when hunting
+  joins).
