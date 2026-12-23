@@ -156,7 +156,15 @@ const breadcrumbSchema = {
                 class="absolute -left-[2.5rem] top-[0.1rem] inline-flex h-[2rem] w-[2rem] items-center justify-center rounded-full border border-accent/50 bg-raise font-bold text-accent"
                 aria-hidden="true"
               >
-                {stepNumberOf(h.text)}
+                {/* The trailing space is a TEXT-SEMANTICS junction fix
+                    (the tag-against-tag class the 76-junction sweep
+                    missed): the badge span closes directly against the
+                    title anchor with no whitespace node between them,
+                    so reader views, copy/paste, and text extraction
+                    read "1Know exactly…". The space rides INSIDE the
+                    aria-hidden, fixed-size badge — zero visual change
+                    (the 2rem box absorbs it), correct text stream. */}
+                {stepNumberOf(h.text) + ' '}
               </span>
               <a class="text-dim font-medium underline-offset-2 hover:text-ink hover:underline" href={`#${h.slug}`}>
                 {h.text.replace(/^Step \d+ — /, '')}
