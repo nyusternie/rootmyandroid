@@ -190,7 +190,9 @@ const breadcrumbSchema = {
           Good to know!
         </p>
         <h2 class="mt-0 mb-2">Cable or wireless?</h2>
-        <p class="m-0 text-dim">
+        {/* text-on-tertiary-container: the M3 container pairing — legible
+            on the solid tertiary-container gradient in BOTH themes. */}
+        <p class="m-0 text-on-tertiary-container">
           Wireless ADB (Android 11+ pairs over Wi-Fi with a code — no cable even for setup) covers most of the journey: shell access,
           pushing files, rebooting to the bootloader, and everything after you&apos;re rooted. The two steps it can never reach are the <strong>bootloader unlock</strong> and <strong>flashing the patched image</strong> — both speak fastboot, a USB-only protocol. Keep a data
           cable handy for those two windows; that&apos;s by design, so the most destructive steps stay physical.
@@ -201,10 +203,22 @@ const breadcrumbSchema = {
           from the exact installed build, no OTA may land mid-journey, and
           flashing only ever goes matching-or-newer (anti-rollback). Universal
           procedure truth — rides every procedure guide like the cable panel
-          above. Zero JS (content-page law), utilities + tokens only (rule 7). */}
-      <aside class="panel mb-2">
+          above. Zero JS (content-page law), utilities + tokens only (rule 7).
+          Owner order 2026-12-23: the WARNING twin of the Good-to-know card —
+          same solid-gradient shape in the amber family (callout-warn) with
+          the ⚠️-style triangle icon; this is the one mistake that bricks
+          careless phones, so it reads as a warning. */}
+      <aside class="callout-warn mb-2">
+        <p class="callout-kicker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3 L22 20 H2 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <line x1="12" y1="9" x2="12" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+            <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"></circle>
+          </svg>
+          Warning!
+        </p>
         <h2 class="mt-0 mb-2">Match the build — no updates mid-journey</h2>
-        <p class="m-0 text-dim">
+        <p class="m-0 text-on-warn-container">
           Before you start: open Settings → System → System update and confirm no update is pending — if an OTA installs mid-journey, the
           image you patched no longer matches the installed build and the next boot fails. The image you patch must come from the <strong>exact build number</strong> on your phone (Settings → About phone), and flashing only ever goes <strong>matching or newer</strong> — never older (anti-rollback). Check the build number now, download the factory image for it,
           and don&apos;t let the phone update until you&apos;re rooted.

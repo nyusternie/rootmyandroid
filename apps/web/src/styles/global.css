@@ -60,6 +60,13 @@
   --color-scrim: #000000;
   --color-shadow: #000000;
   --color-warn: #eebf6d;
+  /* The warning-callout container pair (owner order 2026-12-23: the
+     "Match the build" guide panel as a SOLID-gradient warning card).
+     M3's own theme-swap pattern, hue-matched to the amber family:
+     dark theme carries the deep amber container + pale amber on-text;
+     the light override below carries the pale container + deep text. */
+  --color-warn-container: #524100;
+  --color-on-warn-container: #ffe08c;
 
   /* ── Legacy token aliases → M3 roles (the markup contract keeps
      working; values are the roles above) ─────────────────────────── */
@@ -313,6 +320,8 @@ html[data-theme='light'] {
   --color-outline-variant: #c1c9bf;
   --color-scrim: #000000;
   --color-warn: #7b580d;
+  --color-warn-container: #ffe08c;
+  --color-on-warn-container: #524100;
   /* Legacy aliases */
   --color-page: #f6fbf3;
   --color-raise: #ebefe8;
@@ -444,14 +453,26 @@ html[data-theme='light'] {
     @apply rounded-[0.75rem] border border-line bg-raise p-[1.5rem];
   }
   /* "Good to know!" info callout (owner order 2026-12-23: the guide's
-     cable panel highlighted light-blue/cyan with an info icon): the M3
-     tertiary (cyan) family — tinted fill, tertiary border + kicker.
-     Reusable for future informational callouts on content pages. */
+     cable panel highlighted light-blue/cyan with an info icon) — and
+     the owner amendment same day: SOLID-GRADIENT fill, never a
+     translucent tint (the page background must not show through).
+     The M3 tertiary (cyan) container is a SOLID color in both themes
+     (dark #214c57 / light #beeaf6) — the gradient runs container →
+     raise, fully opaque. */
   .callout-info {
-    @apply rounded-[0.75rem] border border-tertiary/45 bg-tertiary/12 p-[1.5rem];
+    @apply rounded-[0.75rem] border border-tertiary/45 bg-linear-to-br from-tertiary-container to-raise p-[1.5rem];
   }
   .callout-info .callout-kicker {
     @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-tertiary;
+  }
+  /* The WARNING twin (owner order 2026-12-23: the "Match the build"
+     panel — same shape, yellow, a warning): solid warn-container →
+     raise gradient, the amber container pair carries the body text. */
+  .callout-warn {
+    @apply rounded-[0.75rem] border border-warn/45 bg-linear-to-br from-warn-container to-raise p-[1.5rem];
+  }
+  .callout-warn .callout-kicker {
+    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-warn;
   }
   .panel + .panel {
     @apply mt-[1.25rem];
