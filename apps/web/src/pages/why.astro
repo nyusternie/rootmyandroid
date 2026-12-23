@@ -85,7 +85,7 @@ const faqSchema = {
   </section>
 
   <section class="container pt-10 pb-8">
-    <h2>Six benefits of rooting your Android</h2>
+    <h2>Seven benefits of rooting your Android</h2>
     <div class="grid-3 mt-6">
       <div class="panel">
         <h3>Remove bloatware for good</h3>
@@ -132,6 +132,23 @@ const faqSchema = {
           System-wide theming, custom kernels, and automation that stock
           Android refuses to run — features your manufacturer never shipped,
           powered by tools like <a href="/Magisk">Magisk</a>.
+        </p>
+      </div>
+      <div class="panel">
+        {/* Owner order 2026-12-23: the fully-orphaned-kernel fact becomes
+            a reason to root — "updated patches, well past expiration date".
+            Both expiration dates verified: Google's last Pixel 5 kernel =
+            4.19.278 (Nov 2023); upstream Linux 4.19's final patch =
+            4.19.325 (2024-12-05). Pairs with the KernelSU page's
+            orphaned-device language (web handoff 2026-12-23). */}
+        <h3>Patches well past expiration date</h3>
+        <p class="muted">
+          End-of-life phones stop getting security fixes twice: the vendor
+          quits first, then the upstream kernel line dies too — the Pixel 5's
+          last kernel shipped in November 2023, and Linux 4.19's final patch
+          landed December 2024. Rooting opens the only path to a maintained
+          custom kernel, so a good phone keeps getting security fixes years
+          past expiration.
         </p>
       </div>
     </div>
