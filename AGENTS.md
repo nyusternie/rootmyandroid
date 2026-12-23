@@ -3844,3 +3844,23 @@ ignore whitespace-only nodes visually — free hygiene). Shipped
 layout), the desktop header nav, the footer-bottom spans, and the
 narrow-screen details menu. Live-verified: `>1 </span><a` on the
 universal guide, zero inline sibling chains remaining.
+
+## THE UNIVERSAL GUIDE'S MISSING HERO CARD — the guide-shipping checklist law (2026-12-23, owner console-caught)
+
+The universal guide shipped WITHOUT its og/hero card — the layout
+builds `ogImage = /img/guides/<id>.png` for every guide, the batch
+manifest (tools/assets/og-batch-guides.txt) predates the guide, so
+the hero <img> 404'd visibly on the page. THE LAW: **a new guide is
+NOT shipped until its manifest line exists AND the batch renders +
+OCR-verifies its card** (resumable — existing finals skip; the card
+lands in public/img/guides/, the raw in og-guides-raw/ per the
+source-asset law). Fixed d5a9d0f: the universal card rendered on the
+Media account (the VM batch; tesseract lives on the WORKSTATION — the
+OCR QA step runs there when the VM lacks it), OCR-verified headline +
+"rootmyandroid.com", live HTTP 200. Third verification blind spot of
+the day banked: **asset-reference audits** — a page audit greps every
+src/href the HTML emits and curl-checks each (text + junction scans
+never see a 404 image). NOTE for console triage:
+`static.cloudflareinsights.com … ERR_BLOCKED_BY_CLIENT` is the
+visitor's own ad-blocker eating the CF Web Analytics beacon —
+client-side by design, NOT a site defect.
