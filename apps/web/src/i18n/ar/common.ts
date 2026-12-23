@@ -31,6 +31,7 @@ const common: typeof en = {
   footerWhy: 'لماذا التجذير؟',
   footerRoms: 'الرومات',
   footerDevices: 'الأجهزة',
+  footerKernels: 'Kernels',
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'الـ Gurus',

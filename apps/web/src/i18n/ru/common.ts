@@ -26,6 +26,7 @@ const common: typeof en = {
   footerWhy: 'Зачем рутировать?',
   footerRoms: 'Прошивки',
   footerDevices: 'Устройства',
+  footerKernels: 'Kernels',
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'Gurus',

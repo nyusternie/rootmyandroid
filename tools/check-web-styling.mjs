@@ -18,6 +18,9 @@
 //   - Tailwind default-palette greys (gray/slate/zinc/neutral/stone)
 //   - opacity-dimmed text (text-<tier>/<n> re-creates a retired grey)
 //   - text-black (invisible on the dark theme)
+// ALSO gates the 2026-12-23 space-swallow class: in .astro templates a
+// newline directly between an inline tag and adjacent text eats the space
+// in the built HTML (the "Magiskmodules" incident). See boundaryViolations.
 // Run: node tools/check-web-styling.mjs   (wired into root `pnpm check`)
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -52,6 +55,49 @@ const GREY_FAMILY_RE = /\b(?:text|bg|border|divide|ring|fill|stroke|shadow|outli
 const DIMMED_TEXT_RE = /\btext-(?:white|ink|body|dim|faint)\/\d{1,3}\b/gi
 const TEXT_BLACK_RE = /\btext-black\b/g
 
+// ── Space-swallow boundary detector (2026-12-23 incident: "Magiskmodules") ──
+// Astro .astro-template whitespace semantics: a NEWLINE directly separating
+// an inline tag (<a|em|strong|code|span|b|i>) from adjacent TEXT swallows the
+// space in the rendered HTML ("…<a …>Magisk</a>\n    modules" builds
+// "Magiskmodules"). The ONLY safe break is same-line contact at every
+// tag↔text boundary, or a break inside a pure text run / inside the tag.
+// Three source shapes fail the gate:
+//   CLOSE — a line ending in an inline close tag, next line starting with
+//           renderable text (the classic swallow);
+//   SPLIT — prettier's broken close "</a\n      >" (a lone ">" line whose
+//           PREVIOUS line ends in the split close tag) with renderable text
+//           after it;
+//   OPEN  — a line ending in a text character, next line starting with an
+//           inline OPEN tag (the mirror swallow: "…example\n<code>").
+// Not flagged (verified non-prose): expression closers / next lines that
+// start with { } ) < (the {' '} explicit-space idiom, {expr}, ))}, ) : (,
+// comments) — and attr tails (lines ending in \" \} \) are excluded by the
+// text-tail pattern). The same-line "Guru<span>" attached-chip idiom never
+// breaks across lines, so it cannot trigger.
+const INLINE_TAG = '(?:a|em|strong|code|span|b|i)'
+const CLOSE_AT_EOL_RE = new RegExp(`</${INLINE_TAG}>[ 	]*$`)
+const SPLIT_PREV_RE = new RegExp(`</${INLINE_TAG}[ 	]*$`)
+const LONE_GT_RE = /^[ 	]*>[ 	]*$/
+const TEXT_HEAD_RE = /^[ 	]*[^ 	<{)}]/
+const TEXT_TAIL_RE = /[a-zA-Z0-9;:%.…—→·][ 	]*$/
+const OPEN_TAG_HEAD_RE = new RegExp(`^[ 	]*<${INLINE_TAG}[ >]`)
+
+function boundaryViolations(lines, rel) {
+  const found = []
+  for (let i = 0; i < lines.length - 1; i++) {
+    const cur = lines[i]
+    const nxt = lines[i + 1]
+    if (CLOSE_AT_EOL_RE.test(cur) && TEXT_HEAD_RE.test(nxt)) {
+      found.push(`${rel}:${i + 1}: inline close tag at end of line with text on the next line — the newline swallows the space (renders "Tagtext")`)
+    } else if (LONE_GT_RE.test(cur) && TEXT_HEAD_RE.test(nxt) && i > 0 && SPLIT_PREV_RE.test(lines[i - 1])) {
+      found.push(`${rel}:${i + 1}: split close tag ("</a\n >") with text on the next line — the newline swallows the space (renders "Tagtext")`)
+    } else if (TEXT_TAIL_RE.test(cur) && OPEN_TAG_HEAD_RE.test(nxt)) {
+      found.push(`${rel}:${i + 1}: text at end of line with an inline open tag on the next line — the newline swallows the space (renders "texttag")`)
+    }
+  }
+  return found
+}
+
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry)
@@ -66,6 +112,10 @@ for (const entry of walk(root)) {
   const { path: file, rule7 } = entry
   const rel = relative(process.cwd(), file)
   const lines = readFileSync(file, 'utf8').split('\n')
+  // Space-swallow boundary gate (2026-12-23): .astro templates only.
+  if (file.endsWith('.astro')) {
+    violations.push(...boundaryViolations(lines, rel))
+  }
   lines.forEach((line, i) => {
     const at = `${rel}:${i + 1}`
     if (rule7) {
@@ -119,4 +169,4 @@ if (violations.length > 0) {
   console.error('text, no default-palette greys (rule 14).')
   process.exit(1)
 }
-console.log('check-web-styling: OK — 100% Tailwind (rule 7) + text tokens on the readability floor (rule 14)')
+console.log('check-web-styling: OK — 100% Tailwind (rule 7) + text tokens on the readability floor (rule 14) + tag↔text boundaries same-line')

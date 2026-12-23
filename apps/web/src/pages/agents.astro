@@ -76,8 +76,8 @@ const faqSchema = {
     <h1 class="mt-0 mb-3">Root My Android for AI agents</h1>
     <p class="muted mb-6 text-[1.1rem] max-w-[44rem]">
       Root My Android is built to be driven by software, not just visited
-      by people. A public REST API and a <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a>
-      server expose every customer-facing service — number-only accounts,
+      by people. A public REST API and a <a href="https://modelcontextprotocol.io" rel="noopener">Model Context Protocol (MCP)</a> server
+      expose every customer-facing service — number-only accounts,
       Guardian Angel subscriptions, crypto checkout,
       payment status, and support messaging — to any agent. No API key, no
       registration, no email or conventional signup identity required anywhere.
@@ -132,24 +132,24 @@ const faqSchema = {
 
       <h2 id="connect">Connect your agent (MCP server)</h2>
       <p>
-        The endpoint is <code>POST https://rootmyandroid.com/mcp</code>
-        (a plain GET returns the human-readable catalog). Add the server to
+        The endpoint is <code>POST https://rootmyandroid.com/mcp</code> (a plain
+        GET returns the human-readable catalog). Add the server to
         any MCP-capable client:
       </p>
       <pre><code>{mcpConfig}</code></pre>
       <p>
         Or drive it by hand — every message is one POST with a JSON-RPC 2.0
-        body, and responses are single <code>application/json</code>
-        documents: no SSE streams, no session headers, no batching.
+        body, and responses are single <code>application/json</code> documents:
+        no SSE streams, no session headers, no batching.
       </p>
       <pre><code>{rpcInit}</code></pre>
       <p>
-        Protocol facts: the server is <code>rootmyandroid-mcp</code>
-        v0.1.0; protocol versions 2025-06-18, 2025-03-26, and 2024-11-05
+        Protocol facts: the server is <code>rootmyandroid-mcp</code> v0.1.0;
+        protocol versions 2025-06-18, 2025-03-26, and 2024-11-05
         are negotiated on <code>initialize</code>; the transport is
         stateless — no <code>Mcp-Session-Id</code> is issued; capabilities
-        are tools only (no resources, no prompts). The <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp page</a>
-        itself is the always-current reference — its tools table is
+        are tools only (no resources, no prompts). The <a href="https://rootmyandroid.com/mcp" rel="noopener">/mcp page</a> itself
+        is the always-current reference — its tools table is
         generated from the same catalog as <code>tools/list</code>.
       </p>
 
@@ -173,8 +173,8 @@ const faqSchema = {
         </li>
         <li>
           <strong>Human support:</strong>
-          <code>open_support_conversation</code>
-          (<code>realtime</code> = anonymous live chat; <code>message</code> = asynchronous, requires an email), <code>send_support_message</code>, and <code>poll_support_messages</code>. Conversations opened via MCP
+          <code>open_support_conversation</code> (<code>realtime</code> = anonymous
+          live chat; <code>message</code> = asynchronous, requires an email), <code>send_support_message</code>, and <code>poll_support_messages</code>. Conversations opened via MCP
           share one 5/day quota, because all MCP calls originate from the
           same Worker.
         </li>
@@ -182,8 +182,8 @@ const faqSchema = {
           <strong>Diagnostics &amp; discovery:</strong>
           <code>get_network_identity</code> (your egress IP, user agent,
           ASN, TLS version, and geolocation echoed from Cloudflare edge
-          metadata — nothing is stored) and <code>get_api_index</code>
-          (every public REST endpoint).
+          metadata — nothing is stored) and <code>get_api_index</code> (every
+          public REST endpoint).
         </li>
       </ul>
 

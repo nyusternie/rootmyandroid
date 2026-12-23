@@ -33,6 +33,7 @@ const common = {
   footerWhy: 'Why Root?',
   footerRoms: 'ROMs',
   footerDevices: 'Devices',
+  footerKernels: 'Kernels',
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'Gurus',

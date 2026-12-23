@@ -40,8 +40,8 @@ import Profile from '../layouts/Profile.astro'
     KernelSU manager app.
   </p>
   <p>
-    GKI is the Android 12 era's kernel program: devices that <em>launch</em>
-    with Android 12 ship Linux kernel 5.10 or newer, built from a common
+    GKI is the Android 12 era's kernel program: devices that <em>launch</em> with
+    Android 12 ship Linux kernel 5.10 or newer, built from a common
     generic kernel. KernelSU's official support targets GKI 2.0 kernels
     (5.10+) — devices on GKI 1.0 kernels must compile the kernel themselves.
     The requirements, in full: an unlocked bootloader and a GKI kernel.
@@ -57,8 +57,8 @@ import Profile from '../layouts/Profile.astro'
     </p>
     <h2 class="mt-0 mb-2">It's the kernel version that decides, not the Android version</h2>
     <p class="m-0 text-on-tertiary-container">
-      A phone can run Android 13 while its kernel reads <code class="text-on-tertiary-container">android12-5.10</code> — and it's still GKI. As KernelSU's own FAQ puts it:
-      <em>“The kernel version has nothing to do with the Android version. If you need to flash kernel, always use the kernel version; the Android version isn't as important.”</em>
+      A phone can run Android 13 while its kernel reads <code class="text-on-tertiary-container">android12-5.10</code> — and it's still GKI. As KernelSU's own FAQ puts it: <em>“The
+      kernel version has nothing to do with the Android version. If you need to flash kernel, always use the kernel version; the Android version isn't as important.”</em>
     </p>
   </aside>
 
@@ -71,12 +71,11 @@ import Profile from '../layouts/Profile.astro'
     mount-namespace rules.
   </p>
   <p>
-    The module system is compatible with many <a href="/Magisk">Magisk</a>
-    modules, and its mounting logic is deliberately not baked into the core:
-    a pluggable metamodule architecture provides it — for example
-    <code>meta-overlayfs</code>, the metamodule that powers systemless
-    <code>/system</code> modifications — so much of the existing module
-    ecosystem carries over while the core stays minimal.
+    The module system is compatible with many <a href="/Magisk">Magisk</a> modules,
+    and its mounting logic is deliberately not baked into the core:
+    a pluggable metamodule architecture provides it — for example <code>meta-overlayfs</code>,
+    the metamodule that powers systemless <code>/system</code> modifications — so much
+    of the existing module ecosystem carries over while the core stays minimal.
   </p>
 
   <h2>How it differs from Magisk</h2>
@@ -87,8 +86,8 @@ import Profile from '../layouts/Profile.astro'
     kernel itself, which is why KernelSU only targets GKI-kernel devices.
   </p>
   <p>
-    The project frames the relationship itself. From KernelSU's FAQ:
-    <em>“Replacing Magisk isn't our goal. Magisk is already an excellent
+    The project frames the relationship itself. From KernelSU's FAQ: <em>“Replacing
+    Magisk isn't our goal. Magisk is already an excellent
     userspace root solution. KernelSU focuses on exposing kernel interfaces
     to users instead of supplanting Magisk.”</em>
   </p>
@@ -122,8 +121,8 @@ import Profile from '../layouts/Profile.astro'
     maintenance for the life of the phone.
   </p>
   <p>
-    Our own house example: the Pixel 5 (redfin) runs kernel
-    <code>4.19</code> — verified live on our own device — pre-GKI,
+    Our own house example: the Pixel 5 (redfin) runs kernel <code>4.19</code> —
+    verified live on our own device — pre-GKI,
     before the 5.10+ line. KernelSU there means pulling the kernel
     source, integrating v0.9.5, compiling, and flashing the result via
     the boot image (the Pixel 5 has no separate init_boot partition;
@@ -158,9 +157,9 @@ import Profile from '../layouts/Profile.astro'
     bootloader state is step one — our free <a href="/scan">browser-based scan</a> reports both over USB.
   </p>
   <p>
-    Our guides, step-by-step support, and LITE done-for-you rooting walk the
-    <a href="/Magisk">Magisk</a> path; this page describes the kernel-based
-    alternative for GKI devices.
+    Our guides, step-by-step support, and LITE done-for-you rooting walk
+    the <a href="/Magisk">Magisk</a> path; this page describes the
+    kernel-based alternative for GKI devices.
   </p>
   <p>
     <a class="btn btn-primary" href="/scan">Scan your device now — free</a>
@@ -170,13 +169,11 @@ import Profile from '../layouts/Profile.astro'
   <ul>
     <li>
       <a href="https://github.com/tiann/KernelSU" rel="noopener"
-        >github.com/tiann/KernelSU</a
-      >
-      — releases, documentation, and source code
+        >github.com/tiann/KernelSU</a> — releases, documentation, and source code
     </li>
     <li>
-      <a href="https://kernelsu.org" rel="noopener">kernelsu.org</a>
-      — the official documentation site
+      <a href="https://kernelsu.org" rel="noopener">kernelsu.org</a> —
+      the official documentation site
     </li>
   </ul>
 </Profile>

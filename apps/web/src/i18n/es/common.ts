@@ -31,6 +31,7 @@ const common: typeof en = {
   footerWhy: '¿Por qué rotear?',
   footerRoms: 'ROMs',
   footerDevices: 'Dispositivos',
+  footerKernels: 'Kernels',
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'Gurus',

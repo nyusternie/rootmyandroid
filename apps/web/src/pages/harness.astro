@@ -117,8 +117,8 @@ const faqSchema = {
   <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
     <div class="container relative">
       <p class="small faint m-0 mb-3">
-        <span class="inline-block rounded-full border border-warn/45 bg-warn/12 px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] text-warn-ink">PREVIEW</span>
-        The registry below is a labeled sample until the Rootz harness writes a heartbeat.
+        <span class="inline-block rounded-full border border-warn/45 bg-warn/12 px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] text-warn-ink">PREVIEW</span> The
+        registry below is a labeled sample until the Rootz harness writes a heartbeat.
       </p>
       <h1>The <span class="hl text-accent">Harness</span>.</h1>
       <p class="lede">
@@ -166,8 +166,8 @@ const faqSchema = {
         Enter the 16-digit account number your Rootz device is paired to. The
         page asks the dedicated harness route first
         (<code>POST /v1/harness/agents/list</code>); if no snapshot is
-        available, it falls back to the latest <code>harness-agents</code>
-        audit snapshot.
+        available, it falls back to the latest <code>harness-agents</code> audit
+        snapshot.
       </p>
       <div class="stack">
         <input
@@ -381,13 +381,13 @@ const faqSchema = {
       </summary>
       <ol class="text-body text-[1.05rem]">
         <li class="mb-2">
-          On the phone: Settings → System → Developer options →
-          <strong>Wireless debugging</strong> → on. Accept
+          On the phone: Settings → System → Developer options → <strong>Wireless
+          debugging</strong> → on. Accept
           “Always allow on this network”.
         </li>
         <li class="mb-2">
-          Open <strong>Rootz</strong> → the <strong>Wireless debugging</strong>
-          card. Wait for <code>wireless adb: ready — ip:port</code>.
+          Open <strong>Rootz</strong> → the <strong>Wireless debugging</strong> card.
+          Wait for <code>wireless adb: ready — ip:port</code>.
         </li>
         <li class="mb-2">
           If it says not ready or searching: turn Wireless debugging off and on
@@ -447,8 +447,8 @@ const faqSchema = {
         <div class="mt-4 flex items-baseline justify-between gap-3 text-[0.9rem]">
           <span class="text-faint">Resident</span>
           <span>
-            <strong id="budget-used">{formatGiB(budget.residentGiB)}</strong>
-            of <span id="budget-free">{formatGiB(budget.freeGiB)}</span>
+            <strong id="budget-used">{formatGiB(budget.residentGiB)}</strong> of <span
+            id="budget-free">{formatGiB(budget.freeGiB)}</span>
           </span>
         </div>
         <div class="mt-2 h-[10px] overflow-hidden rounded-full border border-line bg-inset">
@@ -514,16 +514,15 @@ const faqSchema = {
     <div class="panel">
       <ol class="text-body text-[1.05rem]">
         <li class="mb-3">
-          <strong class="text-ink">The Rootz harness writes a heartbeat.</strong>
-          The heartbeat tool posts the snapshot to <code>POST /v1/harness/heartbeat</code> with the account number,
+          <strong class="text-ink">The Rootz harness writes a heartbeat.</strong> The heartbeat tool
+          posts the snapshot to <code>POST /v1/harness/heartbeat</code> with the account number,
           relay device id, and the registry payload. The Harness is included
           with an active Rootz LITE or Rootz PRO term — on-device inference
           never uses GURU.
         </li>
         <li class="mb-3">
-          <strong class="text-ink">The API keeps one row per device.</strong>
-          No prompts, completions, model weights, files, or shell output are
-          part of the snapshot.
+          <strong class="text-ink">The API keeps one row per device.</strong> No prompts, completions,
+          model weights, files, or shell output are part of the snapshot.
         </li>
         <li class="mb-3">
           <strong class="text-ink">This page reads it.</strong>
