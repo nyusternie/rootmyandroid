@@ -1,17 +1,22 @@
 ---
-// src/pages/resident-gurus.astro — the Resident Gurus: Sage + The Elder,
-// the LIVE chat agents. Owner order 2026-12-23: the Residents get their
-// own home at /resident-gurus (they had zero presence on /the-gurus);
-// /the-gurus stays the umbrella + the PLANNED product roadmap. English-
-// only for now, like /the-gurus and /agents (2026-12-19 ruling). Zero-JS
-// content page — no scripts, no schema invention, honest LIVE status only.
+// src/pages/resident-gurus.astro — THE Gurus page for humans (owner ruling
+// 2026-12-23: /the-gurus 301s here — this page ABSORBS the former
+// /the-gurus: the live Residents, the safety model, hardware-backed
+// security, pay-per-use GURU energy, the PLANNED product roadmap, the
+// FAQ + schema). English-only for now, like /agents (2026-12-19 ruling).
+// Zero-JS content page. Status labels are honest: LIVE for the Residents,
+// PLANNED for the product Gurus. No pricing numbers until the backend
+// pricing surface ships.
 import Base from '../layouts/Base.astro'
 
 const liveBadge =
   'ml-2 inline-block rounded-full border border-ok px-2 py-[0.1rem] align-middle text-[0.72rem] font-bold tracking-[0.08em] text-ok'
 
+const plannedBadge =
+  'ml-2 inline-block rounded-full border border-line px-2 py-[0.1rem] align-middle text-[0.72rem] font-bold tracking-[0.08em] muted'
+
 const limitsSentence =
-  'Your device only — nothing irreversible without your explicit OK, and never your data without your explicit consent.'
+  'Gurus do the work: every step your device connection allows is theirs to run, and they guide you precisely through the reboot windows. Your device only — nothing irreversible without your explicit OK, and never your data without your explicit consent.'
 
 const residents = [
   {
@@ -27,12 +32,79 @@ const residents = [
       'When the question runs deep — cross-version quirks, odd boot behavior, the hard cases — The Elder takes it. Pick him in the chat.',
   },
 ]
+
+const productGurus = [
+  {
+    name: 'Rooting Guide Guru',
+    oneLiner:
+      'Explains your scan evidence, answers "is my phone rootable?", and prepares the safe path.',
+    href: '/agents',
+    linkLabel: 'The agent platform',
+  },
+  {
+    name: 'Rootz Diagnostic Guru',
+    oneLiner:
+      'Explains what Rootz found on an already-rooted device, in plain language.',
+    href: '/rootz',
+    linkLabel: 'Rootz',
+  },
+  {
+    name: 'Guardian Digest Guru',
+    oneLiner:
+      "Turns Guardian Angel's on-device filtering into daily/weekly parent-readable digests.",
+    href: '/guardian-angel',
+    linkLabel: 'Guardian Angel',
+  },
+]
+
+const hardwareRows = [
+  ['Browser session', 'Standard remote AI session'],
+  ['Android app sandbox', 'On-device agent runtime'],
+  ['Hardware-backed Keystore key', 'Device-bound cryptographic identity'],
+  ['Verified key attestation', 'Hardware-backed device/key attestation verified'],
+  ['StrongBox where available', 'StrongBox-backed key'],
+  [
+    'Actual trusted application in a TEE',
+    'Named only after a real implementation and security review',
+  ],
+]
+
+const faqs = [
+  {
+    q: 'Will a Guru root my phone for me?',
+    a: 'Yes — as far as your device connection allows. A Guru runs every step it can and walks you precisely through the moments it cannot: reboots, bootloader screens, physical buttons. Anything irreversible — unlocks, flashes, wipes — waits for your explicit OK, every single time. You stay in charge of your device.',
+  },
+  {
+    q: 'What does a Guru see on my device?',
+    a: 'Only the evidence payload you approved. The exact items are itemized before anything is sent, and nothing leaves your device without that approval.',
+  },
+  {
+    q: 'Do I need a subscription?',
+    a: 'No. Gurus are pay-per-use from your GURU energy — you see the price before each request runs. Subscriptions (Guardian Angel, Rootz PRO) are separate product plans and are never required to talk to a Guru.',
+  },
+  {
+    q: 'Are the Gurus available today?',
+    a: 'The Resident Gurus — Sage and The Elder — are live today, answering in the site’s chat on the tool pages. The product Gurus on this page are labeled PLANNED — they are being built and tested, and this page will be relabeled as they ship.',
+  },
+]
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
 ---
 
 <Base
   title="Resident Gurus — Sage and The Elder, live in the chat"
-  description="The two live Gurus of Root My Android: Sage and The Elder answer device questions and walk you through the process. Pay-per-use from GURU energy — the price is shown before every request."
+  description="The live Gurus of Root My Android: Sage and The Elder answer device questions in the site's chat. The Guru safety model, hardware-backed security, pay-per-use GURU energy, and the product roadmap."
 >
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
   <div class="container prose px-5 py-12">
     <h1>Resident Gurus</h1>
     <p class="lead">
@@ -76,20 +148,109 @@ const residents = [
       </ol>
       <p>
         Turns are paid from your <strong>GURU energy</strong> — prepaid inference credit on
-        your account number, pegged at <strong>1.00 GURU = $1.00</strong>. You need an
-        account number with energy on it (<a href="/guru">top up here</a>; top-ups are
-        non-refundable, stated plainly before you pay). Customer-service questions are
-        answered in the same chat, free.
+        your account number, pegged at <strong>1.00 GURU = $1.00</strong> (open top-up: any
+        amount, minimum 1.00 GURU), usable for inference only. No subscription is required:
+      </p>
+      <ul>
+        <li>A running energy total is visible during use.</li>
+        <li>An itemized receipt follows every session.</li>
+        <li>GURU energy top-ups are <strong>non-refundable</strong> — stated plainly before you pay.</li>
+      </ul>
+      <p>
+        Customer-service questions are answered in the same chat, free. Model pricing is
+        being finalized, so there are deliberately no per-model numbers on this page yet.
+        Capability status lives on {' '}<a href="/agents">the agent platform page</a>.
+      </p>
+      <p>
+        <a class="btn" href="/guru">Top up your GURU energy</a>
       </p>
     </section>
 
     <section class="pb-8">
-      <h2>The safety model</h2>
-      <p>{limitsSentence}</p>
-      <p>
-        The full model — read-only checks first, a mismatch stops the show — lives on
-        {' '}<a href="/the-gurus">The Gurus</a>, together with the planned product Gurus.
+      <h2>A Guru does the work.</h2>
+      <div class="grid-3 steps-grid mt-6">
+        <div class="panel">
+          <h3>Every recommendation is a plan</h3>
+          <p class="muted">
+            Not a vague suggestion: a plan with the exact commands and the
+            expected evidence, shown to you before anything runs.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Read-only checks run first</h3>
+          <p class="muted">
+            Every step&apos;s result is verified before the next. Anything
+            irreversible — unlocks, flashes, wipes — waits for your
+            explicit OK, every single time.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>A mismatch stops the show</h3>
+          <p class="muted">
+            If the device doesn&apos;t match what the Guru expected, it stops
+            and shows what was seen versus what was expected — never a
+            hallucinated next step.
+          </p>
+        </div>
+      </div>
+      <p class="muted mt-5">{limitsSentence}</p>
+    </section>
+
+    <section class="pb-8">
+      <h2>Hardware-backed security, stated precisely</h2>
+      <p class="muted">
+        We name a security property only when it is real, and we say exactly what backs it:
       </p>
+      <div class="overflow-x-auto mt-4">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-line">
+              <th class="py-2 pr-4">What we claim</th>
+              <th class="py-2">What backs it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hardwareRows.map(([claim, backing]) => (
+              <tr class="border-b border-line/60">
+                <td class="py-2 pr-4">{claim}</td>
+                <td class="py-2 muted">{backing}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pb-8">
+      <h2>The product roadmap</h2>
+      <p class="muted">
+        The Residents are live today. Three product Gurus are next — each tied to the
+        product it advises on, all PLANNED and labeled as such:
+      </p>
+      <div class="grid gap-5 mt-6 min-[720px]:grid-cols-3">
+        {productGurus.map((guru) => (
+          <div class="panel tier-card">
+            <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">
+              {guru.name}
+              <span class={plannedBadge}>PLANNED</span>
+            </h3>
+            <p>{guru.oneLiner}</p>
+            <p class="small">
+              Lives in <a href={guru.href}>{guru.linkLabel}</a>.
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="container faq-section pt-4 pb-4">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((f) => (
+        <details class="panel my-3">
+          <summary class="cursor-pointer font-semibold">{f.q}</summary>
+          <p class="muted mt-2 mb-0">{f.a}</p>
+        </details>
+      ))}
     </section>
 
     <section class="pb-4">
@@ -101,7 +262,6 @@ const residents = [
       </p>
       <p>
         <a class="btn" href="/guru">Top up your GURU energy</a>
-        {' '}<a class="btn" href="/the-gurus">Meet the full Guru family</a>
       </p>
     </section>
   </div>

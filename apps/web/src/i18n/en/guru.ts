@@ -8,7 +8,7 @@
 // only card rail anywhere is PayPal on /account.
 // Contract for zh/ru/ko (typed `typeof en`). Glossary: GURU is never
 // translated; prices are never translated; "stablecoin" is banned (the peg
-// is a fixed conversion rate, not redeemability — /the-gurus + /terms carry
+// is a fixed conversion rate, not redeemability — /resident-gurus + /terms carry
 // the non-refundable language this page must not contradict).
 const guru = {
   metaTitle: 'GURU tokens',

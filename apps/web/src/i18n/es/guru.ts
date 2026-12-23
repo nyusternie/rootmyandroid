@@ -8,7 +8,7 @@
 // cripto — el único riel de tarjetas en todo el sitio es PayPal en
 // /account. Contrato: en/guru.ts. Glosario: GURU no se traduce; los
 // precios no se traducen; "stablecoin" está prohibido (el tipo fijo es
-// una tasa de conversión fija, no redimibilidad — /the-gurus + /terms
+// una tasa de conversión fija, no redimibilidad — /resident-gurus + /terms
 // llevan el lenguaje de no-reembolso que esta página no debe
 // contradecir).
 import type en from '../en/guru'

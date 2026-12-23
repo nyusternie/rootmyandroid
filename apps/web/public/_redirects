@@ -93,5 +93,10 @@
 # /gurus -> /the-gurus so /guru is 100% the GURU inference-credits page.
 # One-way only (direct traffic, no backlinks to preserve — same pattern as
 # the /rooted -> /rootz move).
-/gurus  /the-gurus  301
-/gurus/  /the-gurus  301
+# SUPERSEDED 2026-12-23 (owner order): /the-gurus itself now 301s to
+# /resident-gurus — every legacy gurus URL goes DIRECT to the Residents
+# home (direct targets avoid redirect chains, the /nitro pattern).
+/gurus  /resident-gurus  301
+/gurus/  /resident-gurus  301
+/the-gurus  /resident-gurus  301
+/the-gurus/  /resident-gurus  301
