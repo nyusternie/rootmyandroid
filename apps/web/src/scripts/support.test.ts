@@ -543,7 +543,10 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
 
   it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
     await mountSignedIn(vi.fn(async () => pollResponse()))
-    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
+    // Owner ruling 2026-12-22: the Human support tab is REMOVED — the tab
+    // row stays HIDDEN (one surface until the free CS agent lands).
+    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
+    expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
     expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
     expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)

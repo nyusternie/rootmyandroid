@@ -1568,6 +1568,10 @@ async function askAgent(agent: 'sage' | 'elder') {
   elderCardBtn.disabled = true
   agentPickError.hidden = true
   agentCancelNote.hidden = true
+  // The fresh-thread fact for THIS turn — captured locally so no render/
+  // switch reset of agentTabCreated can race the catch below (the 402
+  // note regression, CI 51228604386).
+  let createdFreshThread = false
   try {
     let conv = session
     if (!conv) {
@@ -1595,6 +1599,7 @@ async function askAgent(agent: 'sage' | 'elder') {
         }
         window.rmaEvent?.('support_start', { mode: 'realtime' })
         agentTabCreated = true
+        createdFreshThread = true
         agentInput.value = ''
         staleNote.hidden = true // the fresh thread is live — expiry notes die
         await poll(lastMessageId || undefined) // renders the question in the thread
@@ -1648,7 +1653,7 @@ async function askAgent(agent: 'sage' | 'elder') {
     handleGuruError(err, agentPickError)
     // A fresh-thread question already went to the team — the turn dying
     // (network, capability loss, insufficient balance) must still say so.
-    if (agentTabCreated) showAgentWentToTeamNote()
+    if (agentTabCreated || createdFreshThread) showAgentWentToTeamNote()
   } finally {
     agentBusy = false
     refreshAgentPick()
