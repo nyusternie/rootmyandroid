@@ -36,6 +36,9 @@ const account: typeof en = {
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30일' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365일' },
   ],
+  refundKicker: '환불 정책',
+  refundLink: '환불 정책',
+  refundNote: 'PayPal 구매에는 14일 환불 보증이 따릅니다; 암호화폐 결제는 예외적 경우를 제외하고 최종입니다 — ',
   checkoutNote:
     '주문 생성 시 정확한 요금제 금액과 기간은 서버에서 설정됩니다 — 카드 정보는 절대 당사 서버를 거치지 않습니다.',
   errNoAccountCheckout: '먼저 위에 계정 번호를 입력한 후 요금제를 선택하세요.',

@@ -286,7 +286,7 @@ describe('support widget', () => {
   it('surfaces a 429 send as the calm rate note, 503 as the down note, 401 as the stale note', async () => {
     const cases: Array<[number, string, RegExp]> = [
       [429, 'rate_limited', /Slow down a little/],
-      [503, 'support_not_configured', /support@rootmyandroid\.com/],
+      [503, 'support_not_configured', /hello@rootmyandroid\.com/],
       [401, 'gone', /This chat session expired/],
     ]
     for (const [status, wireError, noteText] of cases) {

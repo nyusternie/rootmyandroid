@@ -44,6 +44,9 @@ const account: typeof en = {
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 días' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 días' },
   ],
+  refundKicker: 'Política de reembolsos',
+  refundLink: 'Política de reembolsos',
+  refundNote: 'Las compras con PayPal llevan nuestra garantía de devolución de 14 días; los pagos con cripto son definitivos salvo contadas excepciones — consulta la ',
   checkoutNote:
     'El monto y el plazo exactos del plan los fija el servidor al crear la orden — los datos de tarjeta jamás tocan nuestros servidores.',
   errNoAccountCheckout: 'Ingresa primero tu número de cuenta — luego elige un plan.',

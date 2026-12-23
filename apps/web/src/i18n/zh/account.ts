@@ -36,6 +36,9 @@ const account: typeof en = {
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 天' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 天' },
   ],
+  refundKicker: '退款政策',
+  refundLink: '退款政策',
+  refundNote: 'PayPal 购买享有我们的 14 天退款保证；加密货币支付除少数例外均为最终交易——详见',
   checkoutNote:
     '订单创建时，确切的方案金额与期限由服务端设定——银行卡信息永远不会经过我们的服务器。',
   errNoAccountCheckout: '请先在上方输入账号号码，然后再选择方案。',

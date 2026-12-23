@@ -348,3 +348,22 @@ pipeline 3230329674 all-9-green on c4104927f5.
   manual sweep now uses letter-glue signatures on the BUILT HTML
   (tags are replaced with a MARKER, never a space, when hunting
   joins).
+
+- **2026-12-23 — A FABRICATED EMAIL shipped on three live pages (owner
+  caught it): the refund policy's request section said
+  support@rootmyandroid.com — an address INVENTED while drafting the
+  page, then copied into terms.astro + privacy.astro + the support
+  widget's down-state link (support.ts) + its test pin.** The real,
+  vaulted mailbox (rule-11 pair, apecsdev
+  ~/.config/rootmyandroid/email.env) is hello@rootmyandroid.com —
+  checked at the VM, and it is the ONLY address. Classic rule-3
+  violation: an unverifiable fact was written as if it were known,
+  instead of reading the credential store the answer lives in.
+- **What was claimed vs true:** "Email support@rootmyandroid.com" was
+  presented as our contact address; no such mailbox was ever provisioned
+  — mail sent there would have bounced or worse.
+- **Gate added:** any new email address, URL, handle, or externally
+  reachable identifier MUST be read from the credential store / an
+  existing committed surface BEFORE it is written — never composed
+  from pattern ("a support page implies a support@ address"). Sweep
+  greps for the invented string are part of the fix commit.

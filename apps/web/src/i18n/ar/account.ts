@@ -43,6 +43,9 @@ const account: typeof en = {
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 يومًا' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 يومًا' },
   ],
+  refundKicker: 'سياسة الاسترداد',
+  refundLink: 'سياسة الاسترداد',
+  refundNote: 'مشتريات PayPal تشمل ضمان استرداد الأموال لمدة 14 يومًا؛ مدفوعات العملات الرقمية نهائية باستثناءات قليلة — راجع ',
   checkoutNote:
     'يُحدَّد مبلغ الخطة ومدتها من الخادم عند إنشاء الطلب — بيانات البطاقة لا تلمس خوادمنا أبدًا.',
   errNoAccountCheckout: 'أدخل رقم حسابك أعلاه أولًا — ثم اختر خطة.',

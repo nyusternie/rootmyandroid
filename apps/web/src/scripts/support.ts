@@ -332,8 +332,8 @@ rateNote.hidden = true
 
 const downNote = el('p', 'support-note')
 downNote.appendChild(document.createTextNode('Support chat is unavailable right now — please email '))
-const downMail = el('a', 'support-link', 'support@rootmyandroid.com')
-downMail.href = 'mailto:support@rootmyandroid.com'
+const downMail = el('a', 'support-link', 'hello@rootmyandroid.com')
+downMail.href = 'mailto:hello@rootmyandroid.com'
 downNote.appendChild(downMail)
 downNote.appendChild(document.createTextNode(' instead.'))
 downNote.hidden = true

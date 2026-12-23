@@ -52,6 +52,10 @@ function errText(key: string, fallback: string): string {
 function showError(msg: string): void {
   errorBox.textContent = msg
   errorBox.hidden = false
+  // Owner report 2026-12-23 ("nothing happens when I click Continue"):
+  // bring the feedback to the visitor — the box lives right under the
+  // button now; this covers the last pixel of scroll distance.
+  errorBox.scrollIntoView?.({ block: 'nearest' })
 }
 
 function showNotice(msg: string): void {

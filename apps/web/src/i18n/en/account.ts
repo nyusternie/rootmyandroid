@@ -41,6 +41,9 @@ const account = {
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 days' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 days' },
   ],
+  refundKicker: 'Refund Policy',
+  refundLink: 'Refund Policy',
+  refundNote: 'PayPal purchases carry our 14-day money-back guarantee; crypto payments are final with narrow exceptions — see the ',
   checkoutNote:
     'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
   errNoAccountCheckout: 'Enter your account number above first — then pick a plan.',

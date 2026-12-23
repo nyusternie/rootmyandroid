@@ -8,8 +8,26 @@ import Base from '../layouts/Base.astro'
   description="Root My Android's refund policy: a 14-day money-back guarantee on PayPal purchases; cryptocurrency payments are final with narrow exceptions."
 >
   <div class="container prose px-5 py-12">
-    <h1>Refund Policy</h1>
-    <p class="faint"><em>Last updated: December 23, 2026</em></p>
+    {/* The hero carries the GUARANTEE SEAL (owner order 2026-12-23):
+        an inline SVG trust mark — dashed outer ring (the seal serration),
+        solid inner ring, the ✓ over the stacked wording, token colors
+        only, real markup text (crisp at any size, zero JS, no raster).
+        The wording states the guarantee's TRUE scope: PayPal purchases. */}
+    <div class="flex flex-wrap items-center gap-6">
+      <div class="min-w-0 flex-1">
+        <h1>Refund Policy</h1>
+        <p class="faint"><em>Last updated: December 23, 2026</em></p>
+      </div>
+      <svg class="h-32 w-32 shrink-0 text-ok" viewBox="0 0 140 140" role="img" aria-label="Seal: 14-day money-back guarantee on PayPal purchases">
+        <circle cx="70" cy="70" r="66" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3.4" />
+        <circle cx="70" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M63 41 l5 5 9-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="70" y="65" text-anchor="middle" fill="currentColor" font-size="15" font-weight="800">14-DAY</text>
+        <text x="70" y="80" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">MONEY-BACK</text>
+        <text x="70" y="93" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">GUARANTEE</text>
+        <text x="70" y="107" text-anchor="middle" fill="currentColor" font-size="6.5" font-weight="600">PAYPAL PURCHASES</text>
+      </svg>
+    </div>
 
     <h2>1. The two payment rails</h2>
     <p>
@@ -65,7 +83,7 @@ import Base from '../layouts/Base.astro'
 
     <h2>5. How to request</h2>
     <p>
-      Email <a href="mailto:support@rootmyandroid.com">support@rootmyandroid.com</a> with your
+      Email <a href="mailto:hello@rootmyandroid.com">hello@rootmyandroid.com</a> with your
       16-digit account number and <strong>one of</strong>: the payment ID or transaction hash
       (cryptocurrency), or the invoice ID from your PayPal transaction details — the invoice
       ID, not the transaction ID. We aim to respond within 5 business days.
