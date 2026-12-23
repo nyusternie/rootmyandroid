@@ -3822,3 +3822,25 @@ astro whitespace-collapse LAW still binds: inline elements NEVER
 start their own line after prose (the 76-glued-junctions fix,
 c4dda2d). Hazel's amber styling: .support-msg-hazel in global.css.
 The api-side as-built: rootmyandroid-api/docs/HANDOFF-2026-12-23-hazel-as-built.md.
+
+## THE TOC TEXT-JUNCTION CLASS — the fix the 76-junction sweep missed (2026-12-23, owner-caught)
+
+The guide TOC rendered "1Know exactly what you are holding" — the step
+badge (`aria-hidden` span with the number) closes DIRECTLY against the
+title anchor with NO whitespace node between the elements. The c4dda2d
+sweep (76 junctions) only covered PROSE-AGAINST-INLINE-TAG junctions
+(`word<strong`) — a tag-against-tag adjacency with no text node is
+INVISIBLE to those patterns, and so was every verification built on
+them. The comprehensive detector (run it after any layout change):
+scan the built HTML for `>TEXT</tag><tag…>TEXT2` sibling chains where
+TEXT ends alnum and TEXT2 starts alnum — block-level junctions
+(h1→p, h2→p, a→p) are CORRECT semantics (every text view breaks
+blocks); the defects are INLINE sibling chains. Fix shape: the space
+rides INSIDE the decorative element (`{stepNumberOf(h.text) + ' '}` —
+aria-hidden, fixed-size absolute badge absorbs it; zero visual
+change), or `{' '}` between flex-adjacent anchors (flex containers
+ignore whitespace-only nodes visually — free hygiene). Shipped
+55b7da8 + 8fb60ff: the guide TOC (both procedure guides share the
+layout), the desktop header nav, the footer-bottom spans, and the
+narrow-screen details menu. Live-verified: `>1 </span><a` on the
+universal guide, zero inline sibling chains remaining.
