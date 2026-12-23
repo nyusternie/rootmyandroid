@@ -3803,3 +3803,22 @@ heartbeat scopes, API `8172e88`, CI `45898642676`; review
 `docs/HANDOFF-ACK-2026-11-26-harness-rate-limits.md`; follow-up ruling: hard
 five-device relay cap, oldest drops
 (`docs/HANDOFF-2026-11-26-harness-pair-cap.md`)).
+
+## The support widget — Hazel + the Human-tab removal (2026-12-23, admin-lane session)
+
+Owner rulings 2026-12-23: the "Human support" tab is REMOVED
+ENTIRELY (humans monitor ALL chats silently + intervene at their own
+discretion — never a visitor-facing path, no fallback anywhere); the
+free CS agent **Hazel** (NON-TEE `deepseek/deepseek-v4.1-flash`)
+auto-responds on the composer lane (signed-in users get the third
+picker card: Hazel · free, no quote). Web-side contract
+(apps/web/src/scripts/support.ts + lib/api.js): `agentLane: true` on
+EVERY picker-lane create/message post (opts out of the server-side
+auto-Hazel); the composer lane passes `agentLane: undefined` (STAYS
+OFF the wire — JSON only drops undefined; a `= false` default leaks
+`agent_lane: false` onto the wire). The degraded-Guru-lane state has
+NO fallback surface (owner order — the "unavailable" note only). The
+astro whitespace-collapse LAW still binds: inline elements NEVER
+start their own line after prose (the 76-glued-junctions fix,
+c4dda2d). Hazel's amber styling: .support-msg-hazel in global.css.
+The api-side as-built: rootmyandroid-api/docs/HANDOFF-2026-12-23-hazel-as-built.md.

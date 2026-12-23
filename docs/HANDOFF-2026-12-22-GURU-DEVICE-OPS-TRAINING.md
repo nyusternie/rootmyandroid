@@ -134,7 +134,17 @@ credential everywhere.
   billed; quote → consent → run) — the conversation surface the
   admin team is training now.
 
-## 5. OPEN ITEMS for the Guru-lane design (owner rulings pending)
+## 5. OPEN ITEMS for the Guru-lane design — status 2026-12-23
+
+1. Guided vs driven: the guided lane is LIVE (the Gurus walk humans;
+   browser-driven ops = the browser-fastboot spec in the admin repo —
+   live-verified protocol facts on the real Pixel 5; build when
+   ruled). 2. The Gurus' tool surface: still open (api lane). 3.
+   Billing posture: SETTLED — Hazel (the free CS agent, NON-TEE
+   DeepSeek v4.1-flash) carries every non-Guru chat auto-responding
+   free; GURU per turn unchanged for the Residents; NO escalation
+   copy (humans monitor silently). The remaining open text below is
+   kept for the record.
 
 1. **Guided vs driven:** does the Guru WALK the human through the steps
    (the human's hands on the terminal/phone), or does the webapp
