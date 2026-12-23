@@ -30,6 +30,7 @@ const common: typeof en = {
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'Gurus',
+  footerResidents: 'Resident Gurus',
   footerHarness: 'Harness',
   footerParents: 'Родителям',
   footerAgents: 'AI-агентам',

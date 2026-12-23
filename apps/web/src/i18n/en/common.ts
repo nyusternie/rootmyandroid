@@ -37,6 +37,7 @@ const common = {
   footerRootz: 'Rootz',
   footerGa: 'Guardian Angel',
   footerGurus: 'Gurus',
+  footerResidents: 'Resident Gurus',
   footerHarness: 'Harness',
   footerParents: 'For Parents',
   footerAgents: 'For Agents',

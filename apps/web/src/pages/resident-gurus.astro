@@ -1,0 +1,108 @@
+---
+// src/pages/resident-gurus.astro — the Resident Gurus: Sage + The Elder,
+// the LIVE chat agents. Owner order 2026-12-23: the Residents get their
+// own home at /resident-gurus (they had zero presence on /the-gurus);
+// /the-gurus stays the umbrella + the PLANNED product roadmap. English-
+// only for now, like /the-gurus and /agents (2026-12-19 ruling). Zero-JS
+// content page — no scripts, no schema invention, honest LIVE status only.
+import Base from '../layouts/Base.astro'
+
+const liveBadge =
+  'ml-2 inline-block rounded-full border border-ok px-2 py-[0.1rem] align-middle text-[0.72rem] font-bold tracking-[0.08em] text-ok'
+
+const limitsSentence =
+  'Your device only — nothing irreversible without your explicit OK, and never your data without your explicit consent.'
+
+const residents = [
+  {
+    name: 'Sage',
+    oneLiner: '“Hi, I’m Sage — your Root My Android agent.”',
+    body:
+      'The default Resident. Ask him anything about your phone: whether it can be rooted, what the risks are, what the process looks like on your exact model. He is trained on our own device-ops process and our guides.',
+  },
+  {
+    name: 'The Elder',
+    oneLiner: 'The senior Resident.',
+    body:
+      'When the question runs deep — cross-version quirks, odd boot behavior, the hard cases — The Elder takes it. Pick him in the chat.',
+  },
+]
+---
+
+<Base
+  title="Resident Gurus — Sage and The Elder, live in the chat"
+  description="The two live Gurus of Root My Android: Sage and The Elder answer device questions and walk you through the process. Pay-per-use from GURU energy — the price is shown before every request."
+>
+  <div class="container prose px-5 py-12">
+    <h1>Resident Gurus</h1>
+    <p class="lead">
+      <strong>Sage</strong> and <strong>The Elder</strong> — the two live Gurus of Root My
+      Android<span class={liveBadge}>LIVE</span> — chatting in the support tab on this site's
+      tool pages: the home page, Scan, Account, Terminal, Harness, Guardian, Audit, Pay,
+      and the GURU energy page.
+    </p>
+
+    <section class="pb-8">
+      <h2>Meet the Residents</h2>
+      <div class="grid gap-5 mt-6 min-[720px]:grid-cols-2">
+        {residents.map((r) => (
+          <div class="panel">
+            <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">
+              {r.name}<span class={liveBadge}>LIVE</span>
+            </h3>
+            <p class="m-0">{r.oneLiner}</p>
+            <p class="small muted">{r.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-8">
+      <h2>Where they live</h2>
+      <p>
+        No app, no install, no separate site. The Residents answer in the site's chat — the
+        tab at the edge of the tool pages listed above. Open it and pick your Guru. Today
+        the Residents answer and guide: your questions about rooting, your device, the
+        process on your model.
+      </p>
+    </section>
+
+    <section class="pb-8">
+      <h2>How a turn works</h2>
+      <ol>
+        <li>The price is shown <strong>before</strong> anything runs — an exact quote, every turn.</li>
+        <li>You approve it. Nothing runs without your consent.</li>
+        <li>The answer lands in the chat, with the charge on a running receipt.</li>
+      </ol>
+      <p>
+        Turns are paid from your <strong>GURU energy</strong> — prepaid inference credit on
+        your account number, pegged at <strong>1.00 GURU = $1.00</strong>. You need an
+        account number with energy on it (<a href="/guru">top up here</a>; top-ups are
+        non-refundable, stated plainly before you pay). Customer-service questions are
+        answered in the same chat, free.
+      </p>
+    </section>
+
+    <section class="pb-8">
+      <h2>The safety model</h2>
+      <p>{limitsSentence}</p>
+      <p>
+        The full model — read-only checks first, a mismatch stops the show — lives on
+        {' '}<a href="/the-gurus">The Gurus</a>, together with the planned product Gurus.
+      </p>
+    </section>
+
+    <section class="pb-4">
+      <h2>Start a conversation</h2>
+      <p>
+        Open the chat tab on any of the tool pages above — for example
+        the <a href="/scan">Scan</a> page. New here? Ask
+        Sage <em>“how do I root my phone?”</em> — that is the question he was trained for.
+      </p>
+      <p>
+        <a class="btn" href="/guru">Top up your GURU energy</a>
+        {' '}<a class="btn" href="/the-gurus">Meet the full Guru family</a>
+      </p>
+    </section>
+  </div>
+</Base>
