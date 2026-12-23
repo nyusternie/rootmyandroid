@@ -29,6 +29,7 @@ import {
   getPaypalConfig,
 } from '../lib/api.js'
 import { initDepositPanel, type DepositData } from './deposit'
+import { showModal } from './modal'
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id)
@@ -55,6 +56,10 @@ function show(line: HTMLParagraphElement, text: string, warn = false): void {
   line.textContent = text
   line.hidden = !text
   line.className = warn ? 'small notice notice-warn' : 'small notice notice-ok'
+  // Owner order 2026-12-23: warnings get the FULL-FOCUS overlay — the
+  // inline line stays as the record; the modal is the attention layer.
+  // The credited-confirmation lands on the non-warn path as tone 'ok'.
+  if (text) showModal({ tone: warn ? 'warn' : 'ok', body: text })
 }
 
 // ---- The stored account (account-entry ruling: store-only here) ------

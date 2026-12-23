@@ -18,6 +18,7 @@ const guru: typeof en = {
   metaDescription:
     'Recarga tu energía GURU — una recarga abierta: agrega cualquier monto, mínimo 1.00 GURU ($1.00), sin renovación automática, acreditado automáticamente.',
   h1: 'Tokens GURU',
+  heroImgAlt: 'La mascota robot de Root My Android con capa roja, sosteniendo en alto un rayo amarillo crepitante — energía GURU.',
   lead:
     'GURU es la energía de pago por uso que alimenta a los agentes de IA de Root My Android. Cada turno del agente se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde esta energía con un recibo detallado.',
   pegNote:

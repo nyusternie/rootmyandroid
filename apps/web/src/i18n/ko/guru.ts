@@ -8,6 +8,7 @@ const guru: typeof en = {
   metaDescription:
     'GURU 에너지를 충전하세요 — 개방형 충전: 원하는 금액, 최소 1.00 GURU($1.00), 자동 갱신 없음, 자동 입금.',
   h1: 'GURU 토큰',
+  heroImgAlt: '빨간 망토를 두른 Root My Android 로봇 마스코트가 노란 번개를 높이 들고 있습니다 — GURU 에너지.',
   lead:
     'GURU는 Root My Android AI 에이전트를 작동시키는 사용량 기반 에너지입니다. 에이전트 요청이 실행되기 전에 예상 청구 금액이 견적으로 제시되며, 직접 승인한 후 이 에너지에서 항목별 영수증과 함께 정산됩니다.',
   pegNote:

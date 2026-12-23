@@ -265,7 +265,20 @@
   }
 
   /* downloads-page CTA sheen sweep (used with motion-reduce:animate-none) */
-  --animate-sheen: sheen 4.2s ease-in-out infinite;
+  --animate-sheen: sheen 4.2s ease-in-out infinite;;
+  --animate-modal-fade: modal-fade 160ms ease-out;
+  --animate-modal-rise: modal-rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  @keyframes modal-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes modal-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.97);
+    }
+  }
   @keyframes sheen {
     0% {
       transform: translateX(-160%) skewX(-12deg);
@@ -511,7 +524,19 @@ html[data-theme='light'] {
 
   /* ---------- forms ---------- */
   input[type='text'] {
-    @apply w-full rounded-m3-xs border border-line bg-inset px-[0.9rem] py-[0.7rem] font-mono text-[1.1rem] tracking-[0.12em] text-ink focus:border-accent focus:outline-none placeholder:text-faint;
+    @apply w-full rounded-m3-xs border border-line bg-inset px-[0.9rem] py-[0.7rem] font-mono text-[1.1rem] tracking-[0.12em] text-ink focus:border-accent focus:outline-none;
+  }
+  /* Placeholder distinctness (owner order 2026-12-23: the /guru amount
+     placeholder rendered the same color as the value — the
+     placeholder:text-faint variant inside @apply above never emitted a
+     rule in the built CSS, so Tailwind preflight's currentColor mix won.
+     This explicit rule restores the r.14 sanctioned tier: placeholders
+     ride text-faint, one clear step below the ink input value. */
+  input[type='text']::placeholder,
+  input[type='number']::placeholder,
+  input[type='password']::placeholder,
+  textarea::placeholder {
+    @apply text-faint;
   }
   /* Native select styled like the text inputs (device picker on /terminal). */
   select {

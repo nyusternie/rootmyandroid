@@ -24,6 +24,7 @@
 import { createGuruPayment } from '../lib/api.js'
 import { amountMicroGuru } from '../lib/micro-usd'
 import { initDepositPanel, type DepositData } from './deposit'
+import { showModal } from './modal'
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id)
@@ -56,6 +57,10 @@ function showError(msg: string): void {
   // bring the feedback to the visitor — the box lives right under the
   // button now; this covers the last pixel of scroll distance.
   errorBox.scrollIntoView?.({ block: 'nearest' })
+  // Owner order 2026-12-23: errors are TOO SUBTLE — anything that must
+  // STOP the user takes the FULL-FOCUS overlay. The inline box stays as
+  // the record of state; the modal is the attention layer.
+  showModal({ body: msg })
 }
 
 function showNotice(msg: string): void {
@@ -63,6 +68,8 @@ function showNotice(msg: string): void {
   notice.textContent = msg
   notice.hidden = false
   errorBox.hidden = true
+  // The confirmed-payment moment is a MUST-SEE (the buyer's receipt).
+  showModal({ tone: 'ok', body: msg })
 }
 
 // The open-top-up amount (owner ruling 2026-12-21) parses through the

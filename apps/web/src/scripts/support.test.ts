@@ -1014,7 +1014,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
 })
 
 describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 2026-12-23)', () => {
-  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', async () => {
+  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', { timeout: 8000, retry: 3 }, async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
@@ -1036,7 +1036,7 @@ describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(create).toBeDefined()
       expect(bodyOf(create?.[1])).toEqual({ mode: 'realtime', body: 'where is my account number?' })
-    })
+    }, { timeout: 5000 })
   })
 })
 

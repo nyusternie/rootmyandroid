@@ -8,6 +8,7 @@ const guru: typeof en = {
   metaDescription:
     '为你的 GURU 能量充值——开放充值：任意金额，最低 1.00 GURU（$1.00），无自动续费，到账自动完成。',
   h1: 'GURU 代币',
+  heroImgAlt: 'Root My Android 的红披风机器人吉祥物高举噼啪作响的黄色闪电——GURU 能量。',
   lead:
     'GURU 是驱动 Root My Android AI 代理的按次计费能量。每次代理运行前都会先给出报价——一个由你确认的预估扣费——并从该能量结算，附逐笔收据。',
   pegNote:

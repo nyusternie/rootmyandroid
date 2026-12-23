@@ -15,6 +15,7 @@ const guru = {
   metaDescription:
     'Top up your GURU energy — an open top-up: add any amount, minimum 1.00 GURU ($1.00), no auto-renewal, credited automatically.',
   h1: 'GURU tokens',
+  heroImgAlt: 'The Root My Android robot mascot in a red cape, holding a crackling yellow lightning bolt aloft — GURU energy.',
   lead:
     'GURU is the pay-per-use energy that powers Root My Android AI agents. Every agent turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
   pegNote:

@@ -2,6 +2,7 @@
 // The Pages _redirects file rewrites /account/payment/* to this page, so the
 // payment id comes from the URL path (a ?payment=<id> query also works).
 import { getPaymentStatus } from '../lib/api.js'
+import { showModal } from './modal'
 import { depositDataFromStatus, initDepositPanel } from './deposit.js'
 
 function $(id: string): HTMLElement {
@@ -14,9 +15,12 @@ const notice = $('notice')
 const error = $('error')
 const loading = $('loading')
 
-function show(el: HTMLElement, msg: string): void {
+function show(el: HTMLElement, msg: string, modal?: 'warn' | 'ok'): void {
   el.textContent = msg
   el.hidden = !msg
+  // Owner order 2026-12-23: payment-flow messages that MUST be seen take
+  // the full-focus overlay — errors as warn, the credited moment as ok.
+  if (msg && modal) showModal({ tone: modal, body: msg })
 }
 
 // Localized runtime messages: non-English locales carry the copy in
@@ -28,8 +32,8 @@ function msg(key: string, fallback: string): string {
 }
 
 const depositPanel = initDepositPanel({
-  onNotice: (msg) => show(notice, msg),
-  onError: (msg) => show(error, msg),
+  onNotice: (msg) => show(notice, msg, 'ok'),
+  onError: (msg) => show(error, msg, 'warn'),
 })
 
 // Payment id from the path (/account/payment/<id>) or, as a fallback, from
@@ -40,7 +44,7 @@ const paymentId =
 
 if (!paymentId) {
   loading.textContent = ''
-  show(error, msg('errNoId', 'No payment id in this link. Start a new checkout from your account page.'))
+  show(error, msg('errNoId', 'No payment id in this link. Start a new checkout from your account page.'), 'warn')
 } else {
   getPaymentStatus(paymentId)
     .then((res) => {
@@ -51,13 +55,13 @@ if (!paymentId) {
         // Surface the current status immediately rather than waiting 15s.
         depositPanel.pollPaymentStatus()
       } else if (res.status === 400) {
-        show(error, msg('errInvalidId', 'That does not look like a valid payment id.'))
+        show(error, msg('errInvalidId', 'That does not look like a valid payment id.'), 'warn')
       } else {
-        show(error, msg('errExpired', 'Could not load that payment. It may have expired.'))
+        show(error, msg('errExpired', 'Could not load that payment. It may have expired.'), 'warn')
       }
     })
     .catch(() => {
       loading.textContent = ''
-      show(error, msg('errNetwork', 'Network error. Is the API reachable?'))
+      show(error, msg('errNetwork', 'Network error. Is the API reachable?'), 'warn')
     })
 }

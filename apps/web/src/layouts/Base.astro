@@ -219,7 +219,7 @@ const footerIcons: Record<string, string> = {
       )
     }
   </head>
-  <body>
+  <body data-modal-dismiss={d.common.modalDismiss} data-modal-warn={d.common.modalWarn} data-modal-ok={d.common.modalOk}>
     {/* Keep Android Open campaign banner — F-Droid-style strip at the very
         top, above the sticky site header. Rendered ONLY on pages passing the
         `banner` prop (owner ruling 2026-11-08: JS-shipping pages — /,
