@@ -1898,6 +1898,44 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-23 — THE PIXEL 5 WALKTHROUGH WITH SAGE +
+## MULTI-CONVERSATION + GURU ENERGY (full record:
+## docs/HANDOFF-2026-12-23-SESSION-END.md)
+
+**Read docs/HANDOFF-2026-12-23-SESSION-END.md FIRST.** The state, in
+order: (1) the WALKTHROUGH is the device-ops ruling exercised live —
+the owner drives Sage in their browser with the REAL user query
+("how do i root my phone?"; operator-style prompts were explicitly
+REJECTED), one step at a time, relaying Sage's responses; the agent
+gives prompts + verifies against the runbook and EXECUTES NOTHING on
+the device (owner order verbatim); the workstation adb server is
+KILLED — the webapp's WebUSB owns the attached phone (web + CLI
+cannot both hold ADB). The admin lane's KB mint (rows 32-36) shipped
+first — the Gurus are trained on the canonical process. (2) The
+MULTI-CONVERSATION ruling shipped (a744345): the browser-local
+registry rma-support-threads ({id, token, title, lastTs} — the same
+bearers, nothing account-keyed), the Conversations bar + switcher on
+the Gurus tab, ＋ New conversation always available, the A0 resume
+code still the per-thread cross-browser port, the one-time
+'Previous conversation' migration, stale-401 self-cleaning.
+(3) TWO live-caught regressions FIXED (both owner QA, both
+regression-tested now): the sticky Guru pick (b52efa0 — the pick
+survives every switch + new chat) and the picker restore (d86edd7 —
+fresh conversations and thread entries bring the Sage/Elder cards
+back; askAgent re-hides per the de-clutter rule). LESSON: new
+conversation-lifecycle flows must preserve conversation-INDEPENDENT
+UX state. (4) GURU ENERGY (0568662): the display term + the Guru⚡
+lightning — see the ruling block in the plans section; wire/db names
+unchanged. (5) The admin lane's same-day rulings landed after
+(0192bb0/a0f2721/744d9cd): the widget is GURUS-ONLY (no Human Support
+tab, no fallback surface — humans are the silent backstop in the
+admin queue, never a visitor-facing path; the composer = the unsigned
+input); their a0f2721 made the 402 fresh-thread note race-proof
+against THIS lane's switcher renders. (6) The account-association
+answer: the durable link is client-side implicit only; the server
+columns are NULL/absent by design — a durable server-side link would
+be an api-lane handoff + a privacy ruling, OFFERED not ruled.
+
 ## SESSION STATE 2026-12-22, PART 2 — SECURE SYNC SHIPPED END-TO-END +
 ## TWO PRODUCT RULINGS (the late session; full record:
 ## docs/HANDOFF-2026-12-22-SESSION-END-2.md)

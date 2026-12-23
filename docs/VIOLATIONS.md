@@ -308,3 +308,22 @@ pipeline 3230329674 all-9-green on c4104927f5.
   availability, infra topology) get re-checked against the CURRENT
   AGENTS/state at execution time, not trusted from age; when a
   lookup is older than the session, refresh or cite it as dated.
+
+- **2026-12-23 — the switcher shipped with TWO UX regressions, both
+  live-caught by the owner within minutes (not by the gates).**
+  (1) The thread-switch + new-chat resets dropped `agentPicked` —
+  "send button is disabled on ALL conversations new & old" (fixed
+  b52efa0: the pick is sticky). (2) Both reset paths called
+  hideAgentCard() — "new conversation DOES NOT allow me to select a
+  Guru" (fixed d86edd7: tab-aware picker restore).
+- **What was true vs claimed:** all gates were green — vitest 392/392
+  — and the UX contracts were still broken: no test pinned the
+  pick-then-ask stickiness or the picker's per-thread visibility.
+  The violation class: shipping a new conversation-lifecycle flow
+  without inventorying the conversation-INDEPENDENT UX state it
+  resets.
+- **Gate added:** the two regression tests (the sticky pick across
+  switch + new chat; the picker restored on both paths) pin the
+  contracts; any future flow that resets agent-pick or
+  agent-card state must preserve them or update those tests
+  deliberately.
