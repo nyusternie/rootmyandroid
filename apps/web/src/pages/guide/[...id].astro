@@ -127,7 +127,7 @@ const breadcrumbSchema = {
     {/* Visible hero art — the same card og:image points at (the
         Device.astro pattern: art on the page, not only in the meta). */}
     <img
-      class="m-0 mb-2 block h-auto w-full rounded-xl"
+      class="m-0 mb-6 block h-auto w-full rounded-xl"
       src={ogImage}
       alt={ogImageAlt}
       width="1200"
@@ -138,7 +138,7 @@ const breadcrumbSchema = {
 
     {isProcedure ? (
       <>
-      <nav class="panel mb-2" aria-label="Guide path">
+      <nav class="panel mb-6" aria-label="Guide path">
         {/* The step timeline (owner order 2026-12-22 #1: "The path" got a
             BETTER MAKEOVER and a BETTER TITLE, Title Case): a vertical
             timeline — the accent rail runs down the left, every numbered
@@ -180,7 +180,7 @@ const breadcrumbSchema = {
           (the content-page law), pure utilities + tokens (rule 7).
           Owner order 2026-12-23: highlighted as a "Good to know!"
           info callout — cyan tint + the ℹ️-style icon (callout-info). */}
-      <aside class="callout-info mb-2">
+      <aside class="callout-info mb-6">
         <p class="callout-kicker">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
@@ -208,7 +208,7 @@ const breadcrumbSchema = {
           same solid-gradient shape in the amber family (callout-warn) with
           the ⚠️-style triangle icon; this is the one mistake that bricks
           careless phones, so it reads as a warning. */}
-      <aside class="callout-warn mb-2">
+      <aside class="callout-warn mb-6">
         <p class="callout-kicker">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3 L22 20 H2 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
@@ -226,7 +226,7 @@ const breadcrumbSchema = {
       </aside>
       </>
     ) : tocHeadings.length >= 3 ? (
-      <nav class="panel mb-2" aria-label="On this page">
+      <nav class="panel mb-6" aria-label="On this page">
         <h2 class="mt-0 mb-3">On this page</h2>
         <ul class="m-0 list-none flex flex-wrap gap-x-4 gap-y-1 p-0">
           {tocHeadings.map((h) => (
