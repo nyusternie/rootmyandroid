@@ -111,18 +111,16 @@ const breadcrumbSchema = {
     <h1>{guide.data.title}</h1>
     {(publishedIso || updatedIso) && (
       <p class="muted">
-        {publishedIso && (
-          <>
-            Published <time datetime={publishedIso}>{publishedIso}</time>
-          </>
-        )}
-        {publishedIso && updatedIso && ' · '}
+        {/* Owner order 2026-12-23: the PUBLISHED date no longer renders
+            visibly — only "Last updated" does (the JSON-LD below still
+            carries BOTH datePublished + dateModified for the engines;
+            the visible mirror is the updated date alone). */}
         {updatedIso && (
           <>
-            Updated <time datetime={updatedIso}>{updatedIso}</time>
+            Last updated <time datetime={updatedIso}>{updatedIso}</time>
           </>
         )}
-        {' · '}
+        {updatedIso && ' · '}
         <a href={`/guide/${guide.id}.md`}>View as Markdown</a>
       </p>
     )}
