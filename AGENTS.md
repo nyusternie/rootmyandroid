@@ -3923,3 +3923,27 @@ warn family gained its M3 container pair (--color-warn-container +
 light #ffe08c/#524100) — the pattern for any future semantic
 callout family (ok/error would follow the same shape). Live-verified
 both cards + both theme token values in the served CSS.
+
+## SPACING STANDARD + THE SEVENTH REASON (2026-12-23, session end)
+
+- **The inter-section spacing standard is sitewide** (9fe16ce): the
+  guide section gaps tripled per owner order (mb-2 → mb-6 on every
+  section boundary — hero, TOC, callouts; inside-card rhythm
+  untouched), AND the global `.panel + .panel` fallback rose
+  1.25rem → 1.5rem so ANY adjacent stacked panels anywhere meet the
+  same standard. The `.steps-grid`/`.tier-grid` structural exemption
+  (grid cards, flush by design) stays. Device/app-detail/profile
+  layouts already breathed at mb-6/7/8 — the guide layout was the
+  outlier.
+- **The seventh reason to root** (0d96baa, owner order: "we should
+  add this as a REASON to root, 'updated patches, well past
+  expiration date'"): why.astro's benefits grid gained "Patches well
+  past expiration date" — the fully-orphaned-kernel facts (vendor
+  quits first, upstream LTS dies next; the Pixel 5's last kernel
+  Nov 2023, Linux 4.19's final patch 4.19.325 on 2024-12-05), heading
+  now "Seven benefits". Pairs with the /KernelSU page handoff
+  language (admin repo, HANDOFF-2026-12-23-web-kernelsu-page.md).
+- **/KernelSU page**: exists as a Profile-family SEO mock
+  ("full version in a future session"); the upgrade spec with all
+  verified KernelSU/GKI facts + the orphaned-device language is the
+  admin-repo handoff above — the web lane's build.
