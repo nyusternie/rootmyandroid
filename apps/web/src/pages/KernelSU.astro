@@ -93,18 +93,41 @@ import Profile from '../layouts/Profile.astro'
     to users instead of supplanting Magisk.”</em>
   </p>
 
-  <h2>Pre-GKI devices: possible, but you become the kernel maintainer</h2>
+  <h2>Pre-GKI devices: the abandoned segment</h2>
   <p>
-    Can KernelSU run on non-GKI kernels? Yes — the project backports to
-    kernel 4.14 — but there is no prebuilt for pre-GKI phones. Their FAQ
-    states the path plainly: download the kernel source, integrate KernelSU
-    into the source tree, and compile the kernel yourself.
+    KernelSU itself moved on: since v1.0, the project dropped official
+    support for non-GKI devices — non-GKI phones sit on KernelSU v0.9.5,
+    pinned (the project's own setup script integrates that tag). The
+    kernels it still reaches — backported to 4.14 — get no prebuilt:
+    their FAQ states the path plainly. <em>“Can KernelSU support
+    non-GKI devices? It's possible. But you should download the kernel
+    source, integrate KernelSU into the source tree, and compile the
+    kernel yourself.”</em> Vendors moved on too. Every pre-GKI phone is
+    left to that compile-it-yourself footnote.
   </p>
   <p>
-    Our own house example: the Pixel 5 launched with Android 11's kernel 5.4 —
-    pre-GKI. KernelSU there means pulling the kernel source, integrating,
-    compiling, and flashing the result via the boot image (the Pixel 5 has no
-    separate init_boot partition; the custom kernel rides the boot image).
+    And for EOL pre-GKI Pixels, the abandonment is total. Verified
+    timeline: Google shipped the Pixel 5's last kernel in November 2023
+    (<code>4.19.278</code>, build <code>UP1A.231105.001.B2</code>);
+    upstream Linux ended 4.19 support in December 2024 — the final
+    4.19.y patch ever was <code>4.19.325</code>, dated 2024-12-05.
+    Since then: no vendor patches, no upstream patches. These phones are
+    fully orphaned.
+  </p>
+  <p>
+    What that means for you: rooted or not, the kernel underneath your
+    apps stopped receiving security fixes — vulnerabilities disclosed
+    after those dates will never be patched by anyone. A custom kernel
+    on a pre-GKI device isn't a one-time flash; it's taking over kernel
+    maintenance for the life of the phone.
+  </p>
+  <p>
+    Our own house example: the Pixel 5 (redfin) runs kernel
+    <code>4.19</code> — verified live on our own device — pre-GKI,
+    before the 5.10+ line. KernelSU there means pulling the kernel
+    source, integrating v0.9.5, compiling, and flashing the result via
+    the boot image (the Pixel 5 has no separate init_boot partition;
+    the custom kernel rides the boot image).
   </p>
   <aside class="callout-warn mb-6">
     <p class="callout-kicker">
@@ -120,6 +143,11 @@ import Profile from '../layouts/Profile.astro'
       Every monthly security update means re-merging the updated kernel source, rebuilding, and reflashing — or skipping OTAs and running stale, which is a security hole. The OTA never carries your kernel: a careless update drops root or mismatches the build — the exact bootloop class our guides' “match the build” warning exists for.
     </p>
   </aside>
+  <p>
+    Most people don't need to own a kernel build pipeline to get rooted —
+    the standard userspace flow covers it — but every pre-GKI device
+    owner is living on a frozen kernel either way.
+  </p>
 
   <h2>Before you root</h2>
   <p>
