@@ -2,3 +2,4 @@ check-bootloader-status|Check your bootloader status|holding a magnifying glass 
 what-is-rooting|What rooting actually does (and doesn't)|presenting a smartphone whose screen shows an open padlock beside a green shield
 what-is-logcat|What logcat is and how to read it|studying a smartphone whose screen overflows with neat green terminal log lines
 root-motorola-edge-60-fusion|How to root the Motorola Edge 60 Fusion|holding up a smartphone whose screen shows a large yellow diamond SU emblem with a green checkmark
+root-any-android-universal|How to root any Android phone|holding a smartphone whose screen shows a glowing map with three branching paths, the middle path marked by a green checkmark
