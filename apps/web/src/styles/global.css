@@ -984,6 +984,42 @@ html[data-theme='light'] {
     @apply border-b-accent text-ink;
   }
 
+  /* Conversation switcher (owner ruling 2026-12-22): multiple threads */
+  /* per Guru-access visitor, browser-local bearers, easy switching.    */
+  .support-thread-bar {
+    @apply relative border-b border-line px-[0.75rem] py-[0.45rem];
+  }
+  .support-thread-btn {
+    @apply flex w-full cursor-pointer items-center gap-[0.4rem] rounded-[0.4rem] bg-transparent px-[0.5rem] py-[0.35rem] text-left text-[0.78rem] text-dim transition-[color] duration-150 hover:text-ink;
+  }
+  .support-thread-label {
+    @apply truncate;
+  }
+  .support-thread-count {
+    @apply rounded-full border border-line bg-raise px-[0.4rem] text-[0.68rem] text-faint;
+  }
+  .support-thread-caret {
+    @apply ml-auto text-[0.7rem] text-faint;
+  }
+  .support-thread-list {
+    @apply absolute left-[0.75rem] right-[0.75rem] top-full z-20 flex flex-col gap-[0.15rem] rounded-[0.5rem] border border-line bg-raise p-[0.4rem] shadow-lg;
+  }
+  .support-thread-new {
+    @apply cursor-pointer rounded-[0.4rem] border border-dashed border-line bg-transparent px-[0.5rem] py-[0.4rem] text-left text-[0.78rem] text-accent hover:bg-page;
+  }
+  .support-thread-row {
+    @apply flex cursor-pointer items-center gap-[0.4rem] rounded-[0.4rem] bg-transparent px-[0.5rem] py-[0.4rem] text-left text-[0.78rem] text-dim hover:bg-page hover:text-ink;
+  }
+  .support-thread-row-active {
+    @apply bg-accent/12 text-ink;
+  }
+  .support-thread-title {
+    @apply truncate;
+  }
+  .support-thread-time {
+    @apply ml-auto shrink-0 text-[0.68rem] text-faint;
+  }
+
   /* Agent quote/consent card + long-payload consent card (reuse nudge visuals) */
   .support-guru-card {
     @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];

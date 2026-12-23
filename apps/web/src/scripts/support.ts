@@ -59,6 +59,15 @@ import {
   verifySupportEmail,
 } from '../lib/api.js'
 import { parseResumeCode, parseResumeToken, resumeCodeFrom } from '../lib/support-code.js'
+import {
+  deriveThreadTitle,
+  loadThreads,
+  migrateSessionThread,
+  removeThread as removeThreadMeta,
+  saveThreads,
+  upsertThread,
+  type SupportThreadMeta,
+} from '../lib/support-threads.js'
 import { parseVerifyCode } from '../lib/support-verify.js'
 
 interface SupportSession {
@@ -145,6 +154,34 @@ function saveSession(session: SupportSession) {
 
 function clearSession() {
   localStorage.removeItem(STORAGE_KEY)
+}
+
+// Registry plumbing (owner ruling 2026-12-22): upsert/remove are wrapped
+// in the same storage-try discipline as the session helpers.
+function threadUpsert(id: string, token: string, title: string) {
+  try {
+    saveThreads(
+      localStorage,
+      upsertThread(loadThreads(localStorage), {
+        id,
+        token,
+        title,
+        lastTs: Math.floor(Date.now() / 1000),
+      }),
+    )
+  } catch {
+    // storage unavailable — the conversation still works, just unlisted
+  }
+  syncThreadButton()
+}
+
+function threadRemove(id: string) {
+  try {
+    saveThreads(localStorage, removeThreadMeta(loadThreads(localStorage), id))
+  } catch {
+    // storage unavailable — nothing to clean
+  }
+  syncThreadButton()
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -415,6 +452,31 @@ humanTabBtn.type = 'button'
 tabRow.appendChild(agentTabBtn)
 tabRow.appendChild(humanTabBtn)
 
+// ---- Conversation switcher (owner ruling 2026-12-22): users with -----
+// ---- Resident-Guru access keep MULTIPLE conversations and switch -----
+// ---- between them easily. The registry is browser-local ({id, -------
+// ---- token, title, lastTs} — the SAME per-conversation bearers the -----
+// ---- single-session model used; nothing account-keyed) and the human --
+// ---- tab rides the ACTIVE thread (setTab: both surfaces act on the ---
+// ---- same conversation), so one switcher serves the whole widget. ----
+const threadBar = el('div', 'support-thread-bar')
+threadBar.hidden = true
+const threadBtn = el('button', 'support-thread-btn')
+threadBtn.type = 'button'
+const threadLabel = el('span', 'support-thread-label', 'Conversations')
+const threadCount = el('span', 'support-thread-count')
+const threadCaret = el('span', 'support-thread-caret', '▾')
+threadBtn.appendChild(threadLabel)
+threadBtn.appendChild(threadCount)
+threadBtn.appendChild(threadCaret)
+const threadList = el('div', 'support-thread-list')
+threadList.hidden = true
+const threadNewBtn = el('button', 'support-thread-new', '＋ New conversation')
+threadNewBtn.type = 'button'
+threadList.appendChild(threadNewBtn)
+threadBar.appendChild(threadBtn)
+threadBar.appendChild(threadList)
+
 // Agent card (TAB 1): agent picker -> quote -> consent -> run. The account
 // number comes from localStorage only (r.67 — /account is the exclusive
 // sign-in surface; no in-widget entry field, not even as a fallback).
@@ -530,6 +592,7 @@ view.appendChild(staleNote)
 body.appendChild(view)
 panel.appendChild(head)
 panel.appendChild(tabRow)
+panel.appendChild(threadBar)
 panel.appendChild(body)
 root.appendChild(pill)
 root.appendChild(toggle)
@@ -540,6 +603,19 @@ root.hidden = false
 // ---- State ---------------------------------------------------------------
 
 let session: SupportSession | null = loadSession()
+// Multi-conversation registry (owner ruling 2026-12-22): every thread the
+// visitor starts is kept browser-locally so Guru-access users switch
+// easily. The pre-existing single session seeds the registry exactly once.
+try {
+  if (session) {
+    saveThreads(
+      localStorage,
+      migrateSessionThread(loadThreads(localStorage), session, Math.floor(Date.now() / 1000)),
+    )
+  }
+} catch {
+  // storage unavailable — the widget degrades to single-session mode
+}
 let lastMessageId = 0
 let lastVisitorTs = 0 // ts of newest own message — drives the email nudge
 let hasTeamMessage = false // TEAM turns only — Guru turns never suppress the email nudge (ruling 2026-11-08)
@@ -777,7 +853,12 @@ function setTab(tab: 'agent' | 'human') {
   agentInputRow.hidden = tab !== 'agent' || !signedIn
   composer.hidden = tab !== 'human' && signedIn
   humanReplyNote.hidden = tab !== 'human' && signedIn
+  // The switcher lives on the Resident Gurus tab only (owner ruling
+  // 2026-12-22) — the human tab keeps its single-active-thread surface.
+  threadBar.hidden = tab !== 'agent'
+  threadList.hidden = true
   if (tab === 'agent') {
+    syncThreadButton()
     refreshAgentPick()
     void resolveAgentMode()
   }
@@ -972,6 +1053,7 @@ async function poll(after?: number) {
     const code = (err as { code?: string }).code
     if (code === '401' || code === '404') {
       // Stale/unknown token (e.g. DB was reset) — drop it and offer a fresh start.
+      if (session) threadRemove(session.id)
       clearSession()
       session = null
       stopPolling()
@@ -1235,6 +1317,16 @@ async function applyResumeToken(token: string): Promise<void> {
   clearSession()
   session = { id: String(data.conversation_id), token: String(data.token) }
   saveSession(session)
+  // The exchange rotates the bearer — the registry row refreshes with it
+  // (owner ruling 2026-12-22), keeping the thread's known title.
+  let resumedTitle = 'Resumed conversation'
+  try {
+    resumedTitle =
+      loadThreads(localStorage).find((x) => x.id === session?.id)?.title ?? resumedTitle
+  } catch {
+    // storage unavailable — default title
+  }
+  threadUpsert(session.id, session.token, resumedTitle)
   syncCodeRow()
 }
 
@@ -1270,6 +1362,17 @@ async function resumeWithCode() {
       await unwrap(getSupportMessages({ conversationId: parsed.id, token: parsed.token, after: undefined }))
       session = { id: parsed.id, token: parsed.token }
       saveSession(session)
+      // A resumed thread joins the registry (owner ruling 2026-12-22) —
+      // an already-known id keeps its title, an unknown pair is named as
+      // a resume.
+      let resumedTitle = 'Resumed conversation'
+      try {
+        resumedTitle =
+          loadThreads(localStorage).find((x) => x.id === parsed.id)?.title ?? resumedTitle
+      } catch {
+        // storage unavailable — default title
+      }
+      threadUpsert(parsed.id, parsed.token, resumedTitle)
     } else if (emailToken) {
       // The reply-email code: exchanges server-side instead of probing
       // the poll route (a resume token is not a session bearer).
@@ -1472,6 +1575,7 @@ async function askAgent(agent: 'sage' | 'elder') {
         conv = { id: String(data.conversation_id), token: String(data.token) }
         session = conv
         saveSession(session)
+        threadUpsert(conv.id, conv.token, deriveThreadTitle(body))
         syncCodeRow()
         pill.hidden = true
         try {
@@ -1602,6 +1706,102 @@ function hideConsent() {
   consentCard.hidden = true
 }
 
+// ---- Conversation switching (owner ruling 2026-12-22) --------------------
+
+// Relative activity label for the switcher rows — coarse buckets only.
+function threadAgo(ts: number): string {
+  const s = Math.max(0, Math.floor(Date.now() / 1000) - ts)
+  if (s < 60) return 'just now'
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
+  return `${Math.floor(s / 86400)}d ago`
+}
+
+// The bar label shows the ACTIVE thread's title (or the plain word when
+// no thread is active); the count badge is the registry size.
+function syncThreadButton() {
+  let threads: SupportThreadMeta[] = []
+  try {
+    threads = loadThreads(localStorage)
+  } catch {
+    // storage unavailable — empty registry, label stays plain
+  }
+  const active = session ? threads.find((x) => x.id === session?.id) : undefined
+  threadLabel.textContent = active ? active.title : 'Conversations'
+  threadCount.textContent = threads.length > 0 ? String(threads.length) : ''
+  threadCount.hidden = threads.length === 0
+}
+
+function renderThreadList() {
+  threadList.textContent = ''
+  threadList.appendChild(threadNewBtn)
+  let threads: SupportThreadMeta[] = []
+  try {
+    threads = loadThreads(localStorage)
+  } catch {
+    // storage unavailable — the list shows the new-chat entry only
+  }
+  for (const meta of threads) {
+    const row = el('button', 'support-thread-row')
+    row.type = 'button'
+    if (session?.id === meta.id) row.classList.add('support-thread-row-active')
+    row.appendChild(el('span', 'support-thread-title', meta.title))
+    row.appendChild(el('span', 'support-thread-time', threadAgo(meta.lastTs)))
+    row.addEventListener('click', () => {
+      threadList.hidden = true
+      switchThread(meta.id)
+    })
+    threadList.appendChild(row)
+  }
+}
+
+// Switch the active conversation to a registry row: swap the session
+// bearer, reset every per-thread surface, and re-render the full history
+// through the standard poll pipeline (its non-incremental branch owns the
+// render-state reset). The human tab follows automatically — both
+// surfaces act on the same conversation.
+function switchThread(id: string) {
+  let meta: SupportThreadMeta | undefined
+  try {
+    meta = loadThreads(localStorage).find((x) => x.id === id)
+  } catch {
+    // storage unavailable — nothing to switch to
+  }
+  if (!meta || (session && session.id === id)) return
+  session = { id: meta.id, token: meta.token }
+  saveSession(session)
+  syncCodeRow()
+  stopPolling()
+  // Belt-and-braces UI reset — poll() re-derives the authoritative
+  // conversation status on arrival; these make the surface safe even
+  // on a transient poll failure.
+  hideRecovery()
+  verifyCard.hidden = true
+  pendingVerifyEmail = null
+  nudgeCard.hidden = true
+  staleNote.hidden = true
+  closedNote.hidden = true
+  downNote.hidden = true
+  sendError.hidden = true
+  agentCancelNote.hidden = true
+  hideAgentCard()
+  hideConsent()
+  pendingAgentBody = null
+  agentTabCreated = false
+  agentPicked = null
+  sageCardBtn.classList.remove('support-agent-pick-btn-active')
+  elderCardBtn.classList.remove('support-agent-pick-btn-active')
+  syncAgentSendLabel()
+  agentInput.value = ''
+  pendingGuru = null
+  conversationStatus = 'open'
+  composerInput.disabled = false
+  sendBtn.disabled = true
+  syncThreadButton()
+  window.rmaEvent?.('support_thread_switch', {})
+  void poll().then(schedulePoll)
+}
+
 // ---- Send + session lifecycle --------------------------------------------
 
 function startNewChat() {
@@ -1639,6 +1839,7 @@ function startNewChat() {
   composerInput.disabled = false
   sendBtn.disabled = true
   syncHeadStatus()
+  syncThreadButton()
   showGreeting()
   composerInput.focus()
 }
@@ -1673,6 +1874,7 @@ async function send(opts?: { consentGiven?: boolean }) {
         token: data.token as string,
       }
       saveSession(session)
+      threadUpsert(session.id, session.token, deriveThreadTitle(body))
       syncCodeRow()
       pill.hidden = true
       try {
@@ -1786,6 +1988,18 @@ sendBtn.addEventListener('click', () => {
 })
 newChatLink.addEventListener('click', startNewChat)
 staleLink.addEventListener('click', startNewChat)
+threadBtn.addEventListener('click', () => {
+  if (threadList.hidden) {
+    renderThreadList()
+    threadList.hidden = false
+  } else {
+    threadList.hidden = true
+  }
+})
+threadNewBtn.addEventListener('click', () => {
+  threadList.hidden = true
+  startNewChat()
+})
 sageCardBtn.addEventListener('click', () => {
   selectAgent('sage')
 })

@@ -810,3 +810,99 @@ describe('support widget — email nudge + verify code', () => {
     expect((byClass('support-nudge') as HTMLDivElement).hidden).toBe(true)
   })
 })
+
+describe('support widget — conversation switcher (owner ruling 2026-12-22: multiple conversations for every Guru-access visitor, an easy switch)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const OTHER_ID = 'b2c3d4e5'.repeat(4)
+  const OTHER_TOKEN = 'f'.repeat(64)
+
+  // Signed-in mount with the active session AND a seeded registry.
+  async function mountThreaded(fetchMock: FetchMock, threads: unknown[]): Promise<void> {
+    await freshMount(fetchMock)
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    localStorage.setItem('rma-support-threads', JSON.stringify(threads))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+  }
+
+  it('seeds the registry from the pre-existing single session (the one-time migration)', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await freshMount(fetchMock)
+    localStorage.setItem('rma.guardian.account', ACCOUNT)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    // No rma-support-threads yet — the old single-session browser.
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+    const registry = JSON.parse(localStorage.getItem('rma-support-threads') ?? '[]')
+    expect(registry).toEqual([
+      { id: CONV_ID, token: CONV_TOKEN, title: 'Previous conversation', lastTs: expect.any(Number) },
+    ])
+    // The bar (Resident Gurus tab, signed-in default) carries the migrated
+    // thread's title and the count.
+    expect(byClass('support-thread-label').textContent).toBe('Previous conversation')
+    expect(byClass('support-thread-count').textContent).toBe('1')
+  })
+
+  it('switches the active thread to a registry row and polls that conversation with its bearer', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await mountThreaded(fetchMock, [
+      { id: OTHER_ID, token: OTHER_TOKEN, title: 'Pixel 5 walkthrough', lastTs: 100 },
+      { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
+    ])
+    openPanel()
+    expect(byClass('support-thread-bar').hidden).toBe(false)
+    expect(byClass('support-thread-label').textContent).toBe('F-Droid scan question')
+    // Open the list: both registry rows render, newest first.
+    click('.support-thread-btn')
+    const rows = document.querySelectorAll('.support-thread-row')
+    expect(rows.length).toBe(2)
+    expect(rows[0].textContent).toContain('Pixel 5 walkthrough')
+    ;(rows[0] as HTMLElement).click()
+    // The switch polls the other conversation's route with ITS bearer.
+    await vi.waitFor(() => {
+      const pollCall = callsOf(fetchMock).find(([u]) =>
+        String(u).endsWith(`/conversations/${OTHER_ID}/messages`),
+      )
+      expect(pollCall).toBeDefined()
+      expect(header(pollCall?.[1], 'x-support-token')).toBe(OTHER_TOKEN)
+    })
+    // The label follows the switch; the list closed behind it.
+    expect(byClass('support-thread-label').textContent).toBe('Pixel 5 walkthrough')
+    expect(byClass('support-thread-list').hidden).toBe(true)
+  })
+
+  it('starts a new conversation from the list without losing the registry', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await mountThreaded(fetchMock, [
+      { id: OTHER_ID, token: OTHER_TOKEN, title: 'Pixel 5 walkthrough', lastTs: 100 },
+      { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
+    ])
+    openPanel()
+    click('.support-thread-btn')
+    ;(document.querySelector('.support-thread-new') as HTMLElement).click()
+    // Greeting back, no active session — the registry is untouched and the
+    // count survives on the bar.
+    expect(document.querySelector('.support-greeting')).not.toBeNull()
+    expect(JSON.parse(localStorage.getItem('rma-support-threads') ?? '[]')).toHaveLength(2)
+    expect(byClass('support-thread-label').textContent).toBe('Conversations')
+    expect(byClass('support-thread-count').textContent).toBe('2')
+  })
+
+  it('drops a dead-bearer thread from the registry on the stale 401 path', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(401, { ok: false, error: 'invalid_token' }))
+    await mountThreaded(fetchMock, [
+      { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
+    ])
+    openPanel()
+    await vi.waitFor(() => {
+      expect(JSON.parse(localStorage.getItem('rma-support-threads') ?? '[]')).toHaveLength(0)
+    })
+  })
+})
