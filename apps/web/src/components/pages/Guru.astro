@@ -72,13 +72,25 @@ const scriptMsgs =
 
       <div id="coin-row" class="panel p-4">
         <label class="block" for="coin-input">{d.guru.coinLabel}</label>
+        {/* Pre-selected crypto option (owner order 2026-12-23): the
+            common-coin chips from the /account rail, with Litecoin
+            PRE-PICKED — matching this page's existing ltc copy — and the
+            input pre-filled. Chips SELECT (unlike /account they never
+            auto-run a checkout: the open amount must be typed first);
+            the input stays the search for every other coin. */}
+        <div id="coin-chips" class="mt-2 flex flex-wrap gap-[0.5rem]">
+          {d.guru.coinChips.map((c) => (
+            <button type="button" class:list={['btn btn-sm', { 'btn-primary': c.ticker === 'ltc' }]} data-coin={c.ticker} aria-pressed={c.ticker === 'ltc' ? 'true' : 'false'}>{c.label}</button>
+          ))}
+        </div>
         <input
           id="coin-input"
-          class="max-w-[12rem]"
+          class="mt-2 max-w-[12rem]"
           type="text"
           inputmode="text"
           autocomplete="off"
           spellcheck="false"
+          value="ltc"
           placeholder="ltc"
         />
         <p class="small faint mb-0">{d.guru.coinHint}</p>

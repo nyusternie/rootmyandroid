@@ -35,6 +35,13 @@ const guru: typeof en = {
   payNote:
     'GURU se compra con cripto desde tu propia cartera — la dirección de depósito y el QR se muestran aquí mismo, y no se cobra nada hasta que la red confirma. (Orden del propietario 2026-12-19: cripto es la única forma de comprar GURU.)',
   coinLabel: 'Moneda',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: 'El ticker de la moneda que enviarás, p. ej. ltc.',
   onRampPre: '¿Nuevo en cripto? Apps de EE. UU. como ',
   onRampCashApp: 'Cash App',

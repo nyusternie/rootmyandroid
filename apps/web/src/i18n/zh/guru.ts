@@ -22,6 +22,13 @@ const guru: typeof en = {
   payNote:
     'GURU 仅支持加密货币购买，从你自己的钱包支付——充值地址和二维码就在本页显示，网络确认前不会产生任何扣费。（2026-12-19 号主裁定：加密货币是购买 GURU 的唯一途径。）',
   coinLabel: '币种',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: '你要发送的代币符号，例如 ltc。',
   onRampPre: '初次接触加密货币？美国的 ',
   onRampCashApp: 'Cash App',

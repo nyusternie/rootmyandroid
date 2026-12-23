@@ -22,6 +22,13 @@ const guru: typeof en = {
   payNote:
     'GURU는 본인 지갑에서 보내는 암호화폐로만 구매할 수 있습니다 — 입금 주소와 QR 코드가 바로 이 페이지에 표시되며, 네트워크가 확인하기 전까지는 아무것도 청구되지 않습니다. (2026-12-19 오너 재정: 암호화폐가 GURU를 구매하는 유일한 방법입니다.)',
   coinLabel: '코인',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: '보내실 코인의 티커, 예: ltc.',
   onRampPre: '암호화폐가 처음이신가요? 미국의 ',
   onRampCashApp: 'Cash App',

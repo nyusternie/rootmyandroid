@@ -32,6 +32,13 @@ const guru = {
   payNote:
     'GURU is bought with crypto from your own wallet — the deposit address and QR render right here, and nothing is charged until the network confirms. (Owner ruling 2026-12-19: crypto is the only way to buy GURU.)',
   coinLabel: 'Coin',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: 'The ticker of the coin you will send, e.g. ltc.',
   onRampPre: 'New to crypto? US apps like ',
   onRampCashApp: 'Cash App',

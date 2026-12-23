@@ -23,6 +23,13 @@ const guru: typeof en = {
   payNote:
     'GURU покупается только за криптовалюту из собственного кошелька — адрес и QR-код показываются прямо здесь, списание происходит только после подтверждения сетью. (Правление владельца от 2026-12-19: криптовалюта — единственный способ покупки GURU.)',
   coinLabel: 'Монета',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: 'Тикер монеты, которую вы отправите, например ltc.',
   onRampPre: 'Впервые с криптовалютой? Американские приложения вроде ',
   onRampCashApp: 'Cash App',

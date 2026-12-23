@@ -34,6 +34,13 @@ const guru: typeof en = {
   payNote:
     'يُشترى GURU بالعملات الرقمية من محفظتك الخاصة — عنوان الإيداع ورمز QR يظهران هنا، ولا يُحصَّل أي شيء قبل أن تؤكد الشبكة. (أمر المالك 2026-12-19: العملات الرقمية هي الطريقة الوحيدة لشراء GURU.)',
   coinLabel: 'العملة',
+  coinChips: [
+    { ticker: 'btc', label: 'Bitcoin (BTC)' },
+    { ticker: 'xmr', label: 'Monero (XMR)' },
+    { ticker: 'zec', label: 'Zcash (ZEC)' },
+    { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+    { ticker: 'ltc', label: 'Litecoin (LTC)' },
+  ],
   coinHint: 'رمز العملة التي سترسلها، مثل ltc.',
   onRampPre: 'جديد على العملات الرقمية؟ تطبيقات أمريكية مثل ',
   onRampCashApp: 'Cash App',

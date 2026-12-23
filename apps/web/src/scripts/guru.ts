@@ -128,6 +128,44 @@ async function buy(): Promise<void> {
 
 // Signed-out visitors see the /account CTA instead of the purchase UI.
 const accountNumber = storedAccountNumber()
+
+/* Pre-selected crypto option (owner order 2026-12-23): the common-coin
+   chips from the /account rail, with Litecoin pre-picked server-side
+   (the input ships value="ltc" + the ltc chip carries btn-primary).
+   Chips here SELECT — unlike /account they never auto-run a checkout,
+   because the open amount must be typed first; the input stays the
+   search for every other coin. The visible selection moves with the
+   pick (btn-primary + aria-pressed). */
+const coinChips = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('#coin-chips [data-coin]'),
+)
+
+function selectCoin(ticker: string): void {
+  coinInput.value = ticker
+  for (const chip of coinChips) {
+    const on = chip.dataset.coin === ticker
+    chip.classList.toggle('btn-primary', on)
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false')
+  }
+  panel.closeDeposit()
+}
+
+coinChips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const ticker = chip.dataset.coin ?? ''
+    if (!/^[a-z0-9]{2,20}$/.test(ticker)) return
+    window.rmaEvent?.('crypto_coin_chip', { coin: ticker })
+    selectCoin(ticker)
+  })
+})
+
+/* The deposit panel clears the moment the coin CHANGES (the /account
+   rule, owner order 2026-12-20): a stale address/amount must never
+   survive a new pick. */
+coinInput.addEventListener('input', () => {
+  panel.closeDeposit()
+})
+
 if (accountNumber) {
   purchase.hidden = false
 } else {
