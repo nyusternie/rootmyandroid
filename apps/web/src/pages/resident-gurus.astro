@@ -21,15 +21,19 @@ const limitsSentence =
 const residents = [
   {
     name: 'Sage',
+    img: '/img/brand/sage.webp',
+    alt: 'Portrait of Sage, the Root My Android Resident Guru — a green robot in a dark navy hoodie',
     oneLiner: '“Hi, I’m Sage — your Root My Android agent.”',
     body:
       'The default Resident. Ask him anything about your phone: whether it can be rooted, what the risks are, what the process looks like on your exact model. He is trained on our own device-ops process and our guides.',
   },
   {
     name: 'The Elder',
+    img: '/img/brand/the-elder.webp',
+    alt: 'Portrait of The Elder, the Root My Android Resident Guru — an elderly green robot woman in a sky-blue knitted shawl',
     oneLiner: 'The senior Resident.',
     body:
-      'When the question runs deep — cross-version quirks, odd boot behavior, the hard cases — The Elder takes it. Pick him in the chat.',
+      'When the question runs deep — cross-version quirks, odd boot behavior, the hard cases — The Elder takes it. Pick her in the chat.',
   },
 ]
 
@@ -116,14 +120,15 @@ const faqSchema = {
 
     <section class="pb-8">
       <h2>Meet the Residents</h2>
-      <div class="grid gap-5 mt-6 min-[720px]:grid-cols-2">
+      <div class="grid items-stretch gap-5 mt-6 min-[720px]:grid-cols-2">
         {residents.map((r) => (
-          <div class="panel">
-            <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">
+          <div class="panel flex flex-col text-center">
+            <img class="mx-auto h-28 w-28 rounded-full border border-line object-cover" src={r.img} alt={r.alt} width="112" height="112" loading="lazy" />
+            <h3 class="mt-3 mb-1 tracking-[0.1em] text-accent">
               {r.name}<span class={liveBadge}>LIVE</span>
             </h3>
             <p class="m-0">{r.oneLiner}</p>
-            <p class="small muted">{r.body}</p>
+            <p class="small muted flex-1">{r.body}</p>
           </div>
         ))}
       </div>
