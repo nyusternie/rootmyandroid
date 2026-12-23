@@ -1,12 +1,15 @@
 ---
-// src/pages/KernelSU.astro — SEO profile page (mock; full version in a future session).
+// src/pages/KernelSU.astro — SEO profile page (full version, 2026-12-23:
+// upgraded from the mock per the admin-lane handoff
+// docs/HANDOFF-2026-12-23-web-kernelsu-page.md — every added fact fetched +
+// verified from KernelSU's official docs 2026-12-23).
 import Profile from '../layouts/Profile.astro'
 ---
 
 <Profile
   packageName="me.weishu.kernelsu"
   title="KernelSU: Kernel-Based Root for Android"
-  description="KernelSU is the leading kernel-based root solution for Android GKI devices. What it is, how it differs from Magisk, and where the official source is."
+  description="KernelSU is the leading kernel-based root solution for Android GKI devices. What it is, what kernel mode buys you, how it differs from Magisk, and where the official source is."
   h1="KernelSU"
   lede="Root that lives inside the Android Linux kernel itself — the leading kernel-based alternative to Magisk's boot-image approach."
   image={{
@@ -36,22 +39,87 @@ import Profile from '../layouts/Profile.astro'
     kernel itself is what grants superuser access to apps, managed through the
     KernelSU manager app.
   </p>
-
-  <h2>What it gives you</h2>
   <p>
-    Superuser (root) access with per-app profiles — including per-app
-    capabilities and mount-namespace rules — plus a module system compatible
-    with many <a href="/Magisk">Magisk</a> modules, so much of the existing
-    module ecosystem carries over.
+    GKI is the Android 12 era's kernel program: devices that <em>launch</em>
+    with Android 12 ship Linux kernel 5.10 or newer, built from a common
+    generic kernel. KernelSU's official support targets GKI 2.0 kernels
+    (5.10+) — devices on GKI 1.0 kernels must compile the kernel themselves.
+    The requirements, in full: an unlocked bootloader and a GKI kernel.
+  </p>
+  <aside class="callout-info mb-6">
+    <p class="callout-kicker">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+        <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
+        <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      </svg>
+      Good to know!
+    </p>
+    <h2 class="mt-0 mb-2">It's the kernel version that decides, not the Android version</h2>
+    <p class="m-0 text-on-tertiary-container">
+      A phone can run Android 13 while its kernel reads <code class="text-on-tertiary-container">android12-5.10</code> — and it's still GKI. As KernelSU's own FAQ puts it:
+      <em>“The kernel version has nothing to do with the Android version. If you need to flash kernel, always use the kernel version; the Android version isn't as important.”</em>
+    </p>
+  </aside>
+
+  <h2>What kernel mode buys you</h2>
+  <p>
+    Because the root logic lives in the kernel, KernelSU exposes kernel
+    interfaces that userspace root never had: think hardware breakpoints on
+    any process, physical-memory access, and syscall interception — all
+    granted per app, with per-app profiles including capabilities and
+    mount-namespace rules.
+  </p>
+  <p>
+    The module system is compatible with many <a href="/Magisk">Magisk</a>
+    modules, and its mounting logic is deliberately not baked into the core:
+    a pluggable metamodule architecture provides it — for example
+    <code>meta-overlayfs</code>, the metamodule that powers systemless
+    <code>/system</code> modifications — so much of the existing module
+    ecosystem carries over while the core stays minimal.
   </p>
 
   <h2>How it differs from Magisk</h2>
   <p>
     Both are systemless in spirit: the operating-system partition stays
     untouched. The difference is where the root logic lives — Magisk injects it
-    during boot from a patched boot image, while KernelSU's lives in the kernel
-    itself, which is why KernelSU only targets GKI-kernel devices.
+    during boot from a patched boot image, while KernelSU's lives in the
+    kernel itself, which is why KernelSU only targets GKI-kernel devices.
   </p>
+  <p>
+    The project frames the relationship itself. From KernelSU's FAQ:
+    <em>“Replacing Magisk isn't our goal. Magisk is already an excellent
+    userspace root solution. KernelSU focuses on exposing kernel interfaces
+    to users instead of supplanting Magisk.”</em>
+  </p>
+
+  <h2>Pre-GKI devices: possible, but you become the kernel maintainer</h2>
+  <p>
+    Can KernelSU run on non-GKI kernels? Yes — the project backports to
+    kernel 4.14 — but there is no prebuilt for pre-GKI phones. Their FAQ
+    states the path plainly: download the kernel source, integrate KernelSU
+    into the source tree, and compile the kernel yourself.
+  </p>
+  <p>
+    Our own house example: the Pixel 5 launched with Android 11's kernel 5.4 —
+    pre-GKI. KernelSU there means pulling the kernel source, integrating,
+    compiling, and flashing the result via the boot image (the Pixel 5 has no
+    separate init_boot partition; the custom kernel rides the boot image).
+  </p>
+  <aside class="callout-warn mb-6">
+    <p class="callout-kicker">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3 L22 20 H2 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+        <line x1="12" y1="9" x2="12" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"></circle>
+      </svg>
+      Warning!
+    </p>
+    <h2 class="mt-0 mb-2">A self-compiled kernel is a permanent chore</h2>
+    <p class="m-0 text-on-warn-container">
+      Every monthly security update means re-merging the updated kernel source, rebuilding, and reflashing — or skipping OTAs and running stale, which is a security hole. The OTA never carries your kernel: a careless update drops root or mismatches the build — the exact bootloop class our guides' “match the build” warning exists for.
+    </p>
+  </aside>
 
   <h2>Before you root</h2>
   <p>
@@ -60,6 +128,11 @@ import Profile from '../layouts/Profile.astro'
     for. Download KernelSU <em>only</em> from the official GitHub page; files
     from unknown sources can be malicious. Knowing your exact device and
     bootloader state is step one — our free <a href="/scan">browser-based scan</a> reports both over USB.
+  </p>
+  <p>
+    Our guides, step-by-step support, and LITE done-for-you rooting walk the
+    <a href="/Magisk">Magisk</a> path; this page describes the kernel-based
+    alternative for GKI devices.
   </p>
   <p>
     <a class="btn btn-primary" href="/scan">Scan your device now — free</a>
