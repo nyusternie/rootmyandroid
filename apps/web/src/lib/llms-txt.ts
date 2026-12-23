@@ -35,7 +35,7 @@ The site is fully static. All dynamic/backend functionality lives in a public RE
 ## For AI agents
 
 - [Root My Android for AI agents](https://rootmyandroid.com/agents): agent integration guide — public REST API and MCP server, no API key, no registration
-- [MCP server endpoint](https://rootmyandroid.com/mcp): Model Context Protocol (JSON-RPC 2.0 over Streamable HTTP); stateless; tools for accounts, subscription plans, crypto checkout, payment status, and human support; a GET request returns the human-readable tool catalog
+- [MCP server endpoint](https://rootmyandroid.com/mcp): Model Context Protocol (JSON-RPC 2.0 over Streamable HTTP); stateless; tools for accounts, subscription plans, crypto checkout, payment status, and support messaging; a GET request returns the human-readable tool catalog
 - [API health](https://rootmyandroid.com/v1/health): REST API liveness check; the public API root is /v1
 
 ## Core pages

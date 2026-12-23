@@ -110,10 +110,11 @@ describe('support widget', () => {
     expect(greeting.classList.contains('support-greeting')).toBe(true)
     // A0: the greeting carries the "Resume a previous chat" entry.
     expect(greeting.textContent).toContain('Resume a previous chat')
-    // The tab row renders for everyone (owner order 2026-12-21); the
-    // anonymous DEFAULT is the human chat, and the header no longer
-    // claims "Anonymous — no sign-in".
-    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(false)
+    // The tab row stays HIDDEN (owner ruling 2026-12-22: the Human
+    // support tab is removed entirely — one surface, the Gurus; the free
+    // customer-service agent lands as the second surface later).
+    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
+    expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
     expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
     expect(byClass('support-sub').textContent).toBe('No sign-in needed')
   })
@@ -434,7 +435,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(byClass('support-agent-card').textContent).toContain('estimated at 0.005 USD')
     expect(byClass('support-agent-card').textContent).toContain('your energy is 0.00 USD')
     const note = [...document.querySelectorAll('.support-note')].find((n) =>
-      n.textContent!.includes('went to the human team'),
+      n.textContent!.includes('was saved to this chat'),
     ) as HTMLElement
     expect(note).toBeDefined()
     expect(note.hidden).toBe(false)
@@ -660,7 +661,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
   })
 
-  it('degrades the Guru UI on a 404 turn (pre-BE-1 backends) and keeps the human chat', async () => {
+  it('degrades the Guru UI on a 404 turn (pre-BE-1 backends) and falls back to the composer (no Human support tab)', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
@@ -679,10 +680,14 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
     })
     expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
-    // The human tab still works.
-    ;([...document.querySelectorAll('.support-tab')].find((b) => b.textContent === 'Human support') as HTMLElement).click()
+    // Owner ruling 2026-12-22: no Human support tab exists at all; the
+    // degraded Guru lane falls back to the composer (the troubleshooting
+    // path — the message lands in the shared thread).
+    expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
+    await vi.waitFor(() => {
+      expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
+    })
     expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
-    expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
   })
 
   it('collapses the picker to Sage-only in AUTOMATED mode (plan-covered, no GURU burn)', async () => {

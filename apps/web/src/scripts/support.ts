@@ -27,7 +27,8 @@
 // its own input + the shared thread; the typed question posts with the
 // confirmed turn. Fresh threads carry the question as the creation message
 // (the create endpoint requires one — api src/lib/support.js missing_body);
-// a cancelled fresh quote says plainly the message went to the human team.
+// a cancelled fresh quote says plainly the message was saved to the chat,
+// no human-team framing (owner ruling 2026-12-22 supersedes the old copy).
 // Unsigned visitors get a real /account path on TAB 1. The launcher icon is
 // SAGE for signed-in visitors; an empty GURU balance
 // (verbatim zero string from the quote wire — never parsed) surfaces the
@@ -312,16 +313,10 @@ newChatLink.type = 'button'
 closedNote.appendChild(newChatLink)
 closedNote.hidden = true
 
-// Human-reply expectation (owner ruling 2026-12-20, admin handoff
-// HANDOFF-2026-12-20-web-tab-description.md ruling 2): human replies can
-// take up to 24 hours and the visitor should return for updates. Every
-// human-chat surface carries it — the signed-in human tab AND the
-// anonymous single-chat panel (the composer is the shared surface, so the
-// note rides the composer's own visibility). Never promises email — only
-// the A2-verified subset gets notified, and this note must stay true for
-// email-less visitors too.
-const humanReplyNote = el('p', 'support-note', 'Human replies can take up to 24 hours — check back here for updates.')
-humanReplyNote.hidden = true
+// [REMOVED per owner ruling 2026-12-22: "REMOVE the Human Support tab
+// ENTIRELY" — humans are the troubleshooting backstop, NEVER a chat
+// option users pick; the 24-hour human-reply promise died with the tab.
+// The old note ("Human replies can take up to 24 hours…") is gone.]
 
 const rateNote = el('p', 'support-note', 'Slow down a little — message not sent. Try again in a minute.')
 rateNote.hidden = true
@@ -439,18 +434,16 @@ codeRow.appendChild(codeBox)
 
 // Tabs (owner ruling 2026-12-19, r.57/68 + the owner's 1(a); tab label
 // renamed by owner ruling 2026-12-20 — admin handoff
-// HANDOFF-2026-12-20-web-tab-description.md): signed-in visitors get
-// TAB 1 = the Resident Gurus (the PRIMARY interface) and TAB 2 = the
-// human support chat; anonymous visitors see exactly today's single-chat
-// panel — the tab row does not render without a stored account number.
+// HANDOFF-2026-12-20-web-tab-description.md; SUPERSEDED by owner ruling
+// 2026-12-22: the Human support TAB is REMOVED ENTIRELY — the Gurus are
+// the surface; humans are the troubleshooting backstop, never a chat
+// option. The tab row stays hidden until the free customer-service agent
+// lands as the second surface.)
 const tabRow = el('div', 'support-tabs')
 tabRow.hidden = true
 const agentTabBtn = el('button', 'support-tab', 'Resident Gurus')
 agentTabBtn.type = 'button'
-const humanTabBtn = el('button', 'support-tab', 'Human support')
-humanTabBtn.type = 'button'
 tabRow.appendChild(agentTabBtn)
-tabRow.appendChild(humanTabBtn)
 
 // ---- Conversation switcher (owner ruling 2026-12-22): users with -----
 // ---- Resident-Guru access keep MULTIPLE conversations and switch -----
@@ -580,7 +573,6 @@ view.appendChild(nudgeCard)
 view.appendChild(verifyCard)
 view.appendChild(agentCard)
 view.appendChild(consentCard)
-view.appendChild(humanReplyNote)
 view.appendChild(composer)
 view.appendChild(agentInputRow)
 view.appendChild(codeRow)
@@ -853,13 +845,15 @@ function syncStatus(status: string | undefined) {
 function setTab(tab: 'agent' | 'human') {
   activeTab = tab
   agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
-  humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
   agentCard.hidden = tab !== 'agent'
   agentPick.hidden = !signedIn
   agentSignInCard.hidden = signedIn
   agentInputRow.hidden = tab !== 'agent' || !signedIn
-  composer.hidden = tab !== 'human' && signedIn
-  humanReplyNote.hidden = tab !== 'human' && signedIn
+  // Owner ruling 2026-12-22 (Human-support-tab removal): the composer is
+  // the unsigned visitor's input into the shared thread; for signed-in
+  // visitors it also becomes the fallback input when the Guru lane itself
+  // degrades (404) — the troubleshooting path, not a peer support option.
+  composer.hidden = tab !== 'human' && signedIn && guruSupported
   // The switcher lives on the Resident Gurus tab only (owner ruling
   // 2026-12-22) — the human tab keeps its single-active-thread surface.
   threadBar.hidden = tab !== 'agent'
@@ -945,8 +939,11 @@ function refreshAgentPick() {
   if (session && agentBalanceZero && !automated) {
     // Owner order 2026-12-21: an empty GURU energy surfaces the /guru
     // top-up CTA proactively (crypto is the only top-up rail there).
+    // Owner ruling 2026-12-22: NO human-support pointing — humans are the
+    // troubleshooting backstop, never a chat option; the questions are
+    // saved to the thread.
     agentPickNote.textContent =
-      'Your GURU energy is empty — top up on /guru, then ask the Gurus here. Human support stays free on the other tab.'
+      'Your GURU energy is empty — top up on /guru, then ask the Gurus here. Your questions are saved to this chat in the meantime.'
     agentPickNote.hidden = false
     agentTopUp.hidden = false
     return
@@ -1499,6 +1496,12 @@ function renderPendingGuru(pg: PendingGuru | null) {
 function guruCapabilityLost() {
   if (!guruSupported) return
   guruSupported = false
+  // Owner ruling 2026-12-22: with the Human support tab gone, a degraded
+  // Guru lane (404, pre-BE-1 backends) falls back to the composer for
+  // signed-in visitors too — the message lands in the thread where the
+  // team troubleshoots. That is the ONLY human path: when something
+  // breaks, never a peer chat option.
+  if (signedIn) composer.hidden = false
   refreshAgentPick()
 }
 
@@ -1543,7 +1546,7 @@ function hideAgentCard() {
 function showAgentWentToTeamNote() {
   agentTabCreated = false
   agentCancelNote.textContent =
-    'Your question went to the human team — they reply here. Continue on the Human support tab anytime.'
+    'Your question was saved to this chat — no charge. Ask our Resident Gurus anytime for instant answers.'
   agentCancelNote.hidden = false
 }
 
@@ -2034,9 +2037,6 @@ agentSendBtn.addEventListener('click', () => {
 agentTabBtn.addEventListener('click', () => {
   setTab('agent')
 })
-humanTabBtn.addEventListener('click', () => {
-  setTab('human')
-})
 consentSend.addEventListener('click', () => {
   if (pendingConsentBody) void send({ consentGiven: true })
 })
@@ -2128,12 +2128,14 @@ if (resumeLinkToken) {
 
 // Tabs (r.57/68 + 1(a), extended 2026-12-21): the tab row renders for
 // EVERYONE; signed-in visitors start on the AGENT tab (the primary
-// interface), unsigned visitors keep the anonymous human chat as their
+// interface), unsigned visitors keep the anonymous composer chat as their
 // default. The launcher icon + header follow the sign-in state (owner
 // orders 2026-12-21, twice corrected same day): SAGE for signed-in
 // visitors — the Residents are available to them; the chat bubble
-// otherwise.
-tabRow.hidden = false
+// otherwise. Owner ruling 2026-12-22: the tab row stays HIDDEN — the
+// Human support tab is removed entirely; one surface until the free
+// customer-service agent lands.
+tabRow.hidden = true
 if (signedIn) {
   setTab('agent')
 } else {
