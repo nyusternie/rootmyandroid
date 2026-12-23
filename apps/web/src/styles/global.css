@@ -475,7 +475,11 @@ html[data-theme='light'] {
     @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-warn;
   }
   .panel + .panel {
-    @apply mt-[1.25rem];
+    /* The inter-section spacing standard (owner order 2026-12-23: the
+       guide gaps tripled + "that spacing across ALL our public
+       documentation") — adjacent stacked panels breathe at the same
+       1.5rem as the guide's section boundaries. Was 1.25rem. */
+    @apply mt-6;
   }
 
   /* Pricing tier mark — the inline Guardian SVGs (shield + halos, drawn on
