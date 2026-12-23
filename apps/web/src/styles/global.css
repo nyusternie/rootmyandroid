@@ -536,7 +536,11 @@ html[data-theme='light'] {
   input[type='number']::placeholder,
   input[type='password']::placeholder,
   textarea::placeholder {
-    @apply text-faint;
+    /* @apply text-faint did not emit for pseudo-element selectors in this
+       Tailwind v4 setup (measured: the rule vanished from the built CSS
+       twice); the raw token reference emits reliably and keeps the
+       r.14 ladder authoritative. */
+    color: var(--color-faint);
   }
   /* Native select styled like the text inputs (device picker on /terminal). */
   select {
