@@ -409,6 +409,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
         body: 'Unlock my bootloader?',
         email: undefined,
         account_number: undefined,
+        agent_lane: true, // the Gurus' picker lane opts out of auto-Hazel
       })
     })
     // The A0 save-code card rode the creation; the question renders in the
@@ -495,7 +496,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     const guruPost = callsOf(fetchMock).find(
       ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
     )!
-    expect(bodyOf(msgPost[1])).toEqual({ body: 'Why is my bootloader locked?' })
+    expect(bodyOf(msgPost[1])).toEqual({ body: 'Why is my bootloader locked?', agent_lane: true })
     expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
     expect(callsOf(fetchMock).indexOf(msgPost)).toBeLessThan(callsOf(fetchMock).indexOf(guruPost))
     // The held question is consumed after the turn.
@@ -549,7 +550,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
     expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
-    expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(2)
+    expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(3) // Sage + The Elder + Hazel (free)
     // Side by side (owner order 2026-12-21): both cards share the row.
     const row = byClass('support-agent-pick-row')
     const cards = document.querySelectorAll('.support-agent-pick-btn')
@@ -618,7 +619,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/messages`) && i?.method === 'POST',
     )
     expect(msgPost).toBeDefined()
-    expect(bodyOf(msgPost?.[1])).toEqual({ body: 'How do I unlock the bootloader?' })
+    expect(bodyOf(msgPost?.[1])).toEqual({ body: 'How do I unlock the bootloader?', agent_lane: true })
     expect(callsOf(fetchMock).indexOf(msgPost!)).toBeLessThan(callsOf(fetchMock).indexOf(guruCall!))
 
     // Complete: the receipt renders the charge string verbatim, and the
@@ -722,6 +723,34 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     })
     // The plan-covered note stays (owner-ruled r.85 display).
     expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
+  })
+
+  it('renders the Hazel card (free) beside the Gurus and a Hazel pick fires the free turn — no quote, no GURU', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
+        return jsonResponse(202, { ok: true, agent: 'hazel', mode: 'free', status: 'pending', pending_guru: { guru: 'hazel', name: 'Hazel', submitted_ts: 1 } })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+    const hazel = [...document.querySelectorAll('.support-agent-pick-btn')].find(
+      (b) => b.textContent === 'Hazelfree',
+    ) as HTMLElement
+    expect(hazel).toBeDefined()
+    hazel.click()
+    expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Hazel')
+    typeInto(q('textarea.support-agent-input'), 'what plans do you offer?')
+    click('button.support-agent-send')
+    await vi.waitFor(() => {
+      const guruPost = callsOf(fetchMock).find(
+        ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
+      )
+      expect(guruPost).toBeDefined()
+      expect(bodyOf(guruPost?.[1])).toEqual({ guru: 'hazel', account_number: ACCOUNT })
+    })
   })
 })
 
@@ -981,5 +1010,32 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
     expect(agentSend.textContent).toBe('Ask Sage')
     typeInto(q('textarea.support-agent-input'), 'fresh thread question')
     expect((agentSend as HTMLButtonElement).disabled).toBe(false)
+  })
+})
+
+describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 2026-12-23)', () => {
+  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
+        return jsonResponse(201, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+    // Unsigned mount: the composer is the input; its sends create the
+    // thread. freshMount clears storage — no account, no session.
+    await freshMount(fetchMock)
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+    typeInto(q('textarea.support-composer-input'), 'where is my account number?')
+    click('button.support-send:not(.support-agent-send)')
+    await vi.waitFor(() => {
+      const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
+      expect(create).toBeDefined()
+      expect(bodyOf(create?.[1])).toEqual({ mode: 'realtime', body: 'where is my account number?' })
+    })
   })
 })

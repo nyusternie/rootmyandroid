@@ -85,7 +85,7 @@ interface GuruMeta {
   cachedShare: number | null
 }
 
-type Author = 'visitor' | 'team' | 'sage' | 'elder'
+type Author = 'visitor' | 'team' | 'sage' | 'elder' | 'hazel'
 
 interface SupportMessage {
   id: number
@@ -111,9 +111,12 @@ function authorOf(msg: SupportMessage): Author {
 const MAX_BODY_CHARS = 48000 // mirrors src/lib/support.js (raised 2026-11-08, handoff §4.1-E)
 const CONSENT_PREVIEW_CHARS = 2000 // longer bodies get the payload-preview + consent card (§3 step 5)
 const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // 16-digit account number (digits only after stripping spaces)
-const GURU_AVATARS: Record<'sage' | 'elder', { src: string; mono: string }> = {
+const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { src: string; mono: string }> = {
   sage: { src: '/img/brand/sage.webp', mono: 'S' },
   elder: { src: '/img/brand/the-elder.webp', mono: 'E' },
+  // HAZEL (owner ruling 2026-12-23) — the free CS agent; the image asset
+  // lands later, the onerror fallback shows the monogram until then.
+  hazel: { src: '/img/brand/hazel.webp', mono: 'H' },
 }
 const STORAGE_KEY = 'rma-support'
 const PILL_KEY = 'rma-support-pill'
@@ -497,13 +500,20 @@ const sageCardBtn = el('button', 'support-agent-pick-btn')
 sageCardBtn.type = 'button'
 const elderCardBtn = el('button', 'support-agent-pick-btn')
 elderCardBtn.type = 'button'
+// HAZEL — the FREE customer-service agent (owner ruling 2026-12-23): the
+// third card, always visible (AUTOMATED collapses only The Elder).
+const hazelCardBtn = el('button', 'support-agent-pick-btn')
+hazelCardBtn.type = 'button'
 const agentPickRow = el('div', 'support-agent-pick-row')
 sageCardBtn.innerHTML =
   '<img src="/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong></span>'
 elderCardBtn.innerHTML =
   '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong></span>'
+hazelCardBtn.innerHTML =
+  '<img src="/img/brand/hazel.webp" alt="" width="40" height="40" loading="lazy" onerror="this.remove()"><span><strong>Hazel</strong><em>free</em></span>'
 agentPickRow.appendChild(sageCardBtn)
 agentPickRow.appendChild(elderCardBtn)
+agentPickRow.appendChild(hazelCardBtn)
 agentPick.appendChild(agentPickRow)
 // (The per-turn quote card is GONE — owner ruling 2026-12-22: no
 // confirmation gate before engagements; the header balance + each
@@ -634,7 +644,7 @@ let agentModeProbedFor: string | null = null
 const signedIn = storedAccountNumber() !== undefined
 let pendingAgentBody: string | null = null // TAB-1 question held for the confirmed turn
 let agentTabCreated = false // fresh thread created via the TAB-1 send (create-with-body)
-let agentPicked: 'sage' | 'elder' | null = null // the owner's pick-then-ask flow (2026-12-21): cards select, Send runs
+let agentPicked: 'sage' | 'elder' | 'hazel' | null = null // the owner's pick-then-ask flow (2026-12-21): cards select, Send runs
 // Energy display (owner ruling 2026-12-22: the balance rides the chat
 // header — the user self-monitors; no per-turn confirmation gate;
 // 2026-12-23 branding: the display term is GURU energy — Guru⚡, the
@@ -693,7 +703,7 @@ function showGreeting() {
   greetingEl = el(
     'div',
     'support-msg support-msg-system support-greeting',
-    'Hi! Ask us anything about rooting, your account, or payments — no sign-in, no email needed.',
+    'Hi! Ask us anything about rooting, your account, or payments — no sign-in, no email needed. Hazel, our free support agent, answers here instantly.',
   )
   greetingEl.appendChild(resumeLink) // A0: recovery entry rides the greeting (handoff §2)
   messagesEl.appendChild(greetingEl)
@@ -701,7 +711,7 @@ function showGreeting() {
 
 // Avatar + name/marker row above Guru bubbles. The image hides itself on
 // error (asset not deployed yet) leaving the monogram tile as fallback.
-function guruHead(author: 'sage' | 'elder', name: 'Sage' | 'The Elder') {
+function guruHead(author: 'sage' | 'elder' | 'hazel', name: 'Sage' | 'The Elder' | 'Hazel') {
   const head = el('div', 'support-msg-head')
   const avatar = el('span', `support-avatar support-avatar-${author}`, GURU_AVATARS[author].mono)
   const img = el('img') as HTMLImageElement
@@ -714,7 +724,7 @@ function guruHead(author: 'sage' | 'elder', name: 'Sage' | 'The Elder') {
   avatar.appendChild(img)
   head.appendChild(avatar)
   head.appendChild(el('span', 'support-msg-label', name))
-  head.appendChild(el('span', 'support-msg-tag', author === 'sage' ? 'standard' : 'premium'))
+  head.appendChild(el('span', 'support-msg-tag', author === 'sage' ? 'standard' : author === 'hazel' ? 'free' : 'premium'))
   return head
 }
 
@@ -750,22 +760,26 @@ function renderMessage(msg: SupportMessage) {
     )
   }
   const row = el('div', `support-msg support-msg-${author}`)
-  if (author === 'sage' || author === 'elder') {
-    row.appendChild(guruHead(author, msg.guru?.name ?? (author === 'sage' ? 'Sage' : 'The Elder')))
+  if (author === 'sage' || author === 'elder' || author === 'hazel') {
+    row.appendChild(
+      guruHead(author, msg.guru?.name ?? (author === 'sage' ? 'Sage' : author === 'hazel' ? 'Hazel' : 'The Elder')),
+    )
   }
   const bubble = el('div', 'support-msg-body', msg.body)
   row.appendChild(bubble)
   // Failed Guru turn: apology + free retry + human-path offer; failed paid
   // turns are NOT charged (§3.1). The retry re-POSTs .../guru — no new
   // visitor message, no double charge (§4.1-D).
-  if ((author === 'sage' || author === 'elder') && msg.guru?.status === 'failed') {
+  if ((author === 'sage' || author === 'elder' || author === 'hazel') && msg.guru?.status === 'failed') {
     row.appendChild(
       el(
         'p',
         'support-msg-failed-note',
         author === 'sage'
           ? 'Sage could not answer that turn.'
-          : 'The Elder could not answer that turn — you were not charged.',
+          : author === 'hazel'
+            ? 'Hazel could not answer that one — try again.'
+            : 'The Elder could not answer that turn — you were not charged.',
       ),
     )
     const retryRow = el('div', 'support-retry-row')
@@ -883,7 +897,7 @@ const AGENT_SEND_ICON =
 // "Ask The Elder". No instruction sentence needed.
 function syncAgentSendLabel() {
   if (agentPicked) {
-    const name = agentPicked === 'sage' ? 'Sage' : 'The Elder'
+    const name = agentPicked === 'sage' ? 'Sage' : agentPicked === 'hazel' ? 'Hazel' : 'The Elder'
     agentSendBtn.textContent = `Ask ${name}`
     agentSendBtn.setAttribute('aria-label', `Ask ${name}`)
   } else {
@@ -895,11 +909,12 @@ function syncAgentSendLabel() {
 // Pick-then-ask (owner order 2026-12-21): a Guru card tap SELECTS — no
 // network, no billing — and focuses the question box. The Send button
 // triggers the quote; the quote card is the consent gate (r.56).
-function selectAgent(agent: 'sage' | 'elder') {
+function selectAgent(agent: 'sage' | 'elder' | 'hazel') {
   if (agentBusy || pendingGuru !== null) return
   agentPicked = agent
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'elder')
+  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'hazel')
   syncAgentSendLabel()
   refreshAgentPick()
   agentInput.focus()
@@ -1553,7 +1568,7 @@ function showAgentWentToTeamNote() {
 // (the create endpoint requires one — api support.js missing_body). The
 // never-charging quote wire remains the SILENT source for the balance
 // display, the r.85 AUTOMATED collapse and the zero-balance CTA.
-async function askAgent(agent: 'sage' | 'elder') {
+async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
   if (agentBusy) return
   const accountNumber = storedAccountNumber()
   if (!accountNumber) return
@@ -1579,6 +1594,9 @@ async function askAgent(agent: 'sage' | 'elder') {
             body,
             email: undefined,
             accountNumber: undefined,
+            // The agent lane opts out of the free Hazel auto-respond
+            // (owner ruling 2026-12-23) — the picker's own turn answers.
+            agentLane: true,
           }),
         )
         conv = { id: String(data.conversation_id), token: String(data.token) }
@@ -1626,7 +1644,7 @@ async function askAgent(agent: 'sage' | 'elder') {
     }
     if (pendingAgentBody) {
       await unwrap(
-        postSupportMessage({ conversationId: conv.id, token: conv.token, body: pendingAgentBody }),
+        postSupportMessage({ conversationId: conv.id, token: conv.token, body: pendingAgentBody, agentLane: true }),
       )
       pendingAgentBody = null
       agentInput.value = ''
@@ -1669,7 +1687,7 @@ function storedAccountNumber(): string | undefined {
 
 // Failed-turn retry (owner ruling 2026-11-08): a re-POST replaces the
 // failed job — no new visitor message, no double charge (§4.1-D).
-async function retryGuru(author: 'sage' | 'elder', btn: HTMLButtonElement) {
+async function retryGuru(author: 'sage' | 'elder' | 'hazel', btn: HTMLButtonElement) {
   if (!session || agentBusy) return
   const accountNumber = storedAccountNumber()
   if (!accountNumber) return
@@ -1810,6 +1828,7 @@ function switchThread(id: string) {
   // pick — AFTER the per-thread state resets so it computes fresh.
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
+  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'hazel')
   syncAgentSendLabel()
   agentInput.value = ''
   refreshAgentPick()
@@ -1852,6 +1871,7 @@ function startNewChat() {
   // in the picked state, ready for the first question.
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
+  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'hazel')
   syncAgentSendLabel()
   refreshAgentPick()
   agentInput.value = ''
@@ -1886,12 +1906,16 @@ async function send(opts?: { consentGiven?: boolean }) {
     let createdNew = false
     if (!session) {
       // First message creates the conversation — always anonymous realtime.
+      // agentLane: undefined (explicit) — the composer lane; the field
+      // stays OFF the wire (JSON drops undefined) so the server's free
+      // Hazel auto-respond fires (owner ruling 2026-12-23).
       const data = await unwrap(
         createSupportConversation({
           mode: 'realtime',
           body,
           email: undefined,
           accountNumber: undefined,
+          agentLane: undefined,
         }),
       )
       session = {
@@ -1910,7 +1934,7 @@ async function send(opts?: { consentGiven?: boolean }) {
       window.rmaEvent?.('support_start', { mode: 'realtime' })
       createdNew = true
     } else {
-      await unwrap(postSupportMessage({ conversationId: session.id, token: session.token, body }))
+      await unwrap(postSupportMessage({ conversationId: session.id, token: session.token, body, agentLane: undefined }))
     }
     composerInput.value = ''
     await poll(lastMessageId || undefined)
@@ -2027,6 +2051,9 @@ threadNewBtn.addEventListener('click', () => {
 })
 sageCardBtn.addEventListener('click', () => {
   selectAgent('sage')
+})
+hazelCardBtn.addEventListener('click', () => {
+  selectAgent('hazel')
 })
 elderCardBtn.addEventListener('click', () => {
   selectAgent('elder')

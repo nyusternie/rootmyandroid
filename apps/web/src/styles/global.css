@@ -899,7 +899,8 @@ html[data-theme='light'] {
     @apply border border-line bg-raise text-ink;
   }
   .support-msg-sage,
-  .support-msg-elder {
+  .support-msg-elder,
+  .support-msg-hazel {
     @apply self-start;
   }
   .support-msg-sage .support-msg-body {
@@ -907,6 +908,11 @@ html[data-theme='light'] {
   }
   .support-msg-elder .support-msg-body {
     @apply border border-accent/45 bg-accent/12 text-ink;
+  }
+  /* HAZEL — the free CS agent (owner ruling 2026-12-23): the warm
+     amber lane. */
+  .support-msg-hazel .support-msg-body {
+    @apply border border-amber-500/45 bg-amber-500/10 text-ink;
   }
   .support-msg-head {
     @apply mb-[0.2rem] flex items-center gap-[0.4rem];

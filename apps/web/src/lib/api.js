@@ -305,10 +305,13 @@ export function listAudits({ accountNumber, auditType }) {
 // with its first message. `email` is required iff mode='message' (stored
 // unverified); `accountNumber` is optional and format-checked only.
 // Undefined fields are dropped by JSON.stringify.
-export function createSupportConversation({ mode, body, email, accountNumber }) {
+export function createSupportConversation({ mode, body, email, accountNumber, agentLane }) {
   return request('/support/conversations', {
     method: 'POST',
-    body: { mode, body, email, account_number: accountNumber },
+    // agent_lane: true = the Gurus' picker flow — opts out of the free
+    // Hazel auto-respond (owner ruling 2026-12-23) so an agent pick
+    // never double-answers.
+    body: { mode, body, email, account_number: accountNumber, agent_lane: agentLane },
   })
 }
 
@@ -323,10 +326,10 @@ export function getSupportMessages({ conversationId, token, after }) {
 }
 
 // POST /support/conversations/{id}/messages — visitor follow-up message.
-export function postSupportMessage({ conversationId, token, body }) {
+export function postSupportMessage({ conversationId, token, body, agentLane }) {
   return request(
     `/support/conversations/${encodeURIComponent(conversationId)}/messages`,
-    { method: 'POST', headers: { 'x-support-token': token }, body: { body } }
+    { method: 'POST', headers: { 'x-support-token': token }, body: { body, agent_lane: agentLane } }
   )
 }
 
