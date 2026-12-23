@@ -849,11 +849,12 @@ function setTab(tab: 'agent' | 'human') {
   agentPick.hidden = !signedIn
   agentSignInCard.hidden = signedIn
   agentInputRow.hidden = tab !== 'agent' || !signedIn
-  // Owner ruling 2026-12-22 (Human-support-tab removal): the composer is
-  // the unsigned visitor's input into the shared thread; for signed-in
-  // visitors it also becomes the fallback input when the Guru lane itself
-  // degrades (404) — the troubleshooting path, not a peer support option.
-  composer.hidden = tab !== 'human' && signedIn && guruSupported
+  // Owner ruling 2026-12-23 (amending the tab removal): the composer is
+  // the unsigned visitor's input — NOT a fallback. No surface ever routes
+  // to humans; humans MONITOR all chats silently and intervene at their
+  // own discretion. The composer becomes the free CS agent's lane
+  // (auto-respond) when it ships.
+  composer.hidden = tab !== 'human' && signedIn
   // The switcher lives on the Resident Gurus tab only (owner ruling
   // 2026-12-22) — the human tab keeps its single-active-thread surface.
   threadBar.hidden = tab !== 'agent'
@@ -1496,12 +1497,6 @@ function renderPendingGuru(pg: PendingGuru | null) {
 function guruCapabilityLost() {
   if (!guruSupported) return
   guruSupported = false
-  // Owner ruling 2026-12-22: with the Human support tab gone, a degraded
-  // Guru lane (404, pre-BE-1 backends) falls back to the composer for
-  // signed-in visitors too — the message lands in the thread where the
-  // team troubleshoots. That is the ONLY human path: when something
-  // breaks, never a peer chat option.
-  if (signedIn) composer.hidden = false
   refreshAgentPick()
 }
 

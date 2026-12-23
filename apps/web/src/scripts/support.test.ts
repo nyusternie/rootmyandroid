@@ -664,7 +664,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(bodyOf(guruPost[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
   })
 
-  it('degrades the Guru UI on a 404 turn (pre-BE-1 backends) and falls back to the composer (no Human support tab)', async () => {
+  it('degrades the Guru UI on a 404 turn (pre-BE-1 backends) with NO fallback surface (owner ruling 2026-12-23)', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url.endsWith(`/conversations/${CONV_ID}/guru`) && init?.method === 'POST') {
@@ -683,13 +683,14 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
     })
     expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
-    // Owner ruling 2026-12-22: no Human support tab exists at all; the
-    // degraded Guru lane falls back to the composer (the troubleshooting
-    // path — the message lands in the shared thread).
+    // Owner ruling 2026-12-23: no Human support tab, no fallback to
+    // humans anywhere — humans monitor silently. A signed-in visitor on a
+    // degraded Guru lane sees the unavailable note and NO composer.
     expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
-    await vi.waitFor(() => {
-      expect((q('textarea.support-composer-input') as HTMLTextAreaElement).hidden).toBe(false)
-    })
+    expect(byClass('support-agent-card').textContent).toContain('The AI agents are unavailable right now.')
+    // The composer CONTAINER is what hides (the shared class means the
+    // textarea alone never carries the flag) — assert the container.
+    expect((q('textarea.support-composer-input') as HTMLElement).closest('div.support-composer')!.hidden).toBe(true)
     expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
   })
 
