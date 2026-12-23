@@ -690,7 +690,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect(byClass('support-agent-card').textContent).toContain('The AI agents are unavailable right now.')
     // The composer CONTAINER is what hides (the shared class means the
     // textarea alone never carries the flag) — assert the container.
-    expect((q('textarea.support-composer-input') as HTMLElement).closest('div.support-composer')!.hidden).toBe(true)
+    expect(((q('textarea.support-composer-input') as HTMLElement).closest('div.support-composer') as HTMLElement)!.hidden).toBe(true)
     expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
   })
 
