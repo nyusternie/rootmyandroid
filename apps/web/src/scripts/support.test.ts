@@ -895,6 +895,41 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
     expect(byClass('support-thread-count').textContent).toBe('2')
   })
 
+  it('RESTORES the Guru picker on a new conversation and on every thread switch (owner bug report 2026-12-23: new conversations had NO Guru cards — nothing to select)', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await mountThreaded(fetchMock, [
+      { id: OTHER_ID, token: OTHER_TOKEN, title: 'Pixel 5 walkthrough', lastTs: 100 },
+      { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
+    ])
+    openPanel()
+    const cards = () => document.querySelectorAll('.support-agent-pick-btn')
+    expect(cards().length).toBeGreaterThan(0)
+    // A turn fired on the active thread hides the picker (the post-turn
+    // de-clutter rule) — simulate the state askAgent leaves behind.
+    ;(document.querySelector('.support-guru-card') as HTMLElement).hidden = true
+    // New conversation: the picker MUST come back — visible + clickable.
+    click('.support-thread-btn')
+    ;(document.querySelector('.support-thread-new') as HTMLElement).click()
+    const freshCard = document.querySelector('.support-guru-card') as HTMLElement
+    expect(freshCard.hidden).toBe(false)
+    const sageCard = cards()[0] as HTMLButtonElement
+    expect(sageCard.disabled).toBe(false)
+    sageCard.click()
+    typeInto(q('textarea.support-agent-input'), 'how do i root my phone?')
+    const send = q('button.support-agent-send') as HTMLButtonElement
+    expect(send.textContent).toBe('Ask Sage')
+    expect(send.disabled).toBe(false)
+    // Thread switch: the picker is available there too.
+    click('.support-thread-btn')
+    ;(document.querySelectorAll('.support-thread-row')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(
+        callsOf(fetchMock).some(([u]) => String(u).endsWith(`/conversations/${OTHER_ID}/messages`)),
+      ).toBe(true)
+    })
+    expect((document.querySelector('.support-guru-card') as HTMLElement).hidden).toBe(false)
+  })
+
   it('drops a dead-bearer thread from the registry on the stale 401 path', async () => {
     const fetchMock = vi.fn(async () => jsonResponse(401, { ok: false, error: 'invalid_token' }))
     await mountThreaded(fetchMock, [

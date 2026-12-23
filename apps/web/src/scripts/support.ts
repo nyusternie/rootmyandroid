@@ -620,6 +620,10 @@ let lastMessageId = 0
 let lastVisitorTs = 0 // ts of newest own message — drives the email nudge
 let hasTeamMessage = false // TEAM turns only — Guru turns never suppress the email nudge (ruling 2026-11-08)
 let conversationStatus: 'open' | 'closed' = 'open'
+// The tab setTab last armed — new-chat/switch resets re-apply the
+// picker visibility the tab owns (the fix for the picker never coming
+// back on a fresh conversation, owner bug report 2026-12-23).
+let activeTab: 'agent' | 'human' = 'agent'
 let transparencyShown = false // the first-Sage-turn transparency note (§3 step 2)
 let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
@@ -845,6 +849,7 @@ function syncStatus(status: string | undefined) {
 // tab, the human composer on the human tab; unsigned visitors get the
 // agent tab too, with the /account sign-in card instead of the picker.
 function setTab(tab: 'agent' | 'human') {
+  activeTab = tab
   agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
   humanTabBtn.className = tab === 'human' ? 'support-tab support-tab-active' : 'support-tab'
   agentCard.hidden = tab !== 'agent'
@@ -1784,7 +1789,10 @@ function switchThread(id: string) {
   downNote.hidden = true
   sendError.hidden = true
   agentCancelNote.hidden = true
-  hideAgentCard()
+  // Every thread entry RESTORES the picker (owner bug report 2026-12-23:
+  // hideAgentCard() on the switch left threads with NO Guru cards —
+  // nothing to select). Tab-aware: the human tab keeps its own surface.
+  agentCard.hidden = activeTab !== 'agent'
   hideConsent()
   pendingAgentBody = null
   agentTabCreated = false
@@ -1792,9 +1800,9 @@ function switchThread(id: string) {
   conversationStatus = 'open'
   // The picked Guru is the visitor's STICKY choice (owner bug report
   // 2026-12-23: resetting it on every switch left the Send button
-  // disabled on all conversations — the plane icon IS the unpicked state).
-  // Re-sync the card highlight + label + button state to the pick —
-  // AFTER the per-thread state resets so the button computes fresh.
+  // disabled on all conversations — the plane icon IS the unpicked
+  // state). Re-sync the card highlight + label + button state to the
+  // pick — AFTER the per-thread state resets so it computes fresh.
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
   syncAgentSendLabel()
@@ -1826,7 +1834,11 @@ function startNewChat() {
   conversationStatus = 'open'
   transparencyShown = false
   pendingGuru = null
-  hideAgentCard()
+  // A fresh conversation RESTORES the picker (owner bug report 2026-12-23:
+  // hideAgentCard() here left new conversations with NO Guru cards —
+  // nothing to select; the greeting state's contract is pick + type +
+  // send). Tab-aware: the human tab keeps its own surface.
+  agentCard.hidden = activeTab !== 'agent'
   hideConsent()
   pendingAgentBody = null
   agentTabCreated = false
