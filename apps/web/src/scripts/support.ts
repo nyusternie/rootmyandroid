@@ -1788,13 +1788,18 @@ function switchThread(id: string) {
   hideConsent()
   pendingAgentBody = null
   agentTabCreated = false
-  agentPicked = null
-  sageCardBtn.classList.remove('support-agent-pick-btn-active')
-  elderCardBtn.classList.remove('support-agent-pick-btn-active')
-  syncAgentSendLabel()
-  agentInput.value = ''
   pendingGuru = null
   conversationStatus = 'open'
+  // The picked Guru is the visitor's STICKY choice (owner bug report
+  // 2026-12-23: resetting it on every switch left the Send button
+  // disabled on all conversations — the plane icon IS the unpicked state).
+  // Re-sync the card highlight + label + button state to the pick —
+  // AFTER the per-thread state resets so the button computes fresh.
+  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
+  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
+  syncAgentSendLabel()
+  agentInput.value = ''
+  refreshAgentPick()
   composerInput.disabled = false
   sendBtn.disabled = true
   syncThreadButton()
@@ -1825,11 +1830,14 @@ function startNewChat() {
   hideConsent()
   pendingAgentBody = null
   agentTabCreated = false
-  agentPicked = null
-  agentInput.value = ''
-  sageCardBtn.classList.remove('support-agent-pick-btn-active')
-  elderCardBtn.classList.remove('support-agent-pick-btn-active')
+  // Keep the picked Guru (the sticky-choice fix, 2026-12-23): a new
+  // conversation inherits the visitor's Guru — the Send button stays
+  // in the picked state, ready for the first question.
+  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
+  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
   syncAgentSendLabel()
+  refreshAgentPick()
+  agentInput.value = ''
   agentCancelNote.hidden = true
   staleNote.hidden = true
   closedNote.hidden = true

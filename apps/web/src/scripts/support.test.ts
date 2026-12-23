@@ -905,4 +905,37 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
       expect(JSON.parse(localStorage.getItem('rma-support-threads') ?? '[]')).toHaveLength(0)
     })
   })
+  it('keeps the picked Guru across thread switches and new conversations (owner bug report 2026-12-23: the Send button was disabled on every switch)', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await mountThreaded(fetchMock, [
+      { id: OTHER_ID, token: OTHER_TOKEN, title: 'Pixel 5 walkthrough', lastTs: 100 },
+      { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
+    ])
+    openPanel()
+    // Pick Sage, type a question — the Send button is the picked state.
+    byClass('support-agent-pick-btn').click()
+    typeInto(q('textarea.support-agent-input'), 'next question')
+    const agentSend = q('button.support-agent-send')
+    expect(agentSend.textContent).toBe('Ask Sage')
+    expect((agentSend as HTMLButtonElement).disabled).toBe(false)
+    // Switch threads: the pick SURVIVES — the button still reads "Ask
+    // Sage" and re-enables on typing (no plane-icon re-pick required).
+    click('.support-thread-btn')
+    ;(document.querySelectorAll('.support-thread-row')[0] as HTMLElement).click()
+    await vi.waitFor(() => {
+      expect(
+        callsOf(fetchMock).some(([u]) => String(u).endsWith(`/conversations/${OTHER_ID}/messages`)),
+      ).toBe(true)
+    })
+    expect(agentSend.textContent).toBe('Ask Sage')
+    expect((agentSend as HTMLButtonElement).disabled).toBe(true) // empty input, pick kept
+    typeInto(q('textarea.support-agent-input'), 'and on this thread?')
+    expect((agentSend as HTMLButtonElement).disabled).toBe(false)
+    // New conversation: the pick survives there too.
+    click('.support-thread-btn')
+    ;(document.querySelector('.support-thread-new') as HTMLElement).click()
+    expect(agentSend.textContent).toBe('Ask Sage')
+    typeInto(q('textarea.support-agent-input'), 'fresh thread question')
+    expect((agentSend as HTMLButtonElement).disabled).toBe(false)
+  })
 })
