@@ -408,6 +408,17 @@ testTimeout; rerun-failed-job is the interim recovery.
     color discipline is not). Tested both ways 2026-12-09: exit 1 on a
     fixture with every violation class, exit 0 on the clean tree. New
     content cannot regress the floor silently.
+    **SPACE-SWALLOW GATE (added 2026-12-23, the 'Magiskmodules'
+    incident):** the same script ALSO fails the build on any .astro
+    newline that directly separates an inline tag
+    (<a|em|strong|code|span|b|i>) from adjacent text — all three
+    shapes (close-at-line-end + text next line; text-at-line-end +
+    open tag next; prettier's split `</a⏎ >` close). Astro swallows
+    the rendered space at such boundaries ("…<a>Magisk</a>⏎ modules"
+    builds "Magiskmodules"); the fix is always same-line contact at
+    the boundary (or the `{' '}` explicit-space idiom). Excluded as
+    verified non-prose: `{' '}`, expression closers (`))}`, `) : (`),
+    comments.
 
 15. **Inspiration-source hygiene (owner ruling 2026-12-18).** When a
     third-party app or service is studied as inspiration for one of our
@@ -1897,6 +1908,37 @@ lanes ship + verify. OPEN for the owner: build staging, browser
 client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
+
+## SESSION STATE 2026-12-23, PART 2 — /KERNELSU FULL VERSION + THE
+## SPACE-SWALLOW FIX + THE KERNELS FOOTER LINK (full record:
+## docs/HANDOFF-2026-12-23-SESSION-END-2.md)
+
+**Read docs/HANDOFF-2026-12-23-SESSION-END-2.md FIRST.** The state:
+(1) **/KernelSU is the first profile page upgraded mock → full** (2a67115
+per the admin-lane handoff, then fcc9631 per its UPDATED version): GKI
+defined, the kernel-mode payoff + metamodules, their Magisk quote,
+the pre-GKI **abandoned-segment / fully-orphaned-device language**
+(owner-ordered NEW LANGUAGE), redfin = kernel 4.19 (live-verified; the
+first handoff's 5.4 was corrected same day), non-GKI = KernelSU v0.9.5
+pinned, the EOL timeline (last Pixel 5 kernel Nov 2023; upstream 4.19
+ended Dec 2024, final patch 4.19.325), the grounding closer, NO
+future-tense teases (nothing promises our builds — that ships with the
+pipeline artifact). (2) **THE SPACE-SWALLOW LAW (owner-reported
+'Magiskmodules'): in .astro templates a NEWLINE directly between an
+inline tag and adjacent text SWALLOWS the rendered space — BOTH
+directions** (close-at-EOL + text next line; text-at-EOL + open tag
+next; incl. prettier's split `</a⏎ >`). Every tag↔text boundary must
+be same-line; break inside text runs or inside tags. Fixed platform-
+wide: 59 sites across 23 files (81eb5c8, zero wording changes), and
+the class is now CI-GATED: check-web-styling.mjs fails the build on
+all three shapes (the `{' '}` idiom + expression closers excluded).
+Deliberate shapes preserved: the sr-only chips, the attached Guru⚡
+chip, same-line tight punctuation. (3) **The footer carries the
+kernels repo link** (owner order): github.com/nyusternie/rootmyandroid-kernels
+in the Resources column, `footerKernels` ×6 locales ("Kernels"
+untranslated per the glossary). (4) The admin lane has UNCOMMITTED
+in-tree work (why.astro's 7th benefit panel) — their lane ships it.
+The walkthrough stays mid-flight (Prompt 1 awaits Sage).
 
 ## SESSION STATE 2026-12-23 — THE PIXEL 5 WALKTHROUGH WITH SAGE +
 ## MULTI-CONVERSATION + GURU ENERGY (full record:
