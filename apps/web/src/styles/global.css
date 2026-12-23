@@ -443,6 +443,16 @@ html[data-theme='light'] {
   .panel {
     @apply rounded-[0.75rem] border border-line bg-raise p-[1.5rem];
   }
+  /* "Good to know!" info callout (owner order 2026-12-23: the guide's
+     cable panel highlighted light-blue/cyan with an info icon): the M3
+     tertiary (cyan) family — tinted fill, tertiary border + kicker.
+     Reusable for future informational callouts on content pages. */
+  .callout-info {
+    @apply rounded-[0.75rem] border border-tertiary/45 bg-tertiary/12 p-[1.5rem];
+  }
+  .callout-info .callout-kicker {
+    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-tertiary;
+  }
   .panel + .panel {
     @apply mt-[1.25rem];
   }
