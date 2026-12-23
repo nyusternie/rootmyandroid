@@ -94,6 +94,12 @@ interface SupportMessage {
   guru?: GuruMeta // present on Guru turns only
   body: string
   ts: number
+  // Clickable choices (owner order 2026-12-23): 2-3 code-owned buttons
+  // persisted on agent terminal turns by the api's choice catalog
+  // (src/lib/choices.js) — rendered verbatim, never client-composed.
+  // kind 'nav' routes the page; kind 'reply' sends the label as the
+  // visitor's next message. Absent on legacy/failed/suppressed rows.
+  choices?: { label: string; kind: 'nav' | 'reply'; route?: string }[]
 }
 
 // Pending Guru turns ride the poll payload, not message rows (§4.1-D).
@@ -728,6 +734,46 @@ function guruHead(author: 'sage' | 'elder' | 'hazel', name: 'Sage' | 'The Elder'
   return head
 }
 
+// Clickable choices (owner order 2026-12-23: "ALL support agents offer
+// 2 or 3 CHOICES at the end of each turn… CTA and funneling into our
+// PAID PLAN OPTIONS"). The button sets are SERVER-OWNED — built from
+// the api's code catalog (src/lib/choices.js), persisted on the message,
+// rendered here VERBATIM. The model never writes buttons; the client
+// never composes them. kind 'nav' routes the page; kind 'reply' sends
+// the label as the visitor's next message down whichever input lane is
+// active (picked Guru -> the agent flow; otherwise the free composer).
+function renderChoices(row: HTMLDivElement, msg: SupportMessage) {
+  if (!msg.choices?.length) return
+  // Failed turns never carry choices (the api persists none) — the
+  // status guard is belt-and-braces for any odd row.
+  if (msg.guru?.status && msg.guru.status !== 'complete') return
+  const choicesRow = el('div', 'support-choices-row')
+  for (const choice of msg.choices) {
+    const btn = el('button', 'support-choice-btn', choice.label)
+    btn.type = 'button'
+    btn.addEventListener('click', () => {
+      if (choice.kind === 'nav') {
+        if (choice.route) window.location.assign(choice.route)
+        return
+      }
+      // Reply kind — one shot: the row disables as the message leaves.
+      for (const b of Array.from(choicesRow.children) as HTMLButtonElement[]) b.disabled = true
+      if (signedIn && activeTab === 'agent' && agentPicked) {
+        agentInput.value = choice.label
+        syncAgentInput()
+        agentSendBtn.disabled = false
+        agentSendBtn.click()
+      } else {
+        composerInput.value = choice.label
+        sendBtn.disabled = false
+        sendBtn.click()
+      }
+    })
+    choicesRow.appendChild(btn)
+  }
+  row.appendChild(choicesRow)
+}
+
 function renderMessage(msg: SupportMessage) {
   if (greetingEl) {
     greetingEl.remove()
@@ -767,6 +813,11 @@ function renderMessage(msg: SupportMessage) {
   }
   const bubble = el('div', 'support-msg-body', msg.body)
   row.appendChild(bubble)
+  // The clickable choices ride under the agent's answer (owner order
+  // 2026-12-23) — before the failed-note/receipt/time rows.
+  if (author === 'sage' || author === 'elder' || author === 'hazel') {
+    renderChoices(row, msg)
+  }
   // Failed Guru turn: apology + free retry + human-path offer; failed paid
   // turns are NOT charged (§3.1). The retry re-POSTs .../guru — no new
   // visitor message, no double charge (§4.1-D).

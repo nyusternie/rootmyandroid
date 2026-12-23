@@ -1039,3 +1039,112 @@ describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 
     })
   })
 })
+
+describe('clickable choices (owner order 2026-12-23) — code-owned buttons under agent answers', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('nav buttons render verbatim under a completed Hazel answer and route the page', async () => {
+    const fetchMock = vi.fn(async () =>
+      pollResponse([
+        { id: 1, sender: 'visitor', body: 'hi', ts: 1 },
+        {
+          id: 2,
+          sender: 'hazel',
+          author: 'hazel',
+          body: 'The free scan lives on the site.',
+          ts: 2,
+          choices: [
+            { label: 'Run the free scan', kind: 'nav', route: '/scan' },
+            { label: 'View the plans', kind: 'nav', route: '/pricing' },
+          ],
+        },
+      ]),
+    )
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      const btns = [...document.querySelectorAll('.support-choice-btn')] as HTMLButtonElement[]
+      expect(btns.length).toBe(2)
+      expect(btns[0].textContent).toBe('Run the free scan')
+      expect(btns[1].textContent).toBe('View the plans')
+    })
+    click('.support-choice-btn')
+    await vi.waitFor(() => {
+      expect(window.location.pathname).toBe('/scan')
+    })
+  })
+
+  it('reply buttons send the label as the visitor message down the composer lane, one-shot', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/support/conversations/${CONV_ID}/messages` && init?.method === 'POST') {
+        return jsonResponse(201, { ok: true, message: { id: 3, sender: 'visitor', body: 'Continue with the next step', ts: 3 } })
+      }
+      return pollResponse([
+        {
+          id: 2,
+          sender: 'hazel',
+          author: 'hazel',
+          body: 'Step one done.',
+          ts: 2,
+          choices: [{ label: 'Continue with the next step', kind: 'reply' }],
+        },
+      ])
+    })
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.support-choice-btn').length).toBe(1)
+    })
+    click('.support-choice-btn')
+    await vi.waitFor(() => {
+      const msgPost = callsOf(fetchMock).find(
+        ([u, i]) => String(u) === `${BASE}/support/conversations/${CONV_ID}/messages` && i?.method === 'POST',
+      )
+      expect(msgPost).toBeDefined()
+      expect(bodyOf(msgPost?.[1])).toEqual({ body: 'Continue with the next step' })
+    })
+    // One shot: the row disabled as the message left.
+    expect((q('.support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('a FAILED turn renders no choice buttons even if a stray set rides the row (belt)', async () => {
+    const fetchMock = vi.fn(async () =>
+      pollResponse([
+        {
+          id: 2,
+          sender: 'hazel',
+          author: 'hazel',
+          body: 'boom',
+          ts: 2,
+          guru: { name: 'Hazel', status: 'failed', chargeUsd: null, cachedShare: null },
+          choices: [{ label: 'View the plans', kind: 'nav', route: '/pricing' }],
+        },
+      ]),
+    )
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.support-msg-hazel').length).toBe(1)
+    })
+    expect(document.querySelectorAll('.support-choice-btn').length).toBe(0)
+  })
+})
