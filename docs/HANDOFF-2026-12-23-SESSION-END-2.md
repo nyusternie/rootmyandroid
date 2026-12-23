@@ -148,3 +148,25 @@ gained the LIVE chat agents. The ship:
   the umbrella line's PLANNED scope now names the product Gurus.
 - All live-verified (LIVE badges, greeting, FAQ rewrite, footer link
   on / + es/zh/ar, no path leak).
+
+## 6. /the-gurus 301s to /resident-gurus (95acdd7)
+
+Owner order: "i want /the-gurus to redirect to /resident-gurus". The
+coexist arrangement of §5 lasted one commit. The move:
+- **the-gurus.astro DELETED**; _redirects carries one-way 301s:
+  /the-gurus + /the-gurus/ → /resident-gurus, and the 2026-12-19
+  /gurus chain now goes DIRECT (no redirect chains, the /nitro
+  pattern). Live-verified: all four legacy URLs 301 to the Residents.
+- **resident-gurus.astro absorbed the full former page**: the FAQ +
+  FAQPage schema, the pay-per-use section (peg, open top-up, running
+  total, receipt, non-refundable, free CS line, no numbers yet, the
+  /agents capability pointer), the safety trio + limits sentence, the
+  hardware-security table verbatim, the three PLANNED product Gurus
+  under "The product roadmap". Nothing 404s conceptually.
+- **Retargets**: nav + footer 'Gurus' rows → /resident-gurus; the
+  harness CTA; the /guru back-link (labels unchanged). The §5
+  duplicate Residents footer row + bolt glyph + footerResidents
+  dict keys ×6 REVERTED — one link, one target.
+- llms.txt: one merged /resident-gurus line. guru.ts header comments
+  (ar/en/es) updated. Sitemap drops the-gurus.
+- Gates: styling green, astro check 0, vitest 399/399, build green.

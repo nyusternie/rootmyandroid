@@ -451,14 +451,16 @@ testTimeout; rerun-failed-job is the interim recovery.
   `/agents` is for AI AGENTS — the developer/MCP platform page, at minimum
   instructions for humans on how to connect their AI agents to our MCP
   server. They coexist; never merge them.
-  **Extended 2026-12-23 (owner order):** the LIVE Residents (Sage +
-  The Elder) have their own home at **`/resident-gurus`** — LIVE badges,
-  the deployed greeting, the quote→consent→run chat contract, the tool-
-  pages-only widget reality, zero future-tense teases; `/the-gurus` stays
-  the umbrella + the PLANNED product roadmap and its roster intro now
-  LEADS with the Residents. English-only for now, like `/the-gurus` +
-  `/agents`. Footer Product column carries the link (bolt glyph,
-  untranslated label ×6 locales).
+  **SUPERSEDED same day (owner order):** `/the-gurus` now 301s to
+  **`/resident-gurus`** — the Residents page IS the humans Gurus page and
+  ABSORBS the former /the-gurus in full (FAQ + FAQPage schema, the
+  pay-per-use GURU energy section, the safety trio + limits sentence, the
+  hardware-backed security table, the three PLANNED product Gurus under
+  "The product roadmap"). Every legacy gurus URL goes DIRECT
+  (`/gurus` + `/the-gurus`, slash forms included). Honest badges: LIVE
+  Residents, PLANNED trio. English-only for now, like `/agents`. Nav +
+  footer "Gurus" links point /resident-gurus; the duplicate Residents
+  footer row was reverted (one link, one target).
 - SEO profile pages: ten third-party product/service profiles
   (`/GrapheneOS`, `/Magisk`, `/TWRP`, `/Shizuku`, `/AOSP`, `/ADB`,
   `/KernelSU`, `/APatch`, `/LineageOS`, `/Dhizuku`) share
