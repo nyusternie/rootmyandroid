@@ -3864,3 +3864,20 @@ never see a 404 image). NOTE for console triage:
 `static.cloudflareinsights.com … ERR_BLOCKED_BY_CLIENT` is the
 visitor's own ad-blocker eating the CF Web Analytics beacon —
 client-side by design, NOT a site defect.
+
+## GUIDE CALLOUTS — the design of record (owner orders 2026-12-23)
+
+The two universal panels on every procedure guide are CALLOUTS, not
+plain panels (d2e16fc): "Cable or wireless?" = the INFO card
+(callout-info: solid cyan gradient tertiary-container → raise, ℹ️
+info-circle icon, "Good to know!" kicker, body text-on-tertiary-
+container); "Match the build — no updates mid-journey" = the WARNING
+twin (callout-warn: solid amber gradient warn-container → raise,
+⚠️ triangle-alert icon, "Warning!" kicker, body text-on-warn-
+container). SOLID-GRADIENT is the owner ruling — translucent tints
+(bg-x/12) show the page background and are NOT the callout look. The
+warn family gained its M3 container pair (--color-warn-container +
+--color-on-warn-container, theme-swapped: dark #524100/#ffe08c,
+light #ffe08c/#524100) — the pattern for any future semantic
+callout family (ok/error would follow the same shape). Live-verified
+both cards + both theme token values in the served CSS.
