@@ -114,3 +114,37 @@ design of record — the public face of the kernels repo.
   it), the agent executes nothing.
 - Commits this stretch: 2a67115 → fcc9631 → 81eb5c8 (all CI-green +
   live-verified); docs: this file.
+
+## 5. The Resident Gurus' own home — /resident-gurus (9fee2fc)
+
+Owner order, verbatim: "why are there ZERO Resident Gurus on
+/the-gurus/ and let's MOVE that to /resident-gurus/". The zero was
+real: /the-gurus was built to the 2026-11-08 positioning (three
+PLANNED product gurus; "nothing here is marked LIVE") and never
+gained the LIVE chat agents. The ship:
+- **/resident-gurus** (new, English-only, zero-JS): Meet the
+  Residents (Sage with the deployed live greeting + The Elder the
+  senior Resident, both LIVE-badged); Where they live (the chat tab
+  on the TOOL pages — verified against the actual support.ts mounts:
+  home, Scan, Account, Terminal, Harness, Guardian, Audit, Pay, Guru —
+  NEVER "every page", content pages carry no widget); How a turn
+  works (exact quote BEFORE the run → consent → answer + receipt;
+  GURU energy 1.00 = $1.00, account number + /guru top-up,
+  non-refundable, customer-service questions free in the same chat,
+  no model internals named); the safety model (limits sentence +
+  pointer to The Gurus); CTA to the Scan chat + the exact live
+  walkthrough query ("how do I root my phone?"). No future-tense
+  teases — the roadmap stays on /the-gurus under PLANNED.
+- **/the-gurus fixes**: roster intro now LEADS with the live
+  Residents + links their home (the old intro falsely framed
+  Sage/The Elder as the PLANNED trio's default/escalation); the
+  "Are the Gurus available today?" FAQ + its FAQPage schema
+  rewritten ("Not yet…" was false).
+- **Footer**: Product column gains "Resident Gurus" (energy-bolt
+  glyph; footerResidents ×6, untranslated). First build leaked the
+  bare path data as visible text — caught in the built-HTML
+  read-through, wrapped as a proper <path> element.
+- **llms.txt**: Residents line added (LIVE, quote-before-every-turn);
+  the umbrella line's PLANNED scope now names the product Gurus.
+- All live-verified (LIVE badges, greeting, FAQ rewrite, footer link
+  on / + es/zh/ar, no path leak).

@@ -451,6 +451,14 @@ testTimeout; rerun-failed-job is the interim recovery.
   `/agents` is for AI AGENTS — the developer/MCP platform page, at minimum
   instructions for humans on how to connect their AI agents to our MCP
   server. They coexist; never merge them.
+  **Extended 2026-12-23 (owner order):** the LIVE Residents (Sage +
+  The Elder) have their own home at **`/resident-gurus`** — LIVE badges,
+  the deployed greeting, the quote→consent→run chat contract, the tool-
+  pages-only widget reality, zero future-tense teases; `/the-gurus` stays
+  the umbrella + the PLANNED product roadmap and its roster intro now
+  LEADS with the Residents. English-only for now, like `/the-gurus` +
+  `/agents`. Footer Product column carries the link (bolt glyph,
+  untranslated label ×6 locales).
 - SEO profile pages: ten third-party product/service profiles
   (`/GrapheneOS`, `/Magisk`, `/TWRP`, `/Shizuku`, `/AOSP`, `/ADB`,
   `/KernelSU`, `/APatch`, `/LineageOS`, `/Dhizuku`) share
