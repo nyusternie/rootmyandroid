@@ -3,7 +3,7 @@
 export const rewards = {
   title: 'Referral Rewards',
   description:
-    'Track your invite code, your referral rewards, and every friend milestone as it credits your GURU balance.',
+    'Track your invite code, your referral rewards, and every friend milestone as it credits your GURU energy.',
   h2: 'Track your referral rewards',
   accountLine: 'Your rewards follow the account you signed in with on the account page.',
   noAccountPre: 'No account yet — create one or look yours up on the account page.',
@@ -33,7 +33,7 @@ export const rewards = {
   howItems: [
     'Share your invite link — a friend links your code to their account. One invite per account, lifetime.',
     'As their milestones complete (first scan, plan upgrades), referral rewards credit BOTH accounts.',
-    'Rewards land in your GURU balance — the same balance that powers the Resident Gurus.',
+    'Rewards land in your GURU energy — the same energy that powers the Resident Gurus.',
   ],
 }
 export type Rewards = typeof rewards

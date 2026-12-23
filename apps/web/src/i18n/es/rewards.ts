@@ -3,7 +3,7 @@ import type { Rewards } from '../en/rewards'
 
 export const rewards: Rewards = {
   title: 'Recompensas por referidos',
-  description: 'Consulta tu código de invitación, tus recompensas por referidos y cómo cada hito de tus amigos abona tu saldo de GURU.',
+  description: 'Consulta tu código de invitación, tus recompensas por referidos y cómo cada hito de tus amigos abona tu energía de GURU.',
   h2: 'Sigue tus recompensas por referidos',
   accountLine: 'Tus recompensas siguen la cuenta con la que iniciaste sesión en la página de cuenta.',
   noAccountPre: 'Aún no hay cuenta — crea una o consulta la tuya en la página de cuenta.',
@@ -33,7 +33,7 @@ export const rewards: Rewards = {
   howItems: [
     'Comparte tu enlace de invitación — un amigo vincula tu código a su cuenta. Una invitación por cuenta, para siempre.',
     'Cuando sus hitos se completan (primer análisis, mejoras de plan), las recompensas se abonan a AMBAS cuentas.',
-    'Las recompensas llegan a tu saldo de GURU — el mismo que usan los Gurus residentes.',
+    'Las recompensas llegan a tu energía de GURU — la misma que usan los Gurus residentes.',
   ],
 }
 

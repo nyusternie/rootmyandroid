@@ -515,7 +515,7 @@ agentPick.appendChild(agentPickRow)
 // (The per-turn quote card is GONE — owner ruling 2026-12-22: no
 // confirmation gate before engagements; the header balance + each
 // response's receipt are the transparency.)
-const agentTopUp = el('a', 'support-link', 'Top up your GURU balance →')
+const agentTopUp = el('a', 'support-link', 'Top up your GURU energy →')
 agentTopUp.href = '/guru'
 agentTopUp.hidden = true
 agentCard.appendChild(agentPick)
@@ -528,7 +528,7 @@ agentSignInCard.appendChild(
   el(
     'p',
     'support-guru-text',
-    'AI Gurus answer here — every turn bills your GURU balance. Sign in with your account number at /account, then pick a Guru.',
+    'AI Gurus answer here — every turn bills your GURU energy. Sign in with your account number at /account, then pick a Guru.',
   ),
 )
 const agentSignInLink = el('a', 'btn btn-primary btn-sm', 'Sign in at /account')
@@ -643,9 +643,11 @@ const signedIn = storedAccountNumber() !== undefined
 let pendingAgentBody: string | null = null // TAB-1 question held for the confirmed turn
 let agentTabCreated = false // fresh thread created via the TAB-1 send (create-with-body)
 let agentPicked: 'sage' | 'elder' | null = null // the owner's pick-then-ask flow (2026-12-21): cards select, Send runs
-// Balance display (owner ruling 2026-12-22: the GURU balance rides the
-// chat header — the user self-monitors; no per-turn confirmation gate).
-// Verbatim USD string off the never-charging quote wire — never parsed.
+// Energy display (owner ruling 2026-12-22: the balance rides the chat
+// header — the user self-monitors; no per-turn confirmation gate;
+// 2026-12-23 branding: the display term is GURU energy — Guru⚡, the
+// app chip's form). Verbatim USD string off the never-charging quote
+// wire — never parsed.
 let agentBalanceUsd: string | null = null
 let lastBalanceMsgId = 0 // newest completed Guru turn already balance-refreshed
 // Empty-GURU-balance flag from the never-charging quote wire (owner order
@@ -792,7 +794,7 @@ function renderMessage(msg: SupportMessage) {
   // amendment: chargeUsd is set on completed turns for BOTH agents).
   if ((author === 'sage' || author === 'elder') && msg.guru?.status === 'complete' && msg.guru.chargeUsd) {
     row.appendChild(
-      el('p', 'support-receipt', `Charged ${msg.guru.chargeUsd} USD from GURU balance`),
+      el('p', 'support-receipt', `Charged ${msg.guru.chargeUsd} USD from GURU energy`),
     )
   }
   const time = el('time', 'support-msg-meta')
@@ -827,7 +829,7 @@ function syncHeadStatus() {
   const base = !signedIn
     ? 'No sign-in needed'
     : agentBalanceUsd !== null
-      ? `GURU balance ${agentBalanceUsd}`
+      ? `GURU⚡ energy ${agentBalanceUsd}`
       : 'Signed in — the Gurus bill your account'
   headStatus.textContent = conversationStatus === 'closed' ? `${base} · closed` : base
 }
@@ -941,10 +943,10 @@ function refreshAgentPick() {
     agentInput.value.trim() === '' ||
     pendingGuru !== null
   if (session && agentBalanceZero && !automated) {
-    // Owner order 2026-12-21: an empty GURU balance surfaces the /guru
+    // Owner order 2026-12-21: an empty GURU energy surfaces the /guru
     // top-up CTA proactively (crypto is the only top-up rail there).
     agentPickNote.textContent =
-      'Your GURU balance is empty — top up on /guru, then ask the Gurus here. Human support stays free on the other tab.'
+      'Your GURU energy is empty — top up on /guru, then ask the Gurus here. Human support stays free on the other tab.'
     agentPickNote.hidden = false
     agentTopUp.hidden = false
     return
@@ -956,7 +958,7 @@ function refreshAgentPick() {
   // and the AUTOMATED plan-covered copy (both owner-ruled).
   if (session && automated) {
     agentPickNote.textContent =
-      'Your plan covers agent turns — Sage runs them for you, and no GURU balance is charged.'
+      'Your plan covers agent turns — Sage runs them for you, and no GURU energy is charged.'
     agentPickNote.hidden = false
     return
   }
@@ -1521,7 +1523,7 @@ function handleGuruError(err: unknown, target: HTMLElement) {
   if (e?.error === 'insufficient_guru_balance' || e?.code === '402') {
     const d = e?.data ?? {}
     // USD strings verbatim — never arithmetic on them (§4.1-F2).
-    target.textContent = `Insufficient GURU balance — this turn is estimated at ${String(d.requiredUsd ?? '?')} USD; your balance is ${String(d.balanceUsd ?? '?')} USD.`
+    target.textContent = `Insufficient GURU energy — this turn is estimated at ${String(d.requiredUsd ?? '?')} USD; your energy is ${String(d.balanceUsd ?? '?')} USD.`
     target.hidden = false
     agentTopUp.hidden = false
     return

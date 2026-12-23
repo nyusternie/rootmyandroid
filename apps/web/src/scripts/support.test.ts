@@ -359,7 +359,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     ) as HTMLElement).click()
     const signin = byClass('support-agent-signin') as HTMLDivElement
     expect(signin.hidden).toBe(false)
-    expect(signin.textContent).toContain('bills your GURU balance')
+    expect(signin.textContent).toContain('bills your GURU energy')
     const link = signin.querySelector('a') as HTMLAnchorElement
     expect(link.getAttribute('href')).toBe('/account')
     // The picker + the TAB-1 input stay hidden for unsigned visitors.
@@ -429,10 +429,10 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       expect(bodyOf(guruPost?.[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
     })
     await vi.waitFor(() => {
-      expect(byClass('support-agent-card').textContent).toContain('Insufficient GURU balance')
+      expect(byClass('support-agent-card').textContent).toContain('Insufficient GURU energy')
     })
     expect(byClass('support-agent-card').textContent).toContain('estimated at 0.005 USD')
-    expect(byClass('support-agent-card').textContent).toContain('your balance is 0.00 USD')
+    expect(byClass('support-agent-card').textContent).toContain('your energy is 0.00 USD')
     const note = [...document.querySelectorAll('.support-note')].find((n) =>
       n.textContent!.includes('went to the human team'),
     ) as HTMLElement
@@ -519,9 +519,9 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     })
     // The balance rides the header (owner order 2026-12-22) — the user
     // self-monitors.
-    expect(byClass('support-sub').textContent).toBe('GURU balance 0.00')
+    expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 0.00')
     const topUp = [...document.querySelectorAll('.support-agent-card a')].find(
-      (a) => a.textContent === 'Top up your GURU balance →',
+      (a) => a.textContent === 'Top up your GURU energy →',
     ) as HTMLAnchorElement
     expect(topUp.hidden).toBe(false)
     expect(topUp.getAttribute('href')).toBe('/guru')
@@ -593,7 +593,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     // Owner ruling 2026-12-22: the balance rides the header (the silent
     // probe answered at tab entry) — the user self-monitors.
     await vi.waitFor(() => {
-      expect(byClass('support-sub').textContent).toBe('GURU balance 5.00')
+      expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 5.00')
     })
 
     // Pick Sage, ask, send → the turn FIRES — no quote card, no confirm
@@ -622,7 +622,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await vi.waitFor(() => {
       expect(document.querySelector('.support-receipt')).not.toBeNull()
     })
-    expect(document.querySelector('.support-receipt')!.textContent).toBe('Charged 0.005 USD from GURU balance')
+    expect(document.querySelector('.support-receipt')!.textContent).toBe('Charged 0.005 USD from GURU energy')
     expect(document.body.textContent).toContain('Sage is an AI Guru')
   })
 
@@ -697,7 +697,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     await mountSignedIn(fetchMock)
     openPanel()
     await vi.waitFor(() => {
-      expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
+      expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
     })
     // The Elder button is hidden; Sage runs the turn — pick, then ask,
     // and the turn fires with no gate.
@@ -712,7 +712,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       expect(guruPost).toBeDefined()
     })
     // The plan-covered note stays (owner-ruled r.85 display).
-    expect(byClass('support-guru-text').textContent).toContain('no GURU balance is charged')
+    expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
   })
 })
 

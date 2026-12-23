@@ -13,7 +13,7 @@
 const guru = {
   metaTitle: 'GURU tokens',
   metaDescription:
-    'Top up your GURU balance — an open top-up: add any amount, minimum 1.00 GURU ($1.00), no auto-renewal, credited automatically.',
+    'Top up your GURU energy — an open top-up: add any amount, minimum 1.00 GURU ($1.00), no auto-renewal, credited automatically.',
   h1: 'GURU tokens',
   lead:
     'GURU is the pay-per-use energy that powers Root My Android AI agents. Every agent turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
@@ -22,7 +22,7 @@ const guru = {
   scopeNote:
     'GURU buys AI agent turns only. It never buys plan time and never converts into plan days.',
   nonRefundableNote:
-    'GURU balance top-ups are non-refundable. Quoted charges are estimates — the receipt shows the actual charge.',
+    'GURU energy top-ups are non-refundable. Quoted charges are estimates — the receipt shows the actual charge.',
   topUpH2: 'Choose your amount',
   amountLabel: 'Top-up amount (USD)',
   amountHint:
@@ -41,7 +41,7 @@ const guru = {
     ' let you buy crypto with a card or bank transfer — then send it to the deposit address shown here. We are not affiliated with them; any exchange you trust works.',
   buyBtn: 'Continue',
   buyBtnBusy: 'Working…',
-  signInLead: 'Your GURU balance is tied to an account number.',
+  signInLead: 'Your GURU energy is tied to an account number.',
   signInCta: 'Sign in on the account page first — then come back to top up.',
   signInLink: 'Open your account',
   errNoAccount: 'No account number found on this device. Sign in on the account page first.',

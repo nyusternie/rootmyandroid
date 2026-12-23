@@ -6,14 +6,14 @@ import type en from '../en/guru'
 const guru: typeof en = {
   metaTitle: 'GURU 代币',
   metaDescription:
-    '为你的 GURU 余额充值——开放充值：任意金额，最低 1.00 GURU（$1.00），无自动续费，到账自动完成。',
+    '为你的 GURU 能量充值——开放充值：任意金额，最低 1.00 GURU（$1.00），无自动续费，到账自动完成。',
   h1: 'GURU 代币',
   lead:
-    'GURU 是驱动 Root My Android AI 代理的按次计费能量。每次代理运行前都会先给出报价——一个由你确认的预估扣费——并从该余额结算，附逐笔收据。',
+    'GURU 是驱动 Root My Android AI 代理的按次计费能量。每次代理运行前都会先给出报价——一个由你确认的预估扣费——并从该能量结算，附逐笔收据。',
   pegNote:
     '汇率固定：1.00 GURU = $1.00。GURU 是开放充值——任意金额，最低 1.00 GURU（$1.00）。没有分层，没有折扣，没有自动续费。推理按次计费。',
   scopeNote: 'GURU 只用于购买 AI 代理服务。它不能购买套餐时间，也不能换算成套餐天数。',
-  nonRefundableNote: 'GURU 余额充值不可退款。报价是预估值——收据显示实际扣费。',
+  nonRefundableNote: 'GURU 能量充值不可退款。报价是预估值——收据显示实际扣费。',
   topUpH2: '选择金额',
   amountLabel: '充值金额（USD）',
   amountHint: '任意金额，最低 $1.00——每 $1.00 兑换 1.00 GURU。USD 与 GURU 为 1:1。',
@@ -30,7 +30,7 @@ const guru: typeof en = {
   onRampPost: ' 等应用支持用银行卡或银行转账购买加密货币——然后发送到此处显示的充值地址即可。我们与其并无关联；任何你信任的交易所都可以。',
   buyBtn: '继续',
   buyBtnBusy: '处理中…',
-  signInLead: '你的 GURU 余额绑定到账号号码。',
+  signInLead: '你的 GURU 能量绑定到账号号码。',
   signInCta: '请先在账号页面登录，然后再回来充值。',
   signInLink: '打开你的账号',
   errNoAccount: '本设备上未找到账号号码。请先在账号页面登录。',

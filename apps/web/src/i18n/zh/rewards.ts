@@ -3,7 +3,7 @@ import type { Rewards } from '../en/rewards'
 
 export const rewards: Rewards = {
   title: '推荐奖励',
-  description: '查看你的邀请码、推荐奖励，以及每一位好友的里程碑如何计入你的 GURU 余额。',
+  description: '查看你的邀请码、推荐奖励，以及每一位好友的里程碑如何计入你的 GURU 能量。',
   h2: '跟踪你的推荐奖励',
   accountLine: '你的奖励跟随你在账户页登录的账号。',
   noAccountPre: '还没有账号——请先在账户页创建或查询。',
@@ -33,7 +33,7 @@ export const rewards: Rewards = {
   howItems: [
     '分享你的邀请链接——好友将其绑定到自己的账号。每个账号终身限绑一次。',
     '他们的里程碑完成时（首次扫描、套餐升级），推荐奖励同时计入双方的账号。',
-    '奖励计入你的 GURU 余额——即驱动常驻 Guru 的同一余额。',
+    '奖励计入你的 GURU 能量——即驱动常驻 Guru 的同一能量。',
   ],
 }
 

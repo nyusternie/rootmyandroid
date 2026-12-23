@@ -16,16 +16,16 @@ import type en from '../en/guru'
 const guru: typeof en = {
   metaTitle: 'Tokens GURU',
   metaDescription:
-    'Recarga tu saldo GURU — una recarga abierta: agrega cualquier monto, mínimo 1.00 GURU ($1.00), sin renovación automática, acreditado automáticamente.',
+    'Recarga tu energía GURU — una recarga abierta: agrega cualquier monto, mínimo 1.00 GURU ($1.00), sin renovación automática, acreditado automáticamente.',
   h1: 'Tokens GURU',
   lead:
-    'GURU es la energía de pago por uso que alimenta a los agentes de IA de Root My Android. Cada turno del agente se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde este saldo con un recibo detallado.',
+    'GURU es la energía de pago por uso que alimenta a los agentes de IA de Root My Android. Cada turno del agente se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde esta energía con un recibo detallado.',
   pegNote:
     'La tasa es fija: 1.00 GURU = $1.00. GURU es una recarga abierta — agrega cualquier monto, mínimo 1.00 GURU ($1.00). Sin niveles, sin descuentos, sin renovación automática. La inferencia se cobra una vez por turno.',
   scopeNote:
     'GURU compra solo turnos de agentes de IA. Nunca compra tiempo de plan y nunca se convierte en días de plan.',
   nonRefundableNote:
-    'Las recargas de saldo GURU no son reembolsables. Los cargos presupuestados son estimaciones — el recibo muestra el cargo real.',
+    'Las recargas de energía GURU no son reembolsables. Los cargos presupuestados son estimaciones — el recibo muestra el cargo real.',
   topUpH2: 'Elige tu monto',
   amountLabel: 'Monto de la recarga (USD)',
   amountHint:
@@ -44,7 +44,7 @@ const guru: typeof en = {
     ' te dejan comprar cripto con tarjeta o transferencia bancaria — luego enviala a la dirección de depósito que se muestra aquí. No estamos afiliados a ellas; cualquier exchange de tu confianza sirve.',
   buyBtn: 'Continuar',
   buyBtnBusy: 'Trabajando…',
-  signInLead: 'Tu saldo GURU está ligado a un número de cuenta.',
+  signInLead: 'Tu energía GURU está ligada a un número de cuenta.',
   signInCta: 'Inicia sesión primero en la página de cuenta — y vuelve a recargar.',
   signInLink: 'Abrir tu cuenta',
   errNoAccount: 'No se encontró ningún número de cuenta en este dispositivo. Inicia sesión primero en la página de cuenta.',

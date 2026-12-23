@@ -702,6 +702,21 @@ no stored card). The authoritative price table (also live on `/pricing`):
   wallet is its **GURU balance** (`guruBalance` on the wire, `guru_balance`
   in D1). Display it in caps, like USD — this supersedes the 2026-11-08
   display string "Guru Balance".
+- **DISPLAY TERM RULING 2026-12-23: a GURU balance is "GURU energy" —
+  with the lightning emoji in the app-chip form Guru⚡.** Owner order
+  (verbatim target: 'GURU energy 1.335588' + "the lightning emoji (same
+  as in the mobile app)" + "PLEASE USE 'energy' to refer to a 'GURU
+  balance' moving forward"). Shipped sitewide: the widget header now
+  reads `GURU⚡ energy <amount>`, every user-facing "GURU balance"
+  string became "GURU energy" (the widget's top-up CTA, receipts,
+  insufficient/empty/plan-covered notes; the /guru + /rewards dicts ×6
+  locales; the-gurus page + FAQ schema; llms.txt; the app's
+  acc_guru_panel/acc_guru_balance strings en/es/ar). WIRE + DB NAMES
+  ARE UNCHANGED: `guruBalance`/`balanceUsd` on the wire, `guru_balance`
+  in D1 — the snake_case wire-shape rule governs those; only display
+  copy uses "energy". The 2026-11-26 "display in caps like USD" note
+  still governs the number format (6 decimals, verbatim USD strings).
+
 - **1 GURU = USD 1.00, fixed peg, 6 decimals** (owner ruling 2026-11-26,
   superseding the same-day $0.01 peg). 1 GURU = 1,000,000 µGURU, so **one
   stored unit is exactly one micro-dollar** — the ledger's integer and µUSD
