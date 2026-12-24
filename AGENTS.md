@@ -1080,6 +1080,34 @@ and `appstore`); release APKs land as assets on tag `android-apk`.
 
 ### F-Droid — MR !58486 MERGED 2026-12-03; **PUBLIC since 2026-12-07** (26.11.30); v26.12.3 tagged 2026-12-09
 
+**2026-12-24 — v26.12.24 CUT + MR !63988 OPEN (owner orders: "GO with
+the next release" + "i would AGAIN prefer if we can go the MR route,
+instead of the express bot route").** The release train since 26.12.23:
+secure sync (the on-phone tap approvals — Sync clients screen + the
+every-connect prompt policy), the GURU energy display rebrand, and the
+opt-in analytics refinement (the four funnel dimensions + plan_view +
+account_created; consent-first unchanged). Tag v26.12.24 at the bump
+commit c6cb877f97a2cb292ad129699ae4864c715e87c6; release assets:
+app-fdroid-release.apk 14,460,542 B sha256
+`fb24975da3cf85de053e381f60ce70693f732f26dd8326a6ce4e9b9b927b1e53`,
+app-appstore-release.apk 14,460,590 B. **!63475 (26.12.23) was MERGED**
+— upstream master carries 26.12.23 as CurrentVersion (the bot also
+appended 26.12.19 + 26.12.22; the PUBLIC index simply hasn't cycled —
+the owner's "no proper update since v26.12.3" is the index cadence,
+not the metadata). The 26.12.24 update MR: branch
+`com.rootmyandroid-26.12.24` @ 0f3ea1343b (off upstream master
+f961dc2b14; the recipe = master + the 26.12.24 entry + CurrentVersion
+bump, +34/-2; 13a preflight PASSED — recipe sha256
+`6f6083bab132bb7ede951a2eba0d767424cc3ff85f1b7a17b5324dc3bddb4244`,
+lint clean, scanner ERROR count 0); pipeline 3242773336 running; the
+description carries the proactive telemetry disclosure (the anti-
+Tracking-tag defense) + the reference-binary sha256. NEVER merge/edit/
+labels — maintainer review is theirs. Operational trap hit + recovered:
+the 13a preflight leaves the checkout dirty → `checkout -b` silently
+ABORTS and the commit lands on the OLD branch (unpushed, reset away) —
+ALWAYS `git status`/branch-confirm before the recipe commit in the
+fdroiddata checkout.
+
 **2026-12-09 — v26.12.3 TAG CUT (owner: "proceed with v26.12.3");
 KEEP-OLD-RELEASES STANDING RULE.** F-Droid went PUBLIC with 26.11.30 in
 their 2026-12-07 19:47 UTC index deploy (43.9h after the 12-04 cycle we
@@ -1985,6 +2013,40 @@ lanes ship + verify. OPEN for the owner: build staging, browser
 client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
+
+## SESSION STATE 2026-12-24, PART 5 — the funnel wave: the /pay surgery,
+## the PayPal recipient notice, the app release 26.12.24 + F-Droid MR
+## !63988, and the modal-layer fixes
+
+The 12-24 continuation (read PART 4 + the analytics-review block above
+first). Shipped + live-verified, in order: (1) **THE /pay SURGERY**
+(owner: "rootmyandroid.com/pay looks completely USELESS — i think we
+should just DELETE IT") — VERIFIED FIRST: /pay is the whitelabel
+INVOICE SHELL served by the _redirects 200 rewrite for
+/account/payment/<id> (the crypto-checkout deep link, account.ts:371);
+a blind delete would have broken the invoice rail. What died: the 5
+locale wrappers, the sitemap entry, the hreflang, and every BARE
+visit (/pay + /pay/ + 5 locale variants → 301 /account); the shell
+self-heals no-id visits client-side (payment.ts location.replace — the
+"Hold on" dead-end modal deleted with it). INCIDENT (VIOLATIONS-worthy,
+fully logged): the first rewrite-target change (file form
+/pay/index.html) broke the rail LIVE (404 — Pages does not resolve
+file-path rewrite destinations; caught by the mandatory live probe
+within minutes, reverted to the route form + re-probed 200). (2) THE
+TIMER-OUTLIVES-DOM CLASS (VIOLATIONS 12-24(c)): the second CI failure
+of the class = the support placeholder rotator; BOTH support.ts
+module-scope intervals now carry the `typeof document` guard — the
+law: NO module-scope timer in a suite-tested script touches the
+document global unguarded. (3) **THE PAYPAL RECIPIENT NOTICE** (owner:
+display "House of SDOT, LLC" next to ALL PayPal buttons — "Payments
+received by House of SDOT, LLC"): /account is the only PayPal surface
+(one #paypal-mount; verified by grep); the notice renders directly
+under the mount, payeeNote ×6 (words translate, the LLC name NEVER —
+glossary law). EVENTUAL rename to "ROOTED DROID LLC" is owner-stated,
+NOT shipped — the code comment guards the line. (4) **APP RELEASE
+26.12.24 + MR !63988** — see the F-Droid section block above for the
+full state (release assets + hashes, !63475 MERGED, the !63988
+preflight record, the dirty-checkout trap).
 
 ## SESSION STATE 2026-12-24 — THE ANALYTICS-REVIEW BUILDS (the admin
 ## lane's full analytics review → our scan-funnel wave; full record:
