@@ -5,6 +5,7 @@
 // build, the tone classes + <body> data-* label plumbing (per-locale),
 // the English fallbacks, the dismiss path (the lib hides), and the
 // confirm button (act runs, then hides).
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeModal, showModal } from './modal'
 
@@ -85,5 +86,13 @@ describe('the attention modal (owner order 2026-12-23)', () => {
     expect(el.hasAttribute('aria-hidden')).toBe(false)
     el.querySelector<HTMLButtonElement>('#rma-modal-dismiss')!.click()
     expect(el.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('the HIDE CONTRACT lives in global.css — the overlay the lib closes must also LEAVE THE SCREEN (owner-reported live bug 2026-12-24: /pay "Hold on" — Got it clicked, overlay stayed painted; a11y-dialog ships no CSS, so global.css owns the hide)', async () => {
+    // happy-dom does not apply global.css, so the contract is pinned on the
+    // stylesheet source itself — the exact regression class: a modal that
+    // closes state-wise but never visually.
+    const css = readFileSync(`${process.cwd()}/src/styles/global.css`, 'utf8')
+    expect(css).toMatch(/#rma-modal\[aria-hidden='true'\]\s*{[^}]*display:\s*none/)
   })
 })
