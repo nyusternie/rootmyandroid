@@ -14,8 +14,63 @@ export function apiBase() {
   return DEFAULT_BASE
 }
 
+// ---------------------------------------------------------------------------
+// OWNER TEST MODE (owner orders 2026-12-24: "I NEED AN ADMIN (TEST) MODE,
+// THAT FLAGS THE ANALYTICS ENGINE" + "I NEED A WAY TO TURN IT ON/OFF";
+// admin handoff docs/HANDOFF-2026-12-24-api-web-owner-test-mode.md).
+// The visitor identity is SERVER-DERIVED (SHA-256 of date|salt|IP|UA) —
+// incognito changes neither IP nor UA, so the owner's test drives minted
+// real rows regardless. This is the client half: ?rma_test=1 arms the
+// mode for the TAB (sessionStorage), ?rma_test=0 disarms it. While
+// armed: the analytics collector DROPS every beacon (pv/dur/ev — no rows
+// from the test session, ever) and every API request carries the
+// X-RMA-Test: 1 header, so the api lane's server half can TAG its
+// funnel events (source='owner_test' — tagged, not dropped; their ship).
+// Same-origin calls need no CORS allow-list entry; cross-origin callers
+// (the app) are out of scope for the web half.
+// ---------------------------------------------------------------------------
+
+export const RMA_TEST_KEY = 'rma.test'
+
+/** Is test mode armed in this tab? Storage can throw (privacy modes) — a
+ *  throw reads as disarmed; test mode never breaks a page. */
+export function rmaTestArmed() {
+  try {
+    return sessionStorage.getItem(RMA_TEST_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Arm or disarm for this tab. The × on the badge and ?rma_test=0 both
+ *  land here. */
+export function armRmaTest(on) {
+  try {
+    if (on) sessionStorage.setItem(RMA_TEST_KEY, '1')
+    else sessionStorage.removeItem(RMA_TEST_KEY)
+  } catch {
+    /* storage unavailable — mode cannot arm; the page works normally */
+  }
+}
+
+/** Read ?rma_test= from a URL's search string: '1' → true (arm), '0' →
+ *  false (disarm), absent → null (leave the tab's state alone). Pure —
+ *  fixture-tested. */
+export function rmaTestParam(search) {
+  const q = new URLSearchParams(search)
+  const value = q.get('rma_test')
+  if (value === '1') return true
+  if (value === '0') return false
+  return null
+}
+
+/** The header set an armed tab's API calls carry. */
+export function rmaTestHeaders() {
+  return rmaTestArmed() ? { 'x-rma-test': '1' } : {}
+}
+
 async function request(path, { method = 'GET', body, headers } = {}) {
-  const allHeaders = { ...headers }
+  const allHeaders = { ...rmaTestHeaders(), ...headers }
   if (body) allHeaders['content-type'] = 'application/json'
   const res = await fetch(`${apiBase()}${path}`, {
     method,
@@ -184,7 +239,7 @@ export function listGuardianMedia(accountNumber, deviceId) {
 export async function fetchGuardianMedia(accountNumber, id) {
   return fetch(`${apiBase()}/guardian/media/fetch`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...rmaTestHeaders() },
     body: JSON.stringify({ account_number: accountNumber, id }),
   })
 }

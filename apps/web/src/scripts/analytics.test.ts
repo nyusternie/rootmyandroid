@@ -193,3 +193,56 @@ describe('analytics beacon', () => {
     expect(sent.some((s) => s.type === 'pv')).toBe(true)
   })
 })
+
+// ---- OWNER TEST MODE (owner orders 2026-12-24: "I NEED AN ADMIN (TEST)
+// MODE, THAT FLAGS THE ANALYTICS ENGINE" + "I NEED A WAY TO TURN IT
+// ON/OFF"; admin handoff docs/HANDOFF-2026-12-24-api-web-owner-test-mode.md).
+// ?rma_test=1 arms the tab (sessionStorage): every beacon (pv/dur/ev)
+// DROPS at the send sink and a fixed badge with an off switch renders.
+// ?rma_test=0 disarms. The armed state must be OBSERVABLE — never a
+// silent exclusion.
+describe('owner test mode (owner order 2026-12-24)', () => {
+  it('?rma_test=1 arms: zero beacons reach the wire, the badge renders with the off switch', async () => {
+    freshStart({ url: '/scan?rma_test=1' })
+    await boot()
+    // Nothing was sent — not the pv, not a dur, nothing.
+    expect(sent).toEqual([])
+    window.rmaEvent?.('scan_cancelled', 'no device')
+    expect(sent).toEqual([])
+    const badge = document.getElementById('rma-test-badge')
+    expect(badge).not.toBeNull()
+    expect(badge!.textContent).toContain('TEST MODE')
+    expect(badge!.querySelector('button[aria-label="Turn off test mode"]')).not.toBeNull()
+  })
+
+  it('the badge × disarms the tab and removes the badge — the next event flows again', async () => {
+    freshStart({ url: '/?rma_test=1' })
+    await boot()
+    expect(document.getElementById('rma-test-badge')).not.toBeNull()
+    ;(
+      document.querySelector('#rma-test-badge button[aria-label="Turn off test mode"]') as HTMLElement
+    ).click()
+    expect(document.getElementById('rma-test-badge')).toBeNull()
+    // The flag left the tab storage — the collector resumes immediately.
+    expect(sessionStorage.getItem('rma.test')).toBeNull()
+    window.rmaEvent?.('post_toggle_probe')
+    await vi.waitFor(() => {
+      expect(sent.some((s) => s.type === 'ev' && s.name === 'post_toggle_probe')).toBe(true)
+    })
+  })
+
+  it('?rma_test=0 disarms an armed tab; a plain load never touches the state', async () => {
+    // Arm first, then land with the off param.
+    freshStart({ url: '/?rma_test=1' })
+    await boot()
+    expect(sessionStorage.getItem('rma.test')).toBe('1')
+    freshStart({ url: '/account?rma_test=0' })
+    sessionStorage.setItem('rma.test', '1') // simulate the carried-over armed tab
+    await boot()
+    expect(sessionStorage.getItem('rma.test')).toBeNull()
+    expect(document.getElementById('rma-test-badge')).toBeNull()
+    await vi.waitFor(() => {
+      expect(sent.some((s) => s.type === 'pv')).toBe(true)
+    })
+  })
+})

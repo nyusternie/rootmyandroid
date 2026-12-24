@@ -784,6 +784,16 @@ html[data-theme='light'] {
     content: '';
     @apply absolute inset-0 animate-support-ping rounded-full border-2 border-accent motion-reduce:animate-none;
   }
+  /* OWNER TEST MODE badge (owner order 2026-12-24): fixed bottom-LEFT —
+     the support pill owns the bottom-right. Warn-tinted so it reads as a
+     mode indicator, not a decoration; the × inside is the off switch. */
+  .rma-test-badge {
+    @apply fixed bottom-3 left-3 z-40 flex items-center gap-2 rounded-full border border-warn bg-warn/10 px-3 py-1.5 text-[0.78rem] font-semibold text-warn shadow-md;
+  }
+  .rma-test-badge button {
+    @apply flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[1rem] leading-none text-warn transition-colors duration-150 hover:bg-warn/20;
+  }
+
   .support-pill {
     @apply absolute bottom-[0.9rem] right-[4rem] cursor-pointer whitespace-nowrap rounded-full border border-line bg-raise px-[0.9rem] py-[0.4rem] font-[inherit] text-[0.8rem] text-ink shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-accent;
   }

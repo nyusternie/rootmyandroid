@@ -15,6 +15,59 @@
 
 const ENDPOINT = '/v1/analytics/event'
 
+// ---------------------------------------------------------------------------
+// OWNER TEST MODE (owner orders 2026-12-24: "I NEED AN ADMIN (TEST) MODE,
+// THAT FLAGS THE ANALYTICS ENGINE" + "I NEED A WAY TO TURN IT ON/OFF") —
+// the client half, admin handoff docs/HANDOFF-2026-12-24-api-web-owner-
+// test-mode.md. Incognito cannot work: the visitor identity is
+// server-derived from IP+UA, not storage. ?rma_test=1 arms the mode for
+// the TAB; ?rma_test=0 disarms it (the toggle the owner asked for); the
+// armed state renders a fixed badge with an off switch — the mode is
+// OBSERVABLE, never a silent exclusion. While armed, every beacon
+// (pv/dur/ev) is DROPPED here and every api.js request carries
+// X-RMA-Test: 1 (the api lane's server half TAGS those funnel events
+// source='owner_test' — tagged, not dropped — when it ships).
+// Arming must happen BEFORE the first send(): the pv fires at module
+// load, so the URL param is consumed first thing.
+// ---------------------------------------------------------------------------
+import { armRmaTest, rmaTestArmed, rmaTestParam } from '../lib/api.js'
+
+if (typeof window !== 'undefined') {
+  const armed = rmaTestParam(location.search)
+  if (armed === true) armRmaTest(true)
+  else if (armed === false) armRmaTest(false)
+}
+
+/** The armed-state badge: fixed bottom-LEFT (the support pill owns the
+ *  right), one line of truth + the off switch. Injected once per page
+ *  load when the mode is armed; the × disarms the TAB and removes the
+ *  badge. No beacon fires for the click itself (while armed everything
+ *  drops; after disarm the badge is gone, so no row exists either way).
+ *  Class lives in global.css @layer components (rule 7). */
+function renderTestBadge(): void {
+  if (document.getElementById('rma-test-badge')) return
+  const badge = document.createElement('div')
+  badge.id = 'rma-test-badge'
+  badge.className = 'rma-test-badge'
+  badge.setAttribute('role', 'status')
+  const label = document.createElement('span')
+  label.textContent = 'TEST MODE — your visits are excluded from analytics'
+  const off = document.createElement('button')
+  off.type = 'button'
+  off.setAttribute('aria-label', 'Turn off test mode')
+  off.textContent = '×'
+  off.addEventListener('click', () => {
+    armRmaTest(false)
+    badge.remove()
+  })
+  badge.append(label, off)
+  document.body.appendChild(badge)
+}
+
+if (typeof document !== 'undefined' && rmaTestArmed()) {
+  renderTestBadge()
+}
+
 // Download-file extensions we auto-track (MOD zips, PDF guides, images).
 const DOWNLOAD_EXT =
   /\.(zip|pdf|apk|img|tar|gz|tgz|xz|7z|rar|exe|dmg|iso|bin|json|csv)$/i
@@ -40,6 +93,9 @@ const pageviewId = crypto.randomUUID()
 // ---------------------------------------------------------------------------
 
 function send(payload: Record<string, unknown>): void {
+  // OWNER TEST MODE: an armed tab drops every beacon — no pv/dur/ev row
+  // from the owner's test drives ever reaches the collector.
+  if (rmaTestArmed()) return
   try {
     const body = JSON.stringify(payload)
     if (navigator.sendBeacon) {

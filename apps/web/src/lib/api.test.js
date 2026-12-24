@@ -27,6 +27,10 @@ import {
   verifySupportEmail,
   whoami,
   formatPlanDays,
+  armRmaTest,
+  rmaTestArmed,
+  rmaTestHeaders,
+  rmaTestParam,
 } from './api.js'
 
 const BASE = 'https://rootmyandroid.com/v1'
@@ -424,5 +428,66 @@ describe('formatPlanDays (r.41 per-plan display)', () => {
   it('zero-plan account falls back to the aggregate', () => {
     expect(formatPlanDays({ credit_days: 0 })).toBe('0')
     expect(formatPlanDays({})).toBe('0')
+  })
+})
+
+
+// ---------------------------------------------------------------------------
+// OWNER TEST MODE (owner orders 2026-12-24: "I NEED AN ADMIN (TEST) MODE,
+// THAT FLAGS THE ANALYTICS ENGINE" + "I NEED A WAY TO TURN IT ON/OFF";
+// admin handoff docs/HANDOFF-2026-12-24-api-web-owner-test-mode.md). The
+// client half: ?rma_test=1 arms the TAB (sessionStorage) — beacons drop,
+// API calls carry X-RMA-Test: 1 (the api lane's server half TAGS those
+// funnel events source='owner_test' when it ships). This file runs in the
+// node env — a storage shim stands in for sessionStorage.
+// ---------------------------------------------------------------------------
+function storageShim() {
+  const store = new Map()
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  }
+}
+
+describe('owner test mode (owner order 2026-12-24)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('sessionStorage', storageShim())
+  })
+
+  it('rmaTestParam: 1 arms, 0 disarms, anything else leaves the tab alone', () => {
+    expect(rmaTestParam('?rma_test=1')).toBe(true)
+    expect(rmaTestParam('?a=1&rma_test=1&b=2')).toBe(true)
+    expect(rmaTestParam('?rma_test=0')).toBe(false)
+    expect(rmaTestParam('?foo=1')).toBeNull()
+    expect(rmaTestParam('')).toBeNull()
+  })
+
+  it('arm/disarm is the toggle: armed requests carry x-rma-test, disarmed ones do not', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true }))
+    expect(rmaTestArmed()).toBe(false)
+    expect(rmaTestHeaders()).toEqual({})
+    await createAccount()
+    // Disarmed + bodyless: the request legitimately carries NO headers
+    // object at all — optional chaining asserts the absence.
+    expect(fetch.mock.calls[0][1].headers?.['x-rma-test']).toBeUndefined()
+
+    armRmaTest(true)
+    expect(rmaTestArmed()).toBe(true)
+    await createAccount()
+    expect(fetch.mock.calls[1][1].headers['x-rma-test']).toBe('1')
+
+    armRmaTest(false)
+    await createAccount()
+    expect(fetch.mock.calls[2][1].headers?.['x-rma-test']).toBeUndefined()
+  })
+
+  it('explicit caller headers win over the test header (the spread order)', async () => {
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, client_id: 'x' }))
+    armRmaTest(true)
+    await getPaypalConfig()
+    // The test header rides ALONGSIDE; it never overrides anything the
+    // caller set, and nothing the caller sets removes it.
+    expect(fetch.mock.calls[0][1].headers['x-rma-test']).toBe('1')
   })
 })
