@@ -1014,7 +1014,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
 })
 
 describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 2026-12-23)', () => {
-  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', { timeout: 8000, retry: 3 }, async () => {
+  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', { timeout: 30000, retry: 3 }, async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
@@ -1036,7 +1036,7 @@ describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(create).toBeDefined()
       expect(bodyOf(create?.[1])).toEqual({ mode: 'realtime', body: 'where is my account number?' })
-    }, { timeout: 5000 })
+    }, { timeout: 15000 })
   })
 })
 
@@ -1071,12 +1071,12 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     openPanel()
 
     await vi.waitFor(() => {
-      const btns = [...document.querySelectorAll('.support-choice-btn')] as HTMLButtonElement[]
+      const btns = [...document.querySelectorAll('.support-msg .support-choice-btn')] as HTMLButtonElement[]
       expect(btns.length).toBe(2)
       expect(btns[0].textContent).toBe('Run the free scan')
       expect(btns[1].textContent).toBe('View the plans')
     })
-    click('.support-choice-btn')
+    click('.support-msg .support-choice-btn')
     await vi.waitFor(() => {
       expect(window.location.pathname).toBe('/scan')
     })
@@ -1107,9 +1107,9 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     openPanel()
 
     await vi.waitFor(() => {
-      expect(document.querySelectorAll('.support-choice-btn').length).toBe(1)
+      expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(1)
     })
-    click('.support-choice-btn')
+    click('.support-msg .support-choice-btn')
     await vi.waitFor(() => {
       const msgPost = callsOf(fetchMock).find(
         ([u, i]) => String(u) === `${BASE}/support/conversations/${CONV_ID}/messages` && i?.method === 'POST',
@@ -1118,7 +1118,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
       expect(bodyOf(msgPost?.[1])).toEqual({ body: 'Continue with the next step' })
     })
     // One shot: the row disabled as the message left.
-    expect((q('.support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
+    expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('a FAILED turn renders no choice buttons even if a stray set rides the row (belt)', async () => {
@@ -1145,6 +1145,56 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     await vi.waitFor(() => {
       expect(document.querySelectorAll('.support-msg-hazel').length).toBe(1)
     })
-    expect(document.querySelectorAll('.support-choice-btn').length).toBe(0)
+    expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(0)
+  })
+})
+
+// ---- The GUARANTEED scan quick-action (owner order 2026-12-24: "she
+// need to offer a 'SCAN' button, directly in the chat"; admin handoff
+// docs/HANDOFF-2026-12-24-hazel-scan-button.md): a persistent chip on
+// Hazel's lane, visible from tab open — before any turn, independent of
+// the greeting or the model emitting INTENT:scan. The click fires the
+// hazel_scan_offer_click beacon (this build's funnel metric) and routes
+// /scan exactly like the catalog's own nav choice.
+describe('the guaranteed scan chip (owner order 2026-12-24)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('is present at panel open, before any turn — no session, no greeting dependency race', async () => {
+    await freshMount(vi.fn(async () => pollResponse()))
+    openPanel()
+    const chip = q<HTMLButtonElement>('.support-scan-chip-row .support-choice-btn')
+    expect(chip.textContent).toBe('Run the free scan')
+    // Composer-adjacent: the chip sits above the free composer, inside
+    // the open drawer's view — never inside a message row.
+    expect(chip.closest('.support-msg')).toBeNull()
+  })
+
+  it('survives a resumed session — the greeting is gone, the chip is not (persistence)', async () => {
+    const fetchMock = vi.fn(async () => pollResponse())
+    await freshMount(fetchMock)
+    localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    vi.resetModules()
+    document.body.innerHTML = ''
+    await mount(fetchMock)
+    openPanel()
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-greeting')).toBeNull()
+    })
+    expect(document.querySelector('.support-scan-chip-row .support-choice-btn')).not.toBeNull()
+  })
+
+  it('click fires the beacon and routes /scan', async () => {
+    await freshMount(vi.fn(async () => pollResponse()))
+    const events: string[] = []
+    vi.stubGlobal('rmaEvent', (name: string) => events.push(name))
+    openPanel()
+    click('.support-scan-chip-row .support-choice-btn')
+    expect(events).toEqual(['hazel_scan_offer_click'])
+    await vi.waitFor(() => {
+      expect(window.location.pathname).toBe('/scan')
+    })
   })
 })

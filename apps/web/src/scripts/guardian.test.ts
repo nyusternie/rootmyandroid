@@ -564,7 +564,7 @@ describe('guardian page — media & camera roll (Phase 1)', () => {
     await vi.waitFor(() => {
       expect(mediaStatus()).toContain('2 items shared')
     })
-    node('media-refresh').dispatchEvent(new win.Event('click', { bubbles: true }))
+    node('media-refresh').dispatchEvent(domEvent('click'))
     await vi.waitFor(() => {
       const listCalls = callsOf(fetchMock).filter(([i]) => String(i).endsWith('/guardian/media/list'))
       // Boot auto-load (1) + the refresh press (1) — exactly 2, no
@@ -584,8 +584,10 @@ describe('guardian page — monitoring consent (Phase 1, r.26 §5)', () => {
     await vi.waitFor(() => {
       expect(status()).toContain('Loaded 2 devices')
     })
-    const grant = win.document.querySelector<HTMLButtonElement>('[data-consent="grant"][data-scope="messages"]')!
-    grant.dispatchEvent(new win.Event('click', { bubbles: true }))
+    const grant = win.document.querySelector(
+      '[data-consent="grant"][data-scope="messages"]',
+    ) as unknown as HTMLButtonElement
+    grant.dispatchEvent(new win.Event('click', { bubbles: true }) as unknown as Event)
     await vi.waitFor(() => {
       expect(node('consent-status').textContent).toContain('messages granted')
     })
@@ -616,8 +618,10 @@ describe('guardian page — monitoring consent (Phase 1, r.26 §5)', () => {
     await vi.waitFor(() => {
       expect(status()).toContain('Loaded 2 devices')
     })
-    const revoke = win.document.querySelector<HTMLButtonElement>('[data-consent="revoke"][data-scope="camera"]')!
-    revoke.dispatchEvent(new win.Event('click', { bubbles: true }))
+    const revoke = win.document.querySelector(
+      '[data-consent="revoke"][data-scope="camera"]',
+    ) as unknown as HTMLButtonElement
+    revoke.dispatchEvent(new win.Event('click', { bubbles: true }) as unknown as Event)
     await vi.waitFor(() => {
       expect(node('consent-state-camera').textContent).toContain('Revoked')
     })
@@ -625,7 +629,7 @@ describe('guardian page — monitoring consent (Phase 1, r.26 §5)', () => {
     // read-only route — the lines go back to '—' with the honest note.
     const select = node('device-select') as unknown as HTMLSelectElement
     select.value = DEVICE2
-    select.dispatchEvent(new win.Event('change', { bubbles: true }))
+    select.dispatchEvent(new win.Event('change', { bubbles: true }) as unknown as Event)
     await vi.waitFor(() => {
       expect(node('consent-state-camera').textContent).toBe('—')
       expect(node('consent-status').textContent).toContain('shows after your first')

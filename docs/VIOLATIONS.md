@@ -448,3 +448,18 @@ COMPONENT layer (src/components/**) for any mount/id claim, not just
 pages — an absence claim about a shared element must name the scope it
 was verified over.** Fixed in `aec0e7f`: the notice now renders under
 every mount (the shared component reads the same account-dict key).
+
+**2026-12-24 (e) — pushed without running the CI gate's own mirror
+(astro check) after a test-file change; CI went red.** The 078a18b push
+(guardian Phase 1) added five tests to guardian.test.ts; the pre-push
+gate list ran vitest (17/17 local, 413/413 full), styling and the build
+— but NOT `astro check`, which is what the CI check step actually
+executes and which type-checks the TEST files too. CI run 51641696624:
+6 type errors, all in the new tests (happy-dom Event ≠ DOM-lib Event;
+querySelector generic constrained to happy-dom's Element — the suite
+had cast helpers for both). The local `tsc --noEmit` was run only
+AFTER the push and caught 2 of the 6. **Gate: astro check IS a pre-push
+step whenever any .ts file changed — vitest passing says nothing about
+types; the two tools see different lib universes.** Fixed forward in
+the next commit (the suite's own domEvent/as-unknown-as patterns);
+production code was untouched by the red.
