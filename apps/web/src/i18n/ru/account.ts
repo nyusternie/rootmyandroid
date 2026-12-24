@@ -38,6 +38,7 @@ const account: typeof en = {
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 дней' },
   ],
   refundKicker: 'Политика возврата',
+  payeeNote: 'Платежи получает House of SDOT, LLC',
   refundLink: 'политику возврата',
   refundNote: 'Покупки через PayPal защищены нашей 14-дневной гарантией возврата; криптоплатежи окончательны, кроме редких исключений — см. ',
   checkoutNote:

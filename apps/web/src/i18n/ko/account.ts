@@ -37,6 +37,7 @@ const account: typeof en = {
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365일' },
   ],
   refundKicker: '환불 정책',
+  payeeNote: '결제금은 House of SDOT, LLC가 받습니다',
   refundLink: '환불 정책',
   refundNote: 'PayPal 구매에는 14일 환불 보증이 따릅니다; 암호화폐 결제는 예외적 경우를 제외하고 최종입니다 — ',
   checkoutNote:

@@ -42,6 +42,7 @@ const account = {
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 days' },
   ],
   refundKicker: 'Refund Policy',
+  payeeNote: 'Payments received by House of SDOT, LLC',
   refundLink: 'Refund Policy',
   refundNote: 'PayPal purchases carry our 14-day money-back guarantee; crypto payments are final with narrow exceptions — see the ',
   checkoutNote:

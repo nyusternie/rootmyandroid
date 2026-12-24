@@ -44,6 +44,7 @@ const account: typeof en = {
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 يومًا' },
   ],
   refundKicker: 'سياسة الاسترداد',
+  payeeNote: 'تُستلم المدفوعات بواسطة House of SDOT, LLC',
   refundLink: 'سياسة الاسترداد',
   refundNote: 'مشتريات PayPal تشمل ضمان استرداد الأموال لمدة 14 يومًا؛ مدفوعات العملات الرقمية نهائية باستثناءات قليلة — راجع ',
   checkoutNote:

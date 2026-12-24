@@ -185,6 +185,14 @@ const checkoutMsgs =
         </div>
       </aside>
       <div id="paypal-mount" class="mt-3"></div>
+      {/* PayPal recipient (owner order 2026-12-24: display "House of SDOT,
+          LLC" as the payment recipient DIRECTLY NEXT TO the PayPal buttons
+          "JUST SO THAT USERS DON'T GET CONFUSED" — the name they'll see on
+          the PayPal checkout + their receipt. EVENTUAL rename to
+          "ROOTED DROID LLC" is owner-ruled, not shipped — never change this
+          line without a fresh owner order. The LLC name itself NEVER
+          translates (glossary law: names are verbatim in every locale). */}
+      <p class="small faint mt-1 mb-0">{d.account.payeeNote}</p>
       {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%
           crypto-only, cards are the PayPal buttons above; no card language
           here ever. The DepositPanel (address + QR + poll) is shared with
