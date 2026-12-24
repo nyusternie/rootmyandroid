@@ -1,0 +1,89 @@
+# HANDOFF → MEDIA TEAM: the ALL-MEDIA migration to media.rootmyandroid.com
+# (owner order 2026-12-23, licensing-driven)
+
+Owner order, verbatim: "for better LICENSING purposes, i would like to
+eventually have ALL of our MEDIA elements served from
+https://media.rootmyandroid.com, so that NOTHING IS IN THIS REPO, WHICH
+IS CC-??? — LET ME KNOW IF WE CAN COORDINATE WITH THE MEDIA TEAM TO MAKE
+THAT HAPPEN."
+
+**Answer: yes.** The model is already proven by the promo films: bytes in
+YOUR private repo, served from your Cloudflare Pages project, this repo
+carries only stable URLs (your docs/EMBED.md is the contract). This
+handoff extends that pattern from 3 videos to the site's entire media
+surface (~73 MB).
+
+## 1. WHY (the licensing driver)
+
+This repo is PUBLIC and its LICENSE file is a split grant: MIT for code,
+**CC BY-NC-ND 4.0** for every image/brand asset. The owner wants the CC
+surface OUT of the public code repo entirely — after the move, this repo
+is pure MIT code (+ the app lanes' in-APK assets, which cannot leave the
+repo — see §5), and every site media byte lives in the private media repo
+where licensing is controlled per-asset at the origin.
+
+## 2. THE INVENTORY (verified 2026-12-23; ~73 MB total)
+
+| Source (this repo) | Size | Contents |
+| --- | --- | --- |
+| `apps/web/public/img/devices/` | 43 MB | the device-catalog photos |
+| `apps/web/public/img/guides/` | 4.4 MB | the per-guide 1200×630 og cards |
+| `apps/web/public/img/brand/` | 2.8 MB | the robot canon (hero-su, guardian-angel, colonel-su, sage, the-elder, guardian-card-*, og-variants, guru-hero…) |
+| `apps/web/public/img/topics/` | 164 KB | profile-page art (Commons-licensed + CC0 — their per-file attribution requirements travel with the move) |
+| `apps/web/public/img/*` (loose) | ~150 KB | hero.webp, step-*.webp, badge-*.webp, colonel-su-terminal.webp, why-root.webp, download-hero-su.webp, guardian-angel-phone.webp… |
+| `apps/web/public/og-image.png` | ~120 KB | the sitewide OG card |
+| `apps/web/tools/assets/` | 22 MB / 47 files | the SOURCE arts + prompt txts (committed here so derivatives/reruns are free — they move to your repo; the brand skill's asset table updates to point at you) |
+
+**Stays in this repo** (functional site chrome + store requirements —
+flagged for the owner's ruling, see §5): `public/icon.svg`,
+`public/apple-touch-icon.png`, the favicon PNGs, and the fastlane/
+app-store listing art (F-Droid + Play read those FROM the app repo).
+
+## 3. THE ASK (your lane)
+
+1. **Ingest** the assets above into the media repo. **Path scheme: mirror
+   ours 1:1** (`/img/brand/…`, `/img/devices/…`, `/img/guides/…`,
+   `/img/topics/…`, `/og-image.png`…) so the site-side swap is a pure
+   host change and no path churn.
+2. **Publish** via your existing Pages project; extend
+   `manifest.json` with an `images` section (the same ledger discipline
+   the films carry).
+3. **Headers**: your current `access-control-allow-origin: *` +
+   `immutable` caching already covers images — but note the recorded
+   `_headers` immutable-cache purge trap from the promo work: an image
+   REPLACEMENT requires a cache purge, byte-identical rerolls excepted.
+4. **The Commons-licensed topic art**: keep the per-file attribution
+   records (they ride the ingest; the site's profile pages credit them
+   in copy — the license obligations live with the files).
+
+## 4. THE SWITCHOVER (our lane, one commit after you confirm)
+
+- Every `src`/`href`/og:image in apps/web → absolute
+  `https://media.rootmyandroid.com/...` URLs (og:image is already
+  absolute-URL territory for crawlers; `<img>` needs no CORS).
+- The bytes + `tools/assets` sources deleted from this repo;
+  `LICENSE` rewritten code-only (the CC clause retires) — owner-ruled.
+- The brand-image skill's asset-spec table + the guides OG pipeline
+  (`tools/assets/og-guide-batch.sh` outputs) repoint at your repo.
+- Our audit tooling (asset-refs 200 checks, live hash-compare) extends
+  to the media URLs.
+
+## 5. OPEN RULINGS FOR THE OWNER (needed before the switch)
+
+1. **The app lanes' in-APK assets** (apps/android, apps/rootz drawables)
+   — they ship inside the APKs and cannot leave the repo; they stay
+   under whatever license clause covers them.
+2. **fastlane/store listing art** — F-Droid/Play read it from THIS repo;
+   it stays; the LICENSE keeps a narrow carve-out for it.
+3. **favicons/icon.svg/apple-touch-icon** — functional chrome; recommend
+   staying in-repo (they are kilobytes, not "media elements" in the
+   licensing sense) — owner's call.
+4. **The LICENSE rewrite** — after the move this repo can be pure MIT
+   (+ the two carve-outs above); the exact wording is the owner's.
+
+## 6. SEQUENCING
+
+Your ingest + publish → you confirm the URLs answer 200 (the manifest
+ledger) → our one-commit swap → live verification → the LICENSE rewrite.
+No rush lane: this is "eventually" by the owner's own words — the
+promo-film pattern means zero user-visible change when it lands.
