@@ -25,6 +25,31 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   (DOM-state tests cannot see a display toggle, so the contract is
   pinned on the CSS bytes).
 
+## 2026-12-24 (b) — the modal fix was itself defective: the cascade-layer law
+
+- **Claimed:** the hide-contract fix (`#rma-modal[aria-hidden='true']
+  { display: none }` in global.css) shipped, "verified present in the
+  built bundle CSS", CI green — modal dismissible.
+- **True:** the rule was placed inside `@layer components`. Tailwind v4
+  emits real cascade layers (theme < base < components < utilities) and
+  LAYER ORDER BEATS SPECIFICITY — #rma-modal carries the `flex` display
+  utility, so `.flex{display:flex}` (utilities layer) defeated the
+  components-layer `display:none` and the modal STILL could not be
+  dismissed. Owner re-reported live ("STILL NOT WORKING!"). Proven on
+  the built CSS: rule at pos 17822 in components, `.flex` at 68944 in
+  utilities.
+- **Gate that would have caught it:** the "verified in the built bundle
+  CSS" check was a TEXT grep, not a cascade check — asserting the
+  rule's LAYER position (or a computed-style check in a real engine)
+  would have caught it at ship time.
+- **Gate added:** the rule moved UNLAYERED (unlayered author styles
+  outrank every layer — verified in the built CSS: the rule now sits at
+  pos 100136, after the utilities layer closes at 98576) + the
+  modal.test.ts pin gained a brace-depth scanner asserting the rule
+  sits at depth 0 in the source — outside every @layer block. The
+  cascade-layer law is now a house rule: any global.css rule that must
+  beat a utility lives unlayered.
+
 ## 2026-11-21 — community reviews done to the wrong standard
 
 - **Claimed:** the three posted reviews (Vynody, OpenInvest, CheapCheap) were

@@ -99,5 +99,18 @@ describe('the attention modal (owner order 2026-12-23)', () => {
       : `${process.cwd()}/apps/web/src/styles/global.css`
     const css = readFileSync(cssPath, 'utf8')
     expect(css).toMatch(/#rma-modal\[aria-hidden='true'\]\s*{[^}]*display:\s*none/)
+    // THE LAYER LAW (the first fix's own defect): Tailwind v4 cascade layers
+    // beat specificity — utilities (where #rma-modal's own `flex` utility
+    // lives) defeat ANY components-layer rule. The hide rule must therefore
+    // sit OUTSIDE every @layer block (unlayered author styles outrank all
+    // layers). Brace-depth scan: at the rule's position the depth MUST be 0.
+    const ruleAt = css.indexOf('#rma-modal[aria-hidden')
+    expect(ruleAt).toBeGreaterThanOrEqual(0)
+    let depth = 0
+    for (let i = 0; i < ruleAt; i++) {
+      if (css[i] === '{') depth++
+      else if (css[i] === '}') depth--
+    }
+    expect(depth).toBe(0)
   })
 })

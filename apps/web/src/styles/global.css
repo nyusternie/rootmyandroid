@@ -474,16 +474,6 @@ html[data-theme='light'] {
   .panel {
     @apply rounded-[0.75rem] border border-line bg-raise p-[1.5rem];
   }
-  /* THE MODAL'S HIDE CONTRACT (a11y-dialog 8 ships NO CSS — the integrator
-     hides the closed dialog; its hide() only toggles aria-hidden). Without
-     this rule the #rma-modal overlay stays painted after dismiss and the
-     modal CANNOT be closed — owner-reported live bug 2026-12-24 on /pay's
-     no-payment-id "Hold on" modal ("Got it" clicked, overlay stayed).
-     The display:none <-> flex toggle also re-runs the rise/fade show
-     animation on every open. */
-  #rma-modal[aria-hidden='true'] {
-    display: none;
-  }
   /* "Good to know!" info callout (owner order 2026-12-23: the guide's
      cable panel highlighted light-blue/cyan with an info icon) — and
      the owner amendment same day: SOLID-GRADIENT fill, never a
@@ -1309,4 +1299,23 @@ html[data-theme='light'] {
   .prose pre code {
     @apply border-none bg-none p-0;
   }
+}
+
+/* ---------- UNLAYERED — outside every @layer (cascade law) ----------
+   Tailwind v4 emits real cascade layers (theme < base < components <
+   utilities), and LAYER ORDER BEATS SPECIFICITY: any utility in the
+   utilities layer defeats ANY rule in the components layer — even an
+   ID selector. THE MODAL HIDE CONTRACT lives here, unlayered, because
+   #rma-modal carries the `flex` display utility: inside @layer components
+   the rule below lost to `.flex{display:flex}` and the attention modal
+   CANNOT be dismissed — owner-reported live bug 2026-12-24 on /pay
+   ("Hold on" no-payment-id modal: "Got it" clicked, overlay stayed
+   painted). a11y-dialog 8 ships NO CSS — its hide() only toggles
+   aria-hidden; this rule is what actually takes the closed overlay off
+   the screen (and the display:none <-> flex toggle re-runs the rise/fade
+   show animation on every open). Unlayered author styles outrank every
+   layer — the placeholder law's raw-token rule is the same house
+   precedent for rules that must not lose a cascade fight. */
+#rma-modal[aria-hidden='true'] {
+  display: none;
 }
