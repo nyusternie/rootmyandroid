@@ -103,6 +103,9 @@ const pricing: typeof en = {
     'GURU는 추론 결제 단위일 뿐입니다: 1.00 GURU = $1.00, Gurus 요청에만 사용되고 플랜 시간에는 절대 사용되지 않습니다.',
     '기능 구성은 확정 중입니다 — 위의 라인업이 현재 제공되는 구성입니다.',
   ],
+  refundKicker: '환불 정책',
+  refundNote: 'PayPal 구매에는 14일 환불 보증이 따릅니다; 암호화폐 결제는 예외적 경우를 제외하고 최종입니다 — ',
+  refundLink: '환불 정책',
 }
 
 export default pricing

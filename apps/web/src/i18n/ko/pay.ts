@@ -13,7 +13,7 @@ const pay: typeof en = {
   panelH2: '결제 완료하기',
   refundKicker: '환불 정책',
   refundLink: '환불 정책',
-  refundNote: '암호화폐 결제는 설계상 최종입니다 — 몇 안 되는 예외와 PayPal 14일 환불 보증은 ',
+  refundNote: '암호화폐 결제는 설계상 최종입니다 — 몇 안 되는 예외는 ',
   copyBtn: '복사',
   copied: '복사됨',
   qrAlt: '결제 QR 코드',

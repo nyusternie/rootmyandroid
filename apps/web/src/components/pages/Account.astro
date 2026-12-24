@@ -9,6 +9,7 @@
 // differ; the English fallbacks live in the script itself).
 import Base from '../../layouts/Base.astro'
 import DepositPanel from '../DepositPanel.astro'
+import GuaranteeSeal from '../GuaranteeSeal.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -168,15 +169,20 @@ const checkoutMsgs =
       {/* Refund-policy highlight (owner order 2026-12-23: on ALL payment
           pages): both rails, truthfully scoped in one line. */}
       <aside class="callout-info mt-2">
-        <p class="callout-kicker">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
-            <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
-            <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
-          </svg>
-          {d.account.refundKicker}
-        </p>
-        <p class="m-0">{d.account.refundNote}<a href={lp(locale, '/refunds')}>{d.account.refundLink}</a>.</p>
+        <div class="flex flex-wrap items-center gap-[1rem]">
+          <GuaranteeSeal class="h-[4.25rem] w-[4.25rem] min-[720px]:h-[5rem] min-[720px]:w-[5rem]" />
+          <div class="min-w-0 flex-1">
+            <p class="callout-kicker">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+                <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
+                <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+              </svg>
+              {d.account.refundKicker}
+            </p>
+            <p class="m-0">{d.account.refundNote}<a href={lp(locale, '/refunds')}>{d.account.refundLink}</a>.</p>
+          </div>
+        </div>
       </aside>
       <div id="paypal-mount" class="mt-3"></div>
       {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%

@@ -13,7 +13,7 @@ const pay: typeof en = {
   panelH2: '完成支付',
   refundKicker: '退款政策',
   refundLink: '退款政策',
-  refundNote: '加密货币支付在设计上不可撤销——我们的少数例外和 PayPal 的 14 天保证详见',
+  refundNote: '加密货币支付在设计上不可撤销——我们的少数例外详见',
   copyBtn: '复制',
   copied: '已复制',
   qrAlt: '支付二维码',

@@ -16,7 +16,7 @@ const pay = {
   panelH2: 'Complete your payment',
   refundKicker: 'Refund Policy',
   refundLink: 'Refund Policy',
-  refundNote: 'Cryptocurrency payments are final by design — our narrow exceptions and the 14-day PayPal guarantee live in our ',
+  refundNote: 'Cryptocurrency payments are final by design — our narrow exceptions live in our ',
   copyBtn: 'Copy',
   copied: 'Copied',
   qrAlt: 'Payment QR code',

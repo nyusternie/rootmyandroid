@@ -18,7 +18,7 @@ const pay: typeof en = {
   panelH2: 'Completa tu pago',
   refundKicker: 'Política de reembolsos',
   refundLink: 'Política de reembolsos',
-  refundNote: 'Los pagos con cripto son definitivos por diseño — nuestras contadas excepciones y la garantía de 14 días para PayPal están en nuestra ',
+  refundNote: 'Los pagos con cripto son definitivos por diseño — nuestras contadas excepciones están en nuestra ',
   copyBtn: 'Copiar',
   copied: 'Copiado',
   qrAlt: 'Código QR del pago',

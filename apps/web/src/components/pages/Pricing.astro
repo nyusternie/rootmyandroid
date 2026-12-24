@@ -24,6 +24,7 @@
 // order, so copy and structured data cannot drift. Listed fiat prices ONLY;
 // no discount language anywhere (2026-12-17 owner order).
 import Base from '../../layouts/Base.astro'
+import GuaranteeSeal from '../GuaranteeSeal.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -129,6 +130,25 @@ const pricingSchema = {
         </li>
       ))}
     </ul>
+    {/* THE GUARANTEE BADGE on the plan catalog (owner order 2026-12-24: the
+        badge on ALL payment rails — this is where plan buyers start; the
+        crypto-only surfaces carry no badge: they have zero refunds). */}
+    <aside class="callout-info mx-auto mt-6 max-w-[46rem]">
+      <div class="flex flex-wrap items-center gap-[1rem]">
+        <GuaranteeSeal class="h-[4.25rem] w-[4.25rem] min-[720px]:h-[5rem] min-[720px]:w-[5rem]" />
+        <div class="min-w-0 flex-1">
+          <p class="callout-kicker">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+              <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
+              <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+            {d.pricing.refundKicker}
+          </p>
+          <p class="m-0">{d.pricing.refundNote}<a href={lp(locale, '/refunds')}>{d.pricing.refundLink}</a>.</p>
+        </div>
+      </div>
+    </aside>
   </section>
 
   <script type="application/ld+json" set:html={JSON.stringify(pricingSchema)} />

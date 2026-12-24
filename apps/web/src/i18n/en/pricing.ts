@@ -118,6 +118,9 @@ const pricing = {
     'GURU is the inference unit only: 1.00 GURU = $1.00, spent pay-per-use on the Gurus and never on plan time.',
     'Feature packages are being finalized — the lineup above is the current offer.',
   ],
+  refundKicker: 'Refund Policy',
+  refundNote: 'PayPal purchases carry our 14-day money-back guarantee; crypto payments are final with narrow exceptions — see the ',
+  refundLink: 'Refund Policy',
 }
 
 export default pricing

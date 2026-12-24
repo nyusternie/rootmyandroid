@@ -48,7 +48,7 @@ const guru = {
   onRampFine: 'We are not affiliated with them; any exchange you trust works.',
   refundKicker: 'Refund Policy',
   refundLink: 'Refund Policy',
-  refundNote: 'Cryptocurrency payments are final by design — our narrow exceptions and the 14-day PayPal guarantee live in our ',
+  refundNote: 'Cryptocurrency payments are final by design — our narrow exceptions live in our ',
   buyBtn: 'Continue',
   buyBtnBusy: 'Working…',
   signInLead: 'Your GURU energy is tied to an account number.',

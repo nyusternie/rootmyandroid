@@ -115,6 +115,9 @@ const pricing: typeof en = {
     'GURU es solo la unidad de inferencia: 1.00 GURU = $1.00, se gasta por uso en los Gurus y nunca en tiempo de plan.',
     'Los paquetes de funciones se están finalizando — la alineación de arriba es la oferta actual.',
   ],
+  refundKicker: 'Política de reembolsos',
+  refundNote: 'Las compras con PayPal llevan nuestra garantía de devolución de 14 días; los pagos con cripto son definitivos salvo contadas excepciones — consulta la ',
+  refundLink: 'Política de reembolsos',
 }
 
 export default pricing

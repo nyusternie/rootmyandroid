@@ -38,7 +38,7 @@ const guru: typeof en = {
   onRampFine: '당사는 이들과 제휴하지 않습니다; 신뢰하는 거래소라면 어디든 됩니다.',
   refundKicker: '환불 정책',
   refundLink: '환불 정책',
-  refundNote: '암호화폐 결제는 설계상 최종입니다 — 몇 안 되는 예외와 PayPal 14일 환불 보증은 ',
+  refundNote: '암호화폐 결제는 설계상 최종입니다 — 몇 안 되는 예외는 ',
   buyBtn: '계속',
   buyBtnBusy: '처리 중…',
   signInLead: 'GURU 에너지는 계정 번호에 연동됩니다.',

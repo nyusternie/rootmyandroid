@@ -105,6 +105,9 @@ const pricing: typeof en = {
     'GURU 仅作为推理计费单位：1.00 GURU = $1.00，按次付费用于 Gurus，绝不用于方案时间。',
     '功能组合仍在最终确定中——以上为当前阵容。',
   ],
+  refundKicker: '退款政策',
+  refundNote: 'PayPal 购买享有我们的 14 天退款保证；加密货币支付除少数例外均为最终交易——详见',
+  refundLink: '退款政策',
 }
 
 export default pricing

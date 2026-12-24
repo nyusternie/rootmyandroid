@@ -38,7 +38,7 @@ const guru: typeof en = {
   onRampFine: '我们与其并无关联；任何你信任的交易所都可以。',
   refundKicker: '退款政策',
   refundLink: '退款政策',
-  refundNote: '加密货币支付在设计上不可撤销——我们的少数例外和 PayPal 的 14 天保证详见',
+  refundNote: '加密货币支付在设计上不可撤销——我们的少数例外详见',
   buyBtn: '继续',
   buyBtnBusy: '处理中…',
   signInLead: '你的 GURU 能量绑定到账号号码。',
