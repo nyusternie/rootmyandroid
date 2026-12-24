@@ -1,11 +1,13 @@
 ---
-// src/pages/pay.astro — standalone whitelabel invoice page, English route
-// (default locale, unprefixed). Also served for /account/payment/<id> via
-// the Pages _redirects rewrite; the script reads the payment id from the URL
-// path, fetches it, and renders the shared deposit panel (address + QR +
-// live status). No account lookup needed. Markup + copy live in
-// src/components/pages/Pay.astro, shared by every locale via
-// src/i18n/<locale>/pay.ts.
+// src/pages/pay.astro — the whitelabel INVOICE SHELL, English-only
+// (2026-12-24: the locale wrappers are DELETED and bare visits 301 to
+// /account — owner order: the bare page was "completely USELESS"). This
+// build exists to be SERVED BY THE REWRITE: /account/payment/<id> URLs
+// resolve to /pay/index.html via public/_redirects, the script reads the
+// payment id from the URL path, fetches it, and renders the shared
+// deposit panel (address + QR + live status). No account lookup needed.
+// Markup + copy live in src/components/pages/Pay.astro; the dict key
+// stays English-only via src/i18n/en/pay.ts.
 import Pay from '../components/pages/Pay.astro'
 ---
 

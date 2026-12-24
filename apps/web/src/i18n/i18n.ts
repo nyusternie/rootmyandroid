@@ -121,7 +121,13 @@ export const OG_LOCALES: Record<Locale, string> = {
 
 // Default-locale paths ('/' = homepage; no trailing slash) that exist in
 // ALL locales. EMPTY until a page's translations actually ship.
-export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/pay', '/guru', '/rewards']
+// '/pay' REMOVED 2026-12-24 (owner: the bare page was "completely
+// USELESS"): /pay is the whitelabel INVOICE SHELL — served via the
+// _redirects 200 rewrite for /account/payment/<id> URLs (the crypto
+// checkout deep link) and now 301'd for every bare visit; it is
+// English-only, sitemap-excluded, and its per-locale dict entries stay
+// (the shell renders d.pay; removing them would churn the dictFor type).
+export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/guru', '/rewards']
 
 const DICTS = {
   en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, rewards: enRewards, upgrade: enUpgrade, pay: enPay, guru: enGuru },

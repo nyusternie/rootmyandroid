@@ -76,7 +76,10 @@ export default defineConfig({
       customPages: ['https://rootmyandroid.com/mcp'],
       // /r (the referral deep-link landing) is noindex — it stays out of
       // the sitemap (invite codes are per-account; announce held on r.74).
-      filter: (page) => !page.endsWith('/r') && !page.endsWith('/r/'),
+      // /pay (2026-12-24) is the whitelabel INVOICE SHELL — content only
+      // via the /account/payment/* rewrite; bare visits 301 to /account,
+      // so it never belongs in the index.
+      filter: (page) => !page.endsWith('/r') && !page.endsWith('/r/') && !page.endsWith('/pay') && !page.endsWith('/pay/'),
     }),
     externalLinksNewTab(),
   ],
