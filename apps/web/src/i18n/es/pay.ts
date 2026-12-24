@@ -36,7 +36,6 @@ const pay: typeof en = {
   step3: 'Paso 3 de 3 — completado',
   msgConfirmed: 'Pago confirmado — acreditado en tu cuenta.',
   msgCredited: 'Pago recibido — tu saldo ha sido acreditado.',
-  errNoId: 'Este enlace no trae un id de pago. Inicia un nuevo pago desde tu página de cuenta.',
   errInvalidId: 'Eso no parece un id de pago válido.',
   errExpired: 'No se pudo cargar ese pago. Puede haber expirado.',
   errNetwork: 'Error de red. ¿Se puede alcanzar la API?',

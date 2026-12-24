@@ -3,11 +3,15 @@
 # /pay/) for any /account/payment/<id> URL; the client script reads the id
 # from the path. The target must live OUTSIDE the splat's match — rewriting
 # to a path under /account/payment/* loops on Pages' index.html normalization.
-# 2026-12-24 (owner: bare /pay was "completely USELESS"): the destination is
-# the FILE /pay/index.html so the bare-/pay 301 rules below can never
-# interact with the rewrite — the invoice rail keeps serving, every bare
-# visit lands on the payment entry (/account).
-/account/payment/*  /pay/index.html  200
+# 2026-12-24 (owner: bare /pay was "completely USELESS"): destination stays
+# the ROUTE form /pay/ — the file-target form (/pay/index.html) does NOT
+# resolve in Pages rewrites (live-probed: 404; Pages normalizes file paths
+# with a 308, and rewrites do not follow that normalization). The bare-URL
+# 301s below coexist with this rewrite (live-probed after this change: the
+# rail serves, the bare forms redirect) — and the SHELL itself now
+# forwards no-id visitors client-side (payment.ts), so even a direct
+# trailing-slash hit can never show the dead-end state.
+/account/payment/*  /pay/  200
 
 # The invoice SHELL is reachable content only through the rewrite above —
 # a bare /pay visit has no payment id and was a dead end (the "Hold on"

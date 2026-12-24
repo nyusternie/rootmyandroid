@@ -34,7 +34,6 @@ const pay = {
   step3: 'Step 3 of 3 — complete',
   msgConfirmed: 'Payment confirmed — credited to your account.',
   msgCredited: 'Payment received — your balance has been credited.',
-  errNoId: 'No payment id in this link. Start a new checkout from your account page.',
   errInvalidId: 'That does not look like a valid payment id.',
   errExpired: 'Could not load that payment. It may have expired.',
   errNetwork: 'Network error. Is the API reachable?',

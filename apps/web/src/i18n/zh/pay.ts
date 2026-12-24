@@ -30,7 +30,6 @@ const pay: typeof en = {
   step3: '第 3 步，共 3 步——完成',
   msgConfirmed: '付款已确认——已计入你的账户。',
   msgCredited: '已收到付款——余额已入账。',
-  errNoId: '此链接中没有支付标识。请从账户页发起新的结算。',
   errInvalidId: '这看起来不是有效的支付标识。',
   errExpired: '无法加载该支付。它可能已过期。',
   errNetwork: '网络错误。API 是否可达？',

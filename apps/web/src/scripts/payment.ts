@@ -43,8 +43,12 @@ const paymentId =
   pathMatch?.[1] || new URLSearchParams(location.search).get('payment') || ''
 
 if (!paymentId) {
-  loading.textContent = ''
-  show(error, msg('errNoId', 'No payment id in this link. Start a new checkout from your account page.'), 'warn')
+  // 2026-12-24 (owner: the bare page was "completely USELESS" — the
+  // no-id dead-end state is deleted): a visitor without a payment id is
+  // simply on the wrong URL — forward to the payment entry where both
+  // rails start. No modal: nothing needs their attention, they need the
+  // right page.
+  location.replace('/account')
 } else {
   getPaymentStatus(paymentId)
     .then((res) => {

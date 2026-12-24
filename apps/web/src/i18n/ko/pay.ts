@@ -30,7 +30,6 @@ const pay: typeof en = {
   step3: '3단계 중 3단계 — 완료',
   msgConfirmed: '결제가 확인되었습니다 — 계정에 반영되었습니다.',
   msgCredited: '결제가 접수되었습니다 — 계정 잔액에 반영되었습니다.',
-  errNoId: '이 링크에는 결제 식별자가 없습니다. 계정 페이지에서 새 결제를 시작하세요.',
   errInvalidId: '유효한 결제 식별자로 보이지 않습니다.',
   errExpired: '결제를 불러올 수 없습니다. 만료되었을 수 있습니다.',
   errNetwork: '네트워크 오류입니다. API에 접근할 수 있나요?',

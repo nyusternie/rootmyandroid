@@ -51,7 +51,11 @@ const PAGE = `
 
 let win: Window = new Window()
 
-async function freshStart(fetchMock: FetchMock, url: string): Promise<void> {
+async function freshStart(
+  fetchMock: FetchMock,
+  url: string,
+  seedOnWindow?: (w: Window) => void
+): Promise<void> {
   win.happyDOM.close()
   vi.resetModules()
   win = new Window()
@@ -65,6 +69,9 @@ async function freshStart(fetchMock: FetchMock, url: string): Promise<void> {
   win.location.href = `https://rootmyandroid.com${url}`
   win.document.body.innerHTML = PAGE
   vi.stubGlobal('fetch', fetchMock)
+  // Runs AFTER the location stub exists but BEFORE the module import —
+  // the no-id branch executes at import time.
+  seedOnWindow?.(win)
   await import('./payment')
 }
 
@@ -86,11 +93,15 @@ function statusFetch(status = 200, body: Record<string, unknown> | null = STATUS
 }
 
 describe('payment invoice page', () => {
-  it('no payment id in the link → the honest no-id copy', async () => {
-    await freshStart(statusFetch(), '/account/payment')
-    await vi.waitFor(() => {
-      expect(err()).toBe('No payment id in this link. Start a new checkout from your account page.')
+  it('no payment id in the link → the visitor is FORWARDED to the payment entry (2026-12-24: the dead-end state is deleted — owner called the bare page "completely USELESS"; no modal, just the right page)', async () => {
+    const replace = vi.fn()
+    await freshStart(statusFetch(), '/account/payment', (w) => {
+      Object.defineProperty(w.location, 'replace', { value: replace, configurable: true })
     })
+    // The forward fires at import time — synchronously with the branch.
+    expect(replace).toHaveBeenCalledWith('/account')
+    // The dead-end modal never fired: no error box, no attention overlay.
+    expect((node('error') as HTMLElement).hidden).toBe(true)
   })
 
   it('loads the invoice from the path id: panel shown, immediate status poll fired', async () => {
