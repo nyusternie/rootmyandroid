@@ -2035,6 +2035,61 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-24, PART 6 — the delivery-set wave: the crypto
+## rail FIRST-CLASS on all three pay surfaces (LIVE), the manifest
+## reconciled, one lane error logged
+
+The admin lane's consolidated delivery (their repo, commit bf794ff +
+docs/DELIVERY-2026-12-24.md) put TWO web P0s on the money line. Read
+PART 5 first; this block is the reconciliation + the first P0's ship.
+
+**(1) P0 CRYPTO-RAIL SURFACING — SHIPPED + LIVE (`aec0e7f`):** all
+three pay surfaces (Account.astro + the shared UpgradeRails on
+/rootz + /guardian-angel) reordered — plan cards → crypto rail FIRST
+(chips + coin search + DepositPanel) → checkoutNote (moves WITH the
+PayPal block; it is card-lane copy) → #paypal-mount. Beacon names,
+prices, plans untouched (the fire-watch reads the same events).
+payeeNote now renders under EVERY mount (was Account-only — the admin
+lane caught that my f875d73 "/account is the only PayPal surface"
+commit-message claim was wrong; three mounts exist; VIOLATIONS.md
+(d): absence claims need the component layer in the verified scope).
+cryptoNote reworked ×6 for the leading position: "Pay by crypto —
+BTC, LTC, XRP, TON and 14 more coins…" (18-coin set verified against
+the 12-21 minimums receipt). **The handoff's "No account needed" line
+was NOT printed — it is FALSE for plan rails** (the 2026-12-22
+account-entry ruling: runCryptoCheckout + the PayPal path both refuse
+without the stored account; the wire carries accountNumber). Gates:
+astro check 0, vitest 408/408, styling OK, build green; live probes:
+crypto-leads + SDOT notice on /account, /rootz, /guardian-angel, es
+variants. Reply to the admin lane:
+docs/HANDOFF-REPLY-2026-12-24-delivery-set.md.
+
+**(2) P0 GUARDIAN URL MERGE — SPEC'D, AWAITING THE OWNER'S GO.** The
+handoff (admin recommendation, no owner verbatim): fold the 60-pv
+/guardian brochure into /guardian-angel (9 pv) as the hero, rails
+below (now crypto-first + noticed, so the merge riders already
+shipped), 301 /guardian → /guardian-angel locale-aware, sitemap +
+hreflang cleanup. NOT built: deleting a 60-pv URL needs the owner's
+explicit order (the /pay precedent). Fallback if declined: the hard
+"See the plans →" CTA.
+
+**(3) THE MANIFEST'S retry-with-hints "verified unimplemented" ROW IS
+WRONG:** the 82%-cliff item is LIVE (deployed bundle receipt:
+scan_cancelled → getElementById('connect-hints') → hidden=false +
+scrollIntoView + retry copy; the element is hidden until the cancel
+fires — a static-HTML probe false-reads absence; verify against the
+BUNDLE). Optional refinement from their §2: extend the hints reveal
+to the four scan_failed stages (they carry per-stage retry copy
+already).
+
+**(4) Queued web rows:** P1 terminal surfacing (scan-results CTA,
+guides code-block links, desktop nav placement with the mobile
+use-a-desktop caveat, RootzUpsell), P1 KAO countdown (owner-ordered:
+our own ~10-line counter, UTC 2027-01-01T00:00:00, NEVER vendor their
+GPL banner.js, post-deadline zero-state, ×6), P2 Owner Test Mode
+client half (?rma_test=1 → sessionStorage → beacons dropped + flag
+rides API calls).
+
 ## SESSION STATE 2026-12-24, PART 5 — the funnel wave: the /pay surgery,
 ## the PayPal recipient notice, the app release 26.12.24 + F-Droid MR
 ## !63988, and the modal-layer fixes

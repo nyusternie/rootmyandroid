@@ -431,3 +431,20 @@ pipeline 3230329674 all-9-green on c4104927f5.
   existing committed surface BEFORE it is written — never composed
   from pattern ("a support page implies a support@ address"). Sweep
   greps for the invented string are part of the fix commit.
+
+**2026-12-24 (d) — an absence claim published from a bad verification
+scope.** In `f875d73` (the payee-notice ship) the commit message claimed
+"/account — the site's only PayPal surface (one mount, verified by
+grep)". FALSE: the shared `UpgradeRails.astro` mounts `#paypal-mount`
+on BOTH product pages (/rootz + /guardian-angel) — three mounts
+sitewide. The grep that "verified" the absence was scoped to the page
+layer and missed `src/components/`. Caught by the admin lane's
+2026-12-24 crypto-surfacing handoff, which corrected it with receipts
+("a claim of absence requires reading the code, never a commit
+message"). What was true: the payeeNotice i18n key rendered only via
+Account.astro — so buyers on the product pages DID reach PayPal without
+the recipient name. **Gate that would have caught it: grep the
+COMPONENT layer (src/components/**) for any mount/id claim, not just
+pages — an absence claim about a shared element must name the scope it
+was verified over.** Fixed in `aec0e7f`: the notice now renders under
+every mount (the shared component reads the same account-dict key).
