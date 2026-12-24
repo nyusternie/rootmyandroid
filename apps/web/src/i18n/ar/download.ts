@@ -55,6 +55,14 @@ const download: typeof en = {
   installStep3Before: 'اضغط ',
   installStep3Strong: 'تثبيت',
   installStep3After: '.',
+  scanH3: 'فحص الأمان من Google',
+  scanP:
+    'عند تثبيت ملف APK، يعرض Google Play Protect فحص التطبيق. هذا التنبيه طبيعي لأي تطبيق يُثبَّت خارج متجر Play: اضغط «Send this time» ليؤكد Play Protect أن الإصدار سليم.',
+  scanStep1: 'اضغط «Send this time» عندما يسألك Play Protect.',
+  scanStep2: 'يعرض Play Protect «No harmful apps found».',
+  scanStep1Alt:
+    'مربع حوار Google Play Protect: «Send app for a security check?» مع زر Send this time',
+  scanStep2Alt: 'شاشة نتيجة Play Protect: «No harmful apps found»',
   verifyH3: 'تحقق مما تنزّله',
   verifyP:
     'النسخة المميزة وGuardian Angel موقّعتان بمفتاح الرفع الحالي لدينا. ومعاينة Rootz موقّعة بمفتاح تصحيح عام — للمعاينة فقط.',

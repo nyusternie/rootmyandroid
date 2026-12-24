@@ -55,6 +55,14 @@ const download: typeof en = {
   installStep3Before: 'Toca ',
   installStep3Strong: 'Instalar',
   installStep3After: '.',
+  scanH3: 'La comprobación de seguridad de Google',
+  scanP:
+    'Al instalar el APK, Google Play Protect ofrece analizarlo. Ese aviso es normal para cualquier app instalada fuera de Play Store: toca «Send this time» y Play Protect confirma que la compilación está limpia.',
+  scanStep1: 'Toca «Send this time» cuando Play Protect lo pregunte.',
+  scanStep2: 'Play Protect informa «No harmful apps found».',
+  scanStep1Alt:
+    'Diálogo de Google Play Protect: «Send app for a security check?» con el botón Send this time',
+  scanStep2Alt: 'Pantalla de resultado de Play Protect: «No harmful apps found»',
   verifyH3: 'Verifica lo que descargas',
   verifyP:
     'La build destacada y Guardian Angel están firmados con nuestra clave de subida vigente. La vista previa de Rootz está firmada con una clave de depuración pública — solo vista previa.',
