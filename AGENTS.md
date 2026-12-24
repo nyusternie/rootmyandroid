@@ -1919,6 +1919,27 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-23, PART 3 — THE ALL-MEDIA MIGRATION SHIPPED
+## (full record: docs/HANDOFF-2026-12-23-MEDIA-MIGRATION.md)
+
+**The site's media surface now lives at media.rootmyandroid.com.** The
+media team ingested 110 files (mirror-1:1, byte-identical, manifest
+ledger, their 4e837a1); our switchover (315a64e) repointed 41 source
+files to absolute URLs, deleted public/img + og-image.png + tools/assets
+(~75MB of CC-licensed bytes out of the tree), and rewrote the LICENSE
+to **CC0 1.0 Universal** (owner ruling) — repo contents public-domain,
+site media licensed at the origin, trademarks not covered. Ruled STAYS:
+the favicon chrome (icon.svg, apple-touch-icon.png), the in-APK app
+assets, the fastlane store art. **Standing rules that changed:** the
+brand-image skill's origins + the OG pipelines point at the MEDIA repo
+(nyusternie/rootmyandroid-media, tools/assets/) — new art renders land
+there, this repo carries only URLs; image ASSET REFS in audits are
+absolute media URLs now (local /img paths = a regression); the deleted
+bytes remain in git history (old licenses govern history — a rewrite
+was not performed; owner-ruled if ever wanted). The og:image meta
+construction (new URL(ogImage, Astro.site)) passes absolute media
+URLs through unchanged.
+
 ## SESSION STATE 2026-12-23, PART 2 — /KERNELSU FULL VERSION + THE
 ## SPACE-SWALLOW FIX + THE KERNELS FOOTER LINK (full record:
 ## docs/HANDOFF-2026-12-23-SESSION-END-2.md)

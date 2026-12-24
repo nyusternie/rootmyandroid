@@ -92,3 +92,26 @@ Your ingest + publish → you confirm the URLs answer 200 (the manifest
 ledger) → our one-commit swap → live verification → the LICENSE rewrite.
 No rush lane: this is "eventually" by the owner's own words — the
 promo-film pattern means zero user-visible change when it lands.
+
+## 7. SWITCHOVER EXECUTED (this repo, 315a64e — CI green + live-verified)
+
+The media team confirmed the ingest live (their repo 4e837a1, deploy
+be37edbf, 110/110 URLs 200, manifest ledger extended). Our side landed
+the move in one commit:
+- 41 source files repointed to absolute media URLs (every /img/* path
+  + og-image.png; the widget's Guru avatars + the pricing badges + the
+  guides OG templates included).
+- public/img (110 files, 53MB) + og-image.png + tools/assets (55 files,
+  22MB) DELETED from the tree — public/ is down to the favicon chrome
+  + _headers/_redirects/robots.
+- LICENSE → CC0 1.0 Universal (canonical text from creativecommons.org)
+  with the preface: repo contents public-domain; site media licensed at
+  the media origin; trademarks of Rooted Software LLC not covered.
+- Ruled STAYS verified untouched: icon.svg + apple-touch-icon.png, the
+  in-APK app assets, the fastlane store art.
+- Dist sweep: zero local media refs across all 944 built pages; 2,707
+  absolute media URLs; og:image absolute; live probes 200.
+- NOTE for the record: the deleted bytes remain in GIT HISTORY (the
+  old licenses govern historical blobs — standard practice; a history
+  rewrite was NOT performed and would be an owner-ruled, destructive
+  operation).
