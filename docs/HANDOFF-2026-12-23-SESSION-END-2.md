@@ -170,3 +170,89 @@ coexist arrangement of §5 lasted one commit. The move:
 - llms.txt: one merged /resident-gurus line. guru.ts header comments
   (ar/en/es) updated. Sitemap drops the-gurus.
 - Gates: styling green, astro check 0, vitest 399/399, build green.
+
+## 7. The payments-and-polish wave (the ships between the 301 and the
+    media migration)
+
+- **/scan share row icons (efc43ee)**: the four share-intent buttons
+  dropped their word labels for brand glyphs — X reuses the exact
+  footer path bytes; Reddit/Telegram/WhatsApp are canonical
+  simple-icons 13 paths FETCHED from the CDN and self-hosted inline
+  (no hotlink, no dep). THE ASSET-SOURCING PATTERN (now used twice —
+  also the on-ramp logos): CDN-fetch the canonical path data → embed
+  inline as currentColor SVG → OCR-free, gate-clean.
+- **The Refund Policy (3f5a801)**: reviewed the inspiration source's
+  live policy (chat-only per rule 15), then shipped OUR OWN: §1 both
+  rails stated + refunds-follow-the-rail; §2 THE 14-DAY MONEY-BACK
+  GUARANTEE, PayPal purchases only (owner rulings: 14-day window, FULL
+  purchase price, PayPal lane, no Terms amendment — the Terms §3
+  "not refundable" line stays true: the guarantee returns the payment,
+  not time-as-money); §3 the final spine + the wrong-purchase
+  conversion clause (plan→plan only, never GURU↔plans per the 2026-11-
+  26 units firewall) + the previously-missing GURU non-refundable
+  statement; §5 both request processes (crypto tx hash; PayPal the
+  invoice ID, not the transaction ID). THE GUARANTEE SEAL (owner
+  order): an inline-SVG trust mark in the hero — dashed seal ring,
+  ✓, "14-DAY MONEY-BACK GUARANTEE — PAYPAL PURCHASES" (real markup
+  text, token colors, no raster).
+- **THE FABRICATED EMAIL (caught by the owner)**: support@rootmyandroid
+  .com was INVENTED in the refunds draft and had leaked into terms +
+  privacy + the widget's down-state link. The real, vaulted address is
+  hello@rootmyandroid.com (verified at apecsdev's email.env). Purged
+  everywhere; VIOLATIONS.md carries the incident + the gate
+  (identifiers are READ from the credential store, never composed).
+- **Resident cards, two refinement rounds (33d94ec → f5f0b8d)**:
+  canonical persona portraits into the cards (the same renders the
+  widget picker shows; The Elder's pronoun fixed to HER per the old-
+  woman canon), then the owner-ordered HORIZONTAL shape — all text
+  left, portrait right of everything, items-center — plus the
+  line-number balance (her copy matched to his length) so the cards
+  read as twins. LESSON: equal containers (grid stretch) are not
+  enough — equal CONTENT line counts are what the eye reads.
+- **/guru pre-selects its crypto (b4257d4)**: the /account five-coin
+  chip row with LTC pre-picked (chip btn-primary + aria-pressed +
+  input value=ltc, matching the page's existing ltc copy); chips SELECT
+  only (the open amount must be typed first — /account's tap-to-run
+  doesn't fit); coin changes close the stale deposit; the
+  crypto_coin_chip event name matches /account for funnel continuity.
+- **The four payment-surface orders (3f2a23c)**: the on-ramp FEATURED
+  as its own section (Cash App + Robinhood logo cards, simple-icons
+  paths, equal-height stacked-centered); the 14-day refund callout-info
+  on ALL payment pages (/guru, /account, /pay — truthfully scoped per
+  rail, every one links /refunds; refundKicker/Note/Link keys ×6 ×3
+  dicts); the email purge; the Continue feedback moved to the click
+  site (the "nothing happens" root cause: the boxes rendered two
+  viewports above the button — the busy state flashes <300ms).
+- **THE CYPHERPUNK BACKGROUND (769d0c9)**: a 480×500 SVG data-URI tile
+  — monospace hex/binary/PGP-fingerprint fragments + the primitive
+  names (ed25519, sha256, chacha20, hkdf) + terminal crosshairs,
+  terminal-blue at ~5% opacity on body, repeat; graphics ink not text
+  color; both themes.
+- **THE GURU FUNNEL PASS (ca4f371 + d6bf014)**: (1) the placeholder
+  distinctness bug — placeholder:text-faint inside @apply NEVER
+  EMITTED a rule (preflight's currentColor won — the owner saw
+  placeholder=value); fixed with a raw `color: var(--color-faint)`
+  ::placeholder rule (the @apply pseudo-element quirk is documented in
+  global.css — @apply silently vanishes on pseudo-element selectors in
+  this Tailwind v4 setup). (2) Continue moved DIRECTLY under the coin
+  container. (3) the on-ramp cards pixel-twins. (4) THE GURU HERO —
+  new canon art (the SU robot holding the bolt aloft), rendered on the
+  MEDIA team's account ($0.0358), color-evidence-verified composition,
+  OCR-clean — THE FIRST render under the post-migration regime (the
+  source art lives in the MEDIA repo now). (5) THE ATTENTION-MODAL
+  STANDARD: a11y-dialog 8.1.5 (MIT, exact-pinned, the popular tiny
+  accessible-dialog lib) wrapped in src/scripts/modal.ts — fixed
+  z-[100] dimmed backdrop, M3 panel, modal-rise/fade @theme keyframes,
+  ⚠/✓ tone kickers, focus trap/restore/Esc/backdrop from the lib,
+  labels + tone titles from inert <body> data-* attrs (modalDismiss/
+  Warn/Ok ×6 locales), confirm-action support, detached-rebuild; wired
+  into /guru (all errors + the credited moment), /account plan-rails
+  (every crypto error + confirmation), /pay (errors + credited) — 7
+  tests. STANDING RULE: any new flow message that MUST capture
+  attention goes through showModal. (6) the admin lane's Hazel timing
+  test un-flaked (their one test: timeout 8000 + waitFor 5000 +
+  retry 3 — load-order starvation, not a regression; it had failed
+  three full-suite runs).
+- **OPEN FLAGS**: the admin lane's widget references /img/brand/
+  hazel.webp — 404 live (Hazel's avatar was never published; now the
+  media team must mint + publish it at the media origin).

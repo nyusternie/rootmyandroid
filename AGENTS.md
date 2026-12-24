@@ -710,6 +710,16 @@ image LLM itself, never composited in post (no PIL text).
   docs/HANDOFF-REPLY-2026-12-17-pricing-makeover.md §2.
 - Mullvad-style accounts: random account number, no personal data,
   time-based credit. Design all billing code around that model.
+- **The Refund Policy is LIVE (ruled + shipped 2026-12-23)**: the
+  14-day money-back guarantee on **PayPal purchases only** (full price,
+  no reason required, one per purchase, serial abuse declineable,
+  NEVER crypto); wrong-purchase conversion stays within plan time
+  (never GURU↔plans); GURU energy non-refundable in all cases; crypto
+  is final with narrow make-it-right exceptions (credit never arrived,
+  duplicate, service failure). Every payment page (/guru, /account,
+  /pay) carries the refund callout linking /refunds; the request
+  address is **hello@rootmyandroid.com** (the vaulted mailbox — the
+  ONLY address; never invent another).
 
 ## Plans + pricing economy (owner-ruled 2026-11-05)
 
@@ -1918,6 +1928,42 @@ lanes ship + verify. OPEN for the owner: build staging, browser
 client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
+
+## SESSION STATE 2026-12-23, PART 4 — the payments-and-polish wave
+## (full record: docs/HANDOFF-2026-12-23-SESSION-END-2.md §7)
+
+**Read §7 of the part-4 handoff FIRST.** The state: (1) **THE REFUND
+POLICY IS LIVE** (/refunds, 3f5a801): the 14-day money-back guarantee,
+PayPal purchases ONLY (owner rulings: 14 days, FULL price, PayPal lane,
+no Terms amendment — Terms §3 stays true), the wrong-purchase
+conversion (plan→plan, never GURU↔plans), the GURU non-refundable
+statement, the invoice-ID-not-transaction-ID process, the inline-SVG
+GUARANTEE SEAL in the hero. (2) **THE ATTENTION-MODAL STANDARD IS
+LIVE**: a11y-dialog 8.1.5 (exact-pinned, MIT) + src/scripts/modal.ts —
+anything that MUST capture attention (STOP, LOOK, ACT/DISMISS) goes
+through showModal (fixed overlay, M3 panel, tone kickers, focus trap,
+labels from <body> data-* attrs ×6 locales); wired into /guru,
+/account plan-rails, /pay — errors warn, the credited moment ok.
+STANDING RULE for every new flow. (3) **/guru**: crypto pre-selected
+(LTC chip + prefilled input — the /account five-coin row, select-only
+behavior), the on-ramp FEATURED (Cash App + Robinhood logo cards —
+the simple-icons CDN-fetch→inline-sourcing pattern), Continue DIRECTLY
+under the coin container with the feedback boxes at the click site,
+the GURU HERO (new canon art — the robot holding the bolt aloft; the
+FIRST post-migration render — sources live in the MEDIA repo), the
+refund callout. (4) **The cypherpunk body background** (769d0c9): the
+SVG data-URI ghost-dump tile at ~5% — graphics ink, both themes.
+(5) **THE PLACEHOLDER LAW**: ::placeholder colors ride an explicit
+raw `color: var(--color-faint)` rule — @apply on pseudo-element
+selectors SILENTLY VANISHES in this Tailwind v4 setup (measured
+twice); do not re-apply-ify it. (6) **Equal-height cards discipline**:
+containers stretch for free (grid items-stretch) — what the eye reads
+is CONTENT line counts; balance the copy. (7) **hello@rootmyandroid.com
+is THE ONE address** (the support@ fabrication was caught by the owner
+— VIOLATIONS.md; identifiers are READ from the credential store,
+never composed). (8) OPEN: the admin lane's hazel.webp 404 (Hazel's
+avatar was never published — the media team mints it at the media
+origin now).
 
 ## SESSION STATE 2026-12-23, PART 3 — THE ALL-MEDIA MIGRATION SHIPPED
 ## (full record: docs/HANDOFF-2026-12-23-MEDIA-MIGRATION.md)
