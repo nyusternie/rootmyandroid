@@ -343,7 +343,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     expect((icons[0] as HTMLElement).hidden).toBe(true) // chat bubble
     expect((icons[1] as HTMLElement).hidden).toBe(false) // Sage
     expect((icons[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      '/img/brand/sage.webp',
+      'https://media.rootmyandroid.com/img/brand/sage.webp',
     )
     openPanel()
     expect(byClass('support-sub').textContent).toBe('Signed in — the Gurus bill your account')

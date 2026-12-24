@@ -2,7 +2,7 @@
 """apps/web/tools/gen-su-hero.py — legacy fallback generator for the
 landing-page hero art (pre-SU-superhero theme): the flat blue android
 robot (rooted — the roots are the product metaphor) with a golden ring
-floating above its head. The SHIPPED hero (public/img/hero-su.webp) is
+floating above its head. The SHIPPED hero (media.rootmyandroid.com/img/hero-su.webp) is
 model-generated — see .agents/skills/brand-image/SKILL.md; this script no
 longer matches it and is kept for reference only.
 

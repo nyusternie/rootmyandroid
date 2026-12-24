@@ -17,7 +17,7 @@
 //     set, a factory-images section.
 //   - `notes` renders as a caution callout near the top (e.g. Google's
 //     anti-rollback warnings).
-//   - OG art: a per-device card (public/img/devices/<slug>.png) when one
+//   - OG art: a per-device card (media.rootmyandroid.com/img/devices/<slug>.png) when one
 //     exists, else the Pixel catalog card for Google-branded pages, else
 //     the general device catalog card.
 // Owner ruling 2026-11-08: /device is a GENERAL devices catalog, NOT a
@@ -54,17 +54,17 @@ const description = isTwrpCurrent
 const canonical = new URL(`/device/${device.id}/`, Astro.site).href
 const markdownUrl = `/device/${device.id}.md`
 
-// Catalog OG art (see public/img/devices/): a per-device card when one has
+// Catalog OG art (see media.rootmyandroid.com/img/devices/): a per-device card when one has
 // been generated for this device, else the Pixel card for Google-branded
 // pages, else the general device card.
-const perDeviceArt = `/img/devices/${device.id}.png`
+const perDeviceArt = `https://media.rootmyandroid.com/img/devices/${device.id}.png`
 // process.cwd() is apps/web during astro build (import.meta.url does NOT
 // resolve to the source file there — verified 2026-11-08).
 const ogImage = existsSync(join(process.cwd(), 'public', 'img', 'devices', `${device.id}.png`))
   ? perDeviceArt
   : d.oem.toLowerCase() === 'google'
-    ? '/img/devices/og-device-google.png'
-    : '/img/devices/og-device.png'
+    ? 'https://media.rootmyandroid.com/img/devices/og-device-google.png'
+    : 'https://media.rootmyandroid.com/img/devices/og-device.png'
 const ogImageAlt = isTwrpCurrent
   ? `${d.title} — device facts and downloads`
   : `${d.title} — root options and device facts`

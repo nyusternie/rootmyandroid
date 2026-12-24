@@ -25,7 +25,7 @@ const pricing: typeof en = {
   freeCta: '무료로 시작',
   guardianTiers: [
     {
-      badge: '/img/brand/guardian-card-lite.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
       alt: 'Guardian Angel LITE —— 녹색 로봇, 금색 후광 한 개',
       name: 'Guardian Angel LITE',
       price: '$5.00',
@@ -42,7 +42,7 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: '/img/brand/guardian-card-pro.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-pro.webp',
       alt: 'Guardian Angel PRO —— 녹색 로봇, 금색 후광 두 개',
       name: 'Guardian Angel PRO',
       price: '$30.00',
@@ -63,7 +63,7 @@ const pricing: typeof en = {
   ],
   rootzTiers: [
     {
-      badge: '/img/brand/colonel-su-staff.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
       name: 'Rootz LITE',
       price: '$2.00',
@@ -79,7 +79,7 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: '/img/brand/colonel-su-staff.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
       name: 'Rootz PRO',
       price: '$15.00',

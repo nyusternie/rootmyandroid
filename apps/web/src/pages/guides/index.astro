@@ -5,7 +5,7 @@
 // with a search box). The full static list ships in the HTML
 // (crawlable, zero-JS-readable); src/scripts/guides-index.ts is the
 // owner-sanctioned progressive-enhancement filter on this page. The
-// card thumbnails are the per-guide OG art (public/img/guides/<id>.png,
+// card thumbnails are the per-guide OG art (media.rootmyandroid.com/img/guides/<id>.png,
 // the Media team's dedicated NanoGPT account — same family as the
 // device cards; tools/assets/og-guide-batch.sh).
 import { getCollection } from 'astro:content'
@@ -49,7 +49,7 @@ const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
           >
             <img
               class="m-0 mb-3 block h-auto w-full rounded-xl"
-              src={`/img/guides/${g.id}.png`}
+              src={`https://media.rootmyandroid.com/img/guides/${g.id}.png`}
               alt={`Root My Android guide — ${g.data.title}`}
               width="1200"
               height="630"

@@ -22,7 +22,7 @@ const { Content, headings } = await render(guide)
 // prose container — zero JS (content-page law), 100% Tailwind, composes
 // with the in-flight M3 migration (token utilities, never raw hexes).
 // THE ART IS IN (2026-12-22, the Media team's dedicated NanoGPT account
-// — owner ruling): public/img/guides/<id>.png + rooted-success.png from
+// — owner ruling): media.rootmyandroid.com/img/guides/<id>.png + rooted-success.png from
 // tools/assets/og-guide-batch.sh (the same pipeline as the device cards;
 // every card OCR-verified "rootmyandroid.com"; the first success render
 // OCR-FLAGGED and a re-render cleared it). Hero card below + og:image
@@ -30,7 +30,7 @@ const { Content, headings } = await render(guide)
 // URL RULING same day: guides serve from /guide/<id> (singular —
 // the /device pattern) with /guides as the searchable index; old
 // /guides/<id> URLs 301 via _redirects.
-const ogImage = `/img/guides/${guide.id}.png`
+const ogImage = `https://media.rootmyandroid.com/img/guides/${guide.id}.png`
 const ogImageAlt = `Root My Android guide — ${guide.data.title}`
 //
 // Step timeline vs plain TOC (their §3 suggestions — derived, not
@@ -247,7 +247,7 @@ const breadcrumbSchema = {
     {isProcedure && (
       <img
         class="m-0 my-6 block h-auto w-full rounded-xl"
-        src="/img/guides/rooted-success.png"
+        src="https://media.rootmyandroid.com/img/guides/rooted-success.png"
         alt="Rooted — your phone, unlocked and verified"
         width="1200"
         height="630"

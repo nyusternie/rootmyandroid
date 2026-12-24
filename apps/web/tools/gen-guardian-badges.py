@@ -4,7 +4,7 @@ badge set (lite = one gold ring, pro = two) for rootmyandroid.
 
 Usage: python3 apps/web/tools/gen-guardian-badges.py apps/web/public/img
 
-Style: matches apps/web/public/img/badge-guardian.webp family —
+Style: matches apps/web/media.rootmyandroid.com/img/badge-guardian.webp family —
 white canvas, cream rounded tile, kawaii android robot, gold ring(s).
 Palette sampled from the shipped badges (2026-11-03).
 Renders at 4x and downsamples (LANCZOS) for anti-aliasing.

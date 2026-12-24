@@ -118,11 +118,11 @@ const MAX_BODY_CHARS = 48000 // mirrors src/lib/support.js (raised 2026-11-08, h
 const CONSENT_PREVIEW_CHARS = 2000 // longer bodies get the payload-preview + consent card (§3 step 5)
 const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // 16-digit account number (digits only after stripping spaces)
 const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { src: string; mono: string }> = {
-  sage: { src: '/img/brand/sage.webp', mono: 'S' },
-  elder: { src: '/img/brand/the-elder.webp', mono: 'E' },
+  sage: { src: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
+  elder: { src: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
   // HAZEL (owner ruling 2026-12-23) — the free CS agent; the image asset
   // lands later, the onerror fallback shows the monogram until then.
-  hazel: { src: '/img/brand/hazel.webp', mono: 'H' },
+  hazel: { src: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
 }
 const STORAGE_KEY = 'rma-support'
 const PILL_KEY = 'rma-support-pill'
@@ -512,11 +512,11 @@ const hazelCardBtn = el('button', 'support-agent-pick-btn')
 hazelCardBtn.type = 'button'
 const agentPickRow = el('div', 'support-agent-pick-row')
 sageCardBtn.innerHTML =
-  '<img src="/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong></span>'
+  '<img src="https://media.rootmyandroid.com/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong></span>'
 elderCardBtn.innerHTML =
-  '<img src="/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong></span>'
+  '<img src="https://media.rootmyandroid.com/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong></span>'
 hazelCardBtn.innerHTML =
-  '<img src="/img/brand/hazel.webp" alt="" width="40" height="40" loading="lazy" onerror="this.remove()"><span><strong>Hazel</strong><em>free</em></span>'
+  '<img src="https://media.rootmyandroid.com/img/brand/hazel.webp" alt="" width="40" height="40" loading="lazy" onerror="this.remove()"><span><strong>Hazel</strong><em>free</em></span>'
 agentPickRow.appendChild(sageCardBtn)
 agentPickRow.appendChild(elderCardBtn)
 agentPickRow.appendChild(hazelCardBtn)

@@ -38,7 +38,7 @@ const pricing = {
   freeCta: 'Start free',
   guardianTiers: [
     {
-      badge: '/img/brand/guardian-card-lite.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
       alt: 'Guardian Angel LITE — green robot with one golden halo',
       name: 'Guardian Angel LITE',
       price: '$5.00',
@@ -55,7 +55,7 @@ const pricing = {
       featured: false,
     },
     {
-      badge: '/img/brand/guardian-card-pro.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-pro.webp',
       alt: 'Guardian Angel PRO — green robot with two golden halos',
       name: 'Guardian Angel PRO',
       price: '$30.00',
@@ -76,7 +76,7 @@ const pricing = {
   ],
   rootzTiers: [
     {
-      badge: '/img/brand/colonel-su-staff.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
       name: 'Rootz LITE',
       price: '$2.00',
@@ -92,7 +92,7 @@ const pricing = {
       featured: false,
     },
     {
-      badge: '/img/brand/colonel-su-staff.webp',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
       alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
       name: 'Rootz PRO',
       price: '$15.00',
