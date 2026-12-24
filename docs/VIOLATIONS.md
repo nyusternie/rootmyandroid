@@ -7,6 +7,24 @@ violations of a gated class** — not zero mistakes overall. Rules live in
 
 ---
 
+## 2026-12-24 — the modal that could not be dismissed
+
+- **Claimed:** the 2026-12-23 funnel pass shipped the attention modal
+  standard "wired" with dismiss handled by the lib; 7 modal tests green.
+- **True:** a11y-dialog 8 ships NO CSS — its hide() only toggles
+  `aria-hidden`; the integrator owns hiding the closed dialog, and
+  global.css never carried the rule. Every modal site-wide closed
+  state-wise but never left the screen. Owner-reported live on /pay
+  ("Hold on" no-payment-id modal — "Got it" clicked, overlay stayed).
+- **Gate that would have caught it:** the funnel-pass live verification
+  checked built-HTML markers, not the dismiss interaction — asserting the
+  modal LEAVES the screen would have caught it at ship time.
+- **Gate added:** the `#rma-modal[aria-hidden='true'] { display: none }`
+  hide contract in global.css + a modal.test.ts pin that reads the
+  stylesheet source and fails the suite if the rule disappears
+  (DOM-state tests cannot see a display toggle, so the contract is
+  pinned on the CSS bytes).
+
 ## 2026-11-21 — community reviews done to the wrong standard
 
 - **Claimed:** the three posted reviews (Vynody, OpenInvest, CheapCheap) were
