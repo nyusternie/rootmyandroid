@@ -291,6 +291,7 @@ const footerIcons: Record<string, string> = {
           <a class="hidden min-[560px]:inline" href={lp(locale, '/roms')}>{d.common.navRoms}</a>
           {' '}
           <a class="hidden min-[560px]:inline" href={lp(locale, '/resident-gurus')}>{d.common.navGurus}</a>
+          <a class="hidden min-[560px]:inline" href={lp(locale, '/pricing')}>{d.common.navPricing}</a>
           {/* Featured account button (owner order 2026-12-20: "a FEATURED
               BUTTON IN THE HEADER, SAME AS SCAN" — /account had no nav
               surface anywhere). Same button system, the tonal analog
@@ -323,6 +324,7 @@ const footerIcons: Record<string, string> = {
               <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/roms')}>{d.common.navRoms}</a>
               {' '}
               <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/resident-gurus')}>{d.common.navGurus}</a>
+              <a class="block rounded-[0.4rem] px-[0.6rem] py-[0.45rem] hover:bg-inset hover:no-underline" href={lp(locale, '/pricing')}>{d.common.navPricing}</a>
             </div>
           </details>
           {/* Language dropdown (zero-JS <details> toggle, flags + locale
@@ -373,6 +375,7 @@ const footerIcons: Record<string, string> = {
           <a href={lp(locale, '/rootz')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.rootz} />{d.common.footerRootz}</a>
           <a href={lp(locale, '/guardian-angel')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.guardian} />{d.common.footerGa}</a>
           <a href={lp(locale, '/resident-gurus')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.gurus} />{d.common.footerGurus}</a>
+          <a href={lp(locale, '/pricing')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3H21v8.5L11 21.5 2.5 13 12.5 3z"/><circle cx="17" cy="7" r="1.4"/></svg>{d.common.footerPricing}</a>
           <a href={lp(locale, '/harness')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.harness} />{d.common.footerHarness}</a>
           <a href={lp(locale, '/parents')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.parents} />{d.common.footerParents}</a>
           <a href={lp(locale, '/agents')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.agents} />{d.common.footerAgents}</a>

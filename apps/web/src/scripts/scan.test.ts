@@ -130,6 +130,8 @@ const PAGE = `
   <div id="ready-panel" hidden><div id="ready-verdict"></div></div>
 </div>
 <div id="rom-catalog" hidden>roms</div>
+<div id="mobile-notice" hidden>mobile panel</div>
+<div id="connect-hints" hidden>hints</div>
 <div id="save-panel" hidden>
   <input id="save-account" readonly disabled><button id="save-btn">Save</button>
   <p id="save-msg" hidden></p>
@@ -195,6 +197,22 @@ describe('scan page — boot', () => {
     }
   })
 
+
+  it('mobile ruling: the blatant panel replaces the dead-end flow + the mobile_notice_view beacon (owner order 2026-12-23)', async () => {
+    // Coarse pointer = the mobile detection input (admin review §1:
+    // 93% of /scan traffic is mobile; a phone cannot scan itself).
+    const mm = vi.fn().mockReturnValue({ matches: true })
+    vi.stubGlobal('matchMedia', mm)
+    try {
+      await freshMount(vi.fn())
+      expect(node('mobile-notice').hidden).toBe(false)
+      expect(node('connect-panel').hidden).toBe(true)
+      const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
+      expect(events).toContainEqual(['scan_unsupported', 'mobile_notice_view'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 
   it('renders the report from a full scan: connect → auth → read-only collection → analysis', async () => {
     await freshMount(vi.fn(async () => jsonResponse(200, { ok: true, account_number: '1234 5678 9012 3456' })))

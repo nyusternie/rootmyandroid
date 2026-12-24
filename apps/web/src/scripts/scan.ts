@@ -600,6 +600,15 @@ async function run(manager: AdbDaemonWebUsbDeviceManager): Promise<void> {
       // returned when the picker is cancelled (NotFoundError) OR when the
       // chosen device exposes no ADB interface.
       window.rmaEvent?.('scan_cancelled')
+      // THE RETRY-WITH-HINTS STATE (admin analytics review §2: the 82%
+      // cancel cliff): the three measured likely causes render AT the
+      // button — a live retry path, not a dead form. The inline box up
+      // top stays as the record; the hints are the attention layer.
+      const hints = document.getElementById('connect-hints')
+      if (hints) {
+        hints.hidden = false
+        hints.scrollIntoView?.({ block: 'nearest' })
+      }
       show(
         errorBox,
         'No device selected — or the selected device exposes no ADB interface. Pick your Android device in the chooser and try again.'
@@ -681,6 +690,26 @@ async function run(manager: AdbDaemonWebUsbDeviceManager): Promise<void> {
     busy = false
     connectBtn.disabled = false
   }
+}
+
+// THE MOBILE RULING (owner, verbatim 2026-12-23: a phone CANNOT scan
+// itself — "VERY BLATANT MESSAGE … USE A DESKTOP/LAPTOP" + the
+// /downloads redirect for the APK; admin analytics review §1: 93% of
+// /scan traffic is mobile). Runs BEFORE the WebUSB check: the panel is
+// product truth on every mobile browser regardless of WebUSB support.
+// Detection: coarse pointer OR a mobile UA (either is conclusive enough
+// for a message; the panel hides the dead-end connect flow entirely).
+const isMobile =
+  window.matchMedia?.('(pointer: coarse)')?.matches === true ||
+  /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+const mobileNotice = document.getElementById('mobile-notice')
+if (isMobile && mobileNotice) {
+  connectPanel.hidden = true
+  mobileNotice.hidden = false
+  // Same beacon series as no_webusb (scan_unsupported) with a DISTINCT
+  // detail so the admin lane can count mobile catches vs the baseline
+  // (their handoff's suggested detail, verbatim: mobile_notice_view).
+  window.rmaEvent?.('scan_unsupported', 'mobile_notice_view')
 }
 
 // §10.5.1 — no WebUSB in this browser: static fallback panel, no connect UI.

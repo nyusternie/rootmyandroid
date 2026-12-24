@@ -28,6 +28,36 @@ const shareText = 'Scan your Android device right in your browser — free, no i
       locally and the result never leaves this page.
     </p>
 
+    {/* THE MOBILE RULING (owner, verbatim 2026-12-23: "mobile can access
+        the page, but they CANNOT actually run a SCAN, we should have a
+        VERY BLANTANT MESSAGE FOR THEM TO USE A DESKTOP/LAPTOP" +
+        "since MOBILE cannot SCAN they either need to use the DESKTOP OR
+        download our APK so we should redirect them to the Downloads
+        page") — 93% of /scan traffic is mobile (admin analytics review,
+        docs/HANDOFF-2026-12-23-analytics-review-web.md §1). scan.ts
+        reveals this panel and hides the dead-end connect flow. */}
+    <div id="mobile-notice" class="callout-warn mt-6" hidden>
+      <p class="callout-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 2.5 20h19z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M12 10v4M12 17.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        Scanning needs a desktop or laptop
+      </p>
+      <h2 class="mt-0 mb-2 text-[1.3rem]">A phone can’t scan itself</h2>
+      <p class="m-0 mb-3">
+        The scanner talks to your Android device over USB — so the browser
+        doing the scanning has to be a <strong>computer</strong>, with the
+        phone plugged in by cable. Your phone can open this page, but it
+        cannot run the scan. Two ways to get your device scanned:
+      </p>
+      <ol class="m-0 mb-4 pl-5">
+        <li class="mb-1">Open <strong>rootmyandroid.com/scan</strong> on a desktop or laptop (Chrome or Edge) with your phone plugged in.</li>
+        <li><strong>Download the app instead</strong> — it scans the phone it runs on. No cable, no desktop needed.</li>
+      </ol>
+      <a class="btn btn-primary" href="/downloads">Download the app</a>
+    </div>
+
     <noscript>
       <p class="small faint">The device scan needs JavaScript — the rest of this page is static.</p>
     </noscript>
@@ -70,11 +100,24 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         <li>Plug the device into this computer with a USB data cable.</li>
       </ol>
       <p class="small muted">
-        Then click below, pick the device in the browser's chooser, and tap <strong>Allow</strong> on the “Allow USB debugging” prompt on the
-        device.
+        Then click below and walk the three popup steps — the browser opens a device chooser, you pick your phone in it, and the phone shows its
+        own <strong>“Allow USB debugging”</strong> prompt to tap <strong>Allow</strong>.
       </p>
       <div class="row">
         <button id="connect-btn" class="btn btn-primary">Connect device</button>
+      </div>
+      {/* The 82% cancel cliff (admin analytics review §2: 1,842 connects →
+          1,508 cancelled): a retry-with-hints STATE at the click site —
+          the three measured likely causes — instead of a dead form. */}
+      <div id="connect-hints" class="notice notice-warn mt-3" hidden>
+        <p class="m-0">
+          <strong>No device came through — the three usual suspects:</strong>
+        </p>
+        <ol class="m-0 mt-1 mb-0 pl-5 small">
+          <li><strong>Charge-only cable</strong> — many USB cables carry no data. Use a data cable (or try the one that came with the phone).</li>
+          <li><strong>USB debugging off</strong> — the toggle in Developer options must stay on; re-check it if the phone never showed its Allow prompt.</li>
+          <li><strong>Chooser dismissed</strong> — the browser’s popup must stay open until your phone is picked. Click Connect and pick it this time.</li>
+        </ol>
       </div>
     </div>
 
@@ -120,6 +163,23 @@ const shareText = 'Scan your Android device right in your browser — free, no i
           enters an account number. Device-type saves stay FREE (r.46 —
           the free-scan funnel + the referral scan-milestone hook; owner
           ruling A, 2026-12-20). */}
+      {/* THE CONVERSION SURFACE (admin analytics review §3: 153 scan
+          completers per fortnight with no plan path — /pricing earned
+          ZERO pageviews). r.122: ALWAYS lead Rootz LITE; money-decimals +
+          LITE/PRO caps laws. */}
+      <div class="panel animate-scan-in [animation-delay:0.2s] motion-reduce:animate-none">
+        <h3 class="mt-0 mb-1">Done scanning — take the next step</h3>
+        <p class="m-0 mb-3">
+          <strong>Rootz LITE — $2.00 / 30 days</strong>: the relay daemon, the
+          web terminal, and the nine free instruments on this exact phone.
+          Or see every plan side by side at <a href="/pricing">Pricing</a>.
+        </p>
+        <div class="row">
+          <a class="btn btn-primary" href="/downloads">Get Rootz</a>
+          <a class="btn" href="/pricing">See all plans</a>
+        </div>
+      </div>
+
       <div id="save-panel" class="panel animate-scan-in [animation-delay:0.25s] motion-reduce:animate-none" hidden>
         <h2>Step <span class="step-num">#3</span> · Create a NEW Account + Save Your Report</h2>
         <p class="small muted">
