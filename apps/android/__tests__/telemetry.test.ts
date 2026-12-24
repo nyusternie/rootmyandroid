@@ -8,7 +8,9 @@ import {
   BATCH_MAX,
   classifyStartup,
   createTelemetrySink,
+  appDims,
   appOpenDetail,
+  sanitizeDims,
   shouldAskForShare,
 } from '../telemetry';
 
@@ -23,6 +25,81 @@ describe('classifyStartup (first-crash detector)', () => {
   });
   it('recorded end = clean', () => {
     expect(classifyStartup('ended')).toBe('clean');
+  });
+});
+
+describe('the four funnel dimensions (admin handoff 2026-12-24)', () => {
+  const now = () => 1700000000000;
+
+  it('dims ride EVERY queued event — flavor, app_version, android, locale top-level per the wire contract', async () => {
+    const post = jest.fn().mockResolvedValue({});
+    const dims = () => ({ flavor: 'fdroid', app_version: '26.12.23', android: '14', locale: 'en' });
+    const sink = createTelemetrySink({ allowed: () => true, post, now, dims });
+    sink.record('plan_view', 'rootz_pro');
+    sink.record('account_created');
+    await sink.flush();
+    const body = JSON.parse(post.mock.calls[0][0]);
+    expect(body.events).toEqual([
+      { name: 'plan_view', detail: 'rootz_pro', ts: 1700000000, flavor: 'fdroid', app_version: '26.12.23', android: '14', locale: 'en' },
+      { name: 'account_created', ts: 1700000000, flavor: 'fdroid', app_version: '26.12.23', android: '14', locale: 'en' },
+    ]);
+  });
+
+  it('no dims provider = the legacy {name, detail, ts} payload (back-compat pin)', async () => {
+    const post = jest.fn().mockResolvedValue({});
+    const sink = createTelemetrySink({ allowed: () => true, post, now });
+    sink.record('screen_view', 'device');
+    await sink.flush();
+    const body = JSON.parse(post.mock.calls[0][0]);
+    expect(body.events).toEqual([{ name: 'screen_view', detail: 'device', ts: 1700000000 }]);
+  });
+
+  it('dims are read at RECORD time — consent revoked mid-flight carries no stale dims', async () => {
+    const post = jest.fn().mockResolvedValue({});
+    let dims: () => { flavor: string } = () => ({ flavor: 'appstore' });
+    const sink = createTelemetrySink({ allowed: () => true, post, now, dims: () => dims() });
+    sink.record('app_open');
+    dims = () => ({ flavor: 'fdroid' });
+    sink.record('app_open');
+    await sink.flush();
+    const body = JSON.parse(post.mock.calls[0][0]);
+    expect(body.events[0].flavor).toBe('appstore');
+    expect(body.events[1].flavor).toBe('fdroid');
+  });
+
+  it('sanitizeDims mirrors the server guards — junk is dropped, never sent to die as NULL', () => {
+    expect(sanitizeDims({ flavor: 'fdroid', app_version: '26.12.23', android: '14', locale: 'en' })).toEqual({
+      flavor: 'fdroid',
+      app_version: '26.12.23',
+      android: '14',
+      locale: 'en',
+    });
+    // flavor outside the ruling-18 vocabulary (fdroid | appstore | sideload)
+    expect(sanitizeDims({ flavor: 'play' })).toEqual({});
+    // version tokens: coarse dot-separated only, max 20 chars (api cleanVersion)
+    expect(sanitizeDims({ app_version: '26.12.23 (beta)' })).toEqual({});
+    expect(sanitizeDims({ app_version: 'x'.repeat(21) })).toEqual({});
+    expect(sanitizeDims({ android: '14' })).toEqual({ android: '14' });
+    // locale: letters/hyphen 2-20 (api cleanLang)
+    expect(sanitizeDims({ locale: 'en' })).toEqual({ locale: 'en' });
+    expect(sanitizeDims({ locale: 'e' })).toEqual({});
+    expect(sanitizeDims({ locale: 'en US!' })).toEqual({});
+    expect(sanitizeDims(null)).toEqual({});
+    expect(sanitizeDims(undefined)).toEqual({});
+  });
+
+  it('appDims: flavor + locale synchronously; version only when cached; android absent in jest runtimes', () => {
+    const d = appDims('26.12.23');
+    // jest runs the appstore build-flavor constant; the i18n default is 'en'.
+    expect(d.flavor).toBe('appstore');
+    expect(d.app_version).toBe('26.12.23');
+    expect(d.locale).toBe('en');
+    // Platform.constants carries no Release under jest — the field is
+    // dropped (server stores NULL), never junk.
+    expect(d.android).toBeUndefined();
+    // No cached version yet (pre-native-call events): absent, not faked.
+    const early = appDims(null);
+    expect(early.app_version).toBeUndefined();
   });
 });
 

@@ -62,8 +62,24 @@ type PlanCatalogEntry = PlanEntry;
  * the URL is TEXT, never a tappable payment link; the app takes no
  * payment). Same M3 modal bottom-sheet scaffold as ConfirmSheet:
  * slide-in, dimmed backdrop, backdrop tap closes. */
-function PlanSheet({ plan, onClose }: { plan: PlanCatalogEntry | null; onClose: () => void }) {
+function PlanSheet({
+  plan,
+  onClose,
+  onBeacon,
+}: {
+  plan: PlanCatalogEntry | null;
+  onClose: () => void;
+  /** Funnel beacon (admin handoff 2026-12-24): plan_view fires when the
+   *  sheet OPENS — the app's #1 sales moment was invisible (0 rows). */
+  onBeacon?: (name: string, detail?: string) => void;
+}) {
   const m3 = useM3();
+  // plan_view on OPEN (not mount — the sheet renders null between opens;
+  // keyed on the plan id so re-opening the same plan still counts).
+  useEffect(() => {
+    if (plan) onBeacon?.('plan_view', plan.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, plan?.id]);
   if (!plan) return null;
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -108,6 +124,7 @@ export function AccountPanels({
   guruBalance,
   planDays,
   onUsageConsentChange,
+  onBeacon,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
@@ -120,6 +137,10 @@ export function AccountPanels({
   /** Mirrors the usage-consent toggle into the app-wide beacon gate
    * (App.tsx usageConsentRef) so revocation is honored at once. */
   onUsageConsentChange?: (on: boolean) => void;
+  /** Funnel beacons (admin handoff 2026-12-24): plan_view (PlanSheet
+   *  open) + account_created (creation success) — consent-gated inside
+   *  the app-wide sink, fires nothing while usage consent is off. */
+  onBeacon?: (name: string, detail?: string) => void;
 }) {
   const m3 = useM3(); // M3 scheme role values (tone colors)
   // Device storage is NOT read here anymore (owner order 2026-12-20:
@@ -204,6 +225,12 @@ export function AccountPanels({
         onAccountChange(String(body.account_number).replace(/\s/g, ''));
         setOk(true);
         setMsg(t('acc_created'));
+        // Funnel junction beacon (admin handoff 2026-12-24): the app-side
+        // dimensioned account_created row — the server's own events row
+        // (source=server) counts the same creation without dimensions;
+        // the two tables serve different surfaces (no double-count
+        // within either).
+        onBeacon?.('account_created');
       } else {
         setOk(false);
         setMsg(body?.error || t('acc_create_failed'));
@@ -410,7 +437,7 @@ export function AccountPanels({
           {t('diag_note_b')}
         </Text>
       </Panel>
-      <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} />
+      <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} onBeacon={onBeacon} />
       {/* Create-new-account gate (owner incident 2026-12-20: the button
           fired instantly and replaced the stored number with NO warning).
           The old account is NOT deleted — it stays on our servers — but

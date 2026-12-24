@@ -13,12 +13,17 @@
 // (nothing survives uninstall), no batch > 10, never blocks the UI,
 // never retries into a loop, failures dropped silently. With usage
 // consent OFF nothing is RECORDED at all — "not collect and hold".
-// The endpoint (POST /v1/analytics/app, api lane's §5) does not exist
-// yet: the wire shape below is provisional (the api team owns the final
-// schema — additive only) and every POST failing is swallowed by
-// design. Nothing flows before consent either way.
+// The endpoint (POST /v1/analytics/app) IS LIVE — api commit f7c7e89,
+// shipped 2026-12-17 (ruling 18, their §5 spec), verified collecting:
+// the production app_events table has been filling since that day.
+// The stale pre-ship comment that claimed otherwise misled the
+// 2026-12-24 analytics review (admin lane
+// HANDOFF-2026-12-24-mobile-funnel-apps.md, premise corrected same
+// day). Failures are still swallowed by design; nothing flows before
+// consent either way.
 import { AuditModule } from './shared'
 import { IS_FDROID_BUILD } from './build-flavor'
+import { activeLocale } from './i18n'
 import { Platform } from 'react-native'
 
 // ---------------------------------------------------------------------------
@@ -86,6 +91,44 @@ export interface TelemetryEvent {
   detail?: string
   /** Unix epoch seconds. */
   ts: number
+  /** The four funnel dimensions (admin handoff 2026-12-24: flavor /
+   * app_version / android / locale — the server accepts + stores all
+   * four, api analytics.js:838-846; NULL until this build, all 721
+   * rows). Sanitized client-side to the server's own guards — a value
+   * that would store as NULL is simply not sent. */
+  flavor?: string
+  app_version?: string
+  android?: string
+  locale?: string
+}
+
+/** The four dimension fields, pre-sanitize. */
+export interface TelemetryDims {
+  flavor?: string
+  app_version?: string
+  android?: string
+  locale?: string
+}
+
+/** Client-side mirror of the server's guards (api analytics.js
+ * APP_FLAVORS / cleanVersion / cleanLang): only values the server
+ * would STORE are queued — junk is dropped, not sent to die as NULL. */
+export function sanitizeDims(d: TelemetryDims | undefined | null): TelemetryDims {
+  if (!d) return {}
+  const out: TelemetryDims = {}
+  if (d.flavor === 'fdroid' || d.flavor === 'appstore' || d.flavor === 'sideload') {
+    out.flavor = d.flavor
+  }
+  if (typeof d.app_version === 'string' && /^[0-9A-Za-z.+_-]{1,20}$/.test(d.app_version)) {
+    out.app_version = d.app_version
+  }
+  if (typeof d.android === 'string' && /^[0-9A-Za-z.+_-]{1,20}$/.test(d.android)) {
+    out.android = d.android
+  }
+  if (typeof d.locale === 'string' && /^[a-zA-Z-]{2,20}$/.test(d.locale)) {
+    out.locale = d.locale
+  }
+  return out
 }
 
 export interface TelemetrySink {
@@ -101,6 +144,9 @@ export function createTelemetrySink(opts: {
   post: (body: string) => Promise<unknown>
   /** Injectable clock for tests. */
   now: () => number
+  /** The four funnel dimensions, read at record time (admin handoff
+   * 2026-12-24); absent = the legacy {name, detail, ts} payload. */
+  dims?: () => TelemetryDims | undefined | null
 }): TelemetrySink {
   const q: TelemetryEvent[] = []
   let flushing = false
@@ -125,7 +171,7 @@ export function createTelemetrySink(opts: {
 
   function record(name: string, detail?: string): void {
     if (!opts.allowed()) return
-    q.push({ name, detail, ts: Math.round(opts.now() / 1000) })
+    q.push({ name, detail, ts: Math.round(opts.now() / 1000), ...sanitizeDims(opts.dims?.()) })
     if (q.length >= BATCH_MAX) void flush()
   }
 
@@ -134,9 +180,28 @@ export function createTelemetrySink(opts: {
 
 // ---------------------------------------------------------------------------
 // App-open dimension string (names of OUR build facts only): build
-// flavor + the Android SDK level. The app version and UI locale join
-// when the api lane lands its endpoint schema (additive, their §5).
+// flavor + the Android SDK level. The endpoint schema LANDED 2026-12-17
+// (api f7c7e89) — the app version and UI locale now ride every event as
+// the four dimension fields (dims, above); the detail string stays for
+// the dashboard's human-readable app_open line.
 // ---------------------------------------------------------------------------
+
+/** The four funnel dimensions as the app knows them (admin handoff
+ * 2026-12-24): flavor + OS release + UI locale synchronously; the
+ * app version arrives from the native side async (UpdateModule
+ * getAppVersion) — callers cache it in a ref and feed it in. Absent
+ * values are dropped (sanitizeDims) — the server stores NULL. */
+export function appDims(appVersion?: string | null): TelemetryDims {
+  return sanitizeDims({
+    flavor: IS_FDROID_BUILD ? 'fdroid' : 'appstore',
+    app_version: appVersion ?? undefined,
+    // Platform.constants is a platform union in the RN types — the
+    // Android member carries Release ('14', '13', …); cast to the
+    // narrow shape (jest/other runtimes have no constants at all).
+    android: (Platform.constants as { Release?: string } | undefined)?.Release,
+    locale: activeLocale(),
+  })
+}
 
 export function appOpenDetail(): string {
   // Platform.Version is the Android SDK int on device; guard for non-Android

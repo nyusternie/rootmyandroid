@@ -50,6 +50,10 @@ export function resolveLocale(localeIdentifier?: string | null): string {
 
 /** The active dictionary — English until initI18n says otherwise. */
 let active: Dict = en;
+/** The active language KEY ('en' until initI18n says otherwise) — read
+ * by the telemetry dimension getter (telemetry.ts appDims); never a
+ * device identifier, just which dictionary is rendering. */
+let activeKey = 'en';
 
 /**
  * Wire the device locale ONCE at boot (App.tsx module scope). Returns
@@ -58,6 +62,7 @@ let active: Dict = en;
 export function initI18n(localeIdentifier?: string | null): string {
   const lang = resolveLocale(localeIdentifier);
   active = dicts[lang] ?? en;
+  activeKey = dicts[lang] ? lang : 'en';
   return lang;
 }
 
@@ -104,4 +109,11 @@ export function dirMarkFor(isRTL: boolean): string {
  *  dictionary — an unregistered name resets to English. */
 export function setI18nLocaleForTests(locale?: string): void {
   active = locale && dicts[locale] ? dicts[locale] : en;
+  activeKey = locale && dicts[locale] ? locale : 'en';
+}
+
+/** The active language key ('en' | 'es' | 'ar') — the telemetry locale
+ * dimension reads this; the server stores it under cleanLang. */
+export function activeLocale(): string {
+  return activeKey;
 }

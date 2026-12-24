@@ -125,7 +125,7 @@ function UpdateSheet({
  */
 
 import './global.css';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   DeviceEventEmitter,
@@ -227,6 +227,7 @@ import {
   PREF_TELEMETRY_CRASH,
   appOpenDetail,
   classifyStartup,
+  appDims,
   createTelemetrySink,
   readUsageConsent,
   shouldAskForShare,
@@ -298,6 +299,7 @@ function App() {
   const [checkNote, setCheckNote] = useState('');
   const sessionAskRef = useRef(false);
   const usageConsentRef = useRef(false);
+  const versionNameRef = useRef<string | null>(null);
   const sink = useMemo(
     () =>
       createTelemetrySink({
@@ -309,8 +311,20 @@ function App() {
             body,
           }),
         now: () => Date.now(),
+        // The four funnel dimensions (admin handoff 2026-12-24): read at
+        // record time; the version ref is cached from the boot
+        // UpdateModule.getAppVersion call (async, native) — events
+        // before it resolves carry NULL app_version, accepted by design.
+        dims: () => appDims(versionNameRef.current),
       }),
     []
+  );
+  // Stable funnel-beacon callback for the Account panels (plan_view,
+  // account_created — admin handoff 2026-12-24): the sink is a useMemo,
+  // so this wrapper never changes identity across renders.
+  const recordBeacon = useCallback(
+    (name: string, detail?: string) => sink.record(name, detail),
+    [sink]
   );
   const launchedAt = useRef(Date.now());
 
@@ -455,6 +469,7 @@ function App() {
         const app = await UpdateModule?.getAppVersion?.();
         if (!alive || !app) return;
         setVersionLine(t('about_version', { version: app.versionName }));
+        versionNameRef.current = app.versionName ?? null;
         if (installerIsPlay(app.installerSource)) return;
         const last = await AuditModule?.getPref?.(PREF_UPDATE_LAST);
         if (last && Date.now() - Number(last) < UPDATE_CHECK_INTERVAL_MS) return;
@@ -540,6 +555,7 @@ function App() {
         return;
       }
       setVersionLine(t('about_version', { version: app.versionName }));
+      versionNameRef.current = app.versionName ?? null;
       const res = await fetch(LATEST_RELEASE_API, {
         headers: { accept: 'application/vnd.github+json' },
       });
@@ -729,6 +745,7 @@ function App() {
                 onUsageConsentChange={(on) => {
                   usageConsentRef.current = on;
                 }}
+                onBeacon={recordBeacon}
               />
               {/* Owner order 2026-12-20: the Account TAB is gone; the
                   profile modal absorbs the tab's panels — Invite,
