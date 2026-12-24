@@ -316,6 +316,25 @@ sendBtn.innerHTML =
 composer.appendChild(composerInput)
 composer.appendChild(sendBtn)
 
+// The GUARANTEED scan quick-action (owner order 2026-12-24: “she need
+// to offer a 'SCAN' button, directly in the chat”; admin handoff
+// docs/HANDOFF-2026-12-24-hazel-scan-button.md): the catalog's own scan
+// offer (api choices.js: 'Run the free scan' → /scan) as a PERSISTENT
+// chip on Hazel's lane — visible from TAB OPEN, before any turn,
+// independent of the model emitting INTENT:scan and of the greeting
+// (returning sessions see it too). Composer-adjacent so it never
+// scrolls away mid-thread. The click beacon is this build's funnel
+// metric (hazel_scan_offer_click); rmaEvent rides sendBeacon, which
+// survives the navigation that follows it.
+const scanChipRow = el('div', 'support-choices-row support-scan-chip-row')
+const scanChip = el('button', 'support-choice-btn', 'Run the free scan')
+scanChip.type = 'button'
+scanChip.addEventListener('click', () => {
+  window.rmaEvent?.('hazel_scan_offer_click')
+  window.location.assign('/scan')
+})
+scanChipRow.appendChild(scanChip)
+
 const closedNote = el('p', 'support-note', 'This conversation is closed. ')
 const newChatLink = el('button', 'support-link', 'Start a new chat')
 newChatLink.type = 'button'
@@ -589,6 +608,7 @@ view.appendChild(nudgeCard)
 view.appendChild(verifyCard)
 view.appendChild(agentCard)
 view.appendChild(consentCard)
+view.appendChild(scanChipRow)
 view.appendChild(composer)
 view.appendChild(agentInputRow)
 view.appendChild(codeRow)
