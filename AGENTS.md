@@ -481,7 +481,7 @@ testTimeout; rerun-failed-job is the interim recovery.
 
 - Astro native i18n (`astro:i18n` in `astro.config.mjs`): `defaultLocale: 'en'` (unprefixed URLs — existing SEO equity untouched), `locales: ['en', 'zh', 'ru', 'ko', 'es', 'ar']` (es + ar registered 2026-12-22, owner order after the app gained them — ar is the FIRST RTL web locale: Base.astro sets `dir="rtl"` on `<html>`), `prefixDefaultLocale: false`. Translated pages live under `/zh`, `/ru`, `/ko`. **No `fallback` is configured** — an untranslated page must never emit a locale URL.
 - `apps/web/src/i18n/i18n.ts` is the single source of truth: `LOCALES`, `LOCALE_NAMES`, `OG_LOCALES`, `LOCALIZED_ROUTES` (explicit allowlist of default-locale paths whose translations are fully shipped), and the `DICTS` registry. Helpers: `localeOf()`, `dictFor()`, `defaultPath()`, `lp(locale, path)` (locale-aware href builder — falls back to the default-locale URL for unlocalized routes), `alternateLinks()` (drives Base.astro hreflang + `og:locale:*` meta).
-- Per-page pattern (repeat exactly when localizing a page): (1) English dictionary `src/i18n/en/<section>.ts` is the typed contract; (2) markup extracted to `src/components/pages/<Page>.astro`, copy via `d.<section>.*`, internal hrefs via `lp(locale, '/path')`, JSON-LD built from the SAME dictionary arrays that render the visible markup (no copy/schema drift); (3) four thin route wrappers (`src/pages/<page>.astro` + `src/pages/{zh,ru,ko}/<page>.astro`); (4) translated dictionaries `src/i18n/{zh,ru,ko}/<section>.ts` typed `typeof en` (CI type-check enforces key parity); (5) register imports + `DICTS` entry + `LOCALIZED_ROUTES` in `i18n.ts`; (6) `pnpm build` and diff the English output against the pre-i18n page — only hreflang links, `og:locale` meta, and the language switcher may change.
+- Per-page pattern (repeat exactly when localizing a page): (1) English dictionary `src/i18n/en/<section>.ts` is the typed contract; (2) markup extracted to `src/components/pages/<Page>.astro`, copy via `d.<section>.*`, internal hrefs via `lp(locale, '/path')`, JSON-LD built from the SAME dictionary arrays that render the visible markup (no copy/schema drift); (3) six thin route wrappers (`src/pages/<page>.astro` + `src/pages/{zh,ru,ko,es,ar}/<page>.astro`); (4) translated dictionaries `src/i18n/{zh,ru,ko,es,ar}/<section>.ts` typed `typeof en` (CI type-check enforces key parity); (5) register imports + `DICTS` entry + `LOCALIZED_ROUTES` in `i18n.ts`; (6) `pnpm build` and diff the English output against the pre-i18n page — only hreflang links, `og:locale` meta, and the language switcher may change.
 - Glossary: product/plan names (Root My Android, Guardian Angel, Rootz, Guardian Angel FREE/LITE/PRO, Colonel Su), third-party names, status labels (LIVE/LABS/PLANNED), commands/paths, and ALL prices are never translated; descriptive copy is.
 - Chrome: header (drop-down) + footer (drop-up) get a language switcher — `src/components/LangSwitcher.astro`, a zero-JS `<details>`/`<summary>` dropdown with flag emoji (`LOCALE_FLAGS` in `i18n.ts`) + own-language locale names, `aria-current` + ✓ on the current locale — linking only to existing translations, and Base.astro emits `hreflang` (incl. `x-default`) + per-locale `og:locale` for every `LOCALIZED_ROUTES` page. Content-page zero-JS rule (hard rule 4) is preserved — the switcher is markup only.
 - Analytics: the beacon carries Astro's `data-astro-rerun` attributes as before; locale is derivable from the page URL path (`/zh/…`). Do NOT add locale fields to the wire contract without the API team.
@@ -501,9 +501,9 @@ testTimeout; rerun-failed-job is the interim recovery.
 
 ## Promo videos (live 2026-12-18)
 
-Three 90-second promo films, embedded click-to-play after the hero on
+Three promo films (1:35–1:52), embedded click-to-play after the hero on
 `/` (Root My Android), `/rootz` and `/guardian-angel`, with the section
-copy localized in all four locales (the `videoH2`/`videoP`/`videoFallback`
+copy localized in all six locales (the `videoH2`/`videoP`/`videoFallback`
 keys in the home/rootz/guardian dicts).
 
 - The bytes live in the PRIVATE media repo `nyusternie/rootmyandroid-media`
@@ -522,7 +522,39 @@ keys in the home/rootz/guardian dicts).
   `docs/HANDOFF-2026-12-18-promo-videos.md`.
 - Updating a film: re-render + publish in the media repo (the URLs are
   stable — no change here); a copy change touches the three components'
-  dictionaries ×4 locales. The owner reviews every cut before publish.
+  dictionaries ×6 locales. The owner reviews every cut before publish.
+- The live section copy says "Ninety seconds of real recordings" in the
+  three en dicts — it predates the 1:35–1:52 cuts (the media side's
+  `docs/EMBED.md` §6 flags it); a copy fix is this repo's lane.
+
+## The Downloads page — the Play Protect guidance (live 2026-12-23)
+
+`/downloads` (the `Download.astro` component, shared by every locale)
+carries "The Google security check" panel inside the Install section,
+right after steps 1–3: two REAL Pixel 5 screenshots (2026-12-23) — the
+install-time Play Protect dialog ("Send app for a security check?" →
+"Send this time") and the result ("No harmful apps found", 37 apps
+scanned) — with step captions in all six locales (`scanH3`, `scanP`,
+`scanStep1`, `scanStep2`, `scanStep1Alt`, `scanStep2Alt` in the download
+dicts; the Play Protect button labels stay English — system UI text).
+
+- The crops live on the media host (NOT in this repo):
+  `/img/downloads/play-protect-prompt.png` (957×1485, 97,350 B) and
+  `/img/downloads/play-protect-result.png` (1080×1650, 119,422 B),
+  ledgered in the media manifest's `images` section.
+- The figures are `<img loading="lazy">` with explicit width/height (no
+  CLS), `rounded-[0.6rem]`, inside the panel; the grid is 2-col from
+  720px.
+- Capture provenance: the rolling `android-apk` release
+  (`rootmyandroid.apk`, installed 26.12.23). The dialog appeared on the
+  first two installs and did not reappear on the third; the result was
+  captured from Play Store → Play Protect after a fresh scan.
+- GRID LAW (extended 2026-12-23): the three app cards were staggered by
+  the global `.panel + .panel` margin (the grid lacked a marker class);
+  the grid now carries `dl-grid`, and the structural rule is
+  `.steps-grid .panel + .panel, .tier-grid .panel + .panel,
+  .dl-grid .panel + .panel { mt-0 }`. ANY grid of `.panel`s must carry
+  `steps-grid`, `tier-grid`, or `dl-grid`.
 
 ## Brand identity (live)
 
@@ -2146,8 +2178,8 @@ Upgrade rails (PayPal + crypto) on BOTH product pages via the shared
 UpgradeRails.astro; NEW Guardian card art (guardian-card-{lite,pro}.webp,
 canon, OCR text-free) with all four pricing cards symmetric at the same
 256px img; the tier-grid alignment fix (the global stacked-panel margin
-was staggering the grid — any grid of .panels MUST carry tier-grid or
-steps-grid); the two walls of text reformatted (ledeLines +
+was staggering the grid — any grid of .panels MUST carry tier-grid,
+steps-grid, or dl-grid); the two walls of text reformatted (ledeLines +
 footnotePoints ×6, the stale checkout-locations sentence corrected).
 Test count at session end: 352/352 (31 files); build 943 pages; coverage
 ratchet unchanged (91/80). VIOLATIONS.md gained one line (the ea20973
@@ -2828,8 +2860,8 @@ override (`.tier-grid .panel + .panel { mt-0 }`) has existed since the
 tier-grid rule was written; the pricing grid simply never carried the
 class. FIX: the grid now rides `tier-grid` — all four cards
 top-aligned identically, zero new CSS. LAW: any grid of `.panel`s must
-carry `tier-grid` (or `steps-grid`) or the sibling margin will stagger
-it. (b) BOTH WALLS OF TEXT REFORMATTED (owner order): the pricing hero
+carry `tier-grid`, `steps-grid`, or `dl-grid` or the sibling margin will
+stagger it. (b) BOTH WALLS OF TEXT REFORMATTED (owner order): the pricing hero
 lede is now `ledeLines` — three short stacked lines ×6 locales; the
 footnote is now `footnotePoints` — a left-aligned list of five short
 hanging-indent bullet rows ×6 (the feature-row pattern). The stale
@@ -4043,8 +4075,8 @@ both cards + both theme token values in the served CSS.
   section boundary — hero, TOC, callouts; inside-card rhythm
   untouched), AND the global `.panel + .panel` fallback rose
   1.25rem → 1.5rem so ANY adjacent stacked panels anywhere meet the
-  same standard. The `.steps-grid`/`.tier-grid` structural exemption
-  (grid cards, flush by design) stays. Device/app-detail/profile
+  same standard. The `.steps-grid`/`.tier-grid`/`.dl-grid` structural
+  exemption (grid cards, flush by design) stays. Device/app-detail/profile
   layouts already breathed at mb-6/7/8 — the guide layout was the
   outlier.
 - **The seventh reason to root** (0d96baa, owner order: "we should
