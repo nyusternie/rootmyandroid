@@ -1108,6 +1108,27 @@ ABORTS and the commit lands on the OLD branch (unpushed, reset away) —
 ALWAYS `git status`/branch-confirm before the recipe commit in the
 fdroiddata checkout.
 
+**!63988 CLOSED by linsui 2026-12-24T12:13Z — "It's on auto update so
+no need to open MRs."** The close was CORRECT: the bot commit
+`d4c0682399 "bot: Update Root My Android to 20261224"` had already
+appended our version; upstream master carries 26.12.24 (CurrentVersion
+26.12.24/20261224). The owner sent linsui the follow-up himself (his
+channel, his final wording — the agent drafted it, never posted:
+acknowledged the close, the index-lag misread, the proactive telemetry
+heads-up for 26.12.24, "we'll trust the bot going forward").
+**STANDING POLICY (supersedes the owner's earlier MR-route preference
+AND the !63475 precedent): NEVER open another version-update MR for
+this app — UpdateCheckMode: Tags + AutoUpdateMode: Version means the
+bot appends every tag on its cycle; version bumps need NOTHING from us
+but the tag.** (!63475's merge beat the bot once — the exception, not a
+pattern.) The F-Droid lane's only remaining watch: the index deploy
+that publishes 26.12.24 (cadence 43–95h, median ~57h — probe with
+`node apps/android/tools/check-fdroid-public.mjs` + the repo-APK
+`/repo/com.rootmyandroid_20261224.apk` 404→200 tripwire). Index state
+at close: the 2026-12-23T17:56Z deploy shipped 26.12.19
+(suggestedVersionCode 20261219; the "keep latest" passes skipped
+26.12.22/23).
+
 **2026-12-09 — v26.12.3 TAG CUT (owner: "proceed with v26.12.3");
 KEEP-OLD-RELEASES STANDING RULE.** F-Droid went PUBLIC with 26.11.30 in
 their 2026-12-07 19:47 UTC index deploy (43.9h after the 12-04 cycle we
@@ -2044,9 +2065,14 @@ received by House of SDOT, LLC"): /account is the only PayPal surface
 under the mount, payeeNote ×6 (words translate, the LLC name NEVER —
 glossary law). EVENTUAL rename to "ROOTED DROID LLC" is owner-stated,
 NOT shipped — the code comment guards the line. (4) **APP RELEASE
-26.12.24 + MR !63988** — see the F-Droid section block above for the
-full state (release assets + hashes, !63475 MERGED, the !63988
-preflight record, the dirty-checkout trap).
+26.12.24 + MR !63988 — CLOSED BY THE MAINTAINER, DELIVERED BY THE
+BOT** — see the F-Droid section block above for the full state (release
+assets + hashes, !63475 MERGED, the !63988 preflight record, the
+dirty-checkout trap) + the close-out: linsui closed !63988 ("It's on
+auto update so no need to open MRs" — correct; the bot commit
+d4c0682399 had already appended 26.12.24), the owner sent the
+follow-up himself, and the STANDING POLICY is recorded: never another
+version-update MR — the tag alone is the delivery.
 
 ## SESSION STATE 2026-12-24 — THE ANALYTICS-REVIEW BUILDS (the admin
 ## lane's full analytics review → our scan-funnel wave; full record:
