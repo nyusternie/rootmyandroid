@@ -11,22 +11,16 @@ import Base from '../layouts/Base.astro'
     {/* The hero carries the GUARANTEE SEAL (owner order 2026-12-23):
         an inline SVG trust mark — dashed outer ring (the seal serration),
         solid inner ring, the ✓ over the stacked wording, token colors
-        only, real markup text (crisp at any size, zero JS, no raster).
-        The wording states the guarantee's TRUE scope: PayPal purchases. */}
+        Only the title row lives here now — the seal moved INTO §2 where
+        the guarantee lives, enlarged as the panel's anchor (owner order
+        2026-12-24: make the 14-day guarantee MUCH BIGGER, 2x-3x). The
+        seal is real markup text: crisp at any size, zero JS, no raster,
+        and its wording states the guarantee's TRUE scope: PayPal. */}
     <div class="flex flex-wrap items-center gap-6">
       <div class="min-w-0 flex-1">
         <h1>Refund Policy</h1>
         <p class="faint"><em>Last updated: December 23, 2026</em></p>
       </div>
-      <svg class="h-32 w-32 shrink-0 text-ok" viewBox="0 0 140 140" role="img" aria-label="Seal: 14-day money-back guarantee on PayPal purchases">
-        <circle cx="70" cy="70" r="66" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3.4" />
-        <circle cx="70" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="2" />
-        <path d="M63 41 l5 5 9-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-        <text x="70" y="65" text-anchor="middle" fill="currentColor" font-size="15" font-weight="800">14-DAY</text>
-        <text x="70" y="80" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">MONEY-BACK</text>
-        <text x="70" y="93" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">GUARANTEE</text>
-        <text x="70" y="107" text-anchor="middle" fill="currentColor" font-size="6.5" font-weight="600">PAYPAL PURCHASES</text>
-      </svg>
     </div>
 
     <h2>1. The two payment rails</h2>
@@ -40,17 +34,44 @@ import Base from '../layouts/Base.astro'
     </p>
 
     <h2>2. The 14-day money-back guarantee (PayPal purchases)</h2>
-    <p>
-      If you paid through PayPal — including card and Apple Pay purchases — and you are not
-      satisfied, tell us within <strong>14 days of the purchase</strong> and we will refund it
-      in full to the original PayPal payment method. The refunded time is removed from your
-      account when we issue the refund. No reason is required; this is one guarantee per
-      purchase, and we may decline serial or abusive use.
-    </p>
-    <p>
-      This guarantee does not apply to cryptocurrency purchases — those are final under §1
-      and §4.
-    </p>
+    <section class="mt-2 rounded-[1rem] border-2 border-ok/55 bg-ok/10 p-[1.5rem] min-[720px]:p-[2.5rem]">
+      <div class="flex flex-wrap items-center gap-[1.5rem] min-[720px]:gap-[2.5rem]">
+        <svg class="h-[9.5rem] w-[9.5rem] shrink-0 text-ok min-[720px]:h-[11.5rem] min-[720px]:w-[11.5rem]" viewBox="0 0 140 140" role="img" aria-label="Seal: 14-day money-back guarantee on PayPal purchases">
+          <circle cx="70" cy="70" r="66" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 3.4" />
+          <circle cx="70" cy="70" r="56" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M63 41 l5 5 9-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="70" y="65" text-anchor="middle" fill="currentColor" font-size="15" font-weight="800">14-DAY</text>
+          <text x="70" y="80" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">MONEY-BACK</text>
+          <text x="70" y="93" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">GUARANTEE</text>
+          <text x="70" y="107" text-anchor="middle" fill="currentColor" font-size="6.5" font-weight="600">PAYPAL PURCHASES</text>
+        </svg>
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-[0.8rem] font-bold tracking-[0.14em] text-ok">OUR GUARANTEE TO YOU</p>
+          <p class="m-0 mt-1 text-[2.1rem] leading-[1.08] font-bold tracking-tight min-[720px]:text-[2.7rem]">
+            14 days. Full refund.<br class="hidden min-[720px]:block" />
+            No reason needed.
+          </p>
+          <p class="m-0 mt-3 text-[1.05rem] leading-[1.5] text-dim">
+            Paid through PayPal — cards and Apple Pay included — and not satisfied? Tell us
+            within 14 days and the full purchase price goes back to your original payment
+            method.
+          </p>
+        </div>
+      </div>
+      <div class="mt-[1.5rem] border-t border-ok/25 pt-[1.25rem]">
+        <p class="m-0">
+          If you paid through PayPal — including card and Apple Pay purchases — and you are not
+          satisfied, tell us within <strong>14 days of the purchase</strong> and we will refund it
+          in full to the original PayPal payment method. The refunded time is removed from your
+          account when we issue the refund. No reason is required; this is one guarantee per
+          purchase, and we may decline serial or abusive use.
+        </p>
+        <p class="mb-0">
+          This guarantee does not apply to cryptocurrency purchases — those are final under §1
+          and §4.
+        </p>
+      </div>
+    </section>
 
     <h2>3. Subscription top-ups and GURU energy</h2>
     <p>
