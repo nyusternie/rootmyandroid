@@ -1483,6 +1483,18 @@ Owner rulings 17–18 (2026-12-15 PayPal/telemetry session; handoffs
   build flavor. Dependency: `io.sentry:sentry-android`, MIT — pin the
   STABLE 8.x line exactly (9.x is alpha on mavenCentral); the SDK
   ships its own R8 consumer rules.
+- **APP ANALYTICS IS LIVE + DIMENSIONED (2026-12-24, commit 3c64f09 —
+  admin handoff docs/HANDOFF-2026-12-24-app-beacons-reply.md):** the
+  endpoint `POST /v1/analytics/app` SHIPPED 2026-12-17 (api f7c7e89) —
+  the old "beacon ships inert until the endpoint exists" state is DEAD.
+  Every app event now carries the four funnel dimensions (flavor /
+  app_version / android / locale — sanitized client-side to the
+  server's guards; the wire contract is api analytics.js:838-846,
+  READ-ONLY sibling). The two funnel beacons: `plan_view` (PlanSheet
+  open) + `account_created` (creation success). Consent-gated at
+  record time as before. The beacons reach production only at the NEXT
+  APP RELEASE (the current APK predates them); the 721 pre-existing
+  app_events rows stay NULL by design.
 - **The DSN is a PUBLIC source constant, not a CI secret** (our
   correction, accepted rationale: DSNs are public-by-design,
   submit-only — admin plan fact F4; F-Droid's buildserver builds the
