@@ -90,7 +90,8 @@ comment guards the line; never change it without a fresh owner order.
   appended 26.12.24; upstream master carries CurrentVersion 26.12.24.
   The owner sent the follow-up himself (agent drafted /tmp/linsui-
   followup-63988.md, never posted; final wording the owner's): the
-  index-lag misread acknowledged, the proactive telemetry heads-up, "we
+  index-lag misread acknowledged, the proactive telemetry heads-up,
+  "we'll trust the bot going forward").
   **STANDING POLICY (recorded in AGENTS): NEVER open another
   version-update MR for this app — the bot appends every tag; version
   bumps need NOTHING from us but the tag.**
