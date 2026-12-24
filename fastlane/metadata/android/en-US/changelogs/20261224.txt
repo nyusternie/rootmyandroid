@@ -1,0 +1,13 @@
+New: relay pairing can now be approved ON the phone — the Sync clients
+screen in the Device hub shows pending pairing requests as real
+Approve/Deny decisions, and the "prompt on every connect" toggle keeps
+even known clients asking before they can connect.
+
+Changed: the GURU balance now reads as energy — the balance card and
+top-ups say "GURU energy" with a lightning mark (the unit and prices
+are unchanged: 1.00 GURU = $1.00).
+
+Changed: the optional usage statistics (off by default) now report the
+build flavor, app version, Android release, and language alongside each
+event — still no identifiers of any kind, and still nothing at all is
+recorded while the toggle is off.

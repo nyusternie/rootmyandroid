@@ -1,0 +1,15 @@
+Novedad: el emparejamiento del relay se puede aprobar EN el teléfono —
+la pantalla Sincronizar clientes del centro Dispositivo muestra las
+solicitudes de emparejamiento pendientes como decisiones reales de
+Aprobar/Rechazar, y el interruptor «avisar en cada conexión» hace que
+incluso los clientes conocidos vuelvan a pedirlo antes de conectar.
+
+Cambiado: el saldo de GURU ahora se lee como energía — la tarjeta de
+saldo y las recargas dicen «energía GURU» con un rayo (la unidad y los
+precios no cambian: 1.00 GURU = $1.00).
+
+Cambiado: las estadísticas de uso opcionales (desactivadas por defecto)
+informan ahora el tipo de compilación, la versión de la app, la versión
+de Android y el idioma junto con cada evento — sigue sin haber
+identificadores de ningún tipo y no se registra nada con el
+interruptor apagado.
