@@ -1141,7 +1141,14 @@ async function poll(after?: number) {
 }
 
 function nextPollDelay(): number | null {
-  if (!session || document.visibilityState !== 'visible') return null
+  // The `typeof document` guard: the poll chain self-perpetuates (each
+  // completed poll schedules the next), and in the test environment the
+  // timer can fire AFTER the suite tears the DOM down — without the guard
+  // that fires an unhandled `document is not defined` rejection which
+  // vitest turns into a CI failure (measured 2026-12-24: all 408 tests
+  // green, run still red). In a real browser document always exists —
+  // zero production behavior change.
+  if (!session || typeof document === 'undefined' || document.visibilityState !== 'visible') return null
   return !panelOpen ? POLL_CLOSED_MS : POLL_OPEN_MS
 }
 

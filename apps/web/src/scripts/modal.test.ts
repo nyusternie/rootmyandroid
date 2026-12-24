@@ -5,7 +5,7 @@
 // build, the tone classes + <body> data-* label plumbing (per-locale),
 // the English fallbacks, the dismiss path (the lib hides), and the
 // confirm button (act runs, then hides).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeModal, showModal } from './modal'
 
@@ -92,7 +92,12 @@ describe('the attention modal (owner order 2026-12-23)', () => {
     // happy-dom does not apply global.css, so the contract is pinned on the
     // stylesheet source itself — the exact regression class: a modal that
     // closes state-wise but never visually.
-    const css = readFileSync(`${process.cwd()}/src/styles/global.css`, 'utf8')
+    // cwd-independent: CI runs this suite from apps/web, but a root-level
+    // invocation (vitest --root apps/web) keeps cwd at the monorepo root.
+    const cssPath = existsSync(`${process.cwd()}/src/styles/global.css`)
+      ? `${process.cwd()}/src/styles/global.css`
+      : `${process.cwd()}/apps/web/src/styles/global.css`
+    const css = readFileSync(cssPath, 'utf8')
     expect(css).toMatch(/#rma-modal\[aria-hidden='true'\]\s*{[^}]*display:\s*none/)
   })
 })
