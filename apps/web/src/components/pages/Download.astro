@@ -149,7 +149,7 @@ const KEY_CURRENT = '1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886
     <h2>{d.download.appsH2}</h2>
     <p class="text-dim">{d.download.appsNote}</p>
 
-    <div class="mt-5 grid gap-5 min-[720px]:grid-cols-3">
+    <div class="dl-grid mt-5 grid gap-5 min-[720px]:grid-cols-3">
       {apps.map((app) => (
         <article
           class:list={['panel dl-card', app.featured && 'dl-card-featured']}
@@ -243,6 +243,39 @@ const KEY_CURRENT = '1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886
         <p>{d.download.installStep3Before}<strong>{d.download.installStep3Strong}</strong>{d.download.installStep3After}</p>
       </li>
     </ol>
+
+    <div class="panel mt-6">
+      <h3 class="mt-0">{d.download.scanH3}</h3>
+      <p>{d.download.scanP}</p>
+      <div class="grid gap-6 min-[720px]:grid-cols-2">
+        <figure class="m-0 flex flex-col items-center">
+          <img
+            class="block h-auto w-full max-w-[360px] rounded-[0.6rem]"
+            src="https://media.rootmyandroid.com/img/downloads/play-protect-prompt.png"
+            alt={d.download.scanStep1Alt}
+            width="957"
+            height="1485"
+            loading="lazy"
+          />
+          <figcaption class="mt-3 text-center text-[0.9rem] text-dim">
+            {d.download.scanStep1}
+          </figcaption>
+        </figure>
+        <figure class="m-0 flex flex-col items-center">
+          <img
+            class="block h-auto w-full max-w-[360px] rounded-[0.6rem]"
+            src="https://media.rootmyandroid.com/img/downloads/play-protect-result.png"
+            alt={d.download.scanStep2Alt}
+            width="1080"
+            height="1650"
+            loading="lazy"
+          />
+          <figcaption class="mt-3 text-center text-[0.9rem] text-dim">
+            {d.download.scanStep2}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
 
     <div class="panel mt-6">
       <h3 class="mt-0">{d.download.verifyH3}</h3>

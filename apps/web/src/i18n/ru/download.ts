@@ -55,6 +55,14 @@ const download: typeof en = {
   installStep3Before: 'Нажмите ',
   installStep3Strong: 'Установить',
   installStep3After: '.',
+  scanH3: 'Проверка безопасности Google',
+  scanP:
+    'При установке APK Google Play Protect предлагает проверить приложение. Это обычное предложение для любого приложения, установленного не из Play Маркета: нажмите «Send this time», и Play Protect подтвердит, что сборка чистая.',
+  scanStep1: 'Нажмите «Send this time», когда Play Protect спросит.',
+  scanStep2: 'Play Protect сообщает «No harmful apps found».',
+  scanStep1Alt:
+    'Диалог Google Play Protect: «Send app for a security check?» с кнопкой Send this time',
+  scanStep2Alt: 'Экран результата Play Protect: «No harmful apps found»',
   verifyH3: 'Проверьте то, что скачиваете',
   verifyP:
     'Избранная сборка и Guardian Angel подписаны нашим текущим ключом загрузки. Предварительная сборка Rootz подписана публичным отладочным ключом — только для ознакомления.',

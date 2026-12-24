@@ -52,6 +52,14 @@ const download: typeof en = {
   installStep3Before: '点击',
   installStep3Strong: '安装',
   installStep3After: '。',
+  scanH3: 'Google 安全检查',
+  scanP:
+    '安装 APK 时，Google Play Protect 会询问是否扫描该应用。对于任何在 Play 商店之外安装的应用，这一提示都是正常的：点按“Send this time”，Play Protect 便会确认该构建是安全的。',
+  scanStep1: 'Play Protect 询问时，点按“Send this time”。',
+  scanStep2: 'Play Protect 显示“No harmful apps found”。',
+  scanStep1Alt:
+    'Google Play Protect 对话框：“Send app for a security check?”，含 Send this time 按钮',
+  scanStep2Alt: 'Play Protect 结果页：“No harmful apps found”',
   verifyH3: '验证你下载的文件',
   verifyP: '精选构建与 Guardian Angel 使用当前上传密钥签名。Rootz 预览版使用公开调试密钥签名——仅供预览。',
   verifyCurrent: '当前上传密钥（SHA-256）',

@@ -515,7 +515,8 @@ html[data-theme='light'] {
      (.panel + .panel) must not push grid cards down. Structural rule —
      lives here (Tailwind component layer), not in per-page styles. */
   .steps-grid .panel + .panel,
-  .tier-grid .panel + .panel {
+  .tier-grid .panel + .panel,
+  .dl-grid .panel + .panel {
     @apply mt-0;
   }
   .panel h2 {

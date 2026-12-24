@@ -54,6 +54,14 @@ const download: typeof en = {
   installStep3Before: '',
   installStep3Strong: '설치',
   installStep3After: '를 탭하세요.',
+  scanH3: 'Google 보안 검사',
+  scanP:
+    'APK를 설치하면 Google Play Protect가 앱 검사를 제안합니다. Play 스토어 외부에서 설치하는 모든 앱에 나타나는 일반적인 안내입니다. “Send this time”을 누르면 Play Protect가 빌드가 안전한지 확인합니다.',
+  scanStep1: 'Play Protect가 물으면 “Send this time”을 누르세요.',
+  scanStep2: 'Play Protect가 “No harmful apps found”를 표시합니다.',
+  scanStep1Alt:
+    'Google Play Protect 대화상자: “Send app for a security check?”와 Send this time 버튼',
+  scanStep2Alt: 'Play Protect 결과 화면: “No harmful apps found”',
   verifyH3: '다운로드한 파일 확인',
   verifyP:
     '대표 빌드와 Guardian Angel은 현재 업로드 키로 서명됩니다. Rootz 프리뷰는 공개 디버그 키로 서명됩니다 — 프리뷰 전용입니다.',

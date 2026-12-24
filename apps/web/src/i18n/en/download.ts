@@ -53,6 +53,14 @@ const download = {
   installStep3Before: 'Tap ',
   installStep3Strong: 'Install',
   installStep3After: '.',
+  scanH3: 'The Google security check',
+  scanP:
+    'When you install the APK, Google Play Protect offers to scan it. That prompt is normal for any app installed outside the Play Store: tap “Send this time” and Play Protect confirms the build is clean.',
+  scanStep1: 'Tap “Send this time” when Play Protect asks.',
+  scanStep2: 'Play Protect reports “No harmful apps found”.',
+  scanStep1Alt:
+    'Google Play Protect dialog: “Send app for a security check?” with the Send this time button',
+  scanStep2Alt: 'Play Protect result screen: “No harmful apps found”',
   verifyH3: 'Verify what you download',
   verifyP:
     'The featured build and Guardian Angel are signed with our current upload key. The Rootz preview is signed with a public debug key — preview only.',
