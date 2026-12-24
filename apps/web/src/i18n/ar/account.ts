@@ -76,7 +76,7 @@ const account: typeof en = {
   msgInviteFail: 'تعذّر ربط الدعوة. حاول مجددًا بعد قليل.',
   msgInviteCopied: 'تم نسخ رابط الدعوة.',
   cryptoNote:
-    'أو ادفع بالعملات الرقمية — اختر خطة أعلاه ثم عملة أدناه. يُحدَّد المبلغ بالضبط من الخادم.',
+    'ادفع بالعملات الرقمية — BTC وLTC وXRP وTON و14 عملة أخرى. اختر خطة ثم عملة؛ يُحدَّد المبلغ بالضبط من الخادم.',
   coinChips: [
     { ticker: 'btc', label: 'Bitcoin (BTC)' },
     { ticker: 'xmr', label: 'Monero (XMR)' },

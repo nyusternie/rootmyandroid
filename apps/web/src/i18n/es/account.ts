@@ -77,7 +77,7 @@ const account: typeof en = {
   msgInviteFail: 'No se pudo vincular la invitación. Inténtalo de nuevo en un momento.',
   msgInviteCopied: 'Enlace de invitación copiado.',
   cryptoNote:
-    'O paga con cripto — elige un plan arriba y luego una moneda abajo. El monto exacto lo fija el servidor.',
+    'Paga con cripto — BTC, LTC, XRP, TON y 14 monedas más. Elige un plan y luego una moneda; el monto exacto lo fija el servidor.',
   coinChips: [
     { ticker: 'btc', label: 'Bitcoin (BTC)' },
     { ticker: 'xmr', label: 'Monero (XMR)' },

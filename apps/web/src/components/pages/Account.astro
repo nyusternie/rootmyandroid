@@ -165,7 +165,6 @@ const checkoutMsgs =
           ))}
         </div>
       </fieldset>
-      <p class="small muted mt-2">{d.account.checkoutNote}</p>
       {/* Refund-policy highlight (owner order 2026-12-23: on ALL payment
           pages): both rails, truthfully scoped in one line. */}
       <aside class="callout-info mt-2">
@@ -184,19 +183,13 @@ const checkoutMsgs =
           </div>
         </div>
       </aside>
-      <div id="paypal-mount" class="mt-3"></div>
-      {/* PayPal recipient (owner order 2026-12-24: display "House of SDOT,
-          LLC" as the payment recipient DIRECTLY NEXT TO the PayPal buttons
-          "JUST SO THAT USERS DON'T GET CONFUSED" — the name they'll see on
-          the PayPal checkout + their receipt. EVENTUAL rename to
-          "ROOTED DROID LLC" is owner-ruled, not shipped — never change this
-          line without a fresh owner order. The LLC name itself NEVER
-          translates (glossary law: names are verbatim in every locale). */}
-      <p class="small faint mt-1 mb-0">{d.account.payeeNote}</p>
       {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%
-          crypto-only, cards are the PayPal buttons above; no card language
+          crypto-only, cards are the PayPal buttons below; no card language
           here ever. The DepositPanel (address + QR + poll) is shared with
-          /guru and /pay. */}
+          /guru and /pay.
+          FIRST-CLASS placement (admin handoff 2026-12-24, the money-line
+          P0: the PayPal approval wall stopped 11/11 checkout attempts;
+          crypto leads, PayPal stays fully present below). */}
       <p class="small muted mt-3 mb-0">{d.account.cryptoNote}</p>
       {/* Default coins (owner order 2026-12-20): one-tap chips for the
           common coins — tapping a chip selects it AND starts the
@@ -223,6 +216,16 @@ const checkoutMsgs =
       <div class="mt-3">
         <DepositPanel d={d.pay} />
       </div>
+      <p class="small muted mt-3">{d.account.checkoutNote}</p>
+      <div id="paypal-mount" class="mt-3"></div>
+      {/* PayPal recipient (owner order 2026-12-24: display "House of SDOT,
+          LLC" as the payment recipient DIRECTLY NEXT TO the PayPal buttons
+          "JUST SO THAT USERS DON'T GET CONFUSED" — the name they'll see on
+          the PayPal checkout + their receipt. EVENTUAL rename to
+          "ROOTED DROID LLC" is owner-ruled, not shipped — never change this
+          line without a fresh owner order. The LLC name itself NEVER
+          translates (glossary law: names are verbatim in every locale). */}
+      <p class="small faint mt-1 mb-0">{d.account.payeeNote}</p>
     </div>
 
     <div class="panel" id="invite-panel" hidden>

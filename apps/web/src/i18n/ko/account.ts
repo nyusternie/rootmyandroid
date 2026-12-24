@@ -68,7 +68,7 @@ const account: typeof en = {
   msgInviteFail: '초대를 연결하지 못했습니다. 잠시 후 다시 시도하세요.',
   msgInviteCopied: '초대 링크가 복사되었습니다.',
   cryptoNote:
-    '또는 암호화폐로 결제하세요 — 먼저 위에서 요금제를 선택한 후 아래에서 코인을 선택하세요. 정확한 금액은 서버에서 설정됩니다.',
+    '암호화폐로 결제 — BTC, LTC, XRP, TON 외 14종. 요금제를 선택한 후 코인을 선택하세요; 정확한 금액은 서버에서 설정됩니다.',
   coinChips: [
     { ticker: 'btc', label: '비트코인 (BTC)' },
     { ticker: 'xmr', label: '모네로 (XMR)' },

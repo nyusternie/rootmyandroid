@@ -68,7 +68,7 @@ const account: typeof en = {
   msgInviteFail: '绑定邀请失败。请稍后再试。',
   msgInviteCopied: '邀请链接已复制。',
   cryptoNote:
-    '或使用加密货币付款 — 先在上方选择套餐，再在下方选择币种。确切金额由服务器端设定。',
+    '使用加密货币付款 — 支持 BTC、LTC、XRP、TON 等 18 种币。先选择套餐，再选择币种；确切金额由服务器端设定。',
   coinChips: [
     { ticker: 'btc', label: '比特币 (BTC)' },
     { ticker: 'xmr', label: '门罗币 (XMR)' },

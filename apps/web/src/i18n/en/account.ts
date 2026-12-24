@@ -74,7 +74,7 @@ const account = {
   msgInviteFail: 'Could not link the invite. Please try again in a moment.',
   msgInviteCopied: 'Invite link copied.',
   cryptoNote:
-    'Or pay with crypto — pick a plan above, then pick a coin below. The exact amount is set server-side.',
+    'Pay by crypto — BTC, LTC, XRP, TON and 14 more coins. Pick a plan, then pick a coin; the exact amount is set server-side.',
   coinChips: [
     { ticker: 'btc', label: 'Bitcoin (BTC)' },
     { ticker: 'xmr', label: 'Monero (XMR)' },
