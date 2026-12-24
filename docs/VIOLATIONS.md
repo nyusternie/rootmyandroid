@@ -50,6 +50,27 @@ violations of a gated class** — not zero mistakes overall. Rules live in
   cascade-layer law is now a house rule: any global.css rule that must
   beat a utility lives unlayered.
 
+## 2026-12-24 (c) — the timer-outlives-DOM class, SECOND instance
+
+- **Claimed:** the CI-stability fix (the poll-chain liveness guard,
+  b2a038f) ended the unhandled `document is not defined` CI failure
+  class.
+- **True:** it ended ONE instance. The /pay-deletion push (cccb051)
+  went red on the same signature from a DIFFERENT module-scope timer:
+  the support-widget placeholder rotator (support.ts:2191) touching
+  `document.activeElement` after suite teardown. The class is bigger
+  than any one timer: every module-scope interval in a suite-tested
+  script can fire after the DOM is gone.
+- **Gate that would have caught it:** sweeping the class — grep for
+  module-scope `setInterval` in suite-tested scripts and guarding each —
+  rather than fixing only the observed stack.
+- **Gate added:** both support.ts module-scope intervals (the nudge
+  tick + the placeholder rotator) now carry the `typeof document`
+  guard; the law is recorded in the code comment: NO module-scope timer
+  in a suite-tested script may touch the `document` global unguarded
+  (deposit.ts:220 is exempt — its interval is stored, cleared, and its
+  callback touches only captured element refs).
+
 ## 2026-11-21 — community reviews done to the wrong standard
 
 - **Claimed:** the three posted reviews (Vynody, OpenInvest, CheapCheap) were

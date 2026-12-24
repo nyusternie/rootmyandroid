@@ -1193,7 +1193,11 @@ function maybeShowNudge() {
 }
 
 // Slow tick covers "sent, then waited" without any new poll activity.
-setInterval(maybeShowNudge, 10000)
+// Same timer-outlives-DOM guard class as the rotator below.
+setInterval(() => {
+  if (typeof document === 'undefined') return
+  maybeShowNudge()
+}, 10000)
 
 function markNudgeDone() {
   nudgeCard.hidden = true
@@ -2188,7 +2192,14 @@ composerInput.addEventListener('keydown', (e) => {
 })
 
 // Rotating placeholder keeps the empty composer inviting; never while typing.
+// The `typeof document` guard (the timer-outlives-DOM law, third instance
+// of the class — the poll chain was first, CI-measured 2026-12-24): a
+// module-scope interval can fire after the test environment tears the DOM
+// down, and touching the `document` global then throws an unhandled
+// ReferenceError that fails the whole CI run. In a browser document always
+// exists — zero production behavior change.
 setInterval(() => {
+  if (typeof document === 'undefined') return
   if (!panelOpen) return
   if (composerInput.value || document.activeElement === composerInput) return
   placeholderIndex = (placeholderIndex + 1) % PLACEHOLDERS.length
