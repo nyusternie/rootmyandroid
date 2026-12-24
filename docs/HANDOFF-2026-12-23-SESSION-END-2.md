@@ -256,3 +256,41 @@ coexist arrangement of §5 lasted one commit. The move:
 - **OPEN FLAGS**: the admin lane's widget references /img/brand/
   hazel.webp — 404 live (Hazel's avatar was never published; now the
   media team must mint + publish it at the media origin).
+
+## 8. The scan-funnel builds from the analytics review (520111d —
+    the admin handoff docs/HANDOFF-2026-12-23-analytics-review-web.md
+    items 1-3, all executed + live-verified)
+
+- **THE MOBILE RULING, implemented** (owner verbatim: a phone cannot
+  scan itself — VERY blatant desktop/laptop message + the /downloads
+  redirect): scan.ts detects mobile BEFORE the WebUSB check (coarse
+  pointer OR mobile UA), hides the dead-end connect flow, reveals the
+  callout-warn panel ("A phone can't scan itself" + open /scan on a
+  computer + the PRIMARY "Download the app" CTA → /downloads). The
+  beacon rides the SAME scan_unsupported series with the distinct
+  detail `mobile_notice_view` (the admin handoff's own suggested
+  value — no new event name, no allowlist question). Desktop
+  semantics untouched; +1 test pin (coarse-pointer seed).
+- **The 82% cancel cliff**: the chooser journey is now a loud
+  three-popup-step instruction; a cancel reveals the
+  retry-with-hints state AT the click site (the three measured
+  causes: charge-only cable, USB debugging off, chooser dismissed) +
+  scrollIntoView. scan_cancelled beacons unchanged — retries count
+  by design.
+- **THE /pricing ORPHAN DISCOVERY**: the review's "zero pageviews"
+  had a structural cause — /pricing was linked from NEITHER the nav
+  NOR the footer (only content pages). Fixed: Pricing in the desktop
+  nav + the mobile menu + the footer Product column (price-tag glyph,
+  navPricing/footerPricing ×6, translated — /es/pricing → Precios
+  verified live). The scan RESULTS page gains the plan CTA revealed
+  with the completed report: Rootz LITE $2.00/30 days led FIRST per
+  r.122 + See all plans → /pricing + Get Rootz → /downloads.
+- **The web-lane queue from the review** (NOT in this ship): SEO
+  discovery (GSC is owner-gated — the admin lane places the DNS TXT
+  once the owner provides the Search Console property + token;
+  internal linking scan-results → device page needs the model→slug
+  mapping question answered; structured data; the 837-page meta
+  audit; hreflang), DE localization (the highest-ROI gap — a full
+  i18n train per the localization plan of record), UTM attribution
+  (marketing-lane coordination), the /ru/downloads engagement audit.
+  Re-read the review's numbers 14 days after these surfaces bed in.

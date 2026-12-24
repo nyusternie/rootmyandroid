@@ -929,6 +929,19 @@ binding rules are:
 - READ-ONLY on the device. `getprop` + inspection shell commands only. Never
   write, never flash, never request `su`, and rule 6 (no data wipes) applies
   unconditionally.
+- **THE MOBILE RULING (owner, verbatim 2026-12-23): a phone CANNOT scan
+  itself** — "mobile can access the page, but they CANNOT actually run a
+  SCAN, we should have a VERY BLATANT MESSAGE FOR THEM TO USE A
+  DESKTOP/LAPTOP" + the /downloads redirect (the APK scans the phone
+  it runs on). Shipped: the mobile panel (callout-warn, "A phone can't
+  scan itself" + the desktop/laptop option + the Download-the-app
+  primary CTA) replaces the dead-end connect flow on mobile; the
+  beacon is `scan_unsupported` with detail `mobile_notice_view`
+  (same series, distinct detail — the admin baseline stays
+  comparable). Detection: coarse pointer OR mobile UA, BEFORE the
+  WebUSB check. The scan cancel path carries a retry-with-hints state
+  at the button (charge-only cable / USB debugging off / chooser
+  dismissed) — `scan_cancelled` semantics unchanged.
 - Privacy: nothing leaves the browser until the user explicitly saves the
   report to an account number (`saveAudit`, audit_type slug e.g. `scan` —
   the API's audit types are deliberately open-ended, pattern
@@ -1928,6 +1941,28 @@ lanes ship + verify. OPEN for the owner: build staging, browser
 client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
+
+## SESSION STATE 2026-12-24 — THE ANALYTICS-REVIEW BUILDS (the admin
+## lane's full analytics review → our scan-funnel wave; full record:
+## docs/HANDOFF-2026-12-23-SESSION-END-2.md §8 + the reply
+## docs/HANDOFF-2026-12-24-analytics-review-web-reply.md)
+
+The admin lane delivered the 2026-12-23 analytics review (their repo,
+46ded2f; our handoff: items 1-3 of
+docs/HANDOFF-2026-12-23-analytics-review-web.md — read it). Shipped
+(520111d, live-verified): (1) THE MOBILE RULING (above, in the /scan
+section — the biggest fix in the review: 93% of /scan traffic is
+mobile); (2) the 82%-cancel retry-with-hints; (3) THE /pricing ORPHAN
+FIX — the page earned ZERO pageviews because NOTHING linked it: now in
+nav + mobile menu + footer ×6 locales; plus the scan-results plan CTA
+(Rootz LITE first per r.122). QUEUED from the review: SEO discovery
+(GSC owner-gated: the owner's Search Console property + token, then
+the admin lane places the DNS TXT; internal linking scan→device needs
+the model→slug mapping answered; structured data; the 837-page meta
+audit; hreflang), DE localization (the highest-ROI gap, a full i18n
+train), UTM attribution (marketing lane), the /ru/downloads
+engagement audit. RE-READ the review's numbers 14 days after
+2026-12-24 (the admin reply handoff sets 2027-01-07).
 
 ## SESSION STATE 2026-12-23, PART 4 — the payments-and-polish wave
 ## (full record: docs/HANDOFF-2026-12-23-SESSION-END-2.md §7)
