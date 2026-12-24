@@ -68,18 +68,23 @@ app-store listing art (F-Droid + Play read those FROM the app repo).
 - Our audit tooling (asset-refs 200 checks, live hash-compare) extends
   to the media URLs.
 
-## 5. OPEN RULINGS FOR THE OWNER (needed before the switch)
+## 5. THE RULINGS — ANSWERED BY THE OWNER (2026-12-23, same session)
 
 1. **The app lanes' in-APK assets** (apps/android, apps/rootz drawables)
-   — they ship inside the APKs and cannot leave the repo; they stay
-   under whatever license clause covers them.
-2. **fastlane/store listing art** — F-Droid/Play read it from THIS repo;
-   it stays; the LICENSE keeps a narrow carve-out for it.
-3. **favicons/icon.svg/apple-touch-icon** — functional chrome; recommend
-   staying in-repo (they are kilobytes, not "media elements" in the
-   licensing sense) — owner's call.
-4. **The LICENSE rewrite** — after the move this repo can be pure MIT
-   (+ the two carve-outs above); the exact wording is the owner's.
+   — owner: "YES! these stay as-is." They ship inside the APKs and stay
+   in the repo.
+2. **fastlane/store listing art** — owner: "YES! of course!" F-Droid and
+   Play read it from THIS repo; it stays.
+3. **favicons/icon.svg/apple-touch-icon** — owner: "YES! agreed!" —
+   functional site chrome stays in-repo.
+4. **The LICENSE after the move** — owner: "after the move, the LICENSE
+   should be CC-0." The post-migration license for this repo is
+   **CC0 1.0** (the public-domain dedication) — covering the code and
+   everything that remains after the media surface moves out. (CC0 is
+   GPL-compatible, so the F-Droid lane is unaffected.) The rewrite
+   ships WITH the switchover commit, not before — until the media bytes
+   are gone from this repo, the current split LICENSE (MIT + CC
+   BY-NC-ND media) stays in force.
 
 ## 6. SEQUENCING
 
