@@ -10,7 +10,7 @@
 // Nothing here touches a phone: pairing, protection and the launcher icon
 // are on-device actions in the Guardian Angel app.
 
-import { listDeviceAudits, listGuardianDevices } from '../lib/api.js'
+import { fetchGuardianMedia, guardianConsent, listDeviceAudits, listGuardianDevices, listGuardianMedia } from '../lib/api.js'
 
 const LS_ACCOUNT = 'rma.guardian.account'
 const LS_DEVICE = 'rma.guardian.device'
@@ -37,6 +37,50 @@ type AppsSnapshot = {
   count?: number
   collected_at?: string
   apps?: InstalledApp[]
+}
+
+/** One media/camera-roll index row (POST /v1/guardian/media/list). The
+ *  slot names the collector: 'media' (shared media) or 'camera' (the
+ *  camera roll) — api src/lib/guardian-media.js MEDIA_SLOTS. */
+type MediaRow = {
+  id?: number
+  slot?: string
+  content_type?: string
+  size_bytes?: number
+  label?: string | null
+  captured_at?: string | null
+  created_at?: string
+}
+
+/** One consent row from a grant/revoke response (the rail has no
+ *  read-only route — state renders from action responses). */
+type ConsentRow = {
+  scope?: string
+  granted_at?: string | null
+  revoked_at?: string | null
+}
+
+/** The four r.26 monitoring scopes — mirrors the api's CONSENT_SCOPES
+ *  (src/lib/guardian.js); a drift here sends invalid_scope 400s. */
+const CONSENT_SCOPES = ['messages', 'calls', 'media', 'camera']
+
+/** "image/jpeg" → "photo" · "video/mp4" → "video" (row affordances stay
+ *  human words; the raw type rides beside them for the technical reader). */
+function mediaKind(contentType: string | undefined): 'photo' | 'video' | 'file' {
+  if (contentType?.startsWith('image/')) return 'photo'
+  if (contentType?.startsWith('video/')) return 'video'
+  return 'file'
+}
+
+/** Bytes → "1.2 MB" / "340 KB" (camera-roll rows read as photos, not as
+ *  numbers — but the size is the one honest signal a thumbnail-less list
+ *  can give about what the blob holds). */
+function formatBytes(bytes: number | undefined): string {
+  const n = Number(bytes ?? 0)
+  if (!n) return '—'
+  if (n < 1024) return `${n} B`
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`
 }
 
 function el<T extends HTMLElement>(id: string): T {
@@ -79,11 +123,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const appsRefresh = el<HTMLButtonElement>('apps-refresh')
   const appsStatus = el<HTMLParagraphElement>('apps-status')
   const appsList = el<HTMLUListElement>('apps-list')
+  const consentRows = el<HTMLElement>('consent-rows')
+  const consentStatus = el<HTMLParagraphElement>('consent-status')
+  const mediaRefresh = el<HTMLButtonElement>('media-refresh')
+  const mediaStatus = el<HTMLParagraphElement>('media-status')
+  const mediaList = el<HTMLUListElement>('media-list')
+  const mediaViewer = el<HTMLElement>('media-viewer')
+  const mediaLocked = el<HTMLElement>('media-locked')
 
   let devices: GuardianDevice[] = []
   let apps: InstalledApp[] = []
   let appsWhen = ''
   let appsPageNo = 1
+  /** Media index rows for the selected device (PRO accounts only — a
+   *  Lite account never gets here; its 402 renders the locked state). */
+  let mediaRows: MediaRow[] = []
+  /** The live object URL for the blob being viewed — revoked the moment a
+   *  new view replaces it (camera-roll blobs are whole photos; leaking the
+   *  URLs leaks memory fast on a long browsing session). */
+  let mediaUrl = ''
   /** Packages that have a curated /app/<package> page (dist/apps.json).
    *  Empty until the manifest loads; rows simply do not link before that. */
   let curated = new Set<string>()
@@ -253,6 +311,294 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ---- Monitoring consent (r.26 §5) — the account holder's management
+  // surface. The rail is grant/revoke ONLY (no read route): the four
+  // scopes render as actions, and each action's response carries the
+  // full per-device state, which is what the state lines render from.
+
+  function setConsentStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
+    consentStatus.textContent = text
+    consentStatus.className =
+      tone === 'ok'
+        ? 'text-ok text-[1.05rem]'
+        : tone === 'warn'
+          ? 'text-warn text-[1.05rem]'
+          : 'text-body text-[1.05rem]'
+  }
+
+  /** One scope row: the scope name, its state line, Grant + Revoke. The
+   *  buttons carry data-* attributes — one delegated listener serves all
+   *  eight, and a rebuild never needs re-binding. */
+  function buildConsentRows(): void {
+    consentRows.innerHTML = ''
+    for (const scope of CONSENT_SCOPES) {
+      const row = document.createElement('div')
+      row.className = 'row flex-wrap items-baseline gap-x-3 gap-y-1'
+      const name = document.createElement('span')
+      name.className = 'font-semibold text-ink text-[1.05rem] w-24'
+      name.textContent = scope
+      const state = document.createElement('span')
+      state.id = `consent-state-${scope}`
+      state.className = 'text-faint text-[0.95rem] min-w-0 flex-1'
+      state.textContent = '—'
+      const grant = document.createElement('button')
+      grant.type = 'button'
+      grant.className = 'btn btn-sm'
+      grant.dataset.consent = 'grant'
+      grant.dataset.scope = scope
+      grant.textContent = 'Grant'
+      const revoke = document.createElement('button')
+      revoke.type = 'button'
+      revoke.className = 'btn btn-sm'
+      revoke.dataset.consent = 'revoke'
+      revoke.dataset.scope = scope
+      revoke.textContent = 'Revoke'
+      row.append(name, state, grant, revoke)
+      consentRows.appendChild(row)
+    }
+  }
+
+  /** State lines from a consent response's `consents` list. A scope with
+   *  granted_at and no revoked_at is live; revoked_at set means refused;
+   *  absent from the list means the phone never acked it. */
+  function renderConsents(consents: ConsentRow[]): void {
+    for (const scope of CONSENT_SCOPES) {
+      const line = document.getElementById(`consent-state-${scope}`)
+      if (!line) continue
+      const row = consents.find((c) => c.scope === scope)
+      if (row?.revoked_at) line.textContent = `Revoked ${formatDate(row.revoked_at)}`
+      else if (row?.granted_at) line.textContent = `Granted ${formatDate(row.granted_at)}`
+      else line.textContent = 'Not acked by the phone'
+    }
+  }
+
+  /** Device switch: consent state is per-device and there is no read
+   *  route — the lines reset to '—' and say so honestly. */
+  function resetConsentState(): void {
+    for (const scope of CONSENT_SCOPES) {
+      const line = document.getElementById(`consent-state-${scope}`)
+      if (line) line.textContent = '—'
+    }
+    setConsentStatus(
+      'State per device shows after your first Grant or Revoke here — the phone originates every acknowledgement on-device.',
+      'muted',
+    )
+  }
+
+  async function doConsent(action: 'grant' | 'revoke', scope: string): Promise<void> {
+    const account = loadedAccount || storedDigits()
+    const deviceId = deviceSelect.value
+    if (!account || account.length !== 16 || !deviceId) {
+      setConsentStatus('Pick a device above first.', 'warn')
+      return
+    }
+    setConsentStatus(`${action === 'grant' ? 'Granting' : 'Revoking'} ${scope}…`, 'muted')
+    try {
+      const res = await guardianConsent(account, deviceId, scope, action)
+      window.rmaEvent?.('guardian_consent_change', { scope, action })
+      if (res.ok && Array.isArray(res.data?.consents)) {
+        renderConsents(res.data.consents)
+        setConsentStatus(
+          `${scope} ${action === 'grant' ? 'granted' : 'revoked'} — recorded for this device.`,
+          'ok',
+        )
+      } else if (res.status === 400 && res.data?.error === 'invalid_scope') {
+        setConsentStatus('That scope is not one the API knows — refresh the page.', 'warn')
+      } else if (res.status === 404) {
+        setConsentStatus('Device not found — refresh the device list above.', 'warn')
+      } else {
+        setConsentStatus('Could not record that — retry in a moment.', 'warn')
+      }
+    } catch {
+      setConsentStatus('Network error while recording that.', 'warn')
+    }
+  }
+
+  consentRows.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement
+    const action = target.dataset.consent
+    if (action === 'grant' || action === 'revoke') {
+      const scope = target.dataset.scope ?? ''
+      if (scope) void doConsent(action, scope)
+    }
+  })
+
+  // ---- Media & camera roll (the PRO-gated viewer). The gate is
+  // SERVER-AUTHORITATIVE: media/list answers 402 plan_required for a
+  // Lite account and THAT answer renders the locked upgrade state — the
+  // client never guesses the tier. A 403 consent_required means the
+  // phone has not granted the scope yet — also rendered honestly.
+
+  function setMediaStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
+    mediaStatus.textContent = text
+    mediaStatus.className =
+      tone === 'ok'
+        ? 'text-ok text-[1.05rem]'
+        : tone === 'warn'
+          ? 'text-warn text-[1.05rem]'
+          : 'text-body text-[1.05rem]'
+  }
+
+  /** Drop any live blob view (object URL included) — called on every
+   *  reload and device switch so a stale photo can never linger. */
+  function clearViewer(): void {
+    if (mediaUrl) {
+      URL.revokeObjectURL(mediaUrl)
+      mediaUrl = ''
+    }
+    mediaViewer.innerHTML = ''
+    mediaViewer.hidden = true
+  }
+
+  function renderMediaLocked(): void {
+    clearViewer()
+    mediaRows = []
+    mediaList.innerHTML = ''
+    mediaLocked.hidden = false
+    window.rmaEvent?.('guardian_media_locked')
+    setMediaStatus(
+      'Camera-roll viewing needs Guardian Angel Pro — upgrade below.',
+      'warn',
+    )
+  }
+
+  function renderMedia(): void {
+    mediaLocked.hidden = true
+    mediaList.innerHTML = ''
+    if (!mediaRows.length) {
+      const li = document.createElement('li')
+      li.className = 'text-faint text-[0.95rem] py-2'
+      li.textContent = 'No media shared yet — the phone uploads while it is synced.'
+      mediaList.appendChild(li)
+      setMediaStatus('Nothing shared yet.', 'muted')
+      return
+    }
+    for (const row of mediaRows) {
+      const id = Number(row.id ?? 0)
+      if (!id) continue
+      const li = document.createElement('li')
+      li.className = 'border-b border-line'
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.mediaId = String(id)
+      btn.dataset.mediaType = row.content_type ?? ''
+      btn.className =
+        'group flex w-full flex-wrap items-baseline justify-between gap-x-3 rounded-[0.35rem] border-l-[3px] border-l-transparent py-[0.35rem] pl-2 pr-1 text-left transition-colors duration-150 hover:border-l-accent-hover hover:bg-accent/10 focus-visible:border-l-accent-hover focus-visible:bg-accent/10 active:border-l-accent-hover active:bg-accent/16'
+      const label = document.createElement('span')
+      label.className = 'mr-auto font-semibold text-ink text-[1rem]'
+      label.textContent = row.label?.trim() || `${mediaKind(row.content_type)} ${id}`
+      const meta = document.createElement('span')
+      meta.className = 'text-faint text-[0.85rem]'
+      const parts = [
+        row.slot === 'camera' ? 'camera roll' : 'shared media',
+        mediaKind(row.content_type),
+        formatBytes(row.size_bytes),
+      ]
+      const when = row.captured_at || row.created_at
+      if (when) parts.push(formatDate(when))
+      meta.textContent = parts.join(' · ')
+      const affordance = document.createElement('span')
+      affordance.className =
+        'text-accent text-[0.85rem] font-semibold transition-transform duration-150 group-hover:translate-x-[2px] group-active:translate-x-[2px]'
+      affordance.textContent = 'View ›'
+      btn.append(label, meta, affordance)
+      li.appendChild(btn)
+      mediaList.appendChild(li)
+    }
+    setMediaStatus(`${mediaRows.length} item${mediaRows.length === 1 ? '' : 's'} shared.`, 'ok')
+  }
+
+  async function loadMedia(): Promise<void> {
+    const account = loadedAccount || storedDigits()
+    const deviceId = deviceSelect.value
+    clearViewer()
+    mediaRows = []
+    mediaLocked.hidden = true
+    if (!account || account.length !== 16 || !deviceId) {
+      mediaList.innerHTML = ''
+      setMediaStatus('Pick a device above.', 'muted')
+      return
+    }
+    setMediaStatus('Loading the shared roll…', 'muted')
+    try {
+      const res = await listGuardianMedia(account, deviceId)
+      if (res.ok && Array.isArray(res.data?.media)) {
+        mediaRows = res.data.media
+        renderMedia()
+      } else if (res.status === 402 && res.data?.error === 'plan_required') {
+        renderMediaLocked()
+      } else if (res.status === 403 && res.data?.error === 'consent_required') {
+        mediaList.innerHTML = ''
+        setMediaStatus(
+          'The phone has not granted media consent yet — the on-device prompt originates every scope.',
+          'warn',
+        )
+      } else {
+        mediaList.innerHTML = ''
+        setMediaStatus('Could not load the roll. Retry in a moment.', 'warn')
+      }
+    } catch {
+      mediaList.innerHTML = ''
+      setMediaStatus('Network error while loading the roll.', 'warn')
+    }
+  }
+
+  /** Fetch one blob and view it: photos as <img>, videos as a native
+   *  <video controls>, anything else as an honest no-preview line — the
+   *  roll is photos and videos by design, but the row's content-type is
+   *  the truth, not the design. */
+  async function viewMedia(id: number, contentType: string): Promise<void> {
+    const account = loadedAccount || storedDigits()
+    if (!account || account.length !== 16 || !id) return
+    setMediaStatus('Opening…', 'muted')
+    try {
+      const res = await fetchGuardianMedia(account, id)
+      if (!res.ok) {
+        setMediaStatus('Could not open that item — retry in a moment.', 'warn')
+        return
+      }
+      const blob = await res.blob()
+      clearViewer()
+      mediaUrl = URL.createObjectURL(blob)
+      window.rmaEvent?.('guardian_media_view', { id: String(id) })
+      const kind = mediaKind(contentType)
+      if (kind === 'photo') {
+        const img = document.createElement('img')
+        img.src = mediaUrl
+        img.alt = 'Shared photo'
+        img.className = 'max-h-[32rem] w-auto max-w-full rounded-[0.5rem]'
+        mediaViewer.appendChild(img)
+      } else if (kind === 'video') {
+        const video = document.createElement('video')
+        video.src = mediaUrl
+        video.controls = true
+        video.playsInline = true
+        video.className = 'max-h-[32rem] w-auto max-w-full rounded-[0.5rem]'
+        mediaViewer.appendChild(video)
+      } else {
+        const note = document.createElement('p')
+        note.className = 'text-faint text-[0.95rem]'
+        note.textContent = `No preview for this file type (${contentType || 'unknown'}).`
+        mediaViewer.appendChild(note)
+      }
+      mediaViewer.hidden = false
+      mediaViewer.scrollIntoView({ block: 'nearest' })
+      setMediaStatus(`${mediaRows.length} item${mediaRows.length === 1 ? '' : 's'} shared.`, 'ok')
+    } catch {
+      setMediaStatus('Network error while opening that item.', 'warn')
+    }
+  }
+
+  mediaList.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement
+    const id = Number(target.dataset.mediaId ?? 0)
+    if (id) void viewMedia(id, target.dataset.mediaType ?? '')
+  })
+
+  mediaRefresh.addEventListener('click', () => {
+    void loadMedia()
+  })
+
   function setStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
     statusEl.textContent = text
     statusEl.className =
@@ -323,6 +669,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setDevices(list)
         loadedAccount = account
         void loadApps()
+        void loadMedia()
+        resetConsentState()
         setStatus(
           list.length === 1
             ? 'Device loaded — see below.'
@@ -369,6 +717,8 @@ document.addEventListener('DOMContentLoaded', () => {
   deviceSelect.addEventListener('change', () => {
     showDevice(devices.find((d) => d.device_id === deviceSelect.value) ?? null)
     void loadApps()
+    void loadMedia()
+    resetConsentState()
   })
 
   /** "268 of 315 apps · shared 26 Nov 2026" — the shown count always
@@ -423,6 +773,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Pixel's list and drown the view. "Show all apps" flips it, and the
   // choice sticks, so the panel opens the way it was left.
   appsShowAll.checked = localStorage.getItem(LS_SHOW_ALL) === '1'
+
+  // The consent rows are static markup built once — the delegated listener
+  // above serves every Grant/Revoke press.
+  buildConsentRows()
 
   // Returning user: one request on load, so the page lands on their device.
   if (storedAccount.replace(/[^0-9]/g, '').length === 16) {

@@ -72,6 +72,13 @@ const PAGE = `
 <button id="apps-refresh">Refresh</button>
 <p id="apps-status"></p>
 <ul id="apps-list"></ul>
+<div id="consent-rows"></div>
+<p id="consent-status"></p>
+<button id="media-refresh">Refresh</button>
+<p id="media-status"></p>
+<ul id="media-list"></ul>
+<div id="media-viewer" hidden></div>
+<div id="media-locked" hidden></div>
 `
 
 let win: Window = new Window() // placeholder until the first freshStart
@@ -124,6 +131,9 @@ function happyFetch(overrides: {
   devices?: () => Response
   audits?: () => Response
   manifest?: () => Response
+  mediaList?: () => Response
+  mediaFetch?: () => Response
+  consent?: () => Response
 } = {}): FetchMock {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
@@ -136,6 +146,54 @@ function happyFetch(overrides: {
         jsonResponse(200, {
           ok: true,
           audits: [{ device_id: DEVICE, snapshot: APPS_SNAPSHOT }],
+        })
+      )
+    }
+    if (url === `${BASE}/guardian/media/list`) {
+      return (
+        overrides.mediaList?.() ??
+        jsonResponse(200, {
+          ok: true,
+          media: [
+            {
+              id: 7,
+              slot: 'camera',
+              content_type: 'image/jpeg',
+              size_bytes: 1400000,
+              label: 'Playground',
+              captured_at: '2026-12-20T15:00:00Z',
+              created_at: '2026-12-20T15:01:00Z',
+            },
+            {
+              id: 9,
+              slot: 'media',
+              content_type: 'video/mp4',
+              size_bytes: 9000000,
+              label: null,
+              captured_at: null,
+              created_at: '2026-12-21T09:00:00Z',
+            },
+          ],
+        })
+      )
+    }
+    if (url === `${BASE}/guardian/media/fetch`) {
+      return (
+        overrides.mediaFetch?.() ??
+        new Response(new Uint8Array([1, 2, 3]), {
+          status: 200,
+          headers: { 'content-type': 'image/jpeg' },
+        })
+      )
+    }
+    if (url === `${BASE}/guardian/consent`) {
+      return (
+        overrides.consent?.() ??
+        jsonResponse(200, {
+          ok: true,
+          consents: [
+            { scope: 'messages', granted_at: '2026-12-19T10:00:00Z', revoked_at: null },
+          ],
         })
       )
     }
@@ -400,5 +458,177 @@ describe('guardian page — shared app inventory', () => {
       li.textContent!.includes('Magisk'),
     )!
     expect(magisk.querySelector('a')).toBeNull()
+  })
+})
+
+// ---- Phase 1 (admin handoff 2026-12-24, owner order "THIS MUST BE
+// RESOLVED ASAP!!"): the media/camera-roll viewer (PRO-gated — the 402
+// renders the locked upgrade state, server-authoritative) + the consent
+// management panel (grant/revoke; state renders from action responses —
+// the rail has no read-only route). Beacons: guardian_media_locked /
+// guardian_media_view / guardian_consent_change.
+
+const MEDIA_ROWS = [
+  {
+    id: 7,
+    slot: 'camera',
+    content_type: 'image/jpeg',
+    size_bytes: 1400000,
+    label: 'Playground',
+    captured_at: '2026-12-20T15:00:00Z',
+    created_at: '2026-12-20T15:01:00Z',
+  },
+  {
+    id: 9,
+    slot: 'media',
+    content_type: 'video/mp4',
+    size_bytes: 9000000,
+    label: null,
+    captured_at: null,
+    created_at: '2026-12-21T09:00:00Z',
+  },
+]
+
+function mediaStatus(): string {
+  return node('media-status').textContent ?? ''
+}
+
+/** The beacon spy rides the private window — the collector contract is
+ *  window.rmaEvent(name, detail?) from analytics.ts. */
+function seedBeacons(): void {
+  ;(win as unknown as { rmaEvent?: unknown }).rmaEvent = vi.fn()
+}
+
+function beaconCalls(): [string, Record<string, unknown>?][] {
+  const fn = (win as unknown as { rmaEvent?: (...a: unknown[]) => unknown }).rmaEvent
+  return fn ? (fn as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c as [string, Record<string, unknown>?]) : []
+}
+
+describe('guardian page — media & camera roll (Phase 1)', () => {
+  it('a 402 plan_required renders the LOCKED state + the beacon — never a client-side tier guess', async () => {
+    const fetchMock = happyFetch({
+      mediaList: () =>
+        jsonResponse(402, { ok: false, error: 'plan_required', feature: 'guardian-media', tier: 'pro' }),
+    })
+    await freshStart(fetchMock, () => {
+      seedAccount(ACCOUNT)
+      seedBeacons()
+    })
+    await vi.waitFor(() => {
+      expect(status()).toContain('Loaded 2 devices')
+    })
+    await vi.waitFor(() => {
+      expect(mediaStatus()).toContain('Pro')
+    })
+    expect(node('media-locked').hidden).toBe(false)
+    expect(node('media-list').children.length).toBe(0)
+    expect(beaconCalls().some(([n]) => n === 'guardian_media_locked')).toBe(true)
+  })
+
+  it('a PRO list renders both slots; View fetches the blob, reveals the viewer, fires the beacon', async () => {
+    const fetchMock = happyFetch()
+    await freshStart(fetchMock, () => {
+      seedAccount(ACCOUNT)
+      seedBeacons()
+    })
+    await vi.waitFor(() => {
+      expect(mediaStatus()).toContain('2 items shared')
+    })
+    const rows = [...win.document.querySelectorAll('#media-list li button')]
+    expect(rows.length).toBe(2)
+    expect(rows[0].textContent).toContain('Playground')
+    expect(rows[0].textContent).toContain('camera roll')
+    expect(rows[1].textContent).toContain('shared media')
+    expect(rows[1].textContent).toContain('8.6 MB')
+    // happy-dom predates URL.createObjectURL on its window — the viewer
+    // needs it; stub it (production browsers always have it).
+    const w = win as unknown as { URL: { createObjectURL: unknown; revokeObjectURL: unknown } }
+    w.URL.createObjectURL = vi.fn(() => 'blob:mock')
+    w.URL.revokeObjectURL = vi.fn()
+    rows[0].dispatchEvent(new win.Event('click', { bubbles: true }))
+    await vi.waitFor(() => {
+      expect(node('media-viewer').hidden).toBe(false)
+    })
+    expect(node('media-viewer').querySelector('img')).not.toBeNull()
+    const fetchCalls = callsOf(fetchMock).filter(([i]) => String(i).endsWith('/guardian/media/fetch'))
+    expect(fetchCalls.length).toBe(1)
+    expect(bodyOf(fetchCalls[0][1])).toEqual({ account_number: ACCOUNT, id: 7 })
+    expect(beaconCalls().some(([n, d]) => n === 'guardian_media_view' && d?.id === '7')).toBe(true)
+  })
+
+  it('the refresh button re-reads the list (the parent checks for new shares)', async () => {
+    const fetchMock = happyFetch()
+    await freshStart(fetchMock, () => {
+      seedAccount(ACCOUNT)
+    })
+    await vi.waitFor(() => {
+      expect(mediaStatus()).toContain('2 items shared')
+    })
+    node('media-refresh').dispatchEvent(new win.Event('click', { bubbles: true }))
+    await vi.waitFor(() => {
+      const listCalls = callsOf(fetchMock).filter(([i]) => String(i).endsWith('/guardian/media/list'))
+      // Boot auto-load (1) + the refresh press (1) — exactly 2, no
+      // duplicate fire from the click path.
+      expect(listCalls.length).toBe(2)
+    })
+  })
+})
+
+describe('guardian page — monitoring consent (Phase 1, r.26 §5)', () => {
+  it('Grant posts scope+action+device, renders the state from the response, fires the beacon', async () => {
+    const fetchMock = happyFetch()
+    await freshStart(fetchMock, () => {
+      seedAccount(ACCOUNT)
+      seedBeacons()
+    })
+    await vi.waitFor(() => {
+      expect(status()).toContain('Loaded 2 devices')
+    })
+    const grant = win.document.querySelector<HTMLButtonElement>('[data-consent="grant"][data-scope="messages"]')!
+    grant.dispatchEvent(new win.Event('click', { bubbles: true }))
+    await vi.waitFor(() => {
+      expect(node('consent-status').textContent).toContain('messages granted')
+    })
+    const consentCalls = callsOf(fetchMock).filter(([i]) => String(i).endsWith('/guardian/consent'))
+    expect(consentCalls.length).toBe(1)
+    expect(bodyOf(consentCalls[0][1])).toEqual({
+      account_number: ACCOUNT,
+      device_id: DEVICE,
+      scope: 'messages',
+      action: 'grant',
+    })
+    expect(node('consent-state-messages').textContent).toContain('Granted')
+    expect(node('consent-state-calls').textContent).toContain('Not acked')
+    expect(beaconCalls().some(([n, d]) => n === 'guardian_consent_change' && d?.scope === 'messages')).toBe(true)
+  })
+
+  it('Revoke renders the revoked state; a device switch resets the lines honestly (no read route)', async () => {
+    const fetchMock = happyFetch({
+      consent: () =>
+        jsonResponse(200, {
+          ok: true,
+          consents: [{ scope: 'camera', granted_at: '2026-12-19T10:00:00Z', revoked_at: '2026-12-22T08:00:00Z' }],
+        }),
+    })
+    await freshStart(fetchMock, () => {
+      seedAccount(ACCOUNT)
+    })
+    await vi.waitFor(() => {
+      expect(status()).toContain('Loaded 2 devices')
+    })
+    const revoke = win.document.querySelector<HTMLButtonElement>('[data-consent="revoke"][data-scope="camera"]')!
+    revoke.dispatchEvent(new win.Event('click', { bubbles: true }))
+    await vi.waitFor(() => {
+      expect(node('consent-state-camera').textContent).toContain('Revoked')
+    })
+    // Switching the device resets: consent is per-device and there is no
+    // read-only route — the lines go back to '—' with the honest note.
+    const select = node('device-select') as unknown as HTMLSelectElement
+    select.value = DEVICE2
+    select.dispatchEvent(new win.Event('change', { bubbles: true }))
+    await vi.waitFor(() => {
+      expect(node('consent-state-camera').textContent).toBe('—')
+      expect(node('consent-status').textContent).toContain('shows after your first')
+    })
   })
 })

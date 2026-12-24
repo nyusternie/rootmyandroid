@@ -137,6 +137,59 @@ export function listGuardianDevices(accountNumber) {
 }
 
 /**
+ * POST /v1/guardian/consent — grant or revoke one monitoring scope's
+ * recorded acknowledgement (r.26 §5; scopes: messages | calls | media |
+ * camera). The on-device prompt originates the ack; this is the account
+ * holder's management surface (a revoke refuses that scope's uploads
+ * server-side). The response carries the FULL consents list for the
+ * device — the only state read the rail offers (there is no read-only
+ * route; state renders from action responses).
+ * @param {string} accountNumber
+ * @param {string} deviceId
+ * @param {string} scope
+ * @param {'grant'|'revoke'} action
+ */
+export function guardianConsent(accountNumber, deviceId, scope, action) {
+  return request('/guardian/consent', {
+    method: 'POST',
+    body: { account_number: accountNumber, device_id: deviceId, scope, action },
+  })
+}
+
+/**
+ * POST /v1/guardian/media/list — the media/camera-roll index rows for one
+ * device (both slots interleave; rows carry `slot` to tell them apart).
+ * PRO-gated SERVER-SIDE: a Lite account answers 402 plan_required and the
+ * client renders the locked upgrade state from that answer — never a
+ * client-side tier guess.
+ * @param {string} accountNumber
+ * @param {string} deviceId
+ */
+export function listGuardianMedia(accountNumber, deviceId) {
+  return request('/guardian/media/list', {
+    method: 'POST',
+    body: { account_number: accountNumber, device_id: deviceId },
+  })
+}
+
+/**
+ * POST /v1/guardian/media/fetch — one blob's bytes (PRO). Deliberately NOT
+ * the JSON request() helper: the response body is the raw image/video
+ * bytes with the row's content-type. The caller wraps them in an object
+ * URL and OWNS revoking it when the view moves on.
+ * @param {string} accountNumber
+ * @param {number} id
+ * @returns {Promise<Response>}
+ */
+export async function fetchGuardianMedia(accountNumber, id) {
+  return fetch(`${apiBase()}/guardian/media/fetch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ account_number: accountNumber, id }),
+  })
+}
+
+/**
  * Latest audit snapshots for an account (optionally one audit_type).
  * Used by /guardian to render the installed-app inventory the Guardian
  * Angel app uploads (audit_type "guardian-apps").

@@ -6,6 +6,7 @@
 // this page is the account's view of its managed devices.
 // Vanilla TS (src/scripts/guardian.ts), same pattern as terminal.astro.
 import Base from '../layouts/Base.astro'
+import UpgradeRails from '../components/UpgradeRails.astro'
 ---
 
 <Base
@@ -106,6 +107,46 @@ import Base from '../layouts/Base.astro'
         <button type="button" class="btn btn-sm" id="apps-prev">‹ Prev</button>
         <span id="apps-page" class="text-body text-[1rem]">Page 1 of 1</span>
         <button type="button" class="btn btn-sm" id="apps-next">Next ›</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Monitoring consent</h2>
+      <p class="small muted">
+        The managed phone grants each monitoring scope itself — the on-device
+        prompt is the phone holder's acknowledgement. From here you can stop a
+        scope (its uploads are refused from that moment) or re-enable one after
+        the phone granted it again. Every scope is per device.
+      </p>
+      <div id="consent-rows" class="stack"></div>
+      <p id="consent-status" class="text-body text-[1.05rem]">Pick a device above.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Media &amp; camera roll</h2>
+      <p class="small muted">
+        The photos and videos the Guardian Angel app shares with this account —
+        only what the phone itself consented to share, uploaded while it is
+        synced. Viewing the roll is a Guardian Angel Pro feature.
+      </p>
+      <div class="row">
+        <button type="button" class="btn" id="media-refresh">Refresh</button>
+      </div>
+      <p id="media-status" class="text-body text-[1.05rem]">Pick a device above.</p>
+      <ul id="media-list" class="m-0 list-none p-0"></ul>
+      <div id="media-viewer" class="mt-3" hidden></div>
+      {/* The PRO wall IS the funnel (admin handoff 2026-12-24): a Lite
+          account's 402 plan_required reveals this locked state, and the
+          upgrade rails render RIGHT HERE — the same shared component as
+          /account and the product pages: crypto-first, the House of SDOT
+          notice under the PayPal mount, the stored account read-only. */}
+      <div id="media-locked" class="mt-3" hidden>
+        <p class="text-body text-[1.05rem]">
+          <strong class="text-ink">The camera roll is a Pro feature.</strong>{' '}
+          Guardian Angel Pro unlocks media and camera-roll viewing for up to
+          five devices — upgrade below, right here.
+        </p>
+        <UpgradeRails family="guardian" />
       </div>
     </div>
 
