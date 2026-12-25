@@ -963,13 +963,22 @@ LITE card and /account sells every catalog plan.)
   analytics.ts + api.js):** `?rma_test=1` arms the TAB (sessionStorage
   `rma.test`), `?rma_test=0` disarms — the toggle. Armed = the collector
   DROPS every beacon (pv/dur/ev) at the send sink AND every api.js
-  request carries `X-RMA-Test: 1` (the api lane's server half TAGS
-  those requests' funnel events `source='owner_test'` when it ships —
-  tagged, not dropped). An OBSERVABLE bottom-left badge ("TEST MODE —
-  your visits are excluded from analytics") with an × that disarms —
-  the mode is never silent. The wire contract is UNCHANGED — the
-  exclusion is client-side at the sink; server tags need nothing new
-  from the wire.
+  request carries `X-RMA-Test: 1`. **The server half is LIVE
+  (api lane, 2026-12-25, commit e13c93c, live-verified end-to-end
+  against production D1):** an armed request's server funnel events
+  (account_created, checkout_started, …) land TAGGED
+  `source='owner_test'` — tagged, NOT dropped; the row keeps
+  name/detail/amount/visitor-hash for audit, the admin funnel queries
+  filter `source='server'` by construction (their finding: the dashboard
+  needed ZERO changes; the planned read-side rider is DEAD), and the
+  tag fires only on the exact value `'1'` — webhooks (NOWPayments/
+  PayPal, no request object) can never be tagged, so the payment rails
+  are untouchable. An OBSERVABLE bottom-left badge ("TEST MODE — your
+  visits are excluded from analytics") with an × that disarms — the
+  mode is never silent. The wire contract is UNCHANGED — our armed
+  header is exactly `x-rma-test: '1'` (api.js rmaTestHeaders), matching
+  their strict matcher; incognito never had the power (identity is
+  IP+UA, server-derived).
 
 ## ADB / device analysis direction (ACTIVE — the /scan mission)
 

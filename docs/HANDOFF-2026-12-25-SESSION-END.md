@@ -41,10 +41,18 @@ detail; this is the queue-forward record). Master: `13421dc` (docs) on
   Base ogImage props. The marketing composite kernel-card-v1 is POST
   media, not site art.
 - **The api lane's open rows** (their repo): the consent READ route
-  (guardian panel initial state), their Owner Test Mode server half
-  (X-RMA-Test → source='owner_test'), the guardian Phase 2 read rails
+  (guardian panel initial state), the guardian Phase 2 read rails
   (messages any-Guardian, calls PRO), the GURU amount rail, the P0
   PayPal checkout autopsy (11 CREATED orders = the login wall).
+  **CLOSED 2026-12-25 — the Owner Test Mode SERVER half is LIVE**
+  (their e13c93c, 631 tests, live-verified against production D1:
+  armed requests' funnel events land `source='owner_test'`, tagged not
+  dropped; admin funnel queries already filter `source='server'` —
+  zero dashboard changes; the exact-value-'1' matcher can never touch
+  webhook/payment events). The tool is now full-stack: `?rma_test=1`
+  arms the tab — web beacons drop + server events tag. The manifest
+  queue's last item is the P1 relay strike-ban — AWAITING THE OWNER'S
+  GO (their note).
 - **Guardian Phase 2** (web) once their read rails confirm.
 - **The admin lane's Phase 2s**: the scan→widget handshake + the
   mobile dead-end recovery (Hazel → the app's on-device scan; 77 of 91
