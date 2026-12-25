@@ -776,6 +776,26 @@ image LLM itself, never composited in post (no PIL text).
   address is **hello@rootmyandroid.com** (the vaulted mailbox — the
   ONLY address; never invent another).
 
+## ROOTZ-FIRST STANDING LAW (owner order 2026-12-25, verbatim: "THE
+## PRIMARY FOCUS MUST ALWAYS BE ROOTZ! 90% OF USERS ARE TARGETING THIS
+## APPLICATION" + "YOU MUST LIST ROOTZ AHEAD OF GUARDIAN — CORRECTED
+## PLATFORM WIDE")
+
+Rootz leads Guardian EVERYWHERE the two co-appear: plan lists (the
+account rails plan cards — rootz_lite, rootz_pro first ×6 locales; the
+/account default-checked plan is Rootz LITE), the /account devices
+section (Rootz Terminal button + sentence first), the Home page (the
+Rootz product section above the Guardian Angel section + the hero CTA
+"Meet Rootz" → /rootz, key heroMeetRootz ×6), llms.txt price
+sequences, and the app's planCatalog() (rootz-pro row first, jest-
+pinned). Verified already-correct: /pricing tiers order, the footer
+column, the downloads cards. New surfaces obey the same law — any
+list pairing the two products puts Rootz first. The /account top-up
+section heading is "Add Time To Your Plan" (timeH2 ×6, owner order
+2026-12-25). FLAGGED (owner call, not changed): the app's DISPLAY
+catalog carries three plans (Rootz PRO + both Guardian tiers) — the
+Rootz LITE row is absent from the app catalog while the web sells it.
+
 ## Plans + pricing economy (owner-ruled 2026-11-05)
 
 The Halo credit unit is DISCONTINUED — retired 2026-11-05 and fully purged
@@ -2322,11 +2342,21 @@ The admin lane's consolidated delivery (their repo, commit bf794ff +
 docs/DELIVERY-2026-12-24.md) put TWO web P0s on the money line. Read
 PART 5 first; this block is the reconciliation + the first P0's ship.
 
-**(1) P0 CRYPTO-RAIL SURFACING — SHIPPED + LIVE (`aec0e7f`):** all
-three pay surfaces (Account.astro + the shared UpgradeRails on
-/rootz + /guardian-angel) reordered — plan cards → crypto rail FIRST
-(chips + coin search + DepositPanel) → checkoutNote (moves WITH the
-PayPal block; it is card-lane copy) → #paypal-mount. Beacon names,
+**(1) P0 CRYPTO-RAIL SURFACING — SHIPPED (`aec0e7f`), then ITS
+ORDERING REVERSED same week (owner order 2026-12-24 via
+`HANDOFF-2026-12-24-web-paypal-primary-cc-signaling.md`, shipped
+2026-12-25 in the 45f30b0 wave): PAYPAL/CC IS THE PRIMARY RAIL on
+all three pay surfaces — the PayPal block (cardNote signal →
+checkoutNote → #paypal-mount → payeeNote) renders ABOVE the crypto
+rail, which stays fully present below as the secondary (the rail
+itself unchanged, r.72 intact — no card language on the crypto
+side). THE CARD-ACCEPTANCE SIGNAL: the cardNote dict line (×6) —
+"Pay with PayPal or a credit/debit card — no PayPal account needed
+for cards." — TRUTH GATE: the no-PayPal-account promise rides the
+merchant account's guest-checkout setting, CONFIRMED ON by the owner
+2026-12-25; if it ever turns off, the promise leaves the line.
+Historical note for archaeology only: the aec0e7f state was plan
+cards → crypto FIRST → checkoutNote → #paypal-mount. Beacon names,
 prices, plans untouched (the fire-watch reads the same events).
 payeeNote now renders under EVERY mount (was Account-only — the admin
 lane caught that my f875d73 "/account is the only PayPal surface"
