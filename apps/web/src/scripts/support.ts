@@ -238,13 +238,39 @@ function isApi404(err: unknown): boolean {
 const root = el('div', 'support-widget')
 root.hidden = true
 
-const pill = el('button', 'support-pill', 'Questions? Chat with us')
+// The pill FEATURES HAZEL (owner order 2026-12-25: "Questions - Chat with
+// us" should now feature Hazel — the free first-contact identity, the
+// auto-responder every visitor can reach). Avatar + name; the
+// image-failure fallback removes the avatar and the text carries the
+// surface alone (the toggle-icon precedent). The label ships English
+// like the rest of the widget chrome.
+const pill = el('button', 'support-pill')
 pill.type = 'button'
+const pillAvatar = el('img', 'support-pill-avatar')
+pillAvatar.src = GURU_AVATARS.hazel.src
+pillAvatar.alt = ''
+pillAvatar.width = 22
+pillAvatar.height = 22
+pillAvatar.addEventListener('error', () => {
+  pillAvatar.remove()
+})
+pill.appendChild(pillAvatar)
+pill.appendChild(el('span', '', 'Questions? Chat with Hazel'))
 try {
   pill.hidden = !!localStorage.getItem(PILL_KEY) || !!loadSession()
 } catch {
   pill.hidden = false
 }
+
+// The header-right Hazel launcher (owner order 2026-12-25): on widget
+// pages the static /resident-gurus link (Base.astro, every page — never
+// a dead control on zero-JS pages) upgrades into a direct drawer open.
+document
+  .querySelector<HTMLAnchorElement>('[data-hazel-launcher]')
+  ?.addEventListener('click', (e) => {
+    e.preventDefault()
+    openPanel()
+  })
 
 const toggle = el('button', 'support-toggle')
 toggle.type = 'button'
