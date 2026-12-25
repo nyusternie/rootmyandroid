@@ -84,6 +84,9 @@ const download: typeof en = {
     'El APK destacado y Guardian Angel están firmados con nuestra clave de subida vigente; la vista previa de Rootz va firmada en modo depuración. Android rechaza actualizaciones a través de un cambio de firma — desinstala primero una build anterior.',
   sideloadContinue: 'Continuar a la descarga',
   sideloadCancel: 'Cancelar',
+  kernelH2: 'Kernels',
+  kernelBlurb: 'descarga gratuita, root KernelSU integrado, mantenidos por nosotros.',
+  kernelCta: 'Ver nuestros kernels',
 }
 
 export default download

@@ -84,6 +84,9 @@ const download: typeof en = {
     'النسخة المميزة وGuardian Angel موقّعتان بمفتاح الرفع الحالي لدينا؛ ومعاينة Rootz موقّعة بمفتاح تصحيح. يرفض Android التحديثات عبر تغيير التوقيع — أزِل النسخة الأقدم أولًا.',
   sideloadContinue: 'متابعة إلى التنزيل',
   sideloadCancel: 'إلغاء',
+  kernelH2: 'النواة',
+  kernelBlurb: 'تنزيل مجاني، صلاحية root عبر KernelSU مدمجة، ونحن من نصونها.',
+  kernelCta: 'اطّلع على نوياتنا',
 }
 
 export default download

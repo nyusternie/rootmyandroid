@@ -81,6 +81,9 @@ const download: typeof en = {
     '대표 APK와 Guardian Angel은 현재 업로드 키로, Rootz 프리뷰는 디버그 키로 서명됩니다. Android는 서명이 바뀐 업데이트를 거부합니다 — 이전 빌드를 먼저 제거하세요.',
   sideloadContinue: '계속해서 다운로드',
   sideloadCancel: '취소',
+  kernelH2: '커널',
+  kernelBlurb: '무료 다운로드, KernelSU 루트 내장, 직접 유지 관리.',
+  kernelCta: '커널 보기',
 }
 
 export default download

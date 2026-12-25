@@ -31,6 +31,14 @@ one, with its unlock route and partition facts on record.
    number). A mismatch boots nowhere — and after the unlock wipes the
    phone, that is a bad place to discover it.
 
+**A second path for some phones:** we also build and maintain prebuilt
+rooted kernels ourselves — the Pixel 5 kernel is live today, free,
+with KernelSU root already integrated, so on that phone you skip the
+patching step entirely and boot or flash ours. See [our kernels
+page](/kernels), or ask [the Resident Gurus](/resident-gurus) whether
+we ship a kernel for your phone — every device that reaches us gets
+built.
+
 ## Step 1 — Know exactly what you are holding
 
 Three facts decide every branch that follows:

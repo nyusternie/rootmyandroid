@@ -82,6 +82,14 @@ const download = {
     'The featured APK and Guardian Angel are signed with our current upload key; the Rootz preview is debug-signed. Android refuses updates across a signature change — uninstall an older build first.',
   sideloadContinue: 'Continue to download',
   sideloadCancel: 'Cancel',
+  // The kernels catalog row (kernel wave 2026-12-25): the shipped-kernel
+  // index (src/data/kernels.ts) renders the device/version/LIVE facts —
+  // these keys carry the connective copy only, so the row never drifts
+  // from the release state. "LIVE" is the glossary status label —
+  // never translated.
+  kernelH2: 'Kernels',
+  kernelBlurb: 'free download, KernelSU root built in, maintained by us.',
+  kernelCta: 'See our kernels',
 }
 
 export default download

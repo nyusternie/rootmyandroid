@@ -83,6 +83,9 @@ const download: typeof en = {
     'Избранный APK и Guardian Angel подписаны нашим текущим ключом загрузки; предварительная сборка Rootz подписана отладочным ключом. Android отклоняет обновления при смене подписи — сначала удалите старую сборку.',
   sideloadContinue: 'Продолжить загрузку',
   sideloadCancel: 'Отмена',
+  kernelH2: 'Ядра',
+  kernelBlurb: 'бесплатное скачивание, встроенный KernelSU root, поддерживаем мы.',
+  kernelCta: 'Наши ядра',
 }
 
 export default download

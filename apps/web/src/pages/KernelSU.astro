@@ -113,6 +113,16 @@ import Profile from '../layouts/Profile.astro'
     Since then: no vendor patches, no upstream patches. These phones are
     fully orphaned.
   </p>
+  <div class="panel mb-6 border-l-[3px] border-l-accent">
+    <h2 class="mt-0 mb-2">Our answer: we build these kernels ourselves</h2>
+    <p class="mb-4 m-0">
+      You don't have to compile anything. We build and maintain prebuilt rooted
+      kernels for orphaned phones — and the first one is live today: the Pixel 5
+      (redfin) kernel, KernelSU-Next root integrated, built from the bit-exact
+      public source of the running firmware, free to download with its real hash.
+    </p>
+    <a class="btn btn-primary" href="/kernels">Our kernels — free downloads</a>
+  </div>
   <p>
     What that means for you: rooted or not, the kernel underneath your
     apps stopped receiving security fixes — vulnerabilities disclosed
@@ -153,7 +163,9 @@ import Profile from '../layouts/Profile.astro'
     KernelSU requires an unlocked bootloader, and rooting trips integrity
     checks that some apps — banking and payment apps above all — actively look
     for. Download KernelSU <em>only</em> from the official GitHub page; files
-    from unknown sources can be malicious. Knowing your exact device and
+    from unknown sources can be malicious. For our own kernels the same
+    principle applies to our own artifact — the trusted source is <a href="/kernels">our
+    kernels page and the releases it links</a>. Knowing your exact device and
     bootloader state is step one — our free <a href="/scan">browser-based scan</a> reports both over USB.
   </p>
   <p>

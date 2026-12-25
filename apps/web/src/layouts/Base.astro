@@ -314,6 +314,9 @@ const footerIcons: Record<string, string> = {
           Root My Android
         </a>
         <nav class="nav gap-[0.75rem] min-[560px]:gap-[1.25rem]">
+          {/* OWNER ORDER 2026-12-25: NO new links in the header, ever — the
+              header nav is CLOSED. New surfaces go in the FOOTER (the
+              Resources column). */}
           <a class="hidden min-[560px]:inline" href={lp(locale, '/guides')}>{d.common.navGuides}</a>
           {' '}
           <a class="hidden min-[560px]:inline" href={lp(locale, '/roms')}>{d.common.navRoms}</a>
@@ -417,9 +420,13 @@ const footerIcons: Record<string, string> = {
           <a href={lp(locale, '/command-guard')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.commandGuard} />{d.common.footerCommandGuard}</a>
           <a href={lp(locale, '/roms')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.roms} />{d.common.footerRoms}</a>
           <a href={lp(locale, '/devices')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.devices} />{d.common.footerDevices}</a>
-          {/* Kernels (owner order 2026-12-23): our kernel-build pipeline repo
-              — external GitHub link, rel=noopener; auto-tracked outbound. */}
-          <a href="https://github.com/nyusternie/rootmyandroid-kernels" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.kernels} />{d.common.footerKernels}</a>
+          {/* Kernels (owner order 2026-12-23): the row joined the Resources
+              column as the external GitHub repo link. OWNER ORDER
+              2026-12-25 — KERNELS IN THE FOOTER: repointed to the /kernels
+              page (our surface; lp falls back to the default-locale URL —
+              the page is English-only for now). The page links the repo
+              itself, so nothing is lost. */}
+          <a href={lp(locale, '/kernels')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.kernels} />{d.common.footerKernels}</a>
         </nav>
         <nav class="footer-col" aria-label={d.common.footerLegal}>
           <h2>{d.common.footerLegal}</h2>

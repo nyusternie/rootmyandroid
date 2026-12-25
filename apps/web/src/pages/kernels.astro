@@ -1,0 +1,158 @@
+---
+// src/pages/kernels.astro — the /kernels product page: the home of the
+// kernels we build and maintain ourselves. Ships with the FIRST LIVE
+// release (rootmyandroid-redfin v0.1.0, 2026-12-25) per the admin
+// handoff docs/HANDOFF-2026-12-25-web-kernels-surface.md (their repo).
+// English-only for now (NOT in LOCALIZED_ROUTES — joins the
+// localization phases later; the typeof-en parity gate governs when it
+// does). JS-shipping page (the analytics beacon + the support widget
+// ride it — the Gurus CTAs are real, per the handoff §1.3); the KAO
+// banner rides it too (the countdown and this page are the same
+// campaign story — two clocks, one door). Copy laws: shipped facts
+// only, NO future-tense teases (other devices = the request CTA, never
+// "coming soon", per the NEW-DEVICE ADD LAW); the download is FREE —
+// never any pricing around the kernel itself; no model-family names;
+// the sha below is the download's trust surface — verified byte-exact
+// against the release asset 2026-12-25.
+import Base from '../layouts/Base.astro'
+import RootzUpsell from '../components/RootzUpsell.astro'
+import { KERNELS } from '../data/kernels.ts'
+
+const k = KERNELS.find((x) => x.live)
+const sizeMiB = (k!.sizeBytes / (1024 * 1024)).toFixed(0)
+---
+
+<Base
+  title="Kernels — maintained Android kernels for orphaned phones | Root My Android"
+  description="We build and maintain Android kernels ourselves. The Pixel 5 (redfin) kernel is live now — KernelSU root built in, free download, real hash, maintained by us."
+  banner
+>
+  <section class="container pt-8 pb-6">
+    <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">Kernels · free downloads</p>
+    <h1 class="mb-3 max-w-[34rem] text-3xl font-bold">Android abandons kernels. We don't.</h1>
+    <p class="muted max-w-[44rem] text-lg">
+      Google shipped the Pixel 5's last kernel in November 2023 — and upstream Linux ended that
+      kernel line in December 2024. Every Pixel 5 still runs a fully-orphaned kernel: no vendor
+      patches, no upstream patches, ever again. We shipped its next one — live today, KernelSU
+      root built in, free to download. This page is where our kernels live: real builds, real
+      hashes, maintained by us.
+    </p>
+  </section>
+
+  <section class="container pb-8">
+    <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
+      <div class="mb-3 flex flex-wrap items-center gap-3">
+        <h2 class="m-0">{k!.device} ({k!.codename}) — {k!.version}</h2>
+        <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">LIVE</span>
+      </div>
+      <p class="muted mb-4 m-0">
+        The Pixel 5 kernel, built from the bit-exact public source of the running firmware with
+        the stock's own toolchain. KernelSU-Next v3.4.0-legacy is integrated — root via the
+        official KernelSU-Next manager app — and vermagic is matched so the stock vendor modules
+        load unmodified. Free download.
+      </p>
+      <p class="mb-2 m-0 text-sm">
+        <strong>Requirements:</strong> {k!.requirements}
+      </p>
+      <p class="mb-4 m-0 text-sm">
+        Root survives reboots. Any stock boot image reflash reverses it. Boot-partition swaps
+        never touch your data.
+      </p>
+
+      <div class="panel callout-info mb-4">
+        <p class="callout-kicker m-0">Good to know!</p>
+        <p class="mb-2 m-0">
+          <strong>Try it from memory first — the free trial of root.</strong> Boot the kernel
+          without flashing anything:
+        </p>
+        <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>fastboot boot boot-rootmyandroid-v0.1.0.img</code></pre>
+        <p class="m-0">
+          That runs the kernel from memory — nothing is written, and a reboot puts the phone back
+          to 100% stock. Use root, test it, reboot: gone. Convinced? The permanent flash is one
+          command — <code>fastboot flash</code> — and it stays across reboots.
+        </p>
+      </div>
+
+      <p class="mb-1 m-0 text-xs font-semibold tracking-wider text-faint uppercase">sha256 — verify before flashing</p>
+      <pre class="mono mb-4 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k!.sha256}</code></pre>
+      <p class="mb-5 m-0 text-xs text-faint">
+        {sizeMiB} MiB · the page hash must match the release asset byte-for-byte — the download
+        link below is the only source we stand behind.
+      </p>
+
+      <div class="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-center">
+        <a
+          class="btn btn-primary"
+          href={k!.releaseUrl}
+          rel="noopener"
+          data-rma-event="kernel_download"
+          data-rma-event-detail={k!.codename}>Download the {k!.device} kernel — free</a
+        >
+        <a class="btn" href={k!.plainDocUrl} rel="noopener">The plain-English flash guide</a>
+      </div>
+      <p class="muted mb-0 mt-3 text-sm">
+        Flash for the first time? Read the plain-English guide first — it walks the whole
+        sequence, includes the cure recipe for the “Cannot load Android system” loop, and marks
+        every step that carries a warning.
+      </p>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <RootzUpsell mode="device" />
+  </section>
+
+  <section class="container pb-8">
+    <div class="grid gap-5 min-[1025px]:grid-cols-2">
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Not sure what your phone needs?</h2>
+        <p class="muted mb-4 m-0">
+          The free browser-based scan reports your exact device, bootloader state, and firmware
+          build over USB — the same facts the flash sequence depends on.
+        </p>
+        <a class="btn" href="/scan">Scan your device now — free</a>
+      </div>
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Want a hand with the flash?</h2>
+        <p class="muted mb-4 m-0">
+          The Resident Gurus walk plan holders through unlocking and flashing step by step —
+          agent-guided rooting burns zero GURU on an active plan.
+        </p>
+        <button class="btn" type="button" data-gurus-open>Ask a Resident Guru</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-10">
+    <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
+      <h2 class="mt-0 mb-2">Don't see your phone? Tell us.</h2>
+      <p class="muted mb-4 m-0">
+        Every device that reaches us gets built — the pipeline is per-device and the request list
+        is the pipeline's front door. Tell a Resident Guru which phone you're holding and it
+        joins the queue.
+      </p>
+      <button class="btn btn-primary" type="button" data-gurus-open>Request your device</button>
+    </div>
+  </section>
+
+  <section class="container pb-10">
+    <h2 class="mb-3">Sources, pins, patches: all public</h2>
+    <p class="muted max-w-[44rem]">
+      Every kernel we ship is built in the open — the full build book lives in the public repo:
+      the source pins, the patches, the toolchain, and the per-device build log. Binaries live
+      on GitHub Releases only, never in the repo. Judge the work before you flash it.
+    </p>
+    <a class="btn" href={k!.repoUrl} rel="noopener">The build book — public repo</a>
+  </section>
+
+  <script>
+    import '../scripts/analytics.ts'
+    import '../scripts/support.ts'
+    // The Gurus CTAs open the widget's Gurus tab (the automated lane —
+    // rmaOpenGurus lands TAB 1), the scan-chip pattern's bigger sibling.
+    document.addEventListener('click', function (e) {
+      const t = e.target instanceof Element ? e.target.closest('[data-gurus-open]') : null
+      if (t && typeof window.rmaOpenGurus === 'function') window.rmaOpenGurus()
+    })
+  </script>
+</Base>

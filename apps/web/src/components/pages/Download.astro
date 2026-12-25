@@ -25,6 +25,7 @@
 // Rootz and Guardian Angel are sideloaded).
 import Base from '../../layouts/Base.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
+import { KERNELS } from '../../data/kernels.ts'
 
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
@@ -215,6 +216,17 @@ const KEY_CURRENT = '1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886
         <span>{d.download.comingSoon}</span>
       </span>
     </div>
+
+    <!-- Kernels (kernel wave 2026-12-25): the shipped-kernel catalog row
+         beside the app downloads — the tracked index carries the facts
+         (device, version, LIVE); the dicts carry the connective copy. -->
+    {KERNELS.filter((k) => k.live).map((k) => (
+      <div class="panel mt-5 mb-0 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-[3px] border-l-accent p-4">
+        <h3 class="m-0 text-base font-semibold">{d.download.kernelH2}</h3>
+        <span class="muted m-0 flex-1">{k.device} ({k.codename}) · {k.version} · <span class="font-semibold text-ok">LIVE</span> — {d.download.kernelBlurb}</span>
+        <a class="btn" href="/kernels">{d.download.kernelCta}</a>
+      </div>
+    ))}
   </section>
 
   <section class="container pb-8">

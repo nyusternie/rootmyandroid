@@ -90,6 +90,10 @@ adb push init_boot.img /sdcard/
   manager app installs as an LKM — select the image, patch it, done.
 - **Magisk**: Install → Patch a file → select the init_boot image.
 
+We also build prebuilt rooted kernels ourselves — ask [the Resident
+Gurus](/resident-gurus) whether we ship one for your phone; every
+device that reaches us gets built ([our kernels page](/kernels)).
+
 Either way the manager writes an **init_boot_patched.img** to your
 phone's Download folder.
 

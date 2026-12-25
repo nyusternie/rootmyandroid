@@ -77,6 +77,9 @@ const download: typeof en = {
     '精选 APK 与 Guardian Angel 使用当前上传密钥签名；Rootz 预览版为调试签名。Android 会拒绝跨签名变更的更新——请先卸载旧构建。',
   sideloadContinue: '继续下载',
   sideloadCancel: '取消',
+  kernelH2: '内核',
+  kernelBlurb: '免费下载，内置 KernelSU root，由我们维护。',
+  kernelCta: '查看我们的内核',
 }
 
 export default download

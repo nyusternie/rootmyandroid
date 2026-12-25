@@ -33,6 +33,7 @@ import { join } from 'node:path'
 import Base from './Base.astro'
 import { deviceStatusLabel } from '../lib/devices.js'
 import RootzUpsell from '../components/RootzUpsell.astro'
+import { kernelFor } from '../data/kernels.ts'
 
 interface Props {
   device: CollectionEntry<'devices'>
@@ -46,6 +47,10 @@ const isTwrpCurrent = d.supportstatus.toLowerCase() === 'current'
 // Recovery-agnostic display label for the support status (see devices.js).
 const statusLabel = deviceStatusLabel(d.supportstatus)
 const title = d.title
+// The shipped-kernel cross-link (2026-12-25 kernel wave): keyed on the
+// page's own codename against the tracked index — NEVER the generated
+// frontmatter (TWRP re-syncs die there; the data file is the source).
+const kernel = kernelFor(d.codename)
 const description = isTwrpCurrent
   ? `${d.title} (codename ${d.codename}): device facts, custom-recovery support status, ` +
     `downloads, and a free pre-flash device check.`
@@ -169,6 +174,24 @@ const related = [
           <a class="btn" href="/scan">
             Scan your device now — free
           </a>
+        </div>
+      </div>
+    )}
+    {/* Our-kernel cross-link (the kernel wave, 2026-12-25): renders only
+        when the tracked index carries a LIVE release for this codename —
+        the accent-edged guide-panel pattern above is the exact visual
+        precedent. One data-file row per future device, zero layout edits. */}
+    {kernel && (
+      <div class="panel mb-7 max-w-[44rem] border-l-[3px] border-l-accent">
+        <h2 class="mt-0 mb-2">Our kernel for this phone — free</h2>
+        <p class="muted mb-4 m-0">
+          We build and maintain kernels for orphaned phones ourselves, and this one
+          is live: the {title} kernel {kernel.version}, KernelSU root built in,
+          free download — real build, real hash, maintained by us.
+        </p>
+        <div class="m-0 flex flex-col gap-3 min-[1025px]:flex-row min-[1025px]:items-center">
+          <a class="btn btn-primary" href="/kernels">Get the kernel — free</a>
+          <a class="btn" href="/scan">Scan your device now — free</a>
         </div>
       </div>
     )}
