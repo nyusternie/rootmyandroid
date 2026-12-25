@@ -186,6 +186,62 @@ const footerIcons: Record<string, string> = {
     {/* Per-page head additions (e.g. the rel="alternate" Markdown link on
         guide pages). Pages that pass nothing here are unaffected. */}
     <slot name="head" />
+    {/* OWNER TEST MODE — the universal arm + observable-badge script,
+        EVERY page (owner order 2026-12-25: `?rma_test=1` must arm + show
+        the badge even on zero-JS content pages — /resident-gurus was
+        caught unarmed). The THIRD rule-4 sanctioned exception (after the
+        banner persistence + the /guides filter): a functional surface,
+        not content. Head + is:inline + classic = executes BEFORE the
+        deferred beacon modules, so arming still precedes the first
+        send() (the arming-before-first-send law in analytics.ts). On
+        JS-shipping pages this is idempotent with analytics.ts: same
+        `rma.test` storage key + the badge builder dedupes via the
+        #rma-test-badge id guard; on zero-JS pages nothing can fire
+        anyway (no beacon module, and the noscript pixel renders only
+        when scripting is off), so the badge's claim is honest there.
+        Mirrors api.js's rmaTestParam semantics exactly: '1' arms,
+        '0' disarms, anything else is a no-op. */}
+    <script is:inline>
+      ;(function () {
+        var KEY = 'rma.test'
+        try {
+          var m = /[?&]rma_test=(1|0)(?:&|$)/.exec(location.search)
+          if (m) {
+            if (m[1] === '1') sessionStorage.setItem(KEY, '1')
+            else sessionStorage.removeItem(KEY)
+          }
+        } catch (e) {}
+        try {
+          if (sessionStorage.getItem(KEY) === '1') {
+            var render = function () {
+              if (document.getElementById('rma-test-badge')) return
+              var b = document.createElement('div')
+              b.id = 'rma-test-badge'
+              b.className = 'rma-test-badge'
+              b.setAttribute('role', 'status')
+              var s = document.createElement('span')
+              s.textContent = 'TEST MODE — your visits are excluded from analytics'
+              var x = document.createElement('button')
+              x.type = 'button'
+              x.setAttribute('aria-label', 'Turn off test mode')
+              x.textContent = '×'
+              x.addEventListener('click', function () {
+                try {
+                  sessionStorage.removeItem(KEY)
+                } catch (err) {}
+                b.remove()
+              })
+              b.appendChild(s)
+              b.appendChild(x)
+              document.body.appendChild(b)
+            }
+            if (document.readyState === 'loading')
+              document.addEventListener('DOMContentLoaded', render)
+            else render()
+          }
+        } catch (e) {}
+      })()
+    </script>
     {/* Keep Android Open banner dismissal persistence — emitted ONLY on
         banner pages (the `banner` prop). is:inline + synchronous in <head>
         = runs before first paint: if the banner was dismissed earlier it

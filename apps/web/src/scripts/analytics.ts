@@ -28,7 +28,11 @@ const ENDPOINT = '/v1/analytics/event'
 // X-RMA-Test: 1 (the api lane's server half TAGS those funnel events
 // source='owner_test' — tagged, not dropped — when it ships).
 // Arming must happen BEFORE the first send(): the pv fires at module
-// load, so the URL param is consumed first thing.
+// load, so the URL param is consumed first thing. The UNIVERSAL consumer
+// is the Base.astro head inline (owner order 2026-12-25: every page arms
+// + badges, incl. zero-JS content pages) — it runs before this module;
+// this block is the idempotent backstop on beacon pages (same storage
+// key, same semantics) and is what the tests pin.
 // ---------------------------------------------------------------------------
 import { armRmaTest, rmaTestArmed, rmaTestParam } from '../lib/api.js'
 
@@ -43,7 +47,10 @@ if (typeof window !== 'undefined') {
  *  load when the mode is armed; the × disarms the TAB and removes the
  *  badge. No beacon fires for the click itself (while armed everything
  *  drops; after disarm the badge is gone, so no row exists either way).
- *  Class lives in global.css @layer components (rule 7). */
+ *  Class lives in global.css @layer components (rule 7). MIRRORED BUILDER:
+ *  the Base.astro head inline renders the same badge on zero-JS pages —
+ *  keep the text, the id, and the × behavior identical in both (the id
+ *  guard here dedupes when both run). */
 function renderTestBadge(): void {
   if (document.getElementById('rma-test-badge')) return
   const badge = document.createElement('div')
