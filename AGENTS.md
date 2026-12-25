@@ -2069,6 +2069,48 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-25 — THE KAO COUNTDOWN LIVE (owner order
+## 2026-12-24, GO 2026-12-25 — d52bc61, CI green + deployed +
+## live-verified)
+
+**Read docs/HANDOFF-2026-12-25-brand-rename-hazel-avatar.md first** —
+the brand lane's rename (Colonel Soo, all six locales + assets live;
+old colonel-su-* paths GONE from the deployment — any stale ref must
+switch to soo; the gitlab/main mirror is stale, origin is the shipping
+path) + Hazel's avatar (hazel.webp 30,202 B, 404 CLOSED, /gurus
+untouched — Residents stay Sage + The Elder). Web-lane side verified:
+canon/glossary read Colonel Soo; the lone "Colonel Su" left is the
+session-log heading (history by design).
+
+**THE COUNTDOWN CLOCK IS LIVE** (the spec:
+HANDOFF-2026-12-24-web-kao-countdown-banner.md in the admin repo):
+our own ~10-line counter in the existing banner head script — ceil()
+of the remaining ms to the fixed epoch **Date.UTC(2027, 0, 1)**
+(2027-01-01T00:00:00Z; their banner.js parses visitor-local midnight,
+UTC picked for determinism). NEVER vendored their GPL-3.0 banner.js
+(dates are facts; the code is original). The swap is JS-only: the
+span carries bannerCountdown (template, {n} → bold days) +
+bannerPostDeadline (zero-state) in data attributes; the STATIC
+sentence (bannerText) stays as the no-JS fallback — zero regression.
+Post-deadline the banner renders the begun-rollout copy, NEVER a
+negative number. ceil matches the campaign's own display (their hero
+said "9 days" on Dec 23). Copy keeps their framing (counts to the
+START of the January 2027 rollout window; their FAQ: F-Droid is NOT
+in the initial activation list — do not overclaim). New dict keys ×6
+locales (bannerCountdown/bannerPostDeadline, typeof-en parity gate;
+campaign name + URL never translated). Live receipts: the data
+attributes + epoch script in the deployed HTML ×2 locales checked,
+live math = **7 days** at ship. The outbound beacon baseline (174
+keepandroidopen.org clicks/14d) rides the 2027-01-07 analytics
+re-read — the countdown's lift reads there.
+
+**BATCHED in the same push** (the brand handoff §3's assigned
+vehicle): the stale Hazel comment in support.ts — closed (avatar live,
+monogram = the onerror fallback).
+
+Gates: astro check 0 errors (the standing pre-push law), styling OK,
+vitest 422/422, CI green.
+
 ## SESSION STATE 2026-12-24, PART 7 — the guardian console built
 ## out (owner: "THIS MUST BE RESOLVED ASAP!!"), Hazel's guaranteed
 ## scan chip, OWNER TEST MODE, and two CI lessons

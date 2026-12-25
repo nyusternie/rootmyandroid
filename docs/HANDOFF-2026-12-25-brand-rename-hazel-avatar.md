@@ -60,6 +60,11 @@ then" — now false. A two-line comment fix should ride the **next
 code-bearing push** (a comment-only push would pay the full gate for no
 code — do not push it alone).
 
+**CLOSED 2026-12-25 (web lane):** the fix rode the KAO-countdown push
+(`d52bc61`, CI green + deployed) — the comment now reads "the avatar is
+live (media.rootmyandroid.com, 2026-12-25) and the monogram stays as
+the onerror fallback." 
+
 ## 4. The record
 
 - Site commits: `42096cf` (the rename), `2e22554` (the hazel docs);
