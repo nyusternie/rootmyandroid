@@ -1241,7 +1241,19 @@ html[data-theme='light'] {
 
   /* ---------- footer ---------- */
   .site-footer {
-    @apply relative isolate mt-[4rem] border-t border-line pb-[3rem] pt-[2.5rem] text-[0.85rem] text-faint;
+    @apply relative isolate mt-[4rem] overflow-hidden border-t border-line pb-[3rem] pt-[2.5rem] text-[0.85rem] text-faint;
+    /* Background makeover (owner order 2026-12-25: "a MORE INTERESTING
+       BACKGROUND"): the footer now reads as sitting BELOW the page plane —
+       a soft primary glow rising from the top edge, then a vertical sink
+       toward the deepest surface container, with the 2026-11-11
+       circuit-roots tile layered over the gradients and a large brand-robot
+       watermark anchored bottom-right (the ::after below). All
+       graphics-ink: the rule-14 text ladder is untouched — the layer tints
+       are ≤9% and sit behind text, tokens keep their floors in both
+       themes. */
+    background:
+      radial-gradient(52rem 14rem at 50% -4rem, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--color-page), var(--color-surface-container-lowest));
   }
   /* Circuit-roots backdrop (owner request 2026-11-11): a 240x200 SVG tile
      — right-angle circuit traces with node pads plus a few organic
@@ -1258,6 +1270,26 @@ html[data-theme='light'] {
     opacity: 0.09;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='rgba(61,220,132,0.55)' stroke-width='1'%3E%3Cpath d='M-2 34h58l14 14h44'/%3E%3Cpath d='M242 66h-64l-12 12v38'/%3E%3Cpath d='M28 -2v48l16 16v32'/%3E%3Cpath d='M96 202v-44l12-12h32l12-12v-34'/%3E%3Cpath d='M186 202v-32l-14-14h-34'/%3E%3Cpath d='M52 104l22 22v18l10 10'/%3E%3Cpath d='M150 42l12 12h36'/%3E%3Cpath d='M210 148l12 12v26'/%3E%3Cpath d='M44 128c12 8 8 22 16 32 8 9 18 8 24 18'/%3E%3Cpath d='M140 158c8 10 4 20 12 28'/%3E%3Cpath d='M30 96c10 6 6 16 14 24'/%3E%3C/g%3E%3Cg fill='rgba(61,220,132,0.55)'%3E%3Ccircle cx='118' cy='48' r='2.4'/%3E%3Ccircle cx='166' cy='154' r='2.4'/%3E%3Ccircle cx='44' cy='94' r='2.4'/%3E%3Ccircle cx='152' cy='112' r='2.4'/%3E%3Ccircle cx='84' cy='144' r='2.4'/%3E%3Ccircle cx='202' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 240px 200px;
+  }
+  /* The brand-robot watermark (footer makeover 2026-12-25): the SU
+     superhero silhouette — antennas, dome, body, arms, legs, and the SU
+     diamond — as one simplified inline SVG, Android-green ink at ~10%
+     fill-opacity (net ~6% after the element opacity), cropped by the
+     overflow-hidden footer at the bottom-right corner. Decorative only:
+     pointer-events none, behind all content, no requests, no JS. */
+  .site-footer::after {
+    content: '';
+    position: absolute;
+    right: -1.5rem;
+    bottom: -1.25rem;
+    z-index: -1;
+    pointer-events: none;
+    width: 22rem;
+    height: 23rem;
+    opacity: 0.6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%233ddc84' fill-opacity='0.1'%3E%3Cpath d='M6.5 11a5.5 5.5 0 0 1 11 0z'/%3E%3Crect x='6.5' y='12.4' width='11' height='5.4' rx='1.6'/%3E%3Crect x='4.4' y='12.4' width='1.7' height='4.6' rx='0.85'/%3E%3Crect x='17.9' y='12.4' width='1.7' height='4.6' rx='0.85'/%3E%3Crect x='8.6' y='17.9' width='2.4' height='3.4' rx='1.2'/%3E%3Crect x='13' y='17.9' width='2.4' height='3.4' rx='1.2'/%3E%3C/g%3E%3Cpath d='M12 12.6l2.8 2.8-2.8 2.8-2.8-2.8z' fill='%23f7d154' fill-opacity='0.1'/%3E%3Cg stroke='%233ddc84' stroke-opacity='0.12' stroke-width='1.1' stroke-linecap='round' fill='none'%3E%3Cpath d='M9.1 6.2 7.7 4.1'/%3E%3Cpath d='M14.9 6.2l1.4-2.1'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
   }
   .site-footer .container {
     @apply max-w-[60rem];
