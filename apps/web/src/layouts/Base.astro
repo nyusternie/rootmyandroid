@@ -425,26 +425,6 @@ const footerIcons: Record<string, string> = {
           <span class="ml-[0.25rem] hidden items-center border-l border-line pl-[0.9rem] min-[680px]:flex">
             <LangSwitcher />
           </span>
-          {/* Hazel in the header-right (owner order 2026-12-25) — the
-              support identity, visible at every width. Static form = a
-              working link to /resident-gurus on EVERY page (zero-JS pages
-              keep a live control); support.ts upgrades it into a direct
-              chat-drawer open wherever the widget ships. */}
-          <a
-            class="ml-[0.5rem] inline-flex items-center rounded-full"
-            href={lp(locale, '/resident-gurus')}
-            data-hazel-launcher
-            aria-label="Support — chat with Hazel"
-          >
-            <img
-              src="https://media.rootmyandroid.com/img/brand/hazel.webp"
-              alt=""
-              width="32"
-              height="32"
-              loading="lazy"
-              class="h-8 w-8 rounded-full border border-line transition-colors hover:border-accent"
-            />
-          </a>
         </nav>
       </div>
     </header>

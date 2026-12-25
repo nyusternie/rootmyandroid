@@ -9,7 +9,6 @@
 // differ; the English fallbacks live in the script itself).
 import Base from '../../layouts/Base.astro'
 import DepositPanel from '../DepositPanel.astro'
-import { cardIcons } from '../../lib/card-icons'
 import GuaranteeSeal from '../GuaranteeSeal.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
 
@@ -197,35 +196,8 @@ const checkoutMsgs =
           is true only while the merchant account's PayPal guest-checkout
           setting is ON — CONFIRMED ON by the owner 2026-12-25. If that
           setting ever turns off, the promise leaves this line (the plain
-          card-accepted signal stays true either way — cards ride PayPal).
-          DISTINCTNESS (owner order 2026-12-25: the PayPal and crypto
-          options "MUST BE MORE DISTINCT — UTILIZE BACKGROUNDS
-          (GRADIENTS)"): each rail rides its own gradient family — the
-          PayPal block the accent-green money family, the crypto block
-          the tertiary-cyan family (the plan-card gradient pattern,
-          tokens only). ALL CARD ICONS (owner order 2026-12-25): the
-          full PayPal SDK card set renders in the row — the six
-          simple-icons glyphs + name chips for the brands with no
-          sanctioned icon (src/lib/card-icons.ts carries the fetched,
-          verified source). */}
-      <div class="mt-3 rounded-[0.75rem] border border-line bg-linear-to-br from-accent/15 to-raise p-4">
-      <p class="m-0 mb-1 font-bold">{d.account.cardNote}</p>
-      {/* The accepted-cards row — brand names are glossary (never
-          translated); the glyphs ride aria-hidden + currentColor. */}
-      <div class="flex flex-wrap items-center gap-[0.5rem]" aria-label="Cards accepted by PayPal">
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.visa} />
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.mastercard} />
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.americanexpress} />
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.discover} />
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.jcb} />
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="h-[1.15rem] w-[1.15rem]" fill="currentColor" set:html={cardIcons.dinersclub} />
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">MAESTRO</span>
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">UNIONPAY</span>
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">ELO</span>
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">HIPERCARD</span>
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">EFTPOS</span>
-        <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">CARTE BANCAIRE</span>
-      </div>
+          card-accepted signal stays true either way — cards ride PayPal). */}
+      <p class="mt-3 mb-1 font-bold">{d.account.cardNote}</p>
       <p class="small muted mt-2">{d.account.checkoutNote}</p>
       <div id="paypal-mount" class="mt-3"></div>
       {/* PayPal recipient (owner order 2026-12-24: display "House of SDOT,
@@ -236,7 +208,6 @@ const checkoutMsgs =
           line without a fresh owner order. The LLC name itself NEVER
           translates (glossary law: names are verbatim in every locale). */}
       <p class="small faint mt-1 mb-0">{d.account.payeeNote}</p>
-      </div>
       {/* r.72: the plan-time whitelabel crypto rail — NOWPayments is 100%
           crypto-only, cards are the PayPal buttons above; no card language
           here ever. The DepositPanel (address + QR + poll) is shared with
@@ -244,8 +215,7 @@ const checkoutMsgs =
           SECONDARY placement (the same 2026-12-24 ruling — supersedes the
           crypto-leads ordering clause of the crypto-rail P0; the rail
           itself is unchanged). */}
-      <div class="mt-3 rounded-[0.75rem] border border-line bg-linear-to-br from-tertiary/15 to-raise p-4">
-      <p class="small muted m-0">{d.account.cryptoNote}</p>
+      <p class="small muted mt-3 mb-0">{d.account.cryptoNote}</p>
       {/* Default coins (owner order 2026-12-20): one-tap chips for the
           common coins — tapping a chip selects it AND starts the
           checkout; the input below is the search for every other coin. */}
@@ -270,7 +240,6 @@ const checkoutMsgs =
       <p id="crypto-msg" class="small mt-2 mb-0" hidden></p>
       <div class="mt-3">
         <DepositPanel d={d.pay} />
-      </div>
       </div>
     </div>
 

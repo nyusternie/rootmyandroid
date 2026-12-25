@@ -2355,20 +2355,6 @@ side). THE CARD-ACCEPTANCE SIGNAL: the cardNote dict line (×6) —
 for cards." — TRUTH GATE: the no-PayPal-account promise rides the
 merchant account's guest-checkout setting, CONFIRMED ON by the owner
 2026-12-25; if it ever turns off, the promise leaves the line.
-**DISTINCTNESS (owner order 2026-12-25: the PayPal and crypto options
-"MUST BE MORE DISTINCT — UTILIZE BACKGROUNDS (GRADIENTS)"): each rail
-rides its own gradient wrapper on all three surfaces — PayPal the
-accent-green money family (rounded border bg-linear-to-br
-from-accent/15 to-raise), crypto the tertiary-cyan family
-(from-tertiary/15 to-raise). ALL CARD ICONS (same order): the
-accepted-cards row renders the FULL PayPal SDK card set (verified
-source: @paypal/sdk-constants funding.js CARD enum, fetched
-2026-12-25 — visa, mastercard, amex, discover, hiper, elo, jcb, cup,
-diners, maestro, eftpos, cb_nationale): six simple-icons glyphs
-inlined (src/lib/card-icons.ts — the CDN-fetch→inline-sourcing
-pattern) + name chips for the six brands with no sanctioned icon
-(MAESTRO, UNIONPAY, ELO, HIPERCARD, EFTPOS, CARTE BANCAIRE — never a
-fabricated logo).**
 Historical note for archaeology only: the aec0e7f state was plan
 cards → crypto FIRST → checkoutNote → #paypal-mount. Beacon names,
 prices, plans untouched (the fire-watch reads the same events).
@@ -4486,21 +4472,6 @@ heartbeat scopes, API `8172e88`, CI `45898642676`; review
 `docs/HANDOFF-ACK-2026-11-26-harness-rate-limits.md`; follow-up ruling: hard
 five-device relay cap, oldest drops
 (`docs/HANDOFF-2026-11-26-harness-pair-cap.md`)).
-
-## HAZEL OWNS THE FIRST-CONTACT SURFACES (owner orders 2026-12-25)
-
-- **The pill** ("Questions? Chat with us") now FEATURES HAZEL: her
-  avatar (media origin /img/brand/hazel.webp, live 200) + the label
-  "Questions? Chat with Hazel"; image-failure removes the avatar and
-  the text carries the surface (the toggle-icon precedent).
-- **The header-right** carries Hazel's avatar on EVERY page (Base.astro
-  nav, all widths): static form = a working /resident-gurus link
-  (never a dead control on zero-JS pages); support.ts upgrades it
-  (data-hazel-launcher) into a direct chat-drawer open wherever the
-  widget ships.
-- The drawer's own launcher icon stays Sage-for-signed-in per the
-  2026-12-21 ruling (bubble for anonymous) — the pill + the header are
-  the Hazel surfaces; the owner has not reversed the toggle ruling.
 
 ## The support widget — Hazel + the Human-tab removal (2026-12-23, admin-lane session)
 
