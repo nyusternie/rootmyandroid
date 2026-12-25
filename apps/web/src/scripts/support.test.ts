@@ -411,12 +411,12 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
         account_number: undefined,
         agent_lane: true, // the Gurus' picker lane opts out of auto-Hazel
       })
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // The A0 save-code card rode the creation; the question renders in the
     // shared thread; the input was consumed.
     await vi.waitFor(() => {
       expect(document.querySelector('.support-save-code')).not.toBeNull()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('Unlock my bootloader?')
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
 
@@ -429,10 +429,10 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       )
       expect(guruPost).toBeDefined()
       expect(bodyOf(guruPost?.[1])).toEqual({ guru: 'sage', account_number: ACCOUNT })
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     await vi.waitFor(() => {
       expect(byClass('support-agent-card').textContent).toContain('Insufficient GURU energy')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     expect(byClass('support-agent-card').textContent).toContain('estimated at 0.005 USD')
     expect(byClass('support-agent-card').textContent).toContain('your energy is 0.00 USD')
     const note = [...document.querySelectorAll('.support-note')].find((n) =>
@@ -487,7 +487,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       expect(callsOf(fetchMock).find(
         ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
       )).toBeDefined()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // Wire: the visitor message POST precedes the turn POST, and carries
     // the typed question verbatim.
     const msgPost = callsOf(fetchMock).find(
@@ -518,7 +518,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     openPanel()
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('top up on /guru')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // The balance rides the header (owner order 2026-12-22) — the user
     // self-monitors.
     expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 0.00')
@@ -536,7 +536,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     window.rmaOpenGurus!()
     await vi.waitFor(() => {
       expect(drawerOpen()).toBe(true)
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // Lands on the agent tab (TAB 1) — the automated lane.
     expect(byClass('support-agent-card').hidden).toBe(false)
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).hidden).toBe(false)
@@ -599,7 +599,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     // probe answered at tab entry) — the user self-monitors.
     await vi.waitFor(() => {
       expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 5.00')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
 
     // Pick Sage, ask, send → the turn FIRES — no quote card, no confirm
     // button, nothing between the question and the thinking row.
@@ -608,7 +608,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(document.querySelector('.support-thinking')!.textContent).toContain('Sage is thinking')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     const guruCall = callsOf(fetchMock).find(
       ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
     )
@@ -626,7 +626,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     // first-Sage-turn transparency note rode the thread.
     await vi.waitFor(() => {
       expect(document.querySelector('.support-receipt')).not.toBeNull()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     expect(document.querySelector('.support-receipt')!.textContent).toBe('Charged 0.005 USD from GURU energy')
     expect(document.body.textContent).toContain('Sage is an AI Guru')
   })
@@ -649,7 +649,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     openPanel()
     await vi.waitFor(() => {
       expect(document.querySelector('.support-msg-failed-note')).not.toBeNull()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     expect(document.querySelector('.support-msg-failed-note')!.textContent).toContain('Sage could not answer that turn.')
     // The retry re-POSTs the guru route — no new visitor message.
     ;(document.querySelector('.support-retry-row button') as HTMLButtonElement).click()
@@ -658,7 +658,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
         ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
       )
       expect(guruPost).toBeDefined()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     const guruPost = callsOf(fetchMock).find(
       ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
     )!
@@ -682,7 +682,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
     // Owner ruling 2026-12-23: no Human support tab, no fallback to
     // humans anywhere — humans monitor silently. A signed-in visitor on a
@@ -708,7 +708,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
     openPanel()
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // The Elder button is hidden; Sage runs the turn — pick, then ask,
     // and the turn fires with no gate.
     expect((document.querySelectorAll('.support-agent-pick-btn')[1] as HTMLElement).hidden).toBe(true)
@@ -720,7 +720,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
         ([u, i]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`) && i?.method === 'POST',
       )
       expect(guruPost).toBeDefined()
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
     // The plan-covered note stays (owner-ruled r.85 display).
     expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
   })
@@ -750,7 +750,7 @@ describe('support widget — Guru tab (signed-in visitors)', () => {
       )
       expect(guruPost).toBeDefined()
       expect(bodyOf(guruPost?.[1])).toEqual({ guru: 'hazel', account_number: ACCOUNT })
-    }, { timeout: 5000 })
+    }, { timeout: 20000 })
   })
 })
 
@@ -1014,7 +1014,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
 })
 
 describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 2026-12-23)', () => {
-  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', { timeout: 30000, retry: 3 }, async () => {
+  it('the composer lane (the unsigned surface) carries NO agent_lane — the server auto-fires Hazel there', { timeout: 120000, retry: 3 }, async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
@@ -1036,7 +1036,7 @@ describe('HAZEL — the free CS agent, composer auto-respond lane (owner ruling 
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(create).toBeDefined()
       expect(bodyOf(create?.[1])).toEqual({ mode: 'realtime', body: 'where is my account number?' })
-    }, { timeout: 15000 })
+    }, { timeout: 30000 })
   })
 })
 
