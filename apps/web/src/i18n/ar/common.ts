@@ -50,6 +50,9 @@ const common: typeof en = {
   bannerText:
     'ستطلب Google أن تأتي كل تطبيق على أجهزة Android المعتمدة من مطوّر موثّق من Google — يبدأ الطرح العالمي في 2027. هاتفك على وشك أن يتوقف عن كونه هاتفك.',
   bannerDismiss: 'إخفاء اللافتة',
+  bannerCountdown:
+    'باقي <strong>{n}</strong> يومًا حتى قفل التطبيقات — يبدأ الطرح العالمي في 2027. هاتفك على وشك أن يتوقف عن كونه هاتفك.',
+  bannerPostDeadline: 'بدأ الطرح العالمي لقفل التطبيقات — أبقِ Android مفتوحًا.',
 }
 
 export default common

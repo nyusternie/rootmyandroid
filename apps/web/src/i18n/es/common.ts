@@ -50,6 +50,9 @@ const common: typeof en = {
   bannerText:
     'Google exigirá que toda app en dispositivos Android certificados venga de un desarrollador verificado por Google — el despliegue global empieza en 2027. Tu teléfono está a punto de dejar de ser tuyo.',
   bannerDismiss: 'Descartar el aviso',
+  bannerCountdown:
+    'Quedan <strong>{n}</strong> días para el bloqueo de apps — el despliegue global empieza en 2027. Tu teléfono está a punto de dejar de ser tuyo.',
+  bannerPostDeadline: 'El despliegue del bloqueo de apps ya comenzó — mantén Android abierto.',
 }
 
 export default common

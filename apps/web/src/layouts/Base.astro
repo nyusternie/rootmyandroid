@@ -214,6 +214,26 @@ const footerIcons: Record<string, string> = {
                 document.documentElement.classList.add('kao-dismissed')
               }
             })
+            // Countdown clock (owner order 2026-12-24 — "we should make the
+            // keepandroidopen.org banner a COUNTDOWN CLOCK"): our own
+            // ~10-line counter against the fixed epoch 2027-01-01T00:00:00Z.
+            // NEVER vendor their banner.js (GPL-3.0-only; a trivial date
+            // difference is original code — dates are facts). ceil() matches
+            // the campaign's own day display (their hero said "9 days" on
+            // Dec 23). No-JS fallback: the static sentence (bannerText)
+            // stays. Zero-state: post-deadline copy, never a negative number.
+            document.addEventListener('DOMContentLoaded', function () {
+              var el = document.querySelector('[data-kao-count]')
+              if (!el) return
+              var left = Date.UTC(2027, 0, 1) - Date.now()
+              if (left <= 0) {
+                el.textContent = el.getAttribute('data-kao-post')
+                return
+              }
+              el.innerHTML = el
+                .getAttribute('data-kao-template')
+                .replace('{n}', '<strong>' + Math.ceil(left / 86400000) + '</strong>')
+            })
           })()
         </script>
       )
@@ -231,13 +251,21 @@ const footerIcons: Record<string, string> = {
         so a dismissed banner does not reappear on later page loads (owner
         ruling 2026-11-08). Input and label must be SIBLINGS — Tailwind
         peer-* compiles to the ~ sibling combinator. Copy + sources
-        documented in src/i18n/en/common.ts (bannerText). */}
+        documented in src/i18n/en/common.ts (bannerText). The COUNTDOWN
+        CLOCK (owner order 2026-12-24): the span carries the countdown
+        template + zero-state copy in data attributes; the head script
+        swaps them in at DOMContentLoaded — the static sentence renders
+        until then and stays for no-JS visitors (zero regression). */}
     {
       banner && (
         <div class="kao-banner border-b border-warn/45 bg-warn/12 text-[0.92rem] text-warn-ink has-checked:hidden">
           <div class="container flex max-w-[60rem] items-center justify-between gap-[0.75rem] py-[0.6rem]">
             <p class="m-0">
-              {d.common.bannerText}{' '}
+              <span
+                data-kao-count
+                data-kao-template={d.common.bannerCountdown}
+                data-kao-post={d.common.bannerPostDeadline}
+              >{d.common.bannerText}</span>{' '}
               <a
                 href="https://keepandroidopen.org/"
                 rel="noopener"

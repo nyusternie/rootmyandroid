@@ -120,8 +120,9 @@ const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // 16-digit account number (digits onl
 const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { src: string; mono: string }> = {
   sage: { src: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
   elder: { src: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
-  // HAZEL (owner ruling 2026-12-23) — the free CS agent; the image asset
-  // lands later, the onerror fallback shows the monogram until then.
+  // HAZEL (owner ruling 2026-12-23) — the free CS agent; the avatar is live
+  // (media.rootmyandroid.com, 2026-12-25) and the monogram stays as the
+  // onerror fallback.
   hazel: { src: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
 }
 const STORAGE_KEY = 'rma-support'

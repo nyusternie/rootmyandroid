@@ -61,6 +61,22 @@ const common = {
   bannerText:
     'Google will require every app on certified Android devices to come from a Google-verified developer — global rollout starts 2027. Your phone is about to stop being yours.',
   bannerDismiss: 'Dismiss banner',
+  // The countdown clock (owner order 2026-12-24 — "we should make the
+  // keepandroidopen.org banner a COUNTDOWN CLOCK"; admin handoff
+  // HANDOFF-2026-12-24-web-kao-countdown-banner.md). bannerCountdown is
+  // the JS-swapped template; {n} = whole days remaining to the fixed UTC
+  // epoch 2027-01-01T00:00:00Z (their banner.js parses visitor-local
+  // midnight; UTC picked for determinism — both defensible per the
+  // handoff). We NEVER vendor their banner.js (GPL-3.0-only — a trivial
+  // date difference is original code; dates are facts). bannerText above
+  // STAYS as the no-JS static fallback (zero regression). bannerPostDeadline
+  // is the zero-state: after the epoch the counter NEVER renders a negative
+  // number. Copy keeps the campaign's own framing — the countdown counts to
+  // the START of the January 2027 rollout window (their FAQ: F-Droid itself
+  // is NOT in the initial activation list; do not overclaim).
+  bannerCountdown:
+    '<strong>{n}</strong> days until the app lockdown — global rollout starts 2027. Your phone is about to stop being yours.',
+  bannerPostDeadline: 'The app lockdown rollout has begun — keep Android open.',
 }
 
 export default common

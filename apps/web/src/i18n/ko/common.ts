@@ -45,6 +45,9 @@ const common: typeof en = {
   bannerText:
     'Google은 인증된 Android 기기의 모든 앱이 Google 인증 개발자가 제공해야 하도록 요구할 예정입니다. 전 세계 적용은 2027년에 시작됩니다. 휴대폰이 곧 온전히 여러분의 것이 아니게 됩니다.',
   bannerDismiss: '배너 닫기',
+  bannerCountdown:
+    '앱 잠금까지 <strong>{n}</strong>일 남았습니다. 전 세계 적용은 2027년에 시작됩니다. 휴대폰이 곧 온전히 여러분의 것이 아니게 됩니다.',
+  bannerPostDeadline: '앱 잠금 전 세계 적용이 시작되었습니다 — Android를 열어두세요.',
 }
 
 export default common

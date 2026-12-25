@@ -44,6 +44,9 @@ const common: typeof en = {
   bannerText:
     'Google 将要求所有安装在认证 Android 设备上的应用必须来自经 Google 验证的开发者——全球推广自 2027 年开始。你的手机即将不再完全属于你。',
   bannerDismiss: '关闭横幅',
+  bannerCountdown:
+    '距离应用封锁还有 <strong>{n}</strong> 天——全球推广自 2027 年开始。你的手机即将不再完全属于你。',
+  bannerPostDeadline: '应用封锁推广已经开始——让 Android 保持开放。',
 }
 
 export default common
