@@ -99,7 +99,8 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
 /**
  * The plan display catalog (owner ruling 2026-11-05 + the r.41 catalog swap
  * 2026-12-19, amended 2026-12-21: Guardian Angel LITE $5.00/30d, Guardian
- * Angel PRO $30.00/365d, Rootz PRO $15.00/365d; LITE = monthly, PRO =
+ * Angel PRO $30.00/365d, Rootz LITE $2.00/30d (added 2026-12-25,
+ * owner YES on the flagged gap), Rootz PRO $15.00/365d; LITE = monthly, PRO =
  * yearly — money format is explicit decimals, tier names ALL CAPS). Display only —
  * purchases happen on the web at rootmyandroid.com/account (r.14/r.15:
  * the app never ships billing or tappable payment links). Guardian Angel
@@ -117,6 +118,13 @@ export type PlanEntry = { id: string; label: string; price: string; period: stri
 
 export function planCatalog(): PlanEntry[] {
   return [
+    {
+      id: 'rootz-lite',
+      label: t('plan_rootz_lite_label'),
+      price: t('plan_rootz_lite_price'),
+      period: t('plan_rootz_lite_period'),
+      features: [t('plan_rootz_lite_f1'), t('plan_rootz_lite_f2')],
+    },
     {
       id: 'rootz-pro',
       label: t('plan_rootz_pro_label'),
