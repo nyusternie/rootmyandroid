@@ -16,7 +16,7 @@
 // "subscription"/"Subscribe" are BANNED — these are "upgrades with term
 // limits" and the CTA reads "Upgrade". The Guardian tiers' alt strings are
 // the SVG marks' aria-labels (shield + halos — the raster robot badges are
-// retired); the badge field stays (ignored for Guardian cards, Colonel Su
+// retired); the badge field stays (ignored for Guardian cards, Colonel Soo
 // renders it for Rootz).
 const pricing = {
   metaTitle: 'Pricing',
@@ -76,8 +76,8 @@ const pricing = {
   ],
   rootzTiers: [
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — wise old android robot, staff bearing the SU emblem',
       name: 'Rootz LITE',
       price: '$2.00',
       per: 'month',
@@ -92,8 +92,8 @@ const pricing = {
       featured: false,
     },
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — wise old android robot, staff bearing the SU emblem',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — wise old android robot, staff bearing the SU emblem',
       name: 'Rootz PRO',
       price: '$15.00',
       per: 'year',

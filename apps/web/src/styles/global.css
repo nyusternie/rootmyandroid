@@ -1145,7 +1145,7 @@ html[data-theme='light'] {
   /* ---------- downloads page (/downloads) ----------
      Owner request 2026-11-24: a fuller, more animated page than the landing
      page. Every animation pairs with motion-reduce:animate-none; the art is
-     canon (SU superhero, Colonel Su, Guardian Angel) plus the generated
+     canon (SU superhero, Colonel Soo, Guardian Angel) plus the generated
      download-hero scene. */
   .dl-hero {
     @apply relative overflow-hidden pb-[2.75rem] pt-[3.25rem];

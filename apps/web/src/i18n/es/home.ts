@@ -81,7 +81,7 @@ const home: typeof en = {
   rootzLinkGuide: 'guía de rooteo',
   rootzNewEnd: ' primero.',
   rootzImgAlt:
-    'Ilustración de Colonel Su — el sabio robot android verde de Rootz PRO, con barba y túnica, sosteniendo un báculo SU frente a una ventana de terminal brillante — herramientas profesionales Rootz PRO',
+    'Ilustración de Colonel Soo — el sabio robot android verde de Rootz PRO, con barba y túnica, sosteniendo un báculo SU frente a una ventana de terminal brillante — herramientas profesionales Rootz PRO',
   rootzFreeLi1: 'Perfilador del sistema',
   rootzFreeLi2: 'Gestor de tareas y automatización',
   rootzFreeLi3: 'Lector de logcat',

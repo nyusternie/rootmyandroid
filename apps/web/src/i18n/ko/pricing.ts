@@ -63,8 +63,8 @@ const pricing: typeof en = {
   ],
   rootzTiers: [
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
       name: 'Rootz LITE',
       price: '$2.00',
       per: '월',
@@ -79,8 +79,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — SU 엠블럼이 새겨진 지팡이를 든 지혜로운 늙은 안드로이드 로봇',
       name: 'Rootz PRO',
       price: '$15.00',
       per: '년',

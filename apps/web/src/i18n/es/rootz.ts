@@ -1,6 +1,6 @@
 // src/i18n/es/rootz.ts — diccionario de la página de producto Rootz en
 // español. Contrato: en/rootz.ts. Aplica el glosario de en/common.ts:
-// nombres de producto/plan, mascotas (Colonel Su), etiquetas de estado
+// nombres de producto/plan, mascotas (Colonel Soo), etiquetas de estado
 // (LIVE / LABS / PLANNED), términos técnicos (ADB, MCP, TEE, StrongBox,
 // Keystore, VNC, RDP, BYOK) y precios no se traducen. El arreglo FAQ
 // alimenta AMBOS el markup visible Y el FAQPage JSON-LD. Los ítems de
@@ -23,7 +23,7 @@ const rootz: typeof en = {
   heroDownload: 'Descarga Rootz',
   heroPlans: 'Ver planes y precios',
   heroImgAlt:
-    'Ilustración de Colonel Su — el sabio robot android verde de Rootz PRO, con barba y túnica, sosteniendo un báculo SU frente a una ventana de terminal brillante — herramientas profesionales Rootz PRO',
+    'Ilustración de Colonel Soo — el sabio robot android verde de Rootz PRO, con barba y túnica, sosteniendo un báculo SU frente a una ventana de terminal brillante — herramientas profesionales Rootz PRO',
   videoH2: 'Mira la película',
   videoP:
     'Noventa segundos de grabaciones reales: el demonio, el emparejamiento, la terminal web y el guard que mantiene al dueño del dispositivo al mando.',
@@ -61,7 +61,7 @@ const rootz: typeof en = {
   aiP1: 'El harness de Rootz AI se está construyendo y probando ahora mismo. Su diseño está fijado en torno a una promesa:',
   aiPromise: 'La IA explica la evidencia. Las herramientas deterministas validan el plan. Nada irreversible corre sin tu OK explícito.',
   aiColonelBefore: 'Tu guía es ',
-  aiColonelStrong: 'Colonel Su',
+  aiColonelStrong: 'Colonel Soo',
   aiColonelRest:
     ' — el sabio robot anciano del báculo SU de nuestras ilustraciones. Él explica la evidencia, recorre el plan contigo y ejecuta cada paso que tu conexión de dispositivo permita — tú confirmas los momentos físicos.',
   aiCards: [

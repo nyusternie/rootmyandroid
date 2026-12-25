@@ -77,7 +77,7 @@ const home: typeof en = {
   rootzLinkGuide: 'гайд по рутированию',
   rootzNewEnd: '.',
   rootzImgAlt:
-    'Иллюстрация: Colonel Su — мудрый зелёный робот Android из Rootz PRO, бородатый, в рясе, с посохом SU перед светящимся окном терминала — профессиональные инструменты Rootz PRO',
+    'Иллюстрация: Colonel Soo — мудрый зелёный робот Android из Rootz PRO, бородатый, в рясе, с посохом SU перед светящимся окном терминала — профессиональные инструменты Rootz PRO',
   rootzFreeLi1: 'Системный профайлер',
   rootzFreeLi2: 'Диспетчер задач и автоматизация',
   rootzFreeLi3: 'Чтение logcat',

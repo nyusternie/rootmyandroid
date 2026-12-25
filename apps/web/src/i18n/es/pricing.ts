@@ -14,7 +14,7 @@
 // r.25: las palabras "suscripción"/"Suscribirse" están PROHIBIDAS — son
 // "mejoras con límite de plazo" y el CTA dice "Mejorar". Los alt de los
 // niveles Guardian son los aria-labels de las marcas SVG; el campo badge
-// se mantiene (ignorado en las tarjetas Guardian; Colonel Su lo renderiza
+// se mantiene (ignorado en las tarjetas Guardian; Colonel Soo lo renderiza
 // para Rootz).
 import type en from '../en/pricing'
 
@@ -74,8 +74,8 @@ const pricing: typeof en = {
   ],
   rootzTiers: [
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — robot android anciano y sabio con un báculo que lleva el emblema SU',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — robot android anciano y sabio con un báculo que lleva el emblema SU',
       name: 'Rootz LITE',
       price: '$2.00',
       per: 'mes',
@@ -90,8 +90,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — robot android anciano y sabio con un báculo que lleva el emblema SU',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — robot android anciano y sabio con un báculo que lleva el emblema SU',
       name: 'Rootz PRO',
       price: '$15.00',
       per: 'año',

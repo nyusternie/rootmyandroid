@@ -1,5 +1,5 @@
 // src/i18n/zh/rootz.ts — 中文（简体）Rootz 产品页词典。契约与术语表见
-// en/rootz.ts。产品/套餐名称、吉祥物名（Colonel Su）、状态标签
+// en/rootz.ts。产品/套餐名称、吉祥物名（Colonel Soo）、状态标签
 //（LIVE / LABS / PLANNED）、技术术语（ADB、MCP、TEE、StrongBox、
 // Keystore、VNC、RDP、BYOK）与价格不翻译。
 import type en from '../en/rootz'
@@ -18,7 +18,7 @@ const rootz: typeof en = {
   heroDownload: '下载 Rootz',
   heroPlans: '查看套餐与定价',
   heroImgAlt:
-    'Colonel Su 插画——Rootz PRO 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz PRO 专业工具',
+    'Colonel Soo 插画——Rootz PRO 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz PRO 专业工具',
   videoH2: '观看影片',
   videoP:
     '90 秒真实录屏：守护进程、配对、网页终端，以及让设备持有者始终掌权的守卫。',
@@ -55,7 +55,7 @@ const rootz: typeof en = {
   aiP1: 'Rootz AI harness 正在构建与测试中。它的设计围绕一个承诺固定：',
   aiPromise: 'AI 解释证据。确定性工具验证方案。任何不可逆操作都必须经你明确同意才会执行。',
   aiColonelBefore: '你的向导是 ',
-  aiColonelStrong: 'Colonel Su',
+  aiColonelStrong: 'Colonel Soo',
   aiColonelRest: '——我们插画中那位手持 SU 法杖的睿智老机器人。他解释证据、陪你走完方案，并执行设备连接所允许的每一步——实体操作时刻由你确认。',
   aiCards: [
     {

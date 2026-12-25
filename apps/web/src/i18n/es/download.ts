@@ -41,7 +41,7 @@ const download: typeof en = {
   guardianPoint3: '2 dispositivos en Lite, 5 en Pro por cuenta',
   rootzH2: 'Rootz',
   rootzArtAlt:
-    'Colonel Su — un robot android verde anciano con barba blanca, lentes redondos y túnica gris, sosteniendo un báculo con el diamante SU amarillo',
+    'Colonel Soo — un robot android verde anciano con barba blanca, lentes redondos y túnica gris, sosteniendo un báculo con el diamante SU amarillo',
   guardianH2: 'Guardian Angel',
   guardianArtAlt: 'The Guardian Angel — un robot android verde con un halo dorado fino',
   startH2: '¿No sabes qué build elegir?',

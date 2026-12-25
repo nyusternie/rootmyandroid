@@ -1,5 +1,5 @@
 // src/i18n/ko/rootz.ts — 한국어 Rootz 제품 페이지 사전. 계약과 용어집은
-// en/rootz.ts 참조. 제품/요금제 이름, 마스코트 이름(Colonel Su), 상태
+// en/rootz.ts 참조. 제품/요금제 이름, 마스코트 이름(Colonel Soo), 상태
 // 라벨(LIVE / LABS / PLANNED), 기술 용어(ADB, MCP, TEE, StrongBox,
 // Keystore, VNC, RDP, BYOK) 및 가격은 번역하지 않음.
 import type en from '../en/rootz'
@@ -18,7 +18,7 @@ const rootz: typeof en = {
   heroDownload: 'Rootz 다운로드',
   heroPlans: '요금제 및 가격 보기',
   heroImgAlt:
-    'Colonel Su 일러스트 — Rootz PRO의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz PRO 전문가용 도구',
+    'Colonel Soo 일러스트 — Rootz PRO의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz PRO 전문가용 도구',
   videoH2: '영상 보기',
   videoP:
     '90초 실제 화면 녹화: 데몬, 페어링, 웹 터미널, 그리고 기기 소유자가 결정하는 가드.',
@@ -55,7 +55,7 @@ const rootz: typeof en = {
   aiP1: 'Rootz AI harness는 지금 구축되고 테스트되고 있습니다. 그 설계는 하나의 약속을 중심으로 고정되어 있습니다:',
   aiPromise: 'AI는 증거를 설명합니다. 결정적 도구는 계획을 검증합니다. 되돌릴 수 없는 작업은 당신의 명시적인 동의 없이는 실행되지 않습니다.',
   aiColonelBefore: '당신의 안내자는 ',
-  aiColonelStrong: 'Colonel Su',
+  aiColonelStrong: 'Colonel Soo',
   aiColonelRest: ' — 저희 아트워크의 SU 지팡이를 든 지혜로운 늙은 로봇입니다. 그는 증거를 설명하고 계획을 함께 진행하며, 기기 연결이 허용하는 모든 단계를 직접 실행합니다 — 물리적 순간은 당신이 확인합니다.',
   aiCards: [
     {

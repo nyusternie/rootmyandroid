@@ -1,6 +1,6 @@
 // src/i18n/en/rootz.ts — English (default locale) Rootz product-page
 // dictionary. Contract for zh/ru/ko (typed `typeof en`). Glossary from
-// en/common.ts applies: product/plan names, mascot names (Colonel Su),
+// en/common.ts applies: product/plan names, mascot names (Colonel Soo),
 // status labels (LIVE / LABS / PLANNED), technical terms (ADB, MCP, TEE,
 // StrongBox, Keystore, VNC, RDP, BYOK) and prices are never translated.
 // The FAQ array feeds BOTH the visible markup AND the FAQPage JSON-LD.
@@ -20,7 +20,7 @@ const rootz = {
   heroDownload: 'Download Rootz',
   heroPlans: 'See plans & pricing',
   heroImgAlt:
-    'Illustration of Colonel Su — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
+    'Illustration of Colonel Soo — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
   videoH2: 'Watch the film',
   videoP:
     'Ninety seconds of real recordings: the daemon, the pairing, the web terminal, and the guard that keeps the device holder in charge.',
@@ -58,7 +58,7 @@ const rootz = {
   aiP1: 'The Rootz AI harness is being built and tested right now. Its design is fixed around one promise:',
   aiPromise: 'AI explains the evidence. Deterministic tools validate the plan. Nothing irreversible runs without your explicit OK.',
   aiColonelBefore: 'Your guide is ',
-  aiColonelStrong: 'Colonel Su',
+  aiColonelStrong: 'Colonel Soo',
   aiColonelRest:
     ' — the wise old robot with the SU staff from our artwork. He explains the evidence, walks the plan with you, and runs every step your device connection allows — you confirm the physical moments.',
   aiCards: [

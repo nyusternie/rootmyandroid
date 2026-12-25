@@ -39,7 +39,7 @@ const download = {
   guardianPoint3: '2 devices on Lite, 5 on Pro per account',
   rootzH2: 'Rootz',
   rootzArtAlt:
-    'Colonel Su — an elderly green Android robot with a white beard, round glasses, and a charcoal robe, holding a staff with the yellow SU diamond',
+    'Colonel Soo — an elderly green Android robot with a white beard, round glasses, and a charcoal robe, holding a staff with the yellow SU diamond',
   guardianH2: 'Guardian Angel',
   guardianArtAlt: 'The Guardian Angel — a green Android robot with a thin golden halo',
   startH2: 'Not sure which build?',

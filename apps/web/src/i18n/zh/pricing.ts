@@ -65,8 +65,8 @@ const pricing: typeof en = {
   ],
   rootzTiers: [
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
       name: 'Rootz LITE',
       price: '$2.00',
       per: '月',
@@ -81,8 +81,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo —— 智慧的老年安卓机器人，手持带有 SU 徽记的法杖',
       name: 'Rootz PRO',
       price: '$15.00',
       per: '年',

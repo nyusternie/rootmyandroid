@@ -41,7 +41,7 @@ const download: typeof en = {
   guardianPoint3: 'جهازان في Lite و5 في Pro لكل حساب',
   rootzH2: 'Rootz',
   rootzArtAlt:
-    'Colonel Su — روبوت android أخضر مُسنّ بلحية بيضاء ونظارات مستديرة ورداء رمادي، يحمل عصا تحمل ماسة SU الصفراء',
+    'Colonel Soo — روبوت android أخضر مُسنّ بلحية بيضاء ونظارات مستديرة ورداء رمادي، يحمل عصا تحمل ماسة SU الصفراء',
   guardianH2: 'Guardian Angel',
   guardianArtAlt: 'Guardian Angel — روبوت android أخضر بهالة ذهبية رفيعة',
   startH2: 'غير متأكد أي نسخة تختار؟',

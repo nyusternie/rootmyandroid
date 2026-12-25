@@ -80,7 +80,7 @@ const home: typeof en = {
   rootzLinkGuide: 'دليل التجذير',
   rootzNewEnd: ' أولًا.',
   rootzImgAlt:
-    'رسم توضيحي لـ Colonel Su — روبوت android الأخضر الحكيم لـ Rootz PRO، بلحية ورداء، يحمل عصا SU أمام نافذة طرفية متوهجة — أدوات Rootz PRO الاحترافية',
+    'رسم توضيحي لـ Colonel Soo — روبوت android الأخضر الحكيم لـ Rootz PRO، بلحية ورداء، يحمل عصا SU أمام نافذة طرفية متوهجة — أدوات Rootz PRO الاحترافية',
   rootzFreeLi1: 'محلّل النظام',
   rootzFreeLi2: 'مدير المهام والأتمتة',
   rootzFreeLi3: 'قارئ logcat',

@@ -2,7 +2,7 @@
 
 Rust-based daemon that runs on a **rooted Android device** (owner ruling
 2026-11-07). The **Rootz PRO** professional tools — Terminal Editor, Log
-Analysis ($15 / 365 days) — attach to this daemon. Mascot: **Colonel Su**
+Analysis ($15 / 365 days) — attach to this daemon. Mascot: **Colonel Soo**
 (name ruled FINAL 2026-11-08, after the 2026-11-07 interim "Colonel Rewt").
 
 Rootz PRO applies to BOTH the Rootz APK product and this daemon (owner

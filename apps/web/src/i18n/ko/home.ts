@@ -76,7 +76,7 @@ const home: typeof en = {
   rootzLinkGuide: '루팅 가이드',
   rootzNewEnd: '를 읽어보세요.',
   rootzImgAlt:
-    'Colonel Su 일러스트 — Rootz PRO의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz PRO 전문가용 도구',
+    'Colonel Soo 일러스트 — Rootz PRO의 지혜로운 초록색 Android 로봇, 수염과 로브 차림, 빛나는 터미널 창 앞에서 SU 지팡이를 들고 있는 모습 — Rootz PRO 전문가용 도구',
   rootzFreeLi1: '시스템 프로파일러',
   rootzFreeLi2: '작업 관리자 및 자동화',
   rootzFreeLi3: 'Logcat 리더',

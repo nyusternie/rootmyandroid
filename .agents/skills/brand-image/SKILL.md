@@ -31,18 +31,18 @@ per 1200x630 card).
 - Background near-black navy `#0E0F13`; headline white `#EAF1FA`; the word "FULL" and the
   URL line in sky blue `#3D9DF2` / dim `#8AB8E8` (site accent stays blue; only robots are green).
 
-## Character canon (owner-set 2026-11-04; "Guru Daemon" renamed **The Guru** 2026-11-05, renamed **Colonel Rewt** 2026-11-07, renamed **Colonel Su** 2026-11-08 — "Colonel" = kernel, "Su" = superuser: a play on "kernel root")
+## Character canon (owner-set 2026-11-04; "Guru Daemon" renamed **The Guru** 2026-11-05, renamed **Colonel Rewt** 2026-11-07, renamed **Colonel Su** 2026-11-08, renamed **Colonel Soo** 2026-12-24 (owner order; "Colonel" = kernel, the original "Su" = superuser "kernel root" play lives on in the SU emblem letters)
 
 1. **SU superhero — the Root My Android DEFAULT robot** (OG card, landing hero,
    favicons). Green body, red cape, yellow diamond chest shield with red "SU"
    (= superuser; also sidesteps DC's 'S' trademark). NO halo. Canon prompt:
    `references/su-mascot-prompt.txt`.
-1b. **Colonel Su — the Rootz Pro tools robot** (Terminal Editor, Log
+1b. **Colonel Soo — the Rootz Pro tools robot** (Terminal Editor, Log
    Analysis). OWNER-APPROVED CHARACTER (2026-11-04): a wise OLD robot — white beard,
    round eyeglasses, dark charcoal monk robe hex #1A1D24 with terminal-green trim,
    green head/hands, NO halo, NO cape — holding a slim staff topped with the yellow
    diamond SU emblem (red letters, matches the SU superhero's chest shield). Canonical
-   render `img/brand/colonel-su-staff.webp`, source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)colonel-su-staff-su.jpg`
+   render `img/brand/colonel-soo-staff.webp`, source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)colonel-soo-staff-su.jpg`
    (red-isolation OCR-verified 'SU'). Rejected: circuit-robe variant, '>' staff glyph.
    SU fronted the product interim (ended 2026-11-04).
 2. **Guardian Angel — the Guardian Angel monitoring product robot.** Green body, thin
@@ -56,7 +56,7 @@ per 1200x630 card).
    **The Elder** = OLD WOMAN: silver-white bun, half-moon reading glasses, sky-blue
    `#3D9DF2` knitted shawl — canonical render `img/brand/the-elder.webp` (512x512 webp
    q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)the-elder-avatar-v1.{jpg,txt}`. Both OCR-verified
-   text-free; both MUST stay visually distinct from Colonel Su (white beard, round
+   text-free; both MUST stay visually distinct from Colonel Soo (white beard, round
    glasses, charcoal monk robe) and from each other.
    Wardrobe studies published under `/img/brand/`: hooded robe, swaddle blanket,
    baby-in-diaper (`guardian-{robe,blanket,baby}.webp`); the toga was owner-REJECTED
@@ -79,7 +79,7 @@ per 1200x630 card).
 | `media.rootmyandroid.com/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
 | `media.rootmyandroid.com/img/brand/{sage,the-elder}.webp` | 512x512 | webp q88 | square persona prompt → resize |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |
-| `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Su card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
+| `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Soo card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
 | `media.rootmyandroid.com/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |
 | `media.rootmyandroid.com/img/guides/rooted-success.png` | 1200x630 | PNG | the fixed success-state card ("ROOTED." + the robot triumphant) — `og-guide-success-prompt.txt`, same batch; renders before the upsell on procedure guides. MEASURED LESSON: the first render OCR-FLAGGED (no URL read) — a re-render cleared it; an OCR-FLAG is a re-render/review gate, never ship it uncleared |
 

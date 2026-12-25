@@ -70,7 +70,7 @@ const home: typeof en = {
   rootzNewBefore: '第一次接触 root？请先阅读',
   rootzLinkGuide: 'root 指南',
   rootzNewEnd: '。',
-  rootzImgAlt: 'Colonel Su 插画——Rootz PRO 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz PRO 专业工具',
+  rootzImgAlt: 'Colonel Soo 插画——Rootz PRO 睿智的绿色 Android 机器人，蓄须披袍，手持 SU 法杖，站在发光的终端窗口前——Rootz PRO 专业工具',
   rootzFreeLi1: '系统性能分析器',
   rootzFreeLi2: '任务管理器与自动化',
   rootzFreeLi3: 'Logcat 日志阅读器',

@@ -80,7 +80,7 @@ const home = {
   rootzLinkGuide: 'rooting guide',
   rootzNewEnd: ' first.',
   rootzImgAlt:
-    'Illustration of Colonel Su — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
+    'Illustration of Colonel Soo — the wise green Android robot of Rootz PRO, bearded and robed, holding an SU staff in front of a glowing terminal window — Rootz PRO professional tools',
   rootzFreeLi1: 'System profiler',
   rootzFreeLi2: 'Task manager & automation',
   rootzFreeLi3: 'Logcat reader',

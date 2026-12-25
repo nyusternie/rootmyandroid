@@ -12,7 +12,7 @@
 // $15/30 يومًا) — الإطار LITE شهري، PRO سنوي. جرف r.25 للغة: كلمتا
 // "اشتراك"/"اشترك" محظورتان — هذه "ترقيات بمدة محددة" وزر الإجراء
 // "ترقية". نصوص alt لفئات Guardian هي aria-labels لعلامات SVG؛ يبقى
-// حقل badge (يُتجاهل لبطاقات Guardian؛ يعرضه Colonel Su لـ Rootz).
+// حقل badge (يُتجاهل لبطاقات Guardian؛ يعرضه Colonel Soo لـ Rootz).
 import type en from '../en/pricing'
 
 const pricing: typeof en = {
@@ -71,8 +71,8 @@ const pricing: typeof en = {
   ],
   rootzTiers: [
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
       name: 'Rootz LITE',
       price: '$2.00',
       per: 'شهر',
@@ -87,8 +87,8 @@ const pricing: typeof en = {
       featured: false,
     },
     {
-      badge: 'https://media.rootmyandroid.com/img/brand/colonel-su-staff.webp',
-      alt: 'Colonel Su — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
+      badge: 'https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp',
+      alt: 'Colonel Soo — روبوت android حكيم مُسنّ يحمل عصا تحمل شعار SU',
       name: 'Rootz PRO',
       price: '$15.00',
       per: 'سنة',

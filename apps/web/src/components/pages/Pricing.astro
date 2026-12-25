@@ -12,7 +12,7 @@
 // Rootz presents first and foremost as the Android AI Harness). The two raster
 // Guardian badges are RETIRED: inline SVG marks (shield + halos, drawn on
 // the design tokens) ship IN the makeover doc and land here verbatim; the
-// dictionaries' alt strings remain the aria-label source. Colonel Su stays
+// dictionaries' alt strings remain the aria-label source. Colonel Soo stays
 // (the owner named only the Guardian graphics). ONE tag max (doc §4): the
 // "Recommended" chip on Guardian Angel Pro; Rootz Pro's "New" tag is gone.
 // Language sweep (r.25, owner verbatim: "WE ARE NOT OFFERING SUBS — THESE
@@ -34,7 +34,7 @@ const { guardianTiers, rootzTiers } = d.pricing
 
 // The display order is the COMPONENT's, not the dictionaries' (makeover
 // doc §2.4): Rootz first, Lite→Pro within each pair. `product` is injected
-// here so the card renders the right mark (Guardian SVG halos vs Colonel Su).
+// here so the card renders the right mark (Guardian SVG halos vs Colonel Soo).
 const tiers = [
   ...rootzTiers.map((t) => ({ ...t, product: 'rootz' as const })),
   ...guardianTiers.map((t) => ({ ...t, product: 'guardian' as const })),
