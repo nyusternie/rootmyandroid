@@ -702,6 +702,32 @@ async function run(manager: AdbDaemonWebUsbDeviceManager): Promise<void> {
 const isMobile =
   window.matchMedia?.('(pointer: coarse)')?.matches === true ||
   /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+
+// THE COPY-LINK FEEDBACK TOAST (.toast lives in global.css @layer
+// components site-wide). MIRRORED BUILDER: rewards.ts owns the same
+// idiom (the /rewards toast, owner order 2026-12-22) — keep the
+// element shape + the auto-dismiss in sync. The ?. guards satisfy the
+// timer-outlives-DOM law (a torn-down test DOM reads as null).
+const FUNNEL_TOAST_MS = 2500
+let funnelToast: HTMLElement | null = null
+let funnelToastTimer: ReturnType<typeof setTimeout> | undefined
+function showFunnelToast(text: string): void {
+  if (funnelToast === null) {
+    funnelToast = document.createElement('p')
+    funnelToast.className = 'toast'
+    funnelToast.setAttribute('role', 'status')
+    funnelToast.setAttribute('aria-live', 'polite')
+    document.body.appendChild(funnelToast)
+  }
+  funnelToast.textContent = text
+  funnelToast.classList.remove('toast-open')
+  const raf =
+    window.requestAnimationFrame?.bind(window) ?? ((cb: () => void) => setTimeout(cb, 16))
+  raf(() => funnelToast?.classList.add('toast-open'))
+  if (funnelToastTimer !== undefined) clearTimeout(funnelToastTimer)
+  funnelToastTimer = setTimeout(() => funnelToast?.classList.remove('toast-open'), FUNNEL_TOAST_MS)
+}
+
 const mobileNotice = document.getElementById('mobile-notice')
 if (isMobile && mobileNotice) {
   connectPanel.hidden = true
@@ -710,6 +736,53 @@ if (isMobile && mobileNotice) {
   // detail so the admin lane can count mobile catches vs the baseline
   // (their handoff's suggested detail, verbatim: mobile_notice_view).
   window.rmaEvent?.('scan_unsupported', 'mobile_notice_view')
+
+  // THE DEAD-END FUNNEL (admin handoff 2026-12-25): the panel is a
+  // ROUTER — every step fires a named recovery beacon so the
+  // fire-watch reads the whole chain: dead-end → APK → (app-side)
+  // first scan → account_created → plan. The primary + Guardian CTA
+  // hrefs are static anchors (auto-tracked downloads too); these
+  // listeners add the funnel's own names on top.
+  document.getElementById('mobile-app-scan-btn')?.addEventListener('click', () => {
+    window.rmaEvent?.('mobile_app_scan_offer_click')
+  })
+
+  // The Guardian-intent secondary: revealed ONLY on a site-internal
+  // /guardian* referrer (both the /guardian brochure and
+  // /guardian-angel — startsWith covers both, per the handoff's
+  // "/guardian*"). A malformed referrer or a cross-origin one keeps
+  // the line hidden — the intent is only shown when we can SEE it,
+  // never guessed.
+  const guardianOffer = document.getElementById('guardian-app-offer')
+  if (guardianOffer) {
+    let fromGuardian = false
+    try {
+      if (document.referrer !== '') {
+        const ref = new URL(document.referrer)
+        fromGuardian = ref.origin === location.origin && ref.pathname.startsWith('/guardian')
+      }
+    } catch {
+      // unparsable referrer — stays hidden, honest
+    }
+    if (fromGuardian) guardianOffer.hidden = false
+  }
+  document.getElementById('guardian-app-scan-btn')?.addEventListener('click', () => {
+    window.rmaEvent?.('mobile_guardian_app_offer_click')
+  })
+
+  // Tertiary — the return-to-desktop path: copy this page's URL. The
+  // toast confirms; the clipboard-blocked fallback names the URL in
+  // the toast itself (the /rewards pattern, tightened for a phone).
+  document.getElementById('copy-scan-link')?.addEventListener('click', async () => {
+    const link = `${location.origin}/scan`
+    try {
+      await navigator.clipboard.writeText(link)
+      showFunnelToast('Scan link copied.')
+      window.rmaEvent?.('mobile_scan_copy_link')
+    } catch {
+      showFunnelToast('Clipboard unavailable — rootmyandroid.com/scan')
+    }
+  })
 }
 
 // §10.5.1 — no WebUSB in this browser: static fallback panel, no connect UI.

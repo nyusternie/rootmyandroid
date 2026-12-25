@@ -327,13 +327,37 @@ composer.appendChild(sendBtn)
 // scrolls away mid-thread. The click beacon is this build's funnel
 // metric (hazel_scan_offer_click); rmaEvent rides sendBeacon, which
 // survives the navigation that follows it.
+// CONTEXT-AWARE (admin handoff 2026-12-25, the mobile dead-end funnel:
+// “the guaranteed scan chip becomes context-aware — its mobile variant
+// offers the app scan instead”): a phone cannot WebUSB-scan itself (the
+// 12-23 ruling), so on mobile devices the chip becomes a DIRECT APK
+// anchor (the Riyadh buyer's class of recovery — dead-end → app scan)
+// and the beacon carries an 'app_scan' detail. Same coarse detection
+// as scan.ts — MIRRORED, keep both in sync. The APK href is
+// byte-identical to Download.astro's (same-source law).
+const chipIsMobile =
+  window.matchMedia?.('(pointer: coarse)')?.matches === true ||
+  /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+const APP_APK_URL =
+  'https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk'
 const scanChipRow = el('div', 'support-choices-row support-scan-chip-row')
-const scanChip = el('button', 'support-choice-btn', 'Run the free scan')
-scanChip.type = 'button'
-scanChip.addEventListener('click', () => {
-  window.rmaEvent?.('hazel_scan_offer_click')
-  window.location.assign('/scan')
-})
+let scanChip: HTMLButtonElement | HTMLAnchorElement
+if (chipIsMobile) {
+  const a = el('a', 'support-choice-btn', 'Scan on this phone instead')
+  a.href = APP_APK_URL
+  a.addEventListener('click', () => {
+    window.rmaEvent?.('hazel_scan_offer_click', 'app_scan')
+  })
+  scanChip = a
+} else {
+  const b = el('button', 'support-choice-btn', 'Run the free scan')
+  b.type = 'button'
+  b.addEventListener('click', () => {
+    window.rmaEvent?.('hazel_scan_offer_click')
+    window.location.assign('/scan')
+  })
+  scanChip = b
+}
 scanChipRow.appendChild(scanChip)
 
 const closedNote = el('p', 'support-note', 'This conversation is closed. ')

@@ -1198,3 +1198,39 @@ describe('the guaranteed scan chip (owner order 2026-12-24)', () => {
     })
   })
 })
+
+// ---- The context-aware chip (admin handoff 2026-12-25, the mobile
+// dead-end funnel: "the guaranteed scan chip becomes context-aware —
+// its mobile variant offers the app scan instead"): on mobile the
+// chip is a DIRECT APK anchor (a phone cannot WebUSB-scan itself, the
+// 12-23 ruling) and the beacon carries the app_scan detail; the
+// desktop button + /scan route are pinned by the suite above.
+describe('the context-aware scan chip — mobile variant (admin handoff 2026-12-25)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('mobile: direct APK anchor, app_scan detail on the beacon, no /scan navigation', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    const events: Array<[string] | [string, string]> = []
+    vi.stubGlobal('rmaEvent', (name: string, detail?: string) => {
+      events.push(detail === undefined ? [name] : [name, detail])
+    })
+    await freshMount(vi.fn(async () => pollResponse()))
+    openPanel()
+    const chip = q('.support-scan-chip-row .support-choice-btn') as HTMLAnchorElement
+    expect(chip.textContent).toBe('Scan on this phone instead')
+    expect(chip.tagName).toBe('A')
+    // byte-identical to Download.astro's main-APK href (same-source law)
+    expect(chip.getAttribute('href')).toBe(
+      'https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk',
+    )
+    // The test suppresses the anchor's default navigation only — the
+    // production handler (the beacon) runs on click as shipped.
+    chip.addEventListener('click', (e) => e.preventDefault())
+    chip.click()
+    expect(events).toContainEqual(['hazel_scan_offer_click', 'app_scan'])
+    expect(window.location.pathname).not.toBe('/scan')
+  })
+})

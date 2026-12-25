@@ -130,7 +130,13 @@ const PAGE = `
   <div id="ready-panel" hidden><div id="ready-verdict"></div></div>
 </div>
 <div id="rom-catalog" hidden>roms</div>
-<div id="mobile-notice" hidden>mobile panel</div>
+<div id="mobile-notice" class="callout-warn mt-6" hidden>
+  <a id="mobile-app-scan-btn" class="btn btn-primary" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+  <div id="guardian-app-offer" class="mt-3" hidden>
+    <a id="guardian-app-scan-btn" class="btn" href="https://github.com/nyusternie/rootmyandroid/releases/download/guardian-angel-apk/guardian-angel.apk">Get the Guardian Angel app</a>
+  </div>
+  <button id="copy-scan-link" type="button" class="btn btn-sm">Copy this page link</button>
+</div>
 <div id="connect-hints" hidden>hints</div>
 <div id="save-panel" hidden>
   <input id="save-account" readonly disabled><button id="save-btn">Save</button>
@@ -597,3 +603,90 @@ describe('scan rootReadiness — the READY TO ROOT verdict (owner order 2026-12-
   })
 })
 
+
+// ---- THE DEAD-END FUNNEL (admin handoff 2026-12-25, owner order:
+// "WE MUST PROVIDE THEM AN ADDITIONAL FUNNEL IN THE CASE OF THE
+// 'MOBILE DEAD-END'"): the mobile panel is a ROUTER — primary
+// direct-APK CTA, a referrer-revealed Guardian secondary (the Riyadh
+// buyer's app-confusion receipt: Guardian modal cancelled → main
+// APK), and the copy-link desktop path. Each step fires a named
+// recovery beacon so the fire-watch reads the chain: dead-end → APK →
+// first scan → account_created → plan.
+describe('the mobile dead-end funnel (admin handoff 2026-12-25)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    Object.defineProperty(document, 'referrer', { value: '', configurable: true })
+  })
+
+  async function mountMobile(referrer?: string): Promise<void> {
+    const mm = vi.fn().mockReturnValue({ matches: true })
+    vi.stubGlobal('matchMedia', mm)
+    if (referrer !== undefined)
+      Object.defineProperty(document, 'referrer', { value: referrer, configurable: true })
+    await freshMount(vi.fn())
+  }
+
+  it('primary CTA click fires mobile_app_scan_offer_click (the funnel name, verbatim from the handoff)', async () => {
+    await mountMobile()
+    node('mobile-app-scan-btn').click()
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
+    expect(events).toContainEqual(['scan_unsupported', 'mobile_notice_view'])
+    expect(events).toContainEqual(['mobile_app_scan_offer_click'])
+  })
+
+  it('guardian secondary: revealed on site-internal /guardian* arrival, hidden for everything else', async () => {
+    const origin = location.origin
+    // the product page — revealed
+    await mountMobile(`${origin}/guardian-angel`)
+    expect(node('guardian-app-offer').hidden).toBe(false)
+    // the brochure — revealed
+    await mountMobile(`${origin}/guardian`)
+    expect(node('guardian-app-offer').hidden).toBe(false)
+    // unrelated internal page — hidden
+    await mountMobile(`${origin}/pricing`)
+    expect(node('guardian-app-offer').hidden).toBe(true)
+    // cross-origin referrer — hidden (intent shown only when SEEN)
+    await mountMobile('https://example.com/guardian-angel')
+    expect(node('guardian-app-offer').hidden).toBe(true)
+    // no referrer — hidden
+    await mountMobile('')
+    expect(node('guardian-app-offer').hidden).toBe(true)
+  })
+
+  it('guardian CTA click fires mobile_guardian_app_offer_click', async () => {
+    await mountMobile(`${location.origin}/guardian-angel`)
+    node('guardian-app-scan-btn').click()
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
+    expect(events).toContainEqual(['mobile_guardian_app_offer_click'])
+  })
+
+  it('copy-link copies the /scan URL + fires mobile_scan_copy_link + confirms via the toast', async () => {
+    await mountMobile()
+    const clip = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { clipboard: { writeText: clip } })
+    node('copy-scan-link').click()
+    await vi.waitFor(() => {
+      expect(clip).toHaveBeenCalledWith(`${location.origin}/scan`)
+    })
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
+    expect(events).toContainEqual(['mobile_scan_copy_link'])
+    const toast = document.querySelector('.toast')
+    expect(toast?.getAttribute('role')).toBe('status')
+    expect(toast?.textContent).toBe('Scan link copied.')
+  })
+
+  it('blocked clipboard: the fallback toast names the URL inline, no copy beacon', async () => {
+    await mountMobile()
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn(async () => { throw new Error('denied') }) },
+    })
+    node('copy-scan-link').click()
+    await vi.waitFor(() => {
+      expect(document.querySelector('.toast')?.textContent).toBe(
+        'Clipboard unavailable — rootmyandroid.com/scan',
+      )
+    })
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
+    expect(events).not.toContainEqual(['mobile_scan_copy_link'])
+  })
+})

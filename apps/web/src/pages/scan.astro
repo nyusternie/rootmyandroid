@@ -35,27 +35,61 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         download our APK so we should redirect them to the Downloads
         page") — 93% of /scan traffic is mobile (admin analytics review,
         docs/HANDOFF-2026-12-23-analytics-review-web.md §1). scan.ts
-        reveals this panel and hides the dead-end connect flow. */}
+        reveals this panel and hides the dead-end connect flow.
+        THE DEAD-END FUNNEL (admin handoff 2026-12-25, owner verbatim:
+        "WE MUST PROVIDE THEM AN ADDITIONAL FUNNEL IN THE CASE OF THE
+        'MOBILE DEAD-END'"): the panel is a ROUTER now — (1) PRIMARY:
+        the direct main-APK action (the Riyadh buyer self-recovered to
+        /downloads; most won't); (2) the Guardian-intent secondary,
+        revealed by scan.ts on site-internal /guardian* arrival (the
+        same buyer's app-confusion receipt: Guardian modal cancelled →
+        main APK); (3) tertiary: the copy-link path back to a desktop.
+        APK hrefs byte-identical to Download.astro's (same-source law). */}
     <div id="mobile-notice" class="callout-warn mt-6" hidden>
       <p class="callout-kicker">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3 2.5 20h19z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
           <path d="M12 10v4M12 17.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
         </svg>
-        Scanning needs a desktop or laptop
+        Scanning from a phone
       </p>
       <h2 class="mt-0 mb-2 text-[1.3rem]">A phone can’t scan itself</h2>
       <p class="m-0 mb-3">
-        The scanner talks to your Android device over USB — so the browser
-        doing the scanning has to be a <strong>computer</strong>, with the
+        The browser scanner talks to your Android device over USB — so the
+        browser doing the scanning has to be a <strong>computer</strong>, with the
         phone plugged in by cable. Your phone can open this page, but it
-        cannot run the scan. Two ways to get your device scanned:
+        cannot run the scan. Fastest way forward: let the app do it.
       </p>
-      <ol class="m-0 mb-4 pl-5">
-        <li class="mb-1">Open <strong>rootmyandroid.com/scan</strong> on a desktop or laptop (Chrome or Edge) with your phone plugged in.</li>
-        <li><strong>Download the app instead</strong> — it scans the phone it runs on. No cable, no desktop needed.</li>
-      </ol>
-      <a class="btn btn-primary" href="/downloads">Download the app</a>
+      {/* 1 — PRIMARY: the direct APK action, front and center. */}
+      <p class="m-0 mb-2">
+        <strong>Scan on this phone instead.</strong> Install the Root My
+        Android app (about 2 minutes) — the scan runs right on your
+        device, no cable, no desktop needed.
+      </p>
+      <a id="mobile-app-scan-btn" class="btn btn-primary" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+      <p class="small faint m-0 mt-2">
+        Step-by-step help: the <a class="underline" href="/downloads">downloads page</a> walks through the install and Google’s security check.
+      </p>
+      {/* 2 — GUARDIAN-INTENT SECONDARY: revealed by scan.ts only on a
+          site-internal /guardian* referrer (honest: never guessed). */}
+      <div id="guardian-app-offer" class="mt-3" hidden>
+        <p class="m-0 mb-2">
+          <strong>Looking for parental controls?</strong> That’s the
+          Guardian Angel app — the app above is the scanner; this one is
+          the guardian. Install it on the phone you watch over.
+        </p>
+        <a id="guardian-app-scan-btn" class="btn" href="https://github.com/nyusternie/rootmyandroid/releases/download/guardian-angel-apk/guardian-angel.apk">Get the Guardian Angel app</a>
+      </div>
+      {/* 3 — TERTIARY: the return-to-desktop path, copy-link affordance
+          (scan.ts wires the toast — the /rewards idiom). */}
+      <div class="mt-3">
+        <p class="m-0 mb-2">
+          <strong>Or scan from a desktop later:</strong> open
+          rootmyandroid.com/scan on a computer (Chrome or Edge) with your
+          phone plugged in by cable.
+        </p>
+        <button id="copy-scan-link" type="button" class="btn btn-sm">Copy this page link</button>
+      </div>
     </div>
 
     <noscript>
