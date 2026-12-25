@@ -78,7 +78,13 @@ Top-ups are prepaid (Mullvad-style): add time anytime, no auto-renewal.
 
 CI mirrors these exactly: every push to `master` runs check → test:coverage →
 build, and only then deploys `apps/web/dist` to Cloudflare Pages (see
-`.github/workflows/web.yml`). **Zero-code pushes never pay a CI gate** (owner
+`.github/workflows/web.yml`). **`astro check` type-checks the TEST
+files too** (the `check` step = astro check + the repo gates), and
+vitest says NOTHING about types — the two tools see different lib
+universes (measured 2026-12-24: a push with 6 happy-dom typing errors
+in new tests passed vitest 413/413 locally and went CI-red at check).
+Standing pre-push law: **astro check runs whenever ANY .ts file
+changed** — not just pages. **Zero-code pushes never pay a CI gate** (owner
 order 2026-12-19, Pi AGENTS rule 8): `web.yml` carries the canonical
 `paths-ignore: ['**.md', 'docs/**', …]` exclusion set (plus the sibling
 `rootzd.yml` gate path so a combined workflow-config delivery push is silent
@@ -116,6 +122,21 @@ mid-job Web CI run (job failed with NO step marked red — the
 signature of a dead runner). Recovery: restart run.sh + rerun the
 failed job (done, green). The proper fix — installing it as a
 systemd --user service — is a pending runner-infra task.
+**UPDATE 2026-12-24 — the VM itself crash-loops:** the APECS
+VirtualBox VM powered OFF twice within one hour (VBoxManage showed
+VMState=poweroff at 17:42Z; CI runs rode the post-boot storm — the
+support file ran 3× slower and a bare `vi.waitFor` (DEFAULT 1000ms)
+missed its window, CI-red with 421/422 passing). Recovery measured:
+`VBoxManage startvm APECS --type headless` from the workstation;
+the runner auto-recovered (3 Runner processes at 1-minute uptime —
+no manual run.sh needed this time), the queued job picked up, run
+green. **POST-REBOOT CLOCK FLAG:** the VM clock came up ~10h AHEAD
+of real time (2026-12-25 05:18 UTC vs real 2026-12-24 18:50); the
+2026-12-19 hourly self-heal cron should correct it — VERIFY on the
+next runner touch; never change the clock MID-JOB. **Test-discipline
+law from the storm:** network-guarded `vi.waitFor` calls carry
+EXPLICIT windows ({ timeout: 5000 }) — the 1000ms default is a
+runner-load trap (16 hardened in support.test.ts).
 **rootzd-lane provisioning on namecheap (2026-12-18):** the
 rootzd.yml `cargo test --locked` step needs cargo on the scrubbed
 runner PATH — the GITHUB_PATH handoff from the workflow's
@@ -936,6 +957,17 @@ LITE card and /account sells every catalog plan.)
 - Instrument new app pages with the existing patterns only
   (`window.rmaEvent('name', {detail})`, `data-rma-event` attributes);
   downloads/outbound links are auto-tracked.
+- **OWNER TEST MODE (owner orders 2026-12-24 ×2, client half live in
+  analytics.ts + api.js):** `?rma_test=1` arms the TAB (sessionStorage
+  `rma.test`), `?rma_test=0` disarms — the toggle. Armed = the collector
+  DROPS every beacon (pv/dur/ev) at the send sink AND every api.js
+  request carries `X-RMA-Test: 1` (the api lane's server half TAGS
+  those requests' funnel events `source='owner_test'` when it ships —
+  tagged, not dropped). An OBSERVABLE bottom-left badge ("TEST MODE —
+  your visits are excluded from analytics") with an × that disarms —
+  the mode is never silent. The wire contract is UNCHANGED — the
+  exclusion is client-side at the sink; server tags need nothing new
+  from the wire.
 
 ## ADB / device analysis direction (ACTIVE — the /scan mission)
 

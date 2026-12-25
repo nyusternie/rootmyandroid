@@ -463,3 +463,18 @@ step whenever any .ts file changed — vitest passing says nothing about
 types; the two tools see different lib universes.** Fixed forward in
 the next commit (the suite's own domEvent/as-unknown-as patterns);
 production code was untouched by the red.
+
+**2026-12-24 (f) — a second CI red in one session; this one was NOT a
+gate skip (all gates ran green locally) but an environment-fragile test
+window.** Run 51644705590: the webhost VM had crash-looped (poweroff
+twice within the hour), the support file ran 3× slower than local, and
+the TAB-1 test died at 1398ms — inside a bare `vi.waitFor` whose
+DEFAULT window is 1000ms — with the create POST simply not observed in
+time. 421/422 passed. The runner environment is PART of the test
+contract: windows sized to local-machine speed are latent reds on the
+webhost VM. **Gate: every waitFor that guards a network-fired action
+carries an EXPLICIT window ({ timeout: 5000 } — 16 hardened in
+support.test.ts, the Guru-tab suite); the 1000ms default is banned for
+network waits.** The VM infra (crash-loop + restart + the post-reboot
+clock flag) is recorded in AGENTS' runner-hosts section, not here —
+this log carries the test-discipline class only.

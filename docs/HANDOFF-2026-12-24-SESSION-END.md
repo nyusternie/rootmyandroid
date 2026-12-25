@@ -122,3 +122,40 @@ comment guards the line; never change it without a fresh owner order.
   admin/media lanes mint it), the e2e timeout raise, the /guru funnel
   watch (the owner's "if I'm missing them, so are others" concern —
   the modal standard + this session's fixes are the answer so far).
+
+## 6. THE SECOND WAVE (late 12-24 — read AGENTS SESSION STATE PARTS
+   6 + 7 for the full records)
+
+- **The delivery set reconciled** (admin manifest bf794ff): the
+  crypto-first P0 SHIPPED + LIVE (all three pay surfaces reorder +
+  payeeNote on every mount); the retry-with-hints "unimplemented" row
+  CORRECTED (live-bundle receipts); the Guardian URL-merge
+  recommendation WITHDRAWN by the admin lane themselves and superseded
+  by the client-buildout order.
+- **/guardian is the parental-control console** (Phase 1, live): the
+  PRO-gated media/camera-roll viewer (server-authoritative 402 → the
+  locked state mounting the full rails) + the consent panel (grant/
+  revoke; state from action responses — a consent READ route is asked
+  of the api lane). Beacons: guardian_media_locked/view,
+  guardian_consent_change.
+- **Hazel's guaranteed scan chip** (live): persistent, composer-
+  adjacent, tab-open-visible; hazel_scan_offer_click + /scan.
+- **OWNER TEST MODE** (live): ?rma_test=1/0 toggle; armed = beacons
+  dropped + X-RMA-Test on every API call + the observable badge with
+  the × off-switch.
+- **CI discipline hardened**: astro check is a standing pre-push step
+  after any .ts change (VIOLATIONS (e) — the first red was mine);
+  network-guarded waitFors carry explicit windows (VIOLATIONS (f) —
+  the second red rode the VM's crash-loop).
+- **Runner infra**: the APECS VM crash-looped twice; restarted
+  headless from the workstation (VBoxManage); the runner
+  auto-recovered; POST-REBOOT CLOCK FLAG — the VM clock came up ~10h
+  ahead, verify on the next runner touch.
+
+**The queue after the second wave:** the terminal surfacing + the KAO
+countdown (the two web P1s, specs read), the api lane's consent READ +
+their Owner Test Mode server half + Phase 2 read rails (messages/calls),
+the admin Phase 2s (scan→widget handshake, the mobile dead-end
+recovery), the F-Droid index watch for 26.12.24 (the check-fdroid-public
+probe + the repo-APK 404→200 tripwire), and the 2027-01-07 joint
+analytics re-read.
