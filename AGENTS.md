@@ -2258,6 +2258,24 @@ train), UTM attribution (marketing lane), the /ru/downloads
 engagement audit. RE-READ the review's numbers 14 days after
 2026-12-24 (the admin reply handoff sets 2027-01-07).
 
+## SESSION STATE 2026-12-25 — Colonel Soo + Hazel's avatar (full
+## record: docs/HANDOFF-2026-12-25-brand-rename-hazel-avatar.md)
+
+Owner orders: (1) **Colonel Su → Colonel Soo** — the rename shipped
+sitewide (42096cf: all six locales' alt strings + `aiColonelStrong` +
+the 12 pricing badge URLs + the components + the docs; CI 51824341368
+green, live-verified ×6) with the media assets renamed in the media
+repo (6bc4831: `colonel-soo-staff.webp`, `colonel-soo-terminal.webp`;
+deploys e411cfec → ff78b9d5; the old paths are gone — the dated
+handoffs and HANDOFF.md keep "Colonel Su" as history). (2) **Hazel's
+avatar** — the owner picked variant 1 of 3; `/img/brand/hazel.webp`
+published (media 1fba6b8, deploy 51f0ba92: 512×512 webp q88, 30,202 B,
+md5 `08c46ffa…`), the support-widget 404 CLOSED with ZERO site code
+changes (`support.ts` already pointed at the URL; the H monogram stays
+the onerror fallback); `/gurus` untouched (the Residents stay Sage +
+The Elder). The web lane's only follow-up: the `support.ts` comment
+("the image asset lands later") rides the next code-bearing push.
+
 ## SESSION STATE 2026-12-23, PART 4 — the payments-and-polish wave
 ## (full record: docs/HANDOFF-2026-12-23-SESSION-END-2.md §7)
 
@@ -4270,6 +4288,11 @@ NO fallback surface (owner order — the "unavailable" note only). The
 astro whitespace-collapse LAW still binds: inline elements NEVER
 start their own line after prose (the 76-glued-junctions fix,
 c4dda2d). Hazel's amber styling: .support-msg-hazel in global.css.
+**Hazel's avatar** (2026-12-25): `/img/brand/hazel.webp` live in the
+media repo (512×512 webp q88, 30,202 B, md5 `08c46ffa…`) — the picker
+card + the chat avatar load it; the `H` monogram stays the onerror
+fallback. The three personas' avatars: `sage.webp` / `the-elder.webp`
+/ `hazel.webp` (all `https://media.rootmyandroid.com/img/brand/`).
 The api-side as-built: rootmyandroid-api/docs/HANDOFF-2026-12-23-hazel-as-built.md.
 
 ## THE TOC TEXT-JUNCTION CLASS — the fix the 76-junction sweep missed (2026-12-23, owner-caught)
