@@ -64,10 +64,14 @@ refactor owed) — HIS call, ask before holding the ship hostage to it.
 5. Docs stamps (b7e78f7): the payments reversal, the ROOTZ-FIRST
    standing law, the admin reply.
 6. The 1fcd5d2 wave (gradients + card icons + Hazel pill/header) was
-   pushed, went red ×2 on the flake, and was REVERTED (c659f25) then
-   RE-LANDED (459b909) — the gradient/card-icon/header-avatar content
-   IS on master and green; only the pill-avatar + later edits are in
-   the uncommitted tree.
+   pushed, went red ×2 on the flake, REVERTED (c659f25), then
+   RE-LANDED (459b909) — and the compaction push (c659f25..771b64b)
+   carried the held re-land + the window hardening (62b5b71) to
+   master: the run went GREEN on the calm box, so the gradients, the
+   card-icon row, the header Hazel avatar AND the IMG-version pill
+   are LIVE. The UNCOMMITTED tree delta = the pill text-only
+   amendment + the global.css avatar-class drop + the
+   NO-PRESELECTED-PLAN wave + the retry interim.
 
 ## The queued owner orders (do NOT start without finishing the ship)
 
