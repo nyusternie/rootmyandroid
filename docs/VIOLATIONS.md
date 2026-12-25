@@ -478,3 +478,32 @@ support.test.ts, the Guru-tab suite); the 1000ms default is banned for
 network waits.** The VM infra (crash-loop + restart + the post-reboot
 clock flag) is recorded in AGENTS' runner-hosts section, not here —
 this log carries the test-discipline class only.
+
+## (g) 2026-12-25 — a site-wide feature shipped without a dist-wide presence sweep (the zero-JS page class was never tested)
+
+**Claimed at ship (f8844a2):** "?rma_test=1 arms the TAB + the armed
+state renders a fixed badge" — presented as a site-wide mode.
+
+**True (owner-caught, live):** `/resident-gurus/?rma_test=1` showed NO
+badge — and, worse, entering the site via any zero-JS content page never
+armed the tab at all (the param was consumed only inside analytics.ts,
+which beacon pages alone load), so onward browsing from such an entry
+contaminated the very analytics the mode exists to protect.
+
+**What was missing:** the test matrix for a SITE-WIDE functional surface
+covered only the pages that ship the module. The zero-JS content-page
+class (the majority of the site's 940 pages) was never exercised — not
+for the badge, and not for the entry-path arming.
+
+**Gate that would have caught it:** one grep over the BUILT output —
+every dist/*.html must carry the feature (its arm key + its UI text).
+Run at ship time it would have printed the entire zero-JS class as
+missing (the same sweep the owner later asked for, which found 938/938
+only AFTER the fix).
+
+**Gate added:** any feature whose contract says "site-wide"/"every page"
+ships with a dist-wide presence sweep (grep the built HTML for the
+feature's marker; exceptions must be enumerated and justified — the two
+found were redirect stubs, one of which then got the _redirects 301
+treatment). Fix: f2d8d56 (the Base.astro head inline — the third rule-4
+sanctioned exception); the /backup-audit stub converted per owner OK.

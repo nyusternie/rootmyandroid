@@ -33,6 +33,18 @@ detail; this is the queue-forward record). Master: `13421dc` (docs) on
    the retained circuit tile (graphics ink, both themes).
 6. **llms.txt**: the "## Our kernels" section (test-pinned).
 
+## Late additions (post-llms push, same day)
+
+- **Owner Test Mode COMPLETED FULL-STACK** (PART 3 in AGENTS): the api
+  lane's server half is live (tagged `source='owner_test'`, not dropped;
+  admin queries already filter — zero dashboard changes); the
+  universal-arm fix (the /resident-gurus report — zero-JS pages never
+  armed the tab; the Base.astro head inline now ships on every page,
+  the third rule-4 exception); the 938/938 sweep; /backup-audit
+  converted to a _redirects 301 (page deleted, query preserved).
+- **The dist-wide presence sweep is now a shipping gate** for any
+  site-wide functional surface (VIOLATIONS (g)).
+
 ## The queue (next session)
 
 - **The /kernels og/hero card** — the ONE held piece (the held-hunks

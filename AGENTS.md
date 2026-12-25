@@ -975,7 +975,23 @@ LITE card and /account sells every catalog plan.)
   PayPal, no request object) can never be tagged, so the payment rails
   are untouchable. An OBSERVABLE bottom-left badge ("TEST MODE — your
   visits are excluded from analytics") with an × that disarms — the
-  mode is never silent. The wire contract is UNCHANGED — our armed
+  mode is never silent. **UNIVERSAL ARM + BADGE (owner-reported fix
+  2026-12-25, f2d8d56): the arming + badge originally lived only in
+  analytics.ts, so zero-JS content pages (/resident-gurus was caught)
+  showed NO badge AND never armed the tab when used as the entry page
+  (the param was consumed only at beacon-module load). Fix: a tiny
+  is:inline arm + badge script in Base.astro's <head> on EVERY page —
+  the THIRD rule-4 sanctioned exception (functional surface, not
+  content; head+inline executes BEFORE the beacon modules, so arming
+  precedes the first send; idempotent with analytics.ts via the same
+  'rma.test' key + the #rma-test-badge id guard; MIRRORED-BUILDER law:
+  keep the badge text, id, and × behavior identical in Base.astro +
+  analytics.ts). Verified: 938/938 real pages in the build carry it
+  (the 2 exceptions were redirect stubs: /profile preserves the query
+  on its forward; /backup-audit was converted to a _redirects 301 —
+  page deleted, the /pay-surgery pattern — so its query survives
+  too). The dist-wide presence sweep is now the shipping gate for
+  site-wide functional surfaces. The wire contract is UNCHANGED — our armed
   header is exactly `x-rma-test: '1'` (api.js rmaTestHeaders), matching
   their strict matcher; incognito never had the power (identity is
   IP+UA, server-derived).
@@ -2077,6 +2093,43 @@ lanes ship + verify. OPEN for the owner: build staging, browser
 client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
+
+## SESSION STATE 2026-12-25, PART 3 — OWNER TEST MODE COMPLETED FULL-STACK
+## (the server half ingested, the universal-arm fix, the 938/938 sweep,
+## the /backup-audit 301)
+
+Three same-day follow-ups on the Owner Test Mode story:
+
+- **THE API LANE'S SERVER HALF IS LIVE** (their e13c93c, 631 tests,
+  live-verified against production D1): an armed request's server
+  funnel events land TAGGED `source='owner_test'` — tagged, not
+  dropped; the admin funnel queries already filter `source='server'`
+  (ZERO dashboard changes; the planned read-side rider is DEAD); the
+  tag fires only on the exact value '1' — webhooks (NOWPayments/
+  PayPal, no request object) can never be tagged. Our armed header is
+  exactly `x-rma-test: '1'` (api.js rmaTestHeaders) — contract match
+  verified. Books: their repo 1f93f19, admin c49ab23.
+- **THE UNIVERSAL ARM + BADGE FIX (f2d8d56)** — owner report:
+  `/resident-gurus/?rma_test=1` showed NO badge. Root cause: the
+  Gurus page ships zero JS (content page, JSON-LD only) and BOTH the
+  arming and the badge lived in analytics.ts, which only beacon pages
+  load. TWO defects: no badge on any zero-JS page + (worse) entering
+  via such a page NEVER ARMED the tab → onward browsing contaminated.
+  Fix: the Base.astro head inline on every page (the third rule-4
+  sanctioned exception) — see the Analytics block above for the
+  mechanics. Live-verified: resident-gurus, a guide, a device page,
+  /account all carry the builder; 423/423, astro check 0, build 940.
+- **THE NO-MISSING-PAGES CONFIRMATION + the /backup-audit 301**: the
+  full-build grep = 938/938 real pages carry arm + badge; the only
+  2 non-carriers were redirect stubs. /profile preserves the query on
+  its forward ✓; /backup-audit's meta refresh DROPPED it — owner OK'd
+  the conversion: page DELETED + `_redirects` 301 (both slash forms),
+  the /pay-surgery pattern; the 301 preserves query strings
+  automatically (incl. ?rma_test=1).
+
+VIOLATIONS.md gains the incident line (g): a site-wide functional
+surface shipped without a dist-wide presence sweep — the zero-JS page
+class was never in the test matrix; the sweep is now the gate.
 
 ## SESSION STATE 2026-12-25, PART 2 — THE /KERNELS SURFACE LIVE + THE
 ## FOOTER MAKEOVER + TWO HEADER/FOOTER OWNER ORDERS (48ce6bb, CI green +

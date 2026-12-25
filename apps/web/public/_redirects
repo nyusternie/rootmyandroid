@@ -47,6 +47,14 @@
 /rooted  /rootz  301
 /rooted/  /rootz  301
 
+# /backup-audit -> /audit (owner OK 2026-12-25, closing the test-mode stub
+# edge): the meta-refresh stub's static form dropped query strings (a
+# ?rma_test=1 entry via the stub lost the param); the 301 preserves them
+# automatically. The stub page is DELETED — this rule owns the route
+# (the /pay-surgery pattern).
+/backup-audit  /audit  301
+/backup-audit/  /audit  301
+
 # Device-catalog INDEX renamed plural (owner ruling 2026-11-08): the
 # all-devices list lives at /devices. Individual device pages STAY at
 # /device/<slug> — do NOT add a /device/* splat rule, it would redirect
