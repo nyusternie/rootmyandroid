@@ -2290,9 +2290,10 @@ containers stretch for free (grid items-stretch) — what the eye reads
 is CONTENT line counts; balance the copy. (7) **hello@rootmyandroid.com
 is THE ONE address** (the support@ fabrication was caught by the owner
 — VIOLATIONS.md; identifiers are READ from the credential store,
-never composed). (8) OPEN: the admin lane's hazel.webp 404 (Hazel's
-avatar was never published — the media team mints it at the media
-origin now).
+never composed). (8) the admin lane's hazel.webp 404 is CLOSED
+(2026-12-25): the media team published `/img/brand/hazel.webp`
+(512×512 webp q88, 30,202 B, md5 `08c46ffa…`) — the picker + chat
+avatar light up; the monogram stays the onerror fallback.
 
 ## SESSION STATE 2026-12-23, PART 3 — THE ALL-MEDIA MIGRATION SHIPPED
 ## (full record: docs/HANDOFF-2026-12-23-MEDIA-MIGRATION.md)

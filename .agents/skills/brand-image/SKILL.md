@@ -58,6 +58,13 @@ per 1200x630 card).
    q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)the-elder-avatar-v1.{jpg,txt}`. Both OCR-verified
    text-free; both MUST stay visually distinct from Colonel Soo (white beard, round
    glasses, charcoal monk robe) and from each other.
+   **Hazel** = YOUNG-ADULT WOMAN — the free CS agent (owner ruling
+   2026-12-23; avatar approved 2026-12-25): shoulder-length wavy hazel-brown
+   hair `#8B5A2B`, a slim charcoal support headset with a boom mic, an open
+   amber cardigan `#F59E0B` over the green torso; no glasses, no bun, no
+   cape, no halo, no text — canonical render `img/brand/hazel.webp` (512x512
+   webp q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)hazel-avatar-v1.{jpg,txt}`;
+   OCR text-free; distinct from Sage, The Elder and Colonel Soo.
    Wardrobe studies published under `/img/brand/`: hooded robe, swaddle blanket,
    baby-in-diaper (`guardian-{robe,blanket,baby}.webp`); the toga was owner-REJECTED
    (deleted 2026-11-04).
@@ -77,7 +84,7 @@ per 1200x630 card).
 | `public/apple-touch-icon.png` | 180x180 | PNG | full-body-on-tile prompt → auto-crop tile bbox (non-white diff) → resize |
 | `public/icon.svg` | 24 viewBox | SVG | hand-maintained vector (green SU robot: cape + chest diamond, letters omitted at 24px) |
 | `media.rootmyandroid.com/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
-| `media.rootmyandroid.com/img/brand/{sage,the-elder}.webp` | 512x512 | webp q88 | square persona prompt → resize |
+| `media.rootmyandroid.com/img/brand/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | square persona prompt → resize |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |
 | `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Soo card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
 | `media.rootmyandroid.com/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |
