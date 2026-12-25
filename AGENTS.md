@@ -2069,6 +2069,71 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-25, PART 2 — THE /KERNELS SURFACE LIVE + THE
+## FOOTER MAKEOVER + TWO HEADER/FOOTER OWNER ORDERS (48ce6bb, CI green +
+## deployed + live-verified)
+
+The kernel-release wave (admin handoff
+HANDOFF-2026-12-25-web-kernels-surface.md + the marketing note
+NOTE-2026-12-25-kernel-release.md): the first kernel release
+(rootmyandroid-redfin v0.1.0) is LIVE and the site now sells it
+everywhere it converts. The release asset verified byte-exact BEFORE
+any copy was written (fetched: 100,663,296 B, sha256 caadff4c…d8de6b8b
+— the page's sha is the download's trust surface; re-verify on every
+future release-row change).
+
+**OWNER ORDERS 2026-12-25 (binding):** (1) **NO MORE HEADER LINKS —
+the header nav is CLOSED** (recorded at the nav site in Base.astro;
+new surfaces go in the footer Resources column). (2) **KERNELS IN THE
+FOOTER** — the existing 2026-12-23 repo-link row repointed to /kernels
+(lp fallback → the en page; the page links the repo itself).
+
+**The build (one code push, two commits):**
+- **/kernels** (EN-only, JS-shipping — the widget + beacon + KAO
+  banner ride it): orphaned-kernel hero, the LIVE redfin card (FULL
+  sha in a code block, requirements, reversibility), the free-trial
+  block (fastboot boot from memory = the free trial of root, KB #38;
+  permanent flash when convinced), RootzUpsell + scan + Gurus CTAs,
+  the request CTA per the NEW-DEVICE ADD LAW, the public-build-book
+  section. **NO hero/og art yet** (the held-hunks law — no 404ing img
+  ever ships): the /kernels card render rides the media pipeline as
+  the follow-up (the marketing composite kernel-card-v1 is POST media,
+  not site art; the screenshots/ dir is not deployed).
+- **src/data/kernels.ts** — the tracked index, codename-keyed; NEVER
+  the TWRP-generated device frontmatter (re-syncs die there). Future
+  devices = one row, zero layout edits.
+- **Device.astro kernel panel** (the guide-panel visual precedent) —
+  live on /device/redfin.
+- **KernelSU.astro** — the deferred "our answer" section SHIPPED
+  (after the fully-orphaned paragraph; the 12-23 hold's release
+  condition is met) + the safety-line extension (our kernels' trusted
+  source = our releases).
+- **why.astro** seventh reason links /kernels; **Download.astro**
+  carries the Kernels catalog row (device/version/LIVE from the index,
+  connective copy kernelH2/kernelBlurb/kernelCta in the download dicts
+  ×6); both guides carry the honest cross-links (the universal guide's
+  second-path aside; the motorola guide's general-form line — never
+  "not yet").
+- **THE FOOTER MAKEOVER** (owner: "a MORE INTERESTING BACKGROUND"):
+  three composed layers over the retained 2026-11-11 circuit tile — a
+  primary glow from the top edge (color-mix, theme tokens), a vertical
+  sink to surface-container-lowest (the footer reads as BELOW the page
+  plane), and the brand-robot watermark (the SU silhouette as a
+  data-URI SVG at ~6% net, bottom-right, cropped by overflow-hidden).
+  Graphics ink only; the rule-14 ladder untouched; both themes.
+- Beacons: kernel_download {codename} on the release-link click (the
+  declarative data-rma-event pattern); the 14-day re-read diffs
+  against the 174-clicks/14d outbound baseline.
+- Gates: astro check 0 errors, styling OK, vitest 422/422, build 940
+  pages; the audit triad clean (the junction chains found are
+  block-rendered nav siblings — correct semantics; /mcp +
+  /v1/analytics in the asset audit are the Worker's own routes). Live:
+  all nine surfaces verified (hero/sha/trial/beacon/CTA/banner, the
+  redfin panel, the KernelSU answer + safety line, the why link, the
+  downloads row ×2 locales, the zh footer repoint, both guide asides,
+  the widget + analytics chunks in the /kernels entry, the three
+  makeover layers in the deployed CSS).
+
 ## SESSION STATE 2026-12-25 — THE KAO COUNTDOWN LIVE (owner order
 ## 2026-12-24, GO 2026-12-25 — d52bc61, CI green + deployed +
 ## live-verified)
