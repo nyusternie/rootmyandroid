@@ -2035,6 +2035,79 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-24, PART 7 — the guardian console built
+## out (owner: "THIS MUST BE RESOLVED ASAP!!"), Hazel's guaranteed
+## scan chip, OWNER TEST MODE, and two CI lessons
+
+The admin lane's guardian-client handoff SUPERSEDED the URL-merge
+recommendation (withdrawn by them — "I recommended URL surgery on a
+page I never opened in an editor"; /guardian's URL NEVER dies). The
+page IS the client surface. Three ships + infra:
+
+**(1) /guardian IS THE PARENTAL-CONTROL CONSOLE (078a18b, live):** the
+media/camera-roll viewer (media/list index rows + media/fetch blob
+view — photos <img>, videos <video controls>, object URLs revoked on
+every replace; PRO-gated SERVER-AUTHORITARIQUE — a LITE 402 renders
+the locked state, never a client tier guess) + the consent management
+panel (the four r.26 scopes, grant/revoke via /guardian/consent;
+state renders from action RESPONSES — the rail has NO read-only
+route; a device switch resets honestly). THE PRO WALL IS THE FUNNEL:
+the locked state mounts the shared UpgradeRails family=guardian right
+there — crypto-first + the House of SDOT notice + PayPal below. New
+api.js legs: guardianConsent, listGuardianMedia, fetchGuardianMedia
+(raw-bytes leg, deliberate bypass of the JSON helper). Beacons:
+guardian_media_locked, guardian_media_view{id},
+guardian_consent_change{scope,action}. 5 new tests; the rail wire
+facts verified read-only from the api repo first (CONSENT_SCOPES =
+messages|calls|media|camera; MEDIA_SLOTS = media|camera; the 402
+shape). Phase 2 (messages any-Guardian, calls PRO) waits on the api
+lane's read rails; the consent READ route is asked (the panel's
+initial state has no source today).
+
+**(2) HAZEL'S GUARANTEED SCAN CHIP (9dc749f, live in
+support.BjxJTjMw.js):** the admin handoff's gap was real — the scan
+offer was model-dependent (INTENT:scan in Hazel's reply). Now a
+persistent 'Run the free scan' chip rides Hazel's lane,
+composer-adjacent: visible from TAB OPEN, greeting-independent
+(returning sessions see it), reusing the catalog's own button copy +
+.support-choice-btn styling. Click = hazel_scan_offer_click beacon
+(sendBeacon survives the nav) + routes /scan. The three existing
+choice tests' selectors scoped to .support-msg rows (the chip shares
+the class BY DESIGN).
+
+**(3) OWNER TEST MODE — the client half + the toggle (f8844a2, live):
+the owner's order verbatim: "I NEED AN ADMIN (TEST) MODE, THAT FLAGS
+THE ANALYTICS ENGINE" + "I NEED A WAY TO TURN IT ON/OFF".** ?rma_test=1
+arms the TAB (sessionStorage rma.test); ?rma_test=0 disarms — the
+TOGGLE. While armed: the collector DROPS every beacon at the send sink
+(pv/dur/ev — zero test rows) and every api.js request carries
+X-RMA-Test: 1 (same-origin — no CORS entry needed; the api lane's
+server half TAGS those requests' funnel events source='owner_test'
+when it ships). THE BADGE: fixed bottom-left "TEST MODE — your visits
+are excluded from analytics" with an × that disarms the tab and
+removes it — the mode is OBSERVABLE, never silent. Storage throws
+read as disarmed. Tests: api +3 (param truthtable, arm/disarm header
+on real requests, spread-order), analytics +3 (armed = zero beacons +
+badge; × disarms + the collector resumes; ?rma_test=0 disarms a
+carried-over armed tab).
+
+**(4) TWO CI LESSONS:** (a) VIOLATIONS (e): 078a18b went RED — the
+pre-push gate list ran vitest/styling/build but NOT astro check,
+which type-checks TEST files too (6 happy-dom typing errors — the
+suite's own domEvent/unknown-cast patterns existed for both). astro
+check is now a standing pre-push step whenever any .ts changed.
+(b) The next run (f8844a2) rode the webhost VM's REBOOT STORM (the
+VM crashed twice within the hour; the file ran 3x slower; a bare
+vi.waitFor missed its DEFAULT 1000ms window). Fix: the Guru-tab
+suite's 16 network-guarded waitFors carry explicit { timeout: 5000 }
+(61b51dc, CI green, deployed). INFRA: the APECS VirtualBox VM
+crash-looped (poweroff at 17:42Z observed via VBoxManage; started
+headless from the host; the runner auto-recovered — 3 Runner
+processes post-boot). KNOWN POST-REBOOT FLAG: the VM clock came up
+~10h AHEAD (2026-12-25 05:18 UTC vs real 2026-12-24 18:50) — the
+12-19 hourly self-heal cron should correct it; verify on the next
+runner touch; never change the clock mid-job.
+
 ## SESSION STATE 2026-12-24, PART 6 — the delivery-set wave: the crypto
 ## rail FIRST-CLASS on all three pay surfaces (LIVE), the manifest
 ## reconciled, one lane error logged
