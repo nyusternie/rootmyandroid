@@ -2121,6 +2121,9 @@ FOOTER** — the existing 2026-12-23 repo-link row repointed to /kernels
   plane), and the brand-robot watermark (the SU silhouette as a
   data-URI SVG at ~6% net, bottom-right, cropped by overflow-hidden).
   Graphics ink only; the rule-14 ladder untouched; both themes.
+- **llms.txt** carries the "## Our kernels" section (the LLM/GEO
+  discovery surface — our biggest differentiator, machine-visible;
+  the ai-surfaces test pins the section + the live-release line).
 - Beacons: kernel_download {codename} on the release-link click (the
   declarative data-rma-event pattern); the 14-day re-read diffs
   against the 174-clicks/14d outbound baseline.

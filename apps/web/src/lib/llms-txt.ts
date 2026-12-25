@@ -67,6 +67,10 @@ ${romLines}
 
 - [Device catalog](https://rootmyandroid.com/devices/): ${deviceCount} per-device pages — codenames, custom-recovery support status, maintainers, download mirrors, and factory-image links for Google Pixels. Raw-Markdown alternates: append \`.md\` to any device URL.
 
+## Our kernels
+
+- [Kernels](https://rootmyandroid.com/kernels): the Android kernels we build and maintain ourselves — the Pixel 5 (redfin) release is live (KernelSU root integrated, free, sha256-pinned), with the full build book public: sources, pins, patches.
+
 ## Third-party profiles
 
 - [ADB](https://rootmyandroid.com/ADB): Google's official tool for communicating with an Android device from a computer — the engine behind the browser-based device scan

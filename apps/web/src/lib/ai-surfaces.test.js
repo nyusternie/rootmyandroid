@@ -90,11 +90,17 @@ describe('generated /llms.txt', () => {
       '## Guides',
       '## Custom ROM catalog',
       '## Device catalog',
+      '## Our kernels',
       '## Third-party profiles',
       '## Legal',
     ]) {
       expect(txt).toContain(section)
     }
+  })
+
+  it('lists our own kernels surface with the live release', () => {
+    expect(txt).toContain('- [Kernels](https://rootmyandroid.com/kernels)')
+    expect(txt).toContain('Pixel 5 (redfin) release is live')
   })
 
   it('indexes the device catalog with the live collection count', () => {
