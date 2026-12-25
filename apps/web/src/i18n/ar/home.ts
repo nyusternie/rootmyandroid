@@ -19,7 +19,7 @@ const home: typeof en = {
   heroLedeAnd: ' و',
   heroLedeEnd: '.',
   heroScanCta: 'افحص الآن',
-  heroMeetGa: 'تعرّف على Guardian Angel',
+  heroMeetRootz: 'تعرّف على Rootz',
   heroBrowseGuides: 'تصفّح الأدلة',
   heroImgAlt:
     'رسم توضيحي للبطل الخارق SU — روبوت android الأخضر، تميمة Root My Android، بعباءة حمراء ودرع SU أصفر',

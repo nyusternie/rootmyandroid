@@ -28,7 +28,7 @@ export function buildLlmsTxt(guides: LlmsGuide[], roms: LlmsRom[], deviceCount: 
 
 # Root My Android
 
-> Root My Android: release your Android's full power — a free, read-only, in-browser ADB device scan that produces a rooting / upgrade plan matched to your exact model, plus two apps: Rootz — the Android AI Harness (open-model, on-device AI plus the power-user toolkit) — and Guardian Angel (parental device management). Accounts are random 16-digit numbers: no email, no password, no conventional signup identity. Pricing: the scan core is free; Guardian Angel LITE is $5.00 / 30 days; Guardian Angel PRO is $30.00 / 365 days; Rootz LITE is $2.00 / 30 days; Rootz PRO is $15.00 / 365 days.
+> Root My Android: release your Android's full power — a free, read-only, in-browser ADB device scan that produces a rooting / upgrade plan matched to your exact model, plus two apps: Rootz — the Android AI Harness (open-model, on-device AI plus the power-user toolkit) — and Guardian Angel (parental device management). Accounts are random 16-digit numbers: no email, no password, no conventional signup identity. Pricing: the scan core is free; Rootz LITE is $2.00 / 30 days; Rootz PRO is $15.00 / 365 days; Guardian Angel LITE is $5.00 / 30 days; Guardian Angel PRO is $30.00 / 365 days.
 
 The site is fully static. All dynamic/backend functionality lives in a public REST API at https://rootmyandroid.com/v1 and a Model Context Protocol (MCP) server at https://rootmyandroid.com/mcp — both require no API key and no registration.
 
@@ -42,7 +42,7 @@ The site is fully static. All dynamic/backend functionality lives in a public RE
 
 - [Home](https://rootmyandroid.com): free in-browser root scan, the Rootz power-user toolkit, and Guardian Angel parental controls
 - [Scan](https://rootmyandroid.com/scan): connect any Android device over USB and scan it in the browser — no installs, no account, nothing leaves the browser
-- [Pricing](https://rootmyandroid.com/pricing): Guardian Angel LITE $5.00/mo, Guardian Angel PRO $30.00/yr, Rootz LITE $2.00/mo, Rootz PRO $15.00/yr; term-limited top-ups with no auto-renew and no stored card
+- [Pricing](https://rootmyandroid.com/pricing): Rootz LITE $2.00/mo, Rootz PRO $15.00/yr, Guardian Angel LITE $5.00/mo, Guardian Angel PRO $30.00/yr; term-limited top-ups with no auto-renew and no stored card
 - [Download](https://rootmyandroid.com/downloads): direct APK downloads of the Rootz and Guardian Angel Android apps
 - [Rootz](https://rootmyandroid.com/rootz): the Android AI Harness and power-user toolkit for Android — free toolbox plus PRO ($15.00/365 days); client-side encrypted, open-model on-device AI
 - [Guardian Angel](https://rootmyandroid.com/guardian-angel): parental device management — free tier, LITE $5.00/30 days, PRO $30.00/365 days; client-side encrypted, AI summaries in development

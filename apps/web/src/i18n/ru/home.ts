@@ -16,7 +16,7 @@ const home: typeof en = {
   heroLedeAnd: ' и ',
   heroLedeEnd: '.',
   heroScanCta: 'СКАНИРОВАТЬ',
-  heroMeetGa: 'Познакомьтесь с Guardian Angel',
+  heroMeetRootz: 'Познакомьтесь с Rootz',
   heroBrowseGuides: 'Открыть гайды',
   heroImgAlt:
     'Иллюстрация SU-супергероя — зелёного робота Android, талисмана Root My Android, в красном плаще и с жёлтым щитом SU',

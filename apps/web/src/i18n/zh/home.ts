@@ -15,7 +15,7 @@ const home: typeof en = {
   heroLedeAnd: ' 和 ',
   heroLedeEnd: '。',
   heroScanCta: '立即扫描',
-  heroMeetGa: '了解 Guardian Angel',
+  heroMeetRootz: '了解 Rootz',
   heroBrowseGuides: '浏览指南',
   heroImgAlt: 'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌',
   videoH2: '观看影片',

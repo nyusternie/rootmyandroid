@@ -48,7 +48,7 @@ const faqSchema = {
           >{d.home.heroScanCta}</a
         >
         <div class="row mt-7">
-          <a class="btn btn-primary" href={lp(locale, '/downloads')}>{d.home.heroMeetGa}</a>
+          <a class="btn btn-primary" href={lp(locale, '/rootz')}>{d.home.heroMeetRootz}</a>
           <a class="btn" href={lp(locale, '/guides')}>{d.home.heroBrowseGuides}</a>
         </div>
       </div>
@@ -166,57 +166,6 @@ const faqSchema = {
   </section>
 
   <section class="container product-section pt-10 pb-4">
-    <div class="feature-row feature-row--reverse grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
-      <div class="feature-copy min-[720px]:order-2">
-        <h2>{d.home.gaH2}</h2>
-        <p class="muted">
-          {d.home.gaP1}
-        </p>
-        <div class="row">
-          <a class="btn btn-primary" href={lp(locale, '/guardian-angel')}>{d.home.gaExplore}</a>
-          <a class="btn" href={lp(locale, '/downloads')}>{d.home.gaDownload}</a>
-        </div>
-      </div>
-      <div class="feature-art reveal min-[720px]:order-1">
-        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
-          src="https://media.rootmyandroid.com/img/guardian-angel-phone.webp"
-          alt={d.home.gaImgAlt}
-          width="880"
-          height="880"
-          loading="lazy"
-        />
-      </div>
-    </div>
-    <div class="tier-grid tier-grid-3 mt-7 grid gap-5 min-[720px]:grid-cols-3">
-      <div class="panel tier-card">
-        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel FREE</h3>
-        <ul class="checklist mt-3 mb-5 list-none p-0">
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi1}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi2}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi3}</li>
-        </ul>
-      </div>
-      <div class="panel tier-card">
-        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel LITE</h3>
-        <ul class="checklist mt-3 mb-5 list-none p-0">
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi1}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi2}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi3}</li>
-        </ul>
-      </div>
-      <div class="panel tier-card">
-        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel PRO</h3>
-        <ul class="checklist mt-3 mb-5 list-none p-0">
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi1}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi2}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi3}</li>
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi4}</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="container product-section pt-10 pb-4">
     <div class="feature-row grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
       <div class="feature-copy">
         <h2>{d.home.rootzH2}</h2>
@@ -262,6 +211,57 @@ const faqSchema = {
           <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.rootzProLi1}</li>
           <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.rootzProLi2}</li>
           <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.rootzProLi3}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="container product-section pt-10 pb-4">
+    <div class="feature-row feature-row--reverse grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div class="feature-copy min-[720px]:order-2">
+        <h2>{d.home.gaH2}</h2>
+        <p class="muted">
+          {d.home.gaP1}
+        </p>
+        <div class="row">
+          <a class="btn btn-primary" href={lp(locale, '/guardian-angel')}>{d.home.gaExplore}</a>
+          <a class="btn" href={lp(locale, '/downloads')}>{d.home.gaDownload}</a>
+        </div>
+      </div>
+      <div class="feature-art reveal min-[720px]:order-1">
+        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          src="https://media.rootmyandroid.com/img/guardian-angel-phone.webp"
+          alt={d.home.gaImgAlt}
+          width="880"
+          height="880"
+          loading="lazy"
+        />
+      </div>
+    </div>
+    <div class="tier-grid tier-grid-3 mt-7 grid gap-5 min-[720px]:grid-cols-3">
+      <div class="panel tier-card">
+        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel FREE</h3>
+        <ul class="checklist mt-3 mb-5 list-none p-0">
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi1}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi2}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaFreeLi3}</li>
+        </ul>
+      </div>
+      <div class="panel tier-card">
+        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel LITE</h3>
+        <ul class="checklist mt-3 mb-5 list-none p-0">
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi1}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi2}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaLiteLi3}</li>
+        </ul>
+      </div>
+      <div class="panel tier-card">
+        <h3 class="mt-0 mb-1 tracking-[0.1em] text-accent">Guardian Angel PRO</h3>
+        <ul class="checklist mt-3 mb-5 list-none p-0">
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi1}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi2}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi3}</li>
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{d.home.gaProLi4}</li>
         </ul>
       </div>
     </div>

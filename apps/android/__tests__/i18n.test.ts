@@ -140,27 +140,27 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
       for (const plan of planCatalog()) {
         expect(plan.price).toMatch(/^\$\d+\.\d{2}$/);
       }
-      expect(planCatalog()[0].label).toBe('Guardian Angel LITE'); // glossary — never translated
+      expect(planCatalog()[0].label).toBe('Rootz PRO'); // glossary — never translated
     }
     setI18nLocaleForTests('es');
-    expect(planCatalog()[0].period).toBe('30 días');
+    expect(planCatalog()[0].period).toBe('365 días');
     setI18nLocaleForTests('ar');
-    expect(planCatalog()[0].period).toBe('30 يومًا');
+    expect(planCatalog()[0].period).toBe('365 يومًا');
   });
 });
 
 describe('planCatalog() (the plan rows build from the dictionary)', () => {
-  it('carries the three catalog plans with the money law intact', () => {
+  it('carries the three catalog plans with the money law intact — Rootz first (owner order 2026-12-25)', () => {
     const plans = planCatalog();
     expect(plans).toHaveLength(3);
     expect(plans[0]).toMatchObject({
-      id: 'guardian-lite',
-      label: 'Guardian Angel LITE',
-      price: '$5.00',
-      period: '30 days',
+      id: 'rootz-pro',
+      label: 'Rootz PRO',
+      price: '$15.00',
+      period: '365 days',
     });
-    expect(plans[1]).toMatchObject({ id: 'guardian-pro', price: '$30.00', period: '365 days' });
-    expect(plans[2]).toMatchObject({ id: 'rootz-pro', label: 'Rootz PRO', price: '$15.00' });
+    expect(plans[1]).toMatchObject({ id: 'guardian-lite', price: '$5.00', period: '30 days' });
+    expect(plans[2]).toMatchObject({ id: 'guardian-pro', price: '$30.00', period: '365 days' });
   });
 
   it('every plan field and feature is a non-empty dictionary-backed string', () => {

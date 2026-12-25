@@ -20,7 +20,7 @@ const home: typeof en = {
   heroLedeAnd: ' y ',
   heroLedeEnd: '.',
   heroScanCta: 'ESCANEA AHORA',
-  heroMeetGa: 'Conoce a Guardian Angel',
+  heroMeetRootz: 'Conoce Rootz',
   heroBrowseGuides: 'Explora las guías',
   heroImgAlt:
     'Ilustración del súper héroe SU — el robot android verde mascota de Root My Android, con capa roja y escudo SU amarillo',

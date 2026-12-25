@@ -105,6 +105,9 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
  * the app never ships billing or tappable payment links). Guardian Angel
  * features are cumulative — PRO includes everything in LITE; Rootz PRO is
  * a separate lane (no switching).
+ * ROOTZ FIRST (owner order 2026-12-25, verbatim: "THE PRIMARY FOCUS MUST
+ * ALWAYS BE ROOTZ! 90% OF USERS ARE TARGETING THIS APPLICATION" — the
+ * Rootz plan leads every list where the two products co-appear).
  *
  * A FUNCTION since the localization scaffold (2026-12-21): the strings
  * build from the ACTIVE dictionary at CALL time (render), never at
@@ -114,6 +117,13 @@ export type PlanEntry = { id: string; label: string; price: string; period: stri
 
 export function planCatalog(): PlanEntry[] {
   return [
+    {
+      id: 'rootz-pro',
+      label: t('plan_rootz_pro_label'),
+      price: t('plan_rootz_pro_price'),
+      period: t('plan_rootz_pro_period'),
+      features: [t('plan_rootz_pro_f1'), t('plan_rootz_pro_f2')],
+    },
     {
       id: 'guardian-lite',
       label: t('plan_guardian_lite_label'),
@@ -139,13 +149,6 @@ export function planCatalog(): PlanEntry[] {
         t('plan_guardian_pro_f5'),
         t('plan_guardian_pro_f6'),
       ],
-    },
-    {
-      id: 'rootz-pro',
-      label: t('plan_rootz_pro_label'),
-      price: t('plan_rootz_pro_price'),
-      period: t('plan_rootz_pro_period'),
-      features: [t('plan_rootz_pro_f1'), t('plan_rootz_pro_f2')],
     },
   ];
 }

@@ -15,7 +15,7 @@ const home: typeof en = {
   heroLedeAnd: ' 및 ',
   heroLedeEnd: '.',
   heroScanCta: '지금 스캔',
-  heroMeetGa: 'Guardian Angel 살펴보기',
+  heroMeetRootz: 'Rootz 살펴보기',
   heroBrowseGuides: '가이드 둘러보기',
   heroImgAlt:
     'SU 슈퍼히어로 일러스트 — Root My Android의 초록색 Android 로봇 마스코트, 빨간 망토와 노란 SU 방패를 착용',

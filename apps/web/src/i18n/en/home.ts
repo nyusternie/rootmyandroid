@@ -19,7 +19,7 @@ const home = {
   heroLedeAnd: ' and ',
   heroLedeEnd: '.',
   heroScanCta: 'SCAN NOW',
-  heroMeetGa: 'Meet Guardian Angel',
+  heroMeetRootz: 'Meet Rootz',
   heroBrowseGuides: 'Browse the guides',
   heroImgAlt:
     'Illustration of the SU superhero — the green Android robot mascot of Root My Android, wearing a red cape and a yellow SU shield',

@@ -66,6 +66,7 @@ const PAGE = `
       </label>
     </div>
   </fieldset>
+  <p class="mt-3 mb-1 font-bold">Pay with PayPal or a credit/debit card — no PayPal account needed for cards.</p>
   <p class="small muted mt-2">Checkout note</p>
   <div id="paypal-mount" class="mt-3"></div>
   <p class="small muted mt-3 mb-0">Crypto note</p>
