@@ -20,12 +20,17 @@ ruling almost exactly — he had already ruled it, scoped tighter
 mirrors the live policy verbatim-sourced, and the guarantee badge has
 been on /pricing itself since 12-24. Nothing needed inventing.
 
-**Item 2 — the lapse answer shipped the ruled subset** (rooting stays
-done; only gated services stop; LITE 72h / PRO 365d retention). The
-post-lapse **clock-start** detail you flagged is genuinely unruled —
-the answer deliberately does NOT state when the retention clock
-starts, and a test pins that absence. The question is now with the
-owner; one word and the refinement ships as a dict edit.
+**Item 2 — RESOLVED BY THE OWNER same day (web `f3e0e3f`): OPTION A.**
+The retention clock runs from the backup's **CREATION**, always —
+plan active or not; post-lapse nothing changes, backups age out on
+their normal schedule (no restart-at-expiry countdown). The lapse
+answer now states this verbatim in all six locales
+("counted from the backup's creation, plan active or not") and the
+test pin flipped from the absence pin to the positive (A) pin.
+**Reuse also RULED YES**: the block is now the shared component
+src/components/PricingFaq.astro, wired onto all four buy surfaces
+(/pricing, /rootz, /guardian-angel, /guru — each carries the
+FAQPage JSON-LD). Both your flags are closed.
 
 ## The copy-law pins (test-enforced)
 

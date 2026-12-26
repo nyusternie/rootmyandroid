@@ -2361,12 +2361,23 @@ Vito reply + the admin fire-watch.** Master chain:
   ("no refund ruling exists") was STALE** — the 14-day PayPal-only
   ruling shipped 12-23 + the guarantee badge was already on /pricing
   (12-24); the correction is in the reply doc.
-- **OPEN FOR THE OWNER (2): (a) the post-lapse retention CLOCK-START
-  semantics** (does the 72h/365d clock start at expiry?) — the FAQ
-  deliberately omits it; a test pins the absence; one word ships the
-  refinement. **(b) Reuse**: the FAQ block can wire onto /rootz,
-  /guardian-angel, /guru (same array, one include) — the owner's word
-  decides.
+- **BOTH OWNER-OPEN ITEMS RULED + SHIPPED (`f3e0e3f`, CI-green +
+  live-verified on all four surfaces): (a) THE RETENTION CLOCK =
+  OPTION A** (owner, verbatim: "let's proceed with option A") — the
+  clock runs from the backup's CREATION, always, plan active or not;
+  post-lapse nothing changes, backups age out on their normal
+  schedule; the lapse answer states it verbatim ×6 locales
+  ("counted from the backup's creation, plan active or not") and the
+  test pin is the positive (A) pin (creation + plan-state verbatim;
+  NEVER a restart-at-expiry clock). **(b) THE COMPONENT** (owner:
+  "YES! … please make sure its a COMPONENT") — the block lives in
+  src/components/PricingFaq.astro (self-contained: resolves
+  d.pricing itself, carries the FAQPage JSON-LD from the same array
+  that renders) and renders on /pricing (under the cards + footnote),
+  /rootz + /guardian-angel (right after the UpgradeRails money
+  moment), /guru (after the DepositPanel). Both admin-lane flags
+  (item 2 + the reuse ask) are now CLOSED — the reply doc is
+  updated.
 
 ### The queue (standing)
 

@@ -115,9 +115,10 @@ executed end-to-end:
   handoff: seven ruled answers ×6 locales + FAQPage schema from the
   same array + 9 test pins; their refund flag was STALE (the 12-23
   ruling) — correction in
-  docs/HANDOFF-REPLY-2026-12-26-pricing-faq.md. OPEN for the owner:
-  the lapse clock-start semantics + FAQ reuse on the other buy
-  surfaces.
+  docs/HANDOFF-REPLY-2026-12-26-pricing-faq.md. BOTH owner-open items RULED
+  + shipped same day (`f3e0e3f`): OPTION A (the retention clock runs
+  from the backup's creation, always — plan active or not) + the
+  COMPONENT (PricingFaq.astro on all four buy surfaces).
 - **SEGMENT 3 (the gurus-choice web half, `150fd04`)**: the
   flagged money item (9 Hazel INTENT:gurus asks, zero switches —
   the client type never carried kind 'guru') CLOSED: renderChoices
