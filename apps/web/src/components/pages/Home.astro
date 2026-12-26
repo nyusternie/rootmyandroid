@@ -39,14 +39,25 @@ const faqSchema = {
     <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
       <div>
         <h1>{d.home.heroH1Before}<span class="hl text-accent">{d.home.heroH1Highlight}</span>{d.home.heroH1After}</h1>
-        <p class="lede">
+        <p class="lede [@media(hover:none)_and_(pointer:coarse)]:hidden">
           {d.home.heroLede}<a href={lp(locale, '/rootz')}><strong>Rootz</strong></a>{d.home.heroLedeAnd}<a href={lp(locale, '/guardian-angel')}><strong>Guardian Angel</strong></a>{d.home.heroLedeEnd}
         </p>
+        <p class="lede hidden [@media(hover:none)_and_(pointer:coarse)]:block">
+          {d.home.heroLedeMobile}
+        </p>
         <a
-          class="btn btn-primary mt-7 block px-8 py-6 text-center text-[1.75rem] tracking-[0.08em]"
+          class="btn btn-primary mt-7 block px-8 py-6 text-center text-[1.75rem] tracking-[0.08em] [@media(hover:none)_and_(pointer:coarse)]:hidden"
           href={lp(locale, '/scan')}
           >{d.home.heroScanCta}</a
         >
+        <a
+          class="btn btn-primary mt-7 hidden px-8 py-6 text-center text-[1.75rem] tracking-[0.08em] [@media(hover:none)_and_(pointer:coarse)]:block"
+          href={lp(locale, '/downloads')}
+          >{d.home.heroAppCta}</a
+        >
+        <p class="muted mt-3 hidden text-center [@media(hover:none)_and_(pointer:coarse)]:block">
+          {d.home.heroScanNotePre}<a href={lp(locale, '/scan')}>{d.home.heroScanNoteLink}</a>{d.home.heroScanNotePost}
+        </p>
         <div class="row mt-7">
           <a class="btn btn-primary" href={lp(locale, '/rootz')}>{d.home.heroMeetRootz}</a>
           <a class="btn" href={lp(locale, '/guides')}>{d.home.heroBrowseGuides}</a>

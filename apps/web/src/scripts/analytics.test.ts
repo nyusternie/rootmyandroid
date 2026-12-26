@@ -24,6 +24,7 @@ function freshStart(seed?: {
   url?: string
   webdriver?: boolean
   visibility?: string
+  coarse?: boolean
 }): void {
   vi.resetModules()
   sent = []
@@ -51,6 +52,21 @@ function freshStart(seed?: {
       return true
     },
   })
+  // Deterministic matchMedia for the mobile-hero beacon (owner ruling
+  // 2026-12-26): honors the seed's coarse-pointer flag; every existing
+  // test path keeps matches=false (nothing else in analytics.ts queries
+  // matchMedia).
+  const coarse = seed?.coarse ?? false
+  win.matchMedia = ((query: string) => ({
+    matches: coarse && query.includes('pointer: coarse'),
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof win.matchMedia
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     sent.push(JSON.parse(String(init?.body)) as Sent)
     return new Response('ok')
@@ -268,5 +284,36 @@ describe('owner test mode (owner order 2026-12-24)', () => {
     await vi.waitFor(() => {
       expect(sent.some((s) => s.type === 'pv')).toBe(true)
     })
+  })
+})
+
+describe('mobile hero beacon (owner ruling 2026-12-26 — the biggest-win item)', () => {
+  it('fires mobile_hero_view on the homepage for coarse-pointer visitors', async () => {
+    freshStart({ url: '/', coarse: true })
+    await boot()
+    await flushBeacons()
+    const ev = sent.find((s) => s.type === 'ev' && s.name === 'mobile_hero_view')
+    expect(ev).toBeDefined()
+  })
+
+  it('fires on localized homepage variants too', async () => {
+    freshStart({ url: '/de/', coarse: true })
+    await boot()
+    await flushBeacons()
+    expect(sent.some((s) => s.type === 'ev' && s.name === 'mobile_hero_view')).toBe(true)
+  })
+
+  it('never fires for desktop-pointer visitors', async () => {
+    freshStart({ url: '/', coarse: false })
+    await boot()
+    await flushBeacons()
+    expect(sent.some((s) => s.type === 'ev' && s.name === 'mobile_hero_view')).toBe(false)
+  })
+
+  it('never fires on non-homepage pages for coarse-pointer visitors', async () => {
+    freshStart({ url: '/pricing', coarse: true })
+    await boot()
+    await flushBeacons()
+    expect(sent.some((s) => s.type === 'ev' && s.name === 'mobile_hero_view')).toBe(false)
   })
 })

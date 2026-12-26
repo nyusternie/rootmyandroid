@@ -24,6 +24,12 @@ const home: typeof en = {
   heroBrowseGuides: 'Explora las guías',
   heroImgAlt:
     'Ilustración del súper héroe SU — el robot android verde mascota de Root My Android, con capa roja y escudo SU amarillo',
+  heroLedeMobile:
+    'Rotear tu Android libera el control que el fabricante se reservó para sí. Instala la app y escanea tu teléfono en él mismo — privado, de solo lectura — sigue un plan de rooteo a juego con tu modelo exacto y pon ese poder a trabajar con Rootz y Guardian Angel.',
+  heroAppCta: 'Descarga la app',
+  heroScanNotePre: '¿En un escritorio con cable USB? ',
+  heroScanNoteLink: 'Ejecuta el escaneo gratis en tu navegador',
+  heroScanNotePost: ' — sin instalar nada, sin cuenta.',
   videoH2: 'Mira la película',
   videoP:
     'Noventa segundos de grabaciones reales: el escaneo gratis, el Device hub y las herramientas que el sistema de fábrica esconde.',

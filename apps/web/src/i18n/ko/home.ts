@@ -19,6 +19,12 @@ const home: typeof en = {
   heroBrowseGuides: '가이드 둘러보기',
   heroImgAlt:
     'SU 슈퍼히어로 일러스트 — Root My Android의 초록색 Android 로봇 마스코트, 빨간 망토와 노란 SU 방패를 착용',
+  heroLedeMobile:
+    '안드로이드 루팅은 제조사가 자신에게 남겨둔 제어권을 해방합니다. 앱을 설치하고 폰에서 바로 스캔하세요 — 프라이빗, 읽기 전용 — 그리고 정확한 기기 모델에 맞는 루팅 플랜을 따라 Rootz와 Guardian Angel로 그 힘을 활용하세요.',
+  heroAppCta: '앱 다운로드',
+  heroScanNotePre: 'USB 케이블이 있는 데스크톱이신가요? ',
+  heroScanNoteLink: '브라우저에서 무료 스캔 실행',
+  heroScanNotePost: ' — 설치 없이, 계정 없이.',
   videoH2: '영상 보기',
   videoP:
     '90초 실제 화면 녹화: 무료 스캔, 기기 허브, 그리고 시스템이 숨긴 도구들.',

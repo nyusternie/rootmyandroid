@@ -18,6 +18,12 @@ const home: typeof en = {
   heroMeetRootz: '了解 Rootz',
   heroBrowseGuides: '浏览指南',
   heroImgAlt: 'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌',
+  heroLedeMobile:
+    '给 Android 获取 root 权限，解锁厂商为自己保留的控制权。安装应用，直接在手机上扫描——私密、只读——然后按照与你的确切机型匹配的 root 方案，用 Rootz 和 Guardian Angel 释放这份掌控力。',
+  heroAppCta: '下载应用',
+  heroScanNotePre: '在带 USB 线的电脑上？',
+  heroScanNoteLink: '在浏览器中运行免费扫描',
+  heroScanNotePost: '——无需安装，无需账户。',
   videoH2: '观看影片',
   videoP:
     '90 秒真实录屏：免费扫描、设备中心，以及原生系统隐藏的工具。',

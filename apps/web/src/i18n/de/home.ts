@@ -28,6 +28,12 @@ const home: typeof en = {
   heroBrowseGuides: 'Stöbere in den Guides',
   heroImgAlt:
     'Illustration des SU-Superhelden — das grüne Android-Roboter-Maskottchen von Root My Android mit rotem Umhang und gelbem SU-Schild',
+  heroLedeMobile:
+    'Das Rooten deines Android schaltet die Kontrolle frei, die sich der Hersteller selbst vorbehalten hat. Installiere die App und scanne dein Telefon direkt darauf — privat, rein lesend — folge dann einem Root-Plan, passend zu deinem exakten Modell, und setze diese Kraft mit Rootz und Guardian Angel ein.',
+  heroAppCta: 'App herunterladen',
+  heroScanNotePre: 'Am Desktop mit USB-Kabel? ',
+  heroScanNoteLink: 'Starte den kostenlosen Scan im Browser',
+  heroScanNotePost: ' — keine Installation, kein Konto.',
   videoH2: 'Sieh dir den Film an',
   videoP:
     'Echte Aufnahmen von Anfang bis Ende: der kostenlose Scan, der Geräte-Hub und die Werkzeuge, die das Stock-System verbirgt.',

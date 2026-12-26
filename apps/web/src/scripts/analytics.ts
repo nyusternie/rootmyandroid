@@ -303,8 +303,24 @@ document.addEventListener('click', (event) => {
 // Go. Skip automation (webdriver) clients; the server also filters bot UAs.
 // ---------------------------------------------------------------------------
 
+// MOBILE HERO (owner ruling 2026-12-26 — the biggest-win item): phone
+// visitors get the app + Rootz pitch on the homepage; the scan CTA never
+// leads for a device that cannot run it. Same 'ev' shape as
+// scan_unsupported (mobile_notice_view) — the fire-watch reads the
+// before/after of this event at the 2027-01-07 analytics re-read.
+function isHomepage(pathname: string): boolean {
+  // Keep the locale alternates in sync with LOCALES (src/i18n/i18n.ts).
+  return pathname === '/' || /^\/(zh|ru|ko|es|ar|de)\/?$/.test(pathname)
+}
+
 if (!navigator.webdriver) {
   sendPageview()
+  if (
+    isHomepage(location.pathname) &&
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  ) {
+    recordEvent('mobile_hero_view')
+  }
 }
 
 // This file has no imports/exports of its own; force module scope so the

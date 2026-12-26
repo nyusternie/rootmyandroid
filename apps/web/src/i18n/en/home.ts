@@ -23,6 +23,12 @@ const home = {
   heroBrowseGuides: 'Browse the guides',
   heroImgAlt:
     'Illustration of the SU superhero — the green Android robot mascot of Root My Android, wearing a red cape and a yellow SU shield',
+  heroLedeMobile:
+    'Rooting your Android unlocks the control the manufacturer kept for itself. Install the app and scan your phone right on it — private, read-only — then follow a rooting plan matched to your exact model and put that power to work with Rootz and Guardian Angel.',
+  heroAppCta: 'Download the app',
+  heroScanNotePre: 'On a desktop with a USB cable? ',
+  heroScanNoteLink: 'Run the free scan in your browser',
+  heroScanNotePost: ' — no install, no account.',
   videoH2: 'Watch the film',
   videoP:
     'Ninety seconds of real recordings: the free scan, the Device hub, and the tools the stock system hides.',
