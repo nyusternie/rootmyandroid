@@ -2127,10 +2127,13 @@ any web-lane part.
 
 ## SESSION STATE 2026-12-26 (post-compaction) — the no-plan ship
 ## + the flake FIX + 2x cards + the guided-install web half + HAZEL
-## OUT of the pill/header (read SESSION-END-3 first)
+## OUT of the pill/header + THE v26.12.25 RELEASE + THE GURUS-CHOICE
+## WEB HALF (read SESSION-END-3 first)
 
-**Master HEAD: d8f0c83 — everything below is CI-green + deployed +
-live-verified.** The full-coverage law now reads: the suite is
+**Master HEAD: 281fc3b — everything below is CI-green + deployed +
+live-verified.** (The release cut acf2b95 → the gurus-choice
+150fd04 — rerun-green after the api-lane collision, VIOLATIONS (n) —
+→ the docs pushes, CI-silent.) The full-coverage law now reads: the suite is
 436/436 (34 files); astro check is verified by its SUMMARY LINE
 ('- 0 errors') — NEVER by grepping colored per-line output
 (VIOLATIONS (j): the ANSI-blind grep false-passed twice and shipped
@@ -2258,11 +2261,12 @@ Vito reply + the admin fire-watch.** Master chain:
    (m)): every new wire-wait in a suite-tested script takes the
    explicit timeout from day one — the 1s default is a CI-red you
    ship baked-in.**
-6. **redfin smoke: PENDING — the phone is not attached** (`adb
-   devices` empty). The mechanism is machine-proven in CI (the pin
-   runs the real runCommand); the smoke (install → scan → real values)
-   is a 5-minute run the moment the device is attached — the owner's
-   window.
+6. **redfin smoke: PASSED — run by the admin lane 02:30–02:40Z**
+   on the attached phone (26.12.23 → 26.12.25 in place, real values
+   everywhere, zero unknown rows, no timeout; receipts in their
+   HANDOFF-2026-12-26-api-state2-and-riders.md — the record was
+   first cut as PENDING while the phone sat unplugged; corrected
+   same day when their run landed).
 7. **F-Droid: THE BOT IS THE DELIVERY (owner re-confirmed 2026-12-26;
    linsui's own ruling). NOTHING from us but the tag — which is cut.**
    Live state at the cut: upstream recipe carries entries through
@@ -2329,9 +2333,13 @@ lane), Guardian Phase 2 (api read-rail), api-lane P1 relay
 strike-ban (awaiting owner GO), scan→widget handshake, GSC, DE
 localization, e2e timeout raise, 2027-01-07 analytics re-read (now
 includes the funnel beacons + the src-tagged downloads + the
-install-guide chain), F-Droid index watch, the support.test.ts
+install-guide chain + the support_guru_choice switches — the
+gurus-choice leak's before/after), F-Droid index watch (the
+26.12.25 bot append → the index tripwire), the support.test.ts
 window-hardening interim is SUPERSEDED by the refactor (the retry
-describe line remains as harmless headroom).
+describe lines remain as harmless headroom — the fresh-Window
+refactor is the queued real fix for the create-never-observed
+class).
 
 ## SESSION STATE 2026-12-25, PART 4 — THE FLAKE WAR + THE NO-PRESELECTED-PLAN
 ## BUILD (read SESSION-END-2 FIRST next session — the tree carries an

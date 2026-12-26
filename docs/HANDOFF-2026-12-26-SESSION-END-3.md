@@ -98,8 +98,9 @@ executed end-to-end:
   tests' 1s-default waitFor + weak composer-clear settle marker
   (VIOLATIONS (m); fixed with the 20000 convention + the save-code
   settle marker; box full-suite 436/436 before push).
-- **redfin smoke: PENDING** — the phone is not attached to this
-  host; 5-minute run (install → scan → real values) when it is.
+- **redfin smoke: PASSED** (corrected above — the admin lane ran
+  it 02:30–02:40Z on the attached phone; the PENDING below was the
+  state at cut time, superseded within the hour).
 - **F-Droid: the bot is the delivery** (owner re-confirmed; linsui's
   own ruling — no MR, ever; the tag alone). Live state at the cut:
   recipe at 26.12.24 (CurrentVersion 26.12.24), the bot's ~daily pass
