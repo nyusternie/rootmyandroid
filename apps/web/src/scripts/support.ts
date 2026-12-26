@@ -85,11 +85,11 @@ interface GuruMeta {
   cachedShare: number | null
 }
 
-type Author = 'visitor' | 'team' | 'sage' | 'elder' | 'hazel'
+type Author = 'visitor' | 'team' | 'sage' | 'elder' | 'hazel' | 'system'
 
 interface SupportMessage {
   id: number
-  sender: 'visitor' | 'admin'
+  sender: 'visitor' | 'admin' | 'system' // 'system': the api's dead-air nudge rows (admin handoff 2026-12-26, v2 §2)
   author?: Author // additive (§4.1-F1); absent on pre-Guru rows
   guru?: GuruMeta // present on Guru turns only
   body: string
@@ -113,9 +113,12 @@ interface PendingGuru {
   submitted_ts: number
 }
 
-// `author` wins; legacy rows map sender 'admin' -> 'team' (§4.1-F1).
+// `author` wins; legacy rows map sender 'admin' -> 'team' (§4.1-F1); the
+// api's dead-air nudge rows carry their own SYSTEM class (admin handoff
+// 2026-12-26, v2 §2 — never a fake agent name: a canned row stamped as an
+// agent would enter future turns as words they never wrote).
 function authorOf(msg: SupportMessage): Author {
-  return msg.author ?? (msg.sender === 'admin' ? 'team' : 'visitor')
+  return msg.author ?? (msg.sender === 'admin' ? 'team' : msg.sender === 'system' ? 'system' : 'visitor')
 }
 
 const MAX_BODY_CHARS = 48000 // mirrors src/lib/support.js (raised 2026-11-08, handoff §4.1-E)
@@ -613,6 +616,16 @@ agentTopUp.href = '/guru'
 agentTopUp.hidden = true
 agentCard.appendChild(agentPick)
 agentCard.appendChild(agentTopUp)
+// The picker guard's hint chip (admin handoff 2026-12-26, the dead-air
+// fix): an unpicked TAB-1 send is never a silent no-op — this chip (and,
+// on send, the auto-scroll) points at the Guru cards. Never blocks send.
+const agentPickHint = el(
+  'p',
+  'support-agent-hint',
+  'Pick Sage or The Elder to get your answer — your question is saved to this chat.',
+)
+agentPickHint.hidden = true
+agentCard.appendChild(agentPickHint)
 // Unsigned visitors on TAB 1 (§2.3): a real path, not a silent no-op —
 // agent turns bill the GURU balance; /account is the exclusive sign-in
 // surface (r.58/67).
@@ -913,11 +926,17 @@ function renderMessage(msg: SupportMessage) {
       guruHead(author, msg.guru?.name ?? (author === 'sage' ? 'Sage' : author === 'hazel' ? 'Hazel' : 'The Elder')),
     )
   }
+  // The api's dead-air nudge (admin handoff 2026-12-26): a SYSTEM row —
+  // the distinct system styling, no avatar, no agent-name attribution —
+  // carrying the Sage/Elder pick buttons in its choices.
+  if (author === 'system') row.classList.add('support-msg-nudge')
   const bubble = el('div', 'support-msg-body', msg.body)
   row.appendChild(bubble)
   // The clickable choices ride under the agent's answer (owner order
-  // 2026-12-23) — before the failed-note/receipt/time rows.
-  if (author === 'sage' || author === 'elder' || author === 'hazel') {
+  // 2026-12-23) — before the failed-note/receipt/time rows. System rows
+  // carry them too (the nudge's pick buttons — shape-gated, not
+  // sender-gated, per v2 §2).
+  if (author === 'sage' || author === 'elder' || author === 'hazel' || author === 'system') {
     renderChoices(row, msg)
   }
   // Failed Guru turn: apology + free retry + human-path offer; failed paid
@@ -1065,6 +1084,7 @@ function syncAgentSendLabel() {
 function selectAgent(agent: 'sage' | 'elder' | 'hazel') {
   if (agentBusy || pendingGuru !== null) return
   agentPicked = agent
+  agentPickHint.hidden = true // the guard's job is done once a pick lands
   sageCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'sage')
   elderCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'elder')
   hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'hazel')
@@ -1097,12 +1117,13 @@ function refreshAgentPick() {
   elderCardBtn.hidden = automated
   sageCardBtn.disabled = pendingGuru !== null
   elderCardBtn.disabled = pendingGuru !== null
-  // The Send button gates on: a picked Guru, a typed question, a live
-  // thread state, and no busy turn.
+  // The Send button gates on: a typed question, a live thread state,
+  // and no busy turn. An UNPICKED send is legal (the dead-air fix,
+  // 2026-12-26): the message posts and the picker guard fires — the
+  // pick is the affordance, never the blocker.
   agentSendBtn.disabled =
     conversationStatus === 'closed' ||
     agentBusy ||
-    agentPicked === null ||
     agentInput.value.trim() === '' ||
     pendingGuru !== null
   if (session && agentBalanceZero && !automated) {
@@ -1837,6 +1858,95 @@ async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
   }
 }
 
+// The picker guard (admin handoff 2026-12-26): onSend scrolls the Guru
+// cards into view; the typing arm shows the chip alone — never a
+// keystroke scroll-jack mid-compose.
+function showAgentPickHint(onSend: boolean) {
+  agentPickHint.hidden = false
+  if (onSend) agentPickRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+}
+
+// The unpicked TAB-1 send (admin handoff 2026-12-26, the dead-air fix):
+// the typed question posts to the thread (agent_lane: true — the api's
+// system nudge answers it server-side with the Sage/Elder pick buttons)
+// and the guard fires. NEVER a silent no-op, NEVER a turn without a pick.
+async function sendAgentUnpicked() {
+  if (agentBusy) return
+  const body = agentInput.value.trim()
+  if (!body) return
+  agentBusy = true
+  showAgentPickHint(true)
+  agentCancelNote.hidden = true
+  agentPickError.hidden = true
+  let createdFreshThread = false
+  try {
+    if (!session) {
+      try {
+        // Always anonymous realtime — identical to the picked-lane create;
+        // agentLane keeps the free Hazel auto-responder off this lane
+        // (owner ruling 2026-12-23) so the GURU nudge owns the silence.
+        const data = await unwrap(
+          createSupportConversation({
+            mode: 'realtime',
+            body,
+            email: undefined,
+            accountNumber: undefined,
+            agentLane: true,
+          }),
+        )
+        session = { id: String(data.conversation_id), token: String(data.token) }
+        saveSession(session)
+        threadUpsert(session.id, session.token, deriveThreadTitle(body))
+        syncCodeRow()
+        pill.hidden = true
+        try {
+          localStorage.setItem(PILL_KEY, '1')
+        } catch {
+          // storage unavailable — pill reappears next load, harmless
+        }
+        window.rmaEvent?.('support_start', { mode: 'realtime' })
+        agentTabCreated = true
+        createdFreshThread = true
+        agentInput.value = ''
+        staleNote.hidden = true
+      } catch (err) {
+        // Creation mirrors askAgent's error mapping — same notes, same tone.
+        const code = (err as { code?: string }).code ?? ''
+        if (code === '503' || code === 'support_not_configured') {
+          downNote.hidden = false
+        } else if (code === '429') {
+          rateNote.hidden = false
+          setTimeout(() => {
+            rateNote.hidden = true
+          }, 15000)
+        } else {
+          agentPickError.textContent = (err as Error).message || 'Could not send — try again.'
+          agentPickError.hidden = false
+        }
+        return
+      }
+    } else {
+      await unwrap(
+        postSupportMessage({ conversationId: session.id, token: session.token, body, agentLane: true }),
+      )
+      agentInput.value = ''
+    }
+    await poll(lastMessageId || undefined) // renders the question; the api nudge lands server-side
+    schedulePoll()
+    // A0 rides LAST on a fresh thread — askAgent's order exactly: the
+    // full poll WIPES the thread before re-rendering history, so the
+    // save-code card must append after it.
+    if (createdFreshThread) showSaveCodeCard()
+  } catch (err) {
+    agentPickError.textContent = (err as Error).message || 'Could not send — try again.'
+    agentPickError.hidden = false
+    if (createdFreshThread) showAgentWentToTeamNote()
+  } finally {
+    agentBusy = false
+    refreshAgentPick()
+  }
+}
+
 // The signed-in account number from localStorage (r.67) — validated
 // against the 16-digit pattern; unreadable storage or an absent/garbled
 // value yields undefined and the backend answers 400 missing_account_number.
@@ -2226,7 +2336,10 @@ elderCardBtn.addEventListener('click', () => {
   selectAgent('elder')
 })
 agentSendBtn.addEventListener('click', () => {
+  // The dead-air fix (2026-12-26): unpicked sends post the question +
+  // fire the picker guard — the message always goes through.
   if (agentPicked) void askAgent(agentPicked)
+  else void sendAgentUnpicked()
 })
 agentTabBtn.addEventListener('click', () => {
   setTab('agent')
@@ -2280,12 +2393,16 @@ composerInput.addEventListener('input', () => {
 // The TAB-1 question toggles the Send button + picker states.
 agentInput.addEventListener('input', () => {
   refreshAgentPick()
+  // The picker guard's typing arm (admin handoff 2026-12-26): typing with
+  // no pick surfaces the hint chip — the send itself scrolls + posts.
+  if (signedIn && !agentPicked && agentInput.value.trim() !== '') showAgentPickHint(false)
 })
 agentInput.addEventListener('keydown', (e) => {
   // Chat convention: Enter sends, Shift+Enter inserts a newline.
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
     if (agentPicked && !agentSendBtn.disabled) void askAgent(agentPicked)
+    else if (!agentPicked && !agentSendBtn.disabled) void sendAgentUnpicked()
   }
 })
 composerInput.addEventListener('keydown', (e) => {
