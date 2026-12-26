@@ -145,6 +145,21 @@ const home: typeof en = {
     'Root My Android está hecho para que lo maneje software, no solo para que lo visite gente. Una API REST pública y un servidor de Model Context Protocol (MCP) exponen cuentas, el catálogo de planes, el pago con cripto, el estado de pagos y el soporte humano — sin clave de API, sin registro — no se exige correo ni identidad de registro convencional.',
   agentsGuide: 'Lee la guía de agentes',
   agentsMcp: 'Abre el catálogo de herramientas /mcp',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: '¿Atascado? Pregunta a un Resident Guru',
+  gurusP1: 'Sage y The Elder son nuestros Resident Gurus — asistentes de IA reales que responden tus preguntas de Android directamente en el chat, paso a paso. Cada respuesta se cobra desde tu energía GURU al precio que ves antes de enviar — pago por uso, prepagado, sin renovación automática.',
+  gurusP2: 'Las preguntas de rooteo están cubiertas: con cualquier plan activo, los Gurus te guían por el rooteo y el un-rooteo por $0.00. Y los carriles gratuitos siguen gratis: Hazel, nuestra atención al cliente, el soporte humano, el escaneo y cada guía.',
+  gurusMeet: 'Conoce a los Gurus',
+  gurusEnergy: 'Recarga energía GURU',
+  gurusRewardsBefore: '¿Amigos con Android? ',
+  gurusRewardsLink: 'Invítalos y gana crédito GURU',
+  gurusRewardsAfter: ' — crédito real por cada hito, directo a tu saldo.',
+  gurusImgAlt: 'El robot de Root My Android sostiene en alto un rayo brillante — el símbolo de la energía GURU',
+
 }
 
 export default home

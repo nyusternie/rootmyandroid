@@ -146,6 +146,21 @@ const home = {
     'Root My Android is built to be driven by software, not just visited by people. A public REST API and a Model Context Protocol (MCP) server expose accounts, the plan catalog, crypto checkout, payment status, and support messaging — no API key, no registration — no email or conventional signup identity is required.',
   agentsGuide: 'Read the agent guide',
   agentsMcp: 'Open the /mcp tool catalog',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: 'Stuck? Ask a Resident Guru',
+  gurusP1: 'Sage and The Elder are our Resident Gurus — real AI assistants that answer your Android questions right in the chat, step by step. Every turn is billed from your GURU energy at a price you see before you send — pay-per-use, prepaid, never auto-renewed.',
+  gurusP2: 'Rooting questions are covered: on any active plan, the Gurus walk you through rooting and un-rooting for $0.00. And the free lanes stay free — Hazel, our customer-care assistant, human support, the scan, and every guide.',
+  gurusMeet: 'Meet the Gurus',
+  gurusEnergy: 'Top up GURU energy',
+  gurusRewardsBefore: 'Friends on Android? ',
+  gurusRewardsLink: 'Invite them and earn GURU credit',
+  gurusRewardsAfter: ' — real credit for every milestone, paid into your balance.',
+  gurusImgAlt: 'The Root My Android robot holding a glowing lightning bolt aloft — the GURU energy symbol',
+
 }
 
 export default home

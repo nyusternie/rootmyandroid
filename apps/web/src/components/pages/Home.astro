@@ -278,6 +278,44 @@ const faqSchema = {
     </div>
   </section>
 
+  {/* The Resident Gurus, pay-per-use framing (owner ruling 2026-12-26,
+      the marketing review): NEVER "free" — Sage + The Elder bill GURU
+      energy per turn at a price shown before sending; the free lanes
+      (Hazel, human support, the scan, the guides) stay named free; rooting
+      is covered $0.00 on any active plan. Art = the existing /guru canon
+      hero (media origin) — the new-section custom-media law satisfied with
+      commissioned art already in the library. The rewards line surfaces the
+      referral credit (ruling: free GURU credit for invites). */}
+  <section class="container product-section pt-10 pb-4">
+    <div class="feature-row grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div class="feature-copy">
+        <h2>{d.home.gurusH2}</h2>
+        <p class="muted">
+          {d.home.gurusP1}
+        </p>
+        <p class="muted">
+          {d.home.gurusP2}
+        </p>
+        <div class="row">
+          <a class="btn btn-primary" href={lp(locale, '/resident-gurus')}>{d.home.gurusMeet}</a>
+          <a class="btn" href={lp(locale, '/guru')}>{d.home.gurusEnergy}</a>
+        </div>
+        <p class="muted mt-6 mb-0">
+          {d.home.gurusRewardsBefore}<a href={lp(locale, '/rewards')}>{d.home.gurusRewardsLink}</a>{d.home.gurusRewardsAfter}
+        </p>
+      </div>
+      <div class="feature-art reveal">
+        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          src="https://media.rootmyandroid.com/img/brand/guru-hero.webp"
+          alt={d.home.gurusImgAlt}
+          width="640"
+          height="640"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
   <section class="container faq-section pt-10 pb-4">
     <h2>{d.home.faqH2}</h2>
     {d.home.faqItems.map((f) => (

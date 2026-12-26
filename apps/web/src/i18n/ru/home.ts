@@ -141,6 +141,21 @@ const home: typeof en = {
     'Root My Android создан, чтобы им управляло ПО, а не только чтобы его посещали люди. Публичный REST API и сервер Model Context Protocol (MCP) открывают аккаунты, каталог планов, оплату криптовалютой, статус платежа и поддержку живого человека — без API-ключа, без регистрации — email или обычная учётная запись не требуются.',
   agentsGuide: 'Читать гайд для агентов',
   agentsMcp: 'Открыть каталог инструментов /mcp',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: 'Застряли? Спросите Resident Guru',
+  gurusP1: 'Sage и The Elder — наши Resident Gurus — настоящие ИИ-ассистенты, которые отвечают на ваши вопросы по Android прямо в чате, шаг за шагом. Каждый ответ списывается с вашей GURU-энергии по цене, которую вы видите до отправки — оплата за использование, предоплачено, без автопродления.',
+  gurusP2: 'Вопросы по рутированию покрыты: с любым активным планом Gurus проведут вас по рутированию и снятию root за $0.00. А бесплатные каналы остаются бесплатными — Hazel, наш ассистент поддержки, живые специалисты, скан и каждый гайд.',
+  gurusMeet: 'Познакомьтесь с Guru',
+  gurusEnergy: 'Пополнить GURU-энергию',
+  gurusRewardsBefore: 'Друзья с Android? ',
+  gurusRewardsLink: 'Пригласите их и получайте GURU-кредит',
+  gurusRewardsAfter: ' — реальный кредит за каждую веху, сразу на баланс.',
+  gurusImgAlt: 'Робот Root My Android держит светящуюся молнию — символ GURU-энергии',
+
 }
 
 export default home

@@ -134,6 +134,21 @@ const home: typeof en = {
     'Root My Android 天生就是为软件驱动而设计的，而不仅仅是供人访问。公开的 REST API 和 Model Context Protocol（MCP）服务器开放了账户、套餐目录、加密货币结账、支付状态和人工支持——无需 API 密钥、无需注册——也不需要邮箱或传统的注册身份。',
   agentsGuide: '阅读 agent 指南',
   agentsMcp: '打开 /mcp 工具目录',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: '卡住了？问问常驻 Guru',
+  gurusP1: 'Sage 和 The Elder 是我们的常驻 Guru——真正的 AI 助手，在聊天中一步步解答你的 Android 问题。每一轮都从你的 GURU 能量中扣费，发送前就能看到价格——按次付费、预付充值、绝不自动续费。',
+  gurusP2: 'Rooting 问题由套餐承担：任何有效套餐下，Gurus 全程指导你 root 与 un-root，$0.00。免费通道依旧免费——Hazel 客服助手、真人支持、扫描和每一篇指南。',
+  gurusMeet: '认识 Gurus',
+  gurusEnergy: '充值 GURU 能量',
+  gurusRewardsBefore: '有用 Android 的朋友？',
+  gurusRewardsLink: '邀请他们，赚取 GURU 余额',
+  gurusRewardsAfter: '——每个里程碑都有真实余额进账。',
+  gurusImgAlt: 'Root My Android 机器人高举闪电——GURU 能量的象征',
+
 }
 
 export default home

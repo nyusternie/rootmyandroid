@@ -140,6 +140,21 @@ const home: typeof en = {
     'Root My Android는 사람이 방문하는 것뿐만 아니라 소프트웨어가 구동하도록 설계되었습니다. 공개 REST API와 Model Context Protocol (MCP) 서버가 계정, 요금제 카탈로그, 암호화폐 결제, 결제 상태, 그리고 인간 지원을 제공합니다 — API 키 불필요, 가입 불필요 — 이메일이나 일반적인 가입 신원 정보도 필요하지 않습니다.',
   agentsGuide: '에이전트 가이드 읽기',
   agentsMcp: '/mcp 도구 카탈로그 열기',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: '막힐 때? 레지덴트 Guru에게 물어보세요',
+  gurusP1: 'Sage와 The Elder는 우리의 레지덴트 Guru입니다 — 실제 AI 어시스턴트가 채팅에서 안드로이드 질문에 단계별로 답합니다. 모든 응답은 GURU 에너지에서 차감되며, 보내기 전에 가격이 보입니다 — 사용한 만큼만, 선불, 자동 갱신 없음.',
+  gurusP2: '루팅 질문은 플랜에 포함됩니다: 활성 플랜이 있다면 Guru가 루팅과 언룠팅을 $0.00에 안내합니다. 무료 경로도 그대로 무료 — 고객 지원 어시스턴트 Hazel, 인간 지원, 스캔, 모든 가이드.',
+  gurusMeet: 'Guru 만나보기',
+  gurusEnergy: 'GURU 에너지 충전',
+  gurusRewardsBefore: '안드로이드 쓰는 친구가 있낔요? ',
+  gurusRewardsLink: '초대하고 GURU 크레딧을 받으세요',
+  gurusRewardsAfter: ' — 모든 마일스톤마다 진짜 크레딧이 잔앥에 듩니다.',
+  gurusImgAlt: 'Root My Android 로봇이 빛나는 번개를 들어 올리는 모습 — GURU 에너지의 상징',
+
 }
 
 export default home

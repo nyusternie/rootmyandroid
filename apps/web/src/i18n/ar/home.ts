@@ -144,6 +144,21 @@ const home: typeof en = {
     'بُني Root My Android ليقوده البرمجيات لا ليزوره البشر وحدهم. واجهة REST عامة وخادم Model Context Protocol (MCP) يكشفان الحسابات، وكتالوج الخطط، والدفع بالعملات الرقمية، وحالة المدفوعات، والدعم البشري — بلا مفتاح API وبلا تسجيل — لا يُطلب بريد ولا هوية تسجيل تقليدية.',
   agentsGuide: 'اقرأ دليل الوكلاء',
   agentsMcp: 'افتح فهرس أدوات /mcp',
+  // The Resident Gurus, pay-per-use (owner ruling 2026-12-26, the
+  // marketing review): NEVER called free — Sage + The Elder bill GURU
+  // energy per turn; the free lanes (Hazel, human support, scan, guides)
+  // stay named free; rooting covered $0.00 on any active plan. The
+  // rewards line surfaces the referral credit (ruling: free GURU credit).
+  gurusH2: 'علقت؟ اسأل Resident Guru',
+  gurusP1: 'Sage وThe Elder هما الـ Resident Gurus لدينا — مساعدو ذكاء اصطناعي حقيقيون يجيبون عن أسئلتك حول أندرويد في المحادثة نفسها، خطوة بخطوة. كل رد يُحاسب من طاقة GURU لديك وبسعر تراه قبل الإرسال — دفع حسب الاستخدام، مسبقًا، دون تجديد تلقائي.',
+  gurusP2: 'أسئلة الروت مشمولة: مع أي خطة نشطة، يرشدك الـ Gurus عبر الروت وإلغائه مقابل $0.00. والمسارات المجانية تبقى مجانية — هازل مساعدة خدمة العملاء، والدعم البشري، والفحص، وكل دليل.',
+  gurusMeet: 'تعرّف على الـ Gurus',
+  gurusEnergy: 'اشحن طاقة GURU',
+  gurusRewardsBefore: 'لديك أصدقاء على أندرويد؟ ',
+  gurusRewardsLink: 'ادعهم واكسب رصيد GURU',
+  gurusRewardsAfter: ' — رصيد حقيقي عن كل محطة، يضاف مباشرة إلى رصيدك.',
+  gurusImgAlt: 'روبوت Root My Android يرفع برقًا متوهجًا — رمز طاقة GURU',
+
 }
 
 export default home
