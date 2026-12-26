@@ -1,0 +1,1 @@
+Corregido el botón Herramientas → Instalar Rootz: la app Rootz ahora está firmada con nuestra clave oficial de lanzamiento y la verificación de instalación la acepta de nuevo. Si ya tenías Rootz instalado de antes de esta corrección, desinstálalo una vez, instala la nueva versión y vuelve a emparejarla con tu cuenta — tu cuenta, tus planes y tu saldo no cambian.

@@ -1,0 +1,1 @@
+Fixed the Tools → Install Rootz button: the Rootz app is now signed with our official release key, and the install verification accepts it again. If you already installed Rootz before this fix, uninstall it once, install it fresh, and re-pair it with your account — your account, plans, and balance are untouched.
