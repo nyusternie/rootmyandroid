@@ -98,7 +98,7 @@ export default defineConfig({
   // locale URL (no soft-redirects; hreflang mirrors reality).
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'zh', 'ru', 'ko', 'es', 'ar'],
+    locales: ['en', 'zh', 'ru', 'ko', 'es', 'ar', 'de'],
     routing: { prefixDefaultLocale: false },
   },
 })

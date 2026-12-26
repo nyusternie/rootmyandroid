@@ -272,8 +272,9 @@ hazel}.webp.
 **UI/UX laws (sitewide):**
 - NEW-SECTION LAW (owner order 2026-12-26): EVERY new page section
   ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections. The art
-  lands through the media pipeline + brand canon (media repo renders;
-  this repo carries URLs).
+  lands through the MEDIA team (they generate what the web lane needs;
+  owner ruling 2026-12-26), published at media.rootmyandroid.com — this
+  repo carries URLs only.
 - Spacing standard: section boundaries mb-6+; global .panel + .panel
   fallback 1.5rem; the grid exemptions stay. Port a panel = port its
   SPACING TOKENS.
@@ -942,7 +943,19 @@ a stale head).
   (10) social proof: real X posts + F-Droid reviews MAY be quoted with
   visible source attribution (never invented, never unsourced); (11) the
   Rootz page makeover is a LIVE ITERATION (build → owner review →
-  refine), starting today — aggression decided per pass, not upfront.
+  refine), starting today — aggression decided per pass, not upfront;
+  (12) DEDICATED PAGES FOR THE MOST POPULAR DEVICES (owner idea,
+  2026-12-26): Xiaomi/HyperOS named — enrich the top device URLs with
+  hand-written dedicated content + custom art, OS-family landing pages
+  (HyperOS first), full sitemap + sitewide interlinks; build order from
+  measured demand (analytics re-read 2027-01-07 + GSC); (13) THE SEO
+  MISSION: "our SEO better than anyone else" — analyze the analytics
+  and act accordingly (GSC is owner-gated: the owner's Search Console
+  property + token, then the admin lane places the DNS TXT); (14)
+  WEB + MOBILE LOCALE LOCKSTEP: both platforms carry the SAME supported
+  locale set — the app (en/es/ar today) gains de + zh + ru + ko to
+  match the web set (585 keys each, typed `typeof en`, jest locale
+  gates extended, riding the app release train).
 - Standing queue: Guardian Phase 2 (messages any-Guardian, calls PRO —
   waits on the api read rails; the consent READ route asked) · api P1
   relay strike-ban (awaiting owner GO) · scan→widget handshake · GSC

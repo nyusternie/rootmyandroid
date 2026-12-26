@@ -75,6 +75,17 @@ import arRewards from './ar/rewards'
 import arUpgrade from './ar/upgrade'
 import arPay from './ar/pay'
 import arGuru from './ar/guru'
+import deCommon from './de/common'
+import deHome from './de/home'
+import dePricing from './de/pricing'
+import deGuardian from './de/guardian'
+import deRootz from './de/rootz'
+import deDownload from './de/download'
+import deAccount from './de/account'
+import deRewards from './de/rewards'
+import deUpgrade from './de/upgrade'
+import dePay from './de/pay'
+import deGuru from './de/guru'
 
 // es + ar registered 2026-12-22 (owner order: the app gained es/ar on
 // 2026-12-21 — "the [web] selection still only shows 4"). es = generic
@@ -82,7 +93,12 @@ import arGuru from './ar/guru'
 // digits — the same per-locale rulings as the app dictionaries
 // (apps/android/i18n). ar is the FIRST RTL web locale (Base.astro sets
 // dir="rtl" on <html> for it).
-export const LOCALES = ['en', 'zh', 'ru', 'ko', 'es', 'ar'] as const
+// de registered 2026-12-26 (owner order: "if we DO NOT already have DE
+// localization, that MUST BE CORRECTED IMMEDIATELY" — the measured top
+// locale gap from the admin analytics review, machine best-effort per
+// the no-native-review ruling, typed `typeof en`, informal du — the
+// power-user register, mirroring the es-tú precedent).
+export const LOCALES = ['en', 'zh', 'ru', 'ko', 'es', 'ar', 'de'] as const
 export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'en'
 
@@ -94,6 +110,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   ko: '한국어',
   es: 'Español',
   ar: 'العربية',
+  de: 'Deutsch',
 }
 
 // Flag emoji per locale — display-only, used by the language-switcher
@@ -107,6 +124,7 @@ export const LOCALE_FLAGS: Record<Locale, string> = {
   ko: '🇰🇷',
   es: '🇪🇸',
   ar: '🇸🇦',
+  de: '🇩🇪',
 }
 
 // Open Graph locale codes (og:locale uses the language_TERRITORY form).
@@ -117,6 +135,7 @@ export const OG_LOCALES: Record<Locale, string> = {
   ko: 'ko_KR',
   es: 'es_ES',
   ar: 'ar_AR',
+  de: 'de_DE',
 }
 
 // Default-locale paths ('/' = homepage; no trailing slash) that exist in
@@ -136,6 +155,7 @@ const DICTS = {
   ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, rewards: koRewards, upgrade: koUpgrade, pay: koPay, guru: koGuru },
   es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, rewards: esRewards, upgrade: esUpgrade, pay: esPay, guru: esGuru },
   ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, rewards: arRewards, upgrade: arUpgrade, pay: arPay, guru: arGuru },
+  de: { common: deCommon, home: deHome, pricing: dePricing, guardian: deGuardian, rootz: deRootz, download: deDownload, account: deAccount, rewards: deRewards, upgrade: deUpgrade, pay: dePay, guru: deGuru },
 }
 
 export function localeOf(currentLocale: string | undefined): Locale {
