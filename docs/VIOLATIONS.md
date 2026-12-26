@@ -591,3 +591,51 @@ populated stage folds the staged diff into the amended commit. When
 two orders interleave in one tree, either split by hunks first or
 accept + record the single-commit shape in the message (what was
 done here); never let a staged file ride an amend silently.
+
+## (l) 2026-12-26 — an invented gradle task name shipped to CI: `testFdroidReleaseUnitTest` does not exist
+
+**Claimed:** the workflow edit added
+`./gradlew testFdroidReleaseUnitTest …` as the CI gate for the new
+ProcessRunnerTest pin — the task name written from AGP convention,
+not verified against the actual project.
+
+**True:** this project's AGP registers DEBUG unit-test tasks only
+(`testFdroidDebugUnitTest` + `testAppstoreDebugUnitTest` exist; zero
+`*ReleaseUnitTest` tasks). The android.yml dispatch failed on the
+configuration error ("Task 'testFdroidReleaseUnitTest' not found"),
+burning a full runner build window.
+
+**Gate:** never write a gradle task name into a workflow from
+convention. The runner is directly reachable
+(`ssh apecsdev-namecheap`; checkout at
+/opt/actions-runner/_work/rootmyandroid/rootmyandroid; run
+`./gradlew :app:tasks --all` with JAVA_HOME from
+/opt/actions-runner/_work/_tool/Java_Temurin-Hotspot_jdk/… and
+ANDROID_HOME=/opt/android-sdk) — the real task list answers in about a
+minute. Verified that way in the fix pass; the re-dispatch went green
+first try.
+
+## (m) 2026-12-26 — the guided-install tests shipped with the 1s default waitFor — a repeat of the known box-load flake class
+
+**Claimed:** the new support.test.ts guided-install tests were
+"green" — locally (436/436 ×3) and in file-runs.
+
+**True:** the webhost VM full-suite load pushed the create POST past
+vi.waitFor's DEFAULT 1s timeout — two consecutive Web CI reds (the
+flake only reproduces in the FULL suite on the box, exactly the
+known e2e-testTimeout class). A second defect in the same tests: the
+re-seed test waited on the COMPOSER clearing as its settle marker,
+but the composer clears BEFORE the poll completes — the stuck-again
+tap could still land mid-send and the sending guard correctly drops
+it. Fixed: all four waits carry the file's own `{ timeout: 20000 }`
+convention; the settle marker is the SAVE-CODE CARD (rendered at the
+end of the create branch); proven by the box full-suite 436/436
+before pushing.
+
+**Gate (a repeat — the 2026-12-21 DOM-test law already said "polls
+are made deterministic; the file's explicit-timeout idiom exists"):
+every new wire-wait in a suite-tested script takes the explicit
+timeout from day one, and the settle marker must be an END-of-turn
+observable, not a mid-turn one. The proof for any timing-sensitive
+test is the BOX FULL SUITE (ssh apecsdev, the runner's own checkout
++ vitest), not the workstation's.**

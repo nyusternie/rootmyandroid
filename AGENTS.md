@@ -2202,6 +2202,78 @@ five real ts(2352) errors).
   classifyStartup class (the install-tracking handoff) — not ours.
 - The desktop auto-install rider stays HELD (an offer, not spec'd).
 
+### THE v26.12.25 RELEASE — CUT + LIVE (the admin directive 34997e2
+### executed; owner order verbatim: 'let's cut a new version
+### v26.12.25 with the FIXES so many users are waiting for')
+
+**Tag `v26.12.25` @ `acf2b95` — published 2026-12-26T02:14Z, BOTH APK
+assets (appstore 14,461,622 B + fdroid 14,461,650 B), LIVE on
+`releases/latest` — the trigger for the api STATE-2 flip + the owner's
+Vito reply + the admin fire-watch.** Master chain:
+`c26b415` (the release commit) → `a339259` (the CI task fix) →
+`acf2b95` (the test hardening).
+
+1. **THE PIPE-DEADLOCK FIX** (ProcessRunner.kt, new file): runCommand
+   drains stdout AND stderr on daemon reader threads WHILE waitFor
+   runs — the old read-after-wait shape let a >64 KB getprop dump
+   block the pipe, so the process could never exit and the scan burned
+   the whole timeout ('timeout after 5000ms' — the ONE mechanism behind
+   Vito's 12T Pro, the Android 16/17 telemetry rows, redfin's clean
+   byte-identical no-repro, and the original December F-Droid
+   all-unknown saga). CmdOutcome's wire classification (timeout /
+   exception / empty → getpropError) is byte-identical; the jest pins
+   pass untouched. ScanModule delegates; the design doc lives in the
+   admin repo (HANDOFF-2026-12-25-app-scan-pipe-deadlock.md).
+2. **THE REGRESSION PIN RUNS IN CI**: ProcessRunnerTest (the FIRST JVM
+   unit-test source set — junit:junit:4.13.2 exact-pinned) pushes a
+   synthetic 200 KB emitter ('yes | head -c 200000') through the real
+   runCommand — deadlocks pre-fix, clean post-fix — plus the three
+   classified-failure pins. android.yml runs `testFdroidDebugUnitTest`
+   BEFORE the assembles. **TASK-NAME LAW (VIOLATIONS (l)): this
+   project's AGP registers DEBUG unit-test tasks ONLY —
+   `testFdroidReleaseUnitTest` does NOT exist; verify gradle task
+   names on the runner (`ssh apecsdev-namecheap`, JAVA_HOME from
+   `/opt/actions-runner/_work/_tool/…`, ANDROID_HOME=/opt/android-sdk,
+   `./gradlew :app:tasks --all`) before writing them into a workflow.**
+3. **app_first_open** (App.tsx): the 'first' startup class records the
+   beacon — installs are countable the moment users run this build
+   (the fire-watch chain download(src) → hazel_install_guide →
+   app_first_open).
+4. Carries the Rootz LITE display-catalog row (77cfdf9) + everything
+   in master; versionCode 20261225 (YYYYMMDD); en-US/es-ES changelogs.
+5. **THE WEB-FLAKE FIX ON THE WAY** (`acf2b95`): the new
+   guided-install tests shipped with vi.waitFor's DEFAULT 1s timeout
+   and flaked red on the webhost VM twice (the box full-suite repro
+   discipline: file-run passes, full-suite fails → fix → box full-suite
+   436/436 proof → CI green). All four waits carry the file's
+   `{ timeout: 20000 }` convention now; the re-seed test settles on
+   the SAVE-CODE CARD (rendered at the end of the create branch)
+   before the stuck-again tap — composer-clear was a WEAK marker (it
+   clears BEFORE the poll, so the tap could still land mid-send and
+   the sending guard correctly drops it). **LAW (repeat, VIOLATIONS
+   (m)): every new wire-wait in a suite-tested script takes the
+   explicit timeout from day one — the 1s default is a CI-red you
+   ship baked-in.**
+6. **redfin smoke: PENDING — the phone is not attached** (`adb
+   devices` empty). The mechanism is machine-proven in CI (the pin
+   runs the real runCommand); the smoke (install → scan → real values)
+   is a 5-minute run the moment the device is attached — the owner's
+   window.
+7. **F-Droid: THE BOT IS THE DELIVERY (owner re-confirmed 2026-12-26;
+   linsui's own ruling). NOTHING from us but the tag — which is cut.**
+   Live state at the cut: upstream recipe carries entries through
+   26.12.24 (CurrentVersion 26.12.24, bot commit d4c0682399); 26.12.25
+   awaits the bot's ~daily pass; the live index still serves 26.12.19
+   (last deploy 2026-12-23T17:56Z — cadence 43-95h, median ~57h, so a
+   deploy is due; it will publish at most 26.12.24). The 26.12.3
+   precedent: ~3.4 days append→index. The victims get the fix TODAY
+   only via the GitHub release (releases/latest = v26.12.25) — the
+   Vito reply + Hazel's STATE-2 script route them there, NOT to
+   'wait for F-Droid'. Watch: the bot append on upstream master → the
+   buildserver compare → the index tripwire
+   (com.rootmyandroid_20261225.apk 404→200;
+   `node apps/android/tools/check-fdroid-public.mjs`).
+
 ### The queue (standing)
 
 The AGENTS PART 4 queue minus the shipped: kernels og-card (media

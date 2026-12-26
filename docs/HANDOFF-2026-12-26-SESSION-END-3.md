@@ -70,3 +70,42 @@ all standing from AGENTS.
   burn minutes under load.
 - The workspace suite grew: analytics +1 (cross-origin/src),
   support +3 (the seeding), scan +1 (the chip) — 436 total.
+
+---
+
+## SEGMENT 2 (same day, the release cut) — v26.12.25 LIVE; see the AGENTS PART 5 release block for the standing record
+
+The admin directive 34997e2 (owner order verbatim: "let's cut a new
+version v26.12.25 with the FIXES so many users are waiting for")
+executed end-to-end:
+
+- **Tag `v26.12.25` @ `acf2b95`**, published 2026-12-26T02:14Z, both
+  APK assets, LIVE on releases/latest. Master chain: c26b415 →
+  a339259 → acf2b95.
+- **The pipe-deadlock fix** (ProcessRunner.kt — drain both streams on
+  reader threads while waitFor runs) + **the CI regression pin**
+  (ProcessRunnerTest, the first JVM unit-test source set;
+  testFdroidDebugUnitTest gates the assembles in android.yml) +
+  **app_first_open** (App.tsx) + the Rootz LITE row + all of master,
+  versionCode 20261225.
+- The chain the release unblocks (other lanes, triggered as of the
+  publish): the api STATE-2 script flip (Hazel: "already found and
+  fixed — grab the latest release"), the owner's Vito reply (his gate
+  resolves), the admin fire-watch (installs become countable).
+- **Web CI:** two reds on the way, both mine, both fixed + proven —
+  the invented `testFdroidReleaseUnitTest` task name (VIOLATIONS (l);
+  the real task list is one ssh command away) and the guided-install
+  tests' 1s-default waitFor + weak composer-clear settle marker
+  (VIOLATIONS (m); fixed with the 20000 convention + the save-code
+  settle marker; box full-suite 436/436 before push).
+- **redfin smoke: PENDING** — the phone is not attached to this
+  host; 5-minute run (install → scan → real values) when it is.
+- **F-Droid: the bot is the delivery** (owner re-confirmed; linsui's
+  own ruling — no MR, ever; the tag alone). Live state at the cut:
+  recipe at 26.12.24 (CurrentVersion 26.12.24), the bot's ~daily pass
+  will append 25; the index serves 26.12.19 (deploy due by cadence);
+  the 26.12.3 precedent says ~3.4 days append→index. The victims get
+  the fix TODAY via the GitHub release only — route them there.
+- **Next watch:** the bot append (upstream master
+  metadata/com.rootmyandroid.yml), then the index tripwire
+  (com.rootmyandroid_20261225.apk 404→200; check-fdroid-public.mjs).
