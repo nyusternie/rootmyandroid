@@ -107,6 +107,17 @@ executed end-to-end:
   will append 25; the index serves 26.12.19 (deploy due by cadence);
   the 26.12.3 precedent says ~3.4 days append→index. The victims get
   the fix TODAY via the GitHub release only — route them there.
+- **SEGMENT 4 (the social order + the pricing FAQ, `13be651` +
+  `fe4857e`)**: Discord + X = the two social media centers everywhere
+  (footer ×6 + sameAs + llms.txt Community section; the /scan Telegram
+  share button removed — TELEGRAM BANNED); the release-train riders
+  (app About + fastlane) queued. The /pricing FAQ per the admin
+  handoff: seven ruled answers ×6 locales + FAQPage schema from the
+  same array + 9 test pins; their refund flag was STALE (the 12-23
+  ruling) — correction in
+  docs/HANDOFF-REPLY-2026-12-26-pricing-faq.md. OPEN for the owner:
+  the lapse clock-start semantics + FAQ reuse on the other buy
+  surfaces.
 - **SEGMENT 3 (the gurus-choice web half, `150fd04`)**: the
   flagged money item (9 Hazel INTENT:gurus asks, zero switches —
   the client type never carried kind 'guru') CLOSED: renderChoices

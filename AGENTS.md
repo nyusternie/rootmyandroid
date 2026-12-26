@@ -2326,6 +2326,48 @@ Vito reply + the admin fire-watch.** Master chain:
   gurus-choice ask was correctly kept OFF their handoff (their half
   shipped in choices.js) — the web half closed it here.
 
+### THE TWO SOCIAL MEDIA CENTERS + THE PRICING FAQ — SHIPPED +
+### LIVE (`13be651` + `fe4857e`, both CI-green + deployed +
+### live-verified; the /scan Telegram share button REMOVED in the same
+### push)
+
+- **THE SOCIAL ORDER (owner, 2026-12-26): Discord
+  (discord.gg/deMmHtTJ8t) + X (x.com/RootMyAndroid_) are the TWO
+  social media centers. TELEGRAM IS BANNED** (owner note: no Telegram
+  for anything at this time — the /scan share row's Telegram button
+  was removed; X/Reddit/WhatsApp remain; the ban is recorded in the
+  scan.astro comment + here). Shipped: the footer-bottom Discord link
+  beside X (every page ×6 locales — the simple-icons glyph inlined via
+  the live-CDN fetch pattern, brand-name label 'Discord'
+  untranslated), the Organization sameAs gains the invite, llms.txt
+  carries a Community section (both centers, agent-facing). Live:
+  discord.gg ×2 on every page (footer + sameAs), the share row clean.
+  Base.astro was staged HUNK-SELECTIVELY — the other lane's in-flight
+  favicon work stays uncommitted in the tree (untouched).
+- **RELEASE-TRAIN RIDERS (queued, not shippable without a version
+  bump): the app's About panel + the fastlane listings should carry
+  the two centers** (es-ES fastlane has no char budget without
+  trimming — the release-train moment decides).
+- **THE PRICING FAQ (admin handoff
+  docs/HANDOFF-2026-12-26-web-pricing-faq.md, delivered in THEIR repo
+  at 69a55a8; our reply:
+  docs/HANDOFF-REPLY-2026-12-26-pricing-faq.md): the seven-question
+  money-moment FAQ on /pricing, ×6 locales, <details> under the plan
+  cards + footnote, the FAQPage JSON-LD from the SAME dict array that
+  renders (no drift).** Every answer ruled-sourced (r.46 free scans,
+  r.105/77/78 retention, r.120 dynamic minimums, the GURU no-packs +
+  peg, the LIVE 12-23 refund policy, r.43 no-discounts). 9 test pins
+  (src/i18n/pricing-faq.test.ts). **The admin lane's item-6 flag
+  ("no refund ruling exists") was STALE** — the 14-day PayPal-only
+  ruling shipped 12-23 + the guarantee badge was already on /pricing
+  (12-24); the correction is in the reply doc.
+- **OPEN FOR THE OWNER (2): (a) the post-lapse retention CLOCK-START
+  semantics** (does the 72h/365d clock start at expiry?) — the FAQ
+  deliberately omits it; a test pins the absence; one word ships the
+  refinement. **(b) Reuse**: the FAQ block can wire onto /rootz,
+  /guardian-angel, /guru (same array, one include) — the owner's word
+  decides.
+
 ### The queue (standing)
 
 The AGENTS PART 4 queue minus the shipped: kernels og-card (media
