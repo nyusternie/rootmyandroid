@@ -2128,13 +2128,16 @@ any web-lane part.
 ## SESSION STATE 2026-12-26 (post-compaction) — the no-plan ship
 ## + the flake FIX + 2x cards + the guided-install web half + HAZEL
 ## OUT of the pill/header + THE v26.12.25 RELEASE + THE GURUS-CHOICE
-## WEB HALF (read SESSION-END-3 first)
+## WEB HALF + THE TWO SOCIAL CENTERS + THE PRICING FAQ COMPONENT
+## (read SESSION-END-3 first)
 
-**Master HEAD: 281fc3b — everything below is CI-green + deployed +
+**Master HEAD: e8d0c52 — everything below is CI-green + deployed +
 live-verified.** (The release cut acf2b95 → the gurus-choice
 150fd04 — rerun-green after the api-lane collision, VIOLATIONS (n) —
-→ the docs pushes, CI-silent.) The full-coverage law now reads: the suite is
-436/436 (34 files); astro check is verified by its SUMMARY LINE
+→ the social-centers ship 13be651 + the pricing FAQ fe4857e → the
+component + OPTION A f3e0e3f → the docs passes, CI-silent.) The
+full-coverage law now reads: the suite is 447/447 (35 files — CI run
+51977082446); astro check is verified by its SUMMARY LINE
 ('- 0 errors') — NEVER by grepping colored per-line output
 (VIOLATIONS (j): the ANSI-blind grep false-passed twice and shipped
 five real ts(2352) errors).

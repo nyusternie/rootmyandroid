@@ -134,6 +134,19 @@ executed end-to-end:
   docs/HANDOFF-REPLY-2026-12-26-gurus-choice-web-half.md. The
   redfin smoke PASSED (admin lane ran it 02:30–02:40Z; record
   corrected in AGENTS).
+- **SEGMENT 5 — THE DAY CLOSE-OUT (docs pass, `e8d0c52`):** the full
+  ship chain — acf2b95 (the release) → 150fd04 (gurus-choice, the
+  money leak closed) → 13be651 (the TWO SOCIAL CENTERS everywhere +
+  the Telegram ban) → fe4857e (the pricing FAQ, both admin flags
+  handled: the refund flag STALE, the clock flag ruled OPTION A) →
+  f3e0e3f (PricingFaq.astro the component on all four buy surfaces +
+  the option-A answer ×6) → the docs passes. Suite 447/447 (35
+  files, CI 51977082446); every code push box-calm-gated ((n) held);
+  zero new VIOLATIONS (the component's short import path was caught
+  by astro check pre-push — the gate worked).
 - **Next watch:** the bot append (upstream master
   metadata/com.rootmyandroid.yml), then the index tripwire
   (com.rootmyandroid_20261225.apk 404→200; check-fdroid-public.mjs).
+- **Release-train riders queued:** the app About panel + the fastlane
+  listings carry the two social centers at the next version bump
+  (es-ES fastlane needs char-budget trimming).
