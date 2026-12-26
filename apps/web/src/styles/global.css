@@ -1071,6 +1071,12 @@ html[data-theme='light'] {
   .support-agent-pick-btn-active {
     @apply border-accent bg-accent/12;
   }
+  /* The picker-guard hint chip (the dead-air fix, 2026-12-26): surfaces
+     when the visitor types/sends on TAB 1 without a pick — action
+     affordance, never a blocker. */
+  .support-agent-hint {
+    @apply mx-auto mt-2 max-w-full rounded-full bg-accent/15 px-[0.75rem] py-[0.3rem] text-center text-[0.78rem] font-medium leading-snug text-ink;
+  }
 
   /* Tabs (r.57/68): signed-in visitors only — TAB 1 agent, TAB 2 human */
   .support-tabs {
