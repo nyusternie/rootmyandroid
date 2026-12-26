@@ -2203,7 +2203,8 @@ instability my timing shifts expose); the discipline lesson: the
 FIRST local "1 failed | 428 passed" after building the wave was the
 signal to stop, not "a flake, rerun".
 
-### THE UNCOMMITTED SHIP IN THE TREE (finish it first next session)
+### THE NO-PRESELECTED-PLAN SHIP — SHIPPED + LIVE (34abe17 + cd2d216
+### + 3169493, CI green; the flake FIXED in the same wave)
 
 **Owner order: NO PRE-SELECTED PLAN + THE FULL-SCREEN MODAL**
 (verbatim: "I'M ALSO VERY UNCOMFORTABLE HAVING ANY PLAN
@@ -2226,13 +2227,25 @@ PLAN, THEY MUST RECEIVE OUR FULL SCREEN MODAL WITH CLEAR GUIDANCE"):
 - ALSO in the tree: the pill is TEXT-ONLY ("Questions? Chat with
   Hazel"; the img pulled pending the harness refactor) + global.css
   avatar class dropped + support.test.ts retry interim.
-- REMAINING: the full-suite gate (the TAB-1 flake — run it
-  background+poll; if it fails ONLY that test, the ship may proceed
-  with the failure documented + the refactor as the owed fix — the
-  owner's call), astro check, styling gate, build, commit (the
-  no-plan wave is its own commit), box-calm preflight (ssh apecsdev
-  uptime), push, CI, live-verify (no radio checked + the modal on
-  all three surfaces + ?paid flow intact).
+- SHIPPED: commit 34abe17 (the no-plan wave) + cd2d216 (the
+  support.test.ts per-test-fresh-Window refactor — the TAB-1 flake
+  ROOT-CAUSED AND FIXED: the file predates the 2026-12-21 law; one
+  shared happy-dom Window served all 35 tests and the body-wipe reset
+  never cancelled armed pollers — close() at every test boundary
+  kills them; proof: 431/431 TWICE consecutively after two
+  consecutive 430/431 reds) + 3169493 (the five test-helper casts —
+  happy-dom querySelector needs the codebase's `as unknown as`
+  double-cast idiom). CI GREEN, deployed, live-verified: ZERO
+  checked plan radios on /account, /rootz, /guardian-angel; the
+  #rma-modal builder chunk wired into both surfaces' bundles; both
+  guidance variants verbatim in the deployed bytes ('then pay with
+  PayPal or a card' / 'then choose a coin below'). The pill KEEPS
+  its Hazel avatar (the img was exonerated; the recorded plan — img
+  returns after the refactor — executed). VIOLATIONS (j): astro
+  check is verified by the SUMMARY LINE grep, never by counting
+  per-line errors (ANSI color codes made 'error ts' never match —
+  two false '0 errors' readings shipped five real ts(2352) errors
+  and cost one CI red).
 - The Hazel pill label + the header avatar + the gradient
   distinctness + the card icons ride the SAME uncommitted tree
   (they were re-landed as 459b909 — WAIT: 459b909 + 62b5b71 ARE
