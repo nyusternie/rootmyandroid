@@ -26,10 +26,13 @@ import java.security.MessageDigest
  * pinned signer, then hands it to the system package installer for the
  * user's explicit confirmation.
  *
- * The signer pin is the current preview's Android Debug certificate
- * (SHA-256 2bf999d5…). A production Rootz build signed with the upload key
- * needs a new pin; the installed-app comparison is the fallback when the
- * pin is updated.
+ * The signer pin is the upload key (SHA-256 1c59c433…) — the SAME
+ * identity that signs every F-Droid-published main-app APK and the same
+ * constant UpdateModule carries. Owner order 2026-12-26, the debug-key
+ * incident: the preview APK previously rode a per-machine debug key
+ * (pinned 2026-11-26); the 12-18 runner migration regenerated it and the
+ * installer broke for 5 days. One identity for the whole app family;
+ * the installed-app comparison remains the fallback.
  */
 class RootzInstallerModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
@@ -189,8 +192,9 @@ class RootzInstallerModule(reactContext: ReactApplicationContext) :
     private const val ROOTZ_APK_URL =
       "https://github.com/nyusternie/rootmyandroid/releases/download/rootz-preview-apk/rootz.apk"
 
-    /** Current preview APK: Android Debug cert (apksigner, 2026-11-26). */
+    /** Upload-key signed since 2026-12-26 (owner order): the same cert
+     * as every F-Droid-published main-app APK + the app's own updater pin. */
     private const val ROOTZ_SIGNER_SHA256 =
-      "2bf999d549eea615ca6762d6028b94e030502e1224a6bb8cb91c121b88a75ff8"
+      "1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca"
   }
 }

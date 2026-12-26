@@ -657,3 +657,41 @@ a HOLD gate, not a formality — load above ~2 with a live
 Runner.Worker means WAIT (`gh run list` on BOTH repos confirms whose
 run it is); the recovery is rerun-failed on the calm box, which went
 fully green here.**
+
+## (o) 2026-12-26 — the rootz debug-key incident: the one APK lane the 12-18 gate never reached, broken for 5 days
+
+**Claimed (implicit, 2026-12-21 + four days of sessions):** "rootz.yml
+green" = the rolling rootz.apk shipped fine. The workflow's own comment
+("debug-signed preview, public download acceptable") was read as a
+settled design; the artifact was never verified after any rebuild.
+
+**True:** rootz's release buildType explicitly carried
+`signingConfig signingConfigs.debug` — a PER-MACHINE throwaway key as a
+publish identity, promoted to a user-facing contract on 2026-11-27 when
+RootzInstallerModule pinned the machine's debug cert (2bf999d5…) instead
+of minting/using a real signer (the TODO sat in the source comment). The
+12-18 runner migration moved the lane to the scrubbed namecheap box; the
+12-21 03:12 GMT build generated a fresh debug.keystore; the served cert
+diverged from the pin and the in-app Tools→Install-Rootz flow refused
+EVERY download for 5 days. The signature gate that prevents exactly this
+ALREADY EXISTED — added to android.yml + guardian.yml after the 2026-12-18
+incident — rootz.yml was simply the missed lane.
+
+**Verified in the audit:** served rootz.apk cert = 1596d92b… (the
+12-21 namecheap debug key); main app v26.12.17/.19/.22/.25 + rolling +
+Guardian + the namecheap upload keystore ALL = 1c59c433… (the key DID
+ride the migration — a 12-19 copy; the main lane and F-Droid pin are
+intact). The 2bf999d5 debug keystore exists only on blackhost (unreachable
+this session) — no bridge was attempted; the fix ships with the next app
+release train.
+
+**Gates added:** (1) rootz release signing = the SAME upload key as every
+F-Droid-published main-app APK (one identity for the app family; missing
+properties → UNSIGNED, never debug); (2) the signature gate in rootz.yml
+(the android.yml/guardian.yml block verbatim — publish refuses any
+artifact not signed by 1c59c433…); (3) the app installer pin bumped to
+the upload cert (rides the release train); (4) build/SKILL.md law: every
+APK-publishing workflow carries an apksigner cert gate, and a published
+APK NEVER carries a per-machine key — "green pipeline" is not "signed
+correctly"; verify the served artifact's identity after ANY
+infrastructure move.

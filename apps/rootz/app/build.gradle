@@ -18,13 +18,34 @@ android {
         versionName "26.12.21"
     }
 
+    // Upload-key signing (owner order 2026-12-26, the rootz debug-key
+    // incident): Rootz signs with the SAME upload key as every
+    // F-Droid-published main-app APK — one identity for the whole app
+    // family; a published APK NEVER carries a per-machine debug key.
+    // A clean checkout WITHOUT the ROOTMYANDROID_UPLOAD_* properties
+    // still builds, emitting an UNSIGNED release APK (the main app's
+    // F-Droid-reproducibility pattern). The properties are injected by
+    // CI (.github/workflows/rootz.yml) from the runner-local secrets
+    // file — and rootz.yml's signature gate refuses to publish any
+    // artifact not signed by the pinned cert.
+    signingConfigs {
+        release {
+            if (project.hasProperty('ROOTMYANDROID_UPLOAD_STORE_FILE')) {
+                storeFile file(ROOTMYANDROID_UPLOAD_STORE_FILE)
+                storePassword ROOTMYANDROID_UPLOAD_STORE_PASSWORD
+                keyAlias ROOTMYANDROID_UPLOAD_KEY_ALIAS
+                keyPassword ROOTMYANDROID_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
-            // Preview builds sign with the public debug key (same pattern
-            // as the iOS-edition preview shell). Upload-key signing is TBD
-            // when the app ships to customers.
-            signingConfig signingConfigs.debug
+            if (project.hasProperty('ROOTMYANDROID_UPLOAD_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+            // else: signingConfig stays null → unsigned APK (never the
+            // per-machine debug key — the 12-21 incident class)
         }
     }
 

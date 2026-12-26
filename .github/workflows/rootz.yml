@@ -2,8 +2,10 @@ name: Rootz MVP build
 
 # Builds the Rootz MVP app (apps/rootz — plain Gradle Kotlin app, client
 # for the rootzd daemon) as a RELEASE APK. Manual dispatch only — see
-# .agents/skills/build/SKILL.md. Signed with the public debug key
-# (preview-only, never publish); install with: adb install -r rootz.apk
+# .agents/skills/build/SKILL.md. Upload-key signed — the SAME identity
+# (cert SHA-256 1c59c433…) as every F-Droid-published main-app APK
+# (owner order 2026-12-26, the debug-key incident: a published APK never
+# carries a per-machine key). Install with: adb install -r rootz.apk
 #
 # Unlike android-preview.yml there is NO pnpm/node/RN-farm stage: this app
 # has no package.json and no JavaScript. gradle.properties is gitignored
@@ -56,6 +58,12 @@ jobs:
           android.newDsl=false
           android.builtInKotlin=false
           EOF
+          # Upload-key signing (owner order 2026-12-26): append the
+          # runner-local upload properties — the same keystore android.yml
+          # injects (the file never enters git). Without them the build
+          # emits an UNSIGNED APK and the signature gate below fails the
+          # publish — a debug-signed artifact can never be served.
+          cat "${RUNNER_BASE:-/home/gh-runner}"/secrets/rootmyandroid-upload.properties >> apps/rootz/gradle.properties
 
       # Pairing-crypto unit tests (RFC 8032/5869 vectors + SPAKE2/GCM
       # round-trips) gate the build — per the repo's tests-gate rule.
@@ -80,11 +88,31 @@ jobs:
       - name: Stage APK under its public asset name
         run: cp apps/rootz/app/build/outputs/apk/release/app-release.apk rootz.apk
 
+      # SIGNATURE GATE (owner order 2026-12-26, the rootz debug-key
+      # incident — the SAME gate android.yml + guardian.yml already carry
+      # from the 2026-12-18 incident; rootz.yml was the missed lane):
+      # refuse to publish unless the APK carries our pinned upload key.
+      # The 12-18 runner migration silently regenerated this lane's
+      # per-machine debug keystore (12-21 03:12 GMT), the served cert
+      # diverged from the app's pinned installer cert, and the in-app
+      # installer broke for 5 days — a green pipeline with no artifact
+      # verification. Never again.
+      - name: Verify release APK is signed by the pinned upload key
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          PINNED="1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca"
+          echo "-- rootz.apk"
+          "$APKSIGNER" verify --print-certs rootz.apk | tee /tmp/certs.txt
+          grep -qi "$PINNED" /tmp/certs.txt || {
+            echo "::error::rootz.apk is NOT signed by the pinned upload key — refusing to publish a debug-signed build"
+            exit 1
+          }
+
       - name: Publish APK as rolling prerelease
         uses: softprops/action-gh-release@v2
         with:
           tag_name: rootz-preview-apk
           name: Rootz MVP preview APK (rolling)
-          body: 'Rolling debug-signed preview of the Rootz MVP app (rootzd daemon client), built from master@${{ github.sha }} on blackhost. Install with `adb install -r rootz.apk` (package `com.rootmyandroid.rootz`).'
+          body: 'Rolling preview of the Rootz MVP app (rootzd daemon client), built from master@${{ github.sha }} — upload-key signed (the same identity as every F-Droid-published Root My Android APK). Install with `adb install -r rootz.apk` (package `com.rootmyandroid.rootz`).' 
           prerelease: true
           files: rootz.apk

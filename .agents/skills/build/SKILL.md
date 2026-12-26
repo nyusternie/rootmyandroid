@@ -65,6 +65,18 @@ Consequences:
   v1.0.0 legacy installs and any earlier debug-signed install cannot
   upgrade-in-place over the new key (uninstall first). BACK UP
   `/home/gh-runner/secrets/` — losing it means a new key identity.
+- **Every published APK carries a STABLE pinned signer — never a
+  per-machine key (owner order 2026-12-26, the rootz debug-key incident,
+  docs/VIOLATIONS.md (o)).** Every APK-publishing workflow (android.yml,
+  guardian.yml, rootz.yml) carries the SIGNATURE GATE: `apksigner verify
+  --print-certs` against the pinned SHA-256 (1c59c433… — the same upload
+  key the F-Droid recipe pins), and the publish step REFUSES on mismatch.
+  A `signingConfig signingConfigs.debug` on a publish path is a defect —
+  missing signing properties must produce an UNSIGNED build (fail-loud),
+  never a debug-signed one. Rootz signs with the SAME upload key as the
+  main app (one identity for the app family). After ANY runner/
+  infrastructure move, verify the served artifact's actual cert before
+  calling the lane healthy — a green pipeline is not "signed correctly".
 - `reactNativeArchitectures` for preview builds: `armeabi-v7a,arm64-v8a`
   (physical phones; no emulator ABIs — keeps runner builds shorter).
 
