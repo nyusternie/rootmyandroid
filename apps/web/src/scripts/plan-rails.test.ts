@@ -70,8 +70,8 @@ const PAGE = `
   <div class="mt-3 rounded-[0.75rem] border border-line bg-linear-to-br from-accent/15 to-raise p-4">
   <p class="m-0 mb-1 font-bold">Pay with PayPal or a credit/debit card — no PayPal account needed for cards.</p>
   <div class="flex flex-wrap items-center gap-[0.5rem]" aria-label="Cards accepted by PayPal">
-    <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">MAESTRO</span>
-    <span class="rounded-[0.35rem] border border-line px-[0.4rem] py-[0.1rem] text-[0.7rem] font-bold tracking-wide">CARTE BANCAIRE</span>
+    <span class="rounded-[0.7rem] border border-line px-[0.8rem] py-[0.2rem] text-[1.4rem] font-bold tracking-wide">MAESTRO</span>
+    <span class="rounded-[0.7rem] border border-line px-[0.8rem] py-[0.2rem] text-[1.4rem] font-bold tracking-wide">CARTE BANCAIRE</span>
   </div>
   <p class="small muted mt-2">Checkout note</p>
   <div id="paypal-mount" class="mt-3"></div>
