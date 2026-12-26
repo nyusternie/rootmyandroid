@@ -12,6 +12,7 @@
 // JSON-LD — the two stay text-identical per locale.
 import Base from '../../layouts/Base.astro'
 import UpgradeRails from '../UpgradeRails.astro'
+import PricingFaq from '../PricingFaq.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -116,6 +117,8 @@ const appSchema = {
       UpgradeRails.astro. */}
   <section class="container pb-8">
     <UpgradeRails family="guardian" />
+    {/* The shared pricing FAQ (owner order 2026-12-26): the money doubts right at the money moment. */}
+    <PricingFaq />
   </section>
 
   <section class="container pb-8">

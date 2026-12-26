@@ -1,0 +1,40 @@
+---
+// src/components/PricingFaq.astro — THE SHARED PRICING FAQ (owner YES
+// 2026-12-26 on the admin handoff's reuse ask — "please make sure its a
+// COMPONENT"). One component, one dictionary (d.pricing.faq + faqTitle —
+// the SAME keys on every buy surface, per the handoff), one FAQPage
+// schema built from the same array that renders (the no-drift law: schema
+// mirrors visible copy). Every answer is ruled-record — the sourcing
+// comments live in src/i18n/en/pricing.ts; the copy-law pins live in
+// src/i18n/pricing-faq.test.ts. THE RETENTION CLOCK (owner ruling
+// 2026-12-26, OPTION A): runs from the backup's CREATION, always —
+// plan active or not; post-lapse backups age out on their normal
+// schedule. Never state a restart-at-expiry clock.
+// Hosts: /pricing (under the plan cards + footnote), /rootz +
+// /guardian-angel (right after the UpgradeRails money moment), /guru
+// (after the DepositPanel).
+import { dictFor } from '../i18n/i18n'
+
+const d = dictFor(Astro.currentLocale)
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.pricing.faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+---
+<div class="mx-auto mt-10 max-w-[46rem]">
+  <h2 class="mb-2 text-center">{d.pricing.faqTitle}</h2>
+  <div class="flex flex-col gap-3">
+    {d.pricing.faq.map((f) => (
+      <details class="panel">
+        <summary class="cursor-pointer font-semibold">{f.q}</summary>
+        <p class="muted mt-3">{f.a}</p>
+      </details>
+    ))}
+  </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />

@@ -124,10 +124,11 @@ const pricing = {
   // THE PRICING FAQ (admin handoff 2026-12-26, every answer from the ruled
   // record — r.46 free scans, r.105/77/78 backup retention, r.120 dynamic
   // crypto minimums, the GURU no-packs ruling, the live Refund Policy
-  // (2026-12-23), r.43 no-discounts). The FAQPage schema in Pricing.astro
-  // is built from THIS array — never drift. The post-lapse retention
-  // clock-start detail is deliberately UNSTATED (flagged for an owner
-  // ruling; do not add clock semantics without one).
+  // (2026-12-23), r.43 no-discounts). The FAQPage schema builds from
+  // THIS array — never drift. THE RETENTION CLOCK (owner ruling
+  // 2026-12-26, OPTION A): it runs from the backup's CREATION, always —
+  // plan active or not; post-lapse nothing changes, backups age out on
+  // their normal schedule.
   faqTitle: 'Pricing questions',
   faq: [
     {
@@ -136,7 +137,7 @@ const pricing = {
     },
     {
       q: 'What happens when my plan lapses?',
-      a: 'Rooting done with Rootz stays done — only the gated services stop. Backups: Rootz LITE keeps 72 hours of retention, Rootz PRO keeps 365 days.',
+      a: 'Rooting done with Rootz stays done — only the gated services stop. Backups keep aging out on their normal schedule: Rootz LITE keeps each backup 72 hours, Rootz PRO keeps 365 days — counted from the backup\'s creation, plan active or not.',
     },
     {
       q: "What's the minimum crypto payment?",

@@ -30,14 +30,17 @@ describe('/pricing FAQ (admin handoff 2026-12-26)', () => {
     expect(a).toContain('support')
   })
 
-  it('the lapse answer: stays-done + the retention windows, and NO clock-start claim (r.105 — the clock detail is owner-unruled)', () => {
+  it('the lapse answer: stays-done + the retention windows + OPTION A clock semantics (owner ruling 2026-12-26: the clock runs from the backup\'s CREATION, always — plan active or not)', () => {
     const a = faq[1].a
     expect(a).toContain('stays done')
     expect(a).toContain('72 hours')
     expect(a).toContain('365 days')
-    // The retention-clock-start semantics are deliberately UNSTATED —
-    // do not add clock language without an owner ruling.
-    expect(a).not.toMatch(/clock|starts? at|begins? at|from expiry/i)
+    // OPTION A (ruled 2026-12-26): post-lapse nothing changes — backups
+    // age out on their normal schedule; the clock NEVER restarts at
+    // expiry. Pin the ruling verbatim.
+    expect(a).toContain("the backup's creation")
+    expect(a).toContain('plan active or not')
+    expect(a).not.toMatch(/from expiry|restarts/i)
   })
 
   it('the crypto answer: $1.00 product minimum, dynamic per-coin minimums — never a hard-coded floor (r.120)', () => {

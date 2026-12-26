@@ -115,7 +115,7 @@ const pricing: typeof en = {
       a: '扫描——网页版和设备版——永久免费。Rooting 指南同样免费，人工支持也一直免费。',
     },
     {
-      q: '套餐到期后会怎样？',
+      q: '套餐到期用 Rootz 完成的 rooting 会保留——只有受限制的服务会停止。备份按正常周期自动过期：Rootz LITE 每份备份保留 72 小时，Rootz PRO 保留 365 天——从备份创建时起算，与套餐状态无关。',
       a: '用 Rootz 完成的 rooting 会保留——只有受限制的服务会停止。备份方面：Rootz LITE 保留 72 小时，Rootz PRO 保留 365 天。',
     },
     {

@@ -13,6 +13,7 @@
 // external links — auto-tracked by the beacon like every outbound link.
 import Base from '../../layouts/Base.astro'
 import DepositPanel from '../DepositPanel.astro'
+import PricingFaq from '../PricingFaq.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -154,6 +155,8 @@ const scriptMsgs =
     </div>
 
     <DepositPanel d={d.pay} />
+    {/* The shared pricing FAQ (owner order 2026-12-26): the money doubts right at the money moment. */}
+    <PricingFaq />
 
     <p class="small faint mt-8">
       <a href={lp(locale, '/resident-gurus')}>{d.guru.back}</a>

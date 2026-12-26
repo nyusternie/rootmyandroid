@@ -125,7 +125,7 @@ const pricing: typeof en = {
       a: 'Los escaneos — web y de dispositivo — son gratis para siempre. Las guías de rooteo también, y el soporte humano sigue siendo gratis.',
     },
     {
-      q: '¿Qué pasa cuando mi plan expira?',
+      q: '¿Qué pasa cuando mi plan expiraEl rooteo hecho con Rootz sigue hecho — solo se detienen los servicios de pago. Las copias caducan según su calendario normal: Rootz LITE conserva cada copia 72 horas, Rootz PRO conserva 365 días — contados desde la creación de la copia, con el plan activo o no.',
       a: 'El rooteo hecho con Rootz sigue hecho — solo se detienen los servicios de pago. Copias de seguridad: Rootz LITE conserva 72 horas, Rootz PRO conserva 365 días.',
     },
     {
