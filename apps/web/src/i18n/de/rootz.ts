@@ -19,7 +19,7 @@ const rootz: typeof en = {
   heroH1Highlight: 'unter deinem Kommando',
   heroH1After: '.',
   heroLede:
-    'Rootz ist zuerst und vor allem der Android AI Harness — offene Modelle, KI auf dem Gerät — und das Profi-Werkzeugset für dein eigenes Gerät: alles, was das Stock-System vor dir verbirgt — Profiling, Automatisierung, Logs, Firewall, Dateien und ein echtes Terminal — an einem Ort. Alles, was Rootz synchronisiert, wird auf deinem Gerät verschlüsselt, bevor es es verlässt, und die KI-Unterstützung wird so gebaut, dass sie die Beweise deines Geräts erklärt — niemals hinter deinem Rücken handelt.',
+    'Rootz ist zuerst und vor allem der Android AI Harness — offene Modelle, KI auf dem Gerät — und das Profi-Werkzeugset für dein eigenes Gerät. Stock-Android entscheidet, was du sehen darfst: Rootz zeigt es dir — welche App ins Internet funkt, was heute deinen Akku geleert hat, was die Logs dir sagen wollen — und gibt dir das Kommando zurück: profilieren, automatisieren, firewallen, dein eigenes Telefon steuern.',
   heroDownload: 'Rootz herunterladen',
   heroPlans: 'Pläne & Preise ansehen',
   heroImgAlt:
@@ -39,18 +39,19 @@ const rootz: typeof en = {
     ' heißt in Entwicklung — nicht verfügbar und nicht Teil irgendeines aktuellen Kaufversprechens. Nichts, was LABS oder PLANNED trägt, kannst du heute kaufen.',
   freeH2: 'Die kostenlose Werkzeugkiste',
   freeP:
-    'Die kostenlose Stufe ist bereits eine volle Werkzeugkiste — neun Instrumente, die an deinem eigenen Gerät arbeiten, ohne Konto:',
+    'Die kostenlose Stufe ist eine volle Werkzeugkiste — neun Instrumente, die echte Ärgernisse an deinem eigenen Gerät lösen, ohne Konto:',
   freeTools: [
-    'System-Profiler',
-    'Task-Manager & Automatisierung',
-    'Logcat-Reader',
-    'Firewall-Manager',
-    'Akku-Monitor',
-    'Terminal-Editor',
-    'Datei-Explorer / Dateimanager',
-    'APK-Installer',
-    'Key-Mapper',
+    'System-Profiler — sieh, was dein Telefon wirklich tut',
+    'Task-Manager & Automatisierung — stoppe Hintergrund-Fresser, skripte das Langweilige',
+    'Logcat-Reader — lies, was dein Telefon dir sagen will',
+    'Firewall-Manager — bestimme, welche Apps ins Internet dürfen',
+    'Akku-Monitor — entlarve die App, die dich leersaugt',
+    'Terminal-Editor — eine echte Shell auf deinem eigenen Gerät',
+    'Datei-Explorer / Dateimanager — finde, was die Stock-App verbirgt',
+    'APK-Installer — installiere, was DU wählst',
+    'Key-Mapper — lass deine Tasten tun, was du willst'
   ],
+
   proH2: 'Rootz PRO — $15.00 / 365 Tage',
   proPBefore: 'PRO schaltet das Profi-Instrument frei: ',
   proPStrong: 'Log-Analyse',
@@ -69,17 +70,18 @@ const rootz: typeof en = {
   aiCards: [
     {
       h: 'Live-Geräte-Begleitung',
-      p: 'Verbinde dich über USB und lass den Assistenten echte Geräte-Beweise erklären, fehlende Informationen benennen und die nächste sichere Inspektion führen — rein lesend, genau wie der heutige Scan.',
+      p: 'Stecke das Kabel an und frag „warum tut mein Telefon das?" — der Assistent liest die echten Beweise deines Geräts und führt dich zur Antwort, rein lesend wie der heutige Scan.',
     },
     {
       h: 'Diagnosen, in Logs verankert',
-      p: 'Die Rootz-KI verknüpft jeden Befund mit stützenden Log-Auszügen, trennt Beobachtung von Schlussfolgerung und empfiehlt rein lesende nächste Schritte — nie einen blind auszuführenden Befehl.',
+      p: 'Zeig ihm ein Problem; es zeigt dir die Log-Zeilen, die es erklären — Beobachtungen getrennt von Vermutungen, plus der nächste sichere Prüfschritt.',
     },
     {
       h: 'Dein Agent, deine Berechtigungen',
-      p: 'Verbinde dich über MCP oder nutze die Root-My-Android-Laufzeit. Sensible Datenfreigaben und folgenreiche Operationen erfordern jedes Mal deine ausdrückliche Autorisierung.',
+      p: 'Verbinde dich über MCP oder die Root-My-Android-Laufzeit. Sensible Daten und folgenreiche Operationen brauchen jedes einzelne Mal deine ausdrückliche Autorisierung.',
     },
   ],
+
   agentsH2: 'Zwei Agenten, streng begrenzt',
   agentCards: [
     {

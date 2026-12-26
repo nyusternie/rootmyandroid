@@ -225,8 +225,13 @@ and community sections (agent-facing discovery). Media URLs are ABSOLUTE
 media.rootmyandroid.com URLs now — local /img paths are a regression.
 
 **i18n:** Astro native; defaultLocale 'en' unprefixed; locales
-en/zh/ru/ko/es/ar (ar = RTL, dir on <html>); NO fallback configured — an
-untranslated page must never emit a locale URL. i18n.ts is the SSOT
+en/zh/ru/ko/es/ar/de (ar = RTL, dir on <html>); NO fallback configured — an
+untranslated page must never emit a locale URL. **PLATFORM-CONSISTENCY LAW
+(owner order 2026-12-26): LOCALIZATION IS ALWAYS CONSISTENT ACROSS OUR
+PLATFORMS — web and mobile carry the SAME supported locale set (web
+en/zh/ru/ko/es/ar/de today; the app en/es/ar — de/zh/ru/ko follow on the
+release train; every new web locale obligates the matching app locale and
+vice versa).** i18n.ts is the SSOT
 (LOCALES, LOCALIZED_ROUTES allowlist, DICTS; helpers localeOf/dictFor/lp/
 alternateLinks). Per-page pattern (6 steps, exact): typed en dict →
 component with d.<section>.* + lp() hrefs + JSON-LD from the same dict →

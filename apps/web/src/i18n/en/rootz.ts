@@ -16,7 +16,7 @@ const rootz = {
   heroH1Highlight: 'under your command',
   heroH1After: '.',
   heroLede:
-    "Rootz is first and foremost the Android AI Harness — open-model, on-device AI — and the power-user toolkit for your own device: everything the stock system hides from you — profiling, automation, logs, firewall, files, and a real terminal — in one place. Everything it syncs is encrypted on your device before it leaves, and AI assistance is being built to explain your device's evidence, never to act behind your back.",
+    'Rootz is first and foremost the Android AI Harness — open-model, on-device AI — and the power-user toolkit for your own device. Stock Android decides what you may see: Rootz shows you — which app is talking to the internet, what drained your battery today, what the logs are trying to tell you — and puts you back in charge: profile it, automate it, firewall it, command your own phone.',
   heroDownload: 'Download Rootz',
   heroPlans: 'See plans & pricing',
   heroImgAlt:
@@ -35,18 +35,19 @@ const rootz = {
   labelsPlannedMeans: ' means in development — not available, and not part of any current purchase promise. Nothing labeled LABS or PLANNED is something you can buy today.',
   freeH2: 'The free toolbox',
   freeP:
-    'The free tier is already a full toolbox — nine instruments that work on your own device, no account required:',
+    'The free tier is a full toolbox — nine instruments that solve real annoyances on your own device, no account required:',
   freeTools: [
-    'System profiler',
-    'Task manager & automation',
-    'Logcat reader',
-    'Firewall manager',
-    'Battery monitor',
-    'Terminal editor',
-    'File explorer / manager',
-    'APK installer',
-    'Key mapper',
+    'System profiler — see what your phone is really doing',
+    'Task manager & automation — stop background hogs, script the boring parts',
+    'Logcat reader — read what your phone is trying to tell you',
+    'Firewall manager — decide which apps may go online',
+    'Battery monitor — catch the app that is draining you',
+    'Terminal editor — a real shell on your own device',
+    'File explorer / manager — find what the stock app hides',
+    'APK installer — install what YOU choose',
+    'Key mapper — make your buttons do what you want'
   ],
+
   proH2: 'Rootz PRO — $15.00 / 365 days',
   proPBefore: 'PRO unlocks the professional instrument: ',
   proPStrong: 'Log Analysis',
@@ -64,17 +65,18 @@ const rootz = {
   aiCards: [
     {
       h: 'Live device guidance',
-      p: "Connect over USB and let the assistant explain real device evidence, identify missing information, and guide the next safe inspection — read-only, exactly like today's scan.",
+      p: 'Plug in and ask "why is my phone doing this?" — the assistant reads your device’s real evidence and walks you to the answer, read-only like today’s scan.',
     },
     {
       h: 'Diagnostics grounded in logs',
-      p: 'Rootz AI links every finding to supporting log excerpts, separates observations from inference, and recommends read-only next steps — never a command to run blind.',
+      p: 'Show it a problem; it shows you the log lines that explain it — observations separated from guesses, and the next safe check to run.',
     },
     {
       h: 'Your agent, your permissions',
-      p: 'Connect through MCP or use the Root My Android runtime. Sensitive data sharing and consequential operations require your explicit authorization, every time.',
+      p: 'Connect through MCP or the Root My Android runtime. Sensitive data and consequential operations need your explicit authorization — every single time.',
     },
   ],
+
   agentsH2: 'Two agents, strictly limited',
   agentCards: [
     {

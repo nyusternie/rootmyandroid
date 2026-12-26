@@ -19,8 +19,8 @@ const rootz: typeof en = {
   heroH1Highlight: 'bajo tu mando',
   heroH1After: '.',
   heroLede:
-    "Rootz es ante todo el Android AI Harness — IA de modelos abiertos, en el dispositivo — y el conjunto de herramientas para usuarios avanzados de tu propio equipo: todo lo que el sistema de fábrica te esconde — profiling, automatización, logs, firewall, archivos y una terminal de verdad — en un solo lugar. Todo lo que sincroniza se cifra en tu dispositivo antes de salir, y la asistencia de IA se está construyendo para explicar la evidencia de tu dispositivo, nunca para actuar a tus espaldas.",
-  heroDownload: 'Descarga Rootz',
+    'Rootz es ante todo el Android AI Harness — IA de modelos abiertos, en tu dispositivo — y el conjunto de herramientas para usuarios avanzados de tu propio dispositivo. Stock Android decide lo que puedes ver: Rootz te lo muestra — qué app está hablando con internet, qué te vació la batería hoy, qué intentan decirte los logs — y te devuelve el mando: perfila, automatiza, filtra y comanda tu propio teléfono.',
+  heroDownload: 'Descargar Rootz',
   heroPlans: 'Ver planes y precios',
   heroImgAlt:
     'Ilustración de Colonel Soo — el sabio robot android verde de Rootz PRO, con barba y túnica, sosteniendo un báculo SU frente a una ventana de terminal brillante — herramientas profesionales Rootz PRO',
@@ -38,18 +38,19 @@ const rootz: typeof en = {
   labelsPlannedMeans: ' significa en desarrollo — no disponible, y no es parte de ninguna promesa de compra vigente. Nada etiquetado LABS o PLANNED es algo que puedas comprar hoy.',
   freeH2: 'La caja de herramientas gratis',
   freeP:
-    'El nivel gratis ya es una caja de herramientas completa — nueve instrumentos que funcionan en tu propio dispositivo, sin cuenta:',
+    'El nivel gratuito es una caja de herramientas completa — nueve instrumentos que resuelven molestias reales en tu propio dispositivo, sin cuenta:',
   freeTools: [
-    'Perfilador del sistema',
-    'Gestor de tareas y automatización',
-    'Lector de logcat',
-    'Gestor de firewall',
-    'Monitor de batería',
-    'Editor de terminal',
-    'Explorador / gestor de archivos',
-    'Instalador de APK',
-    'Mapeador de teclas',
+    'Perfilador del sistema — mira lo que tu teléfono está haciendo de verdad',
+    'Gestor de tareas y automatización — frena a los devoradores de segundo plano, automatiza lo aburrido',
+    'Lector de logcat — lee lo que tu teléfono intenta decirte',
+    'Gestor de firewall — decide qué apps pueden conectarse',
+    'Monitor de batería — caza la app que te está drenando',
+    'Editor de terminal — una shell real en tu propio dispositivo',
+    'Explorador / gestor de archivos — encuentra lo que la app de fábrica esconde',
+    'Instalador de APK — instala lo que TÚ elijas',
+    'Mapeador de teclas — haz que tus botones hagan lo que quieras'
   ],
+
   proH2: 'Rootz PRO — $15.00 / 365 días',
   proPBefore: 'PRO desbloquea el instrumento profesional: ',
   proPStrong: 'Log Analysis',
@@ -66,18 +67,19 @@ const rootz: typeof en = {
     ' — el sabio robot anciano del báculo SU de nuestras ilustraciones. Él explica la evidencia, recorre el plan contigo y ejecuta cada paso que tu conexión de dispositivo permita — tú confirmas los momentos físicos.',
   aiCards: [
     {
-      h: 'Orientación de dispositivo en vivo',
-      p: 'Conéctate por USB y deja que el asistente explique la evidencia real del dispositivo, identifique la información faltante y guíe la siguiente inspección segura — de solo lectura, exactamente como el escaneo de hoy.',
+      h: 'Guía en vivo de tu dispositivo',
+      p: 'Conecta y pregunta «¿por qué mi teléfono hace esto?» — el asistente lee la evidencia real de tu dispositivo y te lleva a la respuesta, de solo lectura como el escaneo de hoy.',
     },
     {
-      h: 'Diagnósticos basados en logs',
-      p: 'Rootz AI enlaza cada hallazgo con extractos de log que lo respaldan, separa observaciones de inferencias y recomienda pasos de solo lectura — nunca un comando para correr a ciegas.',
+      h: 'Diagnósticos anclados en logs',
+      p: 'Muéstrale un problema; te muestra las líneas de log que lo explican — observaciones separadas de suposiciones, y la siguiente comprobación segura.',
     },
     {
       h: 'Tu agente, tus permisos',
-      p: 'Conéctate por MCP o usa el runtime de Root My Android. Compartir datos sensibles y operaciones de consecuencia requieren tu autorización explícita, cada vez.',
+      p: 'Conéctate por MCP o el runtime de Root My Android. Los datos sensibles y las operaciones con consecuencias requieren tu autorización explícita — cada vez.',
     },
   ],
+
   agentsH2: 'Dos agentes, estrictamente limitados',
   agentCards: [
     {
