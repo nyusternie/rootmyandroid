@@ -6,8 +6,6 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import java.util.concurrent.TimeUnit
-
 /**
  * Device-scan collector: raw device facts for the client-side rules engine
  * (apps/android/scan.ts mirrors apps/web/src/lib/scan-report.ts — same
@@ -45,10 +43,10 @@ class ScanModule(reactContext: ReactApplicationContext) :
   fun collectScan(promise: Promise) {
     try {
       val result = Arguments.createMap()
-      val getprop = runCommand(CMD_TIMEOUT_MS, "/system/bin/getprop")
+      val getprop = ProcessRunner.runCommand(CMD_TIMEOUT_MS, "/system/bin/getprop")
       result.putString("getpropText", getprop.text)
       getprop.failure?.let { result.putString("getpropError", it) }
-      result.putString("suPath", runCommand(CMD_TIMEOUT_MS, "/system/bin/sh", "-c", "command -v su").text)
+      result.putString("suPath", ProcessRunner.runCommand(CMD_TIMEOUT_MS, "/system/bin/sh", "-c", "command -v su").text)
 
       val pm = reactApplicationContext.packageManager
       val packages = Arguments.createArray()
@@ -68,31 +66,12 @@ class ScanModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  /** One command outcome: the text on success, or the classified native
-   *  failure reason (timeout / exception class / empty output) — never a
-   *  bare null. The reason rides the wire (getpropError) so support can
-   *  read it straight off the user's screen. */
-  private class CmdOutcome(val text: String?, val failure: String?)
-
-  private fun runCommand(timeoutMs: Long, vararg cmd: String): CmdOutcome {
-    return try {
-      val process = ProcessBuilder(*cmd).start()
-      val finished = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
-      if (!finished) {
-        process.destroyForcibly()
-        CmdOutcome(null, "timeout after ${timeoutMs}ms")
-      } else {
-        val text = process.inputStream.bufferedReader().readText()
-        if (text.isBlank()) {
-          CmdOutcome(null, "empty output")
-        } else {
-          CmdOutcome(text, null)
-        }
-      }
-    } catch (e: Exception) {
-      CmdOutcome(null, "exec failed: ${e.javaClass.simpleName}")
-    }
-  }
+  // runCommand lives in ProcessRunner.kt (TOP-PRIORITY fix 2026-12-25:
+  // the pipe-deadlock — output is drained on reader threads WHILE
+  // waitFor runs; a >64 KB getprop dump used to deadlock the pipe and
+  // burn the timeout — the one bug behind every all-timeout victim
+  // report. CmdOutcome + its timeout/exception/empty classification
+  // contract moved with it, UNCHANGED).
 
   companion object {
     private const val CMD_TIMEOUT_MS = 5000L

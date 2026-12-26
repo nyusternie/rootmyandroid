@@ -1,0 +1,1 @@
+Fixed the device scan freezing on some phones (Xiaomi, Oppo, BLU and other brands with many system properties): the scan now reads the device's property list the safe way and always finishes. First launches are now counted anonymously (only with your consent) so we can tell installs from downloads.

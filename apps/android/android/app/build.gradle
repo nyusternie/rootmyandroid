@@ -96,8 +96,8 @@ android {
         applicationId "com.rootmyandroid"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20261224
-        versionName "26.12.24"
+        versionCode 20261225
+        versionName "26.12.25"
     }
     signingConfigs {
         debug {
@@ -208,6 +208,12 @@ androidComponents {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    // JVM unit tests (first source set 2026-12-25: the pipe-deadlock
+    // regression pin — ProcessRunnerTest runs runCommand against a
+    // synthetic 200 KB emitter on the host JVM, no device needed).
+    // Pinned exact per the repo's dependency rule.
+    testImplementation("junit:junit:4.13.2")
 
     // QR scanner (owner request 2026-11-13): CameraX preview + analysis.
     // The decoder is ZXing core (Apache-2.0, built from source) — ML Kit's

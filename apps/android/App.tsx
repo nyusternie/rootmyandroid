@@ -352,6 +352,12 @@ function App() {
       if (!cancelled) {
         usageConsentRef.current = usage;
         sink.record('app_open', appOpenDetail());
+        // Install counting (admin handoff HANDOFF-2026-12-25-hazel-
+        // install-tracking.md — the app half is this one line): the FIRST
+        // launch class is the observable that separates Hazel installs
+        // from APK downloads (the fire-watch chain: download(src) →
+        // hazel_install_guide → app_first_open). Rides v26.12.25.
+        if (cls === 'first') sink.record('app_first_open', appOpenDetail());
         if (cls === 'crash' && crashConsent !== '1') setTelemetrySheetOpen(true);
       }
     })();

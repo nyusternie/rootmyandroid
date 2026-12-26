@@ -1,0 +1,1 @@
+Corregido el escaneo del dispositivo que se congelaba en algunos teléfonos (Xiaomi, Oppo, BLU y otras marcas con muchas propiedades del sistema): el escaneo ahora lee la lista de propiedades de forma segura y siempre termina. Los primeros inicios ya se cuentan de forma anónima (solo con tu consentimiento) para distinguir instalaciones de descargas.

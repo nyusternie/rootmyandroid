@@ -184,7 +184,13 @@ jobs:
       # fdroid = the FOSS build (no billing chip, no PRO copy, everything
       # free) — the flavor F-Droid builds and byte-compares.
       - name: Build release APKs (appstore + fdroid flavors)
-        run: cd apps/android/android && ./gradlew assembleAppstoreRelease assembleFdroidRelease --no-daemon
+        # testFdroidReleaseUnitTest runs the JVM unit-test source set
+        # (first one: ProcessRunnerTest — the 2026-12-25 pipe-deadlock
+        # regression pin; a synthetic 200 KB emitter must NOT hang
+        # runCommand — the class of bug behind every scan-timeout
+        # victim report). It runs BEFORE the assembles: a deadlocked
+        # runCommand fails the build here, not on a user's phone.
+        run: cd apps/android/android && ./gradlew testFdroidReleaseUnitTest assembleAppstoreRelease assembleFdroidRelease --no-daemon
 
       # Published as a rolling prerelease asset instead of an Actions
       # artifact: the account's Actions artifact-storage quota is exhausted
