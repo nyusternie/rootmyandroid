@@ -120,7 +120,7 @@ const cryptoMsg = (): string => node('crypto-msg').textContent ?? ''
 function pickRootzPro(): void {
   // The real-UX pick (owner order 2026-12-25: NO plan is pre-selected):
   // tap the plan card's label, then continue.
-  ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+  ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as unknown as HTMLInputElement)
     .closest('label')!
     .click()
 }

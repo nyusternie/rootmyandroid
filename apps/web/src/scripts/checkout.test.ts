@@ -203,7 +203,7 @@ describe('checkout — the redirect flow', () => {
   it('the full redirect: order created server-side, top-level navigate to approve_url, event fired', async () => {
     const fetchMock = configFetch()
     const button = await bootedButton(fetchMock, true)
-    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as unknown as HTMLInputElement)
       .closest('label')!
       .click()
     button.click()
@@ -226,7 +226,7 @@ describe('checkout — the redirect flow', () => {
       return jsonResponse(503, { ok: false, error: 'paypal_not_configured' })
     })
     let button = await bootedButton(notConfigured, true)
-    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as unknown as HTMLInputElement)
       .closest('label')!
       .click()
     button.click()
@@ -242,7 +242,7 @@ describe('checkout — the redirect flow', () => {
       return jsonResponse(500, { ok: false, error: 'boom' })
     })
     button = await bootedButton(genericFail, true)
-    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as unknown as HTMLInputElement)
       .closest('label')!
       .click()
     button.click()

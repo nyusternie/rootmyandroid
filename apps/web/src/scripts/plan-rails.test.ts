@@ -176,7 +176,7 @@ function node(id: string): HTMLElement {
 
 function pickLite(): void {
   // The real-UX pick (owner order 2026-12-25: NO plan is pre-selected).
-  ;(win.document.querySelector('input[name="plan"][value="rootz_lite"]') as HTMLInputElement)
+  ;(win.document.querySelector('input[name="plan"][value="rootz_lite"]') as unknown as HTMLInputElement)
     .closest('label')!
     .click()
 }
