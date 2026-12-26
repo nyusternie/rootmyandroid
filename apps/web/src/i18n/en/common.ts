@@ -77,6 +77,19 @@ const common = {
   bannerCountdown:
     '<strong>{n}</strong> days until the app lockdown — global rollout starts 2027. Your phone is about to stop being yours.',
   bannerPostDeadline: 'The app lockdown rollout has begun — keep Android open.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: 'Shipped in the open',
+  trustOpen: 'Open source',
+  trustOpenSub: 'The full app and this site — code public on GitHub',
+  trustFdroid: 'F-Droid listed',
+  trustFdroidSub: 'Verified, reproducible builds in the F-Droid repo',
+  trustNoTrack: 'No third-party trackers',
+  trustNoTrackSub: 'First-party only, consent-first — nothing phones home by default',
+  trustRefund: '14-day money-back',
+  trustRefundSub: 'On PayPal plan purchases — full price, no reason needed',
+
 }
 
 export default common

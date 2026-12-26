@@ -53,6 +53,19 @@ const common: typeof en = {
   bannerCountdown:
     'Quedan <strong>{n}</strong> días para el bloqueo de apps — el despliegue global empieza en 2027. Tu teléfono está a punto de dejar de ser tuyo.',
   bannerPostDeadline: 'El despliegue del bloqueo de apps ya comenzó — mantén Android abierto.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: 'Publicado en abierto',
+  trustOpen: 'Código abierto',
+  trustOpenSub: 'La app completa y este sitio — código público en GitHub',
+  trustFdroid: 'Listado en F-Droid',
+  trustFdroidSub: 'Builds verificadas y reproducibles en el repo de F-Droid',
+  trustNoTrack: 'Sin rastreadores de terceros',
+  trustNoTrackSub: 'Solo first-party, solo con consentimiento — nada llama a casa por defecto',
+  trustRefund: '14 días de garantía',
+  trustRefundSub: 'En compras de planes con PayPal — precio completo, sin preguntas',
+
 }
 
 export default common

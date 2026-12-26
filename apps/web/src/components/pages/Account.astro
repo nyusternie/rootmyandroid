@@ -9,6 +9,7 @@
 // differ; the English fallbacks live in the script itself).
 import Base from '../../layouts/Base.astro'
 import DepositPanel from '../DepositPanel.astro'
+import TrustStrip from '../TrustStrip.astro'
 import { cardIcons } from '../../lib/card-icons'
 import GuaranteeSeal from '../GuaranteeSeal.astro'
 import { DEFAULT_LOCALE, dictFor, localeOf, lp } from '../../i18n/i18n'
@@ -274,6 +275,10 @@ const checkoutMsgs =
       </div>
       </div>
     </div>
+
+    {/* The "Shipped in the open" trust strip (owner ruling 2026-12-26):
+        the four verifiable facts right after the payment rails. */}
+    <TrustStrip />
 
     <div class="panel" id="invite-panel" hidden>
       <h2>{d.account.inviteH2}</h2>

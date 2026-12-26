@@ -47,6 +47,19 @@ const common: typeof en = {
   bannerCountdown:
     '距离应用封锁还有 <strong>{n}</strong> 天——全球推广自 2027 年开始。你的手机即将不再完全属于你。',
   bannerPostDeadline: '应用封锁推广已经开始——让 Android 保持开放。',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: '全程公开透明',
+  trustOpen: '开源',
+  trustOpenSub: '完整应用与本站——代码公开在 GitHub',
+  trustFdroid: '收录于 F-Droid',
+  trustFdroidSub: 'F-Droid 仓库中可验证、可复现的构建',
+  trustNoTrack: '无第三方追踪',
+  trustNoTrackSub: '仅第一方数据、需明确同意——默认绝不偷偷回传',
+  trustRefund: '14 天退款保障',
+  trustRefundSub: 'PayPal 购买套餐全额退款，无需理由',
+
 }
 
 export default common

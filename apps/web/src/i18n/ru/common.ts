@@ -49,6 +49,19 @@ const common: typeof en = {
   bannerCountdown:
     'До блокировки приложений осталось <strong>{n}</strong> дн. — глобальное внедрение начнётся в 2027 году. Ваш телефон скоро перестанет быть вашим.',
   bannerPostDeadline: 'Глобальное внедрение блокировки приложений началось — держите Android открытым.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: 'Работаем открыто',
+  trustOpen: 'Открытый код',
+  trustOpenSub: 'Полное приложение и этот сайт — код публичен на GitHub',
+  trustFdroid: 'В F-Droid',
+  trustFdroidSub: 'Проверяемые, воспроизводимые сборки в репозитории F-Droid',
+  trustNoTrack: 'Без сторонних трекеров',
+  trustNoTrackSub: 'Только свои данные, только с согласия — по умолчанию ничего «звонит домой»',
+  trustRefund: 'Возврат 14 дней',
+  trustRefundSub: 'На покупки планов через PayPal — полная цена, без вопросов',
+
 }
 
 export default common

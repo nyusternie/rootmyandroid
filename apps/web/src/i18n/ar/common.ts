@@ -53,6 +53,19 @@ const common: typeof en = {
   bannerCountdown:
     'باقي <strong>{n}</strong> يومًا حتى قفل التطبيقات — يبدأ الطرح العالمي في 2027. هاتفك على وشك أن يتوقف عن كونه هاتفك.',
   bannerPostDeadline: 'بدأ الطرح العالمي لقفل التطبيقات — أبقِ Android مفتوحًا.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: 'نُشر بانفتاح كامل',
+  trustOpen: 'مصدر مفتوح',
+  trustOpenSub: 'التطبيق كاملًا وهذا الموقع — الكود معلن على GitHub',
+  trustFdroid: 'مُدرج في F-Droid',
+  trustFdroidSub: 'بناءات موثوقة قابلة لإعادة الإنتاج في مستودع F-Droid',
+  trustNoTrack: 'بلا متتبعات خارجية',
+  trustNoTrackSub: 'طرف أول فقط، وبموافقتك فقط — لا شيء يتصل خفيةً افتراضيًا',
+  trustRefund: 'استرداد خلال 14 يومًا',
+  trustRefundSub: 'على مشتريات الخطط عبر PayPal — كامل المبلغ، دون أسئلة',
+
 }
 
 export default common

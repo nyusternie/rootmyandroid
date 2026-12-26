@@ -1,0 +1,45 @@
+---
+// src/components/TrustStrip.astro — THE "SHIPPED IN THE OPEN" TRUST
+// STRIP (owner ruling 2026-12-26, the marketing review): the four
+// VERIFIABLE trust facts at every money moment — open source · F-Droid
+// listed · no third-party trackers · 14-day money-back. Facts only
+// (ruling 3: "verifiable facts only; real testimonials quoted with
+// source as they accumulate" — never an invented or unsourced claim).
+// Self-contained (the PricingFaq pattern): resolves the common dict
+// itself; ZERO JS (hard rule 4) — inline SVG icons, link chips. The
+// outbound GitHub + F-Droid links ride the auto-tracked-outbound
+// pattern; /privacy + /refunds ride lp().
+// Hosts: /pricing (after the pricing FAQ), /rootz + /guardian-angel
+// (between the UpgradeRails and the pricing FAQ), /guru (after the
+// DepositPanel), /account (after the payment-rails panel).
+import { dictFor, lp, localeOf } from '../i18n/i18n'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(locale)
+const icons = {
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M8 6 3 12l5 6"></path><path d="M16 6l5 6-5 6"></path></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M8.5 12l2.5 2.5L16 9.5"></path></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M2 12c3-5.5 6.5-8 10-8s7 2.5 10 8c-3 5.5-6.5 8-10 8s-7-2.5-10-8z"></path><circle cx="12" cy="12" r="3"></circle><path d="M4 4l16 16"></path></svg>',
+  seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>',
+}
+const items = [
+  { icon: icons.code, href: 'https://github.com/nyusternie/rootmyandroid', label: d.common.trustOpen, sub: d.common.trustOpenSub },
+  { icon: icons.shield, href: 'https://f-droid.org/en/packages/com.rootmyandroid/', label: d.common.trustFdroid, sub: d.common.trustFdroidSub },
+  { icon: icons.eye, href: lp(locale, '/privacy'), label: d.common.trustNoTrack, sub: d.common.trustNoTrackSub },
+  { icon: icons.seal, href: lp(locale, '/refunds'), label: d.common.trustRefund, sub: d.common.trustRefundSub },
+]
+---
+<div class="mx-auto mt-8 max-w-[60rem]">
+  <p class="small muted mb-3 text-center">{d.common.trustStripTitle}</p>
+  <div class="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[960px]:grid-cols-4">
+    {items.map((item) => (
+      <a class="flex items-center gap-3 rounded-[0.75rem] border border-line bg-raise p-3 transition-colors hover:border-accent" href={item.href}>
+        <span class="shrink-0 text-accent" set:html={item.icon} />
+        <span class="flex flex-col">
+          <span class="text-sm font-bold">{item.label}</span>
+          <span class="text-xs text-dim">{item.sub}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</div>

@@ -48,6 +48,19 @@ const common: typeof en = {
   bannerCountdown:
     '앱 잠금까지 <strong>{n}</strong>일 남았습니다. 전 세계 적용은 2027년에 시작됩니다. 휴대폰이 곧 온전히 여러분의 것이 아니게 됩니다.',
   bannerPostDeadline: '앱 잠금 전 세계 적용이 시작되었습니다 — Android를 열어두세요.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: '투명하게 공개 배포',
+  trustOpen: '오픈소스',
+  trustOpenSub: '앱 전체와 이 사이트, 코드는 GitHub에 공개',
+  trustFdroid: 'F-Droid 등재',
+  trustFdroidSub: 'F-Droid 저장소의 검증되고 재현 가능한 빌드',
+  trustNoTrack: '제3자 추적 없음',
+  trustNoTrackSub: '퍼스트 파티만, 동의 시에만 — 기본적으로 무엇도 모르게 전송하지 않습니다',
+  trustRefund: '14일 환불 보장',
+  trustRefundSub: 'PayPal 플랜 구매 시 — 전액, 이유 불문',
+
 }
 
 export default common

@@ -52,6 +52,19 @@ const common: typeof en = {
   bannerCountdown:
     '<strong>{n}</strong> Tage bis zur App-Sperre — der globale Rollout beginnt 2027. Dein Telefon hört bald auf, deins zu sein.',
   bannerPostDeadline: 'Der Rollout der App-Sperre hat begonnen — halte Android offen.',
+  // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
+  // marketing review): the four VERIFIABLE trust facts at every money
+  // moment — facts only; testimonials are never quoted without a source.
+  trustStripTitle: 'Offen und überprüfbar',
+  trustOpen: 'Open Source',
+  trustOpenSub: 'Die komplette App und diese Website — Code öffentlich auf GitHub',
+  trustFdroid: 'Bei F-Droid gelistet',
+  trustFdroidSub: 'Verifizierte, reproduzierbare Builds im F-Droid-Repo',
+  trustNoTrack: 'Keine Tracker von Drittanbietern',
+  trustNoTrackSub: 'Nur First-Party, nur mit Zustimmung — nichts telefoniert heimlich nach Hause',
+  trustRefund: '14 Tage Geld-zurück',
+  trustRefundSub: 'Bei PayPal-Plan-Käufen — voller Preis, ohne Wenn und Aber',
+
 }
 
 export default common
