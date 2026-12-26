@@ -571,3 +571,23 @@ the `as unknown as` double cast for happy-dom querySelector results —
 the generic `querySelector<HTMLInputElement>` form trips happy-dom's
 own Element constraint; fixed all five sites, `- 0 errors` + 431/431
 on the final bytes.)
+
+## (k) 2026-12-26 — `git commit --amend` absorbs STAGED changes; a mid-build order restructure produced a two-orders-one-commit
+
+**Claimed (intended):** two commits — the guided-install wave, then
+the Hazel-removal wave (Base.astro + global.css staged for the
+second commit while amending the first's message).
+
+**True:** `--amend` commits the staged files into the amended
+commit — the header/CSS removal silently joined the guided-install
+commit, and the "follow-up commit" promised in the amended message
+did not exist. Caught immediately (the second `git commit`
+reported "nothing to commit"), re-amended once so the single
+commit's message records BOTH orders honestly, with the verbatim
+removal order + the note that the removal arrived mid-build.
+
+**Gate:** before any `--amend`, run `git status` — an amend with a
+populated stage folds the staged diff into the amended commit. When
+two orders interleave in one tree, either split by hunks first or
+accept + record the single-commit shape in the message (what was
+done here); never let a staged file ride an amend silently.

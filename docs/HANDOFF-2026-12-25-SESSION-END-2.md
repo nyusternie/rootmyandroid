@@ -103,3 +103,13 @@ refactor owed) — HIS call, ask before holding the ship hostage to it.
   flake; the workstation does not, in file runs).
 - Background+poll discipline for anything long: `nohup … > log 2>&1 &`
   then `sleep N; tail` — every tool call ≤180s.
+
+
+---
+
+## POST-COMPACTION CONTINUATION (2026-12-26) — see AGENTS PART 5 + docs/HANDOFF-2026-12-26-SESSION-END-3.md
+
+Everything recorded there shipped live: the no-plan wave + the flake
+fix (431/431 ×2), the 2x card row, the guided-install web half
+(against the live api rider), and the Hazel pill/header removal
+(owner order). Master d8f0c83, all gates green.

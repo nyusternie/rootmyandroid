@@ -2121,6 +2121,98 @@ client_name default, transparency-list surfacing on /account, and
 whether the one-tap Sage embeddings verification (their deck's item) has
 any web-lane part.
 
+## SESSION STATE 2026-12-26 (post-compaction) — the no-plan ship
+## + the flake FIX + 2x cards + the guided-install web half + HAZEL
+## OUT of the pill/header (read SESSION-END-3 first)
+
+**Master HEAD: d8f0c83 — everything below is CI-green + deployed +
+live-verified.** The full-coverage law now reads: the suite is
+436/436 (34 files); astro check is verified by its SUMMARY LINE
+('- 0 errors') — NEVER by grepping colored per-line output
+(VIOLATIONS (j): the ANSI-blind grep false-passed twice and shipped
+five real ts(2352) errors).
+
+### The ships, in order
+
+1. **NO PLAN PRE-SELECTED + the attention modal** (34abe17 + cd2d216
+   + cast fix 3169493): every plan radio ships unchecked on all
+   three pay surfaces; the no-pick continuation (PayPal button,
+   crypto button, chips) fires the #rma-modal with the pick-first
+   guidance ('Pick a plan first — tap one of the plan cards above
+   (the ✓ marks your choice), then…' — PayPal/card + coin variants,
+   errNoPlan ×6 + upgraded errCryptoPickPlan ×6). checkout.ts show()
+   gained warn-modal parity; account.ts crypto branch calls
+   showModal explicitly. Tests pick plans through the real UX
+   (label-tap helpers). The standing law is in the payments section.
+2. **THE TAB-1 FLAKE IS FIXED** (cd2d216): support.test.ts moved to
+   per-test fresh Windows (the 2026-12-21 law it predated) — the
+   shared-Window timer debt was the root cause (armed pollers
+   survived the body-wipe reset). Proof: 431/431 twice
+   consecutively after two consecutive 430/431 reds. mount() does
+   the close→new Window→stubGlobals swap with url + seed params;
+   the window-seeded matchMedia/rmaEvent chips moved onto win.
+   The pill KEEPS its pre-wave text-only form (see Hazel below).
+3. **2x the accepted-cards row** (d0d4241, owner order): the six
+   glyphs 1.15→2.3rem; the six brand chips 0.7→1.4rem with
+   container metrics ×2 (px 0.4→0.8, py 0.1→0.2, radius
+   0.35→0.7). Fixture in lockstep.
+4. **THE GUIDED-INSTALL WEB HALF** (d8f0c83, riding the live api
+   rider 487bad5): analytics.ts download classification moved
+   BEFORE the origin guard — OUR APKS ARE CROSS-ORIGIN (GitHub), so
+   APK taps previously fired 'outbound github.com' and NEVER
+   counted as downloads at all (a real bug the admin handoff's
+   'what exists' missed). data-rma-src rides the detail as
+   '?src=<lane>': hazel_chat / deadend_panel / deadend_guardian;
+   /downloads anchors stay untagged (their apk_download_click_*
+   data-rma-event chain IS the downloads_page baseline —
+   same-source law). support.ts: the APK chip tap seeds the
+   conversation (openPanel + the install question auto-sent on the
+   composer lane, agentLane off the wire) + the beacon
+   hazel_install_guide (chat|panel) + the 'Help me install' chip
+   revealed after the tap; window.rmaOpenHazelInstall is the
+   panel's entry. scan.astro: the 'Help me install the app'
+   recovery chip (hidden until the APK tap) + src tags on both
+   CTAs. The fence holds: install help = CS scope, Hazel never
+   roots. Reply to the admin lane:
+   docs/HANDOFF-REPLY-2026-12-26-guided-install-web-half.md.
+5. **HAZEL OUT OF THE PILL/HEADER** (d8f0c83, owner order verbatim:
+   'WHY IS HAZEL IN MY PROFILE VIEW?? I ASKED YOU TO PUT HER IN
+   THE CHAT BUBBLE, WHICH WE NO LONGER NEED'): the header-right
+   Hazel avatar (the 12-25 wave's unasked placement) is REMOVED
+   ENTIRELY + its support.ts upgrade; the pill reverts to the
+   pre-wave text-only 'Questions? Chat with us'; the
+   .support-pill-avatar class is gone. STANDING LAW: Hazel the
+   PERSONA lives ONLY inside the threads (the free auto-responder
+   + her picker card, admin ruling 2026-12-23; GURU_AVATARS.hazel
+   stays load-bearing for her in-thread avatar) — she is NEVER a
+   pill/header/launcher placement again; the drawer toggle stays
+   chat-bubble-for-anonymous / SAGE-for-signed-in (the 12-21 pick).
+   The two orders share commit d8f0c83 — the removal arrived
+   mid-build and the amend absorbed the staged files; the message
+   records both honestly (VIOLATIONS (k): amend commits STAGED
+   changes — check the stage before amending).
+
+### The admin/api lane state (read-only receipts)
+
+- The guided-install API half is LIVE (api 487bad5, run 51863739244:
+  the sideload walk rides Hazel's system prompt; the OEM guard in —
+  never invent menu paths, the warning dialog's own Settings
+  shortcut is the universal route; the fence held on a live turn).
+- The APP lane owes its ONE line: app_first_open on the 'first'
+  classifyStartup class (the install-tracking handoff) — not ours.
+- The desktop auto-install rider stays HELD (an offer, not spec'd).
+
+### The queue (standing)
+
+The AGENTS PART 4 queue minus the shipped: kernels og-card (media
+lane), Guardian Phase 2 (api read-rail), api-lane P1 relay
+strike-ban (awaiting owner GO), scan→widget handshake, GSC, DE
+localization, e2e timeout raise, 2027-01-07 analytics re-read (now
+includes the funnel beacons + the src-tagged downloads + the
+install-guide chain), F-Droid index watch, the support.test.ts
+window-hardening interim is SUPERSEDED by the refactor (the retry
+describe line remains as harmless headroom).
+
 ## SESSION STATE 2026-12-25, PART 4 — THE FLAKE WAR + THE NO-PRESELECTED-PLAN
 ## BUILD (read SESSION-END-2 FIRST next session — the tree carries an
 ## UNCOMMITTED ship; master is NOT in sync with the working tree)
