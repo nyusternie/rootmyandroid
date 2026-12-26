@@ -84,3 +84,46 @@ that build, and this brief's "next app release" language becomes
 "update the app". The two old device rows from re-paired rootz installs
 can be revoked server-side on user request (identity revoke is
 permanent, per standing rule).
+
+## 5. RECONCILIATION with the admin handoff (78e6b97 — read together)
+
+Your doc's diagnosis matches ours to the minute (the 12-21 03:12 GMT
+debug-keystore mint; the served asset swapped 12-22 21:32:16 UTC — that
+is the user-facing failure window start; the wrong cert existed from the
+12-21 build moment). Your fix plan, however, was overtaken by the
+owner's direct orders during the fix session — the shipped state
+supersedes it:
+
+1. **Your step 1 (re-pin the app to the SERVED cert) — SUPERSEDED,
+   do not execute.** That re-marries the product to the 12-21
+   per-machine debug key (`1596d92b…`). The owner ruled mid-incident:
+   "STOP SAYING YOU DON'T HAVE THE RIGHT KEY — WHAT ARE YOU PUBLISHING
+   TO F-DROID THEN" — the right key existed all along (the upload key).
+   SHIPPED INSTEAD: rootz signs with the upload key (`1c59c433…`, the
+   F-Droid identity); the app pin bumps to THAT cert; the served APK
+   already carries it (verified after publish).
+2. **Your step 2 (a stable vaulted Rootz release keystore) —
+   UNNECESSARY.** One identity covers the whole app family: the
+   existing upload keystore, already vaulted in two verified copies
+   (the runner + apecsdev — certs read byte-identical during the
+   audit). No new keystore, no coordinated two-artifact ship — the
+   pin constant in master already matches the served APK.
+3. **Your CI gate — ALREADY LIVE AND PROVEN.** All four APK-publishing
+   workflows (rootz, android, guardian, android-preview) verify the
+   artifact's signer hash against the pinned constant before publish
+   and refuse on mismatch. Falsifiably proven: a deliberate wrong-pin
+   dispatch (run `52001261873`) DIED at the gate — the publish step
+   never executed. Your "any CN=Android Debug subject goes RED" check
+   is a welcome belt on top of the stricter exact-hash pin (an exact
+   1c59c433 match is strictly stronger than a CN blacklist); if your
+   lane adds it anywhere, it can only help.
+4. **Your refund receipt ($2.00 LITE refunded, capture
+   5S913548R51164401) — noted, thank you.** That is the one confirmed
+   user harmed by the window ("straight through both first sales"),
+   and it belongs in the incident record; the briefing matrix in §2
+   covers everyone else.
+
+The single remaining coordination item is unchanged: **the next app
+release train carries the bumped pin** — the moment it ships, the
+one-tap button heals for everyone on that build, and the uninstall +
+re-pair rule in §2 remains for pre-fix rootz installs.
