@@ -119,3 +119,23 @@ the section art in the same visual story so film + section read as one.
   per film, so the captions and the copy match what is actually on screen.
 - Anything here is an offer, not an order — your lane owns the craft. The
   owner has the final word on every cut as always.
+
+## 6. ART COMMISSIONS — approved to begin immediately (2026-12-26, same session)
+
+The owner green-lit NEW MEDIA ASSETS for the marketing wave, under the
+standing constraints: everything hosted and linked at
+`https://media.rootmyandroid.com`; ZERO media bytes in the open-source
+web repo (the 2026-12-23 migration law — that repo carries URLs only).
+
+1. **THE EOL SECTION ART (direction approved by the owner):** the SU
+   superhero breathing new life into an aging phone, the shield going
+   up — anti-e-waste emotion, brand canon respected. This anchors the
+   new homepage section (the "keep your phone alive" story) and pairs
+   with the fourth film (§4) — render the pair as one visual narrative.
+2. **THE MEDIA FEATURED SECTION ART:** the homepage gains an attractive
+   media-featured section linking /pricing — bespoke art for it is
+   green-lit; the web lane sends the exact composition brief once the
+   section design is ruled (design in progress this session).
+3. **Standing law (owner order):** EVERY new page section ships with
+   custom media/graphics — expect a steady art pipeline from the web
+   lane, all through the media origin.
