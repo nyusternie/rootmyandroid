@@ -904,63 +904,40 @@ a stale head).
 
 ## Current state + standing queue
 
-- Web suite 447/447 (35 files); coverage floor 91; the styling + version
-  + space-swallow + readability gates all CI-green.
-- App release **v26.12.25** LIVE on releases/latest (both APKs; the
-  pipe-deadlock scan fix + app_first_open + ProcessRunnerTest in CI).
-  F-Droid: bot-delivery watch as above (index serves 26.12.19; 26.12.25
-  awaits the bot append).
-- redfin (Pixel 5): attached, deliberately unrooted since 12-20, assets
-  staged; the 26.12.25 smoke PASSED (admin lane). NO device work from
-  this lane without a fresh same-task order.
+- Web suite 451/451 (35 files +4 mobile-hero tests); coverage floor 91;
+  the styling + version + space-swallow + readability gates all CI-green.
+- **SHIPPED THIS SESSION (2026-12-26, all CI-green + deployed +
+  live-verified):** DE localization (8acdde2 — all 8 routes ×7 locales,
+  /de/ live + hreflang); the en home FAQ "subscribe" fix (36b5f98);
+  the MOBILE-ADAPTIVE HERO (0378fe8 — phone visitors get the app +
+  Rootz pitch, CSS-only pointer-coarse swap, mobile_hero_view beacon,
+  live); ROOTZ PASS 1 of the live makeover (b663528 — outcome-first
+  lede + nine outcome-framed tools + outcome AI cards ×7 locales,
+  live, AWAITING THE OWNER'S LIVE REVIEW → pass 2 refines per their
+  reactions).
+- AGENTS.md compressed this session (2ed34ad): the full pre-compression
+  record lives verbatim at docs/AGENTS-ARCHIVE-2026-12-26.md.
+- Handoffs delivered: the film re-record brief + art commissions to the
+  MEDIA team (docs/HANDOFF-2026-12-26-MEDIA-FILM-RERECORD-IDEAS.md —
+  they can begin; the EOL section art direction approved); the locale-
+  distribution + device-demand tables + GSC wiring asks to the ADMIN
+  lane (docs/HANDOFF-2026-12-26-ADMIN-locale-device-demand.md).
+- App release **v26.12.25** LIVE on releases/latest. F-Droid: bot-
+  delivery watch (index serves 26.12.19; 26.12.25 awaits the bot
+  append; tripwire check-fdroid-public.mjs).
+- redfin: attached, deliberately unrooted; NO device work without a
+  fresh same-task order.
 - **THE MARKETING-REVIEW MISSION (current, owner-ordered):** maximize
-  marketability. Rulings registered so far: (1) NO prices on the
-  homepage — /pricing stays header-linked (live ×6) and an attractive
-  media featured section on / will link it too (design pending owner
-  pick); (2) the Rootz page gets an OUTCOME-FIRST rewrite — sell
-  SOLUTIONS to PROBLEMS, security content as the trust layer lower on
-  the page; (3) a "Shipped in the open" trust strip at the money
-  moments (open source · F-Droid listed · no trackers · 14-day
-  money-back — verifiable facts only; real testimonials quoted with
-  source as they accumulate); (4) the orphaned-kernel / keep-your-
-  phone-alive story becomes a HOMEPAGE SECTION with CUSTOM MEDIA /
-  GRAPHICS built for it (media pipeline + brand canon; also feeds the X
-  campaign); (5) a MOBILE FUNNEL: the hero adapts for phone visitors —
-  their first-touch pitch is the app + Rootz, NEVER a scan they cannot
-  perform (the /scan mobile panel stays as the backstop). Owner-flagged
-  the BIGGEST WIN of the session — first ship of the marketing wave;
-  (6) the
-  Resident Gurus get homepage visibility ONLY with honest PAY-PER-USE
-  framing — they are NOT free (Sage + The Elder bill GURU energy per
-  turn; the free lanes are Hazel, human support, scans, guides; the
-  covered-$0.00 rooting rule on any active plan is the plan-selling
-  angle) — marketing copy must never call the Gurus "free"; the
-  referral program (/rewards — free GURU credit for invites) surfaces
-  as a plan candidate; (7) THE BUYER JOURNEY LEADS WITH PLANS: most
-  buyers want "a plan that gets my device rooted ASAP" — plans lead
-  at every money moment, GURU energy is the secondary (advanced)
-  purchase, and every money moment carries the plain-English box:
-  "Plans buy tool time. GURU buys AI thinking. Both prepaid, neither
-  renews."; (8) Qustodio price-comparison table (sourced, fetch-dated);
-  (9) the EOL "keep your phone alive" story = a NEW homepage section
-  (not a standalone page, not the hero) + STANDING LAW: EVERY new page
-  section ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections;
-  (10) social proof: real X posts + F-Droid reviews MAY be quoted with
-  visible source attribution (never invented, never unsourced); (11) the
-  Rootz page makeover is a LIVE ITERATION (build → owner review →
-  refine), starting today — aggression decided per pass, not upfront;
-  (12) DEDICATED PAGES FOR THE MOST POPULAR DEVICES (owner idea,
-  2026-12-26): Xiaomi/HyperOS named — enrich the top device URLs with
-  hand-written dedicated content + custom art, OS-family landing pages
-  (HyperOS first), full sitemap + sitewide interlinks; build order from
-  measured demand (analytics re-read 2027-01-07 + GSC); (13) THE SEO
-  MISSION: "our SEO better than anyone else" — analyze the analytics
-  and act accordingly (GSC is owner-gated: the owner's Search Console
-  property + token, then the admin lane places the DNS TXT); (14)
-  WEB + MOBILE LOCALE LOCKSTEP: both platforms carry the SAME supported
-  locale set — the app (en/es/ar today) gains de + zh + ru + ko to
-  match the web set (585 keys each, typed `typeof en`, jest locale
-  gates extended, riding the app release train).
+  marketability — the full ruling set (1)–(14) lives in the session
+  handoff
+  docs/HANDOFF-2026-12-26-MARKETING-SESSION.md (the review, the ships,
+  the queue, the iteration state). RESUME POINT: Rootz pass 1 is live —
+  collect the owner's live review, run pass 2; then the remaining wave
+  in order: trust strip at the money moments → Qustodio price table
+  (live fetch, fetch-dated) → EOL homepage section (once the media
+  team's art lands) → media featured section (custom art, design +
+  owner review) → Gurus pay-per-use visibility + /rewards surfacing →
+  dedicated device pages (once the admin demand tables land).
 - Standing queue: Guardian Phase 2 (messages any-Guardian, calls PRO —
   waits on the api read rails; the consent READ route asked) · api P1
   relay strike-ban (awaiting owner GO) · scan→widget handshake · GSC
