@@ -954,6 +954,17 @@ a stale head).
   docs/HANDOFF-2026-12-26-ADMIN-rootz-installer-incident.md (user
   briefing, the uninstall+re-pair truth table, the Hazel rider, the
   refunded-sale receipt).
+- **THE DEAD-AIR FIX, WEB HALF SHIPPED (f763530 re-landed + the test
+  hardening rider 517feba, CI 52016311768 green, deployed + bundle-
+  verified; the admin handoff pair:
+  docs/HANDOFF-REPLY-2026-12-26-dead-air-web-half.md):** the unpicked
+  TAB-1 send is never a silent no-op — the question posts (agent_lane)
+  + the picker guard (hint chip; scroll on send, chip on typing — never
+  a keystroke scroll-jack) fires; the api's system-nudge rows render as
+  distinct system bubbles (no avatar, no name, verbatim copy) with the
+  Sage/Elder pick buttons riding renderChoices; the sender union gains
+  'system' — the render half is DORMANT until the api half ships (v2
+  §2). CI incident + lessons: VIOLATIONS (p).
 - AGENTS.md compressed this session (2ed34ad): the full pre-compression
   record lives verbatim at docs/AGENTS-ARCHIVE-2026-12-26.md.
 - Handoffs delivered: the film re-record brief + art commissions to the

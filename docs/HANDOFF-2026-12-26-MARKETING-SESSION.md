@@ -186,3 +186,22 @@ de/zh/ru/ko (the platform-consistency law). Watch: the F-Droid bot
 append for 26.12.26 → buildserver compare → index tripwire; the
 2027-01-07 analytics re-read (mobile_hero_view before/after + the
 funnel beacons).
+
+## 8. The dead-air fix, web half (late continuation — the admin board split executed)
+
+The admin lane's handoffs (their repo: HANDOFF-2026-12-26-web-dead-air-fix.md
++ api-web-dead-air-v2.md; the board: API builds the nudge · WEB the guard +
+rendering · ADMIN the Support Center chip): our half SHIPPED as f763530
+(re-landed after the storm-window revert cycle, see VIOLATIONS (p)) + the
+test-hardening rider 517feba — CI 52016311768 green, deployed, live-verified
+in support.BnQXlxdB.js + the CSS rule. The build: the unpicked TAB-1 send
+posts the question (agent_lane both paths, no turn — the button was
+previously outright DISABLED unpicked, so typed questions could not even
+post); the picker guard (chip on typing, chip+scroll on send, never blocks);
+the system-nudge rendering (sender:'system' author class, no avatar/name,
+verbatim api copy, pick buttons via renderChoices, support-msg-nudge marker);
+sender union + 'system'. DORMANT until the api half ships — contract-locked
+to v2 §2. Test lessons logged: the poll-chain zombie kill (new widget tests
+end through startNewChat) + the 23-wait hardening sweep (every bare
+vi.waitFor → explicit 20 s). The reply doc:
+docs/HANDOFF-REPLY-2026-12-26-dead-air-web-half.md.

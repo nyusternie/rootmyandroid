@@ -695,3 +695,33 @@ APK-publishing workflow carries an apksigner cert gate, and a published
 APK NEVER carries a per-machine key — "green pipeline" is not "signed
 correctly"; verify the served artifact's identity after ANY
 infrastructure move.
+
+## (p) The dead-air ship: pushed into a storming webhost window — 2026-12-26
+
+**What was claimed:** the box was calm (checked before the v26.12.26
+release-train push, hours earlier) and the push could ride.
+
+**What was true:** the webhost VM was mid-storm when the dead-air ship
+(8059d98) went out — the pre-push webhost uptime check was SKIPPED for
+that push. The run red on the documented box-load class; the rerun-failed
+also red; the revert (cc5211a — the PRE-SHIP BYTES) ALSO red on the same
+class, all within one storm window (15-min load avg read 7.81 at the
+rerun). On the calm box: the revert's rerun green, and the re-landed
+ship + hardening rider (f763530 + 517feba) went green first try. The
+storm, not the code, owned every red — but two of the three burned CI
+cycles were avoidable by the gate that already existed.
+
+**Which gate would have caught it:** the standing HOLD rule — check the
+webhost VM's uptime/load before EVERY non-docs push, not just release
+trains. A 15-min avg above ~2 = wait.
+
+**Gate added:** (1) every bare `vi.waitFor` in support.test.ts now
+carries the explicit `{ timeout: 20000 }` window (23 hardened — the
+1000ms default was the storm's entry point; the file's own convention
+since 12-25, now universal in the file); (2) the pre-push webhost uptime
+check is re-affirmed for EVERY push; (3) new widget tests end through
+the New-conversation kill (startNewChat → session=null + stopPolling)
+so the 4 s poll chain dies with the test window — an un-killed chain is
+a bare-setTimeout zombie that survives happyDOM.close() and starves the
+later long-wait tests (bisected: file green without the new tests, red
+with them, green again with the kills).
