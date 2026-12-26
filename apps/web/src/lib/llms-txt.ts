@@ -84,6 +84,11 @@ ${romLines}
 - [LineageOS](https://rootmyandroid.com/LineageOS): the leading open-source custom Android operating system, successor to CyanogenMod
 - [GrapheneOS](https://rootmyandroid.com/GrapheneOS): privacy- and security-hardened Android-based OS for Google Pixel phones
 
+## Community
+
+- Our Discord server (the community center): https://discord.gg/deMmHtTJ8t
+- X (announcements + support broadcasts): https://x.com/RootMyAndroid_
+
 ## Legal
 
 - [Terms of Service](https://rootmyandroid.com/terms): accounts, subscriptions, payments, acceptable use, and the rooting & unlocking risk disclosure
