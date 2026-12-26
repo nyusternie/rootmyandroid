@@ -1207,7 +1207,11 @@ AND the !63475 precedent): NEVER open another version-update MR for
 this app — UpdateCheckMode: Tags + AutoUpdateMode: Version means the
 bot appends every tag on its cycle; version bumps need NOTHING from us
 but the tag.** (!63475's merge beat the bot once — the exception, not a
-pattern.) The F-Droid lane's only remaining watch: the index deploy
+pattern.) Owner RE-CONFIRMED 2026-12-26 at the v26.12.25 cut
+("linsui wants us to go back to using the BOT" — we never left it);
+the tag alone delivered 25 (cut 2026-12-26T02:14Z; watch the bot
+append → buildserver compare → the index tripwire,
+check-fdroid-public.mjs). The F-Droid lane's only remaining watch: the index deploy
 that publishes 26.12.24 (cadence 43–95h, median ~57h — probe with
 `node apps/android/tools/check-fdroid-public.mjs` + the repo-APK
 `/repo/com.rootmyandroid_20261224.apk` 404→200 tripwire). Index state
