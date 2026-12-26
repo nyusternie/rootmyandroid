@@ -100,7 +100,7 @@ jobs:
       - name: Verify release APK is signed by the pinned upload key
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
-          PINNED="2bf999d549eea615ca6762d6028b94e030502e1224a6bb8cb91c121b88a75ff8"  # NEGATIVE TEST (deliberate wrong pin — the gate MUST fail this run; reverted immediately after the proof)
+          PINNED="1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca"
           echo "-- rootz.apk"
           "$APKSIGNER" verify --print-certs rootz.apk | tee /tmp/certs.txt
           grep -qi "$PINNED" /tmp/certs.txt || {
