@@ -1122,6 +1122,92 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it('guru buttons hand the thread to the named Resident Guru — sticky pick, beacon, one-shot (the 2026-12-26 conversion-leak fix)', async () => {
+    const events: Array<[string] | [string, string]> = []
+    const fetchMock = vi.fn(async () =>
+      pollResponse([
+        { id: 1, sender: 'visitor', body: 'root my Pixel 5, is it safe?', ts: 1 },
+        {
+          id: 2,
+          sender: 'hazel',
+          author: 'hazel',
+          body: 'Sage walks you through the whole procedure — he should take this one.',
+          ts: 2,
+          choices: [
+            { label: 'Talk to Sage', kind: 'guru', guru: 'sage' },
+            { label: 'Talk to The Elder', kind: 'guru', guru: 'elder' },
+          ],
+        },
+      ]),
+    )
+    await mount(fetchMock, '/', () => {
+      localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+      localStorage.setItem('rma.guardian.account', ACCOUNT)
+      ;(win as unknown as { rmaEvent: (name: string, detail?: string) => void }).rmaEvent = (
+        name: string,
+        detail?: string,
+      ) => {
+        events.push(detail === undefined ? [name] : [name, detail])
+      }
+    })
+    openPanel()
+
+    await vi.waitFor(() => {
+      const btns = [...document.querySelectorAll('.support-msg .support-choice-btn')] as HTMLButtonElement[]
+      expect(btns.length).toBe(2)
+      expect(btns[0].textContent).toBe('Talk to Sage')
+      expect(btns[1].textContent).toBe('Talk to The Elder')
+    }, { timeout: 20000 })
+    click('.support-msg .support-choice-btn')
+    await vi.waitFor(() => {
+      expect(events).toContainEqual(['support_guru_choice', 'sage'])
+    }, { timeout: 20000 })
+    // The sticky pick landed: the Sage card carries the active state and
+    // the Send button IS the confirmation ("Ask Sage" — the 2026-12-22
+    // de-clutter law).
+    const sageCard = [...document.querySelectorAll('.support-agent-pick-btn')].find(
+      (b) => b.textContent?.includes('Sage'),
+    ) as HTMLElement
+    expect(sageCard.classList.contains('support-agent-pick-btn-active')).toBe(true)
+    const send = q('.support-agent-send') as HTMLButtonElement
+    expect(send.textContent).toBe('Ask Sage')
+    // One shot: the row disabled as the pick happened.
+    expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('guru buttons for ANONYMOUS visitors land the honest sign-in card — GURU turns are billed, no bypass', async () => {
+    const fetchMock = vi.fn(async () =>
+      pollResponse([
+        {
+          id: 2,
+          sender: 'hazel',
+          author: 'hazel',
+          body: 'The Elder is the one for kernel questions.',
+          ts: 2,
+          choices: [{ label: 'Talk to The Elder', kind: 'guru', guru: 'elder' }],
+        },
+      ]),
+    )
+    await mount(fetchMock, '/', () => {
+      // The conversation they chatted in — but NO account: anonymous on the
+      // free Hazel lane.
+      localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+    })
+    openPanel()
+
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(1)
+    }, { timeout: 20000 })
+    click('.support-msg .support-choice-btn')
+    await vi.waitFor(() => {
+      // TAB 1: the agent surface is visible and the honest sign-in card
+      // with it (anonymous => no picker, no agent input — the account is
+      // the only billed lane in).
+      const signin = document.querySelector('.support-agent-signin') as HTMLElement
+      expect(signin.hidden).toBe(false)
+    }, { timeout: 20000 })
+  })
+
   it('a FAILED turn renders no choice buttons even if a stray set rides the row (belt)', async () => {
     const fetchMock = vi.fn(async () =>
       pollResponse([
@@ -1240,7 +1326,13 @@ describe('the context-aware scan chip — mobile variant (admin handoff 2026-12-
   })
 })
 
-describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds the conversation, the api half walks the sideload steps)", () => {
+// retry: 2 — the same webhost-VM flake interim the Guru-tab describe
+// carries (the 2026-12-25 measured class: under box-load spikes a
+// create POST resolves but is never observed in-window; passing 10x
+// calm). The guided tests joined the class 2026-12-26 (evening box at
+// load 9+ flipped the exact same trio signature) — the same interim,
+// the same recorded real fix (the fresh-Window refactor stays queued).
+describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds the conversation, the api half walks the sideload steps)", { retry: 2 }, () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })

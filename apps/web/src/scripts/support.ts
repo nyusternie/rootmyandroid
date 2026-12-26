@@ -98,8 +98,12 @@ interface SupportMessage {
   // persisted on agent terminal turns by the api's choice catalog
   // (src/lib/choices.js) — rendered verbatim, never client-composed.
   // kind 'nav' routes the page; kind 'reply' sends the label as the
-  // visitor's next message. Absent on legacy/failed/suppressed rows.
-  choices?: { label: string; kind: 'nav' | 'reply'; route?: string }[]
+  // visitor's next message; kind 'guru' (the api's INTENT:gurus
+  // hand-off — the 2026-12-26 conversion-leak fix: 9 Hazel hand-off
+  // turns, ZERO switches, because the client type never carried the
+  // kind) hands the thread to the named Resident Guru. Absent on
+  // legacy/failed/suppressed rows.
+  choices?: { label: string; kind: 'nav' | 'reply' | 'guru'; route?: string; guru?: 'sage' | 'elder' }[]
 }
 
 // Pending Guru turns ride the poll payload, not message rows (§4.1-D).
@@ -838,6 +842,20 @@ function renderChoices(row: HTMLDivElement, msg: SupportMessage) {
     btn.addEventListener('click', () => {
       if (choice.kind === 'nav') {
         if (choice.route) window.location.assign(choice.route)
+        return
+      }
+      // Guru kind — the hand-off COMPLETES here. One shot like 'reply'
+      // (the pick is done; re-clicking the row must not re-fire), then
+      // TAB 1 + the sticky pick + focus. Anonymous visitors land on the
+      // same tab's honest sign-in card (GURU turns are billed — no
+      // bypass); the pick survives their sign-in, so the hand-off
+      // resumes where it left off.
+      if (choice.kind === 'guru') {
+        if (choice.guru !== 'sage' && choice.guru !== 'elder') return
+        for (const b of Array.from(choicesRow.children) as HTMLButtonElement[]) b.disabled = true
+        window.rmaEvent?.('support_guru_choice', choice.guru)
+        setTab('agent')
+        selectAgent(choice.guru)
         return
       }
       // Reply kind — one shot: the row disables as the message leaves.
