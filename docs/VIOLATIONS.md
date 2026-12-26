@@ -639,3 +639,21 @@ timeout from day one, and the settle marker must be an END-of-turn
 observable, not a mid-turn one. The proof for any timing-sensitive
 test is the BOX FULL SUITE (ssh apecsdev, the runner's own checkout
 + vitest), not the workstation's.**
+
+## (n) 2026-12-26 — pushed Web CI into a running api-lane run (the two-runner collision, a REPEAT of the gated class)
+
+**Claimed:** the pre-push check ran (`uptime` on apecsdev) before
+pushing the gurus-choice commit.
+
+**True:** the load was ALREADY 9+ at that check — the api lane's CI
+was mid-run on the same VM — and I pushed anyway. The run went red
+on the guided-install tests (the documented create-never-observed
+class under box-load spikes; the box peaked at 22.06 during their
+run), burning a full CI window + a rerun.
+
+**Gate (a repeat — the 2026-12-21 collision record already said
+"hold every non-docs push while any lane runs"): the uptime check is
+a HOLD gate, not a formality — load above ~2 with a live
+Runner.Worker means WAIT (`gh run list` on BOTH repos confirms whose
+run it is); the recovery is rerun-failed on the calm box, which went
+fully green here.**

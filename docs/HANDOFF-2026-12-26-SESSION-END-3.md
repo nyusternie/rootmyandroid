@@ -106,6 +106,21 @@ executed end-to-end:
   will append 25; the index serves 26.12.19 (deploy due by cadence);
   the 26.12.3 precedent says ~3.4 days append→index. The victims get
   the fix TODAY via the GitHub release only — route them there.
+- **SEGMENT 3 (the gurus-choice web half, `150fd04`)**: the
+  flagged money item (9 Hazel INTENT:gurus asks, zero switches —
+  the client type never carried kind 'guru') CLOSED: renderChoices
+  handles the guru kind — one-shot, the support_guru_choice beacon
+  (the switch is countable), setTab('agent') + the sticky pick;
+  anonymous visitors land the honest sign-in card. Live in the
+  deployed bundle. The guided describe joined the retry:2 interim
+  (the documented box-load class). The FIRST CI run went red in the
+  api lane's concurrent run on the shared VM (load 22) — rerun on
+  the calm box went fully green (VIOLATIONS (n): the uptime check
+  is a HOLD gate; I pushed at load 9+ — the repeat is logged).
+  Reply to the admin lane:
+  docs/HANDOFF-REPLY-2026-12-26-gurus-choice-web-half.md. The
+  redfin smoke PASSED (admin lane ran it 02:30–02:40Z; record
+  corrected in AGENTS).
 - **Next watch:** the bot append (upstream master
   metadata/com.rootmyandroid.yml), then the index tripwire
   (com.rootmyandroid_20261225.apk 404→200; check-fdroid-public.mjs).

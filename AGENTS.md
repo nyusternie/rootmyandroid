@@ -2278,6 +2278,50 @@ Vito reply + the admin fire-watch.** Master chain:
    (com.rootmyandroid_20261225.apk 404→200;
    `node apps/android/tools/check-fdroid-public.mjs`).
 
+### THE GURUS-CHOICE WEB HALF — SHIPPED + LIVE (`150fd04`; the
+### admin relay's flagged money item: 9 Hazel INTENT:gurus hand-off
+### turns, ZERO switches — the client wire type only knew kind
+### 'nav' | 'reply', so the api's Talk-to-Sage/Elder buttons never
+### rendered)
+
+- **The fix**: the choices type carries `'guru'` + `guru?: 'sage' |
+  'elder'`; renderChoices handles it — one-shot like 'reply', the
+  beacon **support_guru_choice** (detail sage|elder — the switch is
+  now COUNTABLE in the fire-watch), then setTab('agent') +
+  selectAgent (the b52efa0 sticky-pick law) + focus. Anonymous
+  visitors land the same tab's honest sign-in card (GURU turns are
+  billed — no bypass); the pick survives their sign-in. Two tests:
+  the signed-in pick + the anonymous sign-in-card landing.
+- **Live-verified in the deployed bundle** (support.CGkRsF5o.js):
+  the guru-guard, the beacon, hn('agent')=setTab, yn(e.guru)=
+  selectAgent — the 9-asks-zero-switches leak is CLOSED at the
+  surface; the fire-watch reads support_guru_choice + the existing
+  guru-turn events.
+- **CI INCIDENT + recovery (VIOLATIONS (n))**: the first run
+  (51891074644) went RED on the guided-install tests — the
+  DOCUMENTED box-load flake class (the 12-25 record: "a create POST
+  resolves but is never observed in-window"; the box was at load 22
+  — the API LANE'S CI WAS MID-RUN ON THE SAME VM — the recorded
+  two-runner collision, and I pushed without holding for their
+  window: a repeat of the gated discipline). The guided describe
+  now carries the same `{ retry: 2 }` interim as the Guru-tab
+  describe (the file's own documented pattern). After their run
+  completed and the box calmed (load 1.12), `gh run rerun --failed`
+  went FULLY GREEN incl. the deploy — no revert (the failing tests
+  pre-date the feature, shipped CI-green the same morning, and both
+  new guru tests passed in the red run itself).
+- **redfin smoke record CORRECTED**: the smoke PASSED — run by the
+  admin lane 02:30–02:40Z on the attached phone (26.12.23 →
+  26.12.25 in place, real values everywhere, zero unknown rows, no
+  timeout; receipts in their HANDOFF-2026-12-26-api-state2-and-
+  riders.md). The phone is attached (8CHX1PEQ1) — no device work
+  owed from this lane.
+- **The api-lane handoff state** (admin doc, their 4600f41): the
+  STATE-2 flip + the re-greeting rider + the GlitchTip embeddings
+  signal + the first-purchase co-verify are ALL api-lane items; the
+  gurus-choice ask was correctly kept OFF their handoff (their half
+  shipped in choices.js) — the web half closed it here.
+
 ### The queue (standing)
 
 The AGENTS PART 4 queue minus the shipped: kernels og-card (media
