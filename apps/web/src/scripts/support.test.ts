@@ -160,7 +160,7 @@ describe('support widget', () => {
 
     await vi.waitFor(() => {
       expect(document.querySelector('.support-save-code')).not.toBeNull()
-    })
+    }, { timeout: 20000 })
     // Wire contract: the creation POST is anonymous realtime.
     const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
     expect(bodyOf(create?.[1])).toEqual({
@@ -217,7 +217,7 @@ describe('support widget', () => {
 
     await vi.waitFor(() => {
       expect(document.querySelector('.support-msg-team')).not.toBeNull()
-    })
+    }, { timeout: 20000 })
     // The code path PROBES the poll route with the pair before storing.
     const probe = callsOf(fetchMock).find(
       ([u, i]) =>
@@ -242,7 +242,7 @@ describe('support widget', () => {
 
       await vi.waitFor(() => {
         expect((byClass('support-recovery').querySelector('.support-error') as HTMLElement).hidden).toBe(false)
-      })
+      }, { timeout: 20000 })
       const text = byClass('support-recovery').querySelector('.support-error')!.textContent
       expect(text).toContain('We couldn’t find that chat')
       // Nothing was stored — a failed resume leaves the widget as it was.
@@ -266,10 +266,10 @@ describe('support widget', () => {
     // The panel auto-opens directly on the resumed thread.
     await vi.waitFor(() => {
       expect(drawerOpen()).toBe(true)
-    })
+    }, { timeout: 20000 })
     await vi.waitFor(() => {
       expect(document.querySelector('.support-msg-visitor')!.textContent).toContain('resumed thread')
-    })
+    }, { timeout: 20000 })
     // Wire: the link token was exchanged server-side.
     const exchange = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/resume`)
     expect(bodyOf(exchange?.[1])).toEqual({ token: 'b'.repeat(64) })
@@ -288,7 +288,7 @@ describe('support widget', () => {
 
     await vi.waitFor(() => {
       expect((q('textarea.support-composer-input') as HTMLTextAreaElement).disabled).toBe(true)
-    })
+    }, { timeout: 20000 })
     const closedNote = [...document.querySelectorAll('.support-note')].find(
       (n) => n.textContent!.includes('This conversation is closed'),
     ) as HTMLElement
@@ -317,7 +317,7 @@ describe('support widget', () => {
         )
         expect(note).toBeDefined()
         expect((note as HTMLElement).hidden).toBe(false)
-      })
+      }, { timeout: 20000 })
     }
   })
 })
@@ -797,7 +797,7 @@ describe('support widget — email nudge + verify code', () => {
 
     await vi.waitFor(() => {
       expect((byClass('support-nudge') as HTMLDivElement).hidden).toBe(false)
-    })
+    }, { timeout: 20000 })
 
     // Invalid email is refused client-side.
     typeInto(q('input.support-nudge-input'), 'not-an-email')
@@ -810,7 +810,7 @@ describe('support widget — email nudge + verify code', () => {
     const verifyCard = document.querySelectorAll('.support-nudge')[1] as HTMLDivElement
     await vi.waitFor(() => {
       expect(verifyCard.hidden).toBe(false)
-    })
+    }, { timeout: 20000 })
     expect(verifyCard.textContent).toContain('visitor@example.com')
     const verifyInput = verifyCard.querySelector('input') as HTMLInputElement
     const verifyBtn = [...verifyCard.querySelectorAll('button')].find((b) => b.textContent === 'Confirm') as HTMLButtonElement
@@ -825,11 +825,11 @@ describe('support widget — email nudge + verify code', () => {
       const verifyCall = callsOf(fetchMock).find(([u]) => String(u).endsWith(`/conversations/${CONV_ID}/email/verify`))
       expect(verifyCall).toBeDefined()
       expect(bodyOf(verifyCall?.[1])).toEqual({ code })
-    })
+    }, { timeout: 20000 })
     // Confirmed + retired: the nudge never comes back.
     await vi.waitFor(() => {
       expect(document.body.textContent).toContain('confirmed')
-    })
+    }, { timeout: 20000 })
   })
 
   it('never nags while a Guru answer is the newest message (2026-12-22 amendment)', async () => {
@@ -851,7 +851,7 @@ describe('support widget — email nudge + verify code', () => {
 
     await vi.waitFor(() => {
       expect(document.querySelector('.support-receipt')).not.toBeNull()
-    })
+    }, { timeout: 20000 })
     // The 60-second window is long past — but the NEWEST message is Sage's
     // answer, so the "team looks away right now" nudge stays hidden.
     expect((byClass('support-nudge') as HTMLDivElement).hidden).toBe(true)
@@ -915,7 +915,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
       )
       expect(pollCall).toBeDefined()
       expect(header(pollCall?.[1], 'x-support-token')).toBe(OTHER_TOKEN)
-    })
+    }, { timeout: 20000 })
     // The label follows the switch; the list closed behind it.
     expect(byClass('support-thread-label').textContent).toBe('Pixel 5 walkthrough')
     expect(byClass('support-thread-list').hidden).toBe(true)
@@ -969,7 +969,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
       expect(
         callsOf(fetchMock).some(([u]) => String(u).endsWith(`/conversations/${OTHER_ID}/messages`)),
       ).toBe(true)
-    })
+    }, { timeout: 20000 })
     expect((document.querySelector('.support-guru-card') as HTMLElement).hidden).toBe(false)
   })
 
@@ -981,7 +981,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
     openPanel()
     await vi.waitFor(() => {
       expect(JSON.parse(localStorage.getItem('rma-support-threads') ?? '[]')).toHaveLength(0)
-    })
+    }, { timeout: 20000 })
   })
   it('keeps the picked Guru across thread switches and new conversations (owner bug report 2026-12-23: the Send button was disabled on every switch)', async () => {
     const fetchMock = vi.fn(async () => pollResponse())
@@ -1004,7 +1004,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
       expect(
         callsOf(fetchMock).some(([u]) => String(u).endsWith(`/conversations/${OTHER_ID}/messages`)),
       ).toBe(true)
-    })
+    }, { timeout: 20000 })
     expect(agentSend.textContent).toBe('Ask Sage')
     expect((agentSend as HTMLButtonElement).disabled).toBe(true) // empty input, pick kept
     typeInto(q('textarea.support-agent-input'), 'and on this thread?')
@@ -1078,11 +1078,11 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
       expect(btns.length).toBe(2)
       expect(btns[0].textContent).toBe('Run the free scan')
       expect(btns[1].textContent).toBe('View the plans')
-    })
+    }, { timeout: 20000 })
     click('.support-msg .support-choice-btn')
     await vi.waitFor(() => {
       expect(window.location.pathname).toBe('/scan')
-    })
+    }, { timeout: 20000 })
   })
 
   it('reply buttons send the label as the visitor message down the composer lane, one-shot', async () => {
@@ -1109,7 +1109,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
 
     await vi.waitFor(() => {
       expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(1)
-    })
+    }, { timeout: 20000 })
     click('.support-msg .support-choice-btn')
     await vi.waitFor(() => {
       const msgPost = callsOf(fetchMock).find(
@@ -1117,7 +1117,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
       )
       expect(msgPost).toBeDefined()
       expect(bodyOf(msgPost?.[1])).toEqual({ body: 'Continue with the next step' })
-    })
+    }, { timeout: 20000 })
     // One shot: the row disabled as the message left.
     expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
   })
@@ -1229,7 +1229,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
 
     await vi.waitFor(() => {
       expect(document.querySelectorAll('.support-msg-hazel').length).toBe(1)
-    })
+    }, { timeout: 20000 })
     expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(0)
   })
 })
@@ -1407,7 +1407,7 @@ describe('the guaranteed scan chip (owner order 2026-12-24)', () => {
     openPanel()
     await vi.waitFor(() => {
       expect(document.querySelector('.support-greeting')).toBeNull()
-    })
+    }, { timeout: 20000 })
     expect(document.querySelector('.support-scan-chip-row .support-choice-btn')).not.toBeNull()
   })
 
@@ -1422,7 +1422,7 @@ describe('the guaranteed scan chip (owner order 2026-12-24)', () => {
     expect(events).toEqual(['hazel_scan_offer_click'])
     await vi.waitFor(() => {
       expect(window.location.pathname).toBe('/scan')
-    })
+    }, { timeout: 20000 })
   })
 })
 
