@@ -118,6 +118,37 @@ const pricing: typeof en = {
   refundKicker: 'Política de reembolsos',
   refundNote: 'Las compras con PayPal llevan nuestra garantía de devolución de 14 días; los pagos con cripto son definitivos salvo contadas excepciones — consulta la ',
   refundLink: 'Política de reembolsos',
+  faqTitle: 'Preguntas sobre precios',
+  faq: [
+    {
+      q: '¿Qué es gratis para siempre?',
+      a: 'Los escaneos — web y de dispositivo — son gratis para siempre. Las guías de rooteo también, y el soporte humano sigue siendo gratis.',
+    },
+    {
+      q: '¿Qué pasa cuando mi plan expira?',
+      a: 'El rooteo hecho con Rootz sigue hecho — solo se detienen los servicios de pago. Copias de seguridad: Rootz LITE conserva 72 horas, Rootz PRO conserva 365 días.',
+    },
+    {
+      q: '¿Cuál es el pago mínimo en criptomonedas?',
+      a: '$1.00 es el mínimo del producto — se aceptan BTC, LTC, XRP, TON y más. Los mínimos por moneda los fija el procesador de pagos y se vuelven a comprobar al pagar.',
+    },
+    {
+      q: '¿Puedo pagar con PayPal?',
+      a: 'Sí — PayPal está disponible en las páginas de account, Rootz y Guardian Angel, junto con las criptomonedas.',
+    },
+    {
+      q: '¿Cómo funciona la facturación de GURU?',
+      a: 'GURU es solo la unidad de inferencia: recarga abierta, cualquier importe, mínimo 1.00 GURU = $1.00 — sin paquetes. La inferencia se factura una vez por turno, y GURU nunca compra tiempo de plan.',
+    },
+    {
+      q: '¿Cuál es la política de reembolsos?',
+      a: 'Las compras con PayPal tienen nuestra garantía de devolución de 14 días — precio completo, sin necesidad de justificación, una por compra. Los pagos en criptomonedas son finales con excepciones muy limitadas, y la GURU energy no es reembolsable. La política completa está en nuestra página de política de reembolsos.',
+    },
+    {
+      q: '¿Existen descuentos?',
+      a: 'No. Los precios son los precios.',
+    },
+  ],
 }
 
 export default pricing

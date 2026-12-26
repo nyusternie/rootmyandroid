@@ -54,6 +54,20 @@ const offerFromTier = (t: Tier, position: number) => ({
   url: `https://rootmyandroid.com${lp(locale, '/pricing')}`,
   description: `${t.features.join('. ')}. ${d.pricing.offerSuffix}`,
 })
+// THE PRICING FAQ SCHEMA (admin handoff 2026-12-26): built from the SAME
+// d.pricing.faq array that renders the visible <details> block — the
+// structured-data law: schema mirrors visible copy, zero drift, zero
+// invented answers (every Q/A is ruled-record; the en dict carries the
+// sourcing comments).
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: d.pricing.faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
 const pricingSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -130,6 +144,22 @@ const pricingSchema = {
         </li>
       ))}
     </ul>
+    {/* THE PRICING FAQ (admin handoff 2026-12-26): directly under the plan
+        cards + footnote — the buyer's eye lands on the price, then on the
+        doubts. Collapsible <details> per the /command-guard pattern (zero
+        JS). The answers come from d.pricing.faq verbatim — the same array
+        that builds faqSchema below. */}
+    <div class="mx-auto mt-10 max-w-[46rem]">
+      <h2 class="mb-2 text-center">{d.pricing.faqTitle}</h2>
+      <div class="flex flex-col gap-3">
+        {d.pricing.faq.map((f) => (
+          <details class="panel">
+            <summary class="cursor-pointer font-semibold">{f.q}</summary>
+            <p class="muted mt-3">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
     {/* THE GUARANTEE BADGE on the plan catalog (owner order 2026-12-24: the
         badge on ALL payment rails — this is where plan buyers start; the
         crypto-only surfaces carry no badge: they have zero refunds). */}
@@ -152,5 +182,6 @@ const pricingSchema = {
   </section>
 
   <script type="application/ld+json" set:html={JSON.stringify(pricingSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 </Base>

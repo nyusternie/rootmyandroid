@@ -121,6 +121,44 @@ const pricing = {
   refundKicker: 'Refund Policy',
   refundNote: 'PayPal purchases carry our 14-day money-back guarantee; crypto payments are final with narrow exceptions — see the ',
   refundLink: 'Refund Policy',
+  // THE PRICING FAQ (admin handoff 2026-12-26, every answer from the ruled
+  // record — r.46 free scans, r.105/77/78 backup retention, r.120 dynamic
+  // crypto minimums, the GURU no-packs ruling, the live Refund Policy
+  // (2026-12-23), r.43 no-discounts). The FAQPage schema in Pricing.astro
+  // is built from THIS array — never drift. The post-lapse retention
+  // clock-start detail is deliberately UNSTATED (flagged for an owner
+  // ruling; do not add clock semantics without one).
+  faqTitle: 'Pricing questions',
+  faq: [
+    {
+      q: "What's free forever?",
+      a: 'Scans — web and device — are free forever. The rooting guides are free too, and human support stays free.',
+    },
+    {
+      q: 'What happens when my plan lapses?',
+      a: 'Rooting done with Rootz stays done — only the gated services stop. Backups: Rootz LITE keeps 72 hours of retention, Rootz PRO keeps 365 days.',
+    },
+    {
+      q: "What's the minimum crypto payment?",
+      a: '$1.00 is the product minimum — accepted on BTC, LTC, XRP, TON and more. Per-coin minimums are set by the payment processor and re-checked at checkout.',
+    },
+    {
+      q: 'Can I pay with PayPal?',
+      a: 'Yes — PayPal is live on the account, Rootz, and Guardian Angel pages, side by side with crypto.',
+    },
+    {
+      q: 'How does GURU billing work?',
+      a: 'GURU is the inference unit only: open top-up, any amount, minimum 1.00 GURU = $1.00 — no packs. Inference is billed once per turn, and GURU never buys plan time.',
+    },
+    {
+      q: "What's the refund policy?",
+      a: 'PayPal purchases carry our 14-day money-back guarantee — full price, no reason required, one per purchase. Crypto payments are final with narrow make-it-right exceptions, and GURU energy is non-refundable. The full policy is on our Refund Policy page.',
+    },
+    {
+      q: 'Do discounts exist?',
+      a: 'No. Prices are the prices.',
+    },
+  ],
 }
 
 export default pricing
