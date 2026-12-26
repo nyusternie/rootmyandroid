@@ -69,6 +69,17 @@ packages/shared     theme + typed /v1 API client (TS source, no build step)
 CI on master: check → test:coverage → build → deploy apps/web/dist to
 Cloudflare Pages (web.yml).
 
+**THE APK SIGNING LAW (owner order 2026-12-26, the rootz debug-key
+incident — full law in .agents/skills/build/SKILL.md, incident in
+docs/VIOLATIONS.md (o)):** every published APK carries a STABLE pinned
+signer — the upload key (cert SHA-256 1c59c433…, the same identity the
+F-Droid recipe pins) for the main app, Guardian, AND Rootz — never a
+per-machine debug key. All four APK-publishing workflows (android,
+guardian, rootz, android-preview) carry the CERT GATE: `apksigner
+verify --print-certs` against the pinned hash, publish refuses on
+mismatch (negative-test-proven). No cert → FAIL, never grab-and-publish.
+After ANY infrastructure move, verify the served artifact's cert.
+
 **Standing pre-push gates:**
 - `astro check` runs whenever ANY .ts file changed (it type-checks TEST
   files too — vitest says nothing about types). Verify by grepping the
@@ -94,8 +105,10 @@ Cloudflare Pages (web.yml).
   before (VBoxManage startvm APECS --type headless recovers it; the runner
   auto-recovers). Post-reboot clock can be ~10h off — verify on next
   touch, never change it mid-job.
-- ALL OTHER lanes (gradle, cargo, jest) → `[self-hosted, blackhost]` =
-  `apecsdev-namecheap-runner` (user gh-runner, systemd). Its guest CPU has
+- ALL OTHER lanes (gradle, cargo, jest) → the runner-label
+  `[self-hosted, blackhost]` = `apecsdev-namecheap-runner` (the label
+  string is a legacy config token in the workflow files, not a host;
+  user gh-runner, systemd). Its guest CPU has
   no AVX — the web lane SIGILLs there; never point web work at it.
 - A runner is READY only after a real green run (never on specs alone).
 - Gradle TASK-NAME LAW: this project's AGP registers DEBUG unit-test tasks
@@ -162,18 +175,25 @@ Cloudflare Pages (web.yml).
    repo's docs/ only. Only a direct, same-task owner instruction suspends.
 10. **Date-based versioning, universal:** `YY.M.D` (e.g. v26.12.24);
     Android versionCode increments independently (YYYYMMDD since 26.12.20).
-11. **Credentials live on blackhost AND apecsdev — always two copies,
-    never one.** blackhost /root/... and apecsdev ~/.config/... (dirs 700,
-    files 600, byte-identical — sha256 both). Rotation rewrites BOTH. Never
-    on the workstation, never in git. This repo's Cloudflare credentials =
-    `rootmyandroid.env` in those two dirs (NOT the sibling api_token file —
-    account-scoped elsewhere). Verified pairs include the VT key, runner
-    secrets, CF envs, gh config, support-mailbox env, NanoGPT key
-    (apecsdev ~/.config/rootmyandroid/nanogpt.env). Read secrets where they
-    live; do not copy them here.
+11. **Credentials live on apecsdev AND the CI runner — always two
+    copies, never one.** apecsdev ~/.config/... and the namecheap
+    runner's /home/gh-runner/secrets/ (dirs 700, files 600,
+    byte-identical — sha256 both). Rotation rewrites BOTH. Never on the
+    workstation, never in git. (The original first-leg store is DEAD
+    AND GONE — owner ruling 2026-12-26 — apecsdev + the runner are the
+    pair.) This repo's Cloudflare credentials = `rootmyandroid.env` in
+    apecsdev's dir (NOT the sibling api_token file — account-scoped
+    elsewhere). Verified pairs include the VT key (apecsdev copy is the
+    survivor — the pair needs re-mirroring at the next review-lane
+    touch), runner secrets, CF envs, gh config, support-mailbox env,
+    NanoGPT key (apecsdev ~/.config/rootmyandroid/nanogpt.env), the
+    upload keystore (runner secrets + apecsdev, certs read byte-identical
+    in the 2026-12-26 audit). Read secrets where they live; do not copy
+    them here.
 12. **Workstation command timeouts ≤ 60 s; poll in bursts; never block on
     long waits; check completion before re-running.** Sustained transfers
-    through this host are broken — use the healthy legs (blackhost, the
+    through this host are broken — use the healthy legs (the namecheap
+    runner, the
     phone's own HTTPS). Harness rule: never set a tool timeout > 180 s;
     long work runs detached (nohup) + polled.
 13. **VERIFY BEFORE PUSHING.** "IF YOU ARE NOT 100% SURE THEN FUCKING TEST."
@@ -526,7 +546,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - Versioning: versionCode YYYYMMDD; changelogs in fastlane
   (en-US/es-ES). Release = tag; android.yml builds both APKs; the fdroid
   asset MUST be named app-fdroid-release.apk.
-- Device smoke pipeline: CI assets → blackhost curl → scp → USB adb push
+- Device smoke pipeline: CI assets → the phone fetches the GitHub
+  release URL directly (its own HTTPS is fast) → USB adb push
   (sha256 at every hop). After a reboot the phone sits at a secure
   keyguard until the holder unlocks (CE storage).
 
@@ -589,7 +610,9 @@ order, footer column, downloads cards. New surfaces obey the same law.
   non-maintainer comments; (2) INTERNET apps get a PCAPdroid capture
   started BEFORE first open; (3) reports use the official template; (4)
   ALWAYS obtain a real VirusTotal scan (tools/fdroid-review/virustotal.sh;
-  key on blackhost + apecsdev; sample staged there, never here).
+  key on apecsdev + the runner (the apecsdev copy is the verified
+  survivor; re-mirror at the next review-lane touch; sample staged
+  there, never here).
 - F-Droid index state at compression: live index serves 26.12.19;
   upstream metadata carries through 26.12.24 (CurrentVersion 26.12.24);
   v26.12.25 awaits the bot append.
@@ -906,15 +929,31 @@ a stale head).
 
 - Web suite 451/451 (35 files +4 mobile-hero tests); coverage floor 91;
   the styling + version + space-swallow + readability gates all CI-green.
-- **SHIPPED THIS SESSION (2026-12-26, all CI-green + deployed +
-  live-verified):** DE localization (8acdde2 — all 8 routes ×7 locales,
-  /de/ live + hreflang); the en home FAQ "subscribe" fix (36b5f98);
-  the MOBILE-ADAPTIVE HERO (0378fe8 — phone visitors get the app +
-  Rootz pitch, CSS-only pointer-coarse swap, mobile_hero_view beacon,
-  live); ROOTZ PASS 1 of the live makeover (b663528 — outcome-first
-  lede + nine outcome-framed tools + outcome AI cards ×7 locales,
-  live, AWAITING THE OWNER'S LIVE REVIEW → pass 2 refines per their
-  reactions).
+- **SHIPPED (2026-12-26, all CI-green + deployed + live-verified):** DE
+  localization (8acdde2); the en home FAQ "subscribe" fix (36b5f98); the
+  MOBILE-ADAPTIVE HERO (0378fe8); ROOTZ PASS 1 (b663528 — live, AWAITING
+  THE OWNER'S REVIEW → pass 2); the "Shipped in the open" TRUST STRIP on
+  all 5 money moments (3dfd4a4); the QUSTODIO PRICE TABLE (60dd5e9 — US
+  rates fetched live, fetch-dated); the RESIDENT GURUS homepage section
+  + /rewards surfacing (5b2b7d1 — pay-per-use framing, canon bolt art);
+  the PLANS-vs-GURU BOX verbatim on all 5 money moments (ea00681).
+- **THE ROOTZ DEBUG-KEY INCIDENT (2026-12-26, CLOSED END-TO-END):** the
+  rolling rootz.apk had shipped per-machine debug-signed by workflow
+  design; the 12-18 runner move minted a fresh debug key (12-21 03:12
+  GMT) and the in-app installer refused every download for 5 days. The
+  audit proved ONLY rootz was wrong (every main-app APK + rolling +
+  Guardian = 1c59c433…, the F-Droid identity — intact throughout). Fix:
+  rootz signs with the SAME upload key (8ebeae9); the served APK
+  re-published + cert-verified; THE CERT GATE on 4-of-4 APK workflows
+  (publish refuses any signer ≠ the pinned hash) — falsifiably PROVEN by
+  a deliberate wrong-pin run that died at the gate (52001261873);
+  VIOLATIONS (o) + the build-skill law. **App release v26.12.26 CUT +
+  LIVE (01bb1dd, tag → run 52002884483 green) — carries the pin bump:
+  the one-tap Tools→Install-Rootz button heals on this build.** Admin
+  handoff + reconciliation:
+  docs/HANDOFF-2026-12-26-ADMIN-rootz-installer-incident.md (user
+  briefing, the uninstall+re-pair truth table, the Hazel rider, the
+  refunded-sale receipt).
 - AGENTS.md compressed this session (2ed34ad): the full pre-compression
   record lives verbatim at docs/AGENTS-ARCHIVE-2026-12-26.md.
 - Handoffs delivered: the film re-record brief + art commissions to the
@@ -922,22 +961,23 @@ a stale head).
   they can begin; the EOL section art direction approved); the locale-
   distribution + device-demand tables + GSC wiring asks to the ADMIN
   lane (docs/HANDOFF-2026-12-26-ADMIN-locale-device-demand.md).
-- App release **v26.12.25** LIVE on releases/latest. F-Droid: bot-
-  delivery watch (index serves 26.12.19; 26.12.25 awaits the bot
-  append; tripwire check-fdroid-public.mjs).
+- App release **v26.12.26** LIVE on releases/latest (the Rootz
+  installer pin bump rides it). F-Droid: bot-delivery watch (the index
+  serves 26.12.19; 26.12.25 + 26.12.26 await the bot's appends + the
+  buildserver compares; tripwire check-fdroid-public.mjs; the tag is
+  the whole delivery — NEVER a version-update MR).
 - redfin: attached, deliberately unrooted; NO device work without a
   fresh same-task order.
 - **THE MARKETING-REVIEW MISSION (current, owner-ordered):** maximize
   marketability — the full ruling set (1)–(14) lives in the session
   handoff
-  docs/HANDOFF-2026-12-26-MARKETING-SESSION.md (the review, the ships,
-  the queue, the iteration state). RESUME POINT: Rootz pass 1 is live —
-  collect the owner's live review, run pass 2; then the remaining wave
-  in order: trust strip at the money moments → Qustodio price table
-  (live fetch, fetch-dated) → EOL homepage section (once the media
-  team's art lands) → media featured section (custom art, design +
-  owner review) → Gurus pay-per-use visibility + /rewards surfacing →
-  dedicated device pages (once the admin demand tables land).
+  docs/HANDOFF-2026-12-26-MARKETING-SESSION.md. WAVE STATUS: mobile
+  hero ✓ · trust strip ✓ · Qustodio table ✓ · Gurus + /rewards ✓ ·
+  plans/GURU box ✓. REMAINING: Rootz pass 2 (the owner's pass-1 review
+  first) → EOL homepage section + media featured section (both BLOCKED
+  on the media team's art) → dedicated device pages (BLOCKED on the
+  admin demand tables) → app locales de/zh/ru/ko (the platform-
+  consistency law, riding a release train).
 - Standing queue: Guardian Phase 2 (messages any-Guardian, calls PRO —
   waits on the api read rails; the consent READ route asked) · api P1
   relay strike-ban (awaiting owner GO) · scan→widget handshake · GSC

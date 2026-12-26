@@ -137,3 +137,52 @@ one task = one commit + push; zero-code pushes stay CI-silent.
   by the typeof-en gate before any push).
 - Live probes need `curl -L` (the canonical 301) and the compiled-CSS
   grep needs minified spacing (`pointer:coarse`, no space).
+
+## 7. CONTINUATION (same day, post-compaction) — the wave completed + THE ROOTZ SIGNING INCIDENT + v26.12.26
+
+Read §5 first — everything queued there SHIPPED this session, all
+CI-green + deployed + live-verified:
+
+| commit | ship |
+| ------ | ---- |
+| 3dfd4a4 | the "Shipped in the open" TRUST STRIP — open source / F-Droid listed / no third-party trackers / 14-day money-back, verifiable facts only, zero-JS component on all 5 money moments (/pricing, /rootz, /guardian-angel, /guru, /account) ×7 locales |
+| 60dd5e9 | the QUSTODIO PRICE TABLE on /Qustodio — Basic $59.95/yr + Complete $104.95/yr (US rates fetched live from qustodio.com/en/premium/ on 2026-12-26 via the namecheap runner — the workstation's CDN geo serves CA$; fetch-dated in the fine print) beside GA LITE $5.00/30d + PRO $30.00/365d |
+| 5b2b7d1 | the RESIDENT GURUS homepage section — pay-per-use framing (NEVER "free"), rooting covered $0.00 on any active plan, the free lanes named free + the /rewards referral-credit line; canon GURU bolt art (existing commission — the new-section media law satisfied) |
+| ea00681 | the PLANS-vs-GURU box, owner verbatim: "Plans buy tool time. GURU buys AI thinking. Both prepaid, neither renews." — all 5 money moments ×7 locales |
+
+**THE ROOTZ DEBUG-KEY INCIDENT (owner-caught; closed end-to-end same
+day):** the rolling rootz.apk had been per-machine debug-signed by
+workflow design since 11-11; the installer (11-27) pinned the machine's
+debug cert instead of minting a real signer; the 12-18 runner move
+minted a fresh debug key (12-21 03:12 GMT) and the button refused every
+download for 5 days — through both first sales (one $2.00 LITE refunded,
+receipt in the admin handoff). THE AUDIT: every main-app APK (17/19/22/
+25, rolling, Guardian) + the namecheap upload keystore verified
+1c59c433… (the F-Droid identity — the key DID ride the migration as a
+12-19 copy; only rootz was ever wrong). THE FIX (all owner-ordered):
+rootz signs with the SAME upload key (8ebeae9 — no new keystore, no
+re-pin-to-debug); the served APK republished + cert-verified; THE CERT
+GATE on 4-of-4 APK workflows, falsifiably proven by a deliberate
+wrong-pin dispatch that DIED at the gate (52001261873 — publish never
+executed); VIOLATIONS (o) + the build-skill law ("no cert → FAIL, never
+grab-and-publish"); the admin handoff + reconciliation
+(docs/HANDOFF-2026-12-26-ADMIN-rootz-installer-incident.md — user
+briefing, the uninstall+re-pair truth table, the Hazel rider). **App
+release v26.12.26 CUT + LIVE (01bb1dd → run 52002884483 green, both
+APKs gate-verified in-pipeline) — carries the pin bump; the one-tap
+button heals on this build.** F-Droid: the tag is the whole delivery
+(bot watch, tripwire check-fdroid-public.mjs).
+
+Operational rulings this segment: **the original first-leg credential
+store is DEAD AND GONE (owner, verbatim — never mention it again); the
+credential pair is apecsdev + the namecheap runner** (rule 11 updated;
+the VT key pair needs re-mirroring at the next review-lane touch). The
+upload keystore's verified copies: runner secrets + apecsdev.
+
+RESUME POINT (updated): Rootz pass 1 live — collect the owner's review,
+run pass 2. Then the blocked items: EOL section + media featured
+(media team's art), device pages (admin demand tables), app locales
+de/zh/ru/ko (the platform-consistency law). Watch: the F-Droid bot
+append for 26.12.26 → buildserver compare → index tripwire; the
+2027-01-07 analytics re-read (mobile_hero_view before/after + the
+funnel beacons).
