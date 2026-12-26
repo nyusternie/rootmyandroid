@@ -47,6 +47,11 @@ const common: typeof en = {
   bannerCountdown:
     '距离应用封锁还有 <strong>{n}</strong> 天——全球推广自 2027 年开始。你的手机即将不再完全属于你。',
   bannerPostDeadline: '应用封锁推广已经开始——让 Android 保持开放。',
+  // The plans-vs-GURU plain-English box (owner ruling 2026-12-26,
+  // verbatim): plans lead, GURU is the secondary purchase — the
+  // two-currency system legible in one read.
+  plansBox: '套餐买的是工具时间。GURU 买的是 AI 思考。两者皆预付，都不续费。',
+
   // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
   // marketing review): the four VERIFIABLE trust facts at every money
   // moment — facts only; testimonials are never quoted without a source.

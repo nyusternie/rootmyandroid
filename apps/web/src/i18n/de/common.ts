@@ -52,6 +52,11 @@ const common: typeof en = {
   bannerCountdown:
     '<strong>{n}</strong> Tage bis zur App-Sperre — der globale Rollout beginnt 2027. Dein Telefon hört bald auf, deins zu sein.',
   bannerPostDeadline: 'Der Rollout der App-Sperre hat begonnen — halte Android offen.',
+  // The plans-vs-GURU plain-English box (owner ruling 2026-12-26,
+  // verbatim): plans lead, GURU is the secondary purchase — the
+  // two-currency system legible in one read.
+  plansBox: 'Pläne kaufen Werkzeug-Zeit. GURU kauft KI-Denken. Beides prepaid, nichts verlängert sich.',
+
   // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
   // marketing review): the four VERIFIABLE trust facts at every money
   // moment — facts only; testimonials are never quoted without a source.

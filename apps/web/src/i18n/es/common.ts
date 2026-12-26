@@ -53,6 +53,11 @@ const common: typeof en = {
   bannerCountdown:
     'Quedan <strong>{n}</strong> días para el bloqueo de apps — el despliegue global empieza en 2027. Tu teléfono está a punto de dejar de ser tuyo.',
   bannerPostDeadline: 'El despliegue del bloqueo de apps ya comenzó — mantén Android abierto.',
+  // The plans-vs-GURU plain-English box (owner ruling 2026-12-26,
+  // verbatim): plans lead, GURU is the secondary purchase — the
+  // two-currency system legible in one read.
+  plansBox: 'Los planes compran tiempo de herramientas. GURU compra pensamiento de IA. Ambos prepagados, ninguno se renueva.',
+
   // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
   // marketing review): the four VERIFIABLE trust facts at every money
   // moment — facts only; testimonials are never quoted without a source.

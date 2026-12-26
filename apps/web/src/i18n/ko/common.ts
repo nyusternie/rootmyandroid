@@ -48,6 +48,11 @@ const common: typeof en = {
   bannerCountdown:
     '앱 잠금까지 <strong>{n}</strong>일 남았습니다. 전 세계 적용은 2027년에 시작됩니다. 휴대폰이 곧 온전히 여러분의 것이 아니게 됩니다.',
   bannerPostDeadline: '앱 잠금 전 세계 적용이 시작되었습니다 — Android를 열어두세요.',
+  // The plans-vs-GURU plain-English box (owner ruling 2026-12-26,
+  // verbatim): plans lead, GURU is the secondary purchase — the
+  // two-currency system legible in one read.
+  plansBox: '플랜은 도구 시간을 살니다. GURU는 AI 사고를 살니다. 둘 다 선불, 어느 것도 갱신되지 않습니다.',
+
   // The "Shipped in the open" trust strip (owner ruling 2026-12-26, the
   // marketing review): the four VERIFIABLE trust facts at every money
   // moment — facts only; testimonials are never quoted without a source.

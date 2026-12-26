@@ -1,0 +1,18 @@
+---
+// src/components/PlansBox.astro — THE PLANS-vs-GURU PLAIN-ENGLISH BOX
+// (owner ruling 2026-12-26, verbatim copy: "Plans buy tool time. GURU
+// buys AI thinking. Both prepaid, neither renews."). The buyer-journey
+// law: plans LEAD at every money moment, GURU energy is the secondary
+// (advanced) purchase — this one line makes the two-currency system
+// legible in a single read. Self-contained (the TrustStrip pattern):
+// resolves the common dict itself; ZERO JS (hard rule 4).
+// Hosts: every money moment — /pricing (under the plan cards), /rootz +
+// /guardian-angel + /account (after the payment rails), /guru (under
+// the DepositPanel). Sits beside TrustStrip.astro.
+import { dictFor } from '../i18n/i18n'
+
+const d = dictFor(Astro.currentLocale)
+---
+<div class="mx-auto mt-6 max-w-[46rem] rounded-[0.75rem] border border-accent/40 bg-accent/10 px-4 py-3 text-center text-sm font-semibold">
+  {d.common.plansBox}
+</div>

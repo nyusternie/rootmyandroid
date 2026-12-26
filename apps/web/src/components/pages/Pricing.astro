@@ -27,6 +27,7 @@ import Base from '../../layouts/Base.astro'
 import GuaranteeSeal from '../GuaranteeSeal.astro'
 import PricingFaq from '../PricingFaq.astro'
 import TrustStrip from '../TrustStrip.astro'
+import PlansBox from '../PlansBox.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 
 const locale = localeOf(Astro.currentLocale)
@@ -138,6 +139,9 @@ const pricingSchema = {
         a COMPONENT — same dict keys + FAQPage schema on every buy
         surface: /pricing, /rootz, /guardian-angel, /guru). */}
     <PricingFaq />
+    {/* The plans-vs-GURU box (owner ruling 2026-12-26): the two-currency
+        system in one read, right at the catalog. */}
+    <PlansBox />
     {/* The "Shipped in the open" trust strip (owner ruling 2026-12-26): the
         four verifiable facts right at the money moment. */}
     <TrustStrip />
