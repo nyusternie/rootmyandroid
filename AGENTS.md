@@ -90,7 +90,19 @@ After ANY infrastructure move, verify the served artifact's cert.
   `pnpm check` and gate the build.
 - New wire-waits in suite-tested scripts take EXPLICIT vi.waitFor timeouts
   ({ timeout: 20000 } convention; the 1s default is a shipped CI-red).
+- NO bare vi.waitFor anywhere (the 2026-12-26 sweep hardened all 23
+  stragglers in support.test.ts — the storming-VM reds rode exactly
+  those; a new bare wait is a regression).
+- Support-widget DOM tests END through the New-conversation kill
+  (startNewChat → session=null + stopPolling) so the 4s poll chain dies
+  with the test window — an un-killed chain is a bare-setTimeout zombie
+  that survives happyDOM.close() and starves later long-wait tests
+  (bisected 2026-12-26; see VIOLATIONS (p)).
 - Every network-guarded waitFor in existing suites carries { timeout: 5000 }.
+- Before ANY non-docs push: check the WEBHOST VM uptime (`ssh apecsdev
+  uptime`) — a 15-min load avg above ~2 = WAIT (the storm window reds
+  even green bytes; measured twice 2026-12-26 — the ship AND its revert
+  both red mid-storm, both green on the calm box).
 - Before any push: `git diff --name-only @{push}` — classify files. If every
   changed file is a non-executable artifact (*.md, docs/**, LICENSE,
   workflow config) the push MUST trigger nothing; a started run means the
@@ -896,6 +908,16 @@ a stale head).
   message went to the human team. Anonymous visitors get the real
   /account path on TAB 1 (GURU turns are billed — no bypass; the pick
   survives sign-in).
+  **DEAD-AIR AMENDMENT (2026-12-26, the admin board's fix):** the
+  unpicked TAB-1 send is NEVER a silent no-op — the button was outright
+  disabled before, so typed questions could not even post; now an
+  unpicked send POSTS the question (agent_lane: true, no turn) + fires
+  the picker guard (hint chip on typing; chip + auto-scroll to the cards
+  on send; never blocks, never scroll-jacks a keystroke). The api's
+  system-nudge rows (sender: 'system', v2 §2) render as distinct SYSTEM
+  bubbles — no avatar, no agent-name head, verbatim api copy — with the
+  Sage/Elder pick buttons riding renderChoices; the render half is
+  dormant until the api half ships.
 - The guru-choice wire: choices kind 'guru' + guru 'sage'|'elder' →
   support_guru_choice beacon → setTab('agent') + selectAgent.
 - Guaranteed 'Run the free scan' chip on Hazel's lane (visible from TAB
