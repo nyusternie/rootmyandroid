@@ -1289,11 +1289,14 @@ describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds t
     apkChip.addEventListener('click', (e) => e.preventDefault())
     apkChip.click()
     expect(events).toContainEqual(['hazel_install_guide', 'chat'])
+    // 20000 like every wire wait in this file: the webhost VM runs the
+    // full suite under load and the default 1 s waitFor burned two CI
+    // runs on this create (the flake class, 2026-12-26).
     await vi.waitFor(() => {
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(create).toBeDefined()
       expect(bodyOf(create?.[1]).body).toBe(INSTALL_QUESTION)
-    })
+    }, { timeout: 20000 })
     expect((chips[1] as unknown as HTMLElement).hidden).toBe(false)
   })
 
@@ -1312,17 +1315,17 @@ describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds t
     const helpChip = chips[1] as unknown as HTMLElement
     await vi.waitFor(() => {
       expect(helpChip.hidden).toBe(false)
-    })
-    // A human taps the chip after the first turn settles — wait for the
-    // composer to clear (the post landed) + a tick for the poll +
-    // finally to run; the sending guard correctly drops a tap that
-    // lands mid-send.
+    }, { timeout: 20000 })
+    // A human taps the chip after the first turn SETTLES — the save-code
+    // card is the settle marker (rendered at the END of the create
+    // branch, after the poll; finally => sending=false is a microtask
+    // away). Waiting on the composer alone was NOT enough under VM load:
+    // the composer clears BEFORE the poll completes, so the re-seed tap
+    // could still land mid-send and the sending guard correctly drops
+    // it (the box full-suite flake, 2026-12-26).
     await vi.waitFor(() => {
-      expect(
-        (win.document.querySelector('textarea.support-composer-input') as unknown as HTMLTextAreaElement)
-          .value,
-      ).toBe('')
-    })
+      expect(win.document.querySelector('.support-save-code')).not.toBeNull()
+    }, { timeout: 20000 })
     await new Promise((r) => setTimeout(r, 25))
     helpChip.click()
     // Second seed: the session exists now, so the question posts as a
@@ -1332,7 +1335,7 @@ describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds t
       expect(creates.length).toBe(1)
       const posts = callsOf(fetchMock).filter(([u]) => String(u).startsWith(`${BASE}/support/conversations/${CONV_ID}`))
       expect(posts.some(([u, init]) => String(u).endsWith('/messages') && bodyOf(init).body === INSTALL_QUESTION)).toBe(true)
-    })
+    }, { timeout: 20000 })
   })
 
   it('window.rmaOpenHazelInstall seeds with the panel detail (the /scan dead-end panel chip)', async () => {
@@ -1354,6 +1357,6 @@ describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds t
     await vi.waitFor(() => {
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(bodyOf(create?.[1]).body).toBe(INSTALL_QUESTION)
-    })
+    }, { timeout: 20000 })
   })
 })
