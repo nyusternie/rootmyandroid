@@ -42,8 +42,9 @@ function jsonResponse(status: number, body: unknown): Response {
 
 // The UpgradeRails.astro markup (family="rootz"), production ids and
 // structure — the readonly DISPLAY input, the hidden no-account line,
-// the two status lines, the family-scoped plan radios (first checked),
-// the PayPal mount, the coin chips + search + Pay button.
+// the two status lines, the family-scoped plan radios (NONE pre-checked
+// — owner order 2026-12-25), the PayPal mount, the coin chips + search
+// + Pay button.
 const PAGE = `
 <div class="panel">
   <h2>Upgrade in seconds</h2>
@@ -55,7 +56,7 @@ const PAGE = `
     <legend class="small muted">Choose a plan</legend>
     <div class="grid grid-cols-1 items-stretch gap-3 min-[720px]:grid-cols-2">
       <label>
-        <input class="sr-only" type="radio" name="plan" value="rootz_lite" checked>
+        <input class="sr-only" type="radio" name="plan" value="rootz_lite">
         <span class="text-[1.05rem] font-bold">Rootz LITE</span>
         <span class="mt-auto"><span class="text-[1.5rem] font-bold">$2.00</span><span class="muted text-[0.9rem]"> / 30 days</span></span>
       </label>
@@ -173,6 +174,13 @@ function node(id: string): HTMLElement {
   return el as unknown as HTMLElement
 }
 
+function pickLite(): void {
+  // The real-UX pick (owner order 2026-12-25: NO plan is pre-selected).
+  ;(win.document.querySelector('input[name="plan"][value="rootz_lite"]') as HTMLInputElement)
+    .closest('label')!
+    .click()
+}
+
 function inputNode(id: string): HTMLInputElement {
   return node(id) as unknown as HTMLInputElement
 }
@@ -241,6 +249,7 @@ describe('plan-rails — the PayPal redirect flow (same wire as /account)', () =
       localStorage.setItem('rma.guardian.account', ACCOUNT)
       seedSdk()
     })
+    pickLite()
     const button = await bootedButton(fetchMock)
     button.click()
     await vi.waitFor(() => {
@@ -250,14 +259,47 @@ describe('plan-rails — the PayPal redirect flow (same wire as /account)', () =
     expect(call).toBeDefined()
     expect(bodyOf(call?.[1])).toEqual({ account_number: ACCOUNT, plan: 'rootz_lite' })
   })
+
+  it('click with an account but NO plan picked → the FULL-SCREEN modal with clear guidance (owner order 2026-12-25)', async () => {
+    const fetchMock = await freshStart(() => {
+      localStorage.setItem('rma.guardian.account', ACCOUNT)
+      seedSdk()
+    })
+    const button = await bootedButton(fetchMock)
+    button.click()
+    await vi.waitFor(() => {
+      expect(msgOf('checkout-msg')).toBe(
+        'Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then pay with PayPal or a card.',
+      )
+    })
+    const modalBody = win.document.querySelector('#rma-modal p')
+    expect(modalBody?.textContent).toContain('Pick a plan first — tap one of the plan cards above')
+    expect(callsOfFetch(fetchMock).some(([u]) => String(u).endsWith('/billing/paypal/checkout'))).toBe(false)
+  })
 })
 
 describe('plan-rails — the crypto rail (same wire as /account)', () => {
+  it('Pay button with NO plan picked → the FULL-SCREEN modal, no checkout call (owner order 2026-12-25)', async () => {
+    const fetchMock = await freshStart(() => {
+      localStorage.setItem('rma.guardian.account', ACCOUNT)
+      seedSdk()
+    })
+    inputNode('plan-coin-input').value = 'ltc'
+    ;btnNode('plan-crypto-btn').click()
+    await vi.waitFor(() => {
+      expect(msgOf('crypto-msg')).toContain('Pick a plan first — tap one of the plan cards above')
+    })
+    const modalBody = win.document.querySelector('#rma-modal p')
+    expect(modalBody?.textContent).toContain('then choose a coin below')
+    expect(callsOfFetch(fetchMock).filter(([u]) => String(u).endsWith('/billing/crypto/checkout'))).toEqual([])
+  })
+
   it('Pay button with a stored account → checkout wire + the deposit panel shows', async () => {
     const fetchMock = await freshStart(() => {
       localStorage.setItem('rma.guardian.account', ACCOUNT)
       seedSdk()
     })
+    pickLite()
     inputNode('plan-coin-input').value = 'ltc'
     ;btnNode('plan-crypto-btn').click()
     await vi.waitFor(() => {
@@ -307,6 +349,7 @@ describe('plan-rails — the crypto rail (same wire as /account)', () => {
       localStorage.setItem('rma.guardian.account', ACCOUNT)
       seedSdk()
     })
+    pickLite()
     const chip = win.document.querySelector('#coin-chips [data-coin="btc"]') as unknown as HTMLButtonElement
     chip.click()
     await vi.waitFor(() => {
@@ -322,6 +365,7 @@ describe('plan-rails — the crypto rail (same wire as /account)', () => {
       localStorage.setItem('rma.guardian.account', ACCOUNT)
       seedSdk()
     })
+    pickLite()
     const input = inputNode('plan-coin-input')
     input.value = 'ltc'
     ;btnNode('plan-crypto-btn').click()

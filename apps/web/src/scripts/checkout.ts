@@ -35,6 +35,7 @@ import {
   getPaypalConfig,
 } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
+import { showModal } from './modal'
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id)
@@ -59,6 +60,11 @@ function show(msgText: string, warn = false): void {
   statusLine.textContent = msgText
   statusLine.hidden = !msgText
   statusLine.className = warn ? 'notice notice-warn' : 'notice notice-ok'
+  // Owner order 2026-12-23 (the attention-modal standard) + 2026-12-25
+  // (the no-preselected-plan ruling): warnings get the FULL-FOCUS
+  // overlay — the inline line stays as the record; parity with
+  // plan-rails.ts's show().
+  if (msgText && warn) showModal({ tone: 'warn', body: msgText })
 }
 
 function selectedPlan(): string {
@@ -179,7 +185,10 @@ async function boot(): Promise<void> {
       return
     }
     if (!plan) {
-      show(msg('msgCheckoutStart', 'Could not start checkout. Please try again in a moment.'), true)
+      // NO PRE-SELECTED PLAN (owner order 2026-12-25): nothing is checked
+      // by default — continuing without a pick fires the FULL-SCREEN
+      // attention modal with clear guidance (the modal standard).
+      show(msg('err-no-plan', 'Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then pay with PayPal or a card.'), true)
       return
     }
     // Top-level redirect (see header): create the order, then navigate.

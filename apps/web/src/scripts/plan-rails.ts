@@ -203,7 +203,10 @@ async function bootPaypal(): Promise<void> {
     if (acct === null) return
     const plan = selectedPlan()
     if (!plan) {
-      show(statusLine, msg('msg-checkout-start', 'Could not start checkout. Please try again in a moment.'), true)
+      // NO PRE-SELECTED PLAN (owner order 2026-12-25): nothing is checked
+      // by default — continuing without a pick fires the FULL-SCREEN
+      // attention modal with clear guidance (the modal standard).
+      show(statusLine, msg('err-no-plan', 'Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then pay with PayPal or a card.'), true)
       return
     }
     // Top-level redirect (see header): create the order, then navigate.
@@ -251,7 +254,9 @@ async function runCryptoCheckout(payCurrency: string): Promise<void> {
   }
   const planRadio = document.querySelector<HTMLInputElement>('input[name="plan"]:checked')
   if (!planRadio) {
-    show(cryptoMsg, msg('err-crypto-pick-plan', 'Choose a plan first.'), true)
+    // NO PRE-SELECTED PLAN (owner order 2026-12-25): the modal carries
+    // the clear guidance (the show() warn path fires showModal).
+    show(cryptoMsg, msg('err-crypto-pick-plan', 'Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then choose a coin below.'), true)
     return
   }
   cryptoBtn.disabled = true

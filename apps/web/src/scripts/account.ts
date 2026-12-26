@@ -3,6 +3,7 @@
 // loaded as a module; the rest of the site ships zero JavaScript.
 import { bindReferral, capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
+import { showModal } from './modal'
 import { initDepositPanel, type DepositData } from './deposit'
 
 function $(id: string): HTMLElement {
@@ -237,7 +238,11 @@ async function runCryptoCheckout(payCurrency: string): Promise<void> {
   }
   const planRadio = document.querySelector<HTMLInputElement>('input[name="plan"]:checked')
   if (!planRadio) {
-    show(cryptoMsg, msg('errCryptoPickPlan', 'Choose a plan first.'))
+    // NO PRE-SELECTED PLAN (owner order 2026-12-25): continuing without
+    // a pick fires the FULL-SCREEN attention modal with clear guidance.
+    const text = msg('errCryptoPickPlan', 'Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then choose a coin below.')
+    show(cryptoMsg, text)
+    showModal({ tone: 'warn', body: text })
     return
   }
   cryptoBtn.disabled = true

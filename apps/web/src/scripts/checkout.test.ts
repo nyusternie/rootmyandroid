@@ -32,7 +32,7 @@ const PAGE = `
 <div id="paypal-mount"></div>
 <p id="checkout-msg" hidden></p>
 <p id="credit-days"></p><p id="guru-balance"></p><p id="balance" hidden></p>
-<label><input type="radio" name="plan" value="rootz_pro" checked> Rootz Pro</label>
+<label><input type="radio" name="plan" value="rootz_pro"> Rootz Pro</label>
 `
 
 let win: Window = new Window()
@@ -185,24 +185,27 @@ describe('checkout — the redirect flow', () => {
     expect(callsOf(fetchMock).some(([u]) => String(u).endsWith('/billing/paypal/checkout'))).toBe(false)
   })
 
-  it('click with an account but no plan → the start-failure banner', async () => {
+  it('click with an account but no plan → the FULL-SCREEN modal with clear guidance (owner order 2026-12-25)', async () => {
     const fetchMock = configFetch()
     const button = await bootedButton(fetchMock, true)
-    // Uncheck the radio → no plan selected.
-    const radios = [...win.document.querySelectorAll('input[name="plan"]')] as unknown as HTMLInputElement[]
-    for (const radio of radios) {
-      radio.checked = false
-    }
+    // Nothing is pre-selected any more — no unchecking needed.
     button.click()
     await vi.waitFor(() => {
-      expect(msg()).toBe('Could not start checkout. Please try again in a moment.')
+      expect(msg()).toBe('Pick a plan first — tap one of the plan cards above (the ✓ marks your choice), then pay with PayPal or a card.')
     })
+    // The attention standard: the full-screen modal carries the same
+    // guidance, not just the inline line.
+    const modalBody = win.document.querySelector('#rma-modal p')
+    expect(modalBody?.textContent).toContain('Pick a plan first — tap one of the plan cards above')
     expect(callsOf(fetchMock).some(([u]) => String(u).endsWith('/billing/paypal/checkout'))).toBe(false)
   })
 
   it('the full redirect: order created server-side, top-level navigate to approve_url, event fired', async () => {
     const fetchMock = configFetch()
     const button = await bootedButton(fetchMock, true)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+      .closest('label')!
+      .click()
     button.click()
     await vi.waitFor(() => {
       expect(win.location.href).toBe('https://www.paypal.com/checkoutnow?token=PAY-ORD-7')
@@ -223,6 +226,9 @@ describe('checkout — the redirect flow', () => {
       return jsonResponse(503, { ok: false, error: 'paypal_not_configured' })
     })
     let button = await bootedButton(notConfigured, true)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+      .closest('label')!
+      .click()
     button.click()
     await vi.waitFor(() => {
       expect(msg()).toBe('Card checkout is unavailable on this account right now.')
@@ -236,6 +242,9 @@ describe('checkout — the redirect flow', () => {
       return jsonResponse(500, { ok: false, error: 'boom' })
     })
     button = await bootedButton(genericFail, true)
+    ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+      .closest('label')!
+      .click()
     button.click()
     await vi.waitFor(() => {
       expect(msg()).toBe('Could not start checkout. Please try again in a moment.')

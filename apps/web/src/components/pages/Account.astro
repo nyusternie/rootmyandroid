@@ -50,6 +50,7 @@ const checkoutMsgs =
     : {
         'data-msg-no-account-checkout': d.account.errNoAccountCheckout,
         'data-msg-checkout-start': d.account.errCheckoutStart,
+        'data-msg-err-no-plan': d.account.errNoPlan,
         'data-msg-capture': d.account.errCapture,
         'data-msg-sdk-load': d.account.errSdkLoad,
         'data-msg-cancelled-checkout': d.account.errCancelledCheckout,
@@ -133,7 +134,7 @@ const checkoutMsgs =
               >
                 ✓
               </span>
-              <input class="sr-only" type="radio" name="plan" value={p.id} checked={p.id === 'monthly'} />
+              <input class="sr-only" type="radio" name="plan" value={p.id} />
               {p.id === 'monthly' ? (
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
                   <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>

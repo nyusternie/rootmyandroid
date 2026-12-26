@@ -63,7 +63,7 @@ const PAGE = `
 </form>
 <button id="create-btn">Create</button>
 <div>
-  <label><input type="radio" name="plan" value="rootz_pro" checked> Rootz Pro</label>
+  <label><input type="radio" name="plan" value="rootz_pro"> Rootz Pro</label>
   <label><input type="radio" name="plan" value="guardian_pro"> Guardian Pro</label>
 </div>
 <input id="plan-coin-input">
@@ -116,6 +116,14 @@ function qAll<T extends HTMLElement>(sel: string): T[] {
 const notice = (): string => node('notice').textContent ?? ''
 const err = (): string => node('error').textContent ?? ''
 const cryptoMsg = (): string => node('crypto-msg').textContent ?? ''
+
+function pickRootzPro(): void {
+  // The real-UX pick (owner order 2026-12-25: NO plan is pre-selected):
+  // tap the plan card's label, then continue.
+  ;(win.document.querySelector('input[name="plan"][value="rootz_pro"]') as HTMLInputElement)
+    .closest('label')!
+    .click()
+}
 
 function typeAccount(text: string): void {
   const input = node('account-number') as HTMLInputElement
@@ -277,6 +285,7 @@ describe('account page — plan-time crypto rail', () => {
   it('creates a plan checkout: the wire carries bare account + plan + coin; the panel shows', async () => {
     const fetchMock = happyFetch()
     await bootWithAccount(fetchMock)
+    pickRootzPro()
     ;(node('plan-coin-input') as HTMLInputElement).value = 'btc'
     ;(node('plan-crypto-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -293,6 +302,7 @@ describe('account page — plan-time crypto rail', () => {
   it('a chip tap starts the checkout for that coin (and no account check happens first without one)', async () => {
     const fetchMock = happyFetch()
     await bootWithAccount(fetchMock)
+    pickRootzPro()
     const chips = qAll<HTMLButtonElement>('#coin-chips [data-coin]')
     chips[1].click() // ltc
     await vi.waitFor(() => {
@@ -324,7 +334,11 @@ describe('account page — plan-time crypto rail', () => {
       radio.checked = false
     }
     ;(node('plan-crypto-btn') as HTMLButtonElement).click()
-    expect(cryptoMsg()).toContain('Choose a plan first')
+    expect(cryptoMsg()).toContain('Pick a plan first')
+    // NO PRE-SELECTED PLAN (owner order 2026-12-25): the full-screen
+    // attention modal carries the guidance, not just the inline line.
+    const modalBody = win.document.querySelector('#rma-modal p')
+    expect(modalBody?.textContent).toContain('Pick a plan first — tap one of the plan cards above')
     expect(callsOf(fetchMock).filter(([u]) => String(u).endsWith('/billing/crypto/checkout'))).toEqual([])
   })
 
@@ -335,6 +349,7 @@ describe('account page — plan-time crypto rail', () => {
     await vi.waitFor(() => {
       expect(node('credit-days').textContent).toContain('Rootz Pro')
     })
+    pickRootzPro()
     ;(node('plan-coin-input') as HTMLInputElement).value = 'btc'
     ;(node('plan-crypto-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -347,6 +362,7 @@ describe('account page — plan-time crypto rail', () => {
     await vi.waitFor(() => {
       expect(node('credit-days').textContent).toContain('Rootz Pro')
     })
+    pickRootzPro()
     ;(node('plan-coin-input') as HTMLInputElement).value = 'btc'
     ;(node('plan-crypto-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -362,6 +378,7 @@ describe('account page — plan-time crypto rail', () => {
     await vi.waitFor(() => {
       expect(node('credit-days').textContent).toContain('Rootz Pro')
     })
+    pickRootzPro()
     ;(node('plan-coin-input') as HTMLInputElement).value = 'btc'
     ;(node('plan-crypto-btn') as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -372,6 +389,7 @@ describe('account page — plan-time crypto rail', () => {
   it('typing in the coin input or switching the plan clears the deposit panel (owner order 2026-12-20)', async () => {
     const fetchMock = happyFetch()
     await bootWithAccount(fetchMock)
+    pickRootzPro()
     const chip = win.document.querySelector('#coin-chips [data-coin]') as unknown as HTMLButtonElement
     chip.click()
     await vi.waitFor(() => {
@@ -511,6 +529,6 @@ describe('account page — the ?invite= referral bind', () => {
       await vi.waitFor(() => {
         expect(node('error').textContent).toContain(expected)
       })
-    }
+        }
   })
 })
