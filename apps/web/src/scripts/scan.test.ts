@@ -131,7 +131,8 @@ const PAGE = `
 </div>
 <div id="rom-catalog" hidden>roms</div>
 <div id="mobile-notice" class="callout-warn mt-6" hidden>
-  <a id="mobile-app-scan-btn" class="btn btn-primary" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+  <a id="mobile-app-scan-btn" class="btn btn-primary" data-rma-src="deadend_panel" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+  <button id="hazel-install-chip" type="button" class="btn btn-sm mt-2" hidden>Help me install the app</button>
   <div id="guardian-app-offer" class="mt-3" hidden>
     <a id="guardian-app-scan-btn" class="btn" href="https://github.com/nyusternie/rootmyandroid/releases/download/guardian-angel-apk/guardian-angel.apk">Get the Guardian Angel app</a>
   </div>
@@ -632,6 +633,20 @@ describe('the mobile dead-end funnel (admin handoff 2026-12-25)', () => {
     const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls
     expect(events).toContainEqual(['scan_unsupported', 'mobile_notice_view'])
     expect(events).toContainEqual(['mobile_app_scan_offer_click'])
+  })
+
+  it('the guided-install Help chip: hidden until the APK tap, then opens Hazel seeded (admin handoff 2026-12-25)', async () => {
+    await mountMobile()
+    expect(node('hazel-install-chip').hidden).toBe(true)
+    const opens: number[] = []
+    ;(window as unknown as { rmaOpenHazelInstall?: () => void }).rmaOpenHazelInstall = () => {
+      opens.push(1)
+    }
+    node('mobile-app-scan-btn').click()
+    expect(node('hazel-install-chip').hidden).toBe(false)
+    expect(opens.length).toBe(0) // the CTA tap reveals; it does NOT seed
+    node('hazel-install-chip').click()
+    expect(opens.length).toBe(1) // the chip is the panel's seeding path
   })
 
   it('guardian secondary: revealed on site-internal /guardian* arrival, hidden for everything else', async () => {

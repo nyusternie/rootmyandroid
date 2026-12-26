@@ -238,39 +238,19 @@ function isApi404(err: unknown): boolean {
 const root = el('div', 'support-widget')
 root.hidden = true
 
-// The pill FEATURES HAZEL (owner order 2026-12-25: "Questions - Chat with
-// us" should now feature Hazel — the free first-contact identity, the
-// auto-responder every visitor can reach). Avatar + name; the
-// image-failure fallback removes the avatar and the text carries the
-// surface alone (the toggle-icon precedent). The label ships English
-// like the rest of the widget chrome.
-const pill = el('button', 'support-pill')
+// [REMOVED per owner order 2026-12-26: "I ASKED YOU TO PUT HER IN THE
+// CHAT BUBBLE, WHICH WE NO LONGER NEED" — the Hazel pill feature AND the
+// header-right avatar are both gone; the pill is the pre-wave text-only
+// form. Hazel the PERSONA stays inside the threads (the free
+// auto-responder + her picker card, admin ruling 2026-12-23) — only the
+// pill/header placements died.]
+const pill = el('button', 'support-pill', 'Questions? Chat with us')
 pill.type = 'button'
-const pillAvatar = el('img', 'support-pill-avatar')
-pillAvatar.src = GURU_AVATARS.hazel.src
-pillAvatar.alt = ''
-pillAvatar.width = 22
-pillAvatar.height = 22
-pillAvatar.addEventListener('error', () => {
-  pillAvatar.remove()
-})
-pill.appendChild(pillAvatar)
-pill.appendChild(el('span', '', 'Questions? Chat with Hazel'))
 try {
   pill.hidden = !!localStorage.getItem(PILL_KEY) || !!loadSession()
 } catch {
   pill.hidden = false
 }
-
-// The header-right Hazel launcher (owner order 2026-12-25): on widget
-// pages the static /resident-gurus link (Base.astro, every page — never
-// a dead control on zero-JS pages) upgrades into a direct drawer open.
-document
-  .querySelector<HTMLAnchorElement>('[data-hazel-launcher]')
-  ?.addEventListener('click', (e) => {
-    e.preventDefault()
-    openPanel()
-  })
 
 const toggle = el('button', 'support-toggle')
 toggle.type = 'button'
@@ -368,11 +348,32 @@ const APP_APK_URL =
   'https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk'
 const scanChipRow = el('div', 'support-choices-row support-scan-chip-row')
 let scanChip: HTMLButtonElement | HTMLAnchorElement
+// The guided-install seeding (admin handoffs
+// HANDOFF-2026-12-25-hazel-guided-install + -install-tracking; the api
+// half rides Hazel's system prompt, live since api 487bad5): the APK
+// tap fires the download auto-track with src=hazel_chat AND seeds the
+// conversation — the composer lane's free auto-Hazel walks the
+// sideload steps while the download runs (Android's download intercept
+// keeps the page alive). The "Help me install" chip stays available
+// afterward for the user who comes back stuck; the beacon
+// hazel_install_guide (detail chat|panel) pairs with the tracking
+// chain: offer → download(src) → guide started → app_first_open.
+const INSTALL_QUESTION = "I'm downloading the Android app — how do I install it?"
+function seedInstallGuide(detail: 'chat' | 'panel'): void {
+  openPanel()
+  window.rmaEvent?.('hazel_install_guide', detail)
+  if (sending || conversationStatus === 'closed') return
+  composerInput.value = INSTALL_QUESTION
+  void send()
+}
 if (chipIsMobile) {
   const a = el('a', 'support-choice-btn', 'Scan on this phone instead')
   a.href = APP_APK_URL
+  a.dataset.rmaSrc = 'hazel_chat'
   a.addEventListener('click', () => {
     window.rmaEvent?.('hazel_scan_offer_click', 'app_scan')
+    helpInstallChip.hidden = false
+    seedInstallGuide('chat')
   })
   scanChip = a
 } else {
@@ -385,6 +386,15 @@ if (chipIsMobile) {
   scanChip = b
 }
 scanChipRow.appendChild(scanChip)
+let helpInstallChip = el('button', 'support-choice-btn', 'Help me install')
+if (chipIsMobile) {
+  // Revealed by the APK tap (the guided-install handoff); the chip is
+  // the second recovery path — the tap seeded the conversation once.
+  helpInstallChip.type = 'button'
+  helpInstallChip.hidden = true
+  helpInstallChip.addEventListener('click', () => seedInstallGuide('chat'))
+  scanChipRow.appendChild(helpInstallChip)
+}
 
 const closedNote = el('p', 'support-note', 'This conversation is closed. ')
 const newChatLink = el('button', 'support-link', 'Start a new chat')
@@ -761,6 +771,9 @@ declare global {
     /** Opens the support drawer on the Resident Gurus tab (set by
      * support.ts; consumed by in-page CTAs like /scan's READY TO ROOT). */
     rmaOpenGurus?: () => void
+    /** Opens the support drawer seeded for Hazel's guided install —
+     * the /scan dead-end panel's "Help me install" chip (scan.ts). */
+    rmaOpenHazelInstall?: () => void
   }
 }
 
@@ -2162,6 +2175,9 @@ toggle.addEventListener('click', () => {
 window.rmaOpenGurus = () => {
   openPanel()
   setTab('agent')
+}
+window.rmaOpenHazelInstall = () => {
+  seedInstallGuide('panel')
 }
 pill.addEventListener('click', openPanel)
 closeBtn.addEventListener('click', closePanel)

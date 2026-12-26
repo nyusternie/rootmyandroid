@@ -152,6 +152,30 @@ describe('analytics beacon', () => {
     expect(evs[2].detail).toBe('{"href":"/data/report.json"}')
   })
 
+  it('cross-origin .apk clicks are DOWNLOADS, not outbound — the GitHub release host (the classification fix + the src tag)', async () => {
+    freshStart()
+    document.body.innerHTML = `
+      <a href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk" data-rma-src="hazel_chat">chip</a>
+      <a href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">untagged</a>
+      <div data-rma-src="deadend_panel"><a href="https://example.com/guardian.apk">wrapped</a></div>
+    `
+    await boot()
+    const links = [...document.querySelectorAll('a')] as HTMLAnchorElement[]
+    links[0].click()
+    links[1].click()
+    links[2].click()
+    await flushBeacons()
+    const evs = sent.filter((s) => s.type === 'ev')
+    // Before the fix these fired `outbound github.com` — the APK never
+    // counted as a download at all (admin handoff
+    // HANDOFF-2026-12-25-hazel-install-tracking).
+    expect(evs.every((e) => e.name === 'download')).toBe(true)
+    const APK = '/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk'
+    expect(JSON.parse(String(evs[0].detail))).toEqual({ href: `${APK}?src=hazel_chat` })
+    expect(JSON.parse(String(evs[1].detail))).toEqual({ href: APK })
+    expect(JSON.parse(String(evs[2].detail))).toEqual({ href: '/guardian.apk?src=deadend_panel' })
+  })
+
   it('data-rma-event on an anchor wins over the automatic download/outbound classes', async () => {
     freshStart()
     document.body.innerHTML = `<a href="https://example.com/tool.apk" data-rma-event="manual_track">get it</a>`

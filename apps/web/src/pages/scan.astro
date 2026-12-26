@@ -66,7 +66,12 @@ const shareText = 'Scan your Android device right in your browser — free, no i
         Android app (about 2 minutes) — the scan runs right on your
         device, no cable, no desktop needed.
       </p>
-      <a id="mobile-app-scan-btn" class="btn btn-primary" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+      <a id="mobile-app-scan-btn" class="btn btn-primary" data-rma-src="deadend_panel" href="https://github.com/nyusternie/rootmyandroid/releases/download/android-apk/rootmyandroid.apk">Scan on this phone instead</a>
+      {/* The guided-install recovery chip (admin handoff
+          HANDOFF-2026-12-25-hazel-guided-install): revealed by the APK
+          tap below; tapping it opens Hazel seeded with the install
+          question — her free CS lane walks the sideload steps. */}
+      <button id="hazel-install-chip" type="button" class="btn btn-sm mt-2" hidden>Help me install the app</button>
       <p class="small faint m-0 mt-2">
         Step-by-step help: the <a class="underline" href="/downloads">downloads page</a> walks through the install and Google’s security check.
       </p>
@@ -78,7 +83,7 @@ const shareText = 'Scan your Android device right in your browser — free, no i
           Guardian Angel app — the app above is the scanner; this one is
           the guardian. Install it on the phone you watch over.
         </p>
-        <a id="guardian-app-scan-btn" class="btn" href="https://github.com/nyusternie/rootmyandroid/releases/download/guardian-angel-apk/guardian-angel.apk">Get the Guardian Angel app</a>
+        <a id="guardian-app-scan-btn" class="btn" data-rma-src="deadend_guardian" href="https://github.com/nyusternie/rootmyandroid/releases/download/guardian-angel-apk/guardian-angel.apk">Get the Guardian Angel app</a>
       </div>
       {/* 3 — TERTIARY: the return-to-desktop path, copy-link affordance
           (scan.ts wires the toast — the /rewards idiom). */}

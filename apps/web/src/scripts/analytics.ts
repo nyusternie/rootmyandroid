@@ -275,12 +275,27 @@ document.addEventListener('click', (event) => {
   if (anchor.dataset.rmaEvent) return
 
   const url = new URL(anchor.href, location.href)
+  // Download classification BEFORE the origin guard: our APKs live on
+  // the GitHub release host (cross-origin) — before this order swap an
+  // APK tap fell into the outbound branch and fired `outbound
+  // github.com`, never `download` (caught while building the src tags,
+  // admin handoff HANDOFF-2026-12-25-hazel-install-tracking). The
+  // data-rma-src tag rides the detail as `?src=<lane>` so the admin
+  // fire-watch can split downloads by surface; /downloads page anchors
+  // are NOT tagged here — they carry data-rma-event
+  // (apk_download_click_*) and that chain stays untouched per the
+  // same-source law (those events ARE the downloads_page baseline).
+  if (anchor.hasAttribute('download') || DOWNLOAD_EXT.test(url.pathname)) {
+    const src =
+      anchor.dataset.rmaSrc ??
+      anchor.closest('[data-rma-src]')?.getAttribute('data-rma-src') ??
+      undefined
+    recordEvent('download', { href: src ? `${url.pathname}?src=${src}` : url.pathname })
+    return
+  }
   if (url.origin !== location.origin) {
     recordEvent('outbound', { href: url.hostname })
     return
-  }
-  if (anchor.hasAttribute('download') || DOWNLOAD_EXT.test(url.pathname)) {
-    recordEvent('download', { href: url.pathname })
   }
 })
 

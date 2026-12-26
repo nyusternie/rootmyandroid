@@ -745,6 +745,18 @@ if (isMobile && mobileNotice) {
   // listeners add the funnel's own names on top.
   document.getElementById('mobile-app-scan-btn')?.addEventListener('click', () => {
     window.rmaEvent?.('mobile_app_scan_offer_click')
+    // The guided-install recovery chip (admin handoff
+    // HANDOFF-2026-12-25-hazel-guided-install): the APK tap reveals it
+    // — the PANEL lane seeds only through the chip (the widget's own
+    // APK chip is the other lane, detail 'chat').
+    document.getElementById('hazel-install-chip')?.removeAttribute('hidden')
+  })
+
+  // The recovery chip opens the support drawer seeded with the install
+  // question (beacon detail 'panel' — the chat lane's own chip seeds
+  // with detail 'chat'; support.ts owns the distinction).
+  document.getElementById('hazel-install-chip')?.addEventListener('click', () => {
+    window.rmaOpenHazelInstall?.()
   })
 
   // The Guardian-intent secondary: revealed ONLY on a site-internal

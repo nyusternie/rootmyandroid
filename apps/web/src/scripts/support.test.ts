@@ -1239,3 +1239,121 @@ describe('the context-aware scan chip — mobile variant (admin handoff 2026-12-
     expect(window.location.pathname).not.toBe('/scan')
   })
 })
+
+describe("Hazel's guided install (admin handoffs 2026-12-25: the APK tap seeds the conversation, the api half walks the sideload steps)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const INSTALL_QUESTION = "I'm downloading the Android app — how do I install it?"
+
+  // The fetch mock routing the create + the poll (the seeded question
+  // creates the conversation on the composer lane — agentLane stays
+  // OFF the wire so the server's free auto-Hazel answers).
+  const seededFetch = () =>
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url === `${BASE}/support/conversations`) {
+        return jsonResponse(201, {
+          ok: true,
+          conversation_id: CONV_ID,
+          token: CONV_TOKEN,
+          messages: [],
+          conversation: { status: 'open' },
+        })
+      }
+      if (url.startsWith(`${BASE}/support/conversations/`)) return pollResponse()
+      return jsonResponse(404, { ok: false, error: 'not_found' })
+    })
+
+  it('the APK chip tap seeds the guided conversation: beacon hazel_install_guide chat + the create carries the install question + the Help chip reveals', async () => {
+    const fetchMock = seededFetch()
+    const events: Array<[string] | [string, string]> = []
+    await mount(fetchMock, '/', () => {
+      ;(win as unknown as { matchMedia: unknown }).matchMedia = vi
+        .fn()
+        .mockReturnValue({ matches: true })
+      ;(win as unknown as { rmaEvent: (name: string, detail?: string) => void }).rmaEvent = (
+        name: string,
+        detail?: string,
+      ) => {
+        events.push(detail === undefined ? [name] : [name, detail])
+      }
+    })
+    openPanel()
+    // The Help chip starts hidden (revealed by the APK tap only).
+    const chips = [...win.document.querySelectorAll('.support-scan-chip-row .support-choice-btn')]
+    expect(chips.length).toBe(2)
+    expect((chips[1] as unknown as HTMLElement).hidden).toBe(true)
+    const apkChip = chips[0] as unknown as HTMLAnchorElement
+    apkChip.addEventListener('click', (e) => e.preventDefault())
+    apkChip.click()
+    expect(events).toContainEqual(['hazel_install_guide', 'chat'])
+    await vi.waitFor(() => {
+      const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
+      expect(create).toBeDefined()
+      expect(bodyOf(create?.[1]).body).toBe(INSTALL_QUESTION)
+    })
+    expect((chips[1] as unknown as HTMLElement).hidden).toBe(false)
+  })
+
+  it('the revealed Help chip re-seeds (the stuck-again path)', async () => {
+    const fetchMock = seededFetch()
+    await mount(fetchMock, '/', () => {
+      ;(win as unknown as { matchMedia: unknown }).matchMedia = vi
+        .fn()
+        .mockReturnValue({ matches: true })
+    })
+    openPanel()
+    const chips = [...win.document.querySelectorAll('.support-scan-chip-row .support-choice-btn')]
+    const apkChip = chips[0] as unknown as HTMLAnchorElement
+    apkChip.addEventListener('click', (e) => e.preventDefault())
+    apkChip.click()
+    const helpChip = chips[1] as unknown as HTMLElement
+    await vi.waitFor(() => {
+      expect(helpChip.hidden).toBe(false)
+    })
+    // A human taps the chip after the first turn settles — wait for the
+    // composer to clear (the post landed) + a tick for the poll +
+    // finally to run; the sending guard correctly drops a tap that
+    // lands mid-send.
+    await vi.waitFor(() => {
+      expect(
+        (win.document.querySelector('textarea.support-composer-input') as unknown as HTMLTextAreaElement)
+          .value,
+      ).toBe('')
+    })
+    await new Promise((r) => setTimeout(r, 25))
+    helpChip.click()
+    // Second seed: the session exists now, so the question posts as a
+    // message into the SAME thread (no second create).
+    await vi.waitFor(() => {
+      const creates = callsOf(fetchMock).filter(([u]) => String(u) === `${BASE}/support/conversations`)
+      expect(creates.length).toBe(1)
+      const posts = callsOf(fetchMock).filter(([u]) => String(u).startsWith(`${BASE}/support/conversations/${CONV_ID}`))
+      expect(posts.some(([u, init]) => String(u).endsWith('/messages') && bodyOf(init).body === INSTALL_QUESTION)).toBe(true)
+    })
+  })
+
+  it('window.rmaOpenHazelInstall seeds with the panel detail (the /scan dead-end panel chip)', async () => {
+    const fetchMock = seededFetch()
+    const events: Array<[string] | [string, string]> = []
+    await mount(fetchMock, '/', () => {
+      ;(win as unknown as { matchMedia: unknown }).matchMedia = vi
+        .fn()
+        .mockReturnValue({ matches: true })
+      ;(win as unknown as { rmaEvent: (name: string, detail?: string) => void }).rmaEvent = (
+        name: string,
+        detail?: string,
+      ) => {
+        events.push(detail === undefined ? [name] : [name, detail])
+      }
+    })
+    ;(window as unknown as { rmaOpenHazelInstall: () => void }).rmaOpenHazelInstall()
+    expect(events).toContainEqual(['hazel_install_guide', 'panel'])
+    await vi.waitFor(() => {
+      const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
+      expect(bodyOf(create?.[1]).body).toBe(INSTALL_QUESTION)
+    })
+  })
+})
