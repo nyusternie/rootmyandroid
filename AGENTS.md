@@ -270,6 +270,10 @@ carries URLs only. Persona avatars: media /img/brand/{sage,the-elder,
 hazel}.webp.
 
 **UI/UX laws (sitewide):**
+- NEW-SECTION LAW (owner order 2026-12-26): EVERY new page section
+  ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections. The art
+  lands through the media pipeline + brand canon (media repo renders;
+  this repo carries URLs).
 - Spacing standard: section boundaries mb-6+; global .panel + .panel
   fallback 1.5rem; the grid exemptions stay. Port a panel = port its
   SPACING TOKENS.
@@ -917,7 +921,9 @@ a stale head).
   GRAPHICS built for it (media pipeline + brand canon; also feeds the X
   campaign); (5) a MOBILE FUNNEL: the hero adapts for phone visitors —
   their first-touch pitch is the app + Rootz, NEVER a scan they cannot
-  perform (the /scan mobile panel stays as the backstop); (6) the
+  perform (the /scan mobile panel stays as the backstop). Owner-flagged
+  the BIGGEST WIN of the session — first ship of the marketing wave;
+  (6) the
   Resident Gurus get homepage visibility ONLY with honest PAY-PER-USE
   framing — they are NOT free (Sage + The Elder bill GURU energy per
   turn; the free lanes are Hazel, human support, scans, guides; the
@@ -929,7 +935,14 @@ a stale head).
   at every money moment, GURU energy is the secondary (advanced)
   purchase, and every money moment carries the plain-English box:
   "Plans buy tool time. GURU buys AI thinking. Both prepaid, neither
-  renews."
+  renews."; (8) Qustodio price-comparison table (sourced, fetch-dated);
+  (9) the EOL "keep your phone alive" story = a NEW homepage section
+  (not a standalone page, not the hero) + STANDING LAW: EVERY new page
+  section ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections;
+  (10) social proof: real X posts + F-Droid reviews MAY be quoted with
+  visible source attribution (never invented, never unsourced); (11) the
+  Rootz page makeover is a LIVE ITERATION (build → owner review →
+  refine), starting today — aggression decided per pass, not upfront.
 - Standing queue: Guardian Phase 2 (messages any-Guardian, calls PRO —
   waits on the api read rails; the consent READ route asked) · api P1
   relay strike-ban (awaiting owner GO) · scan→widget handshake · GSC
