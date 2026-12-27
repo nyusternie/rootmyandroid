@@ -277,11 +277,23 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
           {/* M3 navigation-bar item: the active icon sits inside the
               64x32dp active-indicator pill (primaryContainer, fully
               rounded); inactive icons render bare; PRESSED (inactive
-              tab) shows the ghost pill at 40%. Label rides below. */}
+              tab) shows the ghost pill at 40%. Label rides below.
+              Owner order 2026-12-27 (the square-on-click bug): the
+              pill's shape and color are HARD NATIVE NUMBERS in
+              tabStyles — the NativeWind className string CHANGES with
+              the active/pressed state, and on this stack the
+              re-resolution silently drops borderRadius, rendering the
+              box SQUARE the moment a tab becomes active by click.
+              No class chain touches the shape anymore. */}
           <View
-            className={`h-8 w-16 items-center justify-center rounded-full ${
-              active ? 'bg-primaryContainer' : pressed ? 'bg-primaryContainer/40' : ''
-            }`}>
+            style={[
+              tabStyles.pill,
+              active
+                ? { backgroundColor: m3.primaryContainer }
+                : pressed
+                  ? { backgroundColor: m3.primaryContainer + '66' }
+                  : null,
+            ]}>
             <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
           </View>
           <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
@@ -295,6 +307,14 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
  * inline literal — the react-native/no-inline-styles rule). */
 const styles = StyleSheet.create({
   card: { elevation: 1 },
+});
+
+/** The navigation-bar active-indicator pill — SHAPE AND SIZE AS HARD
+ * NATIVE NUMBERS (never className): 64x32dp, borderRadius 16 = a true
+ * stadium. The backgroundColor rides the m3 hexes at render time (see
+ * TabButton). This kills the square-on-click bug for good. */
+const tabStyles = StyleSheet.create({
+  pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
