@@ -139,3 +139,54 @@ Phonavigator (BLE + a desktop tray app). Already dropped earlier:
 Karakept, Droidspaces, TailMate, Halora. Outside-reviewed, skipped:
 Parley, Dynamite Sampler, Alt Text Intelligence, BadDMG, TwinDesk, Decord,
 pynb, Hotspot Bypass VPN, OneCamera, Ephyra, Orbiter, BP Digitizer.
+
+## !64188 XHermes
+
+- Pool rank: 9 notes at pick time; notes = MAINTAINER (linsui) + AUTHOR
+  (GokturkA1) only — no outsider review. Every other clean-looking MR in
+  the top 40 already carried an outsider test (fearmikey, dev_masterit,
+  oikumene-works and others), so this was the only eligible candidate.
+- Reference binary: `tmp/binaries/net.gokturka.xhermes_325000.binary.apk`,
+  sha256 `953d28b6fe926be9e7e8c5edffb0f5b20b3e11b6c6413d33d648ea1063261d0e`,
+  certificate `81c759983cf7af948e2823e100742df8d4ee689fc9a77054e63d8c0659ed89a9`
+  = `AllowedAPKSigningKeys`.
+- Version 3.2.5 (325000), minSdk 24, targetSdk 36, 54.1 MB, four ABIs.
+  Permissions: INTERNET, CAMERA, QUERY_ALL_PACKAGES, FOREGROUND_SERVICE,
+  FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS, WAKE_LOCK, the AndroidX
+  private permission, and Shizuku's `API_V23`.
+- Tested (standalone — no Xposed framework on redfin): two onboarding
+  screens (tour + optional permissions, Shizuku "Not Detected"); the main
+  screen's Module/Framework Inactive states; the script editor (created
+  `ReviewProbe`, saved, library 6 → 7, survived a force-stop); the Apps tab
+  (RN app list with badges; `Add App` saved `com.rootmyandroid`, shown
+  `Out of Scope`); Mods (0, bundle installer opens the document picker);
+  Logs (`Stopped`, needs Shizuku/Sui); Settings (offset, remote connection,
+  System/English/Türkçe live switch and back, Dark/Light — light surface
+  sampled RGB 246,244,250 —, nav style, background daemon, About showing
+  `Build Channel FDROID`, Danger Zone); camera denied → `Permission
+  Required — You must grant camera permission to scan QR codes.`
+- Backup round trip proven from the saved artifact:
+  `/sdcard/Download/xhermes-backup-v3.2.5.json` (699 B; `schemaVersion` 1,
+  `appVersion` 3.2.5, the `com.rootmyandroid` config, the `ReviewProbe`
+  script); a re-import with the script renamed to `ImportedProbe` replaced
+  the stored entry in the app's preferences.
+- Capture ran from before install to after uninstall (330.3 KB total, no
+  filter); no row attributable to the app appeared. The only network
+  feature is the optional remote WebSocket; the prefilled placeholder
+  `ws://192.168.1.100:8787` left the status `Disconnected`.
+- 0 FATAL / 0 ANR.
+- VirusTotal (web-UI upload, 2026-12-27): `malicious=0 suspicious=0
+  harmless=0 undetected=67 timeout=1` — 0 of 68, six engines type-
+  unsupported. The public API refused the 54 MB file (`Request Entity Too
+  Large`, 32 MB cap).
+- Note: `4583407251` (2026-12-27T20:30:23Z), read-back identical, 4,894
+  bytes.
+
+### Incident: the uninstall
+
+The reviewer ran `pm uninstall net.gokturka.xhermes` at the end of the test
+as "cleanup". `AGENTS.md` hard rule 6 forbids `pm uninstall` on any package
+other than our own, with a same-turn confirmation even then; the owner
+flagged it ("you've never uninstalled a single app — why now?"). The app
+was reinstalled from the staged APK on the owner's word (the test data did
+not return). Pending: the `docs/VIOLATIONS.md` entry, owner's call.

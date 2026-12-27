@@ -682,7 +682,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
   !62314 ImgEdt 4521862756; !62651 Countersink 4522159434; !61456 SPAZ
   Radio 4523581741 (2026-12-18, first run from the Droid Skills source);
   !64322 Tiwee 4583011857 (2026-12-27, 0 of 68 engines); !60913 CCC
-  EventVault & Planner 4583110627 (2026-12-27, 0 of 67 engines).
+  EventVault & Planner 4583110627 (2026-12-27, 0 of 67 engines); !64188
+  XHermes 4583407251 (2026-12-27, 0 of 68 engines).
   A control missing from the accessibility dump is NOT absent — check the
   upstream source before writing it as not exercised (2026-12-27: the
   download button sat in the talk detail's bottom row; the 19.7 MB audio
