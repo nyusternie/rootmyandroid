@@ -697,10 +697,10 @@ function App() {
         <View className="flex-1">
           <Image
             source={scheme === 'dark' ? bgDark : bgLight}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
             resizeMode="stretch"
           />
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
@@ -763,10 +763,13 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+          <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+            {/* the gradient rides ON the tone floor — without the floor the
+                area below the scroll content renders RN's default WHITE
+                (owner report 2026-12-27: the white footer). */}
             <Image
               source={scheme === 'dark' ? bgDark : bgLight}
-              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               resizeMode="stretch"
             />
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
@@ -778,7 +781,7 @@ function App() {
                 <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
               </TouchableOpacity>
             </View>
-            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 20, paddingBottom: 32 }}>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
                 accountNumber={accountNumber}
                 onAccountChange={persistAccount}

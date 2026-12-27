@@ -127,7 +127,7 @@ export const ko: typeof en = {
   qr_hint: '카메라를 웹 클라이언트에 표시된 QR 코드로 향하세요.',
 
   scan_title: '기기 스캔',
-  scan_intro: '이 기기를 분석해 루트나 업그레이드를 계획하세요. 스캔은 무료입니다.',
+  scan_intro: '이 기기를 분석해 루트나 업그레이드를 계획하세요.\n스캔은 무료입니다!',
   scan_device_panel: '기기',
   scan_model: '모델',
   scan_android: 'Android',
@@ -156,7 +156,7 @@ export const ko: typeof en = {
 
   scan_run: '스캔 실행',
   scan_scanning: '스캔 중…',
-  scan_runs_note: '스캔은 기기에서 실행됩니다. 백업을 선택하기 전까지 아무것도 전송되지 않습니다.',
+  scan_runs_note: '스캔은 기기에서 실행됩니다.\n백업을 선택하기 전까지 아무것도 전송되지 않습니다.',
   scan_failed: '이 기기에서 스캔에 실패했습니다.',
   scan_props_all: '기기 속성 ({total})',
   scan_props_filtered: '기기 속성 ({shown} / {total})',

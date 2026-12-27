@@ -286,7 +286,7 @@ export function AccountPanels({
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
-        <Text className="mb-3 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className="mb-2 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
@@ -701,7 +701,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
       </Panel>
       <PrimaryButton label={busy ? t('backups_encrypting') : t('backups_new')} onPress={runBackup} />
       {msg ? (
-        <Text className="mt-3.5 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className="mt-2 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
@@ -742,7 +742,7 @@ export function InvitePanel({ accountNumber }: { accountNumber: string }) {
       <Row label={t('invite_code')} value={fields.code} />
       <Row label={t('invite_earned')} value={t('invite_earned_units', { earned: fields.earned })} />
       <InfoRow title={t('invite_panel')} body={t('invite_note')} />
-      <View className="mt-3">
+      <View className="mt-2">
         <GhostButton label={t('invite_share')} onPress={share} />
       </View>
     </Panel>

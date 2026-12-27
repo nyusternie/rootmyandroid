@@ -169,7 +169,7 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
       <ScreenTitle title={t('privacy_title')} animation={toolsTitle} />
       <InfoRow title={t('privacy_title')} body={t('privacy_intro')} />
       {notice ? (
-        <View className="mb-3 flex-row flex-wrap gap-1">
+        <View className="mb-2 flex-row flex-wrap gap-1">
           <Badge label={notice} />
         </View>
       ) : null}

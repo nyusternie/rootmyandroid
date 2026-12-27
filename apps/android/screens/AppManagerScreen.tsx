@@ -288,12 +288,12 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('am_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+      <Text className="mb-2 text-bodyMedium text-onSurfaceVariant">
         {sizesOk ? t('am_sizes_ok') : t('am_sizes_need_root')}
       </Text>
       <InfoRow title={t('am_title')} body={t('am_intro')} />
       {summary ? (
-        <View className="mb-4 flex-row flex-wrap gap-2">
+        <View className="mb-2 flex-row flex-wrap gap-2">
           <Badge label={t('am_badge_installed', { n: summary.total })} />
           <Badge label={t('am_badge_user', { n: summary.user })} />
           <Badge label={t('am_badge_system', { n: summary.system })} />
@@ -666,7 +666,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         </Text>
                       </>
                     ) : (
-                      <Text className="mt-3 text-bodySmall text-outline">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         {isFamily(sel.package)
                           ? t('am_never_family')
                           : NEVER_DISABLE_SYSTEM.includes(sel.package)
@@ -675,7 +675,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     )
                   ) : (
-                    <Text className="mt-3 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-outline">
                       {t('am_pkg_control_need_root')}
                     </Text>
                   )}
@@ -717,7 +717,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-3 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-outline">
                       {sel.own_app
                         ? t('am_own_app')
                         : t('am_system_no_uninstall')}

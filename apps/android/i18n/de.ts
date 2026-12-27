@@ -141,7 +141,7 @@ export const de: typeof en = {
 
   // ── ScanScreen ────────────────────────────────────────────────────
   scan_title: 'Gerätescan',
-  scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen. Der Scan ist kostenlos.',
+  scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen.\nDer Scan ist KOSTENLOS!',
   scan_device_panel: 'Gerät',
   scan_model: 'Modell',
   scan_android: 'Android',
@@ -171,7 +171,7 @@ export const de: typeof en = {
   // ── ScanScreen: the scan action + properties list ─────────────────
   scan_run: 'Scan starten',
   scan_scanning: 'Scanne…',
-  scan_runs_note: 'Der Scan läuft auf dem Gerät. Nichts wird gesendet, bis du ein Backup wählst.',
+  scan_runs_note: 'Der Scan läuft auf dem Gerät.\nNichts wird gesendet, bis du ein Backup wählst.',
   scan_failed: 'Der Scan ist auf diesem Gerät fehlgeschlagen.',
   scan_props_all: 'Geräteeigenschaften ({total})',
   scan_props_filtered: 'Geräteeigenschaften ({shown} von {total})',

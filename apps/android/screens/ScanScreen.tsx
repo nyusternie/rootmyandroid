@@ -204,7 +204,7 @@ export function ScanScreen({
   return (
     <View>
       <ScreenTitle title={t('scan_title')} animation={scanSweep} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+      <Text className="mb-2 text-bodyMedium text-onSurfaceVariant">
         {t('scan_intro')}
       </Text>
       <Panel title={t('scan_device_panel')}>
@@ -323,7 +323,7 @@ export function ScanScreen({
       <Panel title={t('scan_audit_panel')}>
         <InfoRow title={t('scan_audit_panel')} body={t('scan_audit_intro')} />
         <PrimaryButton label={auditing ? t('scan_auditing') : t('scan_run_audit')} onPress={runAudit} />
-        {auditError ? <Text className="mt-3.5 text-bodySmall" style={{ color: m3.warn }}>{auditError}</Text> : null}
+        {auditError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{auditError}</Text> : null}
         {audit ? (
           <View>
             <Row label={t('scan_participating')} value={String(audit.participating)} tone="good" />
@@ -349,7 +349,7 @@ export function ScanScreen({
             />
             <PrimaryButton label={syncing ? t('scan_syncing') : t('scan_sync')} onPress={syncAudit} />
             {syncMsg ? (
-              <Text className="mt-3.5 text-bodySmall" style={{ color: syncOk ? m3.primary : m3.warn }}>{syncMsg}</Text>
+              <Text className="mt-2 text-bodySmall" style={{ color: syncOk ? m3.primary : m3.warn }}>{syncMsg}</Text>
             ) : null}
           </View>
         ) : null}

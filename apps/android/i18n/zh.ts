@@ -128,7 +128,7 @@ export const zh: typeof en = {
   qr_hint: '将相机对准网页客户端显示的二维码。',
 
   scan_title: '设备扫描',
-  scan_intro: '分析此设备，规划 Root 或升级。扫描免费。',
+  scan_intro: '分析此设备，规划 Root 或升级。\n扫描免费！',
   scan_device_panel: '设备',
   scan_model: '型号',
   scan_android: 'Android',
@@ -157,7 +157,7 @@ export const zh: typeof en = {
 
   scan_run: '开始扫描',
   scan_scanning: '扫描中…',
-  scan_runs_note: '扫描在本机运行。在你选择备份之前不会发送任何内容。',
+  scan_runs_note: '扫描在本机运行。\n在你选择备份之前不会发送任何内容。',
   scan_failed: '此设备上扫描失败。',
   scan_props_all: '设备属性（{total}）',
   scan_props_filtered: '设备属性（{shown} / {total}）',

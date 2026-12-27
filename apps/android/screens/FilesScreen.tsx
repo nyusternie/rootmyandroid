@@ -260,7 +260,7 @@ export function FilesScreen() {
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an
           M3 segmented-button pair (one pill outline, the selected segment
           fills secondaryContainer). */}
-      <View className="mb-4 flex-row overflow-hidden rounded-full border border-outline">
+      <View className="mb-2 flex-row overflow-hidden rounded-full border border-outline">
         <TouchableOpacity
           className={`flex-1 items-center py-2.5 ${
             lane === 'root' ? 'bg-secondaryContainer' : ''
@@ -304,7 +304,7 @@ export function FilesScreen() {
         <Panel>
           {safHasTree === false ? (
             <>
-              <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
+              <Text className="mb-2 text-bodyMedium text-onSurfaceVariant">
                 {t('files_saf_pick_intro')}
               </Text>
               <TouchableOpacity
@@ -327,7 +327,7 @@ export function FilesScreen() {
         </Panel>
       ) : null}
       {lane === 'root' ? (
-        <View className="mb-3 flex-row flex-wrap gap-2">
+        <View className="mb-2 flex-row flex-wrap gap-2">
           {ROOT_QUICK.map((q) => (
             <TouchableOpacity
               key={q.path}
@@ -354,7 +354,7 @@ export function FilesScreen() {
       ) : null}
       {/* Current path + Up. */}
       {(lane === 'saf' ? safHasTree === true : rootTierOk) ? (
-        <View className="mb-3 flex-row items-center gap-3">
+        <View className="mb-2 flex-row items-center gap-3">
           <TouchableOpacity
             className="rounded-full border border-outline px-4 py-2"
             onPress={goUp}

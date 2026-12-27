@@ -154,7 +154,7 @@ export const en = {
 
   // ── ScanScreen: titles, panels, rows ───────────────────────────────
   scan_title: 'Device Scan',
-  scan_intro: 'Analyze this device to plan a root or upgrade. Scanning is free.',
+  scan_intro: 'Analyze this device to plan a root or upgrade.\nScanning is FREE!',
   scan_device_panel: 'Device',
   scan_model: 'Model',
   scan_android: 'Android',
@@ -184,7 +184,7 @@ export const en = {
   // ── ScanScreen: the scan action + properties list ─────────────────
   scan_run: 'Run scan',
   scan_scanning: 'Scanning…',
-  scan_runs_note: 'Scanning runs on-device. Nothing is sent until you choose to back up.',
+  scan_runs_note: 'Scanning runs on-device.\nNothing is sent until you choose to back up.',
   scan_failed: 'Scan failed on this device.',
   scan_props_all: 'Device properties ({total})',
   scan_props_filtered: 'Device properties ({shown} of {total})',

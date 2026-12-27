@@ -167,7 +167,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
           onChangeText={setQuery}
         />
         <TouchableOpacity
-          className="mb-3 items-center rounded-full border border-outline py-2.5"
+          className="mb-2 items-center rounded-full border border-outline py-2.5"
           onPress={() => {
             setApps(null);
             setQuery('');
@@ -241,7 +241,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
             const rows = list[kind];
             if (!rows || rows.length === 0) return null;
             return (
-              <View key={kind} className="mt-3">
+              <View key={kind} className="mt-2">
                 <Text className="text-labelLarge font-medium text-onSurfaceVariant">
                   {`${t(KIND_KEYS[kind])} (${rows.length})`}
                 </Text>

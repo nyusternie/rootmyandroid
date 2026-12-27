@@ -153,7 +153,7 @@ export const ar: typeof en = {
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'فحص الجهاز',
-  scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية. الفحص مجاني.',
+  scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية.\nالفحص مجاني!',
   scan_device_panel: 'الجهاز',
   scan_model: 'الطراز',
   scan_android: 'Android',
@@ -183,7 +183,7 @@ export const ar: typeof en = {
   // ── ScanScreen: the scan action + properties list ────────────────
   scan_run: 'تشغيل الفحص',
   scan_scanning: 'جارٍ الفحص…',
-  scan_runs_note: 'يعمل الفحص على الجهاز. لا يُرسَل أي شيء قبل أن تختار النسخ الاحتياطي.',
+  scan_runs_note: 'يعمل الفحص على الجهاز.\nلا يُرسَل أي شيء قبل أن تختار النسخ الاحتياطي.',
   scan_failed: 'فشل الفحص على هذا الجهاز.',
   scan_props_all: 'خصائص الجهاز ({total})',
   scan_props_filtered: 'خصائص الجهاز ({shown} من {total})',

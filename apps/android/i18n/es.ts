@@ -150,7 +150,7 @@ export const es: typeof en = {
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'Análisis del dispositivo',
-  scan_intro: 'Analiza este dispositivo para planear un root o una actualización. El análisis es gratis.',
+  scan_intro: 'Analiza este dispositivo para planear un root o una actualización.\nEl análisis es GRATIS.',
   scan_device_panel: 'Dispositivo',
   scan_model: 'Modelo',
   scan_android: 'Android',
@@ -180,7 +180,7 @@ export const es: typeof en = {
   // ── ScanScreen: the scan action + properties list ────────────────
   scan_run: 'Ejecutar análisis',
   scan_scanning: 'Analizando…',
-  scan_runs_note: 'El análisis se ejecuta en el dispositivo. No se envía nada hasta que elijas hacer una copia de seguridad.',
+  scan_runs_note: 'El análisis se ejecuta en el dispositivo.\nNo se envía nada hasta que elijas hacer una copia de seguridad.',
   scan_failed: 'El análisis falló en este dispositivo.',
   scan_props_all: 'Propiedades del dispositivo ({total})',
   scan_props_filtered: 'Propiedades del dispositivo ({shown} de {total})',
