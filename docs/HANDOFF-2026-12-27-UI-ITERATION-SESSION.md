@@ -114,3 +114,45 @@ EOL/media/device-page blocked items · the web dict sweeps ride the
 pre-27 CI · the OTHER LANE's remaining favicon work (their unit
 shipped as part of the purge — icon.svg + apple-touch + their
 Base.astro header hunk).
+
+
+---
+
+## 6. THE RELEASE CUT — v26.12.27 IS LIVE (owner GO: "DONE! IT'S
+## PERFECT! CUT THE NEW RELEASE", 2026-12-27)
+
+- **Tag `v26.12.27` @ `d185b09`** (master: the ui-review merge + the
+  icon-vanish fix + versionCode 20261227 / versionName 26.12.27).
+  Release: "Root My Android (Android edition) v26.12.27", BOTH APKs:
+  appstore 14,642,006 B sha256 `30aa8f0c…1481a`, fdroid 14,642,018 B
+  sha256 `282e3711…43043`. The cert gate ran (unconditional).
+- **THE NAVBAR SAGA (closed, for the record):** the square active-pill
+  bug = a backgroundColor mutation on the re-render pass dropping
+  borderRadius (rounded at first paint, square after ANY tab switch —
+  measured 400/400 corner fills with native StyleSheet numbers, which
+  killed the class theory). The fix = the MOUNT-FROZEN pill (shape+bg
+  set once at mount; active/pressed toggles OPACITY only: 1 / 0.4
+  ghost / 0) + the icon as an ALWAYS-VISIBLE sibling layer (the first
+  fix hid inactive icons — the icon rode inside the opacity-0 pill).
+  Final receipts: identical corner fills 87/113/100/128 in fresh +
+  post-switch + switch-back states; all three tab icons present.
+  THE NAVBAR LESSON: measure the ACTUAL pixels of the reported defect
+  FIRST — two misdiagnoses (container, press-ripple) preceded the
+  first measurement.
+- **The ONE CI (the release push):** first run red on CODECOV INFRA
+  ONLY (GPG key import; the suite itself 453/453 + astro check 0
+  errors IN THE SAME LOG) — rerun-failed went GREEN + deployed. The
+  known-external-infra class, not a code red.
+- **Wrong-branch incidents (2, both logged):** the web purge
+  (VIOLATIONS (q)) and the mount-frozen pill committed to master while
+  ui-review was intended — caught by the byte-identical stale-APK sha
+  (1f201912 served twice); the sha-differs check is now part of every
+  install. THE GATE: `git branch --show-current` before EVERY commit.
+- **F-Droid delivery = the bot only** (standing policy): the tag is
+  the delivery; the bot appends on its cycle → buildserver compare →
+  the index tripwire (check-fdroid-public.mjs; the repo APK
+  com.rootmyandroid_20261227.apk 404→200). The recipe gate ran GREEN
+  on the tag. The changelogs 20261227.txt ×7 (ruled bullet format,
+  measured) ship with the append.
+- **redfin state:** build `f2db321e…` installed + owner-signed-off
+  ("IT'S PERFECT!"); the release APKs above are the same content.

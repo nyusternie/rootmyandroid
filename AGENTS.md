@@ -986,10 +986,15 @@ a stale head).
 
 ## Current state + standing queue
 
-**THE UI-ITERATION SESSION (2026-12-27, pre-release 27 polish). Master
-HEAD carries the web purges + all laws; the APP ITERATION rides the
-`ui-review` branch (a731af4) — v26.12.27 is NOT cut; the release
-awaits the owner's GO under the sign-off law.**
+**v26.12.27 IS CUT + LIVE (2026-12-27, owner GO after the live
+sign-off "IT'S PERFECT!"): tag @ d185b09, both APKs on the release
+(store 30aa8f0c…, fdroid 282e3711…), web CI green + deployed, the
+F-Droid recipe gate green — the bot appends on its cycle (never an
+MR). The navbar square-pill saga is CLOSED: the mount-frozen pill
+(shape+bg frozen at mount, opacity-only state toggles, the icon an
+always-visible sibling layer); the lesson = measure the reported
+defect's pixels BEFORE theorizing. Full record:
+docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6.**
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
