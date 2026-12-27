@@ -124,6 +124,34 @@ runner and only then deploys to Cloudflare Pages (`web.yml`). The preview
 workflow runs `pnpm -r test` (all workspace packages) before building the
 APK. Never deploy with failing tests.
 
+## 5. User-facing release text — NO hard-wrapping, OWNER REVIEW FIRST
+
+(owner rule 2026-12-26, born from the F-Droid 26.12.23 index deploy:
+the changelog rendered with single words orphaned mid-sentence)
+
+- **NEVER hard-wrap user-facing release text.** Changelog files
+  (`fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`),
+  release names/bodies, store-listing text: each paragraph = ONE line, no
+  manual newlines inside sentences, no ~72-column wrapping. The wrapped
+  prose style used in .md handoffs is a REPO-DOCUMENTATION convention
+  only — it has NO place in text a store or F-Droid renders raw, where
+  every hard newline becomes a visible line break and orphans words.
+  (There is no width limit in fastlane/F-Droid changelogs; the Play
+  release-notes limit is 500 chars for the supply flow — measure with
+  `wc -m`, wrap never.)
+- **THE OWNER REVIEWS EVERY USER-FACING RELEASE TEXT BEFORE THE CUT**
+  (changelogs × locales, release name + body, any store-listing edit):
+  the text is presented in the chat for explicit sign-off BEFORE the tag
+  is cut. No silent shipping — the owner never again learns what was
+  written from a live store page. A cut made without this review is a
+  violation.
+- Historical note: 20261223.txt + 20261224.txt shipped wrapped (the
+  defect the owner caught); 20261225.txt + 20261226.txt shipped clean.
+  The served F-Droid 26.12.23 copy is frozen in their index from the tag
+  — reflowing our repo copies cannot change what their store displays,
+  so those two files stay as-shipped (matching the deployed bytes) until
+  the owner rules otherwise.
+
 ## Physical device
 
 The deploy target follows the active workstream (owner ruling 2026-11-13,
