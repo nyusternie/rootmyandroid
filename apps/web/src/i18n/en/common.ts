@@ -20,12 +20,16 @@ const common = {
   modalOk: 'Confirmed',
   navScan: 'Scan NOW!',
   navAccount: 'My Account',
-  navMenu: 'Menu',
   // aria-label of the language switcher (header + footer).
   langLabel: 'Language',
   // Footer.
   footerTagline:
     'Scan your Android device and get a rooting / upgrade plan. No email, no password.',
+  navDashboard: 'Dashboard',
+  footerAbout: 'About',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  themeSystem: 'System',
   footerProduct: 'Product',
   footerResources: 'Resources',
   footerModels: 'Models',

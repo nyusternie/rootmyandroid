@@ -430,7 +430,7 @@ html[data-theme='light'] {
        panel reads as emerging from under the bar. Same visual bar as
        before (bg-page/88 + blur), now scoped to the bar itself. */
   }
-  .site-header .container {
+  .site-header > .container {
     @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between bg-page/88 backdrop-blur min-[1024px]:h-[5rem];
   }
   .brand {
@@ -468,7 +468,7 @@ html[data-theme='light'] {
      + blur) masks it in transit, so it reads as emerging from behind
      the header. ---------- */
   .site-mega {
-    @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line bg-surface-container-lowest text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[transform,visibility] duration-300 ease-out;
+    @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line bg-surface-container-lowest text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[translate,visibility] duration-300 ease-out;
   }
   .site-mega:has(input:checked) {
     @apply visible translate-y-0;
@@ -614,6 +614,18 @@ html[data-theme='light'] {
      data-theme (Base.astro, owner order 2026-11-24). */
   [data-theme-icon='sun'] {
     @apply hidden;
+  }
+  /* Theme-pref labels (owner order 2026-12-27: text on the footer
+     visibility toggle — Light / Dark / System). The head script sets
+     html[data-theme-pref] before first paint; exactly one label shows.
+     No attr (scripts fully disabled) = icon-only, today's look. */
+  [data-theme-label] {
+    display: none;
+  }
+  html[data-theme-pref='light'] [data-theme-label='light'],
+  html[data-theme-pref='dark'] [data-theme-label='dark'],
+  html[data-theme-pref='system'] [data-theme-label='system'] {
+    display: inline;
   }
   [data-theme='light'] [data-theme-icon='sun'] {
     @apply inline-block;
@@ -1347,8 +1359,8 @@ html[data-theme='light'] {
   .site-footer::after {
     content: '';
     position: absolute;
-    right: -0.5rem;
-    bottom: -0.75rem;
+    right: -1.5rem;
+    bottom: -1.25rem;
     z-index: -1;
     pointer-events: none;
     /* Robot watermark (owner order 2026-12-27: "match the official
@@ -1357,9 +1369,9 @@ html[data-theme='light'] {
        render, transparent background). 10rem ≈ 160px against the
        favicon's native 128px raster — a 1.25x scale, negligible at
        watermark strength. */
-    width: 10rem;
-    height: 10rem;
-    opacity: 0.6;
+    width: 22rem;
+    height: 22rem;
+    opacity: 0.1;
     background-image: url('/icon.svg');
     background-repeat: no-repeat;
     background-size: contain;
@@ -1392,6 +1404,11 @@ html[data-theme='light'] {
   }
   .footer-bottom a {
     @apply text-faint hover:text-ink hover:no-underline;
+  }
+  /* FEATURED SOCIAL LINKS (owner order 2026-12-27): X + Discord ride a
+     larger type + brighter ink than the footer-bottom baseline. */
+  .footer-social {
+    @apply items-center gap-[0.45rem] text-[1rem] font-semibold text-dim no-underline hover:text-ink hover:no-underline;
   }
 
   /* ---------- prose (guides) ---------- */

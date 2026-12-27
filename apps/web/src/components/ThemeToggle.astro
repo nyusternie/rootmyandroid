@@ -1,17 +1,33 @@
 ---
-// src/components/ThemeToggle.astro — light/dark switch (owner order
-// 2026-11-24). Markup only: the pre-paint theme application and the
-// delegated click handler live in Base.astro (one inline script, since a
-// persistent theme cannot be done in static HTML + CSS alone). Which icon
-// shows is decided by CSS on html[data-theme] — see global.css.
+// src/components/ThemeToggle.astro — light/dark/system switch (owner
+// order 2026-11-24; three-mode cycle + labels 2026-12-27). Markup only:
+// the pre-paint theme application and the delegated click handler live in
+// Base.astro (one inline script, since a persistent theme cannot be done
+// in static HTML + CSS alone). Which icon shows is decided by CSS on
+// html[data-theme] — see global.css; which LABEL shows is decided by
+// html[data-theme-pref] (Light / Dark / System — owner order
+// 2026-12-27, the footer instance carries the text).
+import { dictFor } from '../i18n/i18n'
+
+interface Props {
+  /** Show the current mode label (Light / Dark / System) beside the
+   *  icon — the FOOTER instance only (owner order 2026-12-27). */
+  withLabel?: boolean
+}
+
+const { withLabel = false } = Astro.props
+const d = dictFor(Astro.currentLocale)
 ---
 
 <button
   type="button"
   data-theme-toggle
-  aria-label="Switch between light and dark theme"
+  aria-label="Switch between light, dark and system theme"
   title="Switch theme"
-  class="flex h-[2rem] w-[2rem] cursor-pointer items-center justify-center rounded-[0.5rem] border border-line bg-raise p-0 text-dim transition-[border-color,color] duration-150 hover:border-faint hover:text-ink"
+  class:list={[
+    'flex h-[2rem] cursor-pointer items-center justify-center rounded-[0.5rem] border border-line bg-raise text-dim transition-[border-color,color] duration-150 hover:border-faint hover:text-ink',
+    withLabel ? 'w-auto gap-[0.45rem] px-[0.65rem]' : 'w-[2rem]',
+  ]}
 >
   <svg data-theme-icon="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
@@ -20,4 +36,11 @@
     <circle cx="12" cy="12" r="4.2" />
     <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
   </svg>
+  {withLabel && (
+    <span class="text-[0.9rem] font-semibold">
+      <span data-theme-label="light">{d.common.themeLight}</span>
+      <span data-theme-label="dark">{d.common.themeDark}</span>
+      <span data-theme-label="system">{d.common.themeSystem}</span>
+    </span>
+  )}
 </button>

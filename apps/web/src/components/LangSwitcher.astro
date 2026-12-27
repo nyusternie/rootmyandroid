@@ -21,21 +21,29 @@ import {
 interface Props {
   /** Open the panel upward (footer) instead of downward (header). */
   dropup?: boolean
+  /** FLAG-ONLY summary (owner order 2026-12-27: remove the text from
+   *  the HEADER switcher, leave the flag; the footer one keeps the
+   *  full flag + locale name). */
+  compact?: boolean
 }
 
-const { dropup = false } = Astro.props
+const { dropup = false, compact = false } = Astro.props
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
 const bare = defaultPath(Astro.url.pathname)
 const target = (l: (typeof LOCALES)[number]) => (LOCALIZED_ROUTES.includes(bare) ? lp(l, bare) : lp(l, '/'))
 ---
 
-<details class="group relative" aria-label={d.common.langLabel}>
+<details class="group relative">
   <summary
-    class="flex cursor-pointer list-none items-center gap-[0.45rem] rounded-[0.5rem] border border-line bg-raise px-[0.65rem] py-[0.32rem] text-[0.85rem] font-semibold text-dim transition-[border-color,color] duration-150 hover:border-faint hover:text-ink [&::-webkit-details-marker]:hidden"
+    class:list={[
+      'flex cursor-pointer list-none items-center gap-[0.45rem] rounded-[0.5rem] border border-line bg-raise py-[0.32rem] text-[0.85rem] font-semibold text-dim transition-[border-color,color] duration-150 hover:border-faint hover:text-ink [&::-webkit-details-marker]:hidden',
+      compact ? 'px-[0.5rem]' : 'px-[0.65rem]',
+    ]}
+    aria-label={d.common.langLabel}
   >
     <span aria-hidden="true">{LOCALE_FLAGS[locale]}</span>
-    <span>{LOCALE_NAMES[locale]}</span>
+    {!compact && <span>{LOCALE_NAMES[locale]}</span>}
     <span class="text-[0.65rem] text-faint transition-transform duration-150 group-open:rotate-180" aria-hidden="true">▾</span>
   </summary>
   <ul
