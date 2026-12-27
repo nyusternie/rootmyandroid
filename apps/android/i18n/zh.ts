@@ -67,6 +67,7 @@ export const zh: typeof en = {
   share_a11y_dismiss: '关闭分享提示',
   share_a11y_no_thanks: '不用了',
   share_a11y_share: '分享 Root My Android',
+  chip_guru_setup: '设置',
 
   confirm_cancel: '取消',
   confirm_a11y_dismiss: '关闭确认',

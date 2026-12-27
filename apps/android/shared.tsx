@@ -37,6 +37,7 @@ import {
   parseTrackersJson,
   parseTrackerScanResult,
   parseVpnStateJson,
+  billingChipState,
   parseVpnStatsJson,
   shareSheetMessage,
   type AppDetail,
@@ -165,14 +166,27 @@ export function planCatalog(): PlanEntry[] {
  * superscript AND RAISED — nested Text sits on the shared baseline
  * (bottom-aligned), so the pair renders as a row View with items-start:
  * both tops flush = the small digits ride at the top of the number. */
-export function BillingChip({ balance, onPress }: { balance: string | null; onPress: () => void }) {
+export function BillingChip({
+  balance,
+  hasAccount,
+  onPress,
+}: {
+  balance: string | null;
+  hasAccount: boolean;
+  onPress: () => void;
+}) {
   // balance is the REAL formatted 6-decimal GURU string from the API
   // (fetch in App.tsx), or null while there is no account / before the
-  // first fetch resolves — the chip then shows a dash instead of a fake
-  // number (the old mock was removed 2026-12-15 when billing was wired
-  // to the API; every build renders it since the flavor convergence).
-  const main = balance === null ? '—' : balance.slice(0, -4);
-  const sup = balance === null ? '' : balance.slice(-4);
+  // first fetch resolves. Owner order 2026-12-27: the dead dash is GONE —
+  // no account → the dictionary's setup label (tap opens the account
+  // modal); fetch in flight or failed → the honest ellipsis (the
+  // AppState-foreground refetch heals it); loaded → the 6-decimal split
+  // (never a fake number — the old mock was removed 2026-12-15; every
+  // build renders this since the flavor convergence).
+  const st = billingChipState(balance, hasAccount);
+  const main =
+    st.kind === 'balance' ? st.main : st.kind === 'setup' ? t('chip_guru_setup') : '…';
+  const sup = st.kind === 'balance' ? st.sup : '';
   return (
     // Compact, content-sized tonal chip — NO flex-1: a growing chip makes
     // the shrink-wrapped header container claim the whole bar and pushes

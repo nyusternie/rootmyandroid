@@ -66,6 +66,7 @@ export const ko: typeof en = {
   share_a11y_dismiss: '공유 알림 닫기',
   share_a11y_no_thanks: '괜찮아요',
   share_a11y_share: 'Root My Android 공유',
+  chip_guru_setup: '설정',
 
   confirm_cancel: '취소',
   confirm_a11y_dismiss: '확인 닫기',

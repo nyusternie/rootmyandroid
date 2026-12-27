@@ -86,6 +86,7 @@ export const ar: typeof en = {
   share_a11y_dismiss: 'إغلاق اقتراح المشاركة',
   share_a11y_no_thanks: 'لا، شكرًا',
   share_a11y_share: 'مشاركة Root My Android',
+  chip_guru_setup: 'إعداد',
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'إلغاء',

@@ -83,6 +83,7 @@ export const es: typeof en = {
   share_a11y_dismiss: 'Descartar la sugerencia de compartir',
   share_a11y_no_thanks: 'No, gracias',
   share_a11y_share: 'Compartir Root My Android',
+  chip_guru_setup: 'Configurar',
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Cancelar',

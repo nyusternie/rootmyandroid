@@ -2,3 +2,7 @@ Neu:
 - Die App spricht jetzt vier neue Sprachen
 - Deutsch, Koreanisch, Russisch und Chinesisch
 - Die App folgt der Sprache deines Telefons
+
+Verbessert:
+- Der GURU-Chip zeigt echte Dezimalstellen
+- Der Stand lädt bei jedem App-Start neu

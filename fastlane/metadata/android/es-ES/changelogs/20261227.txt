@@ -1,3 +1,7 @@
 Novedades:
 - La app ahora habla alemán, coreano, ruso y chino
 - Sigue el idioma de tu teléfono automáticamente
+
+Mejorado:
+- El chip de GURU muestra decimales reales
+- El saldo se actualiza al abrir la app

@@ -1,3 +1,7 @@
 Added:
 - The app now speaks German, Korean, Russian and Chinese
 - It follows your phone's language automatically
+
+Improved:
+- The GURU chip shows real decimals, no dead dash
+- Balances refresh every time you open the app

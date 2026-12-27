@@ -43,6 +43,7 @@ import {
   releaseNotesText,
   remoteVersionCodeFromTag,
   shouldPromptUpdate,
+  billingChipState,
   formatGuruBalance,
   formatGuruUsd,
   formatPlanDays,
@@ -1046,6 +1047,16 @@ test('parseAccountState rejects malformed payloads', () => {
   expect(parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: -1, guru_balance: '0' })).toBeNull();
   expect(parseAccountState({ ok: true, account_number: '1234567890123456', credit_days: 0, guru_balance: '12.4' })).toBeNull();
   expect(parseAccountState({ ok: false, account_number: '1234567890123456', credit_days: 0, guru_balance: '0' })).toBeNull();
+});
+
+test('billingChipState kills the dead dash (owner order 2026-12-27)', () => {
+  // loaded → the 6-decimal split (main + sup), never a dash
+  expect(billingChipState('1.336501', true)).toEqual({ kind: 'balance', main: '1.33', sup: '6501' });
+  expect(billingChipState('0.000000', true)).toEqual({ kind: 'balance', main: '0.00', sup: '0000' });
+  // no account on the phone → the setup label state (tap opens the account modal)
+  expect(billingChipState(null, false)).toEqual({ kind: 'setup' });
+  // account present, balance not yet resolved (in flight or the one-shot failed) → pending, not a dead dash
+  expect(billingChipState(null, true)).toEqual({ kind: 'pending' });
 });
 
 test('formatGuruBalance renders µGURU as padded 6-decimal GURU', () => {

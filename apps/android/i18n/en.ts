@@ -87,6 +87,7 @@ export const en = {
   share_a11y_dismiss: 'Dismiss share prompt',
   share_a11y_no_thanks: 'No thanks',
   share_a11y_share: 'Share Root My Android',
+  chip_guru_setup: 'Set up',
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Cancel',

@@ -74,6 +74,7 @@ export const de: typeof en = {
   share_a11y_dismiss: 'Teilen-Hinweis schließen',
   share_a11y_no_thanks: 'Nein danke',
   share_a11y_share: 'Root My Android teilen',
+  chip_guru_setup: 'Einrichten',
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Abbrechen',

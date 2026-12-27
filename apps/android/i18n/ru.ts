@@ -67,6 +67,7 @@ export const ru: typeof en = {
   share_a11y_dismiss: 'Закрыть приглашение поделиться',
   share_a11y_no_thanks: 'Нет, спасибо',
   share_a11y_share: 'Поделиться Root My Android',
+  chip_guru_setup: 'Настроить',
 
   confirm_cancel: 'Отмена',
   confirm_a11y_dismiss: 'Закрыть подтверждение',

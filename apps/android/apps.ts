@@ -1247,6 +1247,29 @@ export function formatGuruUsd(guru: string): string {
   return /^\d+\.\d{6}$/.test(t) ? `$${t}` : '$0.000000';
 }
 
+/** The header GURU chip's display state — pure, jest-pinned (owner
+ * order 2026-12-27: the dead-dash chip dies). balance = the formatted
+ * 6-decimal string; hasAccount = an account number is stored on this
+ * phone. Loaded → the 6-decimal split; no account → 'setup' (the chip
+ * renders the dictionary's setup label — the tap opens the account
+ * modal where create/enter lives); account present but balance not
+ * resolved → 'pending' (the honest ellipsis — the AppState-foreground
+ * refetch heals a failed one-shot fetch; NEVER a fake number). */
+export type BillingChipState =
+  | { kind: 'balance'; main: string; sup: string }
+  | { kind: 'setup' }
+  | { kind: 'pending' };
+
+export function billingChipState(
+  balance: string | null,
+  hasAccount: boolean,
+): BillingChipState {
+  if (balance !== null) {
+    return { kind: 'balance', main: balance.slice(0, -4), sup: balance.slice(-4) };
+  }
+  return hasAccount ? { kind: 'pending' } : { kind: 'setup' };
+}
+
 /** r.38/r.79 referral wire fields on the account response: referral_code
  * (null while REFERRAL_SALT is unset — fail-closed: no code, no card) and
  * referral_earned (µGURU string, formatted with the 6-decimal GURU

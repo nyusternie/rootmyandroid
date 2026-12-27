@@ -420,32 +420,44 @@ function App() {
     }
   };
 
-  useEffect(() => {
+  const accountFetchToken = useRef(0);
+  const refetchAccountState = useCallback(() => {
     if (!accountNumber) {
       setGuruBalance(null);
       setPlanDays(null);
       setReferralCode(null);
       return;
     }
-    let cancelled = false;
+    const token = ++accountFetchToken.current;
     fetch(`${API_BASE}/accounts/${encodeURIComponent(accountNumber)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
         const state = parseAccountState(body);
-        if (!cancelled && state) {
+        if (state && token === accountFetchToken.current) {
           setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
           setPlanDays(formatPlanDays(state));
           setReferralCode(state.referralCode);
         }
       })
       .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-    // Also refetch on account-modal transitions: the modal close (Done)
-    // is the natural refresh point (post-checkout refresh rides the same
-    // accountNumber dep once the web checkout returns to the app).
-  }, [accountNumber, accountOpen]);
+    // The token guards the async setState against a stale response
+    // landing after a newer fetch began (account switch, foreground
+    // refetch); the catch stays silent — the chip's 'pending' state and
+    // the next foreground refetch are the honest recovery (owner order
+    // 2026-12-27: no dead dash, never a fake number).
+  }, [accountNumber]);
+  useEffect(() => {
+    refetchAccountState();
+    // Refetch on account-modal transitions (the Done close is the
+    // natural refresh point) AND on every app foreground — a failed
+    // one-shot fetch at open used to leave the GURU chip dash until
+    // the next modal cycle; now pulling the app back foreground heals
+    // it (owner report 2026-12-27, the Pixel 7 F-Droid build).
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') refetchAccountState();
+    });
+    return () => sub.remove();
+  }, [accountNumber, accountOpen, refetchAccountState]);
   // Devices paired on THIS phone (scanned pairing code → stored locally).
   const [pairedDevices, setPairedDevices] = useState<PairedDevice[]>([]);
 
@@ -648,7 +660,7 @@ function App() {
                 the 2026-11-13 hide was about MOCK balances (fake-payment
                 surfaces); the chip has carried REAL state since the
                 launch rails. */}
-            <BillingChip balance={guruBalance} onPress={() => setAccountOpen(true)} />
+            <BillingChip balance={guruBalance} hasAccount={accountNumber !== null} onPress={() => setAccountOpen(true)} />
             <TouchableOpacity
               className="p-2"
               // Never pass the handler directly: the press EVENT would land
