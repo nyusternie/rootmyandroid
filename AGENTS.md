@@ -986,80 +986,63 @@ a stale head).
 
 ## Current state + standing queue
 
-- Web suite 451/451 (35 files +4 mobile-hero tests); coverage floor 91;
-  the styling + version + space-swallow + readability gates all CI-green.
-- **SHIPPED (2026-12-26, all CI-green + deployed + live-verified):** DE
-  localization (8acdde2); the en home FAQ "subscribe" fix (36b5f98); the
-  MOBILE-ADAPTIVE HERO (0378fe8); ROOTZ PASS 1 (b663528 — live, AWAITING
-  THE OWNER'S REVIEW → pass 2); the "Shipped in the open" TRUST STRIP on
-  all 5 money moments (3dfd4a4); the QUSTODIO PRICE TABLE (60dd5e9 — US
-  rates fetched live, fetch-dated); the RESIDENT GURUS homepage section
-  + /rewards surfacing (5b2b7d1 — pay-per-use framing, canon bolt art);
-  the PLANS-vs-GURU BOX verbatim on all 5 money moments (ea00681).
-- **THE ROOTZ DEBUG-KEY INCIDENT (2026-12-26, CLOSED END-TO-END):** the
-  rolling rootz.apk had shipped per-machine debug-signed by workflow
-  design; the 12-18 runner move minted a fresh debug key (12-21 03:12
-  GMT) and the in-app installer refused every download for 5 days. The
-  audit proved ONLY rootz was wrong (every main-app APK + rolling +
-  Guardian = 1c59c433…, the F-Droid identity — intact throughout). Fix:
-  rootz signs with the SAME upload key (8ebeae9); the served APK
-  re-published + cert-verified; THE CERT GATE on 4-of-4 APK workflows
-  (publish refuses any signer ≠ the pinned hash) — falsifiably PROVEN by
-  a deliberate wrong-pin run that died at the gate (52001261873);
-  VIOLATIONS (o) + the build-skill law. **App release v26.12.26 CUT +
-  LIVE (01bb1dd, tag → run 52002884483 green) — carries the pin bump:
-  the one-tap Tools→Install-Rootz button heals on this build.** Admin
-  handoff + reconciliation:
-  docs/HANDOFF-2026-12-26-ADMIN-rootz-installer-incident.md (user
-  briefing, the uninstall+re-pair truth table, the Hazel rider, the
-  refunded-sale receipt).
-- **THE DEAD-AIR FIX, WEB HALF SHIPPED (f763530 re-landed + the test
-  hardening rider 517feba, CI 52016311768 green, deployed + bundle-
-  verified; the admin handoff pair:
-  docs/HANDOFF-REPLY-2026-12-26-dead-air-web-half.md):** the unpicked
-  TAB-1 send is never a silent no-op — the question posts (agent_lane)
-  + the picker guard (hint chip; scroll on send, chip on typing — never
-  a keystroke scroll-jack) fires; the api's system-nudge rows render as
-  distinct system bubbles (no avatar, no name, verbatim copy) with the
-  Sage/Elder pick buttons riding renderChoices; the sender union gains
-  'system' — the render half is DORMANT until the api half ships (v2
-  §2). CI incident + lessons: VIOLATIONS (p).
-- AGENTS.md compressed this session (2ed34ad): the full pre-compression
-  record lives verbatim at docs/AGENTS-ARCHIVE-2026-12-26.md.
-- Handoffs delivered: the film re-record brief + art commissions to the
-  MEDIA team (docs/HANDOFF-2026-12-26-MEDIA-FILM-RERECORD-IDEAS.md —
-  they can begin; the EOL section art direction approved); the locale-
-  distribution + device-demand tables + GSC wiring asks to the ADMIN
-  lane (docs/HANDOFF-2026-12-26-ADMIN-locale-device-demand.md).
-- App release **v26.12.26** LIVE on releases/latest (the Rootz
-  installer pin bump rides it). F-Droid: bot-delivery watch (the index
-  serves 26.12.19; 26.12.25 + 26.12.26 await the bot's appends + the
-  buildserver compares; tripwire check-fdroid-public.mjs; the tag is
-  the whole delivery — NEVER a version-update MR).
-- redfin: attached, deliberately unrooted; NO device work without a
-  fresh same-task order.
-- **THE MARKETING-REVIEW MISSION (current, owner-ordered):** maximize
-  marketability — the full ruling set (1)–(14) lives in the session
-  handoff
-  docs/HANDOFF-2026-12-26-MARKETING-SESSION.md. WAVE STATUS: mobile
-  hero ✓ · trust strip ✓ · Qustodio table ✓ · Gurus + /rewards ✓ ·
-  plans/GURU box ✓. REMAINING: Rootz pass 2 (the owner's pass-1 review
-  first) → EOL homepage section + media featured section (both BLOCKED
-  on the media team's art) → dedicated device pages (BLOCKED on the
-  admin demand tables) → app locales de/zh/ru/ko (the platform-
-  consistency law, riding a release train).
-- Standing queue: Guardian Phase 2 (messages any-Guardian, calls PRO —
-  waits on the api read rails; the consent READ route asked) · api P1
-  relay strike-ban (awaiting owner GO) · scan→widget handshake · GSC
-  (owner-gated: the owner's Search Console property + token, then the
-  admin lane places the DNS TXT) · DE localization (the full i18n train,
-  complete-or-nothing) · e2e.test.ts testTimeout raise · the 2027-01-07
-  analytics re-read (funnel beacons + src-tagged downloads + the
-  install-guide chain + support_guru_choice switches) · F-Droid index
-  watch (26.12.25) · kernels og-card (media lane) · the Play publishing
-  lane ("sooner than later") → then DELETE the Play Protect pre-warn ·
-  the M3 visual pass + ar RTL visual pass (owner windows) · the promo
-  "Ninety seconds" copy fix · the /guardian↔/guardian-angel merge spec
-  (owner GO) · Rootz foreground-service fix for the daemon lane · the
-  guided-install app rider (app lane) · the desktop auto-install rider
-  (HELD — an offer, not spec'd).
+**THE UI-ITERATION SESSION (2026-12-27, pre-release 27 polish). Master
+HEAD carries the web purges + all laws; the APP ITERATION rides the
+`ui-review` branch (a731af4) — v26.12.27 is NOT cut; the release
+awaits the owner's GO under the sign-off law.**
+
+- **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
+  DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
+  android.yml `build_only` dispatch assembles APKs with the cert gate
+  but no tests, ~5 min); master pushes are release events; ONE CI
+  before the release cut owns the full suite + all flake reruns. (2)
+  THE RELEASE-CUT SIGN-OFF — no tag/release/F-Droid delivery without
+  the owner's explicit GO; the package = changelogs ×7 with line
+  measurements + the content + assets. (3) TITLE-CASE for all titles
+  (en fully swept; es/de/ru keep native conventions). (4) NO
+  DOCUMENTATION EMBEDDED IN UI — long explainers live in HelpSheets
+  behind a compact Learn-more chip (17 sites converted; the InfoRow +
+  HelpSheet components in shared.tsx). (5) THE WINGS BAN (see brand
+  rules). (6) The GURU display: the chip never shows a dead dash
+  (billingChipState: balance | setup | pending; foreground refetch
+  heals); My GURU + USD Value labels.
+- **THE APP UI STATE (ui-review, on redfin, owner-approved through
+  the whole review):** Account screen — intro only when no account;
+  Switch Account button → bottom sheet (the raw input hidden);
+  CreateTopUpBlock POSITIONAL (first with no account, LAST after
+  About when signed in); GURU Energy title + My GURU row + the spent
+  line broken before the paren (small faded caption); the Compare/
+  pairing notes line-broken. SPACING FINAL: 16dp vertical M3 rhythm
+  (Panel mb-4) + 12dp horizontal GUTTER — the owner's complaints
+  were ALWAYS the gutter; the vertical was compliant from the start.
+  BACKGROUND: flat deep base + the cypherpunk ghost-hex-dump pattern
+  tile (~10% ink, REPEAT) — NO body gradient; the ONE gradient = the
+  modal header bands, HORIZONTAL fade (Account + QR consistent). NAV:
+  the floating dock (rounded-m3xl, margined, elevated, the pattern
+  flows beneath) + the square press ripple DEAD (Pressable, no
+  android_ripple; the feedback = the rounded ghost pill @40%). BRAND:
+  the winged robot PURGED everywhere (web favicon/header/footer
+  deployed cape; the app BrandIcon DELETED — the cape brand-mark.png
+  floats on the header, black tile flood-filled away); About expanded
+  (updates + Open Source + Website + Discord + X).
+- **THE LOCALE WAVE (platform-consistency law satisfied):** the app
+  speaks SEVEN (en/es/ar/de/ko/ru/zh — 4 new dictionaries ×585 keys,
+  typeof-en compiler-gated, 16 new jest gates, registered in i18n);
+  the store carries SEVEN (4 new listings, all caps measured: titles
+  15/50, shorts ≤80, fulls ≤4000; + the 20261227 changelogs ×7 in the
+  ruled bullet format, all lines ≤61/CJK ≤30, totals ≤500).
+- **THE v26.12.27 SIGN-OFF PACKAGE (ready, awaiting the owner's GO):**
+  carries the locale wave + the GURU chip + the UI wave + the changelog
+  texts (shown, measured). Cut mechanics: the ui-review branch merges
+  to master → versionCode 20261227 → tag → CI (the ONE full run) →
+  both APKs → the bot appends (never an MR).
+- **OPEN RULING (the owner owes):** the LOCAL CURRENCY display — GURU
+  is USD-pegged; a user-settable currency needs an FX source (the api
+  lane serves rates, or a bundled offline table) + which currencies
+  first. ASKED, unanswered.
+- **Standing queue:** F-Droid index watch (26.12.23 serves; the
+  26.12.25/26 tags await the bot's appends — index tripwire
+  check-fdroid-public.mjs); the 2027-01-07 analytics re-read; the
+  EOL/media/device-page blocked items; Rootz pass 2 (owner review);
+  the web support.test.ts dead-air flake (the create-never-observed
+  class — 4 reds this session; the ONE-CI-at-cut point resolves it).
