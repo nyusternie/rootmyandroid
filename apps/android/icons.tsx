@@ -1,41 +1,10 @@
 // apps/android/icons.tsx — vector icons (react-native-svg 15.16.1, pinned).
-// BrandIcon ports the sitewide SU-robot favicon glyph (Base.astro header /
-// public/icon.svg: green Android body, red cape, yellow SU diamond) so the
-// app header matches the web brand; letters omitted at this size per the
-// favicon convention. Nav glyphs mirror the web footer icon set — same
-// stroke language, color passed in so active/inactive share the theme.
-import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
-
-export function BrandIcon({ size = 26 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M6.8 12.6 3.6 20.8c1.6-0.9 2.6-1.2 3.4-1.3z" fill="#e23a3a" />
-      <Path d="M17.2 12.6l3.2 8.2c-1.6-0.9-2.6-1.2-3.4-1.3z" fill="#e23a3a" />
-      <Path d="M9.1 6.2 7.7 4.1M14.9 6.2l1.4-2.1" stroke="#3ddc84" strokeWidth={1.1} strokeLinecap="round" />
-      <Path d="M6.5 11a5.5 5.5 0 0 1 11 0z" fill="#3ddc84" />
-      <Circle cx={9.7} cy={8.6} r={0.85} fill="#0d0f12" />
-      <Circle cx={14.3} cy={8.6} r={0.85} fill="#0d0f12" />
-      <Rect x={6.5} y={12.4} width={11} height={5.4} rx={1.6} fill="#3ddc84" />
-      <Rect x={4.4} y={12.4} width={1.7} height={4.6} rx={0.85} fill="#3ddc84" />
-      <Rect x={17.9} y={12.4} width={1.7} height={4.6} rx={0.85} fill="#3ddc84" />
-      <Path d="M12 12.6l2.8 2.8-2.8 2.8-2.8-2.8z" fill="#f7d154" />
-      <SvgText
-        x={12}
-        y={16.35}
-        fontFamily="Arial, Helvetica, sans-serif"
-        fontSize={2.7}
-        fontWeight={900}
-        fill="#e23a3a"
-        textAnchor="middle"
-        letterSpacing={-0.1}
-      >
-        SU
-      </SvgText>
-      <Rect x={8.6} y={17.9} width={2.4} height={3.4} rx={1.2} fill="#3ddc84" />
-      <Rect x={13} y={17.9} width={2.4} height={3.4} rx={1.2} fill="#3ddc84" />
-    </Svg>
-  );
-}
+// The WINGED BrandIcon is DELETED (owner order 2026-12-27: the winged
+// robot is purged from every platform — the app header carries the cape
+// render brand-mark.png, same as the web). Nav glyphs mirror the web
+// footer icon set — same stroke language, color passed in so
+// active/inactive share the theme.
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools';
 

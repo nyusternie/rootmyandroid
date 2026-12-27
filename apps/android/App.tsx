@@ -169,7 +169,7 @@ I18nManager.allowRTL(true);
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
-import { BrandIcon, QrIcon, UserIcon } from './icons';
+import { QrIcon, UserIcon } from './icons';
 import { RQrScanView } from './qr-scan-view';
 // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
 // section): both builds are feature-identical; this module no longer
@@ -212,6 +212,7 @@ import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePa
 // rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
 // screen; the gradient survives ONLY in modal header bands (consistent
 // across the Account + QR modals).
+import brandMark from './assets/brand-mark.png';
 import patternDark from './assets/pattern-dark.png';
 import patternLight from './assets/pattern-light.png';
 import headerDark from './assets/header-dark.png';
@@ -658,9 +659,11 @@ function App() {
         {/* M3 top app bar: a surfaceContainer band — M3 separates by
             tone, not by lines. */}
         <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-          {/* Owner ruling 2026-11-13: the header shows the SU-robot brand
-              icon instead of the wordmark — LARGER per owner follow-up. */}
-          <BrandIcon size={36} />
+          {/* Owner ruling 2026-11-13: the header shows the brand mark.
+              Owner order 2026-12-27: the WINGED vector is PURGED — only
+              the Superman-cape render is acceptable, ever (the same
+              brand-mark.png the web header/footer carry). */}
+          <Image source={brandMark} style={{ width: 36, height: 36 }} />
           {/* Owner rulings 2026-11-13: the Guru⚡ chip sits top-right (left
               of the profile button); the QR scanner button sits DIRECTLY
               left of the profile button; the profile button loses its
