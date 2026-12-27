@@ -385,15 +385,7 @@ const footerIcons: Record<string, string> = {
           <label
             for="site-menu"
             class="btn btn-sm shrink-0 cursor-pointer select-none whitespace-nowrap"
-          >
-            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7" />
-              <rect x="9.8" y="2" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7" />
-              <rect x="2" y="9.8" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7" />
-              <rect x="9.8" y="9.8" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.7" />
-            </svg>
-            {d.common.navDashboard}
-          </label>
+          >{d.common.navDashboard}</label>
           {' '}
           {/* MY ACCOUNT restored to the bar (owner order 2026-12-27,
               item 6) — same pre-megamenu shape: hidden under 560px, where
@@ -426,7 +418,9 @@ const footerIcons: Record<string, string> = {
         <div class="container grid max-w-[60rem] grid-cols-1 gap-x-[2rem] gap-y-[1.25rem] px-[1.25rem] py-[1.5rem] min-[560px]:grid-cols-2 min-[1024px]:grid-cols-[1fr_1fr_1.2fr] min-[1024px]:py-[1.75rem]">
           <nav class="mega-col" aria-label={d.common.footerProduct}>
             <h2 class="mega-h">{d.common.footerProduct}</h2>
-            <a class="mega-row" href={lp(locale, '/account')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.account} />{d.common.footerAccount}</a>
+            {/* "My Account" + the Scan CTA pair are OUT of the panel (owner
+                order 2026-12-27): the actions live in the header bar — the
+                panel is navigation, not a duplicate CTA surface. */}
             <a class="mega-row" href={lp(locale, '/scan')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.scan} />{d.common.footerScan}</a>
             <a class="mega-row" href={lp(locale, '/rootz')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.rootz} />{d.common.footerRootz}</a>
             <a class="mega-row" href={lp(locale, '/guardian-angel')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.guardian} />{d.common.footerGa}</a>
@@ -441,15 +435,10 @@ const footerIcons: Record<string, string> = {
             <a class="mega-row" href={lp(locale, '/kernels')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.kernels} />{d.common.footerKernels}</a>
             <a class="mega-row" href={lp(locale, '/devices')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.devices} />{d.common.footerDevices}</a>
           </nav>
-          <div class="flex flex-col gap-[1rem]">
-            {/* The CTA pair (Scan + Account, never wrapped — owner order:
-                "DO NOT STACK THE BUTTONY, NOTHING SHOULD WRAP") + the
-                media-hosted robot card on desktop. */}
-            <div class="flex flex-nowrap gap-[0.6rem]">
-              <a class="btn btn-primary btn-sm" href={lp(locale, '/scan')}>{d.common.navScan}</a>
-              {' '}
-              <a class="btn btn-sm" href={lp(locale, '/account')}>{d.common.navAccount}</a>
-            </div>
+          <div class="hidden flex-col gap-[1rem] min-[1024px]:flex">
+            {/* The media-hosted robot card (desktop only — the CTA pair
+                moved out with the My Account order; the column is the art
+                slot now). */}
             <img
               class="mega-art w-[10rem] shrink-0 self-start rounded-[1rem] border border-line"
               src="https://media.rootmyandroid.com/img/brand/hero-superman.webp"
