@@ -148,21 +148,34 @@ the changelog rendered with single words orphaned mid-sentence)
 - **THE CHANGELOG FORMAT = the labeled-bullet form (ruled by owner
   comparison with the industry standard, 2026-12-26):** category
   headers `Added:` / `Improved:` / `Fixed:` on their own lines, then
-  one-line telegraphic bullets — one topic per bullet, ≲10 words,
-  verb-first ("Fix crash on empty message searches"), no prose
-  sentences, no parenthetical essays, no second topic tacked on. A
-  reassurance the owner wants kept rides its own short line. The form
-  is structurally wrap-proof: every line is naturally short. Example
-  shape (a fix release):
+  one-line telegraphic bullets — verb-first, one topic per bullet, no
+  prose sentences, no parenthetical essays, no second topic tacked on.
+- **HARD CHARACTER CAP — 61 per line, TARGET ≤ 55 (owner rule
+  2026-12-26: "DO NOT COUNT WORDS, COUNT CHARACTERS").** The cap is
+  MEASURED, not guessed: the industry exemplar's longest served line
+  is 61 chars ("- New action icons with a heart for likes (can be
+  turned off)") and the owner verified ZERO wrapping on the Pixel 7 —
+  lines ≤ 61 do not wrap in the F-Droid What's-New panel on the target
+  hardware. Measure EVERY line (python `len()` / `awk` — character
+  count, `wc -m`); a line over the cap is SPLIT INTO TWO BULLETS —
+  never wrapped, never continued on a second line. Ideally NOTHING
+  wraps at all. The measurement rides the owner-review package (show
+  the line lengths with the draft).
+- **THE PERMANENT SAMPLE (the 26.12.26 content in the ruled form;
+  every line measured ≤ 56):**
   ```
   Fixed:
-  - The Tools → Install Rootz button accepts the Rootz app again
-  - Rootz installs from before this update: uninstall once, reinstall,
-    and re-pair with your account
+  - Tools → Install Rootz accepts the Rootz app again
+  - Old Rootz installs: uninstall once, reinstall, re-pair
   - Account, plans, and balance are untouched
   ```
-  (A line that outgrows ~10 words is split into two bullets — never
-  into two lines.)
+  es-ES shape (headers translated; every line measured ≤ 54):
+  ```
+  Corregido:
+  - Herramientas → Instalar Rootz acepta la app otra vez
+  - Rootz anterior: desinstala, reinstala y re-empareja
+  - Tu cuenta, planes y saldo no cambian
+  ```
 - Historical note: 20261223.txt + 20261224.txt shipped wrapped (the
   defect the owner caught); 20261225.txt + 20261226.txt shipped clean.
   The served F-Droid 26.12.23 copy is frozen in their index from the tag
