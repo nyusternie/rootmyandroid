@@ -205,7 +205,7 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
-import { AccountPanels, BackupsPanels, DevicesPanels, InvitePanel } from './screens/AccountScreens';
+import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
 import {
   formatGuruBalance,
@@ -818,6 +818,13 @@ function App() {
                   onPress={() => { try { Linking.openURL('https://x.com/RootMyAndroid_'); } catch {} }}
                 />
               </Panel>
+              {/* Owner order 2026-12-27: with an account signed in, the
+                  create/top-up block is the modal's LAST section —
+                  after About (with none signed in, AccountPanels renders
+                  it FIRST instead). */}
+              {accountNumber ? (
+                <CreateTopUpBlock accountNumber={accountNumber} onAccountChange={persistAccount} onBeacon={recordBeacon} />
+              ) : null}
             </ScrollView>
           </SafeAreaView>
         </Modal>

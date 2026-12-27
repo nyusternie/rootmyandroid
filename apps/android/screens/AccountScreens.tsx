@@ -184,7 +184,6 @@ export function AccountPanels({
     onUsageConsentChange?.(!usageOn);
     setDiagBusy('');
   };
-  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
   // The plan rows build from the ACTIVE dictionary at CALL time (the
@@ -207,47 +206,6 @@ export function AccountPanels({
   // hides behind a "Switch Account" button — this is its bottom sheet
   // (the instruction + the input + the switch action live IN the sheet).
   const [switchSheetOpen, setSwitchSheetOpen] = useState(false);
-  // Create-new-account confirmation (owner incident 2026-12-20: the button
-  // fired instantly and replaced the stored number with NO warning — every
-  // consequential action gets a ConfirmSheet per the 2026-11-29 ruling).
-  const [confirmNewAccount, setConfirmNewAccount] = useState(false);
-
-  // Real account creation: POST /v1/accounts returns a fresh 16-digit
-  // number (no email, no personal data). The number is the only credential
-  // and cannot be recovered — it is stored on this device.
-  const createAccount = async () => {
-    if (busy) return;
-    setBusy(true);
-    setMsg('');
-    try {
-      const res = await fetch(`${API_BASE}/accounts`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: '{}',
-      });
-      const body = await res.json().catch(() => null);
-      if (res.ok && body?.account_number) {
-        onAccountChange(String(body.account_number).replace(/\s/g, ''));
-        setOk(true);
-        setMsg(t('acc_created'));
-        // Funnel junction beacon (admin handoff 2026-12-24): the app-side
-        // dimensioned account_created row — the server's own events row
-        // (source=server) counts the same creation without dimensions;
-        // the two tables serve different surfaces (no double-count
-        // within either).
-        onBeacon?.('account_created');
-      } else {
-        setOk(false);
-        setMsg(body?.error || t('acc_create_failed'));
-      }
-    } catch {
-      setOk(false);
-      setMsg(t('acc_network'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   // Direct re-entry (owner order 2026-12-20, made always-visible same
   // night after the owner could not find how to change accounts): adopt an
   // EXISTING number — digits-only after stripping, 16 required, fail-closed
@@ -279,23 +237,6 @@ export function AccountPanels({
   // details. The old openTopUp button + Linking died with the rail going
   // live.
 
-  // Owner order 2026-12-27: the create/top-up block is POSITIONAL — the
-  // FIRST section when no account is signed in (the fresh user's primary
-  // action), the LAST section when one is (a signed-in user is not
-  // invited to make a new account mid-screen).
-  const createBlock = (
-    <>
-      <Text className="mb-1 mt-1 text-bodySmall text-outline">
-        {t('acc_pricing_note')}
-      </Text>
-      <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
-      <Text className="mt-1 text-bodySmall text-outline">
-        {t('acc_topup_short')}
-      </Text>
-      <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
-    </>
-  );
-
   return (
     <View>
       {/* Owner order 2026-12-27: the screen no longer OPENS with the
@@ -307,7 +248,9 @@ export function AccountPanels({
           {t('acc_intro')}
         </Text>
       ) : null}
-      {!accountNumber ? createBlock : null}
+      {!accountNumber ? (
+        <CreateTopUpBlock accountNumber={accountNumber} onAccountChange={onAccountChange} onBeacon={onBeacon} />
+      ) : null}
       <Panel title={t('acc_your_panel')}>
         {/* Real stored number (or "—" when none exists yet) — never a
             transplanted literal (F-Droid gates 5 + 9). Device storage
@@ -469,9 +412,6 @@ export function AccountPanels({
           {t('diag_note_b')}
         </Text>
       </Panel>
-      {/* Owner order 2026-12-27: with an account signed in, the create/
-          top-up block renders HERE — the modal's LAST section. */}
-      {accountNumber ? createBlock : null}
       <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} onBeacon={onBeacon} />
       {/* Create-new-account gate (owner incident 2026-12-20: the button
           fired instantly and replaced the stored number with NO warning).
@@ -548,7 +488,81 @@ export function AccountPanels({
           }}
         />
       )}
-      {confirmNewAccount && (
+    </View>
+  );
+}
+
+/**
+ * The create + top-up block (owner order 2026-12-27): POSITIONAL — the
+ * FIRST section of the account surface when NO account is signed in (the
+ * fresh user's primary action), the LAST section of the modal when one
+ * is (a signed-in user is not invited to make a new account mid-screen;
+ * App.tsx renders it after About). Owns its whole create flow: the
+ * confirm gate (owner incident 2026-12-20 — every consequential action
+ * gets a ConfirmSheet), the POST, the feedback line, the funnel beacon.
+ */
+export function CreateTopUpBlock({
+  accountNumber,
+  onAccountChange,
+  onBeacon,
+}: {
+  accountNumber: string | null;
+  onAccountChange: (digits: string) => void;
+  onBeacon?: (name: string) => void;
+}) {
+  const m3 = useM3();
+  const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [ok, setOk] = useState(true);
+
+  const createAccount = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const res = await fetch(`${API_BASE}/accounts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.account_number) {
+        onAccountChange(String(body.account_number).replace(/\s/g, ''));
+        setOk(true);
+        setMsg(t('acc_created'));
+        // Funnel junction beacon (admin handoff 2026-12-24): the app-side
+        // dimensioned account_created row — the server's own events row
+        // (source=server) counts the same creation without dimensions.
+        onBeacon?.('account_created');
+      } else {
+        setOk(false);
+        setMsg(body?.error || t('acc_create_failed'));
+      }
+    } catch {
+      setOk(false);
+      setMsg(t('acc_network'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <Text className="mb-1 mt-1 text-bodySmall text-outline">
+        {t('acc_pricing_note')}
+      </Text>
+      <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmOpen(true)} />
+      <Text className="mt-1 text-bodySmall text-outline">
+        {t('acc_topup_short')}
+      </Text>
+      <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
+      {msg ? (
+        <Text className="mt-1 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+          {msg}
+        </Text>
+      ) : null}
+      {confirmOpen && (
         <ConfirmSheet
           title={t('acc_replace_title')}
           message={
@@ -557,9 +571,9 @@ export function AccountPanels({
               : t('acc_replace_msg_fresh')
           }
           confirmLabel={t('acc_replace_confirm')}
-          onCancel={() => setConfirmNewAccount(false)}
+          onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {
-            setConfirmNewAccount(false);
+            setConfirmOpen(false);
             void createAccount();
           }}
         />
