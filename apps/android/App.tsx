@@ -655,7 +655,15 @@ function App() {
     <SafeAreaProvider>
       {/* RN 0.88 types omit StatusBar's Android-only backgroundColor; spread-cast keeps the runtime behavior. */}
       <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} {...({ backgroundColor: m3.surface } as object)} />
-      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+        {/* The cypherpunk field hoisted to the ROOT (owner order
+            2026-12-27, the nav makeover): the pattern flows under the
+            floating nav bar and the bottom inset, not just the content. */}
+        <Image
+          source={scheme === 'dark' ? patternDark : patternLight}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          resizeMode="repeat"
+        />
         {/* M3 top app bar: a surfaceContainer band — M3 separates by
             tone, not by lines. */}
         <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
@@ -696,15 +704,9 @@ function App() {
           </View>
         </View>
 
-        {/* The flat deep base + the subtle cypherpunk pattern (owner order
-            2026-12-27: forget the gradient on the body — one consistent
-            texture top to bottom; the cards float on it). */}
-        <View className="flex-1 bg-surfaceContainerLowest">
-          <Image
-            source={scheme === 'dark' ? patternDark : patternLight}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-            resizeMode="repeat"
-          />
+        {/* The content host — transparent over the root's pattern field
+            (owner order 2026-12-27: one field, root to nav). */}
+        <View className="flex-1">
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
@@ -756,8 +758,14 @@ function App() {
             REMOVED; the account surface is the header profile modal —
             opened by the GURU chip and the profile icon). New features
             become Device-hub tiles, never new tabs. */}
-        {/* M3 navigation-bar band: surfaceContainer, no top border. */}
-        <View className="flex-row bg-surfaceContainer">
+        {/* THE NAV MAKEOVER (owner order 2026-12-27: the square corners
+            die): the M3 floating dock — rounded-m3xl, margined off the
+            screen edges, elevated (Android native shadow) above the
+            pattern field, which flows beneath it and through the bottom
+            inset. */}
+        <View
+          className="flex-row mx-3 mb-2 rounded-m3xl bg-surfaceContainerHigh px-1 py-1.5"
+          style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
