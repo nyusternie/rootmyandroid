@@ -18,7 +18,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
@@ -264,16 +264,30 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 // shared theme colors).
 export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
   const m3 = useM3();
+  // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
+  // ripple is DEAD — TouchableOpacity's default Android ripple is a
+  // square-cornered rectangle over the whole cell. Pressable WITHOUT
+  // android_ripple carries no native highlight; the press feedback is
+  // the ROUNDED ghost pill itself (the pressed preview of the
+  // active-indicator — M3-legal, shaped correctly by construction).
   return (
-    <TouchableOpacity className="flex-1 items-center py-1.5" onPress={onPress}>
-      {/* M3 navigation-bar item: the active icon sits inside the 64x32dp
-          active-indicator pill (primaryContainer, fully rounded); inactive
-          icons render bare in onSurfaceVariant. Label rides below. */}
-      <View className={`h-8 w-16 items-center justify-center rounded-full ${active ? 'bg-primaryContainer' : ''}`}>
-        <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
-      </View>
-      <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
-    </TouchableOpacity>
+    <Pressable className="flex-1 items-center py-1.5" onPress={onPress}>
+      {({ pressed }) => (
+        <>
+          {/* M3 navigation-bar item: the active icon sits inside the
+              64x32dp active-indicator pill (primaryContainer, fully
+              rounded); inactive icons render bare; PRESSED (inactive
+              tab) shows the ghost pill at 40%. Label rides below. */}
+          <View
+            className={`h-8 w-16 items-center justify-center rounded-full ${
+              active ? 'bg-primaryContainer' : pressed ? 'bg-primaryContainer/40' : ''
+            }`}>
+            <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
+          </View>
+          <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
+        </>
+      )}
+    </Pressable>
   );
 }
 
