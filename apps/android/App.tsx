@@ -774,10 +774,13 @@ function App() {
               style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               resizeMode="repeat"
             />
-            <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
-              {/* the ONE sanctioned gradient: the modal header band (owner
-                  order 2026-12-27) — same treatment on every full-screen
-                  modal for consistency. */}
+            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+              {/* the ONE sanctioned gradient (owner order 2026-12-27,
+                  final form): the modal header band, fading
+                  HORIZONTALLY (green cast at the left, container tone
+                  at the right) over the restored band floor — same
+                  treatment on every full-screen modal for consistency;
+                  the body pattern is the only other texture. */}
               <Image
                 source={scheme === 'dark' ? headerDark : headerLight}
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -884,7 +887,7 @@ function App() {
             into the system's UI"). */}
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
           <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-            <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
+            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
               <Image
                 source={scheme === 'dark' ? headerDark : headerLight}
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
