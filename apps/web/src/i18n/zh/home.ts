@@ -15,7 +15,7 @@ const home: typeof en = {
   heroLedeAnd: ' 和 ',
   heroLedeEnd: '。',
   heroScanCta: '扫描您的设备 — 免费！',
-  heroMeetRootz: '了解 Rootz',
+  heroDownloads: '下载画廊',
   heroWhyRoot: '为什么 Root？— 了解好处！',
   heroImgAlt:
     'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌，高举一部屏幕上闪烁绿色扫描光束的安卓手机',

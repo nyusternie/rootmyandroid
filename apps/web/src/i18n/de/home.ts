@@ -24,8 +24,8 @@ const home: typeof en = {
   heroLedeAnd: ' und ',
   heroLedeEnd: '.',
   heroScanCta: 'Scanne dein Gerät — GRATIS!',
-  heroMeetRootz: 'Triff Rootz',
-  heroWhyRoot: 'Warum rooten? — Lerne die VORTEILE kennen!',
+  heroDownloads: 'Download-Galerie',
+  heroWhyRoot: 'Warum rooten? — Lerne die Vorteile kennen!',
   heroImgAlt:
     'Illustration des SU-Superhelden — das grüne Android-Roboter-Maskottchen von Root My Android mit rotem Umhang und gelbem SU-Schild, das ein leuchtendes Android-Phone mit grünem Scanstrahl emporhält',
   heroLedeMobile:

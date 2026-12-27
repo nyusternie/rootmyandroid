@@ -59,11 +59,13 @@ const faqSchema = {
           {d.home.heroScanNotePre}<a href={lp(locale, '/scan')}>{d.home.heroScanNoteLink}</a>{d.home.heroScanNotePost}
         </p>
         <div class="row mt-7">
-          <a class="btn btn-primary" href={lp(locale, '/rootz')}>{d.home.heroMeetRootz}</a>
+          {/* DOWNLOADS GALLERY replaces Meet Rootz (owner order 2026-12-27
+              + the data: /downloads is the #2 page at 864 pv/14d vs /rootz's
+              24 pv — the 2026-12-24 analytics baseline §3). */}
+          <a class="btn btn-primary" href={lp(locale, '/downloads')}>{d.home.heroDownloads}</a>
           {/* The benefits button (owner order 2026-12-27): “Why Root? —
-              Learn the BENEFITS!” → /why — the page the owner is about to
-              overhaul. ROOTZ-FIRST law intact: Meet Rootz stays the
-              primary of the row. */}
+              Learn the Benefits!” → /why — the page the owner is about to
+              overhaul. */}
           <a class="btn" href={lp(locale, '/why')}>{d.home.heroWhyRoot}</a>
         </div>
       </div>

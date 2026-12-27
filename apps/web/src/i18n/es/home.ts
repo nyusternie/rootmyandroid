@@ -20,8 +20,8 @@ const home: typeof en = {
   heroLedeAnd: ' y ',
   heroLedeEnd: '.',
   heroScanCta: 'Escanea tu dispositivo — ¡GRATIS!',
-  heroMeetRootz: 'Conoce Rootz',
-  heroWhyRoot: '¿Por qué root? — ¡Descubre los BENEFICIOS!',
+  heroDownloads: 'Galería de descargas',
+  heroWhyRoot: '¿Por qué root? — ¡Descubre los beneficios!',
   heroImgAlt:
     'Ilustración del superhéroe SU — el robot mascota verde de Android de Root My Android con capa roja y escudo SU amarillo, sosteniendo en alto un teléfono Android brillante con un haz de escaneo verde',
   heroLedeMobile:

@@ -16,8 +16,8 @@ const home: typeof en = {
   heroLedeAnd: ' и ',
   heroLedeEnd: '.',
   heroScanCta: 'Сканируйте своё устройство — БЕСПЛАТНО!',
-  heroMeetRootz: 'Познакомьтесь с Rootz',
-  heroWhyRoot: 'Зачем рут? — Узнай ПРЕИМУЩЕСТВА!',
+  heroDownloads: 'Галерея загрузок',
+  heroWhyRoot: 'Зачем рут? — Узнай преимущества!',
   heroImgAlt:
     'Иллюстрация супергероя SU — зелёный робот-талисман Root My Android в красном плаще с жёлтым щитом SU, держащий над головой светящийся Android-телефон с зелёным сканирующим лучом',
   heroLedeMobile:

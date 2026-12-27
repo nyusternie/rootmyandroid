@@ -19,7 +19,7 @@ const home: typeof en = {
   heroLedeAnd: ' و',
   heroLedeEnd: '.',
   heroScanCta: 'افحص جهازك — مجانًا!',
-  heroMeetRootz: 'تعرّف على Rootz',
+  heroDownloads: 'معرض التنزيلات',
   heroWhyRoot: 'لماذا الروت؟ — اعرف الفوائد!',
   heroImgAlt:
     'رسمة بطل SU الخارق — روبوت أندرويد الأخضر، تميمة Root My Android، بعباءة حمراء ودرع SU أصفر، يرفع هاتف أندرويد متوهجًا مع شعاع فحص أخضر',

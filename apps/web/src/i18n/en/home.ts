@@ -19,8 +19,8 @@ const home = {
   heroLedeAnd: ' and ',
   heroLedeEnd: '.',
   heroScanCta: 'Scan Your Device — FREE!',
-  heroMeetRootz: 'Meet Rootz',
-  heroWhyRoot: 'Why Root? — Learn the BENEFITS!',
+  heroDownloads: 'Downloads Gallery',
+  heroWhyRoot: 'Why Root? — Learn the Benefits!',
   heroImgAlt:
     'Illustration of the SU superhero — the green Android robot mascot of Root My Android in a red cape and yellow SU shield, holding aloft a glowing Android phone with a green scan beam sweeping its screen',
   heroLedeMobile:

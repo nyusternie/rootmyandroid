@@ -15,7 +15,7 @@ const home: typeof en = {
   heroLedeAnd: ' 및 ',
   heroLedeEnd: '.',
   heroScanCta: '기기를 스캔하세요 — 무료!',
-  heroMeetRootz: 'Rootz 살펴보기',
+  heroDownloads: '다운로드 갤러리',
   heroWhyRoot: '왜 루팅인가? — 혜택을 확인하세요!',
   heroImgAlt:
     'SU 슈퍼히어로 일러스트 — 빨간 망토와 노란 SU 방패를 갖춘 Root My Android의 초록색 안드로이드 로봇 마스코트가 초록 스캔 광선이 번뜩이는 안드로이드 폰을 들어 올리는 모습',
