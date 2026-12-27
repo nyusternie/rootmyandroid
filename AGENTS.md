@@ -676,6 +676,11 @@ order, footer column, downloads cards. New surfaces obey the same law.
   Radio 4523581741 (2026-12-18, first run from the Droid Skills source);
   !64322 Tiwee 4583011857 (2026-12-27, 0 of 68 engines); !60913 CCC
   EventVault & Planner 4583110627 (2026-12-27, 0 of 67 engines).
+  A control missing from the accessibility dump is NOT absent — check the
+  upstream source before writing it as not exercised (2026-12-27: the
+  download button sat in the talk detail's bottom row; the 19.7 MB audio
+  download completed and played offline, and the posted note was corrected
+  in place).
 - F-Droid index state at compression: live index serves 26.12.19;
   upstream metadata carries through 26.12.24 (CurrentVersion 26.12.24);
   v26.12.25 awaits the bot append.
