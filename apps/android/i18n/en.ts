@@ -64,7 +64,7 @@ export const en = {
 
   // ── shared.tsx: TelemetryConsentSheet (posture A — both boxes
   //    unchecked, consent at first crash) ────────────────────────────
-  consent_title: 'The app closed unexpectedly',
+  consent_title: 'The App Closed Unexpectedly',
   consent_body:
     'Help us fix it? Both are anonymous, off by default, and can be changed anytime in Settings.',
   consent_crash: 'Send anonymous crash reports.',
@@ -91,6 +91,11 @@ export const en = {
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Cancel',
+  learn_more: 'Learn more',
+  acc_topup_title: 'Top-Ups',
+  backups_sheet_title: 'Encrypted Backups',
+  a11y_learn_more: 'More about {label}',
+  acc_topup_short: 'Top up on the web: https://rootmyandroid.com/account',
   confirm_a11y_dismiss: 'Dismiss confirmation',
   confirm_a11y_cancel: 'Cancel confirmation',
   badge_pro: 'PRO',
@@ -105,7 +110,7 @@ export const en = {
 
   // ── App.tsx: UpdateSheet (consent-first in-app update) ────────────
   update_a11y_dismiss: 'Dismiss update notice',
-  update_title: 'Update available',
+  update_title: 'Update Available',
   update_version: 'Version {version}',
   update_version_mb: ' — {mb} MB',
   update_scanner_pre_warn:
@@ -127,6 +132,9 @@ export const en = {
   a11y_qr: 'Scan QR to sync with web',
   a11y_account: 'Account',
   about_title: 'About',
+  about_opensource: 'Open Source (MIT)',
+  about_website: 'Website',
+  about_community: 'Community',
   about_check_updates: 'Check for updates',
   about_version_dash: 'Version —',
   about_version: 'Version {version}',
@@ -134,8 +142,8 @@ export const en = {
   about_up_to_date: 'Up to date ({version})',
 
   // ── App.tsx: the QR scanner modal ─────────────────────────────────
-  qr_pair_title: 'Pair a device',
-  qr_scan_title: 'Scan to sync with web',
+  qr_pair_title: 'Pair a Device',
+  qr_scan_title: 'Scan to Sync with Web',
   qr_close: 'Close',
   qr_scanned: 'Scanned',
   qr_save: 'Save as paired device',
@@ -145,22 +153,22 @@ export const en = {
   qr_hint: 'Point the camera at the QR code shown by the web client.',
 
   // ── ScanScreen: titles, panels, rows ───────────────────────────────
-  scan_title: 'Device scan',
-  scan_intro: 'Analyze this device to plan a root or upgrade. Scanning is free.',
+  scan_title: 'Device Scan',
+  scan_intro: 'Analyze this device to plan a root or upgrade.\nScanning is FREE!',
   scan_device_panel: 'Device',
   scan_model: 'Model',
   scan_android: 'Android',
   scan_build: 'Build',
   scan_bootloader: 'Bootloader',
   scan_no_bootloader_props: 'no bootloader props exposed',
-  scan_root_panel: 'Root status',
+  scan_root_panel: 'Root Status',
   scan_rooted: 'Rooted',
   scan_yes: 'Yes',
   scan_no: 'No',
   scan_integrity: 'Integrity',
   scan_integrity_note:
     'Integrity is derived from bootloader state on-device — not a Play Integrity verdict.',
-  scan_details_panel: 'Build details',
+  scan_details_panel: 'Build Details',
   scan_manufacturer: 'Manufacturer',
   scan_codename: 'Codename',
   scan_brand: 'Brand',
@@ -176,7 +184,7 @@ export const en = {
   // ── ScanScreen: the scan action + properties list ─────────────────
   scan_run: 'Run scan',
   scan_scanning: 'Scanning…',
-  scan_runs_note: 'Scanning runs on-device. Nothing is sent until you choose to back up.',
+  scan_runs_note: 'Scanning runs on-device.\nNothing is sent until you choose to back up.',
   scan_failed: 'Scan failed on this device.',
   scan_props_all: 'Device properties ({total})',
   scan_props_filtered: 'Device properties ({shown} of {total})',
@@ -185,7 +193,7 @@ export const en = {
   scan_props_note: 'Full getprop dump, read-only from the device. Nothing here leaves the phone.',
 
   // ── ScanScreen: the backup audit + sync ───────────────────────────
-  scan_audit_panel: 'Backup audit',
+  scan_audit_panel: 'Backup Audit',
   scan_audit_intro:
     'Which installed apps are covered by Android backup, and which opted out entirely. Read live from the OS — no root required.',
   scan_run_audit: 'Run backup audit',
@@ -218,12 +226,13 @@ export const en = {
 
   // ── AccountScreens: AccountPanels ──────────────────────────────────
   acc_intro: 'A 16-digit account number — no email, no password, no personal data.',
-  acc_your_panel: 'Your account',
+  acc_your_panel: 'Your Account',
   acc_number: 'Account number',
   acc_entry_ph_saved: 'Enter a different 16-digit number',
   acc_entry_ph: '1234 5678 9012 3456',
-  acc_switch_btn: 'Switch to this account',
-  acc_use_btn: 'Use this account',
+  acc_switch_btn: 'Switch to This Account',
+  acc_use_btn: 'Use This Account',
+  acc_switch_open: 'Switch Account',
   acc_note_saved: 'This number is the only credential — it cannot be recovered. It stays on this device.',
   acc_note_none: 'No account connected yet. Paste an existing 16-digit number above, or create one below.',
   acc_created: 'Account created. Write the number down — it cannot be recovered.',
@@ -231,22 +240,22 @@ export const en = {
   acc_network: 'Network error. Is the device online?',
   acc_invalid_16: 'That does not look like a valid 16-digit account number.',
   acc_connected: 'Account connected.',
-  acc_guru_panel: 'GURU energy',
-  acc_guru_balance: 'GURU energy',
+  acc_guru_panel: 'GURU Energy',
+  acc_guru_balance: 'My GURU',
   acc_guru_units: '{balance} GURU',
-  acc_guru_value: 'Value',
+  acc_guru_value: 'USD Value',
   acc_guru_spent_label: 'Spent on',
-  acc_guru_spent: 'AI agent turns — Sage & The Elder (1.00 GURU = $1.00)',
+  acc_guru_spent: 'AI agent turns — Sage & The Elder\n(1.00 GURU = $1.00)',
   acc_guru_note: 'No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru',
-  acc_plan_panel: 'Plan time',
+  acc_plan_panel: 'Plan Time',
   acc_current_plan: 'Current plan',
   acc_time_remaining: 'Time remaining',
   acc_active_plans: 'Active plans',
   acc_none_yet: 'None yet',
   acc_plan_time_note: 'Prepaid time — stack top-ups anytime, never auto-renews.',
   acc_plans_panel: 'Plans',
-  acc_pricing_note: 'Compare plans and features: https://rootmyandroid.com/pricing',
-  acc_create_new: 'Create new account',
+  acc_pricing_note: 'Compare plans and features:\nhttps://rootmyandroid.com/pricing',
+  acc_create_new: 'Create New Account',
   acc_creating: 'Creating…',
   acc_topup_note:
     'Top up on the web: visit https://rootmyandroid.com/account — plans are term-limited upgrades, add time whenever you like, no auto-renewal, no stored card. Your account number is the only credential. Keep it safe — it cannot be recovered.',
@@ -265,26 +274,26 @@ export const en = {
   diag_note_b: ' for what is collected and how long it is kept.',
 
   // ── AccountScreens: account-switch / create-new ConfirmSheets ──────
-  acc_switch_title: 'Switch account?',
+  acc_switch_title: 'Switch Account?',
   acc_switch_msg:
     'This switches this device from {from} to the new number. Your current account is NOT deleted — its plans, GURU balance, and devices stay on our servers, and you can switch back anytime by entering its number here again.',
-  acc_switch_confirm: 'Switch account',
-  acc_replace_title: 'Replace this account?',
+  acc_switch_confirm: 'Switch Account',
+  acc_replace_title: 'Replace This Account?',
   acc_replace_msg_saved:
     'Creating a new account replaces the number stored on this device. Your current account {tail} — with its plans, GURU balance, and devices — is NOT deleted, but this device can no longer reach it unless you write the number down first.',
   acc_replace_msg_fresh:
     'A fresh 16-digit account number will be created and stored on this device. Write it down — it cannot be recovered.',
-  acc_replace_confirm: 'Create new account',
+  acc_replace_confirm: 'Create New Account',
 
   // ── AccountScreens: BackupsPanels ─────────────────────────────────
   backups_intro:
     "Encrypted on this device with a key only you hold. We can't read or recover them. Open source under the MIT License — anyone can review the encryption at github.com/nyusternie/rootmyandroid.",
-  backups_storage_panel: 'Device storage',
+  backups_storage_panel: 'Device Storage',
   backups_used: 'Used',
   backups_free: 'Free',
   backups_total: 'Total',
   backups_panel: 'Backups ({n})',
-  backups_account_storage: 'Account storage',
+  backups_account_storage: 'Account Storage',
   backups_used_of: '{used} of {limit}',
   backups_empty:
     "No backups yet. Tap “New backup” to encrypt this device's audit snapshot and store it on your account.",
@@ -297,29 +306,29 @@ export const en = {
   backups_failed: 'Backup failed on this device.',
   backups_stored: 'Backup stored — encrypted on this device before upload.',
   backups_need_account: 'Create or enter an account number first (Account → Create new account).',
-  backups_new: 'New backup',
+  backups_new: 'New Backup',
   backups_encrypting: 'Encrypting…',
 
   // ── AccountScreens: InvitePanel (r.38/r.79 referral card) ──────────
-  invite_panel: 'Invite a friend',
+  invite_panel: 'Invite a Friend',
   invite_code: 'Your invite code',
   invite_earned: 'Rewards earned',
   invite_earned_units: '{earned} GURU',
   invite_note:
     'When a friend links your code, referral rewards credit both of you as their milestones complete (first scan, plan upgrades).',
-  invite_share: 'Share invite link',
+  invite_share: 'Share Invite Link',
   invite_share_msg: 'My Root My Android invite code: {code} — {link}',
 
   // ── AccountScreens: DevicesPanels ──────────────────────────────────
   devices_intro:
     'Devices paired on this phone. A pairing code is scanned with the camera and stored on the device — nothing is uploaded.',
-  devices_panel: 'Paired devices ({n})',
+  devices_panel: 'Paired Devices ({n})',
   devices_empty:
     'No devices paired yet. Tap “Pair a new device” and scan the code shown by the device or web client.',
   devices_paired_at: 'paired {date}',
   devices_remove: 'Remove',
-  devices_pair_new: 'Pair a new device',
-  devices_note: 'Pairing stores the scanned code in this app only. Remove a device to forget it.',
+  devices_pair_new: 'Pair a New Device',
+  devices_note: 'Pairing stores the scanned code in this app only.\nRemove a device to forget it.',
 
   // ---------------------------------------------------------------------
   // WAVE 2 — the ten Device-hub screens (owner order 2026-12-21,
@@ -347,7 +356,7 @@ export const en = {
   hub_badge_vpn: 'VPN firewall on',
   hub_badge_free: '{size} free',
   hub_badge_battery: 'battery {n}%',
-  hub_lanes_title: 'Relay lanes',
+  hub_lanes_title: 'Relay Lanes',
   hub_lanes_app_account: 'Your app account',
   hub_lanes_not_set: 'not set',
   hub_lanes_rootzd: 'rootzd identity',
@@ -374,10 +383,10 @@ export const en = {
   hub_fw_name: 'Firewall & Package Control',
   hub_fw_desc:
     'See what is blocked from the network right now, on the root tier or the local VPN tier.',
-  hub_trackers_name: 'Tracker scan',
+  hub_trackers_name: 'Tracker Scan',
   hub_trackers_desc:
     'Find the analytics and advertising SDKs embedded in your installed apps (Exodus Privacy database).',
-  hub_cleanup_name: 'Disk cleanup',
+  hub_cleanup_name: 'Disk Cleanup',
   hub_cleanup_desc: 'Reclaimable cache per app — cleared cache-side only, never app data.',
   hub_corpses_name: 'CorpseFinder',
   hub_corpses_desc: 'Leftover data from uninstalled apps, sized. Read-only.',
@@ -386,7 +395,7 @@ export const en = {
     'Radios and sensors off at lock, back on at unlock — plus manual camera/mic privacy switches.',
   hub_rootrom_name: 'Root & ROM',
   hub_rootrom_desc: 'Root and ROM facts, guides, device health and the Rootz installer.',
-  hub_scan_name: 'Integrity auditor',
+  hub_scan_name: 'Integrity Auditor',
   hub_scan_desc: 'Bootloader state, root presence, and the derived integrity grade.',
   hub_switch_sheet_title: 'Switch rootzd to a different account?',
   hub_switch_sheet_married:
@@ -399,24 +408,24 @@ export const en = {
   // Root & ROM (RootRomScreen)
   rootrom_title: 'Root & ROM',
   rootrom_intro: 'Advanced features. PRO tools require time credit on your account.',
-  rootrom_scan_name: 'Integrity auditor',
+  rootrom_scan_name: 'Integrity Auditor',
   rootrom_scan_desc: 'Audit bootloader state, root presence, and the derived integrity grade.',
-  rootrom_rooting_name: 'Rooting guide',
+  rootrom_rooting_name: 'Rooting Guide',
   rootrom_rooting_desc: 'What rooting does, and what it costs you.',
-  rootrom_boot_name: 'Bootloader guide',
+  rootrom_boot_name: 'Bootloader Guide',
   rootrom_boot_desc: "How to read your device's bootloader status.",
-  rootrom_logcat_name: 'Logcat guide',
+  rootrom_logcat_name: 'Logcat Guide',
   rootrom_logcat_desc: 'What logcat is and when to read it.',
-  rootrom_health_panel: 'Device health',
-  rootrom_health_name: 'Health monitor',
+  rootrom_health_panel: 'Device Health',
+  rootrom_health_name: 'Health Monitor',
   rootrom_health_ready: 'Battery {pct}% · {temp}°C · {state}',
   rootrom_health_no_temp: 'Battery {pct}% · {state}',
   rootrom_health_reading: 'Reading battery state…',
-  rootrom_storage_name: 'Storage manager',
+  rootrom_storage_name: 'Storage Manager',
   rootrom_storage_ready: '{used} used of {total} on this device.',
   rootrom_storage_reading: 'Reading device storage…',
   rootrom_rootz_panel: 'Rootz',
-  rootrom_rootz_installed_name: 'Rootz installed',
+  rootrom_rootz_installed_name: 'Rootz Installed',
   rootrom_rootz_install_name: 'Install Rootz',
   rootrom_rootz_installed_desc: 'Version {version} is installed on this phone.',
   rootrom_rootz_unknown: 'unknown',
@@ -445,11 +454,11 @@ export const en = {
     "Finding leftover data of uninstalled apps needs root with the rootzd module installed. Without root an app cannot see other apps' private storage or the app-staging directories.",
 
   // Disk cleanup (CleanupScreen + the App Manager sheet reuse)
-  cleanup_title: 'Disk cleanup',
+  cleanup_title: 'Disk Cleanup',
   cleanup_intro:
     'Reclaimable cache on this phone — per-app clears with the rootzd operation (root), cache-side only.',
   cleanup_retry: 'Retry loading cache state with root (rootzd)',
-  cleanup_panel: 'Disk cleanup',
+  cleanup_panel: 'Disk Cleanup',
   cleanup_row_all: 'Cache, all apps',
   cleanup_clearing: 'Clearing…',
   cleanup_note:
@@ -459,16 +468,16 @@ export const en = {
   cleanup_confirm_title: "Clear {label}'s cache?",
   cleanup_confirm_msg:
     "Frees {size} by deleting only the contents of the app's cache and code-cache directories. App data, settings, accounts and files are never touched — the cache/data line is enforced by the rootzd operation itself, and the app rebuilds its cache as it runs.",
-  cleanup_confirm_label: 'Clear cache',
+  cleanup_confirm_label: 'Clear Cache',
   cleanup_freed: 'Freed {size} from {label}.',
   cleanup_failed: 'Cache clear for {label} failed — is root granted?',
   cleanup_a11y: 'Clear cache for {label}',
 
   // Tracker scan (TrackersScreen)
-  trackers_title: 'Tracker scan',
+  trackers_title: 'Tracker Scan',
   trackers_intro:
     'Find the analytics and advertising SDKs embedded in your installed apps, matched against the public Exodus Privacy database. Scanning runs on-device — nothing is uploaded.',
-  trackers_db_panel: 'Tracker database',
+  trackers_db_panel: 'Tracker Database',
   trackers_db_signatures: 'Signatures',
   trackers_db_source: 'Source',
   trackers_db_source_default: 'Exodus Privacy',
@@ -525,7 +534,7 @@ export const en = {
   firewall_lockdown_note:
     'If Android\'s VPN settings show "Block connections without VPN" (lockdown) for this app, turn it OFF: this VPN routes only blocked apps through the tunnel, and lockdown would cut every allowed app instead.',
   firewall_retry: 'Retry loading firewall state with root (rootzd)',
-  firewall_blocked_panel: 'Blocked apps ({n})',
+  firewall_blocked_panel: 'Blocked Apps ({n})',
   firewall_blocked_empty:
     "Nothing is blocked. Open an app's sheet in App Manager and use the Network panel to block it.",
   firewall_scope_any: 'all networks',
@@ -544,7 +553,7 @@ export const en = {
   comp_reading_apps: 'Reading installed apps…',
   comp_no_match: 'No apps match.',
   comp_apps_a11y: 'Components of {label}',
-  comp_back_hub: 'Device hub',
+  comp_back_hub: 'Device Hub',
   comp_back_all: 'All apps',
   comp_kind_activities: 'Activities',
   comp_kind_services: 'Services',
@@ -569,16 +578,16 @@ export const en = {
   privacy_title: 'Privacy Lockdown',
   privacy_intro:
     'Turn radios and sensors off when the screen locks, back on when you unlock — and flip any of them yourself, any time.',
-  privacy_panel_now: 'Right now',
+  privacy_panel_now: 'Right Now',
   privacy_reading: 'Reading states…',
   privacy_saver_charging_note:
     'Battery saver engages only on battery — while charging the switch cannot engage (measured on this Android build).',
-  privacy_panel_manual: 'Manual toggles',
+  privacy_panel_manual: 'Manual Toggles',
   privacy_manual_note:
     'Local writes need rootzd (root tier). Without root, the same toggles ride the relay lane — each one approved by you on this phone.',
   privacy_manual_standing: 'Manual standing toggle — never part of lock automation.',
   privacy_toggle_a11y: 'Toggle {label}',
-  privacy_panel_automation: 'Lock automation',
+  privacy_panel_automation: 'Lock Automation',
   privacy_automation_note:
     'When the screen locks, every selected toggle turns off (battery saver turns on); unlocking turns them back on (saver off). Camera and microphone privacy are excluded — they cannot change while the screen is locked on this Android build (measured).',
   privacy_automation_a11y: 'Automation {label}',
@@ -730,7 +739,7 @@ export const en = {
   am_scoped_follow:
     'Wi-Fi- and cellular-scoped rules follow the phone across networks (active now: {net}); the VPN idles armed when the active network has no scoped rule to apply.',
   am_net_other: 'other',
-  am_panel_perms: 'Declared permissions ({n})',
+  am_panel_perms: 'Declared Permissions ({n})',
   am_no_perms: 'No permissions declared.',
   am_perms_note:
     'Manifest-declared only — whether an app was actually granted a permission is not readable by another app.',
@@ -765,20 +774,20 @@ export const en = {
   am_own_app: 'This is the Root My Android app itself.',
   am_system_no_uninstall:
     'System apps cannot be uninstalled from here; “Open system App Info” shows every option the OS offers.',
-  hub_clients_name: 'Sync clients',
+  hub_clients_name: 'Sync Clients',
   hub_clients_desc:
     'Approve or deny every client that wants to sync with this device — the decision is made here, on the phone.',
-  clients_title: 'Sync clients',
+  clients_title: 'Sync Clients',
   clients_intro:
     'Every client that wants to sync with this device asks here first. Nothing bridges without your approval on this phone.',
-  clients_unavailable_title: 'rootzd unreachable',
+  clients_unavailable_title: 'rootzd Unreachable',
   clients_state: 'State',
   clients_loading: 'Reading the client list from rootzd…',
   clients_unavailable:
     'rootzd did not answer. Is the daemon running and root enabled?',
-  clients_pending_title: 'Waiting for your approval',
+  clients_pending_title: 'Waiting for Your Approval',
   clients_pending_empty: 'No clients are waiting right now.',
-  clients_known_title: 'Approved clients',
+  clients_known_title: 'Approved Clients',
   clients_known_empty: 'No clients are approved yet.',
   clients_name: 'Client',
   clients_type: 'Type',

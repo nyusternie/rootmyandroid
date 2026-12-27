@@ -28,6 +28,7 @@ import {
   Row,
   ScreenTitle,
   fmtBytes,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { chevronFor, t } from '../i18n';
@@ -119,9 +120,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('cleanup_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('cleanup_intro')}
-      </Text>
+      <InfoRow title={t('cleanup_title')} body={t('cleanup_intro')} />
       {!cleanupOk && cleanupTried ? (
         <TouchableOpacity
           className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
@@ -172,9 +171,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
             {cleanupNote ? (
               <Text className="mt-2 text-bodySmall text-primary">{cleanupNote}</Text>
             ) : null}
-            <Text className="mt-2 text-bodySmall text-outline">
-              {t('cleanup_note')}
-            </Text>
+            <InfoRow title={t('cleanup_panel')} body={t('cleanup_note')} />
           </>
         ) : (
           <Text className="py-1 text-bodySmall text-outline">

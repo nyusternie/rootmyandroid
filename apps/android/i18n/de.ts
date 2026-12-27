@@ -78,6 +78,11 @@ export const de: typeof en = {
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Abbrechen',
+  learn_more: 'Mehr erfahren',
+  acc_topup_title: 'Aufladen',
+  backups_sheet_title: 'Verschlüsselte Backups',
+  a11y_learn_more: 'Mehr zu {label}',
+  acc_topup_short: 'Im Web aufladen: https://rootmyandroid.com/account',
   confirm_a11y_dismiss: 'Bestätigung schließen',
   confirm_a11y_cancel: 'Bestätigung abbrechen',
   badge_pro: 'PRO',
@@ -114,6 +119,9 @@ export const de: typeof en = {
   a11y_qr: 'QR scannen, um mit dem Web zu syncen',
   a11y_account: 'Konto',
   about_title: 'Über',
+  about_opensource: 'Open Source (MIT)',
+  about_website: 'Website',
+  about_community: 'Community',
   about_check_updates: 'Nach Updates suchen',
   about_version_dash: 'Version —',
   about_version: 'Version {version}',
@@ -133,7 +141,7 @@ export const de: typeof en = {
 
   // ── ScanScreen ────────────────────────────────────────────────────
   scan_title: 'Gerätescan',
-  scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen. Der Scan ist kostenlos.',
+  scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen.\nDer Scan ist KOSTENLOS!',
   scan_device_panel: 'Gerät',
   scan_model: 'Modell',
   scan_android: 'Android',
@@ -163,7 +171,7 @@ export const de: typeof en = {
   // ── ScanScreen: the scan action + properties list ─────────────────
   scan_run: 'Scan starten',
   scan_scanning: 'Scanne…',
-  scan_runs_note: 'Der Scan läuft auf dem Gerät. Nichts wird gesendet, bis du ein Backup wählst.',
+  scan_runs_note: 'Der Scan läuft auf dem Gerät.\nNichts wird gesendet, bis du ein Backup wählst.',
   scan_failed: 'Der Scan ist auf diesem Gerät fehlgeschlagen.',
   scan_props_all: 'Geräteeigenschaften ({total})',
   scan_props_filtered: 'Geräteeigenschaften ({shown} von {total})',
@@ -211,6 +219,7 @@ export const de: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'Zu diesem Konto wechseln',
   acc_use_btn: 'Dieses Konto verwenden',
+  acc_switch_open: 'Konto wechseln',
   acc_note_saved: 'Diese Nummer ist der einzige Zugang — sie ist nicht wiederherstellbar. Sie bleibt auf diesem Gerät.',
   acc_note_none: 'Noch kein Konto verbunden. Füge oben eine bestehende 16-stellige Nummer ein oder erstelle unten eines.',
   acc_created: 'Konto erstellt. Schreib dir die Nummer auf — sie ist nicht wiederherstellbar.',
@@ -219,11 +228,11 @@ export const de: typeof en = {
   acc_invalid_16: 'Das sieht nicht nach einer gültigen 16-stelligen Kontonummer aus.',
   acc_connected: 'Konto verbunden.',
   acc_guru_panel: 'GURU-Energie',
-  acc_guru_balance: 'GURU-Energie',
+  acc_guru_balance: 'Mein GURU',
   acc_guru_units: '{balance} GURU',
-  acc_guru_value: 'Wert',
+  acc_guru_value: 'USD-Wert',
   acc_guru_spent_label: 'Ausgegeben für',
-  acc_guru_spent: 'KI-Agenten-Runden — Sage & The Elder (1.00 GURU = $1.00)',
+  acc_guru_spent: 'KI-Agenten-Runden — Sage & The Elder\n(1.00 GURU = $1.00)',
   acc_guru_note: 'Keine automatische Verlängerung, keine automatische Abbuchung — jederzeit aufladen unter https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan-Zeit',
   acc_current_plan: 'Aktueller Plan',
@@ -232,7 +241,7 @@ export const de: typeof en = {
   acc_none_yet: 'Noch keine',
   acc_plan_time_note: 'Vorausbezahlte Zeit — Guthaben jederzeit stapeln, nie automatisch verlängert.',
   acc_plans_panel: 'Pläne',
-  acc_pricing_note: 'Vergleiche Pläne und Funktionen: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'Vergleiche Pläne und Funktionen:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'Neues Konto erstellen',
   acc_creating: 'Erstelle…',
   acc_topup_note:
@@ -306,7 +315,7 @@ export const de: typeof en = {
   devices_paired_at: 'gekoppelt {date}',
   devices_remove: 'Entfernen',
   devices_pair_new: 'Neues Gerät koppeln',
-  devices_note: 'Die Kopplung speichert den gescannten Code nur in dieser App. Entferne ein Gerät, um es zu vergessen.',
+  devices_note: 'Die Kopplung speichert den gescannten Code nur in dieser App.\nEntferne ein Gerät, um es zu vergessen.',
 
   // ── WAVE 2 — the ten Device-hub screens ───────────────────────────
 

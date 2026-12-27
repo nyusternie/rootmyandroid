@@ -51,6 +51,7 @@ import {
   ScreenTitle,
   fmtBytes,
   useM3,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { chevronFor, dirMarkFor, t } from '../i18n';
@@ -255,9 +256,7 @@ export function FilesScreen() {
   return (
     <View>
       <ScreenTitle title={t('files_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('files_intro')}
-      </Text>
+      <InfoRow title={t('files_title')} body={t('files_intro')} />
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an
           M3 segmented-button pair (one pill outline, the selected segment
           fills secondaryContainer). */}
@@ -305,7 +304,7 @@ export function FilesScreen() {
         <Panel>
           {safHasTree === false ? (
             <>
-              <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
+              <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
                 {t('files_saf_pick_intro')}
               </Text>
               <TouchableOpacity
@@ -328,7 +327,7 @@ export function FilesScreen() {
         </Panel>
       ) : null}
       {lane === 'root' ? (
-        <View className="mb-3 flex-row flex-wrap gap-2">
+        <View className="mb-4 flex-row flex-wrap gap-2">
           {ROOT_QUICK.map((q) => (
             <TouchableOpacity
               key={q.path}
@@ -355,7 +354,7 @@ export function FilesScreen() {
       ) : null}
       {/* Current path + Up. */}
       {(lane === 'saf' ? safHasTree === true : rootTierOk) ? (
-        <View className="mb-3 flex-row items-center gap-3">
+        <View className="mb-4 flex-row items-center gap-3">
           <TouchableOpacity
             className="rounded-full border border-outline px-4 py-2"
             onPress={goUp}
@@ -449,7 +448,7 @@ export function FilesScreen() {
               <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}>
             {(() => {
               const e = selected;
               if (!e) return null;

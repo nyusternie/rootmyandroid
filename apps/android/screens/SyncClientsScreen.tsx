@@ -32,6 +32,7 @@ import {
   Row,
   ScreenTitle,
   useM3,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -135,9 +136,7 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
     <View>
       <ScreenTitle title={t('clients_title')} animation={toolsTitle} />
       <BackRow label={t('hub_title')} onBack={onBack} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('clients_intro')}
-      </Text>
+      <InfoRow title={t('clients_title')} body={t('clients_intro')} />
       {outcome ? (
         <Text
           className="mb-2 text-bodySmall"

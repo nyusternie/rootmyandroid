@@ -55,7 +55,7 @@ function UpdateSheet({
               warnings. REMOVAL CONDITION (owner ruling): delete this
               line AFTER we deploy to the Play Store and the warning
               goes away. */}
-          <Text className="mt-2 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
+          <Text className="mt-2 mb-4 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
           {phase === 'downloading' ? (
             <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_downloading')}</Text>
           ) : null}
@@ -130,6 +130,8 @@ import {
   AppState,
   DeviceEventEmitter,
   I18nManager,
+  Image,
+  Linking,
   Modal,
   NativeModules,
   ScrollView,
@@ -167,7 +169,7 @@ I18nManager.allowRTL(true);
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 // Vector icons (react-native-svg): SU-robot brand glyph + web-footer
 // stroke family, shared theme colors.
-import { BrandIcon, QrIcon, UserIcon } from './icons';
+import { QrIcon, UserIcon } from './icons';
 import { RQrScanView } from './qr-scan-view';
 // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
 // section): both builds are feature-identical; this module no longer
@@ -204,7 +206,17 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
-import { AccountPanels, BackupsPanels, DevicesPanels, InvitePanel } from './screens/AccountScreens';
+import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
+// The screen background (owner order 2026-12-27, final: NO body gradient —
+// a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
+// rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
+// screen; the gradient survives ONLY in modal header bands (consistent
+// across the Account + QR modals).
+import brandMark from './assets/brand-mark.png';
+import patternDark from './assets/pattern-dark.png';
+import patternLight from './assets/pattern-light.png';
+import headerDark from './assets/header-dark.png';
+import headerLight from './assets/header-light.png';
 import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
 import {
   formatGuruBalance,
@@ -643,13 +655,23 @@ function App() {
     <SafeAreaProvider>
       {/* RN 0.88 types omit StatusBar's Android-only backgroundColor; spread-cast keeps the runtime behavior. */}
       <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} {...({ backgroundColor: m3.surface } as object)} />
-      <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+      <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+        {/* The cypherpunk field hoisted to the ROOT (owner order
+            2026-12-27, the nav makeover): the pattern flows under the
+            floating nav bar and the bottom inset, not just the content. */}
+        <Image
+          source={scheme === 'dark' ? patternDark : patternLight}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          resizeMode="repeat"
+        />
         {/* M3 top app bar: a surfaceContainer band — M3 separates by
             tone, not by lines. */}
         <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-          {/* Owner ruling 2026-11-13: the header shows the SU-robot brand
-              icon instead of the wordmark — LARGER per owner follow-up. */}
-          <BrandIcon size={36} />
+          {/* Owner ruling 2026-11-13: the header shows the brand mark.
+              Owner order 2026-12-27: the WINGED vector is PURGED — only
+              the Superman-cape render is acceptable, ever (the same
+              brand-mark.png the web header/footer carry). */}
+          <Image source={brandMark} style={{ width: 36, height: 36 }} />
           {/* Owner rulings 2026-11-13: the Guru⚡ chip sits top-right (left
               of the profile button); the QR scanner button sits DIRECTLY
               left of the profile button; the profile button loses its
@@ -682,7 +704,10 @@ function App() {
           </View>
         </View>
 
-        <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+        {/* The content host — transparent over the root's pattern field
+            (owner order 2026-12-27: one field, root to nav). */}
+        <View className="flex-1">
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
@@ -726,14 +751,21 @@ function App() {
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           {tab === 'files' && <FilesScreen />}
-        </ScrollView>
+          </ScrollView>
+        </View>
 
         {/* The 3-tab shell (owner order 2026-12-20: the Account TAB is
             REMOVED; the account surface is the header profile modal —
             opened by the GURU chip and the profile icon). New features
             become Device-hub tiles, never new tabs. */}
-        {/* M3 navigation-bar band: surfaceContainer, no top border. */}
-        <View className="flex-row bg-surfaceContainer">
+        {/* THE NAV MAKEOVER (owner order 2026-12-27: the square corners
+            die): the M3 floating dock — rounded-m3xl, margined off the
+            screen edges, elevated (Android native shadow) above the
+            pattern field, which flows beneath it and through the bottom
+            inset. */}
+        <View
+          className="flex-row mx-3 mb-2 rounded-m3xl bg-surfaceContainerHigh px-1 py-1.5"
+          style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
@@ -744,8 +776,27 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+          <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+            {/* flat base + pattern (NO body gradient — owner order); the
+                tone floor also kills RN's default-white area below the
+                scroll content (the 2026-12-27 white-footer report). */}
+            <Image
+              source={scheme === 'dark' ? patternDark : patternLight}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              resizeMode="repeat"
+            />
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+              {/* the ONE sanctioned gradient (owner order 2026-12-27,
+                  final form): the modal header band, fading
+                  HORIZONTALLY (green cast at the left, container tone
+                  at the right) over the restored band floor — same
+                  treatment on every full-screen modal for consistency;
+                  the body pattern is the only other texture. */}
+              <Image
+                source={scheme === 'dark' ? headerDark : headerLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="stretch"
+              />
               <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
               <TouchableOpacity
                 className="px-3 py-2"
@@ -754,7 +805,7 @@ function App() {
                 <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
               </TouchableOpacity>
             </View>
-            <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
                 accountNumber={accountNumber}
                 onAccountChange={persistAccount}
@@ -786,7 +837,41 @@ function App() {
                   note={checkNote || undefined}
                   onPress={manualUpdateCheck}
                 />
+                {/* Owner order 2026-12-27 ("why is Check for updates the
+                    ONLY thing in About?") + the queued social-centers
+                    rider: About now carries the project surface — open
+                    source, the website, and the TWO social centers
+                    (Discord + X; Telegram stays banned). External
+                    links are NOT payment links (r.15 governs payment
+                    only); plain Linking rows. */}
+                <ToolRow
+                  name={t('about_opensource')}
+                  desc="github.com/nyusternie/rootmyandroid"
+                  onPress={() => { try { Linking.openURL('https://github.com/nyusternie/rootmyandroid'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_website')}
+                  desc="rootmyandroid.com"
+                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_community')}
+                  desc="Discord · discord.gg/deMmHtTJ8t"
+                  onPress={() => { try { Linking.openURL('https://discord.gg/deMmHtTJ8t'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_community')}
+                  desc="X · x.com/RootMyAndroid_"
+                  onPress={() => { try { Linking.openURL('https://x.com/RootMyAndroid_'); } catch {} }}
+                />
               </Panel>
+              {/* Owner order 2026-12-27: with an account signed in, the
+                  create/top-up block is the modal's LAST section —
+                  after About (with none signed in, AccountPanels renders
+                  it FIRST instead). */}
+              {accountNumber ? (
+                <CreateTopUpBlock accountNumber={accountNumber} onAccountChange={persistAccount} onBeacon={recordBeacon} />
+              ) : null}
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -814,6 +899,11 @@ function App() {
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
           <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+              <Image
+                source={scheme === 'dark' ? headerDark : headerLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="stretch"
+              />
               <Text className="text-titleLarge text-onSurface">
                 {qrPairing ? t('qr_pair_title') : t('qr_scan_title')}
               </Text>

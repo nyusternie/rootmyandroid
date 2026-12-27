@@ -90,7 +90,7 @@ describe('the en dictionary (shape gate)', () => {
 
   it('carries the funnel keys the screens wire (spot-pins)', () => {
     expect(t('update_scanner_pre_warn')).toContain('Install anyway');
-    expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder\n(1.00 GURU = $1.00)'); // owner order 2026-12-27: break before the paren
     expect(t('backups_meta_expiry')).toContain('keep it forever with Guardian PRO');
   });
 });
@@ -152,42 +152,42 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
   it('carries the copy laws (spot-pins, Spanish arm)', () => {
     setI18nLocaleForTests('es');
     expect(t('update_scanner_pre_warn')).toContain('Instalar de todos modos');
-    expect(t('acc_guru_spent')).toBe('Turnos de agentes de IA — Sage y The Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toBe('Turnos de agentes de IA — Sage y The Elder\n(1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('consérvala para siempre con Guardian PRO');
   });
 
   it('carries the copy laws (spot-pins, Arabic arm)', () => {
     setI18nLocaleForTests('ar');
     expect(t('update_scanner_pre_warn')).toContain('التثبيت على أي حال');
-    expect(t('acc_guru_spent')).toContain('Sage وThe Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toContain('Sage وThe Elder\n(1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('احتفظ بها للأبد مع Guardian PRO');
   });
 
   it('carries the copy laws (spot-pins, German arm)', () => {
     setI18nLocaleForTests('de');
     expect(t('update_scanner_pre_warn')).toContain('Trotzdem installieren');
-    expect(t('acc_guru_spent')).toContain('Sage & The Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toContain('Sage & The Elder\n(1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('Guardian PRO');
   });
 
   it('carries the copy laws (spot-pins, Korean arm)', () => {
     setI18nLocaleForTests('ko');
     expect(t('update_scanner_pre_warn')).toContain('그래도 설치');
-    expect(t('acc_guru_spent')).toContain('Sage & The Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toContain('Sage & The Elder\n(1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('Guardian PRO');
   });
 
   it('carries the copy laws (spot-pins, Russian arm)', () => {
     setI18nLocaleForTests('ru');
     expect(t('update_scanner_pre_warn')).toContain('Всё равно установить');
-    expect(t('acc_guru_spent')).toContain('Sage и The Elder (1.00 GURU = $1.00)');
+    expect(t('acc_guru_spent')).toContain('Sage и The Elder\n(1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('Guardian PRO');
   });
 
   it('carries the copy laws (spot-pins, Chinese arm)', () => {
     setI18nLocaleForTests('zh');
     expect(t('update_scanner_pre_warn')).toContain('仍要安装');
-    expect(t('acc_guru_spent')).toContain('Sage 与 The Elder（1.00 GURU = $1.00）');
+    expect(t('acc_guru_spent')).toContain('Sage 与 The Elder\n（1.00 GURU = $1.00）');
     expect(t('backups_meta_expiry')).toContain('Guardian PRO');
   });
 

@@ -17,6 +17,7 @@ import {
   API_BASE,
   AuditModule,
   ConfirmSheet,
+  InfoRow,
   Panel,
   PairedDevice,
   PrimaryButton,
@@ -102,7 +103,7 @@ function PlanSheet({
           <Text className="mt-3 text-bodySmall text-outline">
             {t('plan_sheet_no_renew')}
           </Text>
-          <Text className="mt-1 text-bodySmall text-outline">
+          <Text className="mt-2 mb-4 text-bodySmall text-outline">
             {t('plan_sheet_buy')}
           </Text>
           <TouchableOpacity
@@ -183,7 +184,6 @@ export function AccountPanels({
     onUsageConsentChange?.(!usageOn);
     setDiagBusy('');
   };
-  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
   // The plan rows build from the ACTIVE dictionary at CALL time (the
@@ -202,47 +202,10 @@ export function AccountPanels({
   // wipe-incident ruling class: every consequential action gets a sheet).
   const [pendingDigits, setPendingDigits] = useState('');
   const [confirmSwitch, setConfirmSwitch] = useState(false);
-  // Create-new-account confirmation (owner incident 2026-12-20: the button
-  // fired instantly and replaced the stored number with NO warning — every
-  // consequential action gets a ConfirmSheet per the 2026-11-29 ruling).
-  const [confirmNewAccount, setConfirmNewAccount] = useState(false);
-
-  // Real account creation: POST /v1/accounts returns a fresh 16-digit
-  // number (no email, no personal data). The number is the only credential
-  // and cannot be recovered — it is stored on this device.
-  const createAccount = async () => {
-    if (busy) return;
-    setBusy(true);
-    setMsg('');
-    try {
-      const res = await fetch(`${API_BASE}/accounts`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: '{}',
-      });
-      const body = await res.json().catch(() => null);
-      if (res.ok && body?.account_number) {
-        onAccountChange(String(body.account_number).replace(/\s/g, ''));
-        setOk(true);
-        setMsg(t('acc_created'));
-        // Funnel junction beacon (admin handoff 2026-12-24): the app-side
-        // dimensioned account_created row — the server's own events row
-        // (source=server) counts the same creation without dimensions;
-        // the two tables serve different surfaces (no double-count
-        // within either).
-        onBeacon?.('account_created');
-      } else {
-        setOk(false);
-        setMsg(body?.error || t('acc_create_failed'));
-      }
-    } catch {
-      setOk(false);
-      setMsg(t('acc_network'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  // Owner order 2026-12-27: with an account registered the raw input
+  // hides behind a "Switch Account" button — this is its bottom sheet
+  // (the instruction + the input + the switch action live IN the sheet).
+  const [switchSheetOpen, setSwitchSheetOpen] = useState(false);
   // Direct re-entry (owner order 2026-12-20, made always-visible same
   // night after the owner could not find how to change accounts): adopt an
   // EXISTING number — digits-only after stripping, 16 required, fail-closed
@@ -262,6 +225,7 @@ export function AccountPanels({
       return;
     }
     setEntryNumber('');
+    setSwitchSheetOpen(false);
     onAccountChange(digits);
     setOk(true);
     setMsg(t('acc_connected'));
@@ -275,9 +239,18 @@ export function AccountPanels({
 
   return (
     <View>
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('acc_intro')}
-      </Text>
+      {/* Owner order 2026-12-27: the screen no longer OPENS with the
+          "A 16-digit account number" line — it renders only in the
+          no-account state, where the framing actually onboards (with an
+          account registered the screen leads with the number itself). */}
+      {!accountNumber ? (
+        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+          {t('acc_intro')}
+        </Text>
+      ) : null}
+      {!accountNumber ? (
+        <CreateTopUpBlock accountNumber={accountNumber} onAccountChange={onAccountChange} onBeacon={onBeacon} />
+      ) : null}
       <Panel title={t('acc_your_panel')}>
         {/* Real stored number (or "—" when none exists yet) — never a
             transplanted literal (F-Droid gates 5 + 9). Device storage
@@ -285,33 +258,35 @@ export function AccountPanels({
             subset duplicate of the Backups section's full
             Used/Free/Total StatFs panel, its natural home. */}
         <Row label={t('acc_number')} value={accountNumber ? formatAccount(accountNumber) : '—'} wide={Boolean(accountNumber)} />
-        {/* Direct re-entry (owner order 2026-12-20): the number field
-            lives here too, not only in the scan-sync panel. ALWAYS
-            visible — replacing a stored number is gated by the switch
-            ConfirmSheet (owner could not find how to change accounts;
-            the gate keeps it deliberate). */}
-        <>
-          <TextInput
-            className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
-            placeholder={accountNumber ? t('acc_entry_ph_saved') : t('acc_entry_ph')}
-            placeholderTextColor={m3.onSurfaceVariant}
-            keyboardType="number-pad"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={entryNumber}
-            onChangeText={setEntryNumber}
-          />
-          <PrimaryButton
-            label={accountNumber ? t('acc_switch_btn') : t('acc_use_btn')}
-            onPress={useExistingAccount}
-          />
-        </>
+        {/* Owner order 2026-12-27: with an account REGISTERED the raw
+            input is GONE — a "Switch Account" button bottom-sheets the
+            instruction + the input (the owner's bottom-sheet note: the
+            UI underuses sheets). With NO account the direct input stays
+            (the fresh user's create/enter path). Replacing a stored
+            number stays gated by the switch ConfirmSheet — deliberate. */}
+        {accountNumber ? (
+          <PrimaryButton label={t('acc_switch_open')} onPress={() => setSwitchSheetOpen(true)} />
+        ) : (
+          <>
+            <TextInput
+              className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+              placeholder={t('acc_entry_ph')}
+              placeholderTextColor={m3.onSurfaceVariant}
+              keyboardType="number-pad"
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={entryNumber}
+              onChangeText={setEntryNumber}
+            />
+            <PrimaryButton label={t('acc_use_btn')} onPress={useExistingAccount} />
+          </>
+        )}
       </Panel>
-      <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-outline">
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
-        <Text className="mb-3 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className="mb-4 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
@@ -335,9 +310,16 @@ export function AccountPanels({
       <Panel title={t('acc_guru_panel')}>
         <Row label={t('acc_guru_balance')} value={guruBalance ? t('acc_guru_units', { balance: guruBalance }) : '—'} />
         <Row label={t('acc_guru_value')} value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
-        <Row label={t('acc_guru_spent_label')} value={t('acc_guru_spent')} wide />
       </Panel>
-      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+      {/* Owner order 2026-12-27: the spent-on line was a Row whose
+          "(1.00 GURU = $1.00)" wrap broke TERRIBLY — it now renders as a
+          small faded caption under the panel, the same class as the
+          no-auto-renewal note below it (kept for transparency: GURU buys
+          agent turns at the peg, never plan time). */}
+      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+        {t('acc_guru_spent_label')}: {t('acc_guru_spent')}
+      </Text>
+      <Text className="mb-4 text-bodySmall text-outline">
         {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
@@ -353,7 +335,7 @@ export function AccountPanels({
             ])
           : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
-      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-outline">
         {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
@@ -385,13 +367,6 @@ export function AccountPanels({
             </TouchableOpacity>
           ))}
         </Panel>
-        <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
-          {t('acc_pricing_note')}
-        </Text>
-        <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
-        <Text className="mt-3.5 text-bodySmall text-outline">
-          {t('acc_topup_note')}
-        </Text>
       {/* Diagnostics & privacy (telemetry posture A, owner rulings
           2026-12-15): renders on EVERY flavor — the consent gate, not
           the build, is the control. Both toggles are independent,
@@ -442,6 +417,54 @@ export function AccountPanels({
           fired instantly and replaced the stored number with NO warning).
           The old account is NOT deleted — it stays on our servers — but
           this device loses access to it unless the number is written down. */}
+      {/* Switch Account bottom sheet (owner order 2026-12-27): the raw
+          re-entry input no longer clutters the registered state — the
+          button opens THIS sheet carrying the credential warning + the
+          input + the switch action; the ConfirmSheet consequence gate
+          still fires on a valid different number (useExistingAccount
+          routes it). */}
+      {switchSheetOpen && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setSwitchSheetOpen(false)}>
+          <View className="flex-1 justify-end bg-black/60">
+            <TouchableOpacity
+              className="flex-1"
+              onPress={() => setSwitchSheetOpen(false)}
+              accessibilityLabel={t('confirm_a11y_dismiss')}
+            />
+            <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+              <Text className="text-titleLarge text-onSurface">{t('acc_switch_title')}</Text>
+              <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('acc_note_saved')}</Text>
+              <TextInput
+                className="mt-4 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+                placeholder={t('acc_entry_ph_saved')}
+                placeholderTextColor={m3.onSurfaceVariant}
+                keyboardType="number-pad"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={entryNumber}
+                onChangeText={setEntryNumber}
+              />
+              <View className="mt-4 flex-row gap-3">
+                <TouchableOpacity
+                  className="flex-1 items-center rounded-full border border-outline py-2.5"
+                  onPress={() => setSwitchSheetOpen(false)}
+                  accessibilityLabel={t('confirm_a11y_cancel')}
+                >
+                  <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className="flex-1 items-center rounded-full bg-primary py-2.5"
+                  onPress={useExistingAccount}
+                  accessibilityLabel={t('confirm_a11y_cancel')}
+                >
+                  <Text className="text-labelLarge font-medium text-onPrimary">{t('acc_switch_btn')}</Text>
+                </TouchableOpacity>
+              </View>
+            </SafeAreaView>
+          </View>
+        </Modal>
+      )}
       {/* Switch-to-existing confirmation (owner report 2026-12-20):
           adopting a different number with one stored is gated — the
           consequence named, reversible by the same field. */}
@@ -456,6 +479,7 @@ export function AccountPanels({
           }}
           onConfirm={() => {
             setConfirmSwitch(false);
+            setSwitchSheetOpen(false);
             setEntryNumber('');
             onAccountChange(pendingDigits);
             setPendingDigits('');
@@ -464,7 +488,81 @@ export function AccountPanels({
           }}
         />
       )}
-      {confirmNewAccount && (
+    </View>
+  );
+}
+
+/**
+ * The create + top-up block (owner order 2026-12-27): POSITIONAL — the
+ * FIRST section of the account surface when NO account is signed in (the
+ * fresh user's primary action), the LAST section of the modal when one
+ * is (a signed-in user is not invited to make a new account mid-screen;
+ * App.tsx renders it after About). Owns its whole create flow: the
+ * confirm gate (owner incident 2026-12-20 — every consequential action
+ * gets a ConfirmSheet), the POST, the feedback line, the funnel beacon.
+ */
+export function CreateTopUpBlock({
+  accountNumber,
+  onAccountChange,
+  onBeacon,
+}: {
+  accountNumber: string | null;
+  onAccountChange: (digits: string) => void;
+  onBeacon?: (name: string) => void;
+}) {
+  const m3 = useM3();
+  const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [ok, setOk] = useState(true);
+
+  const createAccount = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const res = await fetch(`${API_BASE}/accounts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.account_number) {
+        onAccountChange(String(body.account_number).replace(/\s/g, ''));
+        setOk(true);
+        setMsg(t('acc_created'));
+        // Funnel junction beacon (admin handoff 2026-12-24): the app-side
+        // dimensioned account_created row — the server's own events row
+        // (source=server) counts the same creation without dimensions.
+        onBeacon?.('account_created');
+      } else {
+        setOk(false);
+        setMsg(body?.error || t('acc_create_failed'));
+      }
+    } catch {
+      setOk(false);
+      setMsg(t('acc_network'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+        {t('acc_pricing_note')}
+      </Text>
+      <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmOpen(true)} />
+      <Text className="mt-2 mb-4 text-bodySmall text-outline">
+        {t('acc_topup_short')}
+      </Text>
+      <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
+      {msg ? (
+        <Text className="mt-1 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+          {msg}
+        </Text>
+      ) : null}
+      {confirmOpen && (
         <ConfirmSheet
           title={t('acc_replace_title')}
           message={
@@ -473,9 +571,9 @@ export function AccountPanels({
               : t('acc_replace_msg_fresh')
           }
           confirmLabel={t('acc_replace_confirm')}
-          onCancel={() => setConfirmNewAccount(false)}
+          onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {
-            setConfirmNewAccount(false);
+            setConfirmOpen(false);
             void createAccount();
           }}
         />
@@ -564,9 +662,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
 
   return (
     <View>
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('backups_intro')}
-      </Text>
+      <InfoRow title={t('backups_sheet_title')} body={t('backups_intro')} />
       <Panel title={t('backups_storage_panel')}>
         {/* Real StatFs figures (AuditModule.getStorage) — "—" until the
             read lands, never a transplanted placeholder (gate 5). */}
@@ -605,7 +701,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
       </Panel>
       <PrimaryButton label={busy ? t('backups_encrypting') : t('backups_new')} onPress={runBackup} />
       {msg ? (
-        <Text className="mt-3.5 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className="mt-2 mb-4 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
           {msg}
         </Text>
       ) : null}
@@ -645,10 +741,8 @@ export function InvitePanel({ accountNumber }: { accountNumber: string }) {
     <Panel title={t('invite_panel')}>
       <Row label={t('invite_code')} value={fields.code} />
       <Row label={t('invite_earned')} value={t('invite_earned_units', { earned: fields.earned })} />
-      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-        {t('invite_note')}
-      </Text>
-      <View className="mt-3">
+      <InfoRow title={t('invite_panel')} body={t('invite_note')} />
+      <View className="mt-2">
         <GhostButton label={t('invite_share')} onPress={share} />
       </View>
     </Panel>
@@ -659,9 +753,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
   const m3 = useM3(); // M3 scheme role values (tone colors)
   return (
     <View>
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('devices_intro')}
-      </Text>
+      <InfoRow title={t('devices_panel', { n: devices.length })} body={t('devices_intro')} />
       <Panel title={t('devices_panel', { n: devices.length })}>
         {devices.length === 0 ? (
           <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
@@ -686,7 +778,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
-      <Text className="mt-3.5 text-bodySmall text-outline">
+      <Text className="mt-2 mb-4 text-bodySmall text-outline">
         {t('devices_note')}
       </Text>
     </View>

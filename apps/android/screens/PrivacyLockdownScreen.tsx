@@ -42,6 +42,7 @@ import {
   Panel,
   PrivacyModule,
   ScreenTitle,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -166,11 +167,9 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('privacy_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('privacy_intro')}
-      </Text>
+      <InfoRow title={t('privacy_title')} body={t('privacy_intro')} />
       {notice ? (
-        <View className="mb-3 flex-row flex-wrap gap-1">
+        <View className="mb-4 flex-row flex-wrap gap-1">
           <Badge label={notice} />
         </View>
       ) : null}
@@ -216,9 +215,7 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
         ))}
       </Panel>
       <Panel title={t('privacy_panel_automation')}>
-        <Text className="mb-1 text-bodySmall text-onSurfaceVariant">
-          {t('privacy_automation_note')}
-        </Text>
+        <InfoRow title={t('privacy_panel_automation')} body={t('privacy_automation_note')} />
         {AUTOMATION_IDS.map((id) => {
           const tg = PRIVACY_TOGGLES.find((x) => x.id === id)!;
           const on = toggleInProfile(id);

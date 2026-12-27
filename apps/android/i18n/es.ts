@@ -87,6 +87,11 @@ export const es: typeof en = {
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'Cancelar',
+  learn_more: 'Más información',
+  acc_topup_title: 'Recargas',
+  backups_sheet_title: 'Copias cifradas',
+  a11y_learn_more: 'Más sobre {label}',
+  acc_topup_short: 'Recarga en la web: https://rootmyandroid.com/account',
   confirm_a11y_dismiss: 'Descartar la confirmación',
   confirm_a11y_cancel: 'Cancelar la confirmación',
   badge_pro: 'PRO',
@@ -123,6 +128,9 @@ export const es: typeof en = {
   a11y_qr: 'Escanear el código QR para sincronizar con la web',
   a11y_account: 'Cuenta',
   about_title: 'Acerca de',
+  about_opensource: 'Código abierto (MIT)',
+  about_website: 'Sitio web',
+  about_community: 'Comunidad',
   about_check_updates: 'Buscar actualizaciones',
   about_version_dash: 'Versión —',
   about_version: 'Versión {version}',
@@ -142,7 +150,7 @@ export const es: typeof en = {
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'Análisis del dispositivo',
-  scan_intro: 'Analiza este dispositivo para planear un root o una actualización. El análisis es gratis.',
+  scan_intro: 'Analiza este dispositivo para planear un root o una actualización.\nEl análisis es GRATIS.',
   scan_device_panel: 'Dispositivo',
   scan_model: 'Modelo',
   scan_android: 'Android',
@@ -172,7 +180,7 @@ export const es: typeof en = {
   // ── ScanScreen: the scan action + properties list ────────────────
   scan_run: 'Ejecutar análisis',
   scan_scanning: 'Analizando…',
-  scan_runs_note: 'El análisis se ejecuta en el dispositivo. No se envía nada hasta que elijas hacer una copia de seguridad.',
+  scan_runs_note: 'El análisis se ejecuta en el dispositivo.\nNo se envía nada hasta que elijas hacer una copia de seguridad.',
   scan_failed: 'El análisis falló en este dispositivo.',
   scan_props_all: 'Propiedades del dispositivo ({total})',
   scan_props_filtered: 'Propiedades del dispositivo ({shown} de {total})',
@@ -220,6 +228,7 @@ export const es: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'Cambiar a esta cuenta',
   acc_use_btn: 'Usar esta cuenta',
+  acc_switch_open: 'Cambiar de cuenta',
   acc_note_saved: 'Este número es la única credencial — no se puede recuperar. Permanece en este dispositivo.',
   acc_note_none: 'Todavía no hay cuenta conectada. Pega arriba un número de 16 dígitos existente o crea uno abajo.',
   acc_created: 'Cuenta creada. Anota el número — no se puede recuperar.',
@@ -228,11 +237,11 @@ export const es: typeof en = {
   acc_invalid_16: 'Eso no parece un número de cuenta válido de 16 dígitos.',
   acc_connected: 'Cuenta conectada.',
   acc_guru_panel: 'Energía GURU',
-  acc_guru_balance: 'Energía GURU',
+  acc_guru_balance: 'Mi GURU',
   acc_guru_units: '{balance} GURU',
-  acc_guru_value: 'Valor',
+  acc_guru_value: 'Valor en USD',
   acc_guru_spent_label: 'Gastado en',
-  acc_guru_spent: 'Turnos de agentes de IA — Sage y The Elder (1.00 GURU = $1.00)',
+  acc_guru_spent: 'Turnos de agentes de IA — Sage y The Elder\n(1.00 GURU = $1.00)',
   acc_guru_note: 'Sin renovación automática ni cargos automáticos — recarga cuando quieras en https://rootmyandroid.com/guru',
   acc_plan_panel: 'Tiempo de plan',
   acc_current_plan: 'Plan actual',
@@ -241,7 +250,7 @@ export const es: typeof en = {
   acc_none_yet: 'Ninguno todavía',
   acc_plan_time_note: 'Tiempo prepagado — acumula recargas cuando quieras, nunca se renueva solo.',
   acc_plans_panel: 'Planes',
-  acc_pricing_note: 'Compara planes y funciones: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'Compara planes y funciones:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'Crear cuenta nueva',
   acc_creating: 'Creando…',
   acc_topup_note:
@@ -315,7 +324,7 @@ export const es: typeof en = {
   devices_paired_at: 'vinculado el {date}',
   devices_remove: 'Quitar',
   devices_pair_new: 'Vincular un dispositivo nuevo',
-  devices_note: 'La vinculación guarda el código escaneado solo en esta app. Quita un dispositivo para olvidarlo.',
+  devices_note: 'La vinculación guarda el código escaneado solo en esta app.\nQuita un dispositivo para olvidarlo.',
 
   // ── Shared generic (wave-2 screens) ────────────────────────────────
   common_working: 'Trabajando…',

@@ -18,7 +18,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
 import LottieView from 'lottie-react-native';
@@ -203,22 +203,103 @@ export function BillingChip({
   );
 }
 
+/** The bottom-sheet explainer (owner orders 2026-12-27: NO DOCUMENTATION
+ *  EMBEDDED IN ANY UI — long explainer text lives in a bottom sheet behind
+ *  a compact info affordance, never as a paragraph squeezed into a screen).
+ *  M3 modal bottom sheet, same chrome as ConfirmSheet. `title` names the
+ *  topic (usually the panel's own title), `body` carries the full explainer
+ *  text (the existing dictionary key — the text moves, the key stays). */
+export function HelpSheet({
+  title,
+  body,
+  onClose,
+}: {
+  title: string;
+  body: string;
+  onClose: () => void;
+}) {
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('confirm_a11y_dismiss')} />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">{title}</Text>
+          <Text className="mt-3 text-bodyMedium text-onSurfaceVariant">{body}</Text>
+          <TouchableOpacity
+            className="mt-5 items-center rounded-full border border-outline py-2.5"
+            onPress={onClose}
+            accessibilityLabel={t('confirm_a11y_cancel')}
+          >
+            <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
+/** The compact info affordance that opens a HelpSheet — M3: a small
+ *  outlined chip-row with an info glyph, NOT a paragraph. Owns its own
+ *  sheet state so screens stay one-liners. */
+export function InfoRow({ title, body }: { title: string; body: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <TouchableOpacity
+        className="mt-2 mb-4 flex-row items-center gap-2 self-start rounded-full border border-outline px-3 py-1.5"
+        onPress={() => setOpen(true)}
+        accessibilityLabel={t('a11y_learn_more', { label: title })}
+      >
+        <Text className="text-labelLarge font-medium text-primary">{t('learn_more')}</Text>
+      </TouchableOpacity>
+      {open ? <HelpSheet title={title} body={body} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
 // Bottom-nav icons (owner request 2026-11-13: the text-only tabs were too
 // flat and hard to tap — vector SVG icons give each tab height and a
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
 // shared theme colors).
 export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
   const m3 = useM3();
+  // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
+  // ripple is DEAD — TouchableOpacity's default Android ripple is a
+  // square-cornered rectangle over the whole cell. Pressable WITHOUT
+  // android_ripple carries no native highlight; the press feedback is
+  // the ROUNDED ghost pill itself (the pressed preview of the
+  // active-indicator — M3-legal, shaped correctly by construction).
   return (
-    <TouchableOpacity className="flex-1 items-center py-1.5" onPress={onPress}>
-      {/* M3 navigation-bar item: the active icon sits inside the 64x32dp
-          active-indicator pill (primaryContainer, fully rounded); inactive
-          icons render bare in onSurfaceVariant. Label rides below. */}
-      <View className={`h-8 w-16 items-center justify-center rounded-full ${active ? 'bg-primaryContainer' : ''}`}>
-        <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
-      </View>
-      <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
-    </TouchableOpacity>
+    <Pressable className="flex-1 items-center py-1.5" onPress={onPress}>
+      {({ pressed }) => (
+        <>
+          {/* M3 navigation-bar item: the active icon sits inside the
+              64x32dp active-indicator pill (primaryContainer, fully
+              rounded); inactive icons render bare; PRESSED (inactive
+              tab) shows the ghost pill at 40%. Label rides below.
+              Owner order 2026-12-27 (the square-on-click bug): the
+              pill's shape and color are HARD NATIVE NUMBERS in
+              tabStyles — the NativeWind className string CHANGES with
+              the active/pressed state, and on this stack the
+              re-resolution silently drops borderRadius, rendering the
+              box SQUARE the moment a tab becomes active by click.
+              No class chain touches the shape anymore. */}
+          <View
+            style={[
+              tabStyles.pill,
+              active
+                ? { backgroundColor: m3.primaryContainer }
+                : pressed
+                  ? { backgroundColor: m3.primaryContainer + '66' }
+                  : null,
+            ]}>
+            <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
+          </View>
+          <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
+        </>
+      )}
+    </Pressable>
   );
 }
 
@@ -226,6 +307,14 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
  * inline literal — the react-native/no-inline-styles rule). */
 const styles = StyleSheet.create({
   card: { elevation: 1 },
+});
+
+/** The navigation-bar active-indicator pill — SHAPE AND SIZE AS HARD
+ * NATIVE NUMBERS (never className): 64x32dp, borderRadius 16 = a true
+ * stadium. The backgroundColor rides the m3 hexes at render time (see
+ * TabButton). This kills the square-on-click bug for good. */
+const tabStyles = StyleSheet.create({
+  pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {

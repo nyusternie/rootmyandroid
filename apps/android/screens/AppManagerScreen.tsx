@@ -46,6 +46,7 @@ import {
   BackRow,
   Badge,
   ConfirmSheet,
+  InfoRow,
   Panel,
   PrimaryButton,
   Row,
@@ -288,9 +289,9 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('am_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('am_intro')}{' '}
         {sizesOk ? t('am_sizes_ok') : t('am_sizes_need_root')}
       </Text>
+      <InfoRow title={t('am_title')} body={t('am_intro')} />
       {summary ? (
         <View className="mb-4 flex-row flex-wrap gap-2">
           <Badge label={t('am_badge_installed', { n: summary.total })} />
@@ -374,7 +375,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
               <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}>
             {(() => {
               const sel = selected;
               const det = detail;
@@ -469,18 +470,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                               : t('am_clear_cache_frees', { size: fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0)) })}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-bodySmall text-outline">
-                          {t('am_cache_note')}
-                        </Text>
+                        <InfoRow title={t('am_panel_sizes')} body={t('am_cache_note')} />
                         {detailNote ? (
                           <Text className="mt-2 text-bodySmall text-primary">{detailNote}</Text>
                         ) : null}
                       </>
                     ) : null}
                     {sizesOk ? null : (
-                      <Text className="mt-2 text-bodySmall text-outline">
-                        {t('am_sizes_need_root_note')}
-                      </Text>
+                      <InfoRow title={t('am_panel_sizes')} body={t('am_sizes_need_root_note')} />
                     )}
                   </Panel>
                   <Panel title={t('am_panel_network')}>
@@ -496,9 +493,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       value={blockedOnScope(sel.package, fwScope) ? t('am_yes_blocked') : t('am_no')}
                     />
                     {isFamily(sel.package) ? (
-                      <Text className="mt-2 text-bodySmall text-outline">
-                        {t('am_family_note')}
-                      </Text>
+                      <InfoRow title={t('am_panel_network')} body={t('am_family_note')} />
                     ) : (
                       <>
                         <View className="mt-2 flex-row">
@@ -591,9 +586,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           {t('am_uid_note')}
                         </Text>
                         {!fwOk ? (
-                          <Text className="mt-1 text-bodySmall text-outline">
-                            {t('firewall_lockdown_note')}
-                          </Text>
+                          <InfoRow title={t('firewall_tier')} body={t('firewall_lockdown_note')} />
                         ) : null}
                         {!fwOk && vpnStats?.running ? (
                           <Text className="mt-1 text-bodySmall text-outline">
@@ -627,9 +620,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         </Text>
                       ))
                     )}
-                    <Text className="mt-2 text-bodySmall text-outline">
-                      {t('am_perms_note')}
-                    </Text>
+                    <InfoRow title={t('am_panel_perms', { n: det.declared_permissions.length })} body={t('am_perms_note')} />
                   </Panel>
                   <PrimaryButton
                     label={t('am_open_app_info')}
@@ -675,7 +666,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         </Text>
                       </>
                     ) : (
-                      <Text className="mt-3 text-bodySmall text-outline">
+                      <Text className="mt-2 text-bodySmall text-outline">
                         {isFamily(sel.package)
                           ? t('am_never_family')
                           : NEVER_DISABLE_SYSTEM.includes(sel.package)
@@ -684,7 +675,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     )
                   ) : (
-                    <Text className="mt-3 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-outline">
                       {t('am_pkg_control_need_root')}
                     </Text>
                   )}
@@ -726,7 +717,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-3 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-outline">
                       {sel.own_app
                         ? t('am_own_app')
                         : t('am_system_no_uninstall')}

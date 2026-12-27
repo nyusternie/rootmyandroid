@@ -37,6 +37,7 @@ import {
   useHealth,
   useStorage,
   type DeviceScreen,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -144,9 +145,7 @@ export function DeviceHubScreen({
   return (
     <View>
       <ScreenTitle title={t('hub_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('hub_intro')}
-      </Text>
+      <InfoRow title={t('hub_title')} body={t('hub_intro')} />
       {/* One-glance status chips (absorbs the old Tools "Device health"
           role; the full health rows stay on the Root & ROM screen). */}
       <View className="mb-4 flex-row flex-wrap gap-2">

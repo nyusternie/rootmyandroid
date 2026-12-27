@@ -90,6 +90,11 @@ export const ar: typeof en = {
 
   // ── shared.tsx: ConfirmSheet + Badge + BackRow ────────────────────
   confirm_cancel: 'إلغاء',
+  learn_more: 'اعرف المزيد',
+  acc_topup_title: 'الشحن',
+  backups_sheet_title: 'النسخ المشفّرة',
+  a11y_learn_more: 'المزيد عن {label}',
+  acc_topup_short: 'اشحن على الويب: https://rootmyandroid.com/account',
   confirm_a11y_dismiss: 'إغلاق نافذة التأكيد',
   confirm_a11y_cancel: 'إلغاء التأكيد',
   badge_pro: 'PRO',
@@ -126,6 +131,9 @@ export const ar: typeof en = {
   a11y_qr: 'امسح رمز QR للمزامنة مع الويب',
   a11y_account: 'الحساب',
   about_title: 'حول',
+  about_opensource: 'مفتوح المصدر (MIT)',
+  about_website: 'الموقع',
+  about_community: 'المجتمع',
   about_check_updates: 'التحقق من وجود تحديثات',
   about_version_dash: 'الإصدار —',
   about_version: 'الإصدار {version}',
@@ -145,7 +153,7 @@ export const ar: typeof en = {
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'فحص الجهاز',
-  scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية. الفحص مجاني.',
+  scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية.\nالفحص مجاني!',
   scan_device_panel: 'الجهاز',
   scan_model: 'الطراز',
   scan_android: 'Android',
@@ -175,7 +183,7 @@ export const ar: typeof en = {
   // ── ScanScreen: the scan action + properties list ────────────────
   scan_run: 'تشغيل الفحص',
   scan_scanning: 'جارٍ الفحص…',
-  scan_runs_note: 'يعمل الفحص على الجهاز. لا يُرسَل أي شيء قبل أن تختار النسخ الاحتياطي.',
+  scan_runs_note: 'يعمل الفحص على الجهاز.\nلا يُرسَل أي شيء قبل أن تختار النسخ الاحتياطي.',
   scan_failed: 'فشل الفحص على هذا الجهاز.',
   scan_props_all: 'خصائص الجهاز ({total})',
   scan_props_filtered: 'خصائص الجهاز ({shown} من {total})',
@@ -223,6 +231,7 @@ export const ar: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'التبديل إلى هذا الحساب',
   acc_use_btn: 'استخدام هذا الحساب',
+  acc_switch_open: 'تغيير الحساب',
   acc_note_saved: 'هذا الرقم هو الاعتماد الوحيد — لا يمكن استعادته. يبقى على هذا الجهاز.',
   acc_note_none: 'لا حساب متصلًا بعد. الصق أعلاه رقمًا قائمًا من 16 رقمًا، أو أنشئ واحدًا أدناه.',
   acc_created: 'أُنشئ الحساب. دوِّن الرقم — لا يمكن استعادته.',
@@ -231,11 +240,11 @@ export const ar: typeof en = {
   acc_invalid_16: 'هذا لا يبدو رقم حساب صالحًا من 16 رقمًا.',
   acc_connected: 'تم اتصال الحساب.',
   acc_guru_panel: 'طاقة GURU',
-  acc_guru_balance: 'طاقة GURU',
+  acc_guru_balance: 'GURU الخاص بي',
   acc_guru_units: '{balance} GURU',
-  acc_guru_value: 'القيمة',
+  acc_guru_value: 'القيمة بالدولار',
   acc_guru_spent_label: 'أُنفِق على',
-  acc_guru_spent: 'جولات وكلاء الذكاء الاصطناعي — Sage وThe Elder (1.00 GURU = $1.00)',
+  acc_guru_spent: 'جولات وكلاء الذكاء الاصطناعي — Sage وThe Elder\n(1.00 GURU = $1.00)',
   acc_guru_note: 'لا تجديد تلقائي ولا خصم تلقائي — اشحن متى شئت عبر https://rootmyandroid.com/guru',
   acc_plan_panel: 'وقت الخطة',
   acc_current_plan: 'الخطة الحالية',
@@ -244,7 +253,7 @@ export const ar: typeof en = {
   acc_none_yet: 'لا شيء بعد',
   acc_plan_time_note: 'وقت مسبق الدفع — أضف متى شئت، ولا يتجدد تلقائيًا أبدًا.',
   acc_plans_panel: 'الخطط',
-  acc_pricing_note: 'قارن الخطط والميزات: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'قارن الخطط والميزات:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'إنشاء حساب جديد',
   acc_creating: 'جارٍ الإنشاء…',
   acc_topup_note:
@@ -318,7 +327,7 @@ export const ar: typeof en = {
   devices_paired_at: 'أُقرن في {date}',
   devices_remove: 'إزالة',
   devices_pair_new: 'إقران جهاز جديد',
-  devices_note: 'يخزّن الإقران الرمز الممسوح في هذا التطبيق فقط. أزِل جهازًا لنسيانه.',
+  devices_note: 'يخزّن الإقران الرمز الممسوح في هذا التطبيق فقط.\nأزِل جهازًا لنسيانه.',
 
   // ── Shared generic (wave-2 screens) ────────────────────────────────
   common_working: 'جارٍ العمل…',

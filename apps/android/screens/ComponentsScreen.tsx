@@ -36,6 +36,7 @@ import {
   useM3,
   type ComponentList,
   type ComponentRow,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { chevronFor, t, type I18nKey } from '../i18n';
@@ -155,9 +156,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
       <View className="flex-1">
         <BackRow label={t('comp_back_hub')} onBack={onBack} />
         <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
-        <Text className="mb-3 text-bodyMedium text-onSurfaceVariant">
-          {t('comp_intro')}
-        </Text>
+        <InfoRow title={t('comp_title')} body={t('comp_intro')} />
         <TextInput
           className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
           placeholder={t('comp_search')}
@@ -168,7 +167,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
           onChangeText={setQuery}
         />
         <TouchableOpacity
-          className="mb-3 items-center rounded-full border border-outline py-2.5"
+          className="mb-4 items-center rounded-full border border-outline py-2.5"
           onPress={() => {
             setApps(null);
             setQuery('');
@@ -242,7 +241,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
             const rows = list[kind];
             if (!rows || rows.length === 0) return null;
             return (
-              <View key={kind} className="mt-3">
+              <View key={kind} className="mt-4">
                 <Text className="text-labelLarge font-medium text-onSurfaceVariant">
                   {`${t(KIND_KEYS[kind])} (${rows.length})`}
                 </Text>

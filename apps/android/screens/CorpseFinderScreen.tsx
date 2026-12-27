@@ -24,6 +24,7 @@ import {
   Row,
   ScreenTitle,
   fmtBytes,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -52,9 +53,7 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('corpses_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('corpses_intro')}
-      </Text>
+      <InfoRow title={t('corpses_title')} body={t('corpses_intro')} />
       {!corpseOk && corpsesTried ? (
         <TouchableOpacity
           className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
@@ -107,9 +106,7 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
             {(corpseList ?? []).length === 0 ? (
               <Text className="py-1 text-bodyMedium text-onSurfaceVariant">{t('corpses_none')}</Text>
             ) : null}
-            <Text className="mt-2 text-bodySmall text-outline">
-              {t('corpses_note')}
-            </Text>
+            <InfoRow title={t('corpses_panel')} body={t('corpses_note')} />
           </>
         ) : (
           <Text className="py-1 text-bodySmall text-outline">
