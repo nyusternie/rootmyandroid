@@ -1095,6 +1095,24 @@ EOL/media/device-page blocked items.**
   output (a tokenless run silently rode the workstation's own OAuth
   onto the WRONG account).**
 
+- **THE MANUFACTURER HUBS (2026-12-27 night, admin handoff executed —
+  LIVE + triad-verified):** five SEO hubs at /manufacturers/{samsung,
+  xiaomi, google, motorola,budget} from the live device_audits priority
+  (owner order: "INDIVIDUAL PAGES FOR EVERY MANUFACTURER — PRIMARILY
+  FOR SEO"). The thin-content substance blocks (the OEM unlock policy
+  + blockers), the first-party "Most audited on our platform" chips
+  (the admin seed data, src/data/oem-hubs.ts = the static refresh
+  channel), the manufacturer_hub_view beacon (+4 tests). THE CASING
+  LAW: corpus oem values are matched CASE-INSENSITIVELY (the corpus
+  carries OnePlus/Oneplus, TECNO/Tecno, Motorola/motorola, 69 distinct
+  values) — coverage proven 260/81/45/58/393 = ALL 837, zero misses.
+  The budget hub is the FALLBACK (every non-big-4 device lands there —
+  the handoff's "strongest internal-link move"; the page says "plus
+  every other manufacturer" honestly). 837/837 device pages carry the
+  OEM-hub panel. Reply doc:
+  docs/HANDOFF-REPLY-2026-12-27-manufacturer-hubs.md. Follow-ups: the
+  og-cards (the media pipeline render), the admin chip-refresh cadence.
+
 - **THE /terminal FRONT (owner: "MUST GET INTO THIS ASAP" — direction
   PENDING):** #3 traffic (342 pv) + #1 engagement (324 s dwell); the
   known gaps = the manual device_id (no list endpoint — an API-lane
