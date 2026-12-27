@@ -151,16 +151,24 @@ the changelog rendered with single words orphaned mid-sentence)
   one-line telegraphic bullets — verb-first, one topic per bullet, no
   prose sentences, no parenthetical essays, no second topic tacked on.
 - **HARD CHARACTER CAP — 61 per line, TARGET ≤ 55 (owner rule
-  2026-12-26: "DO NOT COUNT WORDS, COUNT CHARACTERS").** The cap is
-  MEASURED, not guessed: the industry exemplar's longest served line
-  is 61 chars ("- New action icons with a heart for likes (can be
-  turned off)") and the owner verified ZERO wrapping on the Pixel 7 —
-  lines ≤ 61 do not wrap in the F-Droid What's-New panel on the target
-  hardware. Measure EVERY line (python `len()` / `awk` — character
-  count, `wc -m`); a line over the cap is SPLIT INTO TWO BULLETS —
-  never wrapped, never continued on a second line. Ideally NOTHING
-  wraps at all. The measurement rides the owner-review package (show
-  the line lengths with the draft).
+  2026-12-26: "DO NOT COUNT WORDS, COUNT CHARACTERS").** Basis,
+  stated honestly: F-Droid's docs document a FILE-level cap only —
+  `changelogs/<versionCode>.txt (max 500 chars)` (f-droid.org/docs,
+  "All About Descriptions, Graphics and Screenshots", fetched
+  2026-12-26; same table: title 50 / short-desc 80 / full-desc 4000)
+  — and NO per-line width exists in their documentation, checked the
+  same day. The 61/line cap is therefore EMPIRICAL, not documented:
+  the industry exemplar's longest served line is 61 chars ("- New
+  action icons with a heart for likes (can be turned off)"),
+  owner-verified ZERO wrapping on the Pixel 7. Lines ≤ 61 do not wrap
+  in the F-Droid What's-New panel on the target hardware; the doc'd
+  500-char file budget bounds the whole changelog (~8 bullets at the
+  cap). Measure EVERY line (python `len()` / `awk` — character count,
+  `wc -m`); a line over the cap is SPLIT INTO TWO BULLETS — never
+  wrapped, never continued on a second line. Ideally NOTHING wraps at
+  all. The measurement rides the owner-review package (show the line
+  lengths with the draft). ALSO check the total: `wc -m` the file —
+  over 500 chars = trim bullets before the cut.
 - **THE PERMANENT SAMPLE (the 26.12.26 content in the ruled form;
   every line measured ≤ 56):**
   ```
