@@ -145,6 +145,24 @@ the changelog rendered with single words orphaned mid-sentence)
   is cut. No silent shipping — the owner never again learns what was
   written from a live store page. A cut made without this review is a
   violation.
+- **THE CHANGELOG FORMAT = the labeled-bullet form (ruled by owner
+  comparison with the industry standard, 2026-12-26):** category
+  headers `Added:` / `Improved:` / `Fixed:` on their own lines, then
+  one-line telegraphic bullets — one topic per bullet, ≲10 words,
+  verb-first ("Fix crash on empty message searches"), no prose
+  sentences, no parenthetical essays, no second topic tacked on. A
+  reassurance the owner wants kept rides its own short line. The form
+  is structurally wrap-proof: every line is naturally short. Example
+  shape (a fix release):
+  ```
+  Fixed:
+  - The Tools → Install Rootz button accepts the Rootz app again
+  - Rootz installs from before this update: uninstall once, reinstall,
+    and re-pair with your account
+  - Account, plans, and balance are untouched
+  ```
+  (A line that outgrows ~10 words is split into two bullets — never
+  into two lines.)
 - Historical note: 20261223.txt + 20261224.txt shipped wrapped (the
   defect the owner caught); 20261225.txt + 20261226.txt shipped clean.
   The served F-Droid 26.12.23 copy is frozen in their index from the tag
