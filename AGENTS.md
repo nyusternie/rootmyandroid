@@ -558,6 +558,21 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - Versioning: versionCode YYYYMMDD; changelogs in fastlane
   (en-US/es-ES). Release = tag; android.yml builds both APKs; the fdroid
   asset MUST be named app-fdroid-release.apk.
+- **CHANGELOG LAW (owner-ratified 2026-12-26; the full rule + the
+  permanent sample live in .agents/skills/build/SKILL.md §5):**
+  (1) bullet format — `Added:`/`Improved:`/`Fixed:` headers +
+  verb-first one-line bullets, one topic per bullet; (2) NEVER
+  hard-wrapped — stores render raw newlines and orphan words
+  mid-sentence (the F-Droid 26.12.23 display, the defect that
+  birthed the rule); (3) HARD CAP **61 characters per line**, target
+  ≤ 55 — EMPIRICAL (the exemplar's longest served line, no-wrap
+  verified on the Pixel 7; their docs document NO per-line width —
+  only a 500-char FILE cap, checked 2026-12-26) — every line
+  measured, over-cap = split into two bullets, never wrapped;
+  `wc -m` the file against the 500 budget before the cut;
+  (4) THE OWNER REVIEWS EVERY user-facing release text (changelogs ×
+  locales, release name/body, store-listing edits) IN CHAT BEFORE
+  THE TAG — a cut without that review is a violation.
 - Device smoke pipeline: CI assets → the phone fetches the GitHub
   release URL directly (its own HTTPS is fast) → USB adb push
   (sha256 at every hop). After a reboot the phone sits at a secure
