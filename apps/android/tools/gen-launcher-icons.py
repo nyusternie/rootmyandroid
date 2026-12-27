@@ -17,16 +17,19 @@ SAFE ZONE (owner order 2026-12-27 — the right antenna, the right foot and
 the cape were clipped by the circular launcher masks). The Android adaptive
 icon spec (108dp canvas, 66dp safe circle = 61.1%, 72dp visible viewport)
 is the binding guide; the maskable web-icon spec adds the 80% rule. The
-robot's whole silhouette bbox (antenna + cape + foot) is contained in a
-circle whose diameter is the stated fraction of the canvas:
-  - adaptive foreground: 0.611 (the 66dp safe zone)
-  - legacy square + round: 0.90 (the round mask is the full inscribed
-    circle; 0.90 leaves a 10%-of-diameter margin)
-  - the 512 listing icon: 0.80 (the Play surfaces mask it circularly)
+metric is the SILHOUETTE's max radius (the actual content pixels — the
+sparkles included), not the bbox diagonal (the bbox corners are empty and
+wasted ~17% of the safe zone): the content's farthest pixel sits at the
+stated fraction of the half-canvas:
+  - adaptive foreground: 0.60 (the 66dp safe zone is 0.611 — a ~2% margin)
+  - legacy square + round: 0.88 (the round mask is the full inscribed
+    circle at 1.0 — a 12% margin)
+  - the 512 listing icon: 0.78 (the Play surfaces mask it circularly)
 
 Robot extraction: tight bbox over pixels that differ strongly from the
-#0E0F13 background (bright body/cape/shield only — dim sparkles excluded),
-then scaled so the bbox DIAGONAL is the per-tile fraction of the canvas
+#0E0F13 background (bright body/cape/shield only — dim sparkles excluded
+from the bbox), then scaled so the silhouette's max radius (every content
+pixel, the sparkles included) is the per-tile fraction of the half-canvas
 and centered.
 
 Usage: python3 apps/android/tools/gen-launcher-icons.py
@@ -60,9 +63,9 @@ LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144,
 ADAPTIVE = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324,
             "xxxhdpi": 432}
 
-LEGACY_DIAG = 0.90         # the round mask's full circle, 10% margin
-ADAPTIVE_DIAG = 0.611      # the 66dp safe zone of the 108dp canvas
-LISTING_DIAG = 0.80        # the Play surfaces' circular masks
+LEGACY_RADIUS = 0.88        # the round mask's full circle at 1.0 — 12% margin
+ADAPTIVE_RADIUS = 0.60      # the 66dp safe zone is 0.611 — a ~2% margin
+LISTING_RADIUS = 0.78       # the Play surfaces' circular masks
 
 
 def source_path():
@@ -90,12 +93,31 @@ def robot_image():
     return im.crop(box)
 
 
-def paste_robot(canvas_size, robot, diag_fraction):
-    """Center the robot on a BG tile; the robot's bbox DIAGONAL =
-    diag_fraction * size (the safe-zone law)."""
+def content_radius(robot):
+    """The max distance of any content pixel from the crop's center (the
+    true silhouette extent — the bbox corners are empty)."""
+    px = robot.load()
+    w, h = robot.size
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    worst = 0.0
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if max(abs(r - BG[0]), abs(g - BG[1]), abs(b - BG[2])) > FG_CUT:
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if d > worst:
+                    worst = d
+    return worst
+
+
+def paste_robot(canvas_size, robot, radius, radius_px=None):
+    """Center the robot on a BG tile; the silhouette's max radius (the
+    farthest content pixel from the crop's center) = radius * the
+    half-canvas (the safe-zone law)."""
     tile = Image.new("RGB", (canvas_size, canvas_size), BG)
-    diag = (robot.width ** 2 + robot.height ** 2) ** 0.5
-    scale = canvas_size * diag_fraction / diag
+    if radius_px is None:
+        radius_px = content_radius(robot)
+    scale = (canvas_size / 2 * radius) / radius_px
     rw = max(1, int(round(robot.width * scale)))
     rh = max(1, int(round(robot.height * scale)))
     r = robot.resize((rw, rh), Image.LANCZOS)
@@ -114,11 +136,12 @@ def round_mask(tile):
 
 def main():
     robot = robot_image()
+    rpx = content_radius(robot)
     n = 0
     for dpi, size in LEGACY.items():
         d = os.path.join(RES, f"mipmap-{dpi}")
         os.makedirs(d, exist_ok=True)
-        sq = paste_robot(size, robot, LEGACY_DIAG)
+        sq = paste_robot(size, robot, LEGACY_RADIUS, rpx)
         sq.save(os.path.join(d, "ic_launcher.png"), optimize=True)
         round_mask(sq).save(os.path.join(d, "ic_launcher_round.png"),
                             optimize=True)
@@ -129,7 +152,7 @@ def main():
         # only in the foreground layer)
         Image.new("RGB", (size, size), BG).save(
             os.path.join(d, "ic_launcher_background.png"), optimize=True)
-        fg = paste_robot(size, robot, ADAPTIVE_DIAG)
+        fg = paste_robot(size, robot, ADAPTIVE_RADIUS, rpx)
         # adaptive foreground must be transparent outside the robot
         rgba = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         fg_rgb = fg.load()
@@ -155,7 +178,7 @@ def main():
         n += 1
     icon512 = os.path.join(TRIPLE_T, "graphics", "icon")
     os.makedirs(icon512, exist_ok=True)
-    hi = paste_robot(512, robot, LISTING_DIAG)
+    hi = paste_robot(512, robot, LISTING_RADIUS, rpx)
     hi.save(os.path.join(icon512, "icon.png"), optimize=True)
     hi.save(os.path.join(FDMETA, "icon.png"), optimize=True)
     n += 1

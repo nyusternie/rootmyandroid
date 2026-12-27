@@ -269,13 +269,15 @@ and community sections (agent-facing discovery). Media URLs are ABSOLUTE
 media.rootmyandroid.com URLs now — local /img paths are a regression.
 
 **Icons (owner order 2026-12-27 — the circular masks clipped the right
-antenna, the right foot and the cape):** the whole silhouette bbox sits
-inside the mask's safe circle — the Android adaptive foreground = the
-66dp safe zone of the 108dp canvas (0.611, the binding spec), the legacy
-mipmaps 0.90 (the round mask's full circle + margin), the Play 512 =
-0.80, the web icon.svg/apple-touch/brand-mark + the iOS AppIcon set =
-0.80 (the maskable spec; the Google SERP favicon circle and the iOS
-squircle fit inside). The PNGs are GENERATED, never hand-tuned:
+antenna, the right foot and the cape):** the metric is the SILHOUETTE's
+max radius (every content pixel; the bbox diagonal wastes the empty
+corners) — the content's farthest pixel at 0.60 of the half-canvas for
+the Android adaptive foreground (the 66dp safe zone of the 108dp canvas
+is 0.611, the binding spec), 0.88 for the legacy mipmaps (the round
+mask's full circle at 1.0), 0.78 for the Play 512 and the web
+icon.svg/apple-touch/brand-mark + the iOS AppIcon set (inside the
+maskable 80% circle; the Google SERP favicon circle and the iOS squircle
+fit inside). The PNGs are GENERATED, never hand-tuned:
 `apps/android/tools/gen-launcher-icons.py` +
 `apps/web/tools/gen-brand-icons.py` (both read the media repo's
 `tools/assets/hero-superman.jpg`; the brand-image skill's icon safe-zone
@@ -1060,9 +1062,11 @@ EOL/media/device-page blocked items.**
 
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
-  the legacy 0.757 of the round radius, the adaptive 0.512 of the 66dp
-  safe, the web/iOS 0.667 of the 0.80). Follow-up: the admin app's
-  favicon mirrors the web icon.svg (their lane).
+  the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp
+  safe 0.611, the web/iOS 0.781 of the 0.80 — the owner's "could be a
+  bit larger" re-cut; the bbox metric was replaced by the silhouette
+  max radius). Follow-up: the admin app's favicon mirrors the web
+  icon.svg (their lane).
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the

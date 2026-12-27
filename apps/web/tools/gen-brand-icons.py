@@ -14,12 +14,13 @@ Derives:
                                       the 9 AppIcon sizes
 
 SAFE ZONE (owner order 2026-12-27 — the right antenna, the right foot and
-the cape were clipped by the circular icons): the robot's whole silhouette
-bbox (antenna + cape + foot) is contained in a circle whose diameter is
-80% of the canvas (the maskable web-icon spec; the Google SERP favicon
-circle and the iOS squircle both sit inside it). The Android adaptive
-icons use the stricter 66dp/108dp rule — see
-apps/android/tools/gen-launcher-icons.py.
+the cape were clipped by the circular icons): the metric is the
+SILHOUETTE's max radius (the actual content pixels — the sparkles
+included), not the bbox diagonal (the bbox corners are empty): the
+content's farthest pixel sits at 0.78 of the half-canvas — inside the
+maskable 80% safe circle, and the Google SERP favicon circle and the iOS
+squircle both sit inside it. The Android adaptive icons use the stricter
+66dp/108dp rule — see apps/android/tools/gen-launcher-icons.py.
 
 Usage: python3 apps/web/tools/gen-brand-icons.py
 """
@@ -47,7 +48,7 @@ BG = (14, 15, 19)          # #0E0F13 brand near-black navy
 DIFF = 40                  # strong-diff threshold: body/cape/shield only
 FG_CUT = 12                # the transparent cutout's threshold
 
-SAFE_DIAG = 0.80           # the bbox diagonal as a fraction of the canvas
+SAFE_RADIUS = 0.78         # the silhouette's max radius / the half-canvas
 ICON_SVG_SIZE = 128        # the embedded PNG inside icon.svg
 
 IOS_SIZES = [
@@ -84,12 +85,31 @@ def robot_image():
     return im.crop(box)
 
 
-def paste_robot(canvas_size, robot, diag_fraction):
-    """Center the robot on a BG tile; the robot's bbox DIAGONAL =
-    diag_fraction * size (the safe-zone law)."""
+def content_radius(robot):
+    """The max distance of any content pixel from the crop's center (the
+    true silhouette extent — the bbox corners are empty)."""
+    px = robot.load()
+    w, h = robot.size
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    worst = 0.0
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if max(abs(r - BG[0]), abs(g - BG[1]), abs(b - BG[2])) > FG_CUT:
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if d > worst:
+                    worst = d
+    return worst
+
+
+def paste_robot(canvas_size, robot, radius, radius_px=None):
+    """Center the robot on a BG tile; the silhouette's max radius (the
+    farthest content pixel from the crop's center) = radius * the
+    half-canvas (the safe-zone law)."""
     tile = Image.new("RGB", (canvas_size, canvas_size), BG)
-    diag = (robot.width ** 2 + robot.height ** 2) ** 0.5
-    scale = canvas_size * diag_fraction / diag
+    if radius_px is None:
+        radius_px = content_radius(robot)
+    scale = (canvas_size / 2 * radius) / radius_px
     rw = max(1, int(round(robot.width * scale)))
     rh = max(1, int(round(robot.height * scale)))
     r = robot.resize((rw, rh), Image.LANCZOS)
@@ -148,28 +168,29 @@ def write_icon_svg(png_bytes):
 
 def main():
     robot = robot_image()
+    rpx = content_radius(robot)
     # the 128 PNG for icon.svg
-    small = paste_robot(ICON_SVG_SIZE, robot, SAFE_DIAG)
+    small = paste_robot(ICON_SVG_SIZE, robot, SAFE_RADIUS, rpx)
     buf = BytesIO()
     small.save(buf, "PNG", optimize=True)
     write_icon_svg(buf.getvalue())
     # the apple-touch icon
-    paste_robot(180, robot, SAFE_DIAG).save(
+    paste_robot(180, robot, SAFE_RADIUS, rpx).save(
         os.path.join(PUBLIC, "apple-touch-icon.png"), optimize=True)
     # the header/footer inline brand mark (transparent)
-    cutout(paste_robot(192, robot, SAFE_DIAG)).save(
+    cutout(paste_robot(192, robot, SAFE_RADIUS, rpx)).save(
         os.path.join(PUBLIC, "brand-mark.png"), optimize=True)
     # the iOS AppIcon set
     os.makedirs(IOS, exist_ok=True)
     for name, size in IOS_SIZES:
-        paste_robot(size, robot, SAFE_DIAG).save(
+        paste_robot(size, robot, SAFE_RADIUS, rpx).save(
             os.path.join(IOS, name), optimize=True)
     # verify the containment (the whole silhouette inside the 80% circle)
     for label, size in [("apple-touch 180", 180), ("brand-mark 192", 192),
                         ("ios 1024", 1024)]:
-        tile = paste_robot(size, robot, SAFE_DIAG)
+        tile = paste_robot(size, robot, SAFE_RADIUS, rpx)
         print(f"  {label}: content radius {content_radius_fraction(tile):.3f}"
-              f" of the half-canvas (target <= {SAFE_DIAG:.2f})")
+              f" of the half-canvas (target <= {SAFE_RADIUS:.2f})")
     print(f"generated the web + iOS brand icons from "
           f"{robot.size[0]}x{robot.size[1]} robot (source: {source_path()})")
 
