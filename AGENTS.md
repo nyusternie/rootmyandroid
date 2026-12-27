@@ -654,14 +654,26 @@ order, footer column, downloads cards. New surfaces obey the same law.
   acceptance.
 - **Community reviews** (other apps' MRs): the procedure lives at Droid
   Skills — https://droidskills.dev/fdroid-review/SKILL.md + /fdroid-review-
-  tools/SKILL.md (fetch before every review; also over MCP). Four
+  tools/SKILL.md (fetch before every review; also over MCP). Five
   non-negotiables: (1) pool = review-requested + fewest notes, no
   non-maintainer comments; (2) INTERNET apps get a PCAPdroid capture
-  started BEFORE first open; (3) reports use the official template; (4)
-  ALWAYS obtain a real VirusTotal scan (tools/fdroid-review/virustotal.sh;
-  key on apecsdev + the runner (the apecsdev copy is the verified
-  survivor; re-mirror at the next review-lane touch; sample staged
-  there, never here).
+  started BEFORE first open, and "no matches" is written only once the
+  capture is SEEN to carry the app's traffic — a filter enabled with an
+  empty list hides every app (only system DNS appears; cross-check
+  netstats, disable the filter, restart; correction filed in docs/
+  HANDOFF-2026-12-18-droidskills-capture-filter.md); (3) reports use the
+  official template; (4) ALWAYS obtain a real VirusTotal scan
+  (tools/fdroid-review/virustotal.sh; key on apecsdev + the runner (the
+  apecsdev copy is the verified survivor; re-mirror at the next
+  review-lane touch; sample staged there, never here); (5) NO asks —
+  review notes discuss the app and nothing else (rule zero-b).
+  Round ledger (full round detail: docs/AGENTS-ARCHIVE-2026-12-26.md):
+  !53737 Counting Edge 4324021185 (merged 2026-11-25); !58486 ours,
+  test-request 4390431010 (merged 2026-12-03; live 2026-12-07); !57505
+  DropSauce 4343511730; !59902 Sikka 4390351902; !60386 Misty Cube
+  4390613974; !51958 regeventos 4390792453; !61269 Naqbu 4443574427;
+  !62314 ImgEdt 4521862756; !62651 Countersink 4522159434; !61456 SPAZ
+  Radio 4523581741 (2026-12-18, first run from the Droid Skills source).
 - F-Droid index state at compression: live index serves 26.12.19;
   upstream metadata carries through 26.12.24 (CurrentVersion 26.12.24);
   v26.12.25 awaits the bot append.

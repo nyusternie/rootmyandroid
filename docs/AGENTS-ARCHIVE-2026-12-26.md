@@ -1508,9 +1508,9 @@ stream verified via the media session (PLAYING, position advancing),
 schedule, 3848-show archive with search, capture showing spaz.org and
 radio.spaz.org over HTTPS/443, declared NonFreeNet, `undetected=56
 timeout=9`, 0 detections; the pool was thin — Karakept (self-hosted
-server), Brixy and TextFlasher (outside review), Droidspaces (kernel
-unsupported on redfin), TailMate (module + Tailscale account) were all
-dropped before testing).
+server), Brixy and TextFlasher (outside review), Halora (Matrix
+account), Droidspaces (kernel unsupported on redfin), TailMate (module +
+Tailscale account) were all dropped before testing).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 
