@@ -268,6 +268,20 @@ site with fetch date, art in the media repo. llms.txt carries our-kernels
 and community sections (agent-facing discovery). Media URLs are ABSOLUTE
 media.rootmyandroid.com URLs now — local /img paths are a regression.
 
+**Icons (owner order 2026-12-27 — the circular masks clipped the right
+antenna, the right foot and the cape):** the whole silhouette bbox sits
+inside the mask's safe circle — the Android adaptive foreground = the
+66dp safe zone of the 108dp canvas (0.611, the binding spec), the legacy
+mipmaps 0.90 (the round mask's full circle + margin), the Play 512 =
+0.80, the web icon.svg/apple-touch/brand-mark + the iOS AppIcon set =
+0.80 (the maskable spec; the Google SERP favicon circle and the iOS
+squircle fit inside). The PNGs are GENERATED, never hand-tuned:
+`apps/android/tools/gen-launcher-icons.py` +
+`apps/web/tools/gen-brand-icons.py` (both read the media repo's
+`tools/assets/hero-superman.jpg`; the brand-image skill's icon safe-zone
+law carries the full table). icon.svg is the 128px safe-master PNG
+embedded as base64 — NOT a hand-drawn vector.
+
 **i18n:** Astro native; defaultLocale 'en' unprefixed; locales
 en/zh/ru/ko/es/ar/de (ar = RTL, dir on <html>); NO fallback configured — an
 untranslated page must never emit a locale URL. **PLATFORM-CONSISTENCY LAW
@@ -1043,6 +1057,12 @@ F-Droid bot append → index tripwire (check-fdroid-public.mjs), the
 2027-01-07 analytics re-read, Rootz pass 2, the local-currency
 ruling (FX source + currency list — still owed by the owner), the
 EOL/media/device-page blocked items.**
+
+- **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
+  PNG regenerated — the antenna/cape/foot inside the masks (verified:
+  the legacy 0.757 of the round radius, the adaptive 0.512 of the 66dp
+  safe, the web/iOS 0.667 of the 0.80). Follow-up: the admin app's
+  favicon mirrors the web icon.svg (their lane).
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
