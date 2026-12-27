@@ -81,6 +81,18 @@ mismatch (negative-test-proven). No cert → FAIL, never grab-and-publish.
 After ANY infrastructure move, verify the served artifact's cert.
 
 **Standing pre-push gates:**
+- **CI DISCIPLINE (owner order 2026-12-27, verbatim: "DO NOT RUN CI ON
+  EVERY UI CHANGE — PUSH THE UI CHANGES ONE AT A TIME, THEN BEFORE WE CUT
+  THE RELEASE RUN ONE CI AND RESOLVE ANY ISSUES"):** the UI-iteration
+  loop runs on NO CI — per change: commit → push the REVIEW BRANCH
+  (branch pushes never trigger web.yml — master only) → `gh workflow
+  run android.yml --ref <branch> -f build_only=true` (assembles ONLY;
+  the apksigner cert gate ALWAYS runs — the signing law is never
+  skipped) → adb install on the attached device → owner review.
+  Master pushes are RELEASE EVENTS ONLY — the accumulated UI commits
+  reach master exactly once. ONE CI before the release cut owns the
+  full test suite + every flake rerun; nothing test-related is
+  dispatched or rerun outside that point.
 - `astro check` runs whenever ANY .ts file changed (it type-checks TEST
   files too — vitest says nothing about types). Verify by grepping the
   `- 0 errors` SUMMARY LINE, never per-line output (ANSI colors false-pass).

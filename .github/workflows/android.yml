@@ -27,7 +27,12 @@ name: Android app build
 #     (sidecoin lesson: recipe-before-release costs a full CI round), so the
 #     asset MUST exist before the fdroiddata MR is pushed.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      build_only:
+        description: 'UI-iteration build: skip the test suites (owner rule 2026-12-27 — ONE CI before the release cut; the cert gate always runs)'
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]+.*'
@@ -96,6 +101,7 @@ jobs:
         run: pnpm install --frozen-lockfile --store-dir "${RUNNER_BASE:-/home/gh-runner}/pnpm-store/mobile"
 
       - name: Run tests (all workspace packages)
+        if: ${{ inputs.build_only != true }}
         run: pnpm -r test
 
       # Upload keystore: lives ONLY on blackhost (repo rule 11 — owner
@@ -183,6 +189,12 @@ jobs:
       # appstore = the rolling sideload/Play build (billing UI present);
       # fdroid = the FOSS build (no billing chip, no PRO copy, everything
       # free) — the flavor F-Droid builds and byte-compares.
+      # UI-iteration fast path (owner rule 2026-12-27): build_only dispatches
+      # assemble the release APKs with NO test suites — the ONE CI before
+      # the release cut owns the tests. The cert gate below always runs.
+      - name: Build release APKs (build_only — no tests)
+        if: ${{ inputs.build_only == true }}
+        run: cd apps/android/android && ./gradlew assembleAppstoreRelease assembleFdroidRelease --no-daemon
       - name: Build release APKs (appstore + fdroid flavors)
         # testFdroidDebugUnitTest runs the JVM unit-test source set
         # (first one: ProcessRunnerTest — the 2026-12-25 pipe-deadlock
@@ -197,6 +209,7 @@ jobs:
         # independent: the test runs the real runCommand on the host
         # JVM, same source set either flavor.)
         run: cd apps/android/android && ./gradlew testFdroidDebugUnitTest assembleAppstoreRelease assembleFdroidRelease --no-daemon
+        if: ${{ inputs.build_only != true }}
 
       # Published as a rolling prerelease asset instead of an Actions
       # artifact: the account's Actions artifact-storage quota is exhausted

@@ -124,6 +124,25 @@ runner and only then deploys to Cloudflare Pages (`web.yml`). The preview
 workflow runs `pnpm -r test` (all workspace packages) before building the
 APK. Never deploy with failing tests.
 
+## 4-bis. CI discipline — the UI-iteration loop (owner rule 2026-12-27)
+
+Owner verbatim: "DO NOT RUN CI ON EVERY UI CHANGE — PUSH THE UI CHANGES ONE
+AT A TIME, THEN BEFORE WE CUT THE RELEASE RUN ONE CI AND RESOLVE ANY
+ISSUES."
+
+- **The per-change loop carries NO CI:** commit → push the review branch
+  (branch pushes never trigger web.yml) → `gh workflow run android.yml
+  --ref <branch> -f build_only=true` — the build_only dispatch input
+  assembles the release APKs with NO test suites (the cert gate ALWAYS
+  runs; the signing law is never skipped) → `adb install -r` on the
+  attached device → the owner reviews.
+- **Master pushes are release events ONLY** — the accumulated iteration
+  commits land on master exactly once, at the release point.
+- **ONE CI before the release cut** owns the full suite + every flake
+  rerun. Nothing test-related is dispatched or rerun outside that point.
+- Never use a full-test workflow for an iteration build; never rerun a
+  documented flake mid-iteration.
+
 ## 5. User-facing release text — NO hard-wrapping, OWNER REVIEW FIRST
 
 (owner rule 2026-12-26, born from the F-Droid 26.12.23 index deploy:
