@@ -1068,6 +1068,19 @@ EOL/media/device-page blocked items.**
   max radius). Follow-up: the admin app's favicon mirrors the web
   icon.svg (their lane).
 
+- **The media lane's 2026-12-27:** the hero art (`/img/hero-scan.webp`)
+  + the EOL section art (`/img/eol-hero.webp`, the owner-picked eol-3 —
+  the new homepage section's asset) are live in the media repo; the
+  three promo re-records + the EOL fourth film ride
+  `docs/HANDOFF-2026-12-26-MEDIA-FILM-RERECORD-IDEAS.md` (the owner
+  reviews every cut; the final runtime per film comes to this lane at
+  publish).
+- **The support.test.ts flake:** the guided-install create under the
+  full parallel suite + coverage (the file passes 42/42 on a calm box;
+  the 20s waits + `retry: 2` are the interim) — the queued real fix is
+  the fresh-Window refactor; it cost the 2026-12-27 icon wave's CI
+  three reruns.
+
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
   android.yml `build_only` dispatch assembles APKs with the cert gate
