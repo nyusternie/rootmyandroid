@@ -32,7 +32,7 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('rootrom_title')} animation={toolsTitle} />
-      <Text className="mb-2 text-bodyMedium text-onSurfaceVariant">
+      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
         {t('rootrom_intro')}
       </Text>
       <Panel title={t('rootrom_title')}>

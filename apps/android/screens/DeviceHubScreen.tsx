@@ -148,7 +148,7 @@ export function DeviceHubScreen({
       <InfoRow title={t('hub_title')} body={t('hub_intro')} />
       {/* One-glance status chips (absorbs the old Tools "Device health"
           role; the full health rows stay on the Root & ROM screen). */}
-      <View className="mb-2 flex-row flex-wrap gap-2">
+      <View className="mb-4 flex-row flex-wrap gap-2">
         {summary ? <Badge label={t('hub_badge_apps', { n: summary.total })} /> : null}
         <Badge label={rootOk ? t('hub_badge_root') : t('hub_badge_no_rootzd')} pro={rootOk} />
         {vpnRunning ? <Badge label={t('hub_badge_vpn')} pro /> : null}

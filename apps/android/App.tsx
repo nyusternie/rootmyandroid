@@ -55,7 +55,7 @@ function UpdateSheet({
               warnings. REMOVAL CONDITION (owner ruling): delete this
               line AFTER we deploy to the Play Store and the warning
               goes away. */}
-          <Text className="mt-2 mb-2 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
+          <Text className="mt-2 mb-4 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
           {phase === 'downloading' ? (
             <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_downloading')}</Text>
           ) : null}
@@ -207,12 +207,15 @@ import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
-// The visible screen background (owner order 2026-12-27: the M3 tone-step
-// was imperceptible in dark — a green-cast gradient strip instead: a
-// subtle brand wash at the top sinking to the deep base; 8x512 PNGs,
-// ~200 bytes, stretched behind every screen).
-import bgDark from './assets/bg-dark.png';
-import bgLight from './assets/bg-light.png';
+// The screen background (owner order 2026-12-27, final: NO body gradient —
+// a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
+// rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
+// screen; the gradient survives ONLY in modal header bands (consistent
+// across the Account + QR modals).
+import patternDark from './assets/pattern-dark.png';
+import patternLight from './assets/pattern-light.png';
+import headerDark from './assets/header-dark.png';
+import headerLight from './assets/header-light.png';
 import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
 import {
   formatGuruBalance,
@@ -690,15 +693,14 @@ function App() {
           </View>
         </View>
 
-        {/* Owner order 2026-12-27: a VISIBLE contrast background under every
-            screen — the green-cast gradient strip (the M3 tone-step alone
-            was imperceptible in dark mode); the ScrollView rides on top,
-            transparent, and the cards float on the wash. */}
-        <View className="flex-1">
+        {/* The flat deep base + the subtle cypherpunk pattern (owner order
+            2026-12-27: forget the gradient on the body — one consistent
+            texture top to bottom; the cards float on it). */}
+        <View className="flex-1 bg-surfaceContainerLowest">
           <Image
-            source={scheme === 'dark' ? bgDark : bgLight}
+            source={scheme === 'dark' ? patternDark : patternLight}
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-            resizeMode="stretch"
+            resizeMode="repeat"
           />
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
@@ -764,15 +766,23 @@ function App() {
           onRequestClose={() => setAccountOpen(false)}
         >
           <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
-            {/* the gradient rides ON the tone floor — without the floor the
-                area below the scroll content renders RN's default WHITE
-                (owner report 2026-12-27: the white footer). */}
+            {/* flat base + pattern (NO body gradient — owner order); the
+                tone floor also kills RN's default-white area below the
+                scroll content (the 2026-12-27 white-footer report). */}
             <Image
-              source={scheme === 'dark' ? bgDark : bgLight}
+              source={scheme === 'dark' ? patternDark : patternLight}
               style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-              resizeMode="stretch"
+              resizeMode="repeat"
             />
-            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+            <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
+              {/* the ONE sanctioned gradient: the modal header band (owner
+                  order 2026-12-27) — same treatment on every full-screen
+                  modal for consistency. */}
+              <Image
+                source={scheme === 'dark' ? headerDark : headerLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="stretch"
+              />
               <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
               <TouchableOpacity
                 className="px-3 py-2"
@@ -874,7 +884,12 @@ function App() {
             into the system's UI"). */}
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
           <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+            <View className="flex-row items-center justify-between px-5 pb-3 pt-5">
+              <Image
+                source={scheme === 'dark' ? headerDark : headerLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="stretch"
+              />
               <Text className="text-titleLarge text-onSurface">
                 {qrPairing ? t('qr_pair_title') : t('qr_scan_title')}
               </Text>

@@ -247,7 +247,7 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
   return (
     <>
       <TouchableOpacity
-        className="mt-2 mb-2 flex-row items-center gap-2 self-start rounded-full border border-outline px-3 py-1.5"
+        className="mt-2 mb-4 flex-row items-center gap-2 self-start rounded-full border border-outline px-3 py-1.5"
         onPress={() => setOpen(true)}
         accessibilityLabel={t('a11y_learn_more', { label: title })}
       >
@@ -287,7 +287,7 @@ export function Panel({ title, children }: { title?: string; children: React.Rea
   // M3 elevated card: surfaceContainerLow container, 12dp (medium)
   // corners, elevation 1 — no border (M3 separates by tone, not lines).
   return (
-    <View className="mb-2 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
+    <View className="mb-4 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
       {title ? <Text className="mb-2.5 text-titleSmall font-medium text-onSurface">{title}</Text> : null}
       {children}
     </View>
