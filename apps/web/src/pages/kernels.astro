@@ -1,8 +1,10 @@
 ---
 // src/pages/kernels.astro — the /kernels product page: the home of the
-// kernels we build and maintain ourselves. Ships with the FIRST LIVE
-// release (rootmyandroid-redfin v0.1.0, 2026-12-25) per the admin
-// handoff docs/HANDOFF-2026-12-25-web-kernels-surface.md (their repo).
+// kernels we build and maintain ourselves. Shipped with the FIRST LIVE
+// release (rootmyandroid-redfin v0.1.0, 2026-12-25); refreshed
+// 2026-12-27 to BOTH device cards at v26.12.27 (redfin + the NEW
+// crosshatch) per the admin handoff
+// docs/HANDOFF-2026-12-27-web-kernels-cards.md (their repo).
 // English-only for now (NOT in LOCALIZED_ROUTES — joins the
 // localization phases later; the typeof-en parity gate governs when it
 // does). JS-shipping page (the analytics beacon + the support widget
@@ -18,13 +20,18 @@ import Base from '../layouts/Base.astro'
 import RootzUpsell from '../components/RootzUpsell.astro'
 import { KERNELS } from '../data/kernels.ts'
 
-const k = KERNELS.find((x) => x.live)
-const sizeMiB = (k!.sizeBytes / (1024 * 1024)).toFixed(0)
+// BOTH device cards (admin handoff 2026-12-27: the redfin card moves to
+// v26.12.27 + the crosshatch card is NEW). The page maps every live row;
+// per-row derived: the MiB figure + the per-device trial command (the
+// boot-image asset name is boot-rootmyandroid-<codename>-<version>.img,
+// verified live on both releases).
+const live = KERNELS.filter((x) => x.live)
+const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
 ---
 
 <Base
   title="Kernels — maintained Android kernels for orphaned phones | Root My Android"
-  description="We build and maintain Android kernels ourselves. The Pixel 5 (redfin) kernel is live now — KernelSU root built in, free download, real hash, maintained by us."
+  description="We build and maintain Android kernels ourselves. The Pixel 5 (redfin) and Pixel 3 (crosshatch) kernels are live — KernelSU root built in, branded boot animation, free downloads, real hashes, maintained by us."
   banner
 >
   <section class="container pt-8 pb-6">
@@ -39,64 +46,83 @@ const sizeMiB = (k!.sizeBytes / (1024 * 1024)).toFixed(0)
     </p>
   </section>
 
-  <section class="container pb-8">
-    <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
-      <div class="mb-3 flex flex-wrap items-center gap-3">
-        <h2 class="m-0">{k!.device} ({k!.codename}) — {k!.version}</h2>
-        <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">LIVE</span>
-      </div>
-      <p class="muted mb-4 m-0">
-        The Pixel 5 kernel, built from the bit-exact public source of the running firmware with
-        the stock's own toolchain. KernelSU-Next v3.4.0-legacy is integrated — root via the
-        official KernelSU-Next manager app — and vermagic is matched so the stock vendor modules
-        load unmodified. Free download.
-      </p>
-      <p class="mb-2 m-0 text-sm">
-        <strong>Requirements:</strong> {k!.requirements}
-      </p>
-      <p class="mb-4 m-0 text-sm">
-        Root survives reboots. Any stock boot image reflash reverses it. Boot-partition swaps
-        never touch your data.
-      </p>
-
-      <div class="panel callout-info mb-4">
-        <p class="callout-kicker m-0">Good to know!</p>
-        <p class="mb-2 m-0">
-          <strong>Try it from memory first — the free trial of root.</strong> Boot the kernel
-          without flashing anything:
+  {live.map((k) => (
+    <section class="container pb-8">
+      <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
+        <div class="mb-3 flex flex-wrap items-center gap-3">
+          <h2 class="m-0">{k.device} ({k.codename}) — {k.version}</h2>
+          <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">LIVE</span>
+        </div>
+        <p class="muted mb-4 m-0">{k.blurb} Free download.</p>
+        <p class="mb-2 m-0 text-sm">
+          <strong>Requirements:</strong> {k.requirements}
         </p>
-        <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>fastboot boot boot-rootmyandroid-v0.1.0.img</code></pre>
-        <p class="m-0">
-          That runs the kernel from memory — nothing is written, and a reboot puts the phone back
-          to 100% stock. Use root, test it, reboot: gone. Convinced? The permanent flash is one
-          command — <code>fastboot flash</code> — and it stays across reboots.
+        <p class="mb-4 m-0 text-sm">
+          Root survives reboots. Any stock boot image reflash reverses it. Boot-partition swaps
+          never touch your data.
+        </p>
+
+        {/* THE COMPLETE PACKAGE (admin handoff 2026-12-27): the kernel boot
+            image + the branded boot-animation module. The module installs
+            through the KernelSU manager — no reflash for animation updates —
+            and the /data/rma/bootanimation.zip contract is fail-open: any
+            valid zip placed there plays at boot, missing/invalid = stock
+            plays; nothing there can brick the boot. */}
+        <div class="panel callout-info mb-4">
+          <p class="callout-kicker m-0">Good to know!</p>
+          <p class="mb-2 m-0">
+            <strong>Try it from memory first — the free trial of root.</strong> Boot the kernel
+            without flashing anything:
+          </p>
+          <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>fastboot boot boot-rootmyandroid-{k.codename}-{k.version}.img</code></pre>
+          <p class="mb-0 m-0">
+            That runs the kernel from memory — nothing is written, and a reboot puts the phone back
+            to 100% stock. Use root, test it, reboot: gone. Convinced? The permanent flash is one
+            command — <code>fastboot flash</code> — and it stays across reboots.
+          </p>
+          <p class="m-0">
+            The package also includes <strong>the branded boot-animation module</strong> — the
+            robot-hero animation playing at boot (owner-verified on every shipped device). It
+            installs through the KernelSU manager; animation updates never need a reflash; drop
+            any valid animation zip at <code>/data/rma/bootanimation.zip</code> to play your own —
+            missing or invalid falls back to stock. Nothing there can brick the boot.
+          </p>
+        </div>
+
+        <p class="mb-1 m-0 text-xs font-semibold tracking-wider text-faint uppercase">sha256 — verify before flashing</p>
+        <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k.sha256}
+{k.moduleZipSha256}</code></pre>
+        <p class="mb-5 m-0 text-xs text-faint">
+          {sizeMiB(k.sizeBytes)} MiB boot image · {sizeMiB(k.moduleZipBytes)} MiB animation module ·
+          the page hashes must match the release assets byte-for-byte — the download link below is
+          the only source we stand behind.
+        </p>
+
+        <div class="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-center">
+          <a
+            class="btn btn-primary"
+            href={k.releaseUrl}
+            rel="noopener"
+            data-rma-event="kernel_download"
+            data-rma-event-detail={`${k.codename}-${k.version}`}>Download the {k.device} kernel — free</a
+          >
+          <a
+            class="btn"
+            href={k.releaseUrl}
+            rel="noopener"
+            data-rma-event="kernel_download"
+            data-rma-event-detail={`${k.codename}-module-${k.version}`}>Boot-animation module</a
+          >
+          <a class="btn" href={k.plainDocUrl} rel="noopener">The plain-English flash guide</a>
+        </div>
+        <p class="muted mb-0 mt-3 text-sm">
+          Flash for the first time? Read the plain-English guide first — it walks the whole
+          sequence, includes the cure recipe for the “Cannot load Android system” loop, and marks
+          every step that carries a warning.
         </p>
       </div>
-
-      <p class="mb-1 m-0 text-xs font-semibold tracking-wider text-faint uppercase">sha256 — verify before flashing</p>
-      <pre class="mono mb-4 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k!.sha256}</code></pre>
-      <p class="mb-5 m-0 text-xs text-faint">
-        {sizeMiB} MiB · the page hash must match the release asset byte-for-byte — the download
-        link below is the only source we stand behind.
-      </p>
-
-      <div class="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-center">
-        <a
-          class="btn btn-primary"
-          href={k!.releaseUrl}
-          rel="noopener"
-          data-rma-event="kernel_download"
-          data-rma-event-detail={k!.codename}>Download the {k!.device} kernel — free</a
-        >
-        <a class="btn" href={k!.plainDocUrl} rel="noopener">The plain-English flash guide</a>
-      </div>
-      <p class="muted mb-0 mt-3 text-sm">
-        Flash for the first time? Read the plain-English guide first — it walks the whole
-        sequence, includes the cure recipe for the “Cannot load Android system” loop, and marks
-        every step that carries a warning.
-      </p>
-    </div>
-  </section>
+    </section>
+  ))}
 
   <section class="container pb-8">
     <RootzUpsell mode="device" />
@@ -142,7 +168,7 @@ const sizeMiB = (k!.sizeBytes / (1024 * 1024)).toFixed(0)
       the source pins, the patches, the toolchain, and the per-device build log. Binaries live
       on GitHub Releases only, never in the repo. Judge the work before you flash it.
     </p>
-    <a class="btn" href={k!.repoUrl} rel="noopener">The build book — public repo</a>
+    <a class="btn" href={live[0]!.repoUrl} rel="noopener">The build book — public repo</a>
   </section>
 
   <script>

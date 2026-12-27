@@ -4,18 +4,22 @@
 // hand" — frontmatter edits DIE on the next re-sync) are NEVER the
 // source for kernel state. This file is the tracked source: one row per
 // shipped release, future devices = one row, zero layout edits.
-// Artifact facts verified live 2026-12-25 (release asset fetched:
-// byte-exact size + sha256).
+// Artifact facts verified live 2026-12-27 (the admin handoff
+// HANDOFF-2026-12-27-web-kernels-cards.md + the release assets fetched:
+// boot-image sha256 byte-exact on both devices).
 export interface KernelRelease {
   device: string // marketing name, e.g. "Pixel 5"
   codename: string // the Device.astro frontmatter match key
-  version: string // e.g. "v0.1.0"
-  releaseUrl: string // GitHub release (asset + notes) — the trust surface
+  version: string // date-based, e.g. "v26.12.27"
+  releaseUrl: string // GitHub release (both assets + notes) — the trust surface
   repoUrl: string // the public build book (sources, pins, patches)
   plainDocUrl: string // the plain-English flash + troubleshooting doc
-  sha256: string // the release asset hash — must match the asset byte-for-byte
-  sizeBytes: number
+  sha256: string // the BOOT-IMAGE asset hash — must match byte-for-byte
+  sizeBytes: number // the boot-image asset size
+  moduleZipSha256: string // the boot-animation MODULE zip hash
+  moduleZipBytes: number
   requirements: string // one technical line (release notes carry the detail)
+  blurb: string // the per-device card paragraph
   live: boolean
 }
 
@@ -23,15 +27,37 @@ export const KERNELS: KernelRelease[] = [
   {
     device: 'Pixel 5',
     codename: 'redfin',
-    version: 'v0.1.0',
+    version: 'v26.12.27',
     releaseUrl:
-      'https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-redfin-v0.1.0',
+      'https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-redfin-v26.12.27',
     repoUrl: 'https://github.com/nyusternie/rootmyandroid-kernels',
     plainDocUrl:
       'https://github.com/nyusternie/rootmyandroid-kernels/blob/main/docs/flashing-plain-english.md',
-    sha256: 'caadff4c622e324518c92cc971d196c74a9480e7e6d022d23e99c692d8de6b8b',
-    sizeBytes: 100663296,
-    requirements: 'Unlocked bootloader · firmware UP1A.231105.001.B2 · active slot b',
+    sha256: '2d2e2501a3981c75f56b69bfc77e03925e740e6353f687bcde4425b432c0c339',
+    sizeBytes: 14079849,
+    moduleZipSha256: '21bf519766417c8a8b9cfdaf12d2d8f30811a8eea816f4abec4417ce65edc02c',
+    moduleZipBytes: 20359402,
+    requirements: 'Unlocked bootloader · the KernelSU Next manager app (v3.4.2+)',
+    blurb:
+      'Google shipped the Pixel 5\u2019s last kernel in November 2023 — upstream Linux ended that line in December 2024. This kernel is built from the bit-exact public source of the running firmware with the stock\u2019s own toolchain, KernelSU-Next integrated, vermagic matched so the stock vendor modules load unmodified.',
+    live: true,
+  },
+  {
+    device: 'Pixel 3',
+    codename: 'crosshatch',
+    version: 'v26.12.27',
+    releaseUrl:
+      'https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-crosshatch-v26.12.27',
+    repoUrl: 'https://github.com/nyusternie/rootmyandroid-kernels',
+    plainDocUrl:
+      'https://github.com/nyusternie/rootmyandroid-kernels/blob/main/docs/flashing-plain-english.md',
+    sha256: '37fd0085723dba81d6959caeb92b6de86ae06f1dc3a8a8ac546949fba9a24701',
+    sizeBytes: 31035392,
+    moduleZipSha256: 'cf15a7872d6d94bd5fe6670fb258b9a08a554361de1958a72ab38950373bdbe2',
+    moduleZipBytes: 20308987,
+    requirements: 'Unlocked bootloader · the KernelSU Next manager app (v3.4.2+)',
+    blurb:
+      'The Pixel 3\u2019s kernel line ended with Android 12 — the 4.9 family, and upstream 4.9 went end-of-life in January 2023. Built from the bit-exact public source of the running firmware, KernelSU-Next integrated, the stock wlan vendor module loading unmodified (the vermagic-matched build).',
     live: true,
   },
 ]
