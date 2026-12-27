@@ -725,3 +725,18 @@ so the 4 s poll chain dies with the test window — an un-killed chain is
 a bare-setTimeout zombie that survives happyDOM.close() and starves the
 later long-wait tests (bisected: file green without the new tests, red
 with them, green again with the kills).
+
+## (q) The web-purge commit landed on the wrong branch — 2026-12-27
+
+**What happened:** the wings-purge web commit (icon.svg + apple-touch +
+Base.astro) was committed while on `ui-review` — the master push printed
+"Everything up-to-date" and would have silently shipped NOTHING.
+
+**What was true:** I had switched to ui-review for the app iteration
+hours earlier and never returned to master before the web ship; the
+push's "up-to-date" output revealed it, and a cherry-pick to master
+landed the purge a minute later (deployed, verified).
+
+**Gate added:** the pre-commit ritual includes `git branch
+--show-current` — a master-intended commit is made ONLY after
+confirming the branch. Cheap, mechanical, catches the class.
