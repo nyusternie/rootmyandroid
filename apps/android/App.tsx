@@ -206,6 +206,7 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
+import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 // The screen background (owner order 2026-12-27, final: NO body gradient —
 // a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
@@ -705,8 +706,18 @@ function App() {
         </View>
 
         {/* The content host — transparent over the root's pattern field
-            (owner order 2026-12-27: one field, root to nav). */}
+            (owner order 2026-12-27: one field, root to nav). The Concierge
+            tab renders DIRECT (owner order 2026-12-28): a chat surface owns
+            its own flex layout — a scrolling message list pinned above the
+            composer stack — so it must not ride the shared ScrollView. */}
         <View className="flex-1">
+          {tab === 'concierge' ? (
+            <ConciergeScreen
+              accountNumber={accountNumber}
+              openTab={(dest) => { if (dest === 'account') setAccountOpen(true); else setTab(dest); }}
+              onBeacon={recordBeacon}
+            />
+          ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
@@ -752,12 +763,14 @@ function App() {
           )}
           {tab === 'files' && <FilesScreen />}
           </ScrollView>
+          )}
         </View>
 
-        {/* The 3-tab shell (owner order 2026-12-20: the Account TAB is
-            REMOVED; the account surface is the header profile modal —
-            opened by the GURU chip and the profile icon). New features
-            become Device-hub tiles, never new tabs. */}
+        {/* The dock (owner order 2026-12-20: the Account TAB is REMOVED;
+            the account surface is the header profile modal). AMENDED
+            2026-12-28 — the owner ordered the 4th Concierge tab (the web
+            right-side panel's chat client); a fresh owner order supersedes
+            the 3-tab line. New features still become Device-hub tiles. */}
         {/* THE NAV MAKEOVER (owner order 2026-12-27: the square corners
             die): the M3 floating dock — rounded-m3xl, margined off the
             screen edges, elevated (Android native shadow) above the
@@ -769,6 +782,7 @@ function App() {
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
+          <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} />
         </View>
 
         <Modal
