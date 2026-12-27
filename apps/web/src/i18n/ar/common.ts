@@ -23,7 +23,7 @@ const common: typeof en = {
   langLabel: 'اللغة',
   footerTagline:
     'افحص جهاز Android واحصل على خطة تجذير / ترقية. بدون بريد إلكتروني وبدون كلمة مرور.',
-  navDashboard: 'لوحة التحكم',
+  navExplore: 'استكشف',
   footerAbout: 'عن الموقع',
   themeLight: 'فاتح',
   themeDark: 'داكن',

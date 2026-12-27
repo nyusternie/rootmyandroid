@@ -18,7 +18,7 @@ const common: typeof en = {
   langLabel: 'Язык',
   footerTagline:
     'Отсканируйте ваше Android-устройство и получите план рутирования / обновления. Без email, без пароля.',
-  navDashboard: 'Панель',
+  navExplore: 'Обзор',
   footerAbout: 'О проекте',
   themeLight: 'Светлая',
   themeDark: 'Тёмная',

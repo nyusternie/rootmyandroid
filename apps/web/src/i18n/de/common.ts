@@ -22,7 +22,7 @@ const common: typeof en = {
   langLabel: 'Sprache',
   footerTagline:
     'Scanne dein Android-Gerät und erhalte einen Root-/Upgrade-Plan. Keine E-Mail, kein Passwort.',
-  navDashboard: 'Dashboard',
+  navExplore: 'Entdecken',
   footerAbout: 'Über uns',
   themeLight: 'Hell',
   themeDark: 'Dunkel',

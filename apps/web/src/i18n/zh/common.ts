@@ -16,7 +16,7 @@ const common: typeof en = {
   navAccount: '我的账户',
   langLabel: '语言',
   footerTagline: '扫描你的 Android 设备，获取 root / 升级方案。无需邮箱，无需密码。',
-  navDashboard: '仪表盘',
+  navExplore: '探索',
   footerAbout: '关于我们',
   themeLight: '浅色',
   themeDark: '深色',

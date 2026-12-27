@@ -25,7 +25,7 @@ const common = {
   // Footer.
   footerTagline:
     'Scan your Android device and get a rooting / upgrade plan. No email, no password.',
-  navDashboard: 'Dashboard',
+  navExplore: 'Explore',
   footerAbout: 'About',
   themeLight: 'Light',
   themeDark: 'Dark',

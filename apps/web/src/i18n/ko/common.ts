@@ -17,7 +17,7 @@ const common: typeof en = {
   langLabel: '언어',
   footerTagline:
     'Android 기기를 스캔하고 루팅 / 업그레이드 계획을 받으세요. 이메일도 비밀번호도 필요 없습니다.',
-  navDashboard: '대시보드',
+  navExplore: '탐색',
   footerAbout: '소개',
   themeLight: '라이트',
   themeDark: '다크',

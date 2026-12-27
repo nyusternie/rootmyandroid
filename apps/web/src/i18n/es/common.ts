@@ -23,7 +23,7 @@ const common: typeof en = {
   langLabel: 'Idioma',
   footerTagline:
     'Escanea tu dispositivo Android y recibe un plan de rooteo / actualización. Sin correo, sin contraseña.',
-  navDashboard: 'Panel',
+  navExplore: 'Explorar',
   footerAbout: 'Acerca de',
   themeLight: 'Claro',
   themeDark: 'Oscuro',

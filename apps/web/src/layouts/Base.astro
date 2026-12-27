@@ -382,10 +382,22 @@ const footerIcons: Record<string, string> = {
               per the owner's staging). The Menu label toggles the
               sr-only checkbox that lives inside the panel (the KAO-banner
               pattern); the panel slides down from behind the bar. */}
+          {/* The EXPLORE button (owner order 2026-12-27: "Explore" + a
+              map icon, EVERYTHING ON ONE HORIZONTAL ROW): explicit
+              inline-flex + items-center — .btn is inline-block (no flex),
+              and the icon must share the text's line box, never stack.
+              The map glyph = the folded-map stroke icon (the site icon
+              family). */}
           <label
             for="site-menu"
-            class="btn btn-sm shrink-0 cursor-pointer select-none whitespace-nowrap"
-          >{d.common.navDashboard}</label>
+            class="btn btn-sm inline-flex shrink-0 cursor-pointer select-none items-center gap-[0.45rem] whitespace-nowrap"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+              <path d="M9 4v14M15 6v14" />
+            </svg>
+            {d.common.navExplore}
+          </label>
           {' '}
           {/* MY ACCOUNT restored to the bar (owner order 2026-12-27,
               item 6) — same pre-megamenu shape: hidden under 560px, where
