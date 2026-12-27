@@ -683,7 +683,10 @@ function App() {
           </View>
         </View>
 
-        <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+        {/* Owner order 2026-12-27: a contrast background under every screen — the
+            M3 lowest container tone; the cards (surfaceContainerLow) read AS
+            cards against it (dark: deepest tone; light: white). */}
+        <ScrollView className="flex-1 bg-surfaceContainerLowest" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
@@ -745,7 +748,7 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
+          <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
               <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
               <TouchableOpacity

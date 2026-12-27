@@ -279,6 +279,23 @@ export function AccountPanels({
   // details. The old openTopUp button + Linking died with the rail going
   // live.
 
+  // Owner order 2026-12-27: the create/top-up block is POSITIONAL — the
+  // FIRST section when no account is signed in (the fresh user's primary
+  // action), the LAST section when one is (a signed-in user is not
+  // invited to make a new account mid-screen).
+  const createBlock = (
+    <>
+      <Text className="mb-1 mt-1 text-bodySmall text-outline">
+        {t('acc_pricing_note')}
+      </Text>
+      <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
+      <Text className="mt-1 text-bodySmall text-outline">
+        {t('acc_topup_short')}
+      </Text>
+      <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
+    </>
+  );
+
   return (
     <View>
       {/* Owner order 2026-12-27: the screen no longer OPENS with the
@@ -286,10 +303,11 @@ export function AccountPanels({
           no-account state, where the framing actually onboards (with an
           account registered the screen leads with the number itself). */}
       {!accountNumber ? (
-        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+        <Text className="mb-1 text-bodyMedium text-onSurfaceVariant">
           {t('acc_intro')}
         </Text>
       ) : null}
+      {!accountNumber ? createBlock : null}
       <Panel title={t('acc_your_panel')}>
         {/* Real stored number (or "—" when none exists yet) — never a
             transplanted literal (F-Droid gates 5 + 9). Device storage
@@ -321,7 +339,7 @@ export function AccountPanels({
           </>
         )}
       </Panel>
-      <Text className="mb-4 mt-4 text-bodySmall text-outline">
+      <Text className="mb-1 mt-1 text-bodySmall text-outline">
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
@@ -355,10 +373,10 @@ export function AccountPanels({
           small faded caption under the panel, the same class as the
           no-auto-renewal note below it (kept for transparency: GURU buys
           agent turns at the peg, never plan time). */}
-      <Text className="mb-4 mt-4 text-bodySmall text-outline">
+      <Text className="mb-1 mt-1 text-bodySmall text-outline">
         {t('acc_guru_spent_label')}: {t('acc_guru_spent')}
       </Text>
-      <Text className="mb-4 text-bodySmall text-outline">
+      <Text className="mb-1 text-bodySmall text-outline">
         {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
@@ -374,7 +392,7 @@ export function AccountPanels({
             ])
           : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
-      <Text className="mb-4 mt-4 text-bodySmall text-outline">
+      <Text className="mb-1 mt-1 text-bodySmall text-outline">
         {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
@@ -406,14 +424,6 @@ export function AccountPanels({
             </TouchableOpacity>
           ))}
         </Panel>
-        <Text className="mb-4 mt-4 text-bodySmall text-outline">
-          {t('acc_pricing_note')}
-        </Text>
-        <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
-        <Text className="mt-4 text-bodySmall text-outline">
-          {t('acc_topup_short')}
-        </Text>
-        <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
       {/* Diagnostics & privacy (telemetry posture A, owner rulings
           2026-12-15): renders on EVERY flavor — the consent gate, not
           the build, is the control. Both toggles are independent,
@@ -459,6 +469,9 @@ export function AccountPanels({
           {t('diag_note_b')}
         </Text>
       </Panel>
+      {/* Owner order 2026-12-27: with an account signed in, the create/
+          top-up block renders HERE — the modal's LAST section. */}
+      {accountNumber ? createBlock : null}
       <PlanSheet plan={detailPlan} onClose={() => setDetailPlan(null)} onBeacon={onBeacon} />
       {/* Create-new-account gate (owner incident 2026-12-20: the button
           fired instantly and replaced the stored number with NO warning).
@@ -751,7 +764,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
-      <Text className="mt-4 text-bodySmall text-outline">
+      <Text className="mt-1 text-bodySmall text-outline">
         {t('devices_note')}
       </Text>
     </View>

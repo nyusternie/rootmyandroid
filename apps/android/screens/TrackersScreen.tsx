@@ -41,7 +41,7 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
   const sorted = [...withHits].sort((a, b) => b.hits.length - a.hits.length);
 
   return (
-    <ScrollView className="flex-1 bg-surface px-4 pb-8" contentContainerStyle={{ paddingTop: 16 }}>
+    <ScrollView className="flex-1 px-4 pb-8" contentContainerStyle={{ paddingTop: 16 }}>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('trackers_title')} animation={toolsTitle} />
       <InfoRow title={t('trackers_title')} body={t('trackers_intro')} />
