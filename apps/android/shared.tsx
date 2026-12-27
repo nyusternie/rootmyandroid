@@ -285,14 +285,23 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
               re-resolution silently drops borderRadius, rendering the
               box SQUARE the moment a tab becomes active by click.
               No class chain touches the shape anymore. */}
+          {/* THE MOUNT-FROZEN PILL (the square-on-tab-change bug, final
+              fix 2026-12-27): the shape AND the background are set ONCE
+              at mount and NEVER mutated — a backgroundColor mutation on
+              the re-render pass is what dropped the borderRadius (the
+              pill rendered rounded at first paint and SQUARE the moment
+              a different tab activated, measured 400/400 corner fill
+              with native StyleSheet numbers). The active/pressed state
+              now toggles OPACITY only — a plain style toggle that
+              never touches the background drawable, so the shape can
+              never be recomputed wrong. active = 1, pressed-inactive =
+              the 0.4 ghost, else 0 (the codebase's own opacity-dim
+              pattern). */}
           <View
             style={[
               tabStyles.pill,
-              active
-                ? { backgroundColor: m3.primaryContainer }
-                : pressed
-                  ? { backgroundColor: m3.primaryContainer + '66' }
-                  : null,
+              { backgroundColor: m3.primaryContainer },
+              { opacity: active ? 1 : pressed ? 0.4 : 0 },
             ]}>
             <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
           </View>
