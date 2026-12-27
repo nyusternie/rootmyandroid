@@ -666,7 +666,12 @@ order, footer column, downloads cards. New surfaces obey the same law.
   (tools/fdroid-review/virustotal.sh; key on apecsdev + the runner (the
   apecsdev copy is the verified survivor; re-mirror at the next
   review-lane touch; sample staged there, never here); (5) NO asks —
-  review notes discuss the app and nothing else (rule zero-b).
+  review notes discuss the app and nothing else (rule zero-b); (6) NO
+  negative public statement — a bug, a defect, an absence, or a
+  "not exercised" line that reads as absence — without the owner
+  reviewing that exact wording FIRST and saying yes (owner order
+  2026-12-27; the rule lives in the skill as "Negative statements need
+  the owner's word", live 2026-12-27).
   Round ledger (full round detail: docs/AGENTS-ARCHIVE-2026-12-26.md):
   !53737 Counting Edge 4324021185 (merged 2026-11-25); !58486 ours,
   test-request 4390431010 (merged 2026-12-03; live 2026-12-07); !57505
