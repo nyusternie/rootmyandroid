@@ -194,6 +194,7 @@ export const zh: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: '切换到此账户',
   acc_use_btn: '使用此账户',
+  acc_switch_open: '切换账户',
   acc_note_saved: '此号码是唯一的凭证 — 无法找回。它只保存在这台设备上。',
   acc_note_none: '尚未连接账户。在上方粘贴已有的 16 位号码，或在下方创建一个。',
   acc_created: '账户已创建。请记下号码 — 它无法找回。',
@@ -215,7 +216,7 @@ export const zh: typeof en = {
   acc_none_yet: '暂无',
   acc_plan_time_note: '预付时间 — 随时叠加充值，永不自动续期。',
   acc_plans_panel: '套餐',
-  acc_pricing_note: '比较套餐与功能：https://rootmyandroid.com/pricing',
+  acc_pricing_note: '比较套餐与功能：\nhttps://rootmyandroid.com/pricing',
   acc_create_new: '创建新账户',
   acc_creating: '创建中…',
   acc_topup_note:
@@ -284,7 +285,7 @@ export const zh: typeof en = {
   devices_paired_at: '配对于 {date}',
   devices_remove: '移除',
   devices_pair_new: '配对新设备',
-  devices_note: '配对只把扫描到的码保存在本应用中。移除设备即忘记它。',
+  devices_note: '配对只把扫描到的码保存在本应用中。\n移除设备即忘记它。',
 
   common_working: '处理中…',
   common_done: '完成',

@@ -193,6 +193,7 @@ export const ko: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: '이 계정으로 전환',
   acc_use_btn: '이 계정 사용',
+  acc_switch_open: '계정 전환',
   acc_note_saved: '이 번호가 유일한 자격 증명입니다 — 복구할 수 없습니다. 이 기기에만 저장됩니다.',
   acc_note_none: '아직 연결된 계정이 없습니다. 위에 기존 16자리 번호를 붙여넣거나 아래에서 만드세요.',
   acc_created: '계정이 생성되었습니다. 번호를 적어 두세요 — 복구할 수 없습니다.',
@@ -214,7 +215,7 @@ export const ko: typeof en = {
   acc_none_yet: '아직 없음',
   acc_plan_time_note: '선불 시간 — 충전은 언제든 중첩 가능, 절대 자동 갱신되지 않습니다.',
   acc_plans_panel: '플랜',
-  acc_pricing_note: '플랜과 기능 비교: https://rootmyandroid.com/pricing',
+  acc_pricing_note: '플랜과 기능 비교:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: '새 계정 만들기',
   acc_creating: '만드는 중…',
   acc_topup_note:
@@ -283,7 +284,7 @@ export const ko: typeof en = {
   devices_paired_at: '{date}에 페어링됨',
   devices_remove: '제거',
   devices_pair_new: '새 기기 페어링',
-  devices_note: '페어링은 스캔한 코드를 이 앱에만 저장합니다. 기기를 제거하면 잊혀집니다.',
+  devices_note: '페어링은 스캔한 코드를 이 앱에만 저장합니다.\n기기를 제거하면 잊혀집니다.',
 
   common_working: '처리 중…',
   common_done: '완료',

@@ -211,6 +211,7 @@ export const de: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'Zu diesem Konto wechseln',
   acc_use_btn: 'Dieses Konto verwenden',
+  acc_switch_open: 'Konto wechseln',
   acc_note_saved: 'Diese Nummer ist der einzige Zugang — sie ist nicht wiederherstellbar. Sie bleibt auf diesem Gerät.',
   acc_note_none: 'Noch kein Konto verbunden. Füge oben eine bestehende 16-stellige Nummer ein oder erstelle unten eines.',
   acc_created: 'Konto erstellt. Schreib dir die Nummer auf — sie ist nicht wiederherstellbar.',
@@ -232,7 +233,7 @@ export const de: typeof en = {
   acc_none_yet: 'Noch keine',
   acc_plan_time_note: 'Vorausbezahlte Zeit — Guthaben jederzeit stapeln, nie automatisch verlängert.',
   acc_plans_panel: 'Pläne',
-  acc_pricing_note: 'Vergleiche Pläne und Funktionen: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'Vergleiche Pläne und Funktionen:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'Neues Konto erstellen',
   acc_creating: 'Erstelle…',
   acc_topup_note:
@@ -306,7 +307,7 @@ export const de: typeof en = {
   devices_paired_at: 'gekoppelt {date}',
   devices_remove: 'Entfernen',
   devices_pair_new: 'Neues Gerät koppeln',
-  devices_note: 'Die Kopplung speichert den gescannten Code nur in dieser App. Entferne ein Gerät, um es zu vergessen.',
+  devices_note: 'Die Kopplung speichert den gescannten Code nur in dieser App.\nEntferne ein Gerät, um es zu vergessen.',
 
   // ── WAVE 2 — the ten Device-hub screens ───────────────────────────
 

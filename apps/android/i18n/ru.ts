@@ -194,6 +194,7 @@ export const ru: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'Переключиться на этот аккаунт',
   acc_use_btn: 'Использовать этот аккаунт',
+  acc_switch_open: 'Сменить аккаунт',
   acc_note_saved: 'Этот номер — единственный ключ доступа, восстановить его нельзя. Он остаётся на устройстве.',
   acc_note_none: 'Аккаунт пока не подключён. Вставьте существующий 16-значный номер выше или создайте новый ниже.',
   acc_created: 'Аккаунт создан. Запишите номер — восстановить его нельзя.',
@@ -215,7 +216,7 @@ export const ru: typeof en = {
   acc_none_yet: 'Пока нет',
   acc_plan_time_note: 'Предоплачённое время — пополняйте когда угодно, никогда не продлевается само.',
   acc_plans_panel: 'Планы',
-  acc_pricing_note: 'Сравнить планы и функции: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'Сравнить планы и функции:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'Создать новый аккаунт',
   acc_creating: 'Создаём…',
   acc_topup_note:
@@ -284,7 +285,7 @@ export const ru: typeof en = {
   devices_paired_at: 'подключено {date}',
   devices_remove: 'Убрать',
   devices_pair_new: 'Подключить новое устройство',
-  devices_note: 'Подключение сохраняет отсканированный код только в этом приложении. Уберите устройство, чтобы забыть его.',
+  devices_note: 'Подключение сохраняет отсканированный код только в этом приложении.\nУберите устройство, чтобы забыть его.',
 
   common_working: 'Выполняем…',
   common_done: 'Готово',

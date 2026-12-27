@@ -220,6 +220,7 @@ export const es: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'Cambiar a esta cuenta',
   acc_use_btn: 'Usar esta cuenta',
+  acc_switch_open: 'Cambiar de cuenta',
   acc_note_saved: 'Este número es la única credencial — no se puede recuperar. Permanece en este dispositivo.',
   acc_note_none: 'Todavía no hay cuenta conectada. Pega arriba un número de 16 dígitos existente o crea uno abajo.',
   acc_created: 'Cuenta creada. Anota el número — no se puede recuperar.',
@@ -241,7 +242,7 @@ export const es: typeof en = {
   acc_none_yet: 'Ninguno todavía',
   acc_plan_time_note: 'Tiempo prepagado — acumula recargas cuando quieras, nunca se renueva solo.',
   acc_plans_panel: 'Planes',
-  acc_pricing_note: 'Compara planes y funciones: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'Compara planes y funciones:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'Crear cuenta nueva',
   acc_creating: 'Creando…',
   acc_topup_note:
@@ -315,7 +316,7 @@ export const es: typeof en = {
   devices_paired_at: 'vinculado el {date}',
   devices_remove: 'Quitar',
   devices_pair_new: 'Vincular un dispositivo nuevo',
-  devices_note: 'La vinculación guarda el código escaneado solo en esta app. Quita un dispositivo para olvidarlo.',
+  devices_note: 'La vinculación guarda el código escaneado solo en esta app.\nQuita un dispositivo para olvidarlo.',
 
   // ── Shared generic (wave-2 screens) ────────────────────────────────
   common_working: 'Trabajando…',

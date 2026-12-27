@@ -223,6 +223,7 @@ export const ar: typeof en = {
   acc_entry_ph: '1234 5678 9012 3456',
   acc_switch_btn: 'التبديل إلى هذا الحساب',
   acc_use_btn: 'استخدام هذا الحساب',
+  acc_switch_open: 'تغيير الحساب',
   acc_note_saved: 'هذا الرقم هو الاعتماد الوحيد — لا يمكن استعادته. يبقى على هذا الجهاز.',
   acc_note_none: 'لا حساب متصلًا بعد. الصق أعلاه رقمًا قائمًا من 16 رقمًا، أو أنشئ واحدًا أدناه.',
   acc_created: 'أُنشئ الحساب. دوِّن الرقم — لا يمكن استعادته.',
@@ -244,7 +245,7 @@ export const ar: typeof en = {
   acc_none_yet: 'لا شيء بعد',
   acc_plan_time_note: 'وقت مسبق الدفع — أضف متى شئت، ولا يتجدد تلقائيًا أبدًا.',
   acc_plans_panel: 'الخطط',
-  acc_pricing_note: 'قارن الخطط والميزات: https://rootmyandroid.com/pricing',
+  acc_pricing_note: 'قارن الخطط والميزات:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'إنشاء حساب جديد',
   acc_creating: 'جارٍ الإنشاء…',
   acc_topup_note:
@@ -318,7 +319,7 @@ export const ar: typeof en = {
   devices_paired_at: 'أُقرن في {date}',
   devices_remove: 'إزالة',
   devices_pair_new: 'إقران جهاز جديد',
-  devices_note: 'يخزّن الإقران الرمز الممسوح في هذا التطبيق فقط. أزِل جهازًا لنسيانه.',
+  devices_note: 'يخزّن الإقران الرمز الممسوح في هذا التطبيق فقط.\nأزِل جهازًا لنسيانه.',
 
   // ── Shared generic (wave-2 screens) ────────────────────────────────
   common_working: 'جارٍ العمل…',
