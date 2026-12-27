@@ -130,6 +130,7 @@ import {
   AppState,
   DeviceEventEmitter,
   I18nManager,
+  Image,
   Linking,
   Modal,
   NativeModules,
@@ -206,6 +207,12 @@ import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
+// The visible screen background (owner order 2026-12-27: the M3 tone-step
+// was imperceptible in dark — a green-cast gradient strip instead: a
+// subtle brand wash at the top sinking to the deep base; 8x512 PNGs,
+// ~200 bytes, stretched behind every screen).
+import bgDark from './assets/bg-dark.png';
+import bgLight from './assets/bg-light.png';
 import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
 import {
   formatGuruBalance,
@@ -683,10 +690,17 @@ function App() {
           </View>
         </View>
 
-        {/* Owner order 2026-12-27: a contrast background under every screen — the
-            M3 lowest container tone; the cards (surfaceContainerLow) read AS
-            cards against it (dark: deepest tone; light: white). */}
-        <ScrollView className="flex-1 bg-surfaceContainerLowest" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+        {/* Owner order 2026-12-27: a VISIBLE contrast background under every
+            screen — the green-cast gradient strip (the M3 tone-step alone
+            was imperceptible in dark mode); the ScrollView rides on top,
+            transparent, and the cards float on the wash. */}
+        <View className="flex-1">
+          <Image
+            source={scheme === 'dark' ? bgDark : bgLight}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+            resizeMode="stretch"
+          />
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
@@ -730,7 +744,8 @@ function App() {
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           {tab === 'files' && <FilesScreen />}
-        </ScrollView>
+          </ScrollView>
+        </View>
 
         {/* The 3-tab shell (owner order 2026-12-20: the Account TAB is
             REMOVED; the account surface is the header profile modal —
@@ -748,7 +763,12 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+          <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+            <Image
+              source={scheme === 'dark' ? bgDark : bgLight}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+              resizeMode="stretch"
+            />
             <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
               <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
               <TouchableOpacity
@@ -758,7 +778,7 @@ function App() {
                 <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
               </TouchableOpacity>
             </View>
-            <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
                 accountNumber={accountNumber}
                 onAccountChange={persistAccount}

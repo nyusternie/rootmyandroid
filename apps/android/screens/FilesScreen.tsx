@@ -448,7 +448,7 @@ export function FilesScreen() {
               <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}>
             {(() => {
               const e = selected;
               if (!e) return null;

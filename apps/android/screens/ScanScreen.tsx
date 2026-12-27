@@ -267,7 +267,7 @@ export function ScanScreen({
         </Panel>
       ) : null}
       <PrimaryButton label={scanning ? t('scan_scanning') : t('scan_run')} onPress={runScan} />
-      <Text className="mt-1 text-bodySmall text-outline">
+      <Text className="mt-2 text-bodySmall text-outline">
         {t('scan_runs_note')}
       </Text>
       {scanError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{scanError}</Text> : null}
@@ -330,11 +330,11 @@ export function ScanScreen({
             <Row label={t('scan_not_covered')} value={String(audit.excluded)} tone="warn" />
             <Row label={t('scan_user_apps')} value={String(audit.userApps)} />
             {audit.excludedLabels.length > 0 ? (
-              <Text className="mt-1 text-bodySmall text-outline">
+              <Text className="mt-2 text-bodySmall text-outline">
                 {`${t('scan_opted_out', { labels: audit.excludedLabels.slice(0, 12).join(', ') })}${audit.excludedLabels.length > 12 ? t('scan_opted_more', { n: audit.excludedLabels.length - 12 }) : ''}`}
               </Text>
             ) : null}
-            <Text className="mt-1 text-bodySmall text-outline">
+            <Text className="mt-2 text-bodySmall text-outline">
               {t('scan_sync_intro')}
             </Text>
             <TextInput
