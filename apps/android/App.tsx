@@ -55,7 +55,7 @@ function UpdateSheet({
               warnings. REMOVAL CONDITION (owner ruling): delete this
               line AFTER we deploy to the Play Store and the warning
               goes away. */}
-          <Text className="mt-2 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
+          <Text className="mt-2 mb-2 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
           {phase === 'downloading' ? (
             <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_downloading')}</Text>
           ) : null}
@@ -700,7 +700,7 @@ function App() {
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
             resizeMode="stretch"
           />
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
@@ -778,7 +778,7 @@ function App() {
                 <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
               </TouchableOpacity>
             </View>
-            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 20, paddingBottom: 32 }}>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
                 accountNumber={accountNumber}
                 onAccountChange={persistAccount}

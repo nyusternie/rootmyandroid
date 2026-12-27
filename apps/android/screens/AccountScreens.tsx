@@ -103,7 +103,7 @@ function PlanSheet({
           <Text className="mt-3 text-bodySmall text-outline">
             {t('plan_sheet_no_renew')}
           </Text>
-          <Text className="mt-2 text-bodySmall text-outline">
+          <Text className="mt-2 mb-2 text-bodySmall text-outline">
             {t('plan_sheet_buy')}
           </Text>
           <TouchableOpacity
@@ -244,7 +244,7 @@ export function AccountPanels({
           no-account state, where the framing actually onboards (with an
           account registered the screen leads with the number itself). */}
       {!accountNumber ? (
-        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+        <Text className="mb-2 text-bodyMedium text-onSurfaceVariant">
           {t('acc_intro')}
         </Text>
       ) : null}
@@ -282,7 +282,7 @@ export function AccountPanels({
           </>
         )}
       </Panel>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-2 mt-2 text-bodySmall text-outline">
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
@@ -316,10 +316,10 @@ export function AccountPanels({
           small faded caption under the panel, the same class as the
           no-auto-renewal note below it (kept for transparency: GURU buys
           agent turns at the peg, never plan time). */}
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-2 mt-2 text-bodySmall text-outline">
         {t('acc_guru_spent_label')}: {t('acc_guru_spent')}
       </Text>
-      <Text className="mb-4 text-bodySmall text-outline">
+      <Text className="mb-2 text-bodySmall text-outline">
         {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
@@ -335,7 +335,7 @@ export function AccountPanels({
             ])
           : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-2 mt-2 text-bodySmall text-outline">
         {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
@@ -549,11 +549,11 @@ export function CreateTopUpBlock({
 
   return (
     <View>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-2 mt-2 text-bodySmall text-outline">
         {t('acc_pricing_note')}
       </Text>
       <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmOpen(true)} />
-      <Text className="mt-2 text-bodySmall text-outline">
+      <Text className="mt-2 mb-2 text-bodySmall text-outline">
         {t('acc_topup_short')}
       </Text>
       <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
@@ -778,7 +778,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
-      <Text className="mt-2 text-bodySmall text-outline">
+      <Text className="mt-2 mb-2 text-bodySmall text-outline">
         {t('devices_note')}
       </Text>
     </View>
