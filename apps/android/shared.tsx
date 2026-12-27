@@ -297,12 +297,21 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
               never be recomputed wrong. active = 1, pressed-inactive =
               the 0.4 ghost, else 0 (the codebase's own opacity-dim
               pattern). */}
-          <View
-            style={[
-              tabStyles.pill,
-              { backgroundColor: m3.primaryContainer },
-              { opacity: active ? 1 : pressed ? 0.4 : 0 },
-            ]}>
+          {/* The icon lives OUTSIDE the pill layer (the 2026-12-27
+              icon-vanish bug: the icons rode INSIDE the opacity-0
+              container of inactive tabs and disappeared with it). The
+              wrapper is a fixed 64x32 box; the pill = an ABSOLUTE
+              background layer (frozen bg + radius at mount, only
+              opacity ever toggles); the icon = a normal child that
+              centers OVER it and is ALWAYS visible. */}
+          <View style={tabStyles.pillWrap}>
+            <View
+              style={[
+                tabStyles.pill,
+                { backgroundColor: m3.primaryContainer },
+                { opacity: active ? 1 : pressed ? 0.4 : 0 },
+              ]}
+            />
             <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
           </View>
           <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
@@ -323,7 +332,8 @@ const styles = StyleSheet.create({
  * stadium. The backgroundColor rides the m3 hexes at render time (see
  * TabButton). This kills the square-on-click bug for good. */
 const tabStyles = StyleSheet.create({
-  pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pillWrap: { width: 64, height: 32, alignItems: 'center', justifyContent: 'center' },
+  pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
