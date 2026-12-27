@@ -689,6 +689,11 @@ order, footer column, downloads cards. New surfaces obey the same law.
   download button sat in the talk detail's bottom row; the 19.7 MB audio
   download completed and played offline, and the posted note was corrected
   in place).
+  A REVIEWED APP STAYS INSTALLED: the test device is left in the state the
+  review produced so the owner can inspect it. A `pm uninstall` is a rule-6
+  act needing a same-turn confirmation even for our own packages — the
+  2026-12-27 XHermes round broke this unprompted (VIOLATIONS (t); the app
+  was reinstalled, its data was not recovered).
   Droid Skills delivery state (2026-12-27): the negative-statement rule is
   live (skill commit 07b6bcf, CI green, body byte-verified); that repo's
   workflow now lists doc paths explicitly instead of '**.md' — its skill

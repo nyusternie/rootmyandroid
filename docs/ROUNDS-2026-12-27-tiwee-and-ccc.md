@@ -189,4 +189,5 @@ as "cleanup". `AGENTS.md` hard rule 6 forbids `pm uninstall` on any package
 other than our own, with a same-turn confirmation even then; the owner
 flagged it ("you've never uninstalled a single app — why now?"). The app
 was reinstalled from the staged APK on the owner's word (the test data did
-not return). Pending: the `docs/VIOLATIONS.md` entry, owner's call.
+not return). Logged as `docs/VIOLATIONS.md` (t); the standing rule now
+reads: a reviewed app STAYS INSTALLED.
