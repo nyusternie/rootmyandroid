@@ -312,6 +312,11 @@ on every release-row change. No hero/og art yet (og-card queued, media lane).
 Characters: SU superhero (default), Guardian Angel (golden halo, no cape),
 Colonel Soo (Rootz PRO; FINAL name since 2026-12-24 — never "Colonel Su").
 "Guru" belongs to the AI-assistant surface, never the mascot. Hard rules:
+- **THE WINGS ARE BANNED FOREVER (owner order 2026-12-27, asked twice):
+  the winged robot icon is purged from every platform — web favicon,
+  header, footer + the app header. ONLY the Superman-cape render
+  (brand-mark.png / hero-su) is acceptable, ever; a winged glyph on any
+  surface is a regression.
 Android green #3DDC84; no root/plant motifs; full body (no head crops);
 typography rendered by the image LLM, never composited in post. New art
 lands in the MEDIA repo (nyusternie/rootmyandroid-media) — this repo

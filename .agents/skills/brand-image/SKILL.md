@@ -24,6 +24,10 @@ per 1200x630 card).
 
 ## Brand tokens (owner-set, 2026-11-04)
 
+- **NO WINGS, EVER (owner order 2026-12-27, asked twice): the winged
+  robot is purged from every platform — only the Superman-CAPE render is
+  the brand mark (web favicon/header/footer + the app header all carry
+  brand-mark.png). A winged glyph on any new surface is a regression.
 - **Robot body: ANDROID GREEN `#3DDC84`** — owner: "ALL ROBOTS GREEN! THAT IS ANDROID!"
   (Legacy blue `#3D9DF2` robots are superseded; legacy root-tendril art is retired.)
 - Cape red `#E23A3A`; chest shield: yellow diamond `#F7D154` with bold red letters "SU".
