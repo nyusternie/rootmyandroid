@@ -763,3 +763,16 @@ text.
 **Gate added:** skill §5 — THE REVIEW IS PER-CUT: the cut checklist
 re-presents the texts at the cut moment, every time, even when
 approved earlier in the session.
+
+
+## (s) The gate pipeline false-pass — 2026-12-27
+
+**What happened:** check-web-styling was run as `node … | tail -2` — the
+pipe's exit code is TAIL's (0), so the failed gate read as green in the
+local run and the chain continued; CI on the same bytes failed with the
+5 space-swallow violations my /about page carried (caught before deploy).
+
+**Gate added:** GATES RUN BARE. A repo gate is never piped (no `| tail`,
+no `| head`, no `| grep` without pipefail) — its own exit code + full
+output are the reading. The (j) astro-check lesson now covers every
+gate invocation shape.
