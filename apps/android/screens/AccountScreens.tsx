@@ -17,6 +17,7 @@ import {
   API_BASE,
   AuditModule,
   ConfirmSheet,
+  InfoRow,
   Panel,
   PairedDevice,
   PrimaryButton,
@@ -320,7 +321,7 @@ export function AccountPanels({
           </>
         )}
       </Panel>
-      <Text className="mb-3.5 mt-3.5 text-bodySmall text-outline">
+      <Text className="mb-4 mt-4 text-bodySmall text-outline">
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
@@ -354,10 +355,10 @@ export function AccountPanels({
           small faded caption under the panel, the same class as the
           no-auto-renewal note below it (kept for transparency: GURU buys
           agent turns at the peg, never plan time). */}
-      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+      <Text className="mb-4 mt-4 text-bodySmall text-outline">
         {t('acc_guru_spent_label')}: {t('acc_guru_spent')}
       </Text>
-      <Text className="mb-3.5 text-bodySmall text-outline">
+      <Text className="mb-4 text-bodySmall text-outline">
         {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
@@ -373,7 +374,7 @@ export function AccountPanels({
             ])
           : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
-      <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+      <Text className="mb-4 mt-4 text-bodySmall text-outline">
         {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
@@ -405,13 +406,14 @@ export function AccountPanels({
             </TouchableOpacity>
           ))}
         </Panel>
-        <Text className="mb-3.5 mt-1 text-bodySmall text-outline">
+        <Text className="mb-4 mt-4 text-bodySmall text-outline">
           {t('acc_pricing_note')}
         </Text>
         <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmNewAccount(true)} />
-        <Text className="mt-3.5 text-bodySmall text-outline">
-          {t('acc_topup_note')}
+        <Text className="mt-4 text-bodySmall text-outline">
+          {t('acc_topup_short')}
         </Text>
+        <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
       {/* Diagnostics & privacy (telemetry posture A, owner rulings
           2026-12-15): renders on EVERY flavor — the consent gate, not
           the build, is the control. Both toggles are independent,
@@ -633,9 +635,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
 
   return (
     <View>
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('backups_intro')}
-      </Text>
+      <InfoRow title={t('backups_sheet_title')} body={t('backups_intro')} />
       <Panel title={t('backups_storage_panel')}>
         {/* Real StatFs figures (AuditModule.getStorage) — "—" until the
             read lands, never a transplanted placeholder (gate 5). */}
@@ -714,9 +714,7 @@ export function InvitePanel({ accountNumber }: { accountNumber: string }) {
     <Panel title={t('invite_panel')}>
       <Row label={t('invite_code')} value={fields.code} />
       <Row label={t('invite_earned')} value={t('invite_earned_units', { earned: fields.earned })} />
-      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
-        {t('invite_note')}
-      </Text>
+      <InfoRow title={t('invite_panel')} body={t('invite_note')} />
       <View className="mt-3">
         <GhostButton label={t('invite_share')} onPress={share} />
       </View>
@@ -728,9 +726,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
   const m3 = useM3(); // M3 scheme role values (tone colors)
   return (
     <View>
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('devices_intro')}
-      </Text>
+      <InfoRow title={t('devices_panel', { n: devices.length })} body={t('devices_intro')} />
       <Panel title={t('devices_panel', { n: devices.length })}>
         {devices.length === 0 ? (
           <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
@@ -755,7 +751,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
-      <Text className="mt-3.5 text-bodySmall text-outline">
+      <Text className="mt-4 text-bodySmall text-outline">
         {t('devices_note')}
       </Text>
     </View>

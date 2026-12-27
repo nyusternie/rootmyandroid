@@ -203,6 +203,61 @@ export function BillingChip({
   );
 }
 
+/** The bottom-sheet explainer (owner orders 2026-12-27: NO DOCUMENTATION
+ *  EMBEDDED IN ANY UI — long explainer text lives in a bottom sheet behind
+ *  a compact info affordance, never as a paragraph squeezed into a screen).
+ *  M3 modal bottom sheet, same chrome as ConfirmSheet. `title` names the
+ *  topic (usually the panel's own title), `body` carries the full explainer
+ *  text (the existing dictionary key — the text moves, the key stays). */
+export function HelpSheet({
+  title,
+  body,
+  onClose,
+}: {
+  title: string;
+  body: string;
+  onClose: () => void;
+}) {
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('confirm_a11y_dismiss')} />
+        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
+          <Text className="text-titleLarge text-onSurface">{title}</Text>
+          <Text className="mt-3 text-bodyMedium text-onSurfaceVariant">{body}</Text>
+          <TouchableOpacity
+            className="mt-5 items-center rounded-full border border-outline py-2.5"
+            onPress={onClose}
+            accessibilityLabel={t('confirm_a11y_cancel')}
+          >
+            <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
+/** The compact info affordance that opens a HelpSheet — M3: a small
+ *  outlined chip-row with an info glyph, NOT a paragraph. Owns its own
+ *  sheet state so screens stay one-liners. */
+export function InfoRow({ title, body }: { title: string; body: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <TouchableOpacity
+        className="mt-4 mb-4 flex-row items-center gap-2 self-start rounded-full border border-outline px-3 py-1.5"
+        onPress={() => setOpen(true)}
+        accessibilityLabel={t('a11y_learn_more', { label: title })}
+      >
+        <Text className="text-labelLarge font-medium text-primary">{t('learn_more')}</Text>
+      </TouchableOpacity>
+      {open ? <HelpSheet title={title} body={body} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
 // Bottom-nav icons (owner request 2026-11-13: the text-only tabs were too
 // flat and hard to tap — vector SVG icons give each tab height and a
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the

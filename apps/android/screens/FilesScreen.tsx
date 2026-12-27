@@ -51,6 +51,7 @@ import {
   ScreenTitle,
   fmtBytes,
   useM3,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { chevronFor, dirMarkFor, t } from '../i18n';
@@ -255,9 +256,7 @@ export function FilesScreen() {
   return (
     <View>
       <ScreenTitle title={t('files_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('files_intro')}
-      </Text>
+      <InfoRow title={t('files_title')} body={t('files_intro')} />
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an
           M3 segmented-button pair (one pill outline, the selected segment
           fills secondaryContainer). */}

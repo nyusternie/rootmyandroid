@@ -32,6 +32,7 @@ import {
   useM3,
   type AuditSnapshot,
   type AuditSummary,
+  InfoRow,
 } from '../shared';
 import { ScanModule } from '../shared';
 import scanSweep from '../assets/scan-sweep.json';
@@ -266,7 +267,7 @@ export function ScanScreen({
         </Panel>
       ) : null}
       <PrimaryButton label={scanning ? t('scan_scanning') : t('scan_run')} onPress={runScan} />
-      <Text className="mt-3.5 text-bodySmall text-outline">
+      <Text className="mt-4 text-bodySmall text-outline">
         {t('scan_runs_note')}
       </Text>
       {scanError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{scanError}</Text> : null}
@@ -320,9 +321,7 @@ export function ScanScreen({
         </Panel>
       ) : null}
       <Panel title={t('scan_audit_panel')}>
-        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-          {t('scan_audit_intro')}
-        </Text>
+        <InfoRow title={t('scan_audit_panel')} body={t('scan_audit_intro')} />
         <PrimaryButton label={auditing ? t('scan_auditing') : t('scan_run_audit')} onPress={runAudit} />
         {auditError ? <Text className="mt-3.5 text-bodySmall" style={{ color: m3.warn }}>{auditError}</Text> : null}
         {audit ? (
@@ -331,11 +330,11 @@ export function ScanScreen({
             <Row label={t('scan_not_covered')} value={String(audit.excluded)} tone="warn" />
             <Row label={t('scan_user_apps')} value={String(audit.userApps)} />
             {audit.excludedLabels.length > 0 ? (
-              <Text className="mt-3.5 text-bodySmall text-outline">
+              <Text className="mt-4 text-bodySmall text-outline">
                 {`${t('scan_opted_out', { labels: audit.excludedLabels.slice(0, 12).join(', ') })}${audit.excludedLabels.length > 12 ? t('scan_opted_more', { n: audit.excludedLabels.length - 12 }) : ''}`}
               </Text>
             ) : null}
-            <Text className="mt-3.5 text-bodySmall text-outline">
+            <Text className="mt-4 text-bodySmall text-outline">
               {t('scan_sync_intro')}
             </Text>
             <TextInput

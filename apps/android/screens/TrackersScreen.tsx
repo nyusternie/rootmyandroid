@@ -20,6 +20,7 @@ import {
   Row,
   ScreenTitle,
   useTrackers,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -43,9 +44,7 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
     <ScrollView className="flex-1 bg-surface px-4 pb-8" contentContainerStyle={{ paddingTop: 16 }}>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('trackers_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('trackers_intro')}
-      </Text>
+      <InfoRow title={t('trackers_title')} body={t('trackers_intro')} />
 
       <Panel title={t('trackers_db_panel')}>
         {dbStatus === 'ready' && db ? (

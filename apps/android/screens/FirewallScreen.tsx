@@ -23,6 +23,7 @@ import {
   Row,
   ScreenTitle,
   useFirewallLane,
+  InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -77,9 +78,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('firewall_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
-        {t('firewall_intro')}
-      </Text>
+      <InfoRow title={t('firewall_title')} body={t('firewall_intro')} />
       <Panel title={t('firewall_status_panel')}>
         <Row
           label={t('firewall_tier')}
@@ -107,14 +106,10 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
           value={effectiveNow.length === 1 ? t('firewall_blocked_one') : t('firewall_blocked_count', { n: effectiveNow.length })}
         />
         {fwOk ? (
-          <Text className="mt-2 text-bodySmall text-outline">
-            {t('firewall_root_note')}
-          </Text>
+          <InfoRow title={t('firewall_tier')} body={t('firewall_root_note')} />
         ) : (
           <>
-            <Text className="mt-2 text-bodySmall text-outline">
-              {t('firewall_vpn_note')}
-            </Text>
+            <InfoRow title={t('firewall_tier')} body={t('firewall_vpn_note')} />
             {vpnStats?.running ? (
               <Text className="mt-1 text-bodySmall text-outline">
                 {vpnStats.dropped_packets === 1
@@ -132,9 +127,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
                 {t('firewall_scoped_note')}
               </Text>
             ) : null}
-            <Text className="mt-1 text-bodySmall text-outline">
-              {t('firewall_lockdown_note')}
-            </Text>
+            <InfoRow title={t('firewall_tier')} body={t('firewall_lockdown_note')} />
           </>
         )}
         {!fwOk && fwTried ? (

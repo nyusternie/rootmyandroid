@@ -130,6 +130,7 @@ import {
   AppState,
   DeviceEventEmitter,
   I18nManager,
+  Linking,
   Modal,
   NativeModules,
   ScrollView,
@@ -785,6 +786,33 @@ function App() {
                   desc={versionLine || t('about_version_dash')}
                   note={checkNote || undefined}
                   onPress={manualUpdateCheck}
+                />
+                {/* Owner order 2026-12-27 ("why is Check for updates the
+                    ONLY thing in About?") + the queued social-centers
+                    rider: About now carries the project surface — open
+                    source, the website, and the TWO social centers
+                    (Discord + X; Telegram stays banned). External
+                    links are NOT payment links (r.15 governs payment
+                    only); plain Linking rows. */}
+                <ToolRow
+                  name={t('about_opensource')}
+                  desc="github.com/nyusternie/rootmyandroid"
+                  onPress={() => { try { Linking.openURL('https://github.com/nyusternie/rootmyandroid'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_website')}
+                  desc="rootmyandroid.com"
+                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_community')}
+                  desc="Discord · discord.gg/deMmHtTJ8t"
+                  onPress={() => { try { Linking.openURL('https://discord.gg/deMmHtTJ8t'); } catch {} }}
+                />
+                <ToolRow
+                  name={t('about_community')}
+                  desc="X · x.com/RootMyAndroid_"
+                  onPress={() => { try { Linking.openURL('https://x.com/RootMyAndroid_'); } catch {} }}
                 />
               </Panel>
             </ScrollView>
