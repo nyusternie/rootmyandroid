@@ -12,18 +12,18 @@ const home: typeof en = {
     'Libera todo el poder de tu Android — escaneo de root gratis en el navegador, el conjunto de herramientas Rootz para usuarios avanzados y los controles parentales de Guardian Angel con estadísticas de uso, bloqueo de anuncios, monitoreo de apps y mensajes y más.',
   schemaAppDescription:
     'Libera todo el poder de tu Android: un escaneo gratis del dispositivo en el navegador con un plan de rooteo, el conjunto de herramientas Rootz para usuarios avanzados y la gestión de dispositivos parentales Guardian Angel.',
-  heroH1Before: 'Root My Android — libera tu ',
-  heroH1Highlight: 'PODER',
-  heroH1After: ' total.',
+  heroH1Before: '¿Por qué hacer root a tu Android? ',
+  heroH1Highlight: '¡Los beneficios!',
+  heroH1After: '',
   heroLede:
     'Rotear tu teléfono Android desbloquea el control que el fabricante se reservó para sí. Escanea tu dispositivo directo en el navegador — privado, de solo lectura, nada sale de tu computadora — sigue un plan de rooteo a juego con tu modelo exacto, y pon ese poder a trabajar con nuestras dos apps: ',
   heroLedeAnd: ' y ',
   heroLedeEnd: '.',
-  heroScanCta: 'ESCANEA AHORA',
+  heroScanCta: 'Escanea tu dispositivo — ¡GRATIS!',
   heroMeetRootz: 'Conoce Rootz',
-  heroBrowseGuides: 'Explora las guías',
+  heroWhyRoot: '¿Por qué root? — ¡Descubre los BENEFICIOS!',
   heroImgAlt:
-    'Ilustración del súper héroe SU — el robot android verde mascota de Root My Android, con capa roja y escudo SU amarillo',
+    'Ilustración del superhéroe SU — el robot mascota verde de Android de Root My Android con capa roja y escudo SU amarillo, sosteniendo en alto un teléfono Android brillante con un haz de escaneo verde',
   heroLedeMobile:
     'Rotear tu Android libera el control que el fabricante se reservó para sí. Instala la app y escanea tu teléfono en él mismo — privado, de solo lectura — sigue un plan de rooteo a juego con tu modelo exacto y pon ese poder a trabajar con Rootz y Guardian Angel.',
   heroAppCta: 'Descarga la app',

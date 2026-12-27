@@ -16,18 +16,18 @@ const home: typeof en = {
     'Entfessle die volle Kraft deines Android — kostenloser Root-Scan im Browser, das Rootz-Werkzeugset für Profis und die elterliche Geräteverwaltung Guardian Angel mit Nutzungsstatistiken, Werbeblocker, App- und Nachrichten-Überwachung und mehr.',
   schemaAppDescription:
     'Entfessle die volle Kraft deines Android: ein kostenloser Geräte-Scan im Browser mit Root-Plan, das Rootz-Werkzeugset für Profis und die elterliche Geräteverwaltung Guardian Angel.',
-  heroH1Before: 'Root My Android — entfessle deine ',
-  heroH1Highlight: 'VOLLE',
-  heroH1After: ' Kraft.',
+  heroH1Before: 'Warum dein Android rooten? ',
+  heroH1Highlight: 'Die Vorteile!',
+  heroH1After: '',
   heroLede:
     'Das Rooten deines Android-Telefons schaltet die Kontrolle frei, die sich der Hersteller selbst vorbehalten hat. Scanne dein Gerät direkt im Browser — privat, rein lesend, nichts verlässt deinen Computer — folge einem Root-Plan, der exakt zu deinem Modell passt, und setze diese Kraft mit unseren beiden Apps ein: ',
   heroLedeAnd: ' und ',
   heroLedeEnd: '.',
-  heroScanCta: 'JETZT SCANNEN',
+  heroScanCta: 'Scanne dein Gerät — GRATIS!',
   heroMeetRootz: 'Triff Rootz',
-  heroBrowseGuides: 'Stöbere in den Guides',
+  heroWhyRoot: 'Warum rooten? — Lerne die VORTEILE kennen!',
   heroImgAlt:
-    'Illustration des SU-Superhelden — das grüne Android-Roboter-Maskottchen von Root My Android mit rotem Umhang und gelbem SU-Schild',
+    'Illustration des SU-Superhelden — das grüne Android-Roboter-Maskottchen von Root My Android mit rotem Umhang und gelbem SU-Schild, das ein leuchtendes Android-Phone mit grünem Scanstrahl emporhält',
   heroLedeMobile:
     'Das Rooten deines Android schaltet die Kontrolle frei, die sich der Hersteller selbst vorbehalten hat. Installiere die App und scanne dein Telefon direkt darauf — privat, rein lesend — folge dann einem Root-Plan, passend zu deinem exakten Modell, und setze diese Kraft mit Rootz und Guardian Angel ein.',
   heroAppCta: 'App herunterladen',

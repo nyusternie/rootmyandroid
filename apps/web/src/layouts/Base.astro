@@ -401,19 +401,26 @@ const footerIcons: Record<string, string> = {
           {' '}
           {/* MY ACCOUNT restored to the bar (owner order 2026-12-27,
               item 6) — same pre-megamenu shape: hidden under 560px, where
-              the panel's Products column carries it. */}
-          <a class="btn btn-sm hidden shrink-0 whitespace-nowrap min-[560px]:inline-block" href={lp(locale, '/account')}>{d.common.navAccount}</a>
+              the panel's Products column carries it. Icons on BOTH bar
+              CTAs (owner order 2026-12-27: horizontal — inline-flex +
+              items-center, the icon shares the label's line box). */}
+          <a class="btn btn-sm hidden shrink-0 items-center whitespace-nowrap gap-[0.45rem] min-[560px]:inline-flex" href={lp(locale, '/account')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.account} />{d.common.navAccount}</a>
           {' '}
-          <a class="btn btn-primary btn-sm shrink-0 whitespace-nowrap" href={lp(locale, '/scan')}>{d.common.navScan}</a>
+          <a class="btn btn-primary btn-sm inline-flex shrink-0 items-center gap-[0.45rem] whitespace-nowrap" href={lp(locale, '/scan')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.scan} />{d.common.navScan}</a>
           {/* Language dropdown (zero-JS <details> toggle, flags + locale
               names — see src/components/LangSwitcher.astro). HEADER
               INSTANCE = FLAG-ONLY (owner order 2026-12-27, item 4: remove
               the text, leave the flag); the FOOTER switcher below keeps
               the full flag + name + is the mobile path. */}
-          <span class="hidden items-center min-[1024px]:flex">
-            <ThemeToggle />
-          </span>
-          <span class="ml-[0.25rem] hidden items-center border-l border-line pl-[0.9rem] min-[680px]:flex">
+          {/* THEME MOVED TO THE OTHER SIDE OF THE DIVIDER (owner order
+              2026-12-27, item 1): ONE divider span (≥ 680px, the border-l)
+              wraps the pair — theme first (≥ 1024px), then the compact
+              language flag — so the theme toggle now sits RIGHT of the
+              divider and still LEFT of the language selector. */}
+          <span class="ml-[0.25rem] hidden items-center gap-[0.9rem] border-l border-line pl-[0.9rem] min-[680px]:flex">
+            <span class="hidden min-[1024px]:block">
+              <ThemeToggle />
+            </span>
             <LangSwitcher compact />
           </span>
         </nav>

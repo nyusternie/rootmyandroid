@@ -11,18 +11,18 @@ const home = {
   // SoftwareApplication JSON-LD description (mirrors the visible copy).
   schemaAppDescription:
     "Release your Android's full power: a free in-browser device scan with a rooting plan, the Rootz power-user toolkit, and Guardian Angel parental device management.",
-  heroH1Before: 'Root My Android — release your ',
-  heroH1Highlight: 'FULL',
-  heroH1After: ' power.',
+  heroH1Before: 'Why Root Your Android? ',
+  heroH1Highlight: 'The Benefits!',
+  heroH1After: '',
   heroLede:
     'Rooting your Android phone unlocks the control the manufacturer kept for itself. Scan your device right in your browser — private, read-only, nothing leaves your computer — follow a rooting plan matched to your exact model, then put that power to work with our two apps: ',
   heroLedeAnd: ' and ',
   heroLedeEnd: '.',
-  heroScanCta: 'SCAN NOW',
+  heroScanCta: 'Scan Your Device — FREE!',
   heroMeetRootz: 'Meet Rootz',
-  heroBrowseGuides: 'Browse the guides',
+  heroWhyRoot: 'Why Root? — Learn the BENEFITS!',
   heroImgAlt:
-    'Illustration of the SU superhero — the green Android robot mascot of Root My Android, wearing a red cape and a yellow SU shield',
+    'Illustration of the SU superhero — the green Android robot mascot of Root My Android in a red cape and yellow SU shield, holding aloft a glowing Android phone with a green scan beam sweeping its screen',
   heroLedeMobile:
     'Rooting your Android unlocks the control the manufacturer kept for itself. Install the app and scan your phone right on it — private, read-only — then follow a rooting plan matched to your exact model and put that power to work with Rootz and Guardian Angel.',
   heroAppCta: 'Download the app',

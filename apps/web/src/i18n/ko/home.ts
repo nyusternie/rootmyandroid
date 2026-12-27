@@ -7,18 +7,18 @@ const home: typeof en = {
     'Android의 모든 잠재력을 발휘하세요 — 브라우저 내 무료 루팅 스캔, Rootz 파워 유저 툴킷, 그리고 Guardian Angel 자녀 보호 기능: 사용 통계, 광고 차단, 앱 및 메시지 모니터링 등.',
   schemaAppDescription:
     'Android의 모든 잠재력을 발휘하세요: 루팅 계획을 제공하는 브라우저 내 무료 기기 스캔, Rootz 파워 유저 툴킷, Guardian Angel 자녀 기기 관리.',
-  heroH1Before: 'Root My Android — 당신의 ',
-  heroH1Highlight: '모든',
-  heroH1After: ' 잠재력을 발휘하세요.',
+  heroH1Before: '왜 안드로이드를 루팅하나요? ',
+  heroH1Highlight: '그 혜택!',
+  heroH1After: '',
   heroLede:
     'Android 폰을 루팅하면 제조사가 가져갔던 제어권을 되찾을 수 있습니다. 브라우저에서 바로 기기를 스캔하세요 — 비공개, 읽기 전용, 데이터는 컴퓨터를 떠나지 않습니다 — 정확한 기종에 맞는 루팅 계획을 따라가고, 그 힘을 두 가지 앱으로 활용하세요: ',
   heroLedeAnd: ' 및 ',
   heroLedeEnd: '.',
-  heroScanCta: '지금 스캔',
+  heroScanCta: '기기를 스캔하세요 — 무료!',
   heroMeetRootz: 'Rootz 살펴보기',
-  heroBrowseGuides: '가이드 둘러보기',
+  heroWhyRoot: '왜 루팅인가? — 혜택을 확인하세요!',
   heroImgAlt:
-    'SU 슈퍼히어로 일러스트 — Root My Android의 초록색 Android 로봇 마스코트, 빨간 망토와 노란 SU 방패를 착용',
+    'SU 슈퍼히어로 일러스트 — 빨간 망토와 노란 SU 방패를 갖춘 Root My Android의 초록색 안드로이드 로봇 마스코트가 초록 스캔 광선이 번뜩이는 안드로이드 폰을 들어 올리는 모습',
   heroLedeMobile:
     '안드로이드 루팅은 제조사가 자신에게 남겨둔 제어권을 해방합니다. 앱을 설치하고 폰에서 바로 스캔하세요 — 프라이빗, 읽기 전용 — 그리고 정확한 기기 모델에 맞는 루팅 플랜을 따라 Rootz와 Guardian Angel로 그 힘을 활용하세요.',
   heroAppCta: '앱 다운로드',

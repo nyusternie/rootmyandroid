@@ -7,17 +7,18 @@ const home: typeof en = {
     '释放你的 Android 全部潜能——浏览器内免费 root 扫描、Rootz 高级用户工具箱，以及 Guardian Angel 家长管控：使用统计、广告拦截、应用与消息监控等。',
   schemaAppDescription:
     '释放你的 Android 全部潜能：浏览器内免费设备扫描并提供 root 方案、Rootz 高级用户工具箱，以及 Guardian Angel 家长设备管理。',
-  heroH1Before: 'Root My Android —— 释放你的',
-  heroH1Highlight: '全部',
-  heroH1After: '潜能。',
+  heroH1Before: '为什么要 Root 你的安卓设备？',
+  heroH1Highlight: '好处！',
+  heroH1After: '',
   heroLede:
     '对 Android 手机进行 root，可以夺回厂商留給自己的控制权。直接在浏览器中扫描你的设备——私密、只读、数据不离开你的电脑——获得与你具体机型匹配的 root 方案，然后用我们的两款应用把这份力量用起来：',
   heroLedeAnd: ' 和 ',
   heroLedeEnd: '。',
-  heroScanCta: '立即扫描',
+  heroScanCta: '扫描您的设备 — 免费！',
   heroMeetRootz: '了解 Rootz',
-  heroBrowseGuides: '浏览指南',
-  heroImgAlt: 'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌',
+  heroWhyRoot: '为什么 Root？— 了解好处！',
+  heroImgAlt:
+    'SU 超级英雄插画——Root My Android 的绿色 Android 机器人吉祥物，身披红色斗篷、佩戴黄色 SU 盾牌，高举一部屏幕上闪烁绿色扫描光束的安卓手机',
   heroLedeMobile:
     '给 Android 获取 root 权限，解锁厂商为自己保留的控制权。安装应用，直接在手机上扫描——私密、只读——然后按照与你的确切机型匹配的 root 方案，用 Rootz 和 Guardian Angel 释放这份掌控力。',
   heroAppCta: '下载应用',

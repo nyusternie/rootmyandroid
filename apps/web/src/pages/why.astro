@@ -60,7 +60,7 @@ const faqSchema = {
   <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
     <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
       <div>
-        <h1>Why root your Android? <span class="hl text-accent">The benefits.</span></h1>
+        <h1>Why Root Your Android? <span class="hl text-accent">The Benefits!</span></h1>
         <p class="lede">
           Your phone ships with limits you never agreed to: apps you cannot
           uninstall, ads in everything, backups that skip what matters, and
@@ -68,8 +68,13 @@ const faqSchema = {
           removes those limits — here is exactly what you gain.
         </p>
         <div class="row mt-7">
-          <a class="btn btn-primary" href="/scan">Scan your device — free</a>
-          <a class="btn" href="/rooting">How rooting works</a>
+          {/* Owner copy orders 2026-12-27 (the pre-overhaul hero polish):
+              "Scan Your Device — FREE!" and the secondary button relabeled
+              "Why Root? — Learn the BENEFITS!" pointing at /why (the page
+              this hero lives on — the overhaul moves it wherever the owner
+              wants; the /rooting page keeps its own nav surfaces). */}
+          <a class="btn btn-primary" href="/scan">Scan Your Device — FREE!</a>
+          <a class="btn" href="/why">Why Root? — Learn the BENEFITS!</a>
         </div>
       </div>
       <div class="hero-art">

@@ -60,12 +60,16 @@ const faqSchema = {
         </p>
         <div class="row mt-7">
           <a class="btn btn-primary" href={lp(locale, '/rootz')}>{d.home.heroMeetRootz}</a>
-          <a class="btn" href={lp(locale, '/guides')}>{d.home.heroBrowseGuides}</a>
+          {/* The benefits button (owner order 2026-12-27): “Why Root? —
+              Learn the BENEFITS!” → /why — the page the owner is about to
+              overhaul. ROOTZ-FIRST law intact: Meet Rootz stays the
+              primary of the row. */}
+          <a class="btn" href={lp(locale, '/why')}>{d.home.heroWhyRoot}</a>
         </div>
       </div>
       <div class="hero-art">
         <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
-          src="https://media.rootmyandroid.com/img/hero-su.webp"
+          src="https://media.rootmyandroid.com/img/hero-scan.webp"
           alt={d.home.heroImgAlt}
           width="880"
           height="880"
