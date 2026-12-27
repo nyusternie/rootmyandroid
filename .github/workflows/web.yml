@@ -21,7 +21,7 @@ on:
     # re-import push would sit undeployed the same way). Docs stay silent:
     # root *.md, .agents skills, per-app READMEs, rootz/rootzd docs trees,
     # F-Droid metadata, tools md, docs/**, LICENSE, the workflow files.
-    paths-ignore: ['*.md', '.agents/**/*.md', 'apps/*/README.md', 'apps/android/metadata/**', 'apps/rootzd/docs/**', 'apps/rootz/docs/**', 'tools/**/*.md', 'docs/**', 'LICENSE', '.github/workflows/web.yml', '.github/workflows/rootzd.yml']
+    paths-ignore: ['*.md', '.agents/**/*.md', 'apps/*/README.md', 'apps/android/metadata/**', 'apps/rootzd/docs/**', 'apps/rootz/docs/**', 'tools/**/*.md', 'docs/**', 'LICENSE', '.github/workflows/web.yml', '.github/workflows/rootzd.yml', '.github/workflows/android.yml', '.github/workflows/android-preview.yml', 'fastlane/**']
   # Repo is PUBLIC and runs on a self-hosted runner: restrict PR runs to PRs
   # targeting master, and require maintainer approval for outside contributors
   # (set in repo Actions settings) so forks cannot execute arbitrary code on
