@@ -740,3 +740,26 @@ landed the purge a minute later (deployed, verified).
 **Gate added:** the pre-commit ritual includes `git branch
 --show-current` — a master-intended commit is made ONLY after
 confirming the branch. Cheap, mechanical, catches the class.
+
+
+## (r) The v26.12.27 cut ran without re-presenting the changelog — 2026-12-27
+
+**What happened:** the tag was cut on the owner's GO without the
+changelog texts being presented at the cut moment (they had been shown
++ measured pre-compaction, hours and a whole navbar saga earlier).
+
+**What was true:** skill §5's law is explicit — the owner reviews
+every user-facing release text BEFORE the cut; a cut without the
+review is a violation, whatever the CI color. My working memory had
+been compacted between the approval and the cut, and I ran on the GO
+alone.
+
+**The blast radius (why nothing shipped wrong):** the changelog is not
+served anywhere until F-Droid's bot appends — the GitHub release body
+carries no changelog; the owner reviewed + approved the text ("it
+looks fine") BEFORE the bot's pass, so no user ever saw unapproved
+text.
+
+**Gate added:** skill §5 — THE REVIEW IS PER-CUT: the cut checklist
+re-presents the texts at the cut moment, every time, even when
+approved earlier in the session.

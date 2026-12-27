@@ -156,3 +156,13 @@ Base.astro header hunk).
   measured) ship with the append.
 - **redfin state:** build `f2db321e…` installed + owner-signed-off
   ("IT'S PERFECT!"); the release APKs above are the same content.
+
+- **THE CHANGELOG CLOSURE (owner, 2026-12-27 session end):** the
+  texts were NOT re-presented at the cut moment — a skill-§5 violation
+  (VIOLATIONS (r)); the owner reviewed + approved them post-cut ("it
+  looks fine"), BEFORE any user-facing surface served the text (the
+  bot had not appended). The gate: the review is PER-CUT — the cut
+  checklist re-presents the texts, always. The changelog ships as
+  approved: Added (the four languages + follows-the-phone) / Improved
+  (the GURU chip decimals + the balance refresh) — the UI overhaul
+  deliberately unlisted (the owner's call, no amendment requested).

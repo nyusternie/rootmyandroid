@@ -994,7 +994,15 @@ MR). The navbar square-pill saga is CLOSED: the mount-frozen pill
 (shape+bg frozen at mount, opacity-only state toggles, the icon an
 always-visible sibling layer); the lesson = measure the reported
 defect's pixels BEFORE theorizing. Full record:
-docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6.**
+docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6.
+THE CHANGELOG: approved by the owner post-cut, before the bot's
+append (the missed pre-cut re-presentation = VIOLATIONS (r); the
+per-cut review gate now rides skill §5). The text ships as approved —
+the UI overhaul deliberately unlisted. NEXT SESSION'S QUEUE: the
+F-Droid bot append → index tripwire (check-fdroid-public.mjs), the
+2027-01-07 analytics re-read, Rootz pass 2, the local-currency
+ruling (FX source + currency list — still owed by the owner), the
+EOL/media/device-page blocked items.**
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the

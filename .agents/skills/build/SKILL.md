@@ -164,6 +164,15 @@ the changelog rendered with single words orphaned mid-sentence)
   is cut. No silent shipping — the owner never again learns what was
   written from a live store page. A cut made without this review is a
   violation.
+- **THE REVIEW IS PER-CUT (incident gate 2026-12-27, the v26.12.27
+  cut):** re-present the changelog texts at the CUT MOMENT even when
+  they were approved earlier in the same session — hours of intervening
+  work (and agent compaction) stand between an earlier approval and
+  the tag. The v26.12.27 cut ran on the GO without re-presenting (the
+  texts had been shown pre-compaction) = a logged violation; the owner
+  reviewed + approved post-cut, BEFORE any user-facing surface served
+  the text (the F-Droid bot had not yet appended). Never again: the
+  cut checklist INCLUDES the re-presentation, always.
 - **THE RELEASE-CUT SIGN-OFF (owner law 2026-12-27):** NO version is
   bumped, NO tag is cut, NO GitHub release is published, NO F-Droid
   delivery happens without the owner's explicit GO in the same
