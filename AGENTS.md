@@ -570,9 +570,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
   only a 500-char FILE cap, checked 2026-12-26) — every line
   measured, over-cap = split into two bullets, never wrapped;
   `wc -m` the file against the 500 budget before the cut;
-  (4) THE OWNER REVIEWS EVERY user-facing release text (changelogs ×
-  locales, release name/body, store-listing edits) IN CHAT BEFORE
-  THE TAG — a cut without that review is a violation.
+  (4) **THE RELEASE-CUT SIGN-OFF (owner law 2026-12-27, extends the
+  12-26 text gate):** NO version bump, NO tag cut, NO GitHub
+  release, NO F-Droid delivery without the owner's explicit GO in
+  the same session — the review package = the changelogs × locales
+  WITH line measurements, the release name/body, the changes the
+  release carries, and the asset list. The tag triggers everything
+  downstream (bot append → buildserver → index), so the tag IS the
+  gated act. A cut without the sign-off is a violation.
 - Device smoke pipeline: CI assets → the phone fetches the GitHub
   release URL directly (its own HTTPS is fast) → USB adb push
   (sha256 at every hop). After a reboot the phone sits at a secure

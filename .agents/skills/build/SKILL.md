@@ -145,6 +145,15 @@ the changelog rendered with single words orphaned mid-sentence)
   is cut. No silent shipping — the owner never again learns what was
   written from a live store page. A cut made without this review is a
   violation.
+- **THE RELEASE-CUT SIGN-OFF (owner law 2026-12-27):** NO version is
+  bumped, NO tag is cut, NO GitHub release is published, NO F-Droid
+  delivery happens without the owner's explicit GO in the same
+  session. The review package = the changelogs × locales WITH the
+  line-length measurements, the release name + body, the changes the
+  release carries, and the asset list. The tag is the single act that
+  triggers everything downstream (the bot appends it, CI builds it,
+  stores serve it) — so the tag is the gated act. A cut made without
+  the sign-off is a VIOLATION, whatever the CI color.
 - **THE CHANGELOG FORMAT = the labeled-bullet form (ruled by owner
   comparison with the industry standard, 2026-12-26):** category
   headers `Added:` / `Improved:` / `Fixed:` on their own lines, then
