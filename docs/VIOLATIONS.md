@@ -820,3 +820,22 @@ caught a junk response edge-cached immutable — the fresh-URL rename
 (hero-scan.webp) is the immediate fix; the purge needs a
 purge-capable token (rootmyandroid.env's token FAILED purge auth —
 PRODUCTION.md's "the token has it" is stale for that env).
+
+
+## (u) Gates from the repo root — 2026-12-27 (caught in-command, no harm)
+
+**What happened:** after the bash tool reset cwd between calls, an
+`astro check` AND an `astro build` ran from the REPO ROOT: the check
+type-checked the ROOT project (apps/android/node_modules' astro copy —
+phantom errors), and the build reported "0 pages built" while WRITING
+`dist/` + `.astro/` junk at the repo root. Both caught the same
+command (the wrong directory line + the 0-page count), junk removed,
+rerun chained from apps/web — but a trusted root-run "0 errors" would
+have been a FALSE PASS on the real apps/web tree.
+
+**Gate added:** every apps/web gate command chains the cd INSIDE the
+single command — `cd /Workspace/hos/rootmyandroid/apps/web && npx
+astro check …` — because the harness resets cwd between tool calls. A
+gate output that names a directory other than apps/web, or a build
+that reports 0 pages, is a WRONG-ROOT run: never read its result as a
+gate.

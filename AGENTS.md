@@ -120,7 +120,12 @@ After ANY infrastructure move, verify the served artifact's cert.
   workflow config) the push MUST trigger nothing; a started run means the
   filter is wrong: cancel it, fix it, do not poll it.
 - Before any android dispatch: check the runner box is calm (two runner
-  services share hardware; a PR merge IS a push — wait for its run).
+  services share hardware; a PR merge IS a push — wait for its run). A cwd law
+  (VIOLATIONS (u), 2026-12-27): every apps/web gate command chains
+  `cd …/apps/web &&` INSIDE the single command — the harness resets
+  cwd between tool calls, and a gate run from the repo root reads the
+  ROOT project (a false pass/fail either way; a root `astro build`
+  also writes dist/ + .astro/ junk at the repo root).
 
 **Runner topology (owner ruling 2026-12-18):**
 - WEB lane → `[self-hosted, webhost]` = the local-VM `apecsdev-runner`
