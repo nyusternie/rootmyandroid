@@ -654,7 +654,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   acceptance.
 - **Community reviews** (other apps' MRs): the procedure lives at Droid
   Skills — https://droidskills.dev/fdroid-review/SKILL.md + /fdroid-review-
-  tools/SKILL.md (fetch before every review; also over MCP). Five
+  tools/SKILL.md (fetch before every review; also over MCP). Six
   non-negotiables: (1) pool = review-requested + fewest notes, no
   non-maintainer comments; (2) INTERNET apps get a PCAPdroid capture
   started BEFORE first open, and "no matches" is written only once the
@@ -672,7 +672,9 @@ order, footer column, downloads cards. New surfaces obey the same law.
   reviewing that exact wording FIRST and saying yes (owner order
   2026-12-27; the rule lives in the skill as "Negative statements need
   the owner's word", live 2026-12-27).
-  Round ledger (full round detail: docs/AGENTS-ARCHIVE-2026-12-26.md):
+  Round ledger (round detail: docs/AGENTS-ARCHIVE-2026-12-26.md for
+  2026-11-21 → 2026-12-18; docs/ROUNDS-2026-12-27-tiwee-and-ccc.md for
+  2026-12-27):
   !53737 Counting Edge 4324021185 (merged 2026-11-25); !58486 ours,
   test-request 4390431010 (merged 2026-12-03; live 2026-12-07); !57505
   DropSauce 4343511730; !59902 Sikka 4390351902; !60386 Misty Cube
@@ -686,6 +688,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
   download button sat in the talk detail's bottom row; the 19.7 MB audio
   download completed and played offline, and the posted note was corrected
   in place).
+  Droid Skills delivery state (2026-12-27): the negative-statement rule is
+  live (skill commit 07b6bcf, CI green, body byte-verified); that repo's
+  workflow now lists doc paths explicitly instead of '**.md' — its skill
+  bodies ARE the product, so skill .md gates and deploys; the
+  apecsdev-ds runner was re-registered (stale server-deleted registration)
+  and the deploy run 52156244145 is green. PENDING: the capture-filter
+  correction (docs/HANDOFF-2026-12-18-droidskills-capture-filter.md) is
+  filed but not applied to the skill.
 - F-Droid index state at compression: live index serves 26.12.19;
   upstream metadata carries through 26.12.24 (CurrentVersion 26.12.24);
   v26.12.25 awaits the bot append.

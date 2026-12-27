@@ -93,3 +93,11 @@ Nothing in this repo changes: the local suite is retired and the skill page
 is the standing source (`AGENTS.md`, "Community reviews"). This handoff is
 the record of the correction; the dated item makes the page self-describing
 for the next reviewer.
+
+**Status 2026-12-27:** not yet applied. The skill gained the
+"Negative statements need the owner's word" section that day (commit
+`07b6bcf`), and that same commit fixed the delivery path: the workflow's
+`paths-ignore` listed `'**.md'`, which would have made a skill-only push
+deploy nothing even though the skill bodies are the product — doc paths are
+now listed explicitly, so these two edits will deploy on any skill-only
+push. The edits still need the owner's go.
