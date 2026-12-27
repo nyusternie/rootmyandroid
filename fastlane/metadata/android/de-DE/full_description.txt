@@ -1,0 +1,36 @@
+Jedes Android verdient einen Umhang — lerne, seine VOLLE Kraft freizugeben.
+
+Die meisten „Root-Checker"-Apps raten. Diese zeigt die Beweise, erklärt sie und verlinkt die Anleitungen für den Rest des Wegs.
+
+Sie liest den echten Zustand deines Geräts direkt aus dem System, bewertet, was sie findet, und zeigt die rohen Eigenschaften hinter jeder Zeile. Kostenlos, ohne Konto.
+
+FUNKTIONEN
+
+■ Gerätescan
+Ein einziger Fingertipp sammelt die echten Eigenschaften deines Geräts (Build-Fingerprint, Bootloader- und Verifizierungsstatus, SELinux-Modus und mehr — aus dem System gelesen) plus die Root-Fakten: wo <b>su</b> existiert und welche Root-Verwaltungs-Pakete installiert sind. Die Regel-Engine bewertet Bootloader-Status, Root und Integrität — und zeigt die rohen Beweise hinter jeder Zeile. Werte, die dein Gerät nicht meldet, erscheinen als „unbekannt" — die App rät nie. Jede gelesene Eigenschaft ist durchsuchbar gelistet.
+
+■ Backup-Audit
+Ein zweiter Nur-Lese-Audit liest aus dem Betriebssystem, ob jede installierte App ihre Daten in Androids Auto-Backup erlaubt — und zeigt, wie viel deiner Backup-Menge teilnimmt, Ausschlüsse aufgelistet. Eine Backup-Cloud, die Messenger oder Authenticator still überspringt, ist die klassische Datenverlust-Überraschung; das macht sie sichtbar, bevor du sie brauchst.
+
+■ Verschlüsselte Backups
+Speichere einen Snapshot auf deinem Konto, auf dem Gerät mit AES-256-GCM verschlüsselt; der Schlüssel lebt im Android Keystore und verlässt ihn nie — der Server empfängt nur Chiffrentext. Verlierst du den Schlüssel, ist das Backup weg: Wir können es nicht lesen oder wiederherstellen.
+
+■ Gerätesteuerung
+Ein ganzer Hub jenseits des Scans: jede installierte App mit echten Größen (Root-Tier), Netzwerksteuerung pro App — eine Firewall, die auf gerooteten Telefonen Neustarts übersteht, oder ein lokales VPN-Tier ohne Root — ein Tracker-Scan gegen die öffentliche Exodus-Privacy-Datenbank, Cache-seitige Bereinigung, Restdaten deinstallierter Apps, Privatsphäre-Automatisierung (Funk aus bei Sperre, an beim Entsperren), ein Komponenten-Browser und ein Nur-Lese-Datei-Explorer mit vollen Datei-Fakten mit Root.
+
+■ Gerätekopplung per QR
+Scanne einen Kopplungscode mit der Kamera; er wird auf diesem Telefon gespeichert, gelistet und ist jederzeit entfernbar. Das Dekodieren läuft lokal mit der Apache-lizenzierten ZXing-Bibliothek — das Kamerabild verlässt das Gerät nie.
+
+■ Werkzeuge
+Schnelle Lektüren ohne Terminal: Akku, Speicher und Links zu den Rooting-, Bootloader- und Logcat-Anleitungen.
+
+■ Dein Konto, deine Regeln
+Ein Konto ist eine Nummer, sonst nichts — keine E-Mail, kein Name, keine Tracking-Identität. Erstelle eines in der App, synce ein Audit oder speichere ein Backup. Alles andere läuft komplett offline.
+
+FÜR SICHERHEIT GESTALTET
+
+Der Scanner ist strikt Nur-Lese: Er flasht nie, schreibt nie, fordert nie Root für sich (der <b>su</b>-Check ist eine PATH-Suche, keine Ausführung) und fasst nie die Daten anderer Apps an. Keine Werbung, kein Tracking-SDK irgendeiner Art. Absturzberichte und anonyme Nutzungsstatistiken sind rein optional und standardmäßig AUS, enthalten nie Kontonummern, Gerätekennungen oder personenbezogene Daten und sind jederzeit abschaltbar. Das einzige Netzwerkziel ist rootmyandroid.com — und nur bei einem Synchronisierungs- oder Backup-Klick, oder, mit Telemetrie, für die anonymen Berichte.
+
+Kostenlos und Open Source (MIT). Jeder Build ist dieselbe App — erstelle ein Konto in der App und dein echter GURU-Saldo und deine Plan-Zeit erscheinen dort. Der Kauf läuft im Web unter https://rootmyandroid.com/account — keine In-App-Abrechnung, keine Store-Abrechnung, keine gespeicherte Karte.
+
+Hinweis zur Anti-Funktion (NonFreeNet): Die App spricht mit https://rootmyandroid.com/v1 für optionale cloudbasierte Dienste: Konto-Sync und Backup-Speicher. Die Cloud-Dienste sind NICHT freie Software (FOSS) und können nicht aus der App heraus selbst gehostet werden; Scan, Audit, Kopplung und Werkzeuge funktionieren ohne sie.

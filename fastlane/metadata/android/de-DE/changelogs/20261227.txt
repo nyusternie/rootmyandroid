@@ -1,0 +1,4 @@
+Neu:
+- Die App spricht jetzt vier neue Sprachen
+- Deutsch, Koreanisch, Russisch und Chinesisch
+- Die App folgt der Sprache deines Telefons

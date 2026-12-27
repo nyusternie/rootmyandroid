@@ -9,8 +9,12 @@
 
 import { backMarkFor, chevronFor, dirMarkFor, initI18n, interpolate, resolveLocale, setI18nLocaleForTests, t } from '../i18n';
 import { ar } from '../i18n/ar';
+import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { es } from '../i18n/es';
+import { ko } from '../i18n/ko';
+import { ru } from '../i18n/ru';
+import { zh } from '../i18n/zh';
 import { planCatalog } from '../shared';
 
 describe('resolveLocale', () => {
@@ -18,7 +22,12 @@ describe('resolveLocale', () => {
     expect(resolveLocale('es-ES')).toBe('es'); // registered 2026-12-21 evening
     expect(resolveLocale('es_MX')).toBe('es');
     expect(resolveLocale('en-US')).toBe('en');
-    expect(resolveLocale('de-DE')).toBe('en'); // 'de' not registered yet — English until it lands
+    expect(resolveLocale('de-DE')).toBe('de'); // registered 2026-12-26 — the platform-consistency wave
+    expect(resolveLocale('ko-KR')).toBe('ko');
+    expect(resolveLocale('ru-RU')).toBe('ru');
+    expect(resolveLocale('zh-CN')).toBe('zh');
+    expect(resolveLocale('zh_TW')).toBe('zh');
+    expect(resolveLocale('xx-YY')).toBe('en'); // still unknown — English
   });
 
   it('falls back to English for unknown, empty and undefined identifiers', () => {
@@ -96,10 +105,26 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
   it('ar: key-complete against en (the typeof gate, re-proven at runtime)', () => {
     expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort());
   });
+  it('de: key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(de).sort()).toEqual(Object.keys(en).sort());
+  });
+  it('ko: key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(ko).sort()).toEqual(Object.keys(en).sort());
+  });
+  it('ru: key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(ru).sort()).toEqual(Object.keys(en).sort());
+  });
+  it('zh: key-complete against en (the typeof gate, re-proven at runtime)', () => {
+    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
+  });
 
   it.each([
     ['es', es],
     ['ar', ar],
+    ['de', de],
+    ['ko', ko],
+    ['ru', ru],
+    ['zh', zh],
   ])('%s: every key a non-empty string, every token a word token', (_name, dict) => {
     for (const [, v] of Object.entries(dict)) {
       expect(typeof v).toBe('string');
@@ -113,6 +138,10 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
   it.each([
     ['es', es],
     ['ar', ar],
+    ['de', de],
+    ['ko', ko],
+    ['ru', ru],
+    ['zh', zh],
   ])('%s: every en token set survives verbatim (interpolation parity)', (_name, dict) => {
     const tok = (s: string) => (s.match(/\{(\w+)\}/g) ?? []).sort().join(',');
     for (const [k, v] of Object.entries(en)) {
@@ -132,6 +161,34 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
     expect(t('update_scanner_pre_warn')).toContain('التثبيت على أي حال');
     expect(t('acc_guru_spent')).toContain('Sage وThe Elder (1.00 GURU = $1.00)');
     expect(t('backups_meta_expiry')).toContain('احتفظ بها للأبد مع Guardian PRO');
+  });
+
+  it('carries the copy laws (spot-pins, German arm)', () => {
+    setI18nLocaleForTests('de');
+    expect(t('update_scanner_pre_warn')).toContain('Trotzdem installieren');
+    expect(t('acc_guru_spent')).toContain('Sage & The Elder (1.00 GURU = $1.00)');
+    expect(t('backups_meta_expiry')).toContain('Guardian PRO');
+  });
+
+  it('carries the copy laws (spot-pins, Korean arm)', () => {
+    setI18nLocaleForTests('ko');
+    expect(t('update_scanner_pre_warn')).toContain('그래도 설치');
+    expect(t('acc_guru_spent')).toContain('Sage & The Elder (1.00 GURU = $1.00)');
+    expect(t('backups_meta_expiry')).toContain('Guardian PRO');
+  });
+
+  it('carries the copy laws (spot-pins, Russian arm)', () => {
+    setI18nLocaleForTests('ru');
+    expect(t('update_scanner_pre_warn')).toContain('Всё равно установить');
+    expect(t('acc_guru_spent')).toContain('Sage и The Elder (1.00 GURU = $1.00)');
+    expect(t('backups_meta_expiry')).toContain('Guardian PRO');
+  });
+
+  it('carries the copy laws (spot-pins, Chinese arm)', () => {
+    setI18nLocaleForTests('zh');
+    expect(t('update_scanner_pre_warn')).toContain('仍要安装');
+    expect(t('acc_guru_spent')).toContain('Sage 与 The Elder（1.00 GURU = $1.00）');
+    expect(t('backups_meta_expiry')).toContain('Guardian PRO');
   });
 
   it('keeps the money law under every locale: plan prices stay USD with explicit decimals', () => {
