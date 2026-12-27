@@ -1066,7 +1066,40 @@ EOL/media/device-page blocked items.**
   safe 0.611, the web/iOS 0.781 of the 0.80 — the owner's "could be a
   bit larger" re-cut; the bbox metric was replaced by the silhouette
   max radius). Follow-up: the admin app's favicon mirrors the web
-  icon.svg (their lane).
+  icon.svg (their lane). **BOTH icon cuts are ON THE PIXEL 5** (the
+  build_only dispatches d51fe1e1 → a751911f; v2 measured on-device:
+  +16.5% robot width, 0 ghost bg pixels — owner verdict "FLAWLESS!").
+
+- **THE WEB HEADER/FOOTER + LANDING WAVE (2026-12-27 evening, all
+  live):** the megamenu (zero-JS checkbox slide, the root cause = the
+  `.site-header .container` selector catching the panel's inner
+  container — now `>`; Tailwind v4 animates the `translate` PROPERTY,
+  never `transform`); the Explore button (navExplore ×7, inline-flex —
+  the .btn class has NO flex of its own); the footer watermark = the
+  official favicon /icon.svg at 22rem/0.1; /about LIVE (the Exodus
+  AGPL credit moved there); featured socials; the REAL 3-mode theme
+  (light|dark|system prefs + labels ×7 on the footer toggle); the
+  header LangSwitcher flag-only. THE LANDING PAGE: the H1 "Why Root
+  Your Android? The Benefits!" ×7, "Scan Your Device — FREE!",
+  "Why Root? — Learn the Benefits!" → /why, DOWNLOADS GALLERY replaces
+  Meet Rootz (the data: /downloads 864 pv vs /rootz 24), the NEW hero
+  art /img/hero-scan.webp (the guru-hero family, the media account).
+  THE KERNELS PAGE: both cards at v26.12.27 per the admin handoff
+  (redfin + the NEW crosshatch; all 4 shas live-verified byte-exact;
+  the module package + fail-open contract; /downloads gains the row
+  free). Full record:
+  docs/HANDOFF-2026-12-27-WEB-HEADER-FOOTER-LANDING-WAVE.md.
+  **STANDING LAWS born here: GATES RUN BARE, NEVER PIPED
+  (VIOLATIONS (s)); the media-deploy env extraction = sed off the
+  `export ` prefixes + quotes, and VERIFY the account in the deploy
+  output (a tokenless run silently rode the workstation's own OAuth
+  onto the WRONG account).**
+
+- **THE /terminal FRONT (owner: "MUST GET INTO THIS ASAP" — direction
+  PENDING):** #3 traffic (342 pv) + #1 engagement (324 s dwell); the
+  known gaps = the manual device_id (no list endpoint — an API-lane
+  ask) + the Rootz-plan 402. Lanes offered: the device list, the
+  first-time path, or the owner's own call.
 
 - **The media lane's 2026-12-27:** the hero art (`/img/hero-scan.webp`)
   + the EOL section art (`/img/eol-hero.webp`, the owner-picked eol-3 —

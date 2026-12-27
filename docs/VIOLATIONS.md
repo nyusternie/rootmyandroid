@@ -800,3 +800,23 @@ during the test survives only as a copy.
 the state the review produced (app + data) so the owner can inspect it; an
 uninstall is a rule-6 act requiring the same-turn confirmation, exactly
 like our own packages.
+
+
+## (t) The tokenless media deploy — 2026-12-27
+
+**What happened:** three wrangler deploys ran with NO token — the env
+file's lines carry `export ` prefixes, my `grep '^CLOUDFLARE…='`
+matched nothing, and wrangler silently fell back to the WORKSTATION'S
+OWN OAuth (the HöS account): a junk worker named rootmyandroid-media
+was created on the wrong account (deleted same hour) while the real
+media project sat untouched, serving stale.
+
+**Gate added:** the sanctioned env extraction is
+`sed -n "s/^export //;s/\"//g;p" <envfile> | grep -E '^(CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID)='`
+— and the deploy output's ACCOUNT LINE is read before anything is
+declared shipped (wrangler prints the account in use; a wrong-account
+deploy is a violation, not a warning). Also: the first hero URL
+caught a junk response edge-cached immutable — the fresh-URL rename
+(hero-scan.webp) is the immediate fix; the purge needs a
+purge-capable token (rootmyandroid.env's token FAILED purge auth —
+PRODUCTION.md's "the token has it" is stale for that env).
