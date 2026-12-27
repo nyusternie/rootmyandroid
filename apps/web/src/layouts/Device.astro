@@ -33,6 +33,7 @@ import { join } from 'node:path'
 import Base from './Base.astro'
 import { deviceStatusLabel } from '../lib/devices.js'
 import RootzUpsell from '../components/RootzUpsell.astro'
+import { hubFor } from '../data/oem-hubs.ts'
 import { kernelFor } from '../data/kernels.ts'
 
 interface Props {
@@ -51,6 +52,14 @@ const title = d.title
 // page's own codename against the tracked index — NEVER the generated
 // frontmatter (TWRP re-syncs die there; the data file is the source).
 const kernel = kernelFor(d.codename)
+// The manufacturer-hub cross-link (the SEO wave, 2026-12-27 admin
+// handoff): every device page points at its OEM hub — the
+// "strongest internal-link move available to us" (837 device pages →
+// their hubs). The fallback hub (budget/whitebox + every other maker)
+// keeps the device's OWN oem in the heading — honest for an HTC or a
+// TECNO alike.
+const oemHub = hubFor(d.oem)
+const oemHubFallback = oemHub.fallback === true
 const description = isTwrpCurrent
   ? `${d.title} (codename ${d.codename}): device facts, custom-recovery support status, ` +
     `downloads, and a free pre-flash device check.`
@@ -196,6 +205,21 @@ const related = [
       </div>
     )}
 
+    {/* Device → manufacturer-hub cross-link (the SEO wave, 2026-12-27
+        admin handoff: every device page gains its hub link). Renders on
+        EVERY device — the big-4 OEM hubs by name, everything else into
+        the manufacturer index (the budget/whitebox hub). */}
+    <div class="panel mb-7 max-w-[44rem]">
+      <h2 class="mt-0 mb-2">More {oemHubFallback ? d.oem : oemHub.name} devices</h2>
+      <p class="muted mb-4 m-0">
+        {oemHubFallback
+          ? 'The full manufacturer index: every maker we catalog — budget, whitebox, and everything else — with the no-portal unlock reality the big sites never document.'
+          : `The ${oemHub.name} hub: the bootloader-unlock policy, the root blockers, every ${oemHub.name} model we catalog — and the free scan.`}
+      </p>
+      <div class="m-0 flex flex-col gap-3 min-[1025px]:flex-row min-[1025px]:items-center">
+        <a class="btn" href={`/manufacturers/${oemHub.slug}/`}>{oemHub.panelCta}</a>
+      </div>
+    </div>
     {
       d.notes && (
         <aside

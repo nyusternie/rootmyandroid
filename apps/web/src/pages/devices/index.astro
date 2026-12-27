@@ -4,6 +4,7 @@
 // collection at build time; nothing is hard-coded.
 import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
+import { OEM_HUBS } from '../../data/oem-hubs.ts'
 
 const devices = await getCollection('devices')
 
@@ -59,6 +60,15 @@ const noTwrpCount = devices.length - currentCount
       check on your device before changing anything. Devices with other support
       statuses will follow. Raw-Markdown alternates for agents: append <code>.md</code> to any device URL.
     </p>
+
+    {/* Manufacturer hubs (the SEO wave, 2026-12-27 admin handoff): the
+        OEM substance pages — the unlock policy, the root blockers, the
+        first-party most-audited chips. One row, all five hubs. */}
+    <div class="mt-4 flex flex-wrap gap-2">
+      {OEM_HUBS.map((h) => (
+        <a class="btn" href={`/manufacturers/${h.slug}/`}>{h.name}</a>
+      ))}
+    </div>
 
     {
       brands.map((brand) => (

@@ -1,0 +1,225 @@
+---
+// src/pages/manufacturers/[oem].astro — the MANUFACTURER HUB pages
+// (the SEO wave, 2026-12-27, admin handoff
+// rootmyandroid-admin/docs/HANDOFF-2026-12-27-web-manufacturer-hubs.md —
+// owner order: "i want to create INDIVIDUAL PAGES FOR EVERY
+// MANUFACTURER — THIS IS PRIMARILY FOR SEO"). Five hubs: Samsung →
+// Xiaomi → Google → Motorola → the budget/whitebox hub, from the live
+// device_audits priority data (the top-4 = 73% of the named rows).
+// THE THIN-CONTENT LAW: every hub carries the OEM bootloader-policy
+// substance block — the unique substance is what makes an aggregation
+// page rank-able; aggregation-only pages get flagged. English-only
+// (NOT in LOCALIZED_ROUTES — joins the localization phases later; the
+// typeof-en parity gate governs when it does). JS-shipping page (the
+// analytics beacon + the support widget ride it — the Gurus CTAs are
+// real; the KAO banner rides it too). Copy laws: shipped facts only —
+// every policy/blocker fact sources from the admin handoff; NO
+// future-tense teases (other devices = the request-your-device CTA on
+// /kernels, never "coming soon", per the NEW-DEVICE ADD LAW); no
+// model-family names; the audit counts in the chips are the
+// FIRST-PARTY trust surface — never round them, never invent them.
+// The og-card art rides the media pipeline as the follow-up (the
+// og-batch pattern); until then the sitewide OG card serves (never a
+// 404ing <img> — the held-hunks law). The manufacturer_hub_view
+// beacon (detail = the oem slug) fires from src/scripts/oem-hub.ts.
+import Base from '../../layouts/Base.astro'
+import RootzUpsell from '../../components/RootzUpsell.astro'
+import { getCollection } from 'astro:content'
+import { OEM_HUBS, oemInHub } from '../../data/oem-hubs.ts'
+
+export function getStaticPaths() {
+  return OEM_HUBS.map((hub) => ({ params: { oem: hub.slug } }))
+}
+
+const { oem } = Astro.params
+const hub = OEM_HUBS.find((h) => h.slug === oem)!
+const isFallback = hub.fallback === true
+
+const all = await getCollection('devices')
+const devices = all
+  .filter((d) => oemInHub(d.data.oem, hub))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title))
+
+// Fallback-hub grouping: one section per manufacturer, keyed on the
+// lowercased frontmatter value (the corpus carries casing variants —
+// 'OnePlus'/'Oneplus', 'TECNO'/'Tecno', 'Motorola'/'motorola',
+// measured 2026-12-27). The DISPLAY variant is the most common
+// spelling in that group — deterministic, honest, no invented branding.
+type Group = { display: string; items: typeof devices }
+const groups: Group[] = []
+{
+  const byKey = new Map<string, Map<string, number>>()
+  for (const d of devices) {
+    const key = d.data.oem.toLowerCase()
+    if (!byKey.has(key)) byKey.set(key, new Map())
+    const counts = byKey.get(key)!
+    counts.set(d.data.oem, (counts.get(d.data.oem) ?? 0) + 1)
+  }
+  for (const d of devices) {
+    const key = d.data.oem.toLowerCase()
+    let g = groups.find((x) => x.display.toLowerCase() === key)
+    if (!g) {
+      const counts = byKey.get(key)!
+      const display = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+      g = { display, items: [] }
+      groups.push(g)
+    }
+    g.items.push(d)
+  }
+  groups.sort((a, b) => a.display.localeCompare(b.display))
+}
+
+const canonical = new URL(`/manufacturers/${hub.slug}/`, Astro.site).href
+
+// ItemList JSON-LD — mirrors the visible device listing exactly
+// (structured data mirrors copy — AGENTS.md).
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: hub.h1,
+  numberOfItems: devices.length,
+  itemListElement: devices.map((d, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: d.data.title,
+    url: new URL(`/device/${d.id}/`, Astro.site).href,
+  })),
+}
+
+// Hub-level guide links (the handoff: "the guides cross-links per OEM
+// where they exist"): the universal procedure + the pre-unlock
+// bootloader check on every hub; the Motorola Edge 60 Fusion guide
+// additionally on the Motorola hub.
+const guides = [
+  { href: '/guide/root-any-android-universal', label: 'How to root any Android phone — the universal procedure' },
+  { href: '/guide/check-bootloader-status', label: 'Check your bootloader status first — the free pre-check' },
+]
+if (hub.slug === 'motorola') {
+  guides.push({
+    href: '/guide/root-motorola-edge-60-fusion',
+    label: 'How to root the Motorola Edge 60 Fusion — our model-specific guide',
+  })
+}
+---
+
+<Base title={hub.title} description={hub.description} banner>
+  <script type="application/ld+json" set:html={JSON.stringify(listSchema)} />
+  <section class="container pt-8 pb-6">
+    <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">{hub.eyebrow}</p>
+    <h1 class="mb-3 max-w-[44rem] text-3xl font-bold">{hub.h1}</h1>
+    <p class="muted max-w-[44rem] text-lg">{hub.lede}</p>
+  </section>
+
+  <section class="container pb-6">
+    <div class="panel max-w-[44rem] border-l-[3px] border-l-accent">
+      <h2 class="mt-0 mb-3">The bootloader-unlock reality for {hub.name}</h2>
+      {hub.policy.map((p) => <p class="muted mb-3 m-0 last:mb-0">{p}</p>)}
+      <h3 class="mt-5 mb-2 text-lg font-bold">What blocks root here</h3>
+      {hub.blockers.map((p) => <p class="muted mb-3 m-0 last:mb-0">{p}</p>)}
+    </div>
+  </section>
+
+  <section class="container pb-6">
+    <div class="panel max-w-[44rem]">
+      <h2 class="mt-0 mb-1">Most audited on our platform</h2>
+      <p class="muted mb-4 m-0">
+        Real first-party numbers: these are the {hub.name === 'Budget & Whitebox' ? 'budget and whitebox' : hub.name}{' '}
+        devices our free scanner has audited most. Not guesses — counts from our own audit table.
+      </p>
+      <ul class="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+        {hub.chips.map((c) => (
+          <li class="flex items-center justify-between gap-3 rounded-lg border border-line bg-raise px-4 py-3">
+            <span class="min-w-0 truncate font-semibold">{c.model}</span>
+            <span class="shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">{c.audits}{' '}audits</span>
+          </li>
+        ))}
+      </ul>
+      {hub.sighted && <p class="muted mt-3 mb-0 m-0">{hub.sighted}</p>}
+    </div>
+  </section>
+
+  <section class="container pb-6">
+    <div class="max-w-[44rem]">
+      <h2 class="mb-1">The guides that apply here</h2>
+      <ul class="m-0 list-none p-0">
+        {guides.map((g) => (
+          <li class="mb-2">
+            <a class="text-primary underline" href={g.href}>{g.label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container pb-6">
+    <div class="max-w-[52rem]">
+      <h2 class="mb-1">
+        {devices.length}{' '}{isFallback ? 'devices across every other maker' : `${hub.name} devices`} — one index
+      </h2>
+      <p class="muted mb-4 m-0 max-w-[44rem]">
+        Every {isFallback ? 'phone and tablet from the manufacturers the big sites skip' : `${hub.name} phone and tablet`}{' '}
+        we catalog, each with its own facts page. {isFallback ? 'Grouped by maker, A to Z.' : ''}
+      </p>
+      {isFallback ? (
+        groups.map((g) => (
+          <div class="mb-7">
+            <h3 class="mb-2 mt-0 text-lg font-bold">{g.display}</h3>
+            <ul class="m-0 grid list-none gap-x-4 gap-y-1 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {g.items.map((d) => (
+                <li class="min-w-0 truncate">
+                  <a class="text-primary hover:underline" href={`/device/${d.id}/`}>{d.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      ) : (
+        <ul class="m-0 grid list-none gap-x-4 gap-y-1 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {devices.map((d) => (
+            <li class="min-w-0 truncate">
+              <a class="text-primary hover:underline" href={`/device/${d.id}/`}>{d.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <section class="container pb-6">
+    <div class="panel max-w-[44rem] border-l-[3px] border-l-accent">
+      <h2 class="mt-0 mb-2">Start here — free</h2>
+      <p class="muted mb-4 m-0">
+        The free scan reads your exact phone — model, bootloader state, the works — before you
+        plan anything. And if we do not cover your device yet, ask: demand is how the kernel
+        lane picks what to build next.
+      </p>
+      <div class="m-0 flex flex-col gap-3 min-[1025px]:flex-row min-[1025px]:items-center">
+        <a class="btn btn-primary" href="/scan">Scan your device — free</a>
+        <a class="btn" href="/kernels">Request your device — kernels</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <RootzUpsell mode="guides" />
+  </div>
+
+  <section class="container pb-10">
+    <div class="max-w-[44rem]">
+      <h2 class="mb-2">Every manufacturer hub</h2>
+      <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+        {OEM_HUBS.filter((h) => h.slug !== hub.slug).map((h) => (
+          <li>
+            <a class="btn" href={`/manufacturers/${h.slug}/`}>{h.name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    import '../../scripts/analytics.ts'
+    import '../../scripts/support.ts'
+    import '../../scripts/oem-hub.ts'
+  </script>
+</Base>
