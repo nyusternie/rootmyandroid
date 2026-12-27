@@ -422,10 +422,16 @@ html[data-theme='light'] {
 
   /* ---------- header / nav ---------- */
   .site-header {
-    @apply sticky top-0 z-10 border-b border-line bg-page/88 backdrop-blur;
+    @apply sticky top-0 z-10 border-b border-line;
+    /* Background moved DOWN to the bar container (owner order
+       2026-12-27, the megamenu): the menu panel must slide down from
+       BEHIND the header bar — the bar therefore owns the page-tint +
+       backdrop-blur (z-20) and masks the panel (z-10) in transit; the
+       panel reads as emerging from under the bar. Same visual bar as
+       before (bg-page/88 + blur), now scoped to the bar itself. */
   }
   .site-header .container {
-    @apply flex h-[4rem] max-w-[60rem] items-center justify-between min-[1024px]:h-[5rem];
+    @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between bg-page/88 backdrop-blur min-[1024px]:h-[5rem];
   }
   .brand {
     @apply flex items-center gap-[0.6rem] text-[1.35rem] font-bold tracking-[-0.01em] text-ink hover:no-underline;
@@ -448,6 +454,61 @@ html[data-theme='light'] {
   .nav a.btn-primary,
   .nav a.btn-primary:hover {
     @apply text-on-accent;
+  }
+
+  /* ---------- site megamenu (owner order 2026-12-27: "a header that
+     drops down a full width panel", customized for desktop / tablet /
+     mobile, with a background pattern like the footer and media-hosted
+     art). Zero-JS mechanics = the KAO-banner checkbox pattern: an
+     sr-only checkbox LIVES INSIDE the panel; the label in the header
+     bar toggles it by id; the :has(input:checked) pseudo flips the
+     slide state. The panel starts fully hidden BEHIND the bar
+     (-translate-y-full, invisible) and slides down to top-full;
+     closing slides it back up into the bar — the bar (z-20, page-tint
+     + blur) masks it in transit, so it reads as emerging from behind
+     the header. ---------- */
+  .site-mega {
+    @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line bg-surface-container-lowest text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[transform,visibility] duration-300 ease-out;
+  }
+  .site-mega:has(input:checked) {
+    @apply visible translate-y-0;
+  }
+  /* The footer-matching background pattern (owner order: "be sure it
+     has a background pattern, similar to the FOOTER"): the same
+     2026-11-11 circuit-roots tile at the same ~9% ink + the soft
+     primary glow the footer wears. Graphics ink only — pointer-events
+     disabled, z -1, behind every text tier. */
+  .site-mega::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='rgba(61,220,132,0.55)' stroke-width='1'%3E%3Cpath d='M-2 34h58l14 14h44'/%3E%3Cpath d='M242 66h-64l-12 12v38'/%3E%3Cpath d='M28 -2v48l16 16v32'/%3E%3Cpath d='M96 202v-44l12-12h32l12-12v-34'/%3E%3Cpath d='M186 202v-32l-14-14h-34'/%3E%3Cpath d='M52 104l22 22v18l10 10'/%3E%3Cpath d='M150 42l12 12h36'/%3E%3Cpath d='M210 148l12 12v26'/%3E%3Cpath d='M44 128c12 8 8 22 16 32 8 9 18 8 24 18'/%3E%3Cpath d='M140 158c8 10 4 20 12 28'/%3E%3Cpath d='M30 96c10 6 6 16 14 24'/%3E%3C/g%3E%3Cg fill='rgba(61,220,132,0.55)'%3E%3Ccircle cx='118' cy='48' r='2.4'/%3E%3Ccircle cx='166' cy='154' r='2.4'/%3E%3Ccircle cx='44' cy='94' r='2.4'/%3E%3Ccircle cx='152' cy='112' r='2.4'/%3E%3Ccircle cx='84' cy='144' r='2.4'/%3E%3Ccircle cx='202' cy='54' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 240px 200px;
+  }
+  .site-mega::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(40rem 10rem at 50% -2rem, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 70%);
+  }
+  /* Column headers + link rows reuse the footer taxonomy's look, scaled
+     up to menu touch targets (the 2026-11-24 dropdown row metrics). */
+  .mega-h {
+    @apply m-0 mb-[0.6rem] text-[0.72rem] uppercase tracking-[0.08em] text-dim;
+  }
+  .mega-row {
+    @apply flex items-center gap-[0.5rem] rounded-[0.4rem] px-[0.6rem] py-[0.5rem] text-[0.95rem] text-dim no-underline transition-[background-color,color] duration-150 hover:bg-inset hover:text-ink;
+  }
+  /* The media-hosted robot card (owner order: "utilize our custom
+     media from media.rootmyandroid.com"): the app-icon render,
+     framed. Desktop only; explicit intrinsic size, no CLS. */
+  .mega-art {
+    @apply hidden min-[1024px]:block;
   }
 
   /* ---------- buttons ---------- */
@@ -1286,14 +1347,20 @@ html[data-theme='light'] {
   .site-footer::after {
     content: '';
     position: absolute;
-    right: -1.5rem;
-    bottom: -1.25rem;
+    right: -0.5rem;
+    bottom: -0.75rem;
     z-index: -1;
     pointer-events: none;
-    width: 22rem;
-    height: 23rem;
+    /* Robot watermark (owner order 2026-12-27: "match the official
+       favicon"): the diamond-SU line-art is RETIRED — the watermark now
+       IS the official favicon, /icon.svg (the app icon's Superman-cape
+       render, transparent background). 10rem ≈ 160px against the
+       favicon's native 128px raster — a 1.25x scale, negligible at
+       watermark strength. */
+    width: 10rem;
+    height: 10rem;
     opacity: 0.6;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%233ddc84' fill-opacity='0.1'%3E%3Cpath d='M6.5 11a5.5 5.5 0 0 1 11 0z'/%3E%3Crect x='6.5' y='12.4' width='11' height='5.4' rx='1.6'/%3E%3Crect x='4.4' y='12.4' width='1.7' height='4.6' rx='0.85'/%3E%3Crect x='17.9' y='12.4' width='1.7' height='4.6' rx='0.85'/%3E%3Crect x='8.6' y='17.9' width='2.4' height='3.4' rx='1.2'/%3E%3Crect x='13' y='17.9' width='2.4' height='3.4' rx='1.2'/%3E%3C/g%3E%3Cpath d='M12 12.6l2.8 2.8-2.8 2.8-2.8-2.8z' fill='%23f7d154' fill-opacity='0.1'/%3E%3Cg stroke='%233ddc84' stroke-opacity='0.12' stroke-width='1.1' stroke-linecap='round' fill='none'%3E%3Cpath d='M9.1 6.2 7.7 4.1'/%3E%3Cpath d='M14.9 6.2l1.4-2.1'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url('/icon.svg');
     background-repeat: no-repeat;
     background-size: contain;
   }
