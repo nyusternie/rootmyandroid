@@ -418,11 +418,18 @@ hazel}.webp.
   (live ×6) and the planned media featured section links it as well.
 - **GURU is CRYPTO-ONLY forever** (r.72 — there has never been a card rail
   on NOWPayments; cards are PayPal). /guru = OPEN TOP-UP: any amount,
-  minimum 1.00 GURU = $1.00, rate 1.00 GURU = $1.00; wire carries integer
-  µGURU strings (amountMicroGuru: $2.50 → '2500000'). NOWPayments is
+  minimum 1.00 GURU = $1.00 USD, rate 1.00 GURU = $1.00 USD; wire carries
+  integer µGURU strings (amountMicroGuru: $2.50 → '2500000'). NOWPayments is
   WHITE-LABEL ONLY — our deposit panel (DepositPanel.astro + deposit.ts),
   never a hosted page. The DASH pair is dead at every price — never re-add
   the chip. relay_parked is CLOSED — do not re-offer.
+  **PEG-FORM LAW (owner order 2026-12-28, final): the peg renders as
+  `1.00 GURU = $1.00 USD` — NEVER parenthesized, ALWAYS explicit USD.
+  We LOCK IN USD for 1.00 GURU; the `USD Value` display (local-currency
+  equivalent) is the UNLOCKED, floatable side — naming the currency in
+  the peg line is what separates the two. Swept site-wide 2026-12-28
+  (app + web copy + test pins); the api lane's own copy (GURU_TAB_NUDGE
+  + the agent prompts) rides docs/HANDOFF-2026-12-28-api-guru-peg-copy.md.**
 - A 502's `detail` renders RAW as server diagnostics, never translated.
 - Crypto on-ramp links (Cash App + Robinhood, honest not-affiliated copy)
   live on /guru.
@@ -477,11 +484,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
 
 ## Plans + pricing economy
 
-- Unit = **GURU**. 1.00 GURU = $1.00 fixed peg, 6 decimals. 1 µGURU = one
+- Unit = **GURU**. 1.00 GURU = $1.00 USD fixed peg, 6 decimals. 1 µGURU = one
   micro-dollar — the ledger stores integer µGURU (never floats, never
   cents, never nano). REST + GraphQL carry balances as decimal strings;
   GraphQL types them **String** (Int caps at $2,147.48). Clients format by
   inserting a decimal point six from the right — never Number().
+  **In-app usage modal = "GURU History"** (owner order 2026-12-28, was
+  "GURU Statement" before it ever shipped — the statement_title i18n key
+  name stays, the visible copy changed across all locales).
 - Charges round UP to whole µGURU: `ceil(nano/1000)` (1 µGURU = 1000 nUSD).
 - **GURU = inference ONLY.** It never buys plan days. Plans are time
   (days) at dollar prices. Never re-merge the two.

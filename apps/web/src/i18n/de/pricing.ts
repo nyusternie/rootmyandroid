@@ -109,7 +109,7 @@ const pricing: typeof en = {
     'Alle Upgrades sind befristet — füge jederzeit Zeit hinzu. Keine automatische Verlängerung, keine hinterlegte Karte.',
     'Guardian-Angel-Nutzer können jederzeit zwischen LITE und PRO wechseln; Rootz PRO läuft über einen 1-Jahres-Term und funktioniert mit oder ohne Guardian-Angel-Plan.',
     'Zahle mit PayPal (Karten) oder Krypto — der Checkout läuft auf der Rootz-, der Guardian-Angel- und der Konto-Seite.',
-    'GURU ist ausschließlich die Inferenz-Einheit: 1.00 GURU = $1.00, Pay-per-Use bei den Gurus — niemals für Plan-Zeit.',
+    'GURU ist ausschließlich die Inferenz-Einheit: 1.00 GURU = $1.00 USD, Pay-per-Use bei den Gurus — niemals für Plan-Zeit.',
     'Die Funktionspakete werden gerade finalisiert — die Palette oben ist das aktuelle Angebot.',
   ],
   refundKicker: 'Rückerstattung',
@@ -136,7 +136,7 @@ const pricing: typeof en = {
     },
     {
       q: 'Wie funktioniert die GURU-Abrechnung?',
-      a: 'GURU ist ausschließlich die Inferenz-Einheit: offene Aufladung, jeder Betrag, mindestens 1.00 GURU = $1.00 — keine Pakete. Inferenz wird einmal pro Turn abgerechnet, und GURU kauft niemals Plan-Zeit.',
+      a: 'GURU ist ausschließlich die Inferenz-Einheit: offene Aufladung, jeder Betrag, mindestens 1.00 GURU = $1.00 USD — keine Pakete. Inferenz wird einmal pro Turn abgerechnet, und GURU kauft niemals Plan-Zeit.',
     },
     {
       q: 'Wie lautet die Rückerstattungsrichtlinie?',

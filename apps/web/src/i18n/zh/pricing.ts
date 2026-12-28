@@ -102,7 +102,7 @@ const pricing: typeof en = {
     '所有升级均有期限限制——随时加时。不自动续费，不保存银行卡。',
     'Guardian Angel 用户可随时在 LITE 与 PRO 之间切换；Rootz PRO 为一年期，可搭配任意 Guardian Angel 方案，也可单独使用。',
     '支持 PayPal（银行卡）或加密货币付款——结账入口位于 Rootz、Guardian Angel 和账户页面。',
-    'GURU 仅作为推理计费单位：1.00 GURU = $1.00，按次付费用于 Gurus，绝不用于方案时间。',
+    'GURU 仅作为推理计费单位：1.00 GURU = $1.00 USD，按次付费用于 Gurus，绝不用于方案时间。',
     '功能组合仍在最终确定中——以上为当前阵容。',
   ],
   refundKicker: '退款政策',
@@ -128,7 +128,7 @@ const pricing: typeof en = {
     },
     {
       q: 'GURU 计费是怎么运作的？',
-      a: 'GURU 仅用于推理：开放式充值，任意金额，最低 1.00 GURU = $1.00——没有套餐包。推理按每回合计费一次，GURU 永远不能购买套餐时长。',
+      a: 'GURU 仅用于推理：开放式充值，任意金额，最低 1.00 GURU = $1.00 USD——没有套餐包。推理按每回合计费一次，GURU 永远不能购买套餐时长。',
     },
     {
       q: '退款政策是什么？',

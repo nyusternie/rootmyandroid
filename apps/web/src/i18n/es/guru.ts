@@ -22,7 +22,7 @@ const guru: typeof en = {
   lead:
     'GURU es la energía de pago por uso que alimenta a los agentes de IA de Root My Android. Cada turno del agente se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde esta energía con un recibo detallado.',
   pegNote:
-    'La tasa es fija: 1.00 GURU = $1.00. GURU es una recarga abierta — agrega cualquier monto, mínimo 1.00 GURU ($1.00). Sin niveles, sin descuentos, sin renovación automática. La inferencia se cobra una vez por turno.',
+    'La tasa es fija: 1.00 GURU = $1.00 USD. GURU es una recarga abierta — agrega cualquier monto, mínimo 1.00 GURU ($1.00). Sin niveles, sin descuentos, sin renovación automática. La inferencia se cobra una vez por turno.',
   scopeNote:
     'GURU compra solo turnos de agentes de IA. Nunca compra tiempo de plan y nunca se convierte en días de plan.',
   nonRefundableNote:

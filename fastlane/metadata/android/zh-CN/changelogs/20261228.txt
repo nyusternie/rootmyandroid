@@ -1,0 +1,4 @@
+新增：
+- 礼宾部标签页：与 Sage、The Elder 和 Hazel 实时聊天
+- GURU 记录：查看 GURU 用量与账单
+- 快捷操作：免费扫描、root 帮助、AI Harness 设置

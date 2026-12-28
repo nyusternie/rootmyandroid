@@ -54,8 +54,10 @@ import {
  * shell; AMENDED 2026-12-20 — the Account TAB is REMOVED, 3 tabs: Scan ·
  * Device · Files; the account surface is the header profile modal, opened
  * by the GURU chip and the profile icon. New features land as Device-hub
- * tiles, never as new tabs). */
-export type Tab = 'scan' | 'device' | 'files';
+ * tiles, never as new tabs. AMENDED 2026-12-28 — the owner explicitly
+ * ordered the 4th Concierge tab (the web right-side panel's chat
+ * client); a fresh owner order supersedes the never-new-tabs line). */
+export type Tab = 'scan' | 'device' | 'files' | 'concierge';
 
 /** Device-tab sub-screens: the hub grid opens any of these full screens;
  * each carries its own "‹ Device" back row. */

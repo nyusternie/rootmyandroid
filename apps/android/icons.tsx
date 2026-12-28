@@ -6,7 +6,7 @@
 // active/inactive share the theme.
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools';
+export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools' | 'bell';
 
 /** Stroke glyphs — 24 viewBox, strokeWidth 2, same shapes as the web
  * footer icons; `color` carries the theme (active/inactive). */
@@ -54,6 +54,32 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
           <Path d="M7 9l3 3-3 3M12.5 15H17" {...stroke} />
         </>
       )}
+      {/* The Concierge tab glyph (owner order 2026-12-28: "a BELL icon,
+          like in a hotel — or something that represents HELP & SUPPORT"):
+          the service-desk bell — same stroke language as the nav family. */}
+      {name === 'bell' && (
+        <>
+          <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" {...stroke} />
+          <Path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" {...stroke} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+/** Send glyph — the paper plane the web widget's Send buttons carry
+ * (apps/web/src/scripts/support.ts AGENT_SEND_ICON), same stroke family. */
+export function SendIcon({ color, size = 20 }: { color: string; size?: number }) {
+  const stroke = {
+    stroke: color,
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M22 2 11 13" {...stroke} />
+      <Path d="M22 2 15 22 11 13 2 9 22 2" {...stroke} />
     </Svg>
   );
 }

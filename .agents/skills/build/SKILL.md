@@ -176,9 +176,14 @@ the changelog rendered with single words orphaned mid-sentence)
 - **THE RELEASE-CUT SIGN-OFF (owner law 2026-12-27):** NO version is
   bumped, NO tag is cut, NO GitHub release is published, NO F-Droid
   delivery happens without the owner's explicit GO in the same
-  session. The review package = the changelogs × locales WITH the
-  line-length measurements, the release name + body, the changes the
-  release carries, and the asset list. The tag is the single act that
+  session. THE PACKAGE PRESENTATION FORMAT (owner order 2026-12-28):
+  show ONLY the ENGLISH changelog IN FULL (every line, unwrapped as it
+  lives in the file) — the other locales are LISTED, never re-rendered
+  (locale name + its max-line and file-size measurements; the owner
+  reads one text, trusts the parity gates for the translations). The
+  package also carries: the line-length measurements, the release
+  name + body, the changes the release carries, and the asset list.
+  The tag is the single act that
   triggers everything downstream (the bot appends it, CI builds it,
   stores serve it) — so the tag is the gated act. A cut made without
   the sign-off is a VIOLATION, whatever the CI color.
