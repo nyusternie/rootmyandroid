@@ -897,4 +897,20 @@ export const de: typeof en = {
   concierge_web_body: 'Dieser Teil liegt auf unserer Website — öffne ihn in einem beliebigen Browser:',
   concierge_web_close: 'Schließen',
   concierge_a11y_web_close: 'Website-Hinweis schließen',
+
+  // ── GuruStatementScreen: die GURU-Abrechnung aus dem Header-Chip ────
+  statement_title: 'GURU-Abrechnung',
+  statement_recent: 'Letzte Aktivität',
+  statement_row_topup: 'GURU-Aufladung',
+  statement_row_sage: 'Sage-Zug',
+  statement_row_elder: 'The-Elder-Zug',
+  statement_row_referral: 'Empfehlungsprämie',
+  statement_row_voucher: 'Gutschein eingelöst',
+  statement_row_other: 'GURU-Aktivität',
+  statement_balance_after: 'Guthaben {balance}',
+  statement_cap_note: 'Es werden deine 20 neuesten Einträge angezeigt.',
+  statement_empty: 'Noch keine GURU-Aktivität.',
+  statement_load_failed: 'Abrechnung konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
+  statement_retry: 'Erneut versuchen',
+  statement_a11y_close: 'GURU-Abrechnung schließen',
 };

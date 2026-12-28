@@ -904,4 +904,20 @@ export const es: typeof en = {
   concierge_web_body: 'Esta parte vive en nuestro sitio web — ábrela en cualquier navegador:',
   concierge_web_close: 'Cerrar',
   concierge_a11y_web_close: 'Cerrar la guía del sitio web',
+
+  // ── GuruStatementScreen: el estado de GURU del chip del encabezado ───
+  statement_title: 'Estado de GURU',
+  statement_recent: 'Actividad reciente',
+  statement_row_topup: 'Recarga de GURU',
+  statement_row_sage: 'Turno de Sage',
+  statement_row_elder: 'Turno de The Elder',
+  statement_row_referral: 'Recompensa por referido',
+  statement_row_voucher: 'Vale canjeado',
+  statement_row_other: 'Actividad de GURU',
+  statement_balance_after: 'Saldo {balance}',
+  statement_cap_note: 'Se muestran tus 20 movimientos más recientes.',
+  statement_empty: 'Todavía no hay actividad de GURU.',
+  statement_load_failed: 'No se pudo cargar el estado. Revisa tu conexión e inténtalo de nuevo.',
+  statement_retry: 'Reintentar',
+  statement_a11y_close: 'Cerrar el estado de GURU',
 };

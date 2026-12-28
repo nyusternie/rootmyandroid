@@ -862,4 +862,20 @@ export const zh: typeof en = {
   concierge_web_body: '这部分在我们的网站上 — 用任意浏览器打开：',
   concierge_web_close: '关闭',
   concierge_a11y_web_close: '关闭网站指引',
+
+  // ── GuruStatementScreen：顶部 GURU 余额块的用量账单 ───────────
+  statement_title: 'GURU 账单',
+  statement_recent: '近期活动',
+  statement_row_topup: 'GURU 充值',
+  statement_row_sage: 'Sage 回合',
+  statement_row_elder: 'The Elder 回合',
+  statement_row_referral: '推荐奖励',
+  statement_row_voucher: '已兑换代金券',
+  statement_row_other: 'GURU 活动',
+  statement_balance_after: '余额 {balance}',
+  statement_cap_note: '显示您最近 20 条记录。',
+  statement_empty: '暂无 GURU 活动。',
+  statement_load_failed: '无法加载账单。请检查网络连接后重试。',
+  statement_retry: '重试',
+  statement_a11y_close: '关闭 GURU 账单',
 };

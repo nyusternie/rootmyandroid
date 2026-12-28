@@ -208,6 +208,7 @@ import SyncClientsScreen from './screens/SyncClientsScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
+import { GuruStatementScreen } from './screens/GuruStatementScreen';
 // The screen background (owner order 2026-12-27, final: NO body gradient —
 // a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
 // rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
@@ -255,6 +256,11 @@ function App() {
   const m3 = useM3();
   const [tab, setTab] = useState<Tab>('scan');
   const [accountOpen, setAccountOpen] = useState(false);
+  // The GURU statement modal (owner order 2026-12-28): the header GURU chip
+  // opens the usage/billing statement when an account is signed in; its
+  // 'Set up' state (no account) keeps the Account modal — creation lives
+  // there. The profile icon keeps the Account modal in every state.
+  const [statementOpen, setStatementOpen] = useState(false);
   // QR scanner (owner request 2026-11-13 — "wire-up qr scanning; we will
   // use this to SYNC WITH WEB (ALT CLIENTS)"): camera permission first,
   // then a full-screen modal hosting the native QrScanView. Decoded
@@ -683,7 +689,7 @@ function App() {
                 the 2026-11-13 hide was about MOCK balances (fake-payment
                 surfaces); the chip has carried REAL state since the
                 launch rails. */}
-            <BillingChip balance={guruBalance} hasAccount={accountNumber !== null} onPress={() => setAccountOpen(true)} />
+            <BillingChip balance={guruBalance} hasAccount={accountNumber !== null} onPress={() => { if (accountNumber) setStatementOpen(true); else setAccountOpen(true); }} />
             <TouchableOpacity
               className="p-2"
               // Never pass the handler directly: the press EVENT would land
@@ -902,6 +908,21 @@ function App() {
             onDismiss={dismissUpdateSheet}
           />
         ) : null}
+
+        {/* The GURU statement (owner order 2026-12-28): the header GURU
+            chip's usage/billing statement — the platform's first ledger
+            surface (POST /v1/guru: balance + the 20 most recent
+            guru_ledger rows). Renders only with a signed-in account. */}
+        <Modal
+          visible={statementOpen && !!accountNumber}
+          animationType="slide"
+          onRequestClose={() => setStatementOpen(false)}
+        >
+          <GuruStatementScreen
+            accountNumber={accountNumber}
+            onClose={() => setStatementOpen(false)}
+          />
+        </Modal>
 
         {/* QR scanner modal — camera preview + decoded value footer. The
             native view starts the camera on attach and stops on detach.

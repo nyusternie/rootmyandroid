@@ -1505,3 +1505,108 @@ export function shouldPromptUpdate(
 export function installerIsPlay(source: string | null): boolean {
   return source === 'com.android.vending';
 }
+
+// ---------------------------------------------------------------------------
+// The GURU statement (owner order 2026-12-28: the header GURU chip opens a
+// detailed usage/billing statement screen — the platform's FIRST ledger
+// surface). Wire: POST /v1/guru {account_number} → { ok, guru_balance
+// (µGURU string), recent: up to 20 rows } (rootmyandroid-api
+// src/lib/guru.js getGuruBalance — the api caps the ledger at 20 rows; the
+// screen states that honestly). Ledger row kinds written in production
+// today (schema.js guru_ledger + every INSERT site): 'purchase' (crypto
+// top-up), 'agent_turn' (service = 'sage' | 'elder', reference = the AI
+// request id), 'referral' (service = 'referral:<milestone>'), 'redeem'
+// (voucher). The reference column is NEVER displayed — it carries payment
+// ids and OTHER accounts' numbers, and the account number IS the
+// credential (the /rewards masked-row law). Pure — jest-pinned.
+// ---------------------------------------------------------------------------
+
+/** One parsed ledger row — amounts stay integer µGURU strings (the ledger
+ *  convention; display formatters insert the point, never Number()). */
+export interface GuruLedgerRow {
+  deltaMicro: string; // signed: negative = a charge, positive = a credit
+  balanceAfterMicro: string;
+  kind: 'purchase' | 'agent_turn' | 'redeem' | 'referral' | 'unknown';
+  agent: 'sage' | 'elder' | null; // the turn's service slug, turns only
+  createdAtIso: string;
+}
+
+export interface GuruStatement {
+  balanceMicro: string;
+  rows: GuruLedgerRow[];
+}
+
+/** Parse the /v1/guru statement wire. Non-conforming shapes → null (the
+ *  screen shows its honest error, never a guessed statement); malformed
+ *  ROWS are skipped individually (a bad row never poisons the rest —
+ *  the same discipline as the thread registry). */
+export function parseGuruStatement(body: unknown): GuruStatement | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  const balanceRaw = typeof b.guru_balance === 'string' ? b.guru_balance.trim() : '';
+  if (!/^-?\d+$/.test(balanceRaw)) return null;
+  const rows: GuruLedgerRow[] = [];
+  if (Array.isArray(b.recent)) {
+    for (const raw of b.recent) {
+      if (typeof raw !== 'object' || raw === null) continue;
+      const r = raw as Record<string, unknown>;
+      const delta = typeof r.delta === 'string' ? r.delta.trim() : '';
+      const after = typeof r.balance_after === 'string' ? r.balance_after.trim() : '';
+      if (!/^-?\d+$/.test(delta) || !/^-?\d+$/.test(after)) continue;
+      const kindRaw = typeof r.kind === 'string' ? r.kind : '';
+      const kind =
+        kindRaw === 'purchase' || kindRaw === 'agent_turn' || kindRaw === 'redeem' || kindRaw === 'referral'
+          ? kindRaw
+          : 'unknown';
+      const service = typeof r.service === 'string' ? r.service : '';
+      rows.push({
+        deltaMicro: delta,
+        balanceAfterMicro: after,
+        kind,
+        agent: kind === 'agent_turn' && (service === 'sage' || service === 'elder') ? service : null,
+        createdAtIso: typeof r.created_at === 'string' ? r.created_at : '',
+      });
+    }
+  }
+  return { balanceMicro: balanceRaw, rows };
+}
+
+/** The display class for a ledger row — drives the localized label
+ *  (kind first; the agent slug names the turn row; the referral
+ *  milestone stays unrendered — masked, like every account number). */
+export type LedgerClass = 'topup' | 'turn_sage' | 'turn_elder' | 'referral' | 'voucher' | 'other';
+
+export function ledgerClassOf(row: GuruLedgerRow): LedgerClass {
+  if (row.kind === 'purchase') return 'topup';
+  if (row.kind === 'agent_turn') {
+    if (row.agent === 'sage') return 'turn_sage';
+    if (row.agent === 'elder') return 'turn_elder';
+    return 'other';
+  }
+  if (row.kind === 'referral') return 'referral';
+  if (row.kind === 'redeem') return 'voucher';
+  return 'other';
+}
+
+/** Signed GURU display for a ledger delta — the 6-decimal ledger display
+ *  with an explicit sign ('+' credit / '−' charge), the point inserted
+ *  six from the right, never Number(). Non-conforming input → '+0.000000'
+ *  (never a fake number). */
+export function formatGuruDelta(micro: string): string {
+  if (!/^-?\d+$/.test(micro.trim())) return '+0.000000';
+  const m = micro.trim();
+  const negative = m.startsWith('-');
+  const digits = (negative ? m.slice(1) : m).padStart(7, '0');
+  return `${negative ? '−' : '+'}${digits.slice(0, -6)}.${digits.slice(-6)}`;
+}
+
+/** Locale-neutral statement timestamp: '2026-12-28 00:13' (local time —
+ *  the user's own activity clock). Malformed input → '' (the row renders
+ *  without a stamp rather than an invented one). */
+export function statementWhen(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}

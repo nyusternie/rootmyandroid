@@ -861,4 +861,20 @@ export const ko: typeof en = {
   concierge_web_body: '이 부분은 웹사이트에 있습니다 — 아무 브라우저에서 여세요:',
   concierge_web_close: '닫기',
   concierge_a11y_web_close: '웹사이트 안내 닫기',
+
+  // ── GuruStatementScreen: 헤더 칩의 GURU 사용 내역서 ────────────
+  statement_title: 'GURU 내역서',
+  statement_recent: '최근 활동',
+  statement_row_topup: 'GURU 충전',
+  statement_row_sage: 'Sage 턴',
+  statement_row_elder: 'The Elder 턴',
+  statement_row_referral: '추천 보상',
+  statement_row_voucher: '바우처 사용',
+  statement_row_other: 'GURU 활동',
+  statement_balance_after: '잔액 {balance}',
+  statement_cap_note: '최근 20건의 내역이 표시됩니다.',
+  statement_empty: '아직 GURU 활동이 없습니다.',
+  statement_load_failed: '내역서를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+  statement_retry: '다시 시도',
+  statement_a11y_close: 'GURU 내역서 닫기',
 };

@@ -907,4 +907,20 @@ export const ar: typeof en = {
   concierge_web_body: 'هذا الجزء موجود على موقعنا — افتحه في أي متصفح:',
   concierge_web_close: 'إغلاق',
   concierge_a11y_web_close: 'إغلاق إرشاد الموقع',
+
+  // ── GuruStatementScreen: كشف حساب GURU من رقاقة الترويسة ───────
+  statement_title: 'كشف حساب GURU',
+  statement_recent: 'النشاط الأخير',
+  statement_row_topup: 'شحن GURU',
+  statement_row_sage: 'دور Sage',
+  statement_row_elder: 'دور The Elder',
+  statement_row_referral: 'مكافأة إحالة',
+  statement_row_voucher: 'قسيمة مستبدلة',
+  statement_row_other: 'نشاط GURU',
+  statement_balance_after: 'الرصيد {balance}',
+  statement_cap_note: 'تُعرض آخر 20 حركة لك.',
+  statement_empty: 'لا يوجد نشاط GURU بعد.',
+  statement_load_failed: 'تعذّر تحميل كشف الحساب. تحقق من اتصالك وحاول مجددًا.',
+  statement_retry: 'إعادة المحاولة',
+  statement_a11y_close: 'إغلاق كشف حساب GURU',
 };

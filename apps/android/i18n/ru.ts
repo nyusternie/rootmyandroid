@@ -863,4 +863,20 @@ export const ru: typeof en = {
   concierge_web_body: 'Этот раздел живёт на нашем сайте — откройте его в любом браузере:',
   concierge_web_close: 'Закрыть',
   concierge_a11y_web_close: 'Закрыть подсказку о сайте',
+
+  // ── GuruStatementScreen: выписка GURU из чипа в шапке ──────────────
+  statement_title: 'Выписка GURU',
+  statement_recent: 'Недавняя активность',
+  statement_row_topup: 'Пополнение GURU',
+  statement_row_sage: 'Ход Sage',
+  statement_row_elder: 'Ход The Elder',
+  statement_row_referral: 'Награда за приглашение',
+  statement_row_voucher: 'Ваучер погашен',
+  statement_row_other: 'Активность GURU',
+  statement_balance_after: 'Баланс {balance}',
+  statement_cap_note: 'Показаны ваши 20 последних операций.',
+  statement_empty: 'Активности GURU пока нет.',
+  statement_load_failed: 'Не удалось загрузить выписку. Проверьте соединение и попробуйте ещё раз.',
+  statement_retry: 'Повторить',
+  statement_a11y_close: 'Закрыть выписку GURU',
 };

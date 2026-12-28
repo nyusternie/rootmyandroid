@@ -922,4 +922,22 @@ export const en = {
   concierge_web_body: 'This part lives on our website — open it in any browser:',
   concierge_web_close: 'Close',
   concierge_a11y_web_close: 'Close the website guidance',
+
+  // ── GuruStatementScreen: the header GURU chip’s statement (owner order
+  //    2026-12-28 — the platform’s first ledger surface; reuses the
+  //    account GURU panel keys for the balance block) ───────────────
+  statement_title: 'GURU Statement',
+  statement_recent: 'Recent Activity',
+  statement_row_topup: 'GURU top-up',
+  statement_row_sage: 'Sage turn',
+  statement_row_elder: 'The Elder turn',
+  statement_row_referral: 'Referral reward',
+  statement_row_voucher: 'Voucher redeemed',
+  statement_row_other: 'GURU activity',
+  statement_balance_after: 'Balance {balance}',
+  statement_cap_note: 'Showing your 20 most recent entries.',
+  statement_empty: 'No GURU activity yet.',
+  statement_load_failed: 'Could not load the statement. Check your connection and try again.',
+  statement_retry: 'Try again',
+  statement_a11y_close: 'Close the GURU statement',
 };
