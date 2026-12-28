@@ -256,8 +256,9 @@ function App() {
   const m3 = useM3();
   const [tab, setTab] = useState<Tab>('scan');
   const [accountOpen, setAccountOpen] = useState(false);
-  // The GURU statement modal (owner order 2026-12-28): the header GURU chip
-  // opens the usage/billing statement when an account is signed in; its
+  // The GURU History modal (owner orders 2026-12-28): the header GURU chip
+  // opens the usage/billing history when an account is signed in (retitled
+  // 'GURU History' same day); its
   // 'Set up' state (no account) keeps the Account modal — creation lives
   // there. The profile icon keeps the Account modal in every state.
   const [statementOpen, setStatementOpen] = useState(false);
@@ -909,8 +910,8 @@ function App() {
           />
         ) : null}
 
-        {/* The GURU statement (owner order 2026-12-28): the header GURU
-            chip's usage/billing statement — the platform's first ledger
+        {/* The GURU History (owner order 2026-12-28): the header GURU
+            chip's usage/billing history — the platform's first ledger
             surface (POST /v1/guru: balance + the 20 most recent
             guru_ledger rows). Renders only with a signed-in account. */}
         <Modal

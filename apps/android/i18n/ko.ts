@@ -6,7 +6,7 @@
  * COMPILER-ENFORCED. Every {token} MUST survive translation verbatim.
  *
  * COPY LAWS carried: LITE/PRO ALL CAPS; money with EXPLICIT decimals
- * ($5.00); the GURU rate line verbatim (1.00 GURU = $1.00); the brand
+ * ($5.00); the GURU rate line verbatim 1.00 GURU = $1.00 USD; the brand
  * glossary do-not-translate (GURU · Rootz · Guardian Angel · Sage ·
  * The Elder · rootzd · CorpseFinder · Terminal Editor · Log Analysis ·
  * Root My Android); polite register (해요/합니다); no dead words.
@@ -214,7 +214,7 @@ export const ko: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD 값',
   acc_guru_spent_label: '지출 항목',
-  acc_guru_spent: 'AI 에이전트 턴 — Sage & The Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'AI 에이전트 턴 — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: '자동 갱신 없음, 자동 결제 없음 — https://rootmyandroid.com/guru에서 언제든 충전',
   acc_plan_panel: '플랜 시간',
   acc_current_plan: '현재 플랜',
@@ -863,7 +863,7 @@ export const ko: typeof en = {
   concierge_a11y_web_close: '웹사이트 안내 닫기',
 
   // ── GuruStatementScreen: 헤더 칩의 GURU 사용 내역서 ────────────
-  statement_title: 'GURU 내역서',
+  statement_title: 'GURU 내역',
   statement_recent: '최근 활동',
   statement_row_topup: 'GURU 충전',
   statement_row_sage: 'Sage 턴',
@@ -874,7 +874,7 @@ export const ko: typeof en = {
   statement_balance_after: '잔액 {balance}',
   statement_cap_note: '최근 20건의 내역이 표시됩니다.',
   statement_empty: '아직 GURU 활동이 없습니다.',
-  statement_load_failed: '내역서를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+  statement_load_failed: '내역을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   statement_retry: '다시 시도',
-  statement_a11y_close: 'GURU 내역서 닫기',
+  statement_a11y_close: 'GURU 내역 닫기',
 };

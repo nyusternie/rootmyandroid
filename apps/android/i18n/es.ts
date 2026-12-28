@@ -11,7 +11,7 @@
  *
  * COPY LAWS carried (same as en.ts): LITE/PRO ALL CAPS; money with
  * EXPLICIT decimals ($5.00, never $5 — USD amounts are not reformatted);
- * the GURU rate line verbatim (1.00 GURU = $1.00); the brand glossary
+ * the GURU rate line verbatim 1.00 GURU = $1.00 USD; the brand glossary
  * do-not-translate (GURU · Rootz · Guardian Angel · Sage · The Elder ·
  * rootzd · CorpseFinder · Terminal Editor · Log Analysis · Root My
  * Android); no "suscripción" (the r.25 dead word, Spanish arm); no
@@ -241,7 +241,7 @@ export const es: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'Valor en USD',
   acc_guru_spent_label: 'Gastado en',
-  acc_guru_spent: 'Turnos de agentes de IA — Sage y The Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'Turnos de agentes de IA — Sage y The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Sin renovación automática ni cargos automáticos — recarga cuando quieras en https://rootmyandroid.com/guru',
   acc_plan_panel: 'Tiempo de plan',
   acc_current_plan: 'Plan actual',
@@ -906,7 +906,7 @@ export const es: typeof en = {
   concierge_a11y_web_close: 'Cerrar la guía del sitio web',
 
   // ── GuruStatementScreen: el estado de GURU del chip del encabezado ───
-  statement_title: 'Estado de GURU',
+  statement_title: 'Historial de GURU',
   statement_recent: 'Actividad reciente',
   statement_row_topup: 'Recarga de GURU',
   statement_row_sage: 'Turno de Sage',
@@ -917,7 +917,7 @@ export const es: typeof en = {
   statement_balance_after: 'Saldo {balance}',
   statement_cap_note: 'Se muestran tus 20 movimientos más recientes.',
   statement_empty: 'Todavía no hay actividad de GURU.',
-  statement_load_failed: 'No se pudo cargar el estado. Revisa tu conexión e inténtalo de nuevo.',
+  statement_load_failed: 'No se pudo cargar el historial. Revisa tu conexión e inténtalo de nuevo.',
   statement_retry: 'Reintentar',
-  statement_a11y_close: 'Cerrar el estado de GURU',
+  statement_a11y_close: 'Cerrar el historial de GURU',
 };

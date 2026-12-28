@@ -6,7 +6,7 @@
  * COMPILER-ENFORCED. Every {token} MUST survive translation verbatim.
  *
  * COPY LAWS carried: LITE/PRO ALL CAPS; money with EXPLICIT decimals
- * ($5.00); the GURU rate line verbatim (1.00 GURU = $1.00); the brand
+ * ($5.00); the GURU rate line verbatim 1.00 GURU = $1.00 USD; the brand
  * glossary do-not-translate (GURU · Rootz · Guardian Angel · Sage ·
  * The Elder · rootzd · CorpseFinder · Terminal Editor · Log Analysis ·
  * Root My Android); formal «вы» (lowercase per modern convention); no
@@ -215,7 +215,7 @@ export const ru: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'Стоимость в USD',
   acc_guru_spent_label: 'Потрачено на',
-  acc_guru_spent: 'Ходы ИИ-агентов — Sage и The Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'Ходы ИИ-агентов — Sage и The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Без автопродления и автосписаний — пополняйте на https://rootmyandroid.com/guru',
   acc_plan_panel: 'Время плана',
   acc_current_plan: 'Текущий план',
@@ -865,7 +865,7 @@ export const ru: typeof en = {
   concierge_a11y_web_close: 'Закрыть подсказку о сайте',
 
   // ── GuruStatementScreen: выписка GURU из чипа в шапке ──────────────
-  statement_title: 'Выписка GURU',
+  statement_title: 'История GURU',
   statement_recent: 'Недавняя активность',
   statement_row_topup: 'Пополнение GURU',
   statement_row_sage: 'Ход Sage',
@@ -876,7 +876,7 @@ export const ru: typeof en = {
   statement_balance_after: 'Баланс {balance}',
   statement_cap_note: 'Показаны ваши 20 последних операций.',
   statement_empty: 'Активности GURU пока нет.',
-  statement_load_failed: 'Не удалось загрузить выписку. Проверьте соединение и попробуйте ещё раз.',
+  statement_load_failed: 'Не удалось загрузить историю. Проверьте соединение и попробуйте ещё раз.',
   statement_retry: 'Повторить',
-  statement_a11y_close: 'Закрыть выписку GURU',
+  statement_a11y_close: 'Закрыть историю GURU',
 };

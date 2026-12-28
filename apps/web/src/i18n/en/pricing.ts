@@ -115,7 +115,7 @@ const pricing = {
     'All upgrades are term-limited — add time whenever you like. No auto-renew, no stored card.',
     'Guardian Angel users can switch between LITE and PRO anytime; Rootz PRO runs on a 1-year term and works with or without a Guardian Angel plan.',
     'Pay with PayPal (cards) or crypto — checkout runs on the Rootz, Guardian Angel, and account pages.',
-    'GURU is the inference unit only: 1.00 GURU = $1.00, spent pay-per-use on the Gurus and never on plan time.',
+    'GURU is the inference unit only: 1.00 GURU = $1.00 USD, spent pay-per-use on the Gurus and never on plan time.',
     'Feature packages are being finalized — the lineup above is the current offer.',
   ],
   refundKicker: 'Refund Policy',
@@ -149,7 +149,7 @@ const pricing = {
     },
     {
       q: 'How does GURU billing work?',
-      a: 'GURU is the inference unit only: open top-up, any amount, minimum 1.00 GURU = $1.00 — no packs. Inference is billed once per turn, and GURU never buys plan time.',
+      a: 'GURU is the inference unit only: open top-up, any amount, minimum 1.00 GURU = $1.00 USD — no packs. Inference is billed once per turn, and GURU never buys plan time.',
     },
     {
       q: "What's the refund policy?",

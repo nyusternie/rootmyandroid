@@ -1507,8 +1507,8 @@ export function installerIsPlay(source: string | null): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// The GURU statement (owner order 2026-12-28: the header GURU chip opens a
-// detailed usage/billing statement screen — the platform's FIRST ledger
+// The GURU History (owner orders 2026-12-28: the header GURU chip opens a
+// detailed usage/billing history screen (retitled 'GURU History' same day) — the platform's FIRST ledger
 // surface). Wire: POST /v1/guru {account_number} → { ok, guru_balance
 // (µGURU string), recent: up to 20 rows } (rootmyandroid-api
 // src/lib/guru.js getGuruBalance — the api caps the ledger at 20 rows; the

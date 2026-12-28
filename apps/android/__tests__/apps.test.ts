@@ -1169,8 +1169,8 @@ test('installerIsPlay: only the Play store suppresses the prompt', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The GURU statement parsers (owner order 2026-12-28: the header GURU chip
-// opens the usage/billing statement — POST /v1/guru balance + 20-row ledger).
+// The GURU History parsers (owner orders 2026-12-28: the header GURU chip
+// opens the usage/billing history — POST /v1/guru balance + 20-row ledger).
 // ---------------------------------------------------------------------------
 
 test('parseGuruStatement: the wire shape, µGURU strings kept verbatim', () => {

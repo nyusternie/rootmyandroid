@@ -112,7 +112,7 @@ const pricing: typeof en = {
     'Todas las mejoras tienen límite de plazo — añade tiempo cuando quieras. Sin renovación automática, sin tarjeta guardada.',
     'Los usuarios de Guardian Angel pueden cambiar entre LITE y PRO en cualquier momento; Rootz PRO funciona un año y no requiere un plan de Guardian Angel.',
     'Paga con PayPal (tarjetas) o cripto — el pago se hace en las páginas de Rootz, Guardian Angel y la cuenta.',
-    'GURU es solo la unidad de inferencia: 1.00 GURU = $1.00, se gasta por uso en los Gurus y nunca en tiempo de plan.',
+    'GURU es solo la unidad de inferencia: 1.00 GURU = $1.00 USD, se gasta por uso en los Gurus y nunca en tiempo de plan.',
     'Los paquetes de funciones se están finalizando — la alineación de arriba es la oferta actual.',
   ],
   refundKicker: 'Política de reembolsos',
@@ -138,7 +138,7 @@ const pricing: typeof en = {
     },
     {
       q: '¿Cómo funciona la facturación de GURU?',
-      a: 'GURU es solo la unidad de inferencia: recarga abierta, cualquier importe, mínimo 1.00 GURU = $1.00 — sin paquetes. La inferencia se factura una vez por turno, y GURU nunca compra tiempo de plan.',
+      a: 'GURU es solo la unidad de inferencia: recarga abierta, cualquier importe, mínimo 1.00 GURU = $1.00 USD — sin paquetes. La inferencia se factura una vez por turno, y GURU nunca compra tiempo de plan.',
     },
     {
       q: '¿Cuál es la política de reembolsos?',

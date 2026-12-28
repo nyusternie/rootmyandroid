@@ -59,7 +59,7 @@ describe('/pricing FAQ (admin handoff 2026-12-26)', () => {
 
   it('the GURU answer: open top-up, the peg with explicit decimals, once per turn, never plan time', () => {
     const a = faq[4].a
-    expect(a).toContain('1.00 GURU = $1.00')
+    expect(a).toContain('1.00 GURU = $1.00 USD')
     expect(a).toContain('once per turn')
     expect(a).toContain('never buys plan time')
     expect(a).toContain('no packs')

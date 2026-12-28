@@ -245,7 +245,7 @@ export const en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD Value',
   acc_guru_spent_label: 'Spent on',
-  acc_guru_spent: 'AI agent turns — Sage & The Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'AI agent turns — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan Time',
   acc_current_plan: 'Current plan',
@@ -926,7 +926,7 @@ export const en = {
   // ── GuruStatementScreen: the header GURU chip’s statement (owner order
   //    2026-12-28 — the platform’s first ledger surface; reuses the
   //    account GURU panel keys for the balance block) ───────────────
-  statement_title: 'GURU Statement',
+  statement_title: 'GURU History',
   statement_recent: 'Recent Activity',
   statement_row_topup: 'GURU top-up',
   statement_row_sage: 'Sage turn',
@@ -937,7 +937,7 @@ export const en = {
   statement_balance_after: 'Balance {balance}',
   statement_cap_note: 'Showing your 20 most recent entries.',
   statement_empty: 'No GURU activity yet.',
-  statement_load_failed: 'Could not load the statement. Check your connection and try again.',
+  statement_load_failed: 'Could not load the history. Check your connection and try again.',
   statement_retry: 'Try again',
-  statement_a11y_close: 'Close the GURU statement',
+  statement_a11y_close: 'Close the GURU History',
 };

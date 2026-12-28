@@ -24,7 +24,7 @@ const guru: typeof en = {
   lead:
     'GURU ist die Pay-per-Use-Energie, die die Root-My-Android-KI-Agenten antreibt. Jeder Agenten-Turn wird vor der Ausführung geschätzt — eine geschätzte Gebühr, die du freigibst — und mit aufgeschlüsselter Quittung von diesem Guthaben abgerechnet.',
   pegNote:
-    'Der Kurs ist fix: 1.00 GURU = $1.00. GURU ist eine offene Aufladung — jeder Betrag, mindestens 1.00 GURU ($1.00). Keine Stufen, keine Rabatte, keine automatische Verlängerung. Inferenz wird einmal pro Turn abgerechnet.',
+    'Der Kurs ist fix: 1.00 GURU = $1.00 USD. GURU ist eine offene Aufladung — jeder Betrag, mindestens 1.00 GURU ($1.00). Keine Stufen, keine Rabatte, keine automatische Verlängerung. Inferenz wird einmal pro Turn abgerechnet.',
   scopeNote:
     'GURU zahlt ausschließlich KI-Agenten-Turns. Es kauft niemals Plan-Zeit und wandelt sich niemals in Plan-Tage um.',
   nonRefundableNote:

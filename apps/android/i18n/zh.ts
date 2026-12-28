@@ -7,7 +7,7 @@
  * COMPILER-ENFORCED. Every {token} MUST survive translation verbatim.
  *
  * COPY LAWS carried: LITE/PRO ALL CAPS; money with EXPLICIT decimals
- * ($5.00); the GURU rate line verbatim (1.00 GURU = $1.00); the brand
+ * ($5.00); the GURU rate line verbatim 1.00 GURU = $1.00 USD; the brand
  * glossary do-not-translate (GURU · Rootz · Guardian Angel · Sage ·
  * The Elder · rootzd · CorpseFinder · Terminal Editor · Log Analysis ·
  * Root My Android); 简体中文; no dead words.
@@ -215,7 +215,7 @@ export const zh: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD 价值',
   acc_guru_spent_label: '支出用途',
-  acc_guru_spent: 'AI 智能体回合 — Sage 与 The Elder\n（1.00 GURU = $1.00）',
+  acc_guru_spent: 'AI 智能体回合 — Sage 与 The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: '不自动续期、不自动扣款 — 随时在 https://rootmyandroid.com/guru 充值',
   acc_plan_panel: '套餐时间',
   acc_current_plan: '当前套餐',
@@ -864,7 +864,7 @@ export const zh: typeof en = {
   concierge_a11y_web_close: '关闭网站指引',
 
   // ── GuruStatementScreen：顶部 GURU 余额块的用量账单 ───────────
-  statement_title: 'GURU 账单',
+  statement_title: 'GURU 记录',
   statement_recent: '近期活动',
   statement_row_topup: 'GURU 充值',
   statement_row_sage: 'Sage 回合',
@@ -875,7 +875,7 @@ export const zh: typeof en = {
   statement_balance_after: '余额 {balance}',
   statement_cap_note: '显示您最近 20 条记录。',
   statement_empty: '暂无 GURU 活动。',
-  statement_load_failed: '无法加载账单。请检查网络连接后重试。',
+  statement_load_failed: '无法加载记录。请检查网络连接后重试。',
   statement_retry: '重试',
-  statement_a11y_close: '关闭 GURU 账单',
+  statement_a11y_close: '关闭 GURU 记录',
 };

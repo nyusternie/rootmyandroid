@@ -1,7 +1,8 @@
 /**
- * apps/android/screens/GuruStatementScreen.tsx — the GURU statement (owner
+ * apps/android/screens/GuruStatementScreen.tsx — the GURU History (owner
  * order 2026-12-28: "a detailed usage/billing statement for the users,
- * targeted when they click on GURU balance in the HEADER"). The platform's
+ * targeted when they click on GURU balance in the HEADER"; retitled
+ * 'GURU History' same day). The platform's
  * FIRST ledger surface: the header chip (with an account signed in) opens
  * this full-screen modal instead of the Account modal — the profile icon
  * keeps the Account modal; the chip's 'Set up' state (no account) still

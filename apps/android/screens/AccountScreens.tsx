@@ -311,9 +311,10 @@ export function AccountPanels({
         <Row label={t('acc_guru_balance')} value={guruBalance ? t('acc_guru_units', { balance: guruBalance }) : '—'} />
         <Row label={t('acc_guru_value')} value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
       </Panel>
-      {/* Owner order 2026-12-27: the spent-on line was a Row whose
-          "(1.00 GURU = $1.00)" wrap broke TERRIBLY — it now renders as a
-          small faded caption under the panel, the same class as the
+      {/* Owner orders 2026-12-27 + 2026-12-28: the spent-on line was a Row
+          whose rate line broke TERRIBLY — it now renders as a small faded
+          caption under the panel (peg form: 1.00 GURU = $1.00 USD — never
+          parenthesized, explicit USD), the same class as the
           no-auto-renewal note below it (kept for transparency: GURU buys
           agent turns at the peg, never plan time). */}
       <Text className="mb-4 mt-2 text-bodySmall text-outline">

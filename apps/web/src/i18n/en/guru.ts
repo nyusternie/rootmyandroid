@@ -19,7 +19,7 @@ const guru = {
   lead:
     'GURU is the pay-per-use energy that powers Root My Android AI agents. Every agent turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
   pegNote:
-    'The rate is fixed: 1.00 GURU = $1.00. GURU is an open top-up — add any amount, minimum 1.00 GURU ($1.00). No tiers, no discounts, no auto-renewal. Inference is billed once per turn.',
+    'The rate is fixed: 1.00 GURU = $1.00 USD. GURU is an open top-up — add any amount, minimum 1.00 GURU ($1.00). No tiers, no discounts, no auto-renewal. Inference is billed once per turn.',
   scopeNote:
     'GURU buys AI agent turns only. It never buys plan time and never converts into plan days.',
   nonRefundableNote:

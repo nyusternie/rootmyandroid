@@ -7,7 +7,7 @@
  * a template MUST survive translation verbatim (jest token-parity gate).
  *
  * COPY LAWS carried: LITE/PRO ALL CAPS; money with EXPLICIT decimals
- * ($5.00, nie $5); the GURU rate line verbatim (1.00 GURU = $1.00); the
+ * ($5.00, nie $5); the GURU rate line verbatim 1.00 GURU = $1.00 USD; the
  * brand glossary do-not-translate (GURU · Rootz · Guardian Angel · Sage ·
  * The Elder · rootzd · CorpseFinder · Terminal Editor · Log Analysis ·
  * Root My Android); kein „Abo"/„Abonnement" (r.25 dead word); informal du
@@ -232,7 +232,7 @@ export const de: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD-Wert',
   acc_guru_spent_label: 'Ausgegeben für',
-  acc_guru_spent: 'KI-Agenten-Runden — Sage & The Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'KI-Agenten-Runden — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Keine automatische Verlängerung, keine automatische Abbuchung — jederzeit aufladen unter https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan-Zeit',
   acc_current_plan: 'Aktueller Plan',
@@ -899,7 +899,7 @@ export const de: typeof en = {
   concierge_a11y_web_close: 'Website-Hinweis schließen',
 
   // ── GuruStatementScreen: die GURU-Abrechnung aus dem Header-Chip ────
-  statement_title: 'GURU-Abrechnung',
+  statement_title: 'GURU-Verlauf',
   statement_recent: 'Letzte Aktivität',
   statement_row_topup: 'GURU-Aufladung',
   statement_row_sage: 'Sage-Zug',
@@ -910,7 +910,7 @@ export const de: typeof en = {
   statement_balance_after: 'Guthaben {balance}',
   statement_cap_note: 'Es werden deine 20 neuesten Einträge angezeigt.',
   statement_empty: 'Noch keine GURU-Aktivität.',
-  statement_load_failed: 'Abrechnung konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
+  statement_load_failed: 'Verlauf konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
   statement_retry: 'Erneut versuchen',
-  statement_a11y_close: 'GURU-Abrechnung schließen',
+  statement_a11y_close: 'GURU-Verlauf schließen',
 };

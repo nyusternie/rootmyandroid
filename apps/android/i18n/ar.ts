@@ -10,7 +10,7 @@
  *
  * COPY LAWS carried: LITE/PRO ALL CAPS; money with EXPLICIT decimals
  * ($5.00 verbatim — USD amounts not reformatted); the GURU rate line
- * verbatim (1.00 GURU = $1.00); the brand glossary do-not-translate
+ * verbatim 1.00 GURU = $1.00 USD; the brand glossary do-not-translate
  * (GURU · Rootz · Guardian Angel · Sage · The Elder · rootzd ·
  * CorpseFinder · Terminal Editor · Log Analysis · Root My Android);
  * no "اشتراك" (the r.25 dead word, Arabic arm); tech terms the Arabic
@@ -244,7 +244,7 @@ export const ar: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'القيمة بالدولار',
   acc_guru_spent_label: 'أُنفِق على',
-  acc_guru_spent: 'جولات وكلاء الذكاء الاصطناعي — Sage وThe Elder\n(1.00 GURU = $1.00)',
+  acc_guru_spent: 'جولات وكلاء الذكاء الاصطناعي — Sage وThe Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'لا تجديد تلقائي ولا خصم تلقائي — اشحن متى شئت عبر https://rootmyandroid.com/guru',
   acc_plan_panel: 'وقت الخطة',
   acc_current_plan: 'الخطة الحالية',
@@ -909,7 +909,7 @@ export const ar: typeof en = {
   concierge_a11y_web_close: 'إغلاق إرشاد الموقع',
 
   // ── GuruStatementScreen: كشف حساب GURU من رقاقة الترويسة ───────
-  statement_title: 'كشف حساب GURU',
+  statement_title: 'سجل GURU',
   statement_recent: 'النشاط الأخير',
   statement_row_topup: 'شحن GURU',
   statement_row_sage: 'دور Sage',
@@ -920,7 +920,7 @@ export const ar: typeof en = {
   statement_balance_after: 'الرصيد {balance}',
   statement_cap_note: 'تُعرض آخر 20 حركة لك.',
   statement_empty: 'لا يوجد نشاط GURU بعد.',
-  statement_load_failed: 'تعذّر تحميل كشف الحساب. تحقق من اتصالك وحاول مجددًا.',
+  statement_load_failed: 'تعذّر تحميل السجل. تحقق من اتصالك وحاول مجددًا.',
   statement_retry: 'إعادة المحاولة',
-  statement_a11y_close: 'إغلاق كشف حساب GURU',
+  statement_a11y_close: 'إغلاق سجل GURU',
 };
