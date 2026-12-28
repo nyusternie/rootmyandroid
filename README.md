@@ -1,6 +1,6 @@
 <!-- README.md -->
 <p align="center">
-  <img src="apps/web/public/og-image.png" alt="Root My Android — free in-browser Android analysis and rooting plans" width="100%" />
+  <img src="https://media.rootmyandroid.com/og-image.png" alt="Root My Android — free in-browser Android analysis and rooting plans" width="100%" />
 </p>
 
 # Root My Android
@@ -130,7 +130,8 @@ before any image task):
 
 | Character | Fronts |
 | --------- | ------ |
-| **SU superhero** (cape + SU diamond shield) | Root My Android — OG card, landing hero, favicons |
+| **The Modern Robot** (sleek green Android robot — the boot-animation character) | ALL banner/card art — ONE character, a UNIQUE scene per page (a style, never one shared image) |
+| **SU superhero** (cape + SU diamond shield) | Favicons and app icons only — never banner art |
 | **Guardian Angel** (halo) | The monitoring product |
 | **Colonel Soo** (beard, glasses, monk robe, SU-staff) | The Rootz PRO professional-tools product |
 

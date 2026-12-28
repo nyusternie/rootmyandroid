@@ -276,7 +276,12 @@ periods and TITLE CASE; ogImageAlt never leads with a third-party brand
 downloads, branded boot animation, root built in via KernelSU").
 NO PRICING in banners — dollar amounts never appear in banners or
 ogImageAlt texts ("free" claims allowed; prices live on /pricing and
-in the dictionaries only).
+in the dictionaries only). Banner copy SELLS — benefits-first,
+marketable, never a spec sheet. **The Modern Robot is a STYLE** (owner
+2026-12-28: "IT IS A STYLE! NOT LITERALLY!!!"): one character, a
+UNIQUE scene per banner page — never the one base cutout pasted
+everywhere; the SU superhero/favicon robot and the persona arts are
+icon/persona/page-art only, never banners.
 
 **Icons (owner order 2026-12-27 — the circular masks clipped the right
 antenna, the right foot and the cape):** the metric is the SILHOUETTE's
