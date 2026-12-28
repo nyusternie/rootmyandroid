@@ -88,7 +88,7 @@ const faqs = [
   },
   {
     q: 'Is the Harness live?',
-    a: 'Yes. The dedicated harness route is live. The registry on this page is a labeled sample until the Rootz harness writes a heartbeat; the page reads the dedicated route, with the harness-agents audit snapshot as the fallback.',
+    a: 'Yes. The registry reads the dedicated harness route (POST /v1/harness/agents/list) live, with the latest harness-agents audit snapshot as the fallback. Sync a paired device and the registry shows that device’s real snapshot; the labeled sample only shows before you sync one.',
   },
   {
     q: 'What does the Harness need?',
@@ -116,10 +116,6 @@ const faqSchema = {
 
   <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
     <div class="container relative">
-      <p class="small faint m-0 mb-3">
-        <span class="inline-block rounded-full border border-warn/45 bg-warn/12 px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] text-warn-ink">PREVIEW</span> The
-        registry below is a labeled sample until the Rootz harness writes a heartbeat.
-      </p>
       <h1>The <span class="hl text-accent">Harness</span>.</h1>
       <p class="lede">
         The Rootz harness on your phone, in one place: what is installed, what
@@ -163,7 +159,8 @@ const faqSchema = {
     <h2>Sync with a device</h2>
     <div class="panel">
       <p class="break-words text-body text-[1.05rem]">
-        Enter the 16-digit account number your Rootz device is paired to. The
+        The 16-digit account number from the account page loads here
+        automatically — it is the number your Rootz device is paired to. The
         page asks the dedicated harness route first
         (<code>POST /v1/harness/agents/list</code>); if no snapshot is
         available, it falls back to the latest <code>harness-agents</code> audit
@@ -197,7 +194,7 @@ const faqSchema = {
         </p>
       </div>
       <p id="sync-status" class="text-body text-[1.15rem]">
-        Sample snapshot loaded. Enter an account number to sync a real device.
+        Sample snapshot loaded. Sync a device to read its real snapshot.
       </p>
       <p id="plan-required" class="mb-0 hidden">
         The Harness is included with an active Rootz LITE or Rootz PRO term —
@@ -216,8 +213,8 @@ const faqSchema = {
     </div>
     <p id="snapshot-note" class="muted">
       Labeled sample snapshot — not a read from your device. The device picker
-      above uses the real paired-device list; the registry switches to a real
-      snapshot when the Rootz harness writes one.
+      above uses the real paired-device list; sync a device and the registry
+      shows that device’s real snapshot.
     </p>
 
     <div class="panel">
