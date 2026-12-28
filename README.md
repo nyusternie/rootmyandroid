@@ -1,6 +1,6 @@
 <!-- README.md -->
 <p align="center">
-  <img src="https://media.rootmyandroid.com/og-image.png" alt="Root My Android — free in-browser Android analysis and rooting plans" width="100%" />
+  <img src="https://media.rootmyandroid.com/img/og/home.png" alt="Root My Android — free in-browser Android analysis and rooting plans" width="100%" />
 </p>
 
 # Root My Android
