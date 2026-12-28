@@ -265,12 +265,11 @@ rail.setAttribute('aria-label', 'Chat with us')
 const railBadge = el('span', 'support-badge')
 railBadge.hidden = true
 rail.appendChild(railBadge)
-// The CONCIERGE wordmark (owner order 2026-12-28: "somewhere we need to
-// add the label 'Concierge'... perhaps diagonal, or just something
-// interesting"): a vertical brand line running up the bar's lower half —
-// the rotated wordmark reads bottom-to-top, wide-tracked, riding the
-// remaining space under the top-aligned agents.
-const railBrand = el('span', 'support-rail-brand', 'Concierge')
+// The CONCIERGE wordmark (owner order 2026-12-28, final form: "RMA
+// CONCIERGE", the letters UPRIGHT, starting at the top and coming down —
+// never rotated): a stacked brand column riding the bar's lower half
+// under the top-aligned agents.
+const railBrand = el('span', 'support-rail-brand', 'RMA Concierge')
 rail.appendChild(railBrand)
 type RailAgent = 'hazel' | 'sage' | 'elder'
 // The owner's own list order: Hazel first, then the two Residents.

@@ -881,7 +881,7 @@ html[data-theme='light'] {
     @apply text-[0.58rem] font-medium not-italic text-on-accent/75;
   }
   .support-rail-brand {
-    @apply mt-auto mb-[1.25rem] rotate-180 text-[0.72rem] font-bold tracking-[0.35em] text-on-accent/90 uppercase [writing-mode:vertical-rl];
+    @apply mt-auto mb-[1.25rem] text-[0.72rem] font-bold tracking-[0.2em] text-on-accent/90 uppercase [writing-mode:vertical-rl] [text-orientation:upright];
   }
   .support-rail-flash {
     @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
