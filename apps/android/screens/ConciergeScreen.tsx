@@ -46,6 +46,7 @@ import {
   FlatList,
   Image,
   Modal,
+  ScrollView,
   Share,
   Text,
   TextInput,
@@ -941,6 +942,20 @@ export function ConciergeScreen({
     else setAgentError((err as Error)?.message || t('concierge_err_generic'));
   }, []);
 
+  // Seeds a guided conversation down the active lane (the chip taps): the
+  // question lands in the composer AND posts immediately — the web's
+  // guided-install seeding semantics, chip-shaped. Hazel answers free on
+  // the unsigned lane; the picked Guru (or the guard) owns the signed one.
+  const seedConversation = (question: string) => {
+    setInput(question);
+    if (signedIn) {
+      if (agentPicked) void askAgent(agentPicked, question);
+      else void sendAgentUnpicked(question);
+    } else {
+      void sendFree(question);
+    }
+  };
+
   // The send dispatch: one composer, lane by sign-in + pick (the guarded
   // unpicked send is legal — the pick is the affordance, never the blocker).
   const sendDisabled =
@@ -1305,7 +1320,7 @@ export function ConciergeScreen({
   };
 
   return (
-    <View className="flex-1">
+    <View className="flex-1 pb-3">
       {/* the chat header: the surface name + the status line (web
           syncHeadStatus); the registry pill on the right. */}
       <View className="flex-row items-center justify-between px-1">
@@ -1582,14 +1597,22 @@ export function ConciergeScreen({
         <Text className="mb-2 text-bodySmall text-onSurfaceVariant">{t('concierge_pick_hint')}</Text>
       ) : null}
 
-      {/* Hazel's guaranteed chips (owner order 2026-12-24 + the 12-25
-          guided-install handoff): the scan offer jumps to the app's OWN
-          Scan tab (the confirmed in-app mapping), the install chip seeds
-          the free guided-install conversation. Visible from TAB OPEN,
+      {/* The quick-action chips (the scan offer = owner order 2026-12-24;
+          the 2026-12-28 review round re-shapes the row): THREE chips on a
+          HORIZONTAL SCROLLER — natural widths, comfortable padding, never
+          squeezed (owner: "do not try to squeeze them too closely").
+          The scan offer jumps to the app's OWN Scan tab (the confirmed
+          in-app mapping); the root + AI-harness chips seed a guided
+          conversation down the active lane. Visible from TAB OPEN,
           greeting-independent. */}
-      <View className="mb-2 flex-row gap-2">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="mb-2"
+        contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}
+      >
         <TouchableOpacity
-          className="items-center rounded-full border border-outline px-3 py-1.5"
+          className="items-center rounded-full border border-outline px-4 py-1.5"
           onPress={() => {
             onBeacon('hazel_scan_offer_click', 'app_scan');
             openTab('scan');
@@ -1599,23 +1622,26 @@ export function ConciergeScreen({
           <Text className="text-labelLarge font-medium text-primary">{t('concierge_scan_chip')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="items-center rounded-full border border-outline px-3 py-1.5"
+          className="items-center rounded-full border border-outline px-4 py-1.5"
           onPress={() => {
-            onBeacon('hazel_install_guide', 'chat');
-            const question = t('concierge_install_question');
-            setInput(question);
-            if (signedIn) {
-              if (agentPicked) void askAgent(agentPicked, question);
-              else void sendAgentUnpicked(question);
-            } else {
-              void sendFree(question);
-            }
+            onBeacon('concierge_root_guide', 'chat');
+            seedConversation(t('concierge_root_question'));
           }}
-          accessibilityLabel={t('concierge_install_chip')}
+          accessibilityLabel={t('concierge_root_chip')}
         >
-          <Text className="text-labelLarge font-medium text-primary">{t('concierge_install_chip')}</Text>
+          <Text className="text-labelLarge font-medium text-primary">{t('concierge_root_chip')}</Text>
         </TouchableOpacity>
-      </View>
+        <TouchableOpacity
+          className="items-center rounded-full border border-outline px-4 py-1.5"
+          onPress={() => {
+            onBeacon('concierge_harness_guide', 'chat');
+            seedConversation(t('concierge_harness_question'));
+          }}
+          accessibilityLabel={t('concierge_harness_chip')}
+        >
+          <Text className="text-labelLarge font-medium text-primary">{t('concierge_harness_chip')}</Text>
+        </TouchableOpacity>
+      </ScrollView>
 
       {/* the composer (one input, lane by sign-in + pick; the send button
           IS the confirmation when a Guru is picked — "Ask Sage") */}
