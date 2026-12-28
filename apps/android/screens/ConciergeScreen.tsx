@@ -1609,6 +1609,14 @@ export function ConciergeScreen({
         horizontal
         showsHorizontalScrollIndicator={false}
         className="mb-2"
+        // ScrollView's RN base style carries flexGrow:1 (both
+        // orientations — ScrollView.js baseHorizontal/baseVertical), so
+        // inside this flex column the scroller claimed ~1/3 of the screen
+        // (measured on redfin: the box spanned y1272-1899 = 627px while
+        // the chips are 72px tall — the pill-balloon defect, owner report
+        // 2026-12-28). Zero the growth: the row wraps its content and
+        // the free space returns to the thread/greeting.
+        style={{ flexGrow: 0, flexShrink: 0 }}
         contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}
       >
         <TouchableOpacity
