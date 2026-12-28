@@ -274,6 +274,9 @@ media.rootmyandroid.com URLs now — local /img paths are a regression.
 periods and TITLE CASE; ogImageAlt never leads with a third-party brand
 — KernelSU et al. are mid-copy mentions only (feature-first: "free
 downloads, branded boot animation, root built in via KernelSU").
+NO PRICING in banners — dollar amounts never appear in banners or
+ogImageAlt texts ("free" claims allowed; prices live on /pricing and
+in the dictionaries only).
 
 **Icons (owner order 2026-12-27 — the circular masks clipped the right
 antenna, the right foot and the cape):** the metric is the SILHOUETTE's
