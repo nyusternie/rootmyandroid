@@ -841,33 +841,47 @@ html[data-theme='light'] {
   .support-widget {
     @apply fixed right-0 top-0 z-50;
   }
-  /* THE PERMANENT BAR (owner order 2026-12-28, same-day refinement: "the
-     bar spans the FULL window height, pinned to the right side, ALWAYS
-     visible — default minimized, the three agents on it; a click opens
-     the docked chat beside it"). Flush right edge, rounded left corners,
-     the three avatars vertically centered. The drawer docks to the BAR's
-     left — it never covers it. */
+  /* THE PERMANENT BAR (owner orders 2026-12-28 + the same-day
+     refinements): FULL window height, flush right, ALWAYS visible —
+     minimized = the three agents, top-aligned with generous top padding
+     and breathing room, labels beneath each avatar; the CONCIERGE
+     wordmark runs vertically up the lower half; a click opens the docked
+     chat BESIDE the bar. HIGH CONTRAST (owner order: "users MUST BE
+     DRAWN TO THE SIDEBAR AND OUR AGENTS"): the bar carries the brand
+     GREEN — the attention color the old launcher bubble wore. */
   .support-rail {
-    @apply relative flex h-[100dvh] w-[3.25rem] flex-col items-center justify-center gap-[0.6rem] rounded-l-[0.9rem] border border-r-0 border-line bg-raise py-[0.5rem] shadow-[-6px_0_24px_rgba(0,0,0,0.45)];
+    @apply relative flex h-[100dvh] w-[3.75rem] flex-col items-center gap-[1.1rem] rounded-l-[0.9rem] border border-r-0 border-accent-hover bg-accent pt-[1.75rem] pb-[1rem] shadow-[-8px_0_32px_rgba(0,0,0,0.5)];
   }
   .support-rail .support-badge {
-    @apply left-1/2 top-[0.9rem] -translate-x-1/2 sm:top-auto;
+    @apply left-1/2 right-auto top-[0.75rem] -translate-x-1/2;
   }
   .support-rail-btn {
-    @apply flex cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-[0.15rem] transition-colors duration-150 hover:bg-inset;
+    @apply flex w-full cursor-pointer flex-col items-center gap-[0.25rem] rounded-[0.6rem] border-0 bg-transparent p-[0.15rem] transition-colors duration-150;
+  }
+  .support-rail-btn:hover {
+    @apply bg-on-accent/10;
   }
   .support-rail-btn img,
   .support-rail-mono {
-    @apply h-11 w-11 rounded-full border border-line;
+    @apply h-11 w-11 rounded-full border-2 border-page;
   }
   .support-rail-mono {
     @apply grid place-items-center bg-inset text-[1.05rem] font-bold text-body;
   }
   .support-rail-btn-active {
-    @apply bg-accent/15;
+    @apply bg-on-accent/15;
   }
-  .support-rail-btn-active img {
-    @apply border-accent;
+  .support-rail-label {
+    @apply flex flex-col items-center leading-[1.15];
+  }
+  .support-rail-label strong {
+    @apply text-[0.68rem] font-bold text-on-accent;
+  }
+  .support-rail-label em {
+    @apply text-[0.58rem] font-medium not-italic text-on-accent/75;
+  }
+  .support-rail-brand {
+    @apply mt-auto mb-[1.25rem] rotate-180 text-[0.72rem] font-bold tracking-[0.35em] text-on-accent/90 uppercase [writing-mode:vertical-rl];
   }
   .support-rail-flash {
     @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
@@ -920,7 +934,7 @@ html[data-theme='light'] {
        stays visible even while the chat is open. 100dvh tracks the
        dynamic viewport (URL-bar collapse); the view's bottom padding
        clears the safe area (home indicator). Motion-reduce: no slide. */
-    @apply fixed right-[3.25rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.25rem))] translate-x-[calc(100%+3.25rem)] flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
+    @apply fixed right-[3.75rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.75rem))] translate-x-[calc(100%+3.75rem)] flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
   }
   .support-panel-open {
     @apply translate-x-0;
@@ -930,7 +944,7 @@ html[data-theme='light'] {
      — hidden while open — and the downloads verify modal, a deliberate
      overlay). */
   body.support-dock-open {
-    @apply mr-[min(24rem,calc(100vw-3.25rem))];
+    @apply mr-[min(24rem,calc(100vw-3.75rem))];
   }
   body {
     @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;

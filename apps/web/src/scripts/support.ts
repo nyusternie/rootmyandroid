@@ -265,6 +265,13 @@ rail.setAttribute('aria-label', 'Chat with us')
 const railBadge = el('span', 'support-badge')
 railBadge.hidden = true
 rail.appendChild(railBadge)
+// The CONCIERGE wordmark (owner order 2026-12-28: "somewhere we need to
+// add the label 'Concierge'... perhaps diagonal, or just something
+// interesting"): a vertical brand line running up the bar's lower half —
+// the rotated wordmark reads bottom-to-top, wide-tracked, riding the
+// remaining space under the top-aligned agents.
+const railBrand = el('span', 'support-rail-brand', 'Concierge')
+rail.appendChild(railBrand)
 type RailAgent = 'hazel' | 'sage' | 'elder'
 // The owner's own list order: Hazel first, then the two Residents.
 const RAIL_LABELS: Record<RailAgent, { name: string; note: string; aria: string }> = {
@@ -289,10 +296,12 @@ for (const agent of ['hazel', 'sage', 'elder'] as RailAgent[]) {
     btn.insertBefore(el('span', 'support-rail-mono', GURU_AVATARS[agent].mono), btn.firstChild)
   }
   btn.appendChild(img)
-  // Full-height minimized bar (owner order 2026-12-28, same-day
-  // refinement): avatars ONLY — the bar is slim, flush right, always
-  // visible; the aria-labels carry the names, the drawer carries the
-  // detail.
+  // Labels BENEATH the avatars (owner order 2026-12-28, second refinement:
+  // top-aligned agents, more spacing, the names back under each avatar).
+  const label = el('span', 'support-rail-label')
+  label.appendChild(el('strong', '', spec.name))
+  label.appendChild(el('em', '', spec.note))
+  btn.appendChild(label)
   btn.setAttribute('aria-label', spec.aria)
   btn.title = `${spec.name} — ${spec.note}`
   btn.addEventListener('click', () => {
