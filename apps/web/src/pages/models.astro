@@ -36,8 +36,10 @@
 //     the four per-model profiles (/model/…): Qwen2.5-0.5B-Instruct,
 //     Qwen2.5-1.5B-Instruct, Qwen3-4B, Qwen3-4B-Instruct-2507.
 import Base from '../layouts/Base.astro'
+import { HARNESS_SAMPLE } from '../lib/harness'
 
 const verified = '2026-11-11'
+const sampleJson = JSON.stringify(HARNESS_SAMPLE, null, 2)
 
 type Row = {
   model: string
@@ -132,6 +134,26 @@ const faq = [
   {
     q: 'Which model is best for my phone?',
     a: 'Start from free RAM, not from the model name. Compare the quant size in the tables against the memory your phone has free with nothing heavy running; the weights, the runtime, and the context cache must all fit at once. On our measured 8 GB Pixel 5 the comfortable ceiling is the 3B class at Q4_K_M — your device may differ, which is why we publish the method rather than a single answer.',
+  },
+  {
+    q: 'What is the Harness?',
+    a: 'The Harness is the device-side registry for the Rootz harness agent: its runtime, model, quantization, memory footprint, status, and heartbeat. It is the device view. Gurus can explain what the Harness reports and act on it — every step the device connection allows — on your own device only, with your OK before anything irreversible.',
+  },
+  {
+    q: 'Does the Harness upload my prompts or chats?',
+    a: 'No. The snapshot is registry metadata only: agent name, runtime, model, quantization, memory, status, endpoint, and heartbeat. Prompts, completions, chat history, model weights, files, and shell output are not part of the contract.',
+  },
+  {
+    q: 'Can the phone run more than one model at once?',
+    a: 'It depends on their resident memory, not their model names. In the sample snapshot the Rootz 4B agent uses 2.68 GiB including its runtime, and the harness supervisor adds 0.12 GiB, leaving about 0.91 GiB of the 3.71 GiB free budget. That is enough for the 0.5B model (0.46 GiB of weights plus a sample 0.35 GiB of runtime/KV), not the 1.5B. The Harness console shows the budget so you can see why.',
+  },
+  {
+    q: 'Is the Harness live?',
+    a: 'Yes. The registry reads the dedicated harness route (POST /v1/harness/agents/list) live, with the latest harness-agents audit snapshot as the fallback. Sync a paired device on the Harness console and the registry shows that device’s real snapshot; the labeled sample only shows before you sync one.',
+  },
+  {
+    q: 'What does the Harness need?',
+    a: 'An active Rootz LITE or Rootz PRO term. The Harness registry, the on-device model chat, and the agent runtime are Rootz features — they never draw GURU. The remote Gurus (Sage, The Elder) are separate and are billed per turn in GURU.',
   },
 ]
 
@@ -302,8 +324,74 @@ const faqSchema = {
       page yet because none have been measured; when they exist, they will
       be published with the device and the date attached, same as the
       anchor. The harness rides on <a href="/rootz"><strong>Rootz</strong></a>,
-      our open-source rooted-device daemon.
+      our open-source rooted-device daemon. The live console for your
+      paired device is the <a href="/harness"><strong>Harness page</strong></a>.
     </p>
+
+    <div class="panel mt-6">
+      <h3>How the Harness syncs</h3>
+      <ol class="text-body text-[1.05rem]">
+        <li class="mb-3">
+          <strong class="text-ink">The Rootz harness writes a heartbeat.</strong> The heartbeat tool
+          posts the snapshot to <code>POST /v1/harness/heartbeat</code> with the account number,
+          relay device id, and the registry payload. The Harness is included
+          with an active Rootz LITE or Rootz PRO term — on-device inference
+          never uses GURU.
+        </li>
+        <li class="mb-3">
+          <strong class="text-ink">The API keeps one row per device.</strong> No prompts, completions,
+          model weights, files, or shell output are part of the snapshot.
+        </li>
+        <li class="mb-3">
+          <strong class="text-ink">The <a href="/harness">Harness console</a> reads it.</strong>
+          <code>POST /v1/harness/agents/list</code> returns the latest snapshot
+          for the selected device; the console renders the registry and the
+          memory budget.
+        </li>
+      </ol>
+      <p class="text-body text-[1rem]">
+        If the dedicated route has no snapshot (or is unavailable), the console
+        falls back to the same snapshot through <code>POST /v1/device/audit/list</code> with <code>audit_type: "harness-agents"</code>. The fallback remains for
+        older devices — and the device only ever publishes metadata.
+      </p>
+    </div>
+
+    <div class="grid-3 steps-grid mt-6">
+      <div class="panel">
+        <h3>Read-only</h3>
+        <p class="muted">
+          The Harness console never starts, stops, or commands an agent. It
+          renders the snapshot the device chose to publish.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>Metadata only</h3>
+        <p class="muted">
+          No prompts, completions, chat history, model weights, files, or
+          shell output. The snapshot is a registry, not a transcript.
+          Endpoints are device-local (<code>127.0.0.1</code>); the console
+          shows them for the operator.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>Account-scoped</h3>
+        <p class="muted">
+          The 16-digit account number is the credential, exactly as on <a href="/terminal">/terminal</a> and <a href="/guardian">/guardian</a>.
+          The Harness console stores it in the browser only.
+        </p>
+      </div>
+    </div>
+
+    <details class="panel mt-6">
+      <summary class="cursor-pointer font-semibold">
+        Proposed <code>harness-agents</code> snapshot (v1)
+      </summary>
+      <p class="small muted">
+        This is the labeled sample payload. A real snapshot carries the same
+        shape; the Rootz harness heartbeat tool is the only writer.
+      </p>
+      <pre class="overflow-x-auto whitespace-pre rounded-[0.5rem] border border-line bg-inset p-[1rem] text-[0.8rem] text-body">{sampleJson}</pre>
+    </details>
   </section>
 
   <section class="container pb-12">

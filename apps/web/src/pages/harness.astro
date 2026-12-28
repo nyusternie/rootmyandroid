@@ -18,6 +18,12 @@
 // verified /models catalog (Hugging Face + /proc/meminfo, 2026-11-11). The
 // sample agent names, battery, thermal, and heartbeat values are labeled
 // mock data, never presented as a read from the visitor's device.
+//
+// CONSOLE-ONLY (owner order 2026-12-28): this page is the operator UI for
+// the connected/synced device — registry, chat, relay, live budget. The
+// educational verbiage (quantization explainers, sample-fit table, sync
+// mechanics, snapshot spec, privacy trio, FAQ) lives on /models with the
+// rest of the on-device AI reference content.
 import Base from '../layouts/Base.astro'
 import {
   HARNESS_SAMPLE,
@@ -30,80 +36,12 @@ import {
 
 const sample = HARNESS_SAMPLE
 const budget = memoryBudget(sample)
-const sampleJson = JSON.stringify(sample, null, 2)
 
 // Same tone map as src/scripts/harness.ts (the client re-renders cards).
 const statusClass: Record<string, string> = {
   running: 'border-ok/45 bg-ok/12 text-ok-ink',
   idle: 'border-warn/45 bg-warn/12 text-warn-ink',
   stopped: 'border-line bg-inset text-faint',
-}
-
-const cellClass = 'border border-line px-3 py-[0.6rem] align-top'
-const headClass = 'border border-line bg-raise px-3 py-[0.6rem] align-top text-left'
-
-// A deliberately labeled estimate: the KV/runtime allowance added to each
-// model's weights when comparing against the sample headroom. The model
-// sizes themselves are the verified Q4_K_M files on /models.
-const sampleAgentOverhead = 0.35
-
-const modelRows = [
-  {
-    model: 'Qwen2.5-0.5B-Instruct',
-    quant: 'Q4_K_M',
-    weights: 0.46,
-    role: 'Background classifier',
-  },
-  {
-    model: 'Qwen2.5-1.5B-Instruct',
-    quant: 'Q4_K_M',
-    weights: 1.04,
-    role: 'Digest / summarizer',
-  },
-  {
-    model: 'Qwen3-4B-Instruct-2507',
-    quant: 'Q4_K_M',
-    weights: 2.33,
-    role: 'Main tool-calling agent',
-  },
-]
-
-// Visible <details> copy AND the FAQPage JSON-LD use these exact strings.
-const faqs = [
-  {
-    q: 'What is the Harness?',
-    a: 'The Harness is the device-side registry for the Rootz harness agent: its runtime, model, quantization, memory footprint, status, and heartbeat. It is the device view. Gurus can explain what the Harness reports and act on it — every step the device connection allows — on your own device only, with your OK before anything irreversible.',
-  },
-  {
-    q: 'Does the Harness upload my prompts or chats?',
-    a: 'No. The snapshot is registry metadata only: agent name, runtime, model, quantization, memory, status, endpoint, and heartbeat. Prompts, completions, chat history, model weights, files, and shell output are not part of the contract.',
-  },
-  {
-    q: 'Why 4-bit quantization on an 8 GB phone?',
-    a: 'Because memory is the binding constraint. On our measured Pixel 5, Android 14, the device reports 7.29 GiB total RAM and 3.71 GiB free at idle (2026-11-11). Q4_K_M is roughly half a byte per parameter, so a 4B model is about 2.33 GiB of weights before the runtime and KV cache. Higher-bit quants are larger; lower-bit quants fit more but lose fidelity.',
-  },
-  {
-    q: 'Can the phone run more than one model at once?',
-    a: 'It depends on their resident memory, not their model names. In the sample snapshot the Rootz 4B agent uses 2.68 GiB including its runtime, and the harness supervisor adds 0.12 GiB, leaving about 0.91 GiB of the 3.71 GiB free budget. That is enough for the 0.5B model (0.46 GiB of weights plus a sample 0.35 GiB of runtime/KV), not the 1.5B. The page shows the budget so you can see why.',
-  },
-  {
-    q: 'Is the Harness live?',
-    a: 'Yes. The registry reads the dedicated harness route (POST /v1/harness/agents/list) live, with the latest harness-agents audit snapshot as the fallback. Sync a paired device and the registry shows that device’s real snapshot; the labeled sample only shows before you sync one.',
-  },
-  {
-    q: 'What does the Harness need?',
-    a: 'An active Rootz LITE or Rootz PRO term. The Harness registry, the on-device model chat, and the agent runtime are Rootz features — they never draw GURU. The remote Gurus (Sage, The Elder) are separate and are billed per turn in GURU.',
-  },
-]
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
 }
 ---
 
@@ -112,7 +50,6 @@ const faqSchema = {
   description="See the Rootz harness on your Android device: runtime, model, 4-bit quantization, memory budget, and sync status. Read-only, account-synced, and no prompts leave the device. Included with Rootz LITE or PRO."
   banner
 >
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
   <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
     <div class="container relative">
@@ -410,180 +347,38 @@ const faqSchema = {
       parameter, so a 4B model is about 2.33 GiB of weights before the runtime
       and KV cache. That is why the Harness reports the budget, not just the
       model list: on 8 GB, the question is not “which model is best?” but
-      “which model fits right now?”
+      “which model fits right now?” The quantization explainers and the model
+      size ladder live in the <a href="/models">on-device model catalog</a>.
     </p>
 
-    <div class="grid-2 steps-grid mt-6">
-      <div class="panel">
-        <h3>Why 4-bit (Q4_K_M) fits an 8 GB phone</h3>
-        <p class="muted">
-          Q4_K_M is a 4-bit quantization — the model is compressed to roughly
-          half a byte per parameter. That is what makes multi-billion-parameter
-          models fit on a phone at all. Q8_0 is larger and higher-fidelity;
-          smaller quants fit more but lose fidelity. The Harness shows the
-          actual quantization each agent reports, so the page never assumes
-          one.
-        </p>
-        <ul class="text-body text-[1.05rem]">
-          <li>4B at Q4_K_M ≈ 2.33 GiB of weights</li>
-          <li>1.5B at Q4_K_M ≈ 1.04 GiB</li>
-          <li>0.5B at Q4_K_M ≈ 0.46 GiB</li>
-        </ul>
-        <p class="small faint">
-          Sizes verified against Hugging Face on 2026-11-11 — see the <a href="/models">on-device model catalog</a>.
-        </p>
-      </div>
-      <div class="panel">
-        <h3>Resident budget</h3>
-        <p class="muted">
-          Running agents + the harness supervisor, against the free RAM the
-          device reported. The sample uses a 0.35 GiB runtime/KV estimate per
-          agent and a 0.12 GiB supervisor; a real snapshot reports its own
-          values.
-        </p>
-        <div class="mt-4 flex items-baseline justify-between gap-3 text-[0.9rem]">
-          <span class="text-faint">Resident</span>
-          <span>
-            <strong id="budget-used">{formatGiB(budget.residentGiB)}</strong> of <span
-            id="budget-free">{formatGiB(budget.freeGiB)}</span>
-          </span>
-        </div>
-        <div class="mt-2 h-[10px] overflow-hidden rounded-full border border-line bg-inset">
-          <div
-            id="budget-fill"
-            class="h-full rounded-full bg-accent w-(--bar-w)"
-            style={`--bar-w: ${budget.usedPct}%`}
-          ></div>
-        </div>
-        <div class="mt-2 flex flex-wrap justify-between gap-2 text-[0.85rem] text-faint">
-          <span><span id="budget-pct">{budget.usedPct}%</span> used</span>
-          <span><span id="budget-headroom">{formatGiB(budget.headroomGiB)}</span> headroom</span>
-        </div>
-      </div>
-    </div>
-
     <div class="panel mt-6">
-      <h3>What fits in the sample budget</h3>
-      <p class="small muted">
-        “Fits alone” compares the model plus the sample 0.35 GiB runtime/KV
-        estimate against the 3.71 GiB free RAM. “Fits now” compares it against
-        the 0.91 GiB headroom left while the 4B agent is running.
+      <h3>Resident budget</h3>
+      <p class="muted">
+        Running agents + the harness supervisor, against the free RAM the
+        device reported. The sample uses a 0.35 GiB runtime/KV estimate per
+        agent and a 0.12 GiB supervisor; a real snapshot reports its own
+        values.
       </p>
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-[0.9rem]">
-          <thead>
-            <tr>
-              <th class={headClass}>Model</th>
-              <th class={headClass}>Quant</th>
-              <th class={headClass}>Weights</th>
-              <th class={headClass}>+ estimate</th>
-              <th class={headClass}>Fits alone</th>
-              <th class={headClass}>Fits now</th>
-            </tr>
-          </thead>
-          <tbody>
-            {modelRows.map((row) => {
-              const total = row.weights + sampleAgentOverhead
-              const fitsAlone = total <= budget.freeGiB
-              const fitsNow = total <= budget.headroomGiB
-              return (
-                <tr>
-                  <td class={cellClass}>
-                    <strong>{row.model}</strong>
-                    <span class="block text-[0.8rem] text-faint">{row.role}</span>
-                  </td>
-                  <td class={cellClass}>{row.quant}</td>
-                  <td class={cellClass}>{row.weights.toFixed(2)} GiB</td>
-                  <td class={cellClass}>{total.toFixed(2)} GiB</td>
-                  <td class={cellClass}>{fitsAlone ? 'yes' : 'no'}</td>
-                  <td class={cellClass}>{fitsNow ? 'yes' : 'no'}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+      <div class="mt-4 flex items-baseline justify-between gap-3 text-[0.9rem]">
+        <span class="text-faint">Resident</span>
+        <span>
+          <strong id="budget-used">{formatGiB(budget.residentGiB)}</strong> of <span
+          id="budget-free">{formatGiB(budget.freeGiB)}</span>
+        </span>
+      </div>
+      <div class="mt-2 h-[10px] overflow-hidden rounded-full border border-line bg-inset">
+        <div
+          id="budget-fill"
+          class="h-full rounded-full bg-accent w-(--bar-w)"
+          style={`--bar-w: ${budget.usedPct}%`}
+        ></div>
+      </div>
+      <div class="mt-2 flex flex-wrap justify-between gap-2 text-[0.85rem] text-faint">
+        <span><span id="budget-pct">{budget.usedPct}%</span> used</span>
+        <span><span id="budget-headroom">{formatGiB(budget.headroomGiB)}</span> headroom</span>
       </div>
     </div>
-  </section>
 
-  <section class="container pb-8">
-    <h2>How sync works</h2>
-    <div class="panel">
-      <ol class="text-body text-[1.05rem]">
-        <li class="mb-3">
-          <strong class="text-ink">The Rootz harness writes a heartbeat.</strong> The heartbeat tool
-          posts the snapshot to <code>POST /v1/harness/heartbeat</code> with the account number,
-          relay device id, and the registry payload. The Harness is included
-          with an active Rootz LITE or Rootz PRO term — on-device inference
-          never uses GURU.
-        </li>
-        <li class="mb-3">
-          <strong class="text-ink">The API keeps one row per device.</strong> No prompts, completions,
-          model weights, files, or shell output are part of the snapshot.
-        </li>
-        <li class="mb-3">
-          <strong class="text-ink">This page reads it.</strong>
-          <code>POST /v1/harness/agents/list</code> returns the latest snapshot
-          for the selected device; the page renders the registry and the memory
-          budget.
-        </li>
-      </ol>
-      <p class="text-body text-[1rem]">
-        If the dedicated route has no snapshot (or is unavailable), the page
-        falls back to the same snapshot through <code>POST /v1/device/audit/list</code> with <code>audit_type: "harness-agents"</code>. The fallback remains for
-        older devices — and the device only ever publishes metadata.
-      </p>
-    </div>
-
-    <details class="panel">
-      <summary class="cursor-pointer font-semibold">
-        Proposed <code>harness-agents</code> snapshot (v1)
-      </summary>
-      <p class="small muted">
-        This is the labeled sample payload. A real snapshot carries the same
-        shape; the Rootz harness heartbeat tool is the only writer.
-      </p>
-      <pre class="overflow-x-auto whitespace-pre rounded-[0.5rem] border border-line bg-inset p-[1rem] text-[0.8rem] text-body">{sampleJson}</pre>
-    </details>
-  </section>
-
-  <section class="container pb-8">
-    <h2>Privacy and safety</h2>
-    <div class="grid-3 steps-grid">
-      <div class="panel">
-        <h3>Read-only</h3>
-        <p class="muted">
-          The page never starts, stops, or commands an agent. It renders the
-          snapshot the device chose to publish.
-        </p>
-      </div>
-      <div class="panel">
-        <h3>Metadata only</h3>
-        <p class="muted">
-          No prompts, completions, chat history, model weights, files, or
-          shell output. The snapshot is a registry, not a transcript.
-          Endpoints are device-local (<code>127.0.0.1</code>); the page shows
-          them for the operator.
-        </p>
-      </div>
-      <div class="panel">
-        <h3>Account-scoped</h3>
-        <p class="muted">
-          The 16-digit account number is the credential, exactly as on <a href="/terminal">/terminal</a> and <a href="/guardian">/guardian</a>.
-          The page stores it in this browser only.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="container pb-12">
-    <h2>Questions</h2>
-    {faqs.map((faq) => (
-      <details class="panel">
-        <summary class="cursor-pointer font-semibold">{faq.q}</summary>
-        <p class="mt-3 text-body">{faq.a}</p>
-      </details>
-    ))}
     <div class="row mt-7">
       <a class="btn btn-primary" href="/scan">Scan your device — free</a>
       <a class="btn" href="/resident-gurus">Meet the Gurus</a>
