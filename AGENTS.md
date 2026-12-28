@@ -168,10 +168,14 @@ After ANY infrastructure move, verify the served artifact's cert.
    numbers, or wallet addresses into git. Commit messages describe code only.
 4. **Static export.** apps/web is Astro static. Client JS = the vanilla TS
    modules on app pages only; content pages ship ZERO JavaScript. Sanctioned
-   exceptions (complete list): the landing page `/` (support widget +
-   banner-dismiss inline), the Base.astro head test-mode arm+badge inline
-   (every page), and the /guides index search filter (complete static list
-   renders unfiltered without JS; individual guides stay zero-JS).
+   exceptions (complete list): the landing page `/` (banner-dismiss inline),
+   the Base.astro head test-mode arm+badge inline (every page), the
+   /guides index search filter (complete static list renders unfiltered
+   without JS; individual guides stay zero-JS), and **the support/
+   engagement widget on EVERY page** (owner order 2026-12-28 — "EVERY PAGE
+   MUST ENCOURAGE USER ENGAGEMENT"; Base.astro imports
+   src/scripts/support.ts site-wide — the permanent agent rail + the
+   docked chat).
 5. **Guides are content collections** (src/content/guides/*.md). URL split:
    /guide/<id> SINGULAR; /guides = searchable index; one-way 301s only
    (never bidirectional — they loop). Every guide ships WITH its hero/og
@@ -990,13 +994,24 @@ a stale head).
 
 ## Support surface (standing)
 
-- **HAZEL PERSONA LAW (2026-12-26, supersedes the 12-25 pill/header wave):**
-  Hazel the persona lives ONLY inside the threads (the free composer-lane
-  auto-responder + her picker card; GURU_AVATARS.hazel stays load-bearing).
-  She is NEVER a pill/header/launcher placement again. The pill is
-  TEXT-ONLY ("Questions? Chat with us"); the header-right avatar is
-  REMOVED. The drawer toggle = chat-bubble (anonymous) / Sage
-  (signed-in).
+- **HAZEL PERSONA LAW (2026-12-26) — SUPERSEDED 2026-12-28 by THE
+  PERMANENT RAIL (owner order, quoted: "EVERY PAGE MUST ENCOURAGE USER
+  ENGAGEMENT"):** the support widget ships on EVERY page via a fixed
+  vertical agent RAIL (bottom-right card): three tabs in the owner's list
+  order — Hazel (free support), Sage (GURU energy), The Elder (GURU
+  energy) — each a live avatar + name/tier label (avatar-only circles
+  under 640px, 44px touch targets — mobile-friendly; labels join at
+  640px). A tab click expands the docked chat DIRECTLY onto that agent:
+  NO tabs or picker cards within the chat (the tab row, the picker
+  cards, the text pill, and the bubble toggle are all dead). Hazel IS a
+  launcher placement again BY THIS ORDER. Anonymous: Hazel opens her
+  free composer lane; Sage/The Elder open the honest /account path.
+  The dead-air guard points at the rail + flashes it; the r.85
+  AUTOMATED collapse hides The Elder's rail tab; the sticky pick rides
+  the rail active class; the unread badge rides the rail card; the
+  emailed-resume auto-open is the one signed-in UNPICKED entry. EACH
+  AGENT EVENTUALLY GETS ITS OWN CUSTOM UI/UX (owner note 2026-12-28 —
+  the rail buttons are the seam those surfaces hang from).
 - The widget is GURUS-ONLY: NO Human support tab, no fallback surface —
   humans are the silent backstop in the admin queue. Signed-in users get
   three picker cards (Sage + The Elder billed; Hazel free). agentLane

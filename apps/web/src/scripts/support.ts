@@ -133,7 +133,6 @@ const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { src: string; mono: stri
   hazel: { src: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
 }
 const STORAGE_KEY = 'rma-support'
-const PILL_KEY = 'rma-support-pill'
 // The signed-in account number lives ONLY in localStorage — /account is the
 // exclusive sign-in surface (owner ruling 2026-12-19, r.67); the widget
 // reads it, never asks for it.
@@ -245,50 +244,67 @@ function isApi404(err: unknown): boolean {
 const root = el('div', 'support-widget')
 root.hidden = true
 
-// [REMOVED per owner order 2026-12-26: "I ASKED YOU TO PUT HER IN THE
-// CHAT BUBBLE, WHICH WE NO LONGER NEED" — the Hazel pill feature AND the
-// header-right avatar are both gone; the pill is the pre-wave text-only
-// form. Hazel the PERSONA stays inside the threads (the free
-// auto-responder + her picker card, admin ruling 2026-12-23) — only the
-// pill/header placements died.]
-const pill = el('button', 'support-pill', 'Questions? Chat with us')
-pill.type = 'button'
-try {
-  pill.hidden = !!localStorage.getItem(PILL_KEY) || !!loadSession()
-} catch {
-  pill.hidden = false
+// [REMOVED per owner order 2026-12-28: the permanent agent RAIL below
+// replaces EVERY launcher surface — the text pill AND the floating bubble
+// toggle are both gone; the rail is the one engagement entry, and it
+// renders on EVERY page (Base.astro ships this module site-wide).
+// Hazel's PERSONA law (2026-12-26) is superseded BY THE SAME ORDER in
+// this one placement: the owner's rail spec lists Hazel first — free
+// support — as a launcher tab.]
+// THE PERMANENT RAIL (owner order 2026-12-28 — "EVERY PAGE MUST ENCOURAGE
+// USER ENGAGEMENT"): a fixed vertical sidebar card, bottom-right, always
+// visible, one tab per agent — Hazel (free support), Sage (GURU energy),
+// The Elder (GURU energy). A tab expands the docked chat DIRECTLY onto
+// that agent — NO tabs or picker cards inside the chat. Mobile-first:
+// avatar-only circles (44px touch targets); labels join at 640px. Each
+// agent eventually gets its own custom UI/UX (owner note, 2026-12-28) —
+// the rail buttons are the seam those surfaces will hang from.
+const rail = el('nav', 'support-rail')
+rail.setAttribute('aria-label', 'Chat with us')
+// The unread badge (was the bubble toggle's) rides the rail card.
+const railBadge = el('span', 'support-badge')
+railBadge.hidden = true
+rail.appendChild(railBadge)
+type RailAgent = 'hazel' | 'sage' | 'elder'
+// The owner's own list order: Hazel first, then the two Residents.
+const RAIL_LABELS: Record<RailAgent, { name: string; note: string; aria: string }> = {
+  hazel: { name: 'Hazel', note: 'free support', aria: 'Chat with Hazel — free support' },
+  sage: { name: 'Sage', note: 'GURU energy', aria: 'Chat with Sage — billed per turn in GURU' },
+  elder: { name: 'The Elder', note: 'GURU energy', aria: 'Chat with The Elder — billed per turn in GURU' },
 }
-
-const toggle = el('button', 'support-toggle')
-toggle.type = 'button'
-toggle.setAttribute('aria-expanded', 'false')
-// Launcher icon pair (owner orders 2026-12-21, twice corrected same
-// day: "the Elder icon" → "the Rootz icon… Colonel Su" → "just change to
-// Sage, NOT The Elder"): the chat bubble for anonymous visitors; SAGE for
-// signed-in ones — the Residents are available to them, 100% clear before
-// the panel even opens. Visibility + the aria label are set at init, once
-// the sign-in state is known.
-const toggleIconChat = el('span', 'support-toggle-icon')
-toggleIconChat.innerHTML =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-const toggleIconGuru = el('span', 'support-toggle-icon')
-const toggleGuruImg = el('img') as HTMLImageElement
-toggleGuruImg.src = GURU_AVATARS.sage.src
-toggleGuruImg.alt = ''
-toggleGuruImg.width = 40
-toggleGuruImg.height = 40
-toggleGuruImg.loading = 'lazy'
-// Asset failure must never blank the launcher — fall back to the bubble.
-toggleGuruImg.onerror = () => {
-  toggleIconGuru.hidden = true
-  toggleIconChat.hidden = false
+const railBtns: Record<RailAgent, HTMLButtonElement> = {} as Record<RailAgent, HTMLButtonElement>
+for (const agent of ['hazel', 'sage', 'elder'] as RailAgent[]) {
+  const btn = el('button', `support-rail-btn support-rail-${agent}`)
+  btn.type = 'button'
+  const spec = RAIL_LABELS[agent]
+  const img = el('img') as HTMLImageElement
+  img.src = GURU_AVATARS[agent].src
+  img.alt = ''
+  img.width = 44
+  img.height = 44
+  img.loading = 'lazy'
+  // Asset failure must never blank the tab — the monogram tile shows.
+  img.onerror = () => {
+    img.remove()
+    btn.insertBefore(el('span', 'support-rail-mono', GURU_AVATARS[agent].mono), btn.firstChild)
+  }
+  btn.appendChild(img)
+  const label = el('span', 'support-rail-label')
+  label.appendChild(el('strong', '', spec.name))
+  label.appendChild(el('em', '', spec.note))
+  btn.appendChild(label)
+  btn.setAttribute('aria-label', spec.aria)
+  btn.addEventListener('click', () => {
+    // The tab IS the pick (owner order 2026-12-28): signed-in opens go
+    // straight onto the agent. Anonymous: Hazel opens her free composer
+    // lane; Sage/The Elder open the honest /account path — GURU turns
+    // bill, no bypass.
+    if (signedIn) selectAgent(agent)
+    if (!panelOpen) openPanel()
+  })
+  rail.appendChild(btn)
+  railBtns[agent] = btn
 }
-toggleIconGuru.appendChild(toggleGuruImg)
-toggle.appendChild(toggleIconChat)
-toggle.appendChild(toggleIconGuru)
-const badge = el('span', 'support-badge')
-badge.hidden = true
-toggle.appendChild(badge)
 
 const panel = el('section', 'support-panel')
 // Docked drawer (owner order 2026-12-22): the panel is ALWAYS in the DOM
@@ -528,18 +544,9 @@ codeBox.hidden = true
 codeRow.appendChild(codeCopyBtn)
 codeRow.appendChild(codeBox)
 
-// Tabs (owner ruling 2026-12-19, r.57/68 + the owner's 1(a); tab label
-// renamed by owner ruling 2026-12-20 — admin handoff
-// HANDOFF-2026-12-20-web-tab-description.md; SUPERSEDED by owner ruling
-// 2026-12-22: the Human support TAB is REMOVED ENTIRELY — the Gurus are
-// the surface; humans are the troubleshooting backstop, never a chat
-// option. The tab row stays hidden until the free customer-service agent
-// lands as the second surface.)
-const tabRow = el('div', 'support-tabs')
-tabRow.hidden = true
-const agentTabBtn = el('button', 'support-tab', 'Resident Gurus')
-agentTabBtn.type = 'button'
-tabRow.appendChild(agentTabBtn)
+// [REMOVED per owner order 2026-12-28: the tab row and the in-chat
+// agent-picker cards are gone — the PERMANENT RAIL owns agent selection;
+// the chat inside the drawer carries no tabs or pickers.]
 
 // ---- Conversation switcher (owner ruling 2026-12-22): users with -----
 // ---- Resident-Guru access keep MULTIPLE conversations and switch -----
@@ -584,30 +591,8 @@ agentPick.appendChild(agentPickError)
 const agentCancelNote = el('p', 'support-note')
 agentCancelNote.hidden = true
 agentPick.appendChild(agentCancelNote)
-// Side by side (owner order 2026-12-21: "place the TWO Gurus side by
-// side") + single-line cards (owner de-clutter order 2026-12-22: the
-// captions died — avatars + names carry the story, the quote card names
-// the charge). Flex + flex-1 so the AUTOMATED single-card collapse still
-// spans the full row.
-const sageCardBtn = el('button', 'support-agent-pick-btn')
-sageCardBtn.type = 'button'
-const elderCardBtn = el('button', 'support-agent-pick-btn')
-elderCardBtn.type = 'button'
-// HAZEL — the FREE customer-service agent (owner ruling 2026-12-23): the
-// third card, always visible (AUTOMATED collapses only The Elder).
-const hazelCardBtn = el('button', 'support-agent-pick-btn')
-hazelCardBtn.type = 'button'
-const agentPickRow = el('div', 'support-agent-pick-row')
-sageCardBtn.innerHTML =
-  '<img src="https://media.rootmyandroid.com/img/brand/sage.webp" alt="" width="40" height="40" loading="lazy"><span><strong>Sage</strong></span>'
-elderCardBtn.innerHTML =
-  '<img src="https://media.rootmyandroid.com/img/brand/the-elder.webp" alt="" width="40" height="40" loading="lazy"><span><strong>The Elder</strong></span>'
-hazelCardBtn.innerHTML =
-  '<img src="https://media.rootmyandroid.com/img/brand/hazel.webp" alt="" width="40" height="40" loading="lazy" onerror="this.remove()"><span><strong>Hazel</strong><em>free</em></span>'
-agentPickRow.appendChild(sageCardBtn)
-agentPickRow.appendChild(elderCardBtn)
-agentPickRow.appendChild(hazelCardBtn)
-agentPick.appendChild(agentPickRow)
+// (The picker cards are gone — the permanent rail selects; the AUTOMATED
+// collapse hides The Elder's RAIL TAB instead.)
 // (The per-turn quote card is GONE — owner ruling 2026-12-22: no
 // confirmation gate before engagements; the header balance + each
 // response's receipt are the transparency.)
@@ -617,16 +602,16 @@ agentTopUp.hidden = true
 agentCard.appendChild(agentPick)
 agentCard.appendChild(agentTopUp)
 // The picker guard's hint chip (admin handoff 2026-12-26, the dead-air
-// fix): an unpicked TAB-1 send is never a silent no-op — this chip (and,
-// on send, the auto-scroll) points at the Guru cards. Never blocks send.
+// fix): an unpicked send is never a silent no-op — this chip (and, on
+// send, the rail flash) points at the PERMANENT RAIL. Never blocks send.
 const agentPickHint = el(
   'p',
   'support-agent-hint',
-  'Pick Sage or The Elder to get your answer — your question is saved to this chat.',
+  'Pick Hazel, Sage or The Elder on the rail at the bottom-right — your question is saved to this chat.',
 )
 agentPickHint.hidden = true
 agentCard.appendChild(agentPickHint)
-// Unsigned visitors on TAB 1 (§2.3): a real path, not a silent no-op —
+// Unsigned visitors (§2.3): a real path, not a silent no-op —
 // agent turns bill the GURU balance; /account is the exclusive sign-in
 // surface (r.58/67).
 const agentSignInCard = el('div', 'support-guru-state support-agent-signin')
@@ -697,11 +682,9 @@ view.appendChild(downNote)
 view.appendChild(staleNote)
 body.appendChild(view)
 panel.appendChild(head)
-panel.appendChild(tabRow)
 panel.appendChild(threadBar)
 panel.appendChild(body)
-root.appendChild(pill)
-root.appendChild(toggle)
+root.appendChild(rail)
 root.appendChild(panel)
 document.body.appendChild(root)
 root.hidden = false
@@ -795,11 +778,11 @@ declare global {
 }
 
 function updateBadge() {
-  badge.hidden = unread === 0
-  badge.textContent = unread > 9 ? '9+' : String(unread)
+  railBadge.hidden = unread === 0
+  railBadge.textContent = unread > 9 ? '9+' : String(unread)
   // Pulsing notification indicator (owner ruling 2026-12-09): a response
   // is waiting while unread > 0 (openPanel resets unread to 0).
-  badge.classList.toggle('support-badge-pulse', unread > 0)
+  railBadge.classList.toggle('support-badge-pulse', unread > 0)
 }
 
 function showGreeting() {
@@ -1030,7 +1013,6 @@ function syncStatus(status: string | undefined) {
 // agent tab too, with the /account sign-in card instead of the picker.
 function setTab(tab: 'agent' | 'human') {
   activeTab = tab
-  agentTabBtn.className = tab === 'agent' ? 'support-tab support-tab-active' : 'support-tab'
   agentCard.hidden = tab !== 'agent'
   agentPick.hidden = !signedIn
   agentSignInCard.hidden = signedIn
@@ -1085,9 +1067,9 @@ function selectAgent(agent: 'sage' | 'elder' | 'hazel') {
   if (agentBusy || pendingGuru !== null) return
   agentPicked = agent
   agentPickHint.hidden = true // the guard's job is done once a pick lands
-  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'sage')
-  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'elder')
-  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agent === 'hazel')
+  railBtns.sage.classList.toggle('support-rail-btn-active', agent === 'sage')
+  railBtns.elder.classList.toggle('support-rail-btn-active', agent === 'elder')
+  railBtns.hazel.classList.toggle('support-rail-btn-active', agent === 'hazel')
   syncAgentSendLabel()
   refreshAgentPick()
   agentInput.focus()
@@ -1101,8 +1083,8 @@ function refreshAgentPick() {
   if (!signedIn) return
   if (!guruSupported) {
     agentPickNote.textContent = 'The AI agents are unavailable right now.'
-    sageCardBtn.disabled = true
-    elderCardBtn.disabled = true
+    railBtns.sage.disabled = true
+    railBtns.elder.disabled = true
     agentSendBtn.disabled = true
     return
   }
@@ -1114,9 +1096,9 @@ function refreshAgentPick() {
     session !== null &&
     agentModeBy.id === session.id &&
     agentModeBy.mode === 'automated'
-  elderCardBtn.hidden = automated
-  sageCardBtn.disabled = pendingGuru !== null
-  elderCardBtn.disabled = pendingGuru !== null
+  railBtns.elder.hidden = automated
+  railBtns.sage.disabled = pendingGuru !== null
+  railBtns.elder.disabled = pendingGuru !== null
   // The Send button gates on: a typed question, a live thread state,
   // and no busy turn. An UNPICKED send is legal (the dead-air fix,
   // 2026-12-26): the message posts and the picker guard fires — the
@@ -1186,8 +1168,8 @@ async function resolveAgentMode() {
   if (agentModeProbedFor === session.id) return
   agentModeProbedFor = session.id
   agentBusy = true
-  sageCardBtn.disabled = true
-  elderCardBtn.disabled = true
+  railBtns.sage.disabled = true
+  railBtns.elder.disabled = true
   try {
     const q = await unwrap(
       postSupportGuruQuote({ conversationId: session.id, token: session.token, guru: 'sage', accountNumber }),
@@ -1759,8 +1741,8 @@ async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
   if (!accountNumber) return
   if (!session && agentInput.value.trim() === '') return
   agentBusy = true
-  sageCardBtn.disabled = true
-  elderCardBtn.disabled = true
+  railBtns.sage.disabled = true
+  railBtns.elder.disabled = true
   agentPickError.hidden = true
   agentCancelNote.hidden = true
   // The fresh-thread fact for THIS turn — captured locally so no render/
@@ -1789,12 +1771,6 @@ async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
         saveSession(session)
         threadUpsert(conv.id, conv.token, deriveThreadTitle(body))
         syncCodeRow()
-        pill.hidden = true
-        try {
-          localStorage.setItem(PILL_KEY, '1')
-        } catch {
-          // storage unavailable — pill reappears next load, harmless
-        }
         window.rmaEvent?.('support_start', { mode: 'realtime' })
         agentTabCreated = true
         createdFreshThread = true
@@ -1858,12 +1834,15 @@ async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
   }
 }
 
-// The picker guard (admin handoff 2026-12-26): onSend scrolls the Guru
-// cards into view; the typing arm shows the chip alone — never a
-// keystroke scroll-jack mid-compose.
+// The picker guard (admin handoff 2026-12-26, retargeted to the rail
+// 2026-12-28): the rail is always on screen — onSend flashes it (never a
+// scroll-jack); the typing arm shows the chip alone.
 function showAgentPickHint(onSend: boolean) {
   agentPickHint.hidden = false
-  if (onSend) agentPickRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  if (onSend) {
+    rail.classList.add('support-rail-flash')
+    setTimeout(() => rail.classList.remove('support-rail-flash'), 1600)
+  }
 }
 
 // The unpicked TAB-1 send (admin handoff 2026-12-26, the dead-air fix):
@@ -1898,12 +1877,6 @@ async function sendAgentUnpicked() {
         saveSession(session)
         threadUpsert(session.id, session.token, deriveThreadTitle(body))
         syncCodeRow()
-        pill.hidden = true
-        try {
-          localStorage.setItem(PILL_KEY, '1')
-        } catch {
-          // storage unavailable — pill reappears next load, harmless
-        }
         window.rmaEvent?.('support_start', { mode: 'realtime' })
         agentTabCreated = true
         createdFreshThread = true
@@ -2098,11 +2071,11 @@ function switchThread(id: string) {
   // The picked Guru is the visitor's STICKY choice (owner bug report
   // 2026-12-23: resetting it on every switch left the Send button
   // disabled on all conversations — the plane icon IS the unpicked
-  // state). Re-sync the card highlight + label + button state to the
+  // state). Re-sync the rail highlight + label + button state to the
   // pick — AFTER the per-thread state resets so it computes fresh.
-  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
-  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
-  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'hazel')
+  railBtns.sage.classList.toggle('support-rail-btn-active', agentPicked === 'sage')
+  railBtns.elder.classList.toggle('support-rail-btn-active', agentPicked === 'elder')
+  railBtns.hazel.classList.toggle('support-rail-btn-active', agentPicked === 'hazel')
   syncAgentSendLabel()
   agentInput.value = ''
   refreshAgentPick()
@@ -2143,9 +2116,9 @@ function startNewChat() {
   // Keep the picked Guru (the sticky-choice fix, 2026-12-23): a new
   // conversation inherits the visitor's Guru — the Send button stays
   // in the picked state, ready for the first question.
-  sageCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'sage')
-  elderCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'elder')
-  hazelCardBtn.classList.toggle('support-agent-pick-btn-active', agentPicked === 'hazel')
+  railBtns.sage.classList.toggle('support-rail-btn-active', agentPicked === 'sage')
+  railBtns.elder.classList.toggle('support-rail-btn-active', agentPicked === 'elder')
+  railBtns.hazel.classList.toggle('support-rail-btn-active', agentPicked === 'hazel')
   syncAgentSendLabel()
   refreshAgentPick()
   agentInput.value = ''
@@ -2199,12 +2172,6 @@ async function send(opts?: { consentGiven?: boolean }) {
       saveSession(session)
       threadUpsert(session.id, session.token, deriveThreadTitle(body))
       syncCodeRow()
-      pill.hidden = true
-      try {
-        localStorage.setItem(PILL_KEY, '1')
-      } catch {
-        // storage unavailable — pill reappears next load, harmless
-      }
       window.rmaEvent?.('support_start', { mode: 'realtime' })
       createdNew = true
     } else {
@@ -2260,13 +2227,10 @@ function openPanel() {
   panelOpen = true
   panel.classList.add('support-panel-open')
   document.body.classList.add('support-dock-open')
-  toggle.setAttribute('aria-expanded', 'true')
-  pill.hidden = true
-  try {
-    localStorage.setItem(PILL_KEY, '1')
-  } catch {
-    // storage unavailable — pill reappears next load, harmless
-  }
+  // The docked drawer owns the right edge while open — the rail tucks
+  // away and returns on close (the drawer's × is the only close). The
+  // old pill-dismissal + PILL_KEY logic died with the pill.
+  rail.hidden = true
   unread = 0
   updateBadge()
   refreshAgentPick()
@@ -2284,7 +2248,7 @@ function closePanel() {
   panelOpen = false
   panel.classList.remove('support-panel-open')
   document.body.classList.remove('support-dock-open')
-  toggle.setAttribute('aria-expanded', 'false')
+  rail.hidden = false
   if (session) {
     session.seen = lastMessageId
     saveSession(session)
@@ -2292,22 +2256,19 @@ function closePanel() {
   schedulePoll() // switches to the slow closed-panel heartbeat
 }
 
-toggle.addEventListener('click', () => {
-  if (!panelOpen) openPanel()
-  else closePanel()
-})
 // In-page CTAs (the /scan READY TO ROOT "Ask a Resident Guru" button,
 // owner order 2026-12-22) open the drawer directly ON the Resident
 // Gurus tab — the automated solution lane. Declared once here; other
 // page scripts call it through the merged Window interface.
 window.rmaOpenGurus = () => {
-  openPanel()
-  setTab('agent')
+  // The rail era: the CTA opens straight onto Sage — the executor — for
+  // signed-in visitors; anonymous visitors get the honest /account path.
+  if (signedIn) selectAgent('sage')
+  if (!panelOpen) openPanel()
 }
 window.rmaOpenHazelInstall = () => {
   seedInstallGuide('panel')
 }
-pill.addEventListener('click', openPanel)
 closeBtn.addEventListener('click', closePanel)
 sendBtn.addEventListener('click', () => {
   void send()
@@ -2326,23 +2287,14 @@ threadNewBtn.addEventListener('click', () => {
   threadList.hidden = true
   startNewChat()
 })
-sageCardBtn.addEventListener('click', () => {
-  selectAgent('sage')
-})
-hazelCardBtn.addEventListener('click', () => {
-  selectAgent('hazel')
-})
-elderCardBtn.addEventListener('click', () => {
-  selectAgent('elder')
-})
+// [The rail buttons wire their own clicks at build time (see the rail
+// block); the in-chat picker card listeners died with the cards —
+// owner order 2026-12-28.]
 agentSendBtn.addEventListener('click', () => {
   // The dead-air fix (2026-12-26): unpicked sends post the question +
   // fire the picker guard — the message always goes through.
   if (agentPicked) void askAgent(agentPicked)
   else void sendAgentUnpicked()
-})
-agentTabBtn.addEventListener('click', () => {
-  setTab('agent')
 })
 consentSend.addEventListener('click', () => {
   if (pendingConsentBody) void send({ consentGiven: true })
@@ -2444,28 +2396,16 @@ if (resumeLinkToken) {
   showGreeting()
 }
 
-// Tabs (r.57/68 + 1(a), extended 2026-12-21): the tab row renders for
-// EVERYONE; signed-in visitors start on the AGENT tab (the primary
-// interface), unsigned visitors keep the anonymous composer chat as their
-// default. The launcher icon + header follow the sign-in state (owner
-// orders 2026-12-21, twice corrected same day): SAGE for signed-in
-// visitors — the Residents are available to them; the chat bubble
-// otherwise. Owner ruling 2026-12-22: the tab row stays HIDDEN — the
-// Human support tab is removed entirely; one surface until the free
-// customer-service agent lands.
-tabRow.hidden = true
+// Tabs (r.57/68 + 1(a), extended 2026-12-21): the RAIL is the only tab
+// surface now (owner order 2026-12-28) — signed-in visitors open onto
+// the agent lane, unsigned visitors onto the anonymous composer chat
+// (Hazel's free lane). The rail itself renders for everyone, on every
+// page.
 if (signedIn) {
   setTab('agent')
 } else {
   setTab('human')
 }
 syncHeadStatus()
-if (signedIn) {
-  toggleIconChat.hidden = true
-  toggle.setAttribute('aria-label', 'Chat with the Resident Gurus')
-} else {
-  toggleIconGuru.hidden = true
-  toggle.setAttribute('aria-label', 'Chat with support')
-}
 
 export {}

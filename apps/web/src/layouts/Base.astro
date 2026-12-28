@@ -577,5 +577,13 @@ const footerIcons: Record<string, string> = {
         decoding="async"
       />
     </noscript>
+
+    {/* THE ENGAGEMENT RAIL (owner order 2026-12-28 — "EVERY PAGE MUST
+        ENCOURAGE USER ENGAGEMENT"): the support widget ships on EVERY
+        page, no exceptions — the permanent agent rail + the docked chat.
+        Pages that already import support.ts dedupe to this same module. */}
+    <script>
+      import '../scripts/support.ts'
+    </script>
   </body>
 </html>

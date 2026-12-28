@@ -841,6 +841,44 @@ html[data-theme='light'] {
   .support-widget {
     @apply fixed right-[1.25rem] bottom-[1.25rem] z-50;
   }
+  /* THE PERMANENT RAIL (owner order 2026-12-28 — "EVERY PAGE MUST
+     ENCOURAGE USER ENGAGEMENT"): the always-visible agent sidebar —
+     one tab per agent, click = the docked chat opens directly onto that
+     agent. Mobile-first: avatar-only circles (44px touch targets,
+     labels hidden); the name + tier labels join at 640px so phones never
+     lose content width to the rail. */
+  .support-rail {
+    @apply relative flex flex-col gap-[0.3rem] rounded-[0.9rem] border border-line bg-raise p-[0.35rem] shadow-[0_6px_24px_rgba(0,0,0,0.45)];
+  }
+  .support-rail-btn {
+    @apply flex cursor-pointer items-center gap-[0.55rem] rounded-[0.7rem] border-0 bg-transparent p-[0.2rem] text-left transition-colors duration-150 hover:bg-inset;
+  }
+  .support-rail-btn img,
+  .support-rail-mono {
+    @apply h-11 w-11 shrink-0 rounded-full border border-line;
+  }
+  .support-rail-mono {
+    @apply grid place-items-center bg-inset text-[1.05rem] font-bold text-body;
+  }
+  .support-rail-btn-active {
+    @apply bg-accent/15;
+  }
+  .support-rail-label {
+    @apply hidden min-[640px]:flex flex-col py-[0.1rem] leading-[1.15];
+  }
+  .support-rail-label strong {
+    @apply text-[0.82rem] text-ink;
+  }
+  .support-rail-label em {
+    @apply text-[0.7rem] font-normal not-italic text-body;
+  }
+  .support-rail-flash {
+    @apply animate-support-ping rounded-[0.9rem] motion-reduce:animate-none;
+  }
+  /* [The .support-toggle/.support-pill rules are RETIRED with their DOM
+     (owner order 2026-12-28 — the rail replaced every launcher surface);
+     kept briefly for cache overlap windows — remove at the next CSS
+     cleanup pass.] */
   .support-toggle {
     @apply relative flex h-[3.25rem] w-[3.25rem] cursor-pointer items-center justify-center rounded-full border border-accent bg-accent p-0 text-on-accent shadow-[0_4px_16px_rgba(0,0,0,0.45)] transition-[background,border-color] duration-150 hover:border-accent-hover hover:bg-accent-hover;
   }

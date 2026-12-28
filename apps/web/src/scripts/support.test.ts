@@ -85,7 +85,9 @@ function click(sel: string): void {
 }
 
 function openPanel(): void {
-  click('.support-pill')
+  // The rail era: the Hazel tab is the neutral opener (anonymous → her
+  // free lane, unchanged; signed-in flows re-pick their agent after).
+  click('.support-rail-hazel')
 }
 
 // Docked drawer (owner order 2026-12-22): open state = the panel class +
@@ -129,10 +131,9 @@ describe('support widget', () => {
     expect(greeting.classList.contains('support-greeting')).toBe(true)
     // A0: the greeting carries the "Resume a previous chat" entry.
     expect(greeting.textContent).toContain('Resume a previous chat')
-    // The tab row stays HIDDEN (owner ruling 2026-12-22: the Human
-    // support tab is removed entirely — one surface, the Gurus; the free
-    // customer-service agent lands as the second surface later).
-    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
+    // The tab row is GONE (owner order 2026-12-28: no tabs within the
+    // chat — the rail owns every surface switch).
+    expect(document.querySelector('.support-tabs')).toBeNull()
     expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
     expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
     expect(byClass('support-sub').textContent).toBe('No sign-in needed')
@@ -349,28 +350,33 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     })
   }
 
-  it('swaps the launcher to SAGE (owner pick over The Elder) and the header to the signed-in state', async () => {
+  it('renders the PERMANENT RAIL — three agent tabs with live avatars (the launcher era is over) — and the header carries the signed-in state', async () => {
     await mountAccountOnly(vi.fn(async () => pollResponse()))
-    const icons = document.querySelectorAll('.support-toggle-icon')
-    expect(icons.length).toBe(2)
-    expect((icons[0] as HTMLElement).hidden).toBe(true) // chat bubble
-    expect((icons[1] as HTMLElement).hidden).toBe(false) // Sage
-    expect((icons[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
+    const tabs = [...document.querySelectorAll('.support-rail-btn')]
+    expect(tabs.length).toBe(3)
+    expect((tabs[0].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
+      'https://media.rootmyandroid.com/img/brand/hazel.webp',
+    )
+    expect((tabs[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
       'https://media.rootmyandroid.com/img/brand/sage.webp',
     )
+    expect((tabs[2].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
+      'https://media.rootmyandroid.com/img/brand/the-elder.webp',
+    )
+    expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Chat with Hazel — free support',
+      'Chat with Sage — billed per turn in GURU',
+      'Chat with The Elder — billed per turn in GURU',
+    ])
     openPanel()
     expect(byClass('support-sub').textContent).toBe('Signed in — the Gurus bill your account')
   })
 
   it('gives unsigned visitors the Gurus tab with a real /account path (no silent no-op)', async () => {
     await freshMount(vi.fn(async () => pollResponse()))
-    const icons = document.querySelectorAll('.support-toggle-icon')
-    expect((icons[0] as HTMLElement).hidden).toBe(false) // chat bubble
-    expect((icons[1] as HTMLElement).hidden).toBe(true) // The Elder
-    openPanel()
-    ;([...document.querySelectorAll('.support-tab')].find(
-      (b) => b.textContent === 'Resident Gurus',
-    ) as HTMLElement).click()
+    // Anonymous + a Sage/Elder rail click: opens the honest /account path
+    // — GURU turns bill, no bypass, and no pick applies.
+    click('.support-rail-sage')
     const signin = byClass('support-agent-signin') as HTMLDivElement
     expect(signin.hidden).toBe(false)
     expect(signin.textContent).toContain('bills your GURU energy')
@@ -406,7 +412,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     // is picked AND a question is typed.
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true)
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).placeholder).toContain('Pick a Guru')
-    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    ;(q('.support-rail-sage') as HTMLElement).click()
     // The picked state rides the button, not a sentence: "Ask Sage".
     expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(true) // no text yet
@@ -493,7 +499,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
 
     // The input froze while the turn is in flight — the held question is
     // the one being asked (§2.2).
-    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    ;(q('.support-rail-sage') as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'Why is my bootloader locked?')
     click('button.support-agent-send')
     await vi.waitFor(() => {
@@ -550,25 +556,26 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     await vi.waitFor(() => {
       expect(drawerOpen()).toBe(true)
     }, { timeout: 20000 })
-    // Lands on the agent tab (TAB 1) — the automated lane.
+    // Lands on the agent lane DIRECTLY ON SAGE (the rail-era CTA: the tab
+    // IS the pick) — the automated solution lane.
     expect(byClass('support-agent-card').hidden).toBe(false)
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).hidden).toBe(false)
+    expect((q('.support-rail-sage') as HTMLElement).classList.contains('support-rail-btn-active')).toBe(true)
+    expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
   })
 
-  it('renders the tabs for signed-in visitors and starts on the Resident Gurus tab', async () => {
+  it('renders the PERMANENT RAIL for signed-in visitors — no tab row, no in-chat picker (owner order 2026-12-28)', async () => {
     await mountSignedIn(vi.fn(async () => pollResponse()))
-    // Owner ruling 2026-12-22: the Human support tab is REMOVED — the tab
-    // row stays HIDDEN (one surface until the free CS agent lands).
-    expect((byClass('support-tabs') as HTMLDivElement).hidden).toBe(true)
-    expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
-    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
+    // No tab row, no picker cards — the rail owns agent selection.
+    expect(document.querySelector('.support-tabs')).toBeNull()
+    expect(document.querySelector('.support-agent-pick-row')).toBeNull()
+    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22)
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
-    expect(document.querySelectorAll('.support-agent-pick-btn').length).toBe(3) // Sage + The Elder + Hazel (free)
-    // Side by side (owner order 2026-12-21): both cards share the row.
-    const row = byClass('support-agent-pick-row')
-    const cards = document.querySelectorAll('.support-agent-pick-btn')
-    expect(cards[0].parentElement).toBe(row)
-    expect(cards[1].parentElement).toBe(row)
+    // The rail: Hazel (free) + Sage + The Elder, all live avatars.
+    const tabs = [...document.querySelectorAll('.support-rail-btn')]
+    expect(tabs.length).toBe(3)
+    expect((byClass('support-rail') as HTMLElement).parentElement).toBe(byClass('support-widget'))
+    expect(tabs.every((t) => (t.querySelector('img') as HTMLImageElement) !== null)).toBe(true)
   })
 
   it('runs a GURU-billed Sage turn — NO confirmation gate: send fires it; the receipt carries the cost', async () => {
@@ -616,7 +623,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
 
     // Pick Sage, ask, send → the turn FIRES — no quote card, no confirm
     // button, nothing between the question and the thinking row.
-    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    ;(q('.support-rail-sage') as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'How do I unlock the bootloader?')
     click('button.support-agent-send')
     await vi.waitFor(() => {
@@ -690,13 +697,13 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     await mountSignedIn(fetchMock)
     openPanel()
     // Sending hits the 404 turn POST → capability lost.
-    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    ;(q('.support-rail-sage') as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'hello?')
     click('button.support-agent-send')
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('unavailable right now')
     }, { timeout: 20000 })
-    expect((document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLButtonElement).disabled).toBe(true)
+    expect((q('.support-rail-sage') as HTMLButtonElement).disabled).toBe(true)
     // Owner ruling 2026-12-23: no Human support tab, no fallback to
     // humans anywhere — humans monitor silently. A signed-in visitor on a
     // degraded Guru lane sees the unavailable note and NO composer.
@@ -724,8 +731,8 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     }, { timeout: 20000 })
     // The Elder button is hidden; Sage runs the turn — pick, then ask,
     // and the turn fires with no gate.
-    expect((document.querySelectorAll('.support-agent-pick-btn')[1] as HTMLElement).hidden).toBe(true)
-    ;(document.querySelectorAll('.support-agent-pick-btn')[0] as HTMLElement).click()
+    expect((q('.support-rail-elder') as HTMLElement).hidden).toBe(true)
+    ;(q('.support-rail-sage') as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'Run my morning audit')
     click('button.support-agent-send')
     await vi.waitFor(() => {
@@ -748,12 +755,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
       return jsonResponse(404, { ok: false, error: 'not_found' })
     })
     await mountSignedIn(fetchMock)
-    openPanel()
-    const hazel = [...document.querySelectorAll('.support-agent-pick-btn')].find(
-      (b) => b.textContent === 'Hazelfree',
-    ) as HTMLElement
-    expect(hazel).toBeDefined()
-    hazel.click()
+    openPanel() // the Hazel tab — her lane is the free one
     expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Hazel')
     typeInto(q('textarea.support-agent-input'), 'what plans do you offer?')
     click('button.support-agent-send')
@@ -938,31 +940,24 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
     expect(byClass('support-thread-count').textContent).toBe('2')
   })
 
-  it('RESTORES the Guru picker on a new conversation and on every thread switch (owner bug report 2026-12-23: new conversations had NO Guru cards — nothing to select)', async () => {
+  it('KEEPS the sticky pick across a new conversation and every thread switch (owner bug report 2026-12-23 — the rail era restatement)', async () => {
     const fetchMock = vi.fn(async () => pollResponse())
     await mountThreaded(fetchMock, [
       { id: OTHER_ID, token: OTHER_TOKEN, title: 'Pixel 5 walkthrough', lastTs: 100 },
       { id: CONV_ID, token: CONV_TOKEN, title: 'F-Droid scan question', lastTs: 50 },
     ])
-    openPanel()
-    const cards = () => document.querySelectorAll('.support-agent-pick-btn')
-    expect(cards().length).toBeGreaterThan(0)
-    // A turn fired on the active thread hides the picker (the post-turn
-    // de-clutter rule) — simulate the state askAgent leaves behind.
-    ;(document.querySelector('.support-guru-card') as HTMLElement).hidden = true
-    // New conversation: the picker MUST come back — visible + clickable.
-    click('.support-thread-btn')
-    ;(document.querySelector('.support-thread-new') as HTMLElement).click()
-    const freshCard = document.querySelector('.support-guru-card') as HTMLElement
-    expect(freshCard.hidden).toBe(false)
-    const sageCard = cards()[0] as HTMLButtonElement
-    expect(sageCard.disabled).toBe(false)
-    sageCard.click()
+    ;(q('.support-rail-sage') as HTMLElement).click() // pick Sage + open
     typeInto(q('textarea.support-agent-input'), 'how do i root my phone?')
     const send = q('button.support-agent-send') as HTMLButtonElement
     expect(send.textContent).toBe('Ask Sage')
     expect(send.disabled).toBe(false)
-    // Thread switch: the picker is available there too.
+    // New conversation: the pick SURVIVES — the rail tab stays active and
+    // the Send button keeps the picked state.
+    click('.support-thread-btn')
+    ;(document.querySelector('.support-thread-new') as HTMLElement).click()
+    expect((q('.support-rail-sage') as HTMLElement).classList.contains('support-rail-btn-active')).toBe(true)
+    expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
+    // Thread switch: the pick survives there too.
     click('.support-thread-btn')
     ;(document.querySelectorAll('.support-thread-row')[0] as HTMLElement).click()
     await vi.waitFor(() => {
@@ -970,6 +965,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
         callsOf(fetchMock).some(([u]) => String(u).endsWith(`/conversations/${OTHER_ID}/messages`)),
       ).toBe(true)
     }, { timeout: 20000 })
+    expect((q('.support-rail-sage') as HTMLElement).classList.contains('support-rail-btn-active')).toBe(true)
     expect((document.querySelector('.support-guru-card') as HTMLElement).hidden).toBe(false)
   })
 
@@ -991,7 +987,7 @@ describe('support widget — conversation switcher (owner ruling 2026-12-22: mul
     ])
     openPanel()
     // Pick Sage, type a question — the Send button is the picked state.
-    byClass('support-agent-pick-btn').click()
+    byClass('support-rail-sage').click()
     typeInto(q('textarea.support-agent-input'), 'next question')
     const agentSend = q('button.support-agent-send')
     expect(agentSend.textContent).toBe('Ask Sage')
@@ -1165,10 +1161,8 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     // The sticky pick landed: the Sage card carries the active state and
     // the Send button IS the confirmation ("Ask Sage" — the 2026-12-22
     // de-clutter law).
-    const sageCard = [...document.querySelectorAll('.support-agent-pick-btn')].find(
-      (b) => b.textContent?.includes('Sage'),
-    ) as HTMLElement
-    expect(sageCard.classList.contains('support-agent-pick-btn-active')).toBe(true)
+    const sageTab = q('.support-rail-sage') as HTMLElement
+    expect(sageTab.classList.contains('support-rail-btn-active')).toBe(true)
     const send = q('.support-agent-send') as HTMLButtonElement
     expect(send.textContent).toBe('Ask Sage')
     // One shot: the row disabled as the pick happened.
@@ -1249,10 +1243,10 @@ describe('the dead-air fix (2026-12-26) — the picker guard + the system nudge 
     vi.restoreAllMocks()
   })
 
-  it('an UNPICKED TAB-1 send posts the question (agent_lane), fires the guard — hint chip + scroll — and never a turn', async () => {
+  it('an UNPICKED send (the emailed-resume entry) posts the question (agent_lane), fires the guard — hint chip + rail flash — and never a turn', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
-      if (url === `${BASE}/support/conversations` && init?.method === 'POST') {
+      if (url === `${BASE}/support/resume` && init?.method === 'POST') {
         return jsonResponse(200, { ok: true, conversation_id: CONV_ID, token: CONV_TOKEN })
       }
       if (url.startsWith(`${BASE}/support/conversations/`)) {
@@ -1260,10 +1254,14 @@ describe('the dead-air fix (2026-12-26) — the picker guard + the system nudge 
       }
       return jsonResponse(404, { ok: false, error: 'not_found' })
     })
-    await mount(fetchMock, '/', () => {
+    // The rail era's one signed-in UNPICKED entry: the emailed resume link
+    // auto-opens the drawer with no pick (every rail click picks).
+    await mount(fetchMock, `/?supportid=${'a'.repeat(64)}`, () => {
       localStorage.setItem('rma.guardian.account', ACCOUNT)
     })
-    openPanel()
+    await vi.waitFor(() => {
+      expect(drawerOpen()).toBe(true)
+    }, { timeout: 20000 })
 
     // NO pick: typing enables the Send button (the pick is the
     // affordance, never the blocker) and surfaces the hint chip.
@@ -1272,37 +1270,33 @@ describe('the dead-air fix (2026-12-26) — the picker guard + the system nudge 
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(false)
     const hint = q('.support-agent-hint') as HTMLElement
     expect(hint.hidden).toBe(false)
-    expect(hint.textContent).toContain('Pick Sage or The Elder')
+    expect(hint.textContent).toContain('Pick Hazel, Sage or The Elder')
 
-    // The send fires the guard: the chip + the auto-scroll to the picker.
-    const pickRow = q('.support-agent-pick-row') as HTMLElement
-    const scrollSpy = vi.fn()
-    pickRow.scrollIntoView = scrollSpy
+    // The send fires the guard: the chip + the rail flash (the rail is
+    // always on screen — no scroll-jack).
     click('button.support-agent-send')
+    expect(byClass('support-rail').classList.contains('support-rail-flash')).toBe(true)
+    // …and the message WENT THROUGH on the agent lane (no auto-Hazel
+    // there — the api nudge owns it).
     await vi.waitFor(() => {
-      expect(scrollSpy).toHaveBeenCalled()
-    }, { timeout: 20000 })
-    // …and the message WENT THROUGH: the create carried the question on
-    // the agent lane (no auto-Hazel there — the api nudge owns it).
-    await vi.waitFor(() => {
-      const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
-      expect(create).toBeDefined()
-      expect(bodyOf(create?.[1])).toEqual({
-        mode: 'realtime',
+      const post = callsOf(fetchMock).find(
+        ([u, i]) =>
+          String(u) === `${BASE}/support/conversations/${CONV_ID}/messages` &&
+          i?.method === 'POST',
+      )
+      expect(post).toBeDefined()
+      expect(bodyOf(post?.[1])).toMatchObject({
         body: 'Rootz signer mismatch?',
-        email: undefined,
-        account_number: undefined,
         agent_lane: true,
       })
+      // The composer clears once the send settles (it rides the same
+      // async continuation — never a fresh assertion race).
+      expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
     }, { timeout: 20000 })
-    await vi.waitFor(() => {
-      expect(document.querySelector('.support-save-code')).not.toBeNull()
-    }, { timeout: 20000 })
-    expect((q('textarea.support-agent-input') as HTMLTextAreaElement).value).toBe('')
     // NO turn fired — the unpicked lane never reaches the guru endpoint.
     const guruCall = callsOf(fetchMock).find(([u]) => String(u).endsWith(`/conversations/${CONV_ID}/guru`))
     expect(guruCall).toBeUndefined()
-    // The chip stays up pointing at the cards until a pick lands.
+    // The chip stays up pointing at the rail until a pick lands.
     expect((q('.support-agent-hint') as HTMLElement).hidden).toBe(false)
     // Hygiene (the timer-outlives-DOM law): this test armed the 4s poll
     // chain with a live session — end through startNewChat so the chain
