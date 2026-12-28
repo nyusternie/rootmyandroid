@@ -2,6 +2,3 @@ Hinzugefügt:
 - Concierge-Tab: Live-Chat mit Sage, The Elder und Hazel
 - GURU History: deine GURU-Nutzung und Abrechnung
 - Schnellaktionen: Scan, Root-Hilfe, AI-Harness-Setup
-
-Verbessert:
-- Der GURU-Kurs lautet überall 1.00 GURU = $1.00 USD

@@ -2,6 +2,3 @@ Novedades:
 - Conserjería: chat en vivo con Sage, The Elder y Hazel
 - GURU History: tu uso y tu facturación de GURU
 - Acciones rápidas: escaneo, root, arnés de IA
-
-Mejorado:
-- El tipo de GURU: 1.00 GURU = $1.00 USD en toda la app
