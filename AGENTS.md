@@ -276,6 +276,10 @@ paths canonical, case variants 301, facts sourced from the vendor's own
 site with fetch date, art in the media repo. llms.txt carries our-kernels
 and community sections (agent-facing discovery). Media URLs are ABSOLUTE
 media.rootmyandroid.com URLs now — local /img paths are a regression.
+**OG copy rulings (owner 2026-12-28):** banner/card titles carry NO
+periods and TITLE CASE; ogImageAlt never leads with a third-party brand
+— KernelSU et al. are mid-copy mentions only (feature-first: "free
+downloads, branded boot animation, root built in via KernelSU").
 
 **Icons (owner order 2026-12-27 — the circular masks clipped the right
 antenna, the right foot and the cape):** the metric is the SILHOUETTE's
