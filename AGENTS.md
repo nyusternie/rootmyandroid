@@ -621,11 +621,15 @@ order, footer column, downloads cards. New surfaces obey the same law.
   (4) **THE RELEASE-CUT SIGN-OFF (owner law 2026-12-27, extends the
   12-26 text gate):** NO version bump, NO tag cut, NO GitHub
   release, NO F-Droid delivery without the owner's explicit GO in
-  the same session — the review package = the changelogs × locales
-  WITH line measurements, the release name/body, the changes the
-  release carries, and the asset list. The tag triggers everything
-  downstream (bot append → buildserver → index), so the tag IS the
-  gated act. A cut without the sign-off is a violation.
+  the same session — the review package shows ONLY the ENGLISH
+  changelog IN FULL (owner order 2026-12-28) with its line
+  measurements; the other locales are LISTED — locale + max-line +
+  file-size measurements, never re-rendered (the owner reads one
+  text; the parity gates carry the translations) — plus the release
+  name/body, the changes the release carries, and the asset list.
+  The tag triggers everything downstream (bot append → buildserver →
+  index), so the tag IS the gated act. A cut without the sign-off
+  is a violation.
 - Device smoke pipeline: CI assets → the phone fetches the GitHub
   release URL directly (its own HTTPS is fast) → USB adb push
   (sha256 at every hop). After a reboot the phone sits at a secure
@@ -1057,23 +1061,35 @@ a stale head).
 
 ## Current state + standing queue
 
-**v26.12.27 IS CUT + LIVE (2026-12-27, owner GO after the live
-sign-off "IT'S PERFECT!"): tag @ d185b09, both APKs on the release
-(store 30aa8f0c…, fdroid 282e3711…), web CI green + deployed, the
-F-Droid recipe gate green — the bot appends on its cycle (never an
-MR). The navbar square-pill saga is CLOSED: the mount-frozen pill
-(shape+bg frozen at mount, opacity-only state toggles, the icon an
-always-visible sibling layer); the lesson = measure the reported
-defect's pixels BEFORE theorizing. Full record:
-docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6.
-THE CHANGELOG: approved by the owner post-cut, before the bot's
-append (the missed pre-cut re-presentation = VIOLATIONS (r); the
-per-cut review gate now rides skill §5). The text ships as approved —
-the UI overhaul deliberately unlisted. NEXT SESSION'S QUEUE: the
-F-Droid bot append → index tripwire (check-fdroid-public.mjs), the
-2027-01-07 analytics re-read, Rootz pass 2, the local-currency
-ruling (FX source + currency list — still owed by the owner), the
-EOL/media/device-page blocked items.**
+**v26.12.28 IS CUT + LIVE (2026-12-28, owner GO + changelog sign-off in
+the same session): tag @ 4ff73cb, both APKs on the release (store
+14,631,526 B, fdroid 14,631,538 B), web CI green + deployed (one
+flake rerun — the KNOWN support.test.ts dead-air red, diagnosed
+from the log, rerun-failed-job per the documented interim; the
+ONE-CI-at-cut point resolved it exactly as predicted), android full
+CI green 6m26s, cert gate green, F-Droid recipe gate green, the
+release APK installed + verified on redfin (versionName 26.12.28).
+THE RELEASE CARRIES: the Concierge tab (the web chat client ported
+1:1 — anonymous bearers, pick-then-ask GURU billing, free Hazel
+lane, the scrollable quick-action chips: free scan / help me root /
+setup my AI harness, email nudge + A0 resume, multi-conversation
+registry; poll ONLY while open — a Pushy push lane may extend it
+later), the GURU History screen (the header GURU chip → POST /v1/guru
+balance + the 20-row ledger; the chip's Set-up state + the profile
+icon keep the Account modal; the reference column NEVER rendered —
+the account number is the credential), the peg-form law
+site-wide (above), x7 locales. Full record + every ruling:
+docs/HANDOFF-2026-12-28-concierge-tab-release.md. THE MEASURED
+LESSON #2: the horizontal ScrollView ballooned to 27% of the screen
+(RN ScrollView base style carries flexGrow:1 in BOTH orientations)
+— fix = style flexGrow:0 flexShrink:0; measured before theorizing,
+both times. THE PEG HANDOFF rides to the api lane:
+docs/HANDOFF-2026-12-28-api-guru-peg-copy.md (their GURU_TAB_NUDGE
++ prompts still carry the old parenthesized form; the web fixture
+flips in the same window they ship). PREVIOUS RELEASE v26.12.27:
+tag @ d185b09 — full record
+docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6 (the mount-
+frozen pill + the measure-first lesson).**
 
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
@@ -1196,9 +1212,14 @@ EOL/media/device-page blocked items.**
   is USD-pegged; a user-settable currency needs an FX source (the api
   lane serves rates, or a bundled offline table) + which currencies
   first. ASKED, unanswered.
-- **Standing queue:** F-Droid index watch (26.12.23 serves; the
-  26.12.25/26 tags await the bot's appends — index tripwire
-  check-fdroid-public.mjs); the 2027-01-07 analytics re-read; the
-  EOL/media/device-page blocked items; Rootz pass 2 (owner review);
-  the web support.test.ts dead-air flake (the create-never-observed
-  class — 4 reds this session; the ONE-CI-at-cut point resolves it).
+- **Standing queue:** F-Droid index watch (the 26.12.25/26/27/28 tags
+  all await the bot's appends — the index last deployed 2026-12-26,
+  33.6h before the 26.12.28 cut; tripwire check-fdroid-public.mjs);
+  the api-lane peg handoff (flip the web nudge fixture in the same
+  window they ship); the 2027-01-07 analytics re-read (plus a glance
+  at the new Concierge beacons: concierge_root_guide,
+  concierge_harness_guide, the Concierge screen_view); the EOL/media/
+  device-page blocked items; Rootz pass 2 (owner review); the web
+  support.test.ts dead-air flake (5th red = the cut CI, rerun-failed-
+  job resolved it; the fresh-Window refactor stays queued); the
+  Concierge Pushy push lane (owner note — no design ruled yet).

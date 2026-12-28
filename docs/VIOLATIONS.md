@@ -839,3 +839,27 @@ astro check …` — because the harness resets cwd between tool calls. A
 gate output that names a directory other than apps/web, or a build
 that reports 0 pages, is a WRONG-ROOT run: never read its result as a
 gate.
+
+## (v) The branch push during the elevated load — 2026-12-28 (no CI harmed; letter-of-the-law violation)
+
+**What happened:** the 01:42 push of the GURU History + peg-sweep commit
+ran `ssh apecsdev uptime` and `git push` in the SAME shell command — the
+uptime read 1-min 3.92 / 5-min 6.54 / 15-min 8.40 (the api lane's vitest
+was driving the storm on the shared webhost VM), and the push executed
+anyway because the check was chained ahead of it, not GATING it. The
+standing law: "a 15-min load avg above ~2 = WAIT" — checked, read, and
+not obeyed in the same breath.
+
+**Why it was still wrong even though nothing red:** the law exists
+because storm-window pushes have produced red CI on green bytes
+(measured twice 2026-12-26). This push was a BRANCH push (web.yml arms on
+master only, so no web CI rode the storm — the harm vector did not fire
+this time), but the discipline is not "check whether THIS push arms the
+gate" — it is WAIT. The later master push of the same release was done
+correctly: the load was polled across four separate checks until the
+15-min avg hit 1.97 (1-min 0.00) before the release push went out.
+
+**Gate added:** the uptime check and the push are NEVER the same command
+when the load is elevated. Elevated (>~2 on the 15-min avg, or any
+1-min reading above ~4) = a separate poll loop first; the push is its
+own command AFTER a green reading, re-read at push time.
