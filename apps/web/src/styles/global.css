@@ -839,23 +839,26 @@ html[data-theme='light'] {
   /* ---------- support widget (app pages; src/scripts/support.ts) ----------
      All rules scoped under .support-widget so no other page is affected. */
   .support-widget {
-    @apply fixed right-[1.25rem] bottom-[1.25rem] z-50;
+    @apply fixed right-0 top-0 z-50;
   }
-  /* THE PERMANENT RAIL (owner order 2026-12-28 — "EVERY PAGE MUST
-     ENCOURAGE USER ENGAGEMENT"): the always-visible agent sidebar —
-     one tab per agent, click = the docked chat opens directly onto that
-     agent. Mobile-first: avatar-only circles (44px touch targets,
-     labels hidden); the name + tier labels join at 640px so phones never
-     lose content width to the rail. */
+  /* THE PERMANENT BAR (owner order 2026-12-28, same-day refinement: "the
+     bar spans the FULL window height, pinned to the right side, ALWAYS
+     visible — default minimized, the three agents on it; a click opens
+     the docked chat beside it"). Flush right edge, rounded left corners,
+     the three avatars vertically centered. The drawer docks to the BAR's
+     left — it never covers it. */
   .support-rail {
-    @apply relative flex flex-col gap-[0.3rem] rounded-[0.9rem] border border-line bg-raise p-[0.35rem] shadow-[0_6px_24px_rgba(0,0,0,0.45)];
+    @apply relative flex h-[100dvh] w-[3.25rem] flex-col items-center justify-center gap-[0.6rem] rounded-l-[0.9rem] border border-r-0 border-line bg-raise py-[0.5rem] shadow-[-6px_0_24px_rgba(0,0,0,0.45)];
+  }
+  .support-rail .support-badge {
+    @apply left-1/2 top-[0.9rem] -translate-x-1/2 sm:top-auto;
   }
   .support-rail-btn {
-    @apply flex cursor-pointer items-center gap-[0.55rem] rounded-[0.7rem] border-0 bg-transparent p-[0.2rem] text-left transition-colors duration-150 hover:bg-inset;
+    @apply flex cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-[0.15rem] transition-colors duration-150 hover:bg-inset;
   }
   .support-rail-btn img,
   .support-rail-mono {
-    @apply h-11 w-11 shrink-0 rounded-full border border-line;
+    @apply h-11 w-11 rounded-full border border-line;
   }
   .support-rail-mono {
     @apply grid place-items-center bg-inset text-[1.05rem] font-bold text-body;
@@ -863,20 +866,14 @@ html[data-theme='light'] {
   .support-rail-btn-active {
     @apply bg-accent/15;
   }
-  .support-rail-label {
-    @apply hidden min-[640px]:flex flex-col py-[0.1rem] leading-[1.15];
-  }
-  .support-rail-label strong {
-    @apply text-[0.82rem] text-ink;
-  }
-  .support-rail-label em {
-    @apply text-[0.7rem] font-normal not-italic text-body;
+  .support-rail-btn-active img {
+    @apply border-accent;
   }
   .support-rail-flash {
-    @apply animate-support-ping rounded-[0.9rem] motion-reduce:animate-none;
+    @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
   }
   /* [The .support-toggle/.support-pill rules are RETIRED with their DOM
-     (owner order 2026-12-28 — the rail replaced every launcher surface);
+     (owner order 2026-12-28 — the bar replaced every launcher surface);
      kept briefly for cache overlap windows — remove at the next CSS
      cleanup pass.] */
   .support-toggle {
@@ -918,10 +915,12 @@ html[data-theme='light'] {
   .support-panel {
     /* Owner order 2026-12-22: the panel DOCKS to the right edge at full
        window height and PUSHES the page (body margin) — the browser-console
-       model. Mobile: min(24rem, 100vw) → a full-screen sheet; 100dvh tracks
-       the dynamic viewport (URL-bar collapse); the view's bottom padding
+       model. 2026-12-28 refinement: it docks BESIDE the permanent bar —
+       right-[3.25rem], width capped to the remaining viewport; the bar
+       stays visible even while the chat is open. 100dvh tracks the
+       dynamic viewport (URL-bar collapse); the view's bottom padding
        clears the safe area (home indicator). Motion-reduce: no slide. */
-    @apply fixed right-0 top-0 z-40 flex h-[100dvh] w-[min(24rem,100vw)] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:translate-x-0 motion-reduce:transition-none;
+    @apply fixed right-[3.25rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.25rem))] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:translate-x-0 motion-reduce:transition-none;
   }
   .support-panel-open {
     @apply translate-x-0;
@@ -931,13 +930,24 @@ html[data-theme='light'] {
      — hidden while open — and the downloads verify modal, a deliberate
      overlay). */
   body.support-dock-open {
-    @apply mr-[min(24rem,100vw)];
+    @apply mr-[min(24rem,calc(100vw-3.25rem))];
   }
   body {
     @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;
   }
   .support-head {
     @apply flex items-center gap-[0.5rem] border-b border-line px-[1rem] py-[0.7rem];
+  }
+  /* THE ACTIVE AGENT chip (owner order 2026-12-28): the picked Guru
+     rides the header — avatar + name; Hazel for the anonymous free lane. */
+  .support-head-agent {
+    @apply mt-[0.3rem] flex items-center gap-[0.4rem];
+  }
+  .support-head-agent img {
+    @apply h-[1.5rem] w-[1.5rem] rounded-full border border-line;
+  }
+  .support-head-agent span {
+    @apply text-[0.8rem] font-semibold text-ink;
   }
   .support-title {
     @apply font-bold;

@@ -289,11 +289,12 @@ for (const agent of ['hazel', 'sage', 'elder'] as RailAgent[]) {
     btn.insertBefore(el('span', 'support-rail-mono', GURU_AVATARS[agent].mono), btn.firstChild)
   }
   btn.appendChild(img)
-  const label = el('span', 'support-rail-label')
-  label.appendChild(el('strong', '', spec.name))
-  label.appendChild(el('em', '', spec.note))
-  btn.appendChild(label)
+  // Full-height minimized bar (owner order 2026-12-28, same-day
+  // refinement): avatars ONLY — the bar is slim, flush right, always
+  // visible; the aria-labels carry the names, the drawer carries the
+  // detail.
   btn.setAttribute('aria-label', spec.aria)
+  btn.title = `${spec.name} — ${spec.note}`
   btn.addEventListener('click', () => {
     // The tab IS the pick (owner order 2026-12-28): signed-in opens go
     // straight onto the agent. Anonymous: Hazel opens her free composer
@@ -314,13 +315,24 @@ panel.setAttribute('aria-label', 'Support chat')
 
 const head = el('header', 'support-head')
 const headText = el('div')
-// Static title (owner order 2026-12-22, same-day amendment): the header
-// carries the 24x7 Support Center brand line — the tab row directly below
-// still carries the active surface, so the header never repeats it.
-const headTitle = el('p', 'support-title', '24x7 Support Center')
+// Static title (owner order 2026-12-22, same-day amendment; retitled
+// 2026-12-28): the header carries the 24x7 Concierge brand line.
+const headTitle = el('p', 'support-title', '24x7 Concierge')
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
+// THE ACTIVE AGENT rides the header (owner order 2026-12-28): the picked
+// Guru — Hazel for the anonymous free lane, nothing while unpicked.
+const headAgent = el('div', 'support-head-agent')
+headAgent.hidden = true
+const headAgentImg = el('img') as HTMLImageElement
+headAgentImg.alt = ''
+headAgentImg.width = 24
+headAgentImg.height = 24
+const headAgentName = el('span', '')
+headAgent.appendChild(headAgentImg)
+headAgent.appendChild(headAgentName)
+headText.appendChild(headAgent)
 const closeBtn = el('button', 'support-close', '×')
 closeBtn.type = 'button'
 closeBtn.setAttribute('aria-label', 'Close support chat')
@@ -993,6 +1005,21 @@ function syncHeadStatus() {
       ? `GURU⚡ energy ${agentBalanceUsd}`
       : 'Signed in — the Gurus bill your account'
   headStatus.textContent = conversationStatus === 'closed' ? `${base} · closed` : base
+  syncHeadAgent()
+}
+
+// The ACTIVE AGENT chip (owner order 2026-12-28): the picked Guru —
+// Hazel for the anonymous free lane (her auto-responder owns that
+// composer), nothing while signed-in-unpicked.
+function syncHeadAgent() {
+  const active: RailAgent | null = agentPicked ?? (!signedIn ? 'hazel' : null)
+  if (!active) {
+    headAgent.hidden = true
+    return
+  }
+  headAgentImg.src = GURU_AVATARS[active].src
+  headAgentName.textContent = RAIL_LABELS[active].name
+  headAgent.hidden = false
 }
 
 function syncStatus(status: string | undefined) {
@@ -1072,6 +1099,7 @@ function selectAgent(agent: 'sage' | 'elder' | 'hazel') {
   railBtns.hazel.classList.toggle('support-rail-btn-active', agent === 'hazel')
   syncAgentSendLabel()
   refreshAgentPick()
+  syncHeadAgent()
   agentInput.focus()
 }
 
@@ -2227,10 +2255,8 @@ function openPanel() {
   panelOpen = true
   panel.classList.add('support-panel-open')
   document.body.classList.add('support-dock-open')
-  // The docked drawer owns the right edge while open — the rail tucks
-  // away and returns on close (the drawer's × is the only close). The
-  // old pill-dismissal + PILL_KEY logic died with the pill.
-  rail.hidden = true
+  // The bar is ALWAYS visible (owner order 2026-12-28, same-day
+  // refinement): the drawer docks BESIDE it — never covers it.
   unread = 0
   updateBadge()
   refreshAgentPick()
@@ -2248,7 +2274,6 @@ function closePanel() {
   panelOpen = false
   panel.classList.remove('support-panel-open')
   document.body.classList.remove('support-dock-open')
-  rail.hidden = false
   if (session) {
     session.seen = lastMessageId
     saveSession(session)

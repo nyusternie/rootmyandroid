@@ -137,6 +137,9 @@ describe('support widget', () => {
     expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
     expect((byClass('support-agent-input-row') as HTMLDivElement).hidden).toBe(true)
     expect(byClass('support-sub').textContent).toBe('No sign-in needed')
+    // The anonymous free lane IS Hazel's — the header carries her chip.
+    expect((byClass('support-head-agent') as HTMLElement).hidden).toBe(false)
+    expect(byClass('support-head-agent').textContent).toBe('Hazel')
   })
 
   it('sends an anonymous first message: creates the conversation, renders the thread, shows the save-code card', async () => {
@@ -562,6 +565,9 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     expect((q('textarea.support-agent-input') as HTMLTextAreaElement).hidden).toBe(false)
     expect((q('.support-rail-sage') as HTMLElement).classList.contains('support-rail-btn-active')).toBe(true)
     expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
+    // The ACTIVE AGENT rides the header (owner order 2026-12-28).
+    expect((byClass('support-head-agent') as HTMLElement).hidden).toBe(false)
+    expect(byClass('support-head-agent').textContent).toBe('Sage')
   })
 
   it('renders the PERMANENT RAIL for signed-in visitors — no tab row, no in-chat picker (owner order 2026-12-28)', async () => {
@@ -569,7 +575,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     // No tab row, no picker cards — the rail owns agent selection.
     expect(document.querySelector('.support-tabs')).toBeNull()
     expect(document.querySelector('.support-agent-pick-row')).toBeNull()
-    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22)
+    expect(byClass('support-title').textContent).toBe('24x7 Concierge') // static brand line (owner order 2026-12-22)
     expect((byClass('support-agent-card') as HTMLDivElement).hidden).toBe(false)
     // The rail: Hazel (free) + Sage + The Elder, all live avatars.
     const tabs = [...document.querySelectorAll('.support-rail-btn')]
@@ -712,7 +718,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     // The composer CONTAINER is what hides (the shared class means the
     // textarea alone never carries the flag) — assert the container.
     expect(((q('textarea.support-composer-input') as HTMLElement).closest('div.support-composer') as HTMLElement)!.hidden).toBe(true)
-    expect(byClass('support-title').textContent).toBe('24x7 Support Center') // static brand line (owner order 2026-12-22) — tabs carry the surface
+    expect(byClass('support-title').textContent).toBe('24x7 Concierge') // static brand line (owner order 2026-12-22) — tabs carry the surface
   })
 
   it('collapses the picker to Sage-only in AUTOMATED mode (plan-covered, no GURU burn)', async () => {
