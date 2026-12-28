@@ -920,7 +920,7 @@ html[data-theme='light'] {
        stays visible even while the chat is open. 100dvh tracks the
        dynamic viewport (URL-bar collapse); the view's bottom padding
        clears the safe area (home indicator). Motion-reduce: no slide. */
-    @apply fixed right-[3.25rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.25rem))] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:translate-x-0 motion-reduce:transition-none;
+    @apply fixed right-[3.25rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.25rem))] translate-x-[calc(100%+3.25rem)] flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
   }
   .support-panel-open {
     @apply translate-x-0;
