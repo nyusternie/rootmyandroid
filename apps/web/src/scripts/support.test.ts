@@ -543,7 +543,8 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     }, { timeout: 20000 })
     // The balance rides the header (owner order 2026-12-22) — the user
     // self-monitors.
-    expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 0.00')
+    expect(byClass('support-guru-balance').textContent).toContain('0.00')
+    expect((byClass('support-guru-balance') as HTMLAnchorElement).getAttribute('href')).toBe('/guru')
     const topUp = [...document.querySelectorAll('.support-agent-card a')].find(
       (a) => a.textContent === 'Top up your GURU energy →',
     ) as HTMLAnchorElement
@@ -624,7 +625,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     // Owner ruling 2026-12-22: the balance rides the header (the silent
     // probe answered at tab entry) — the user self-monitors.
     await vi.waitFor(() => {
-      expect(byClass('support-sub').textContent).toBe('GURU⚡ energy 5.00')
+      expect(byClass('support-guru-balance').textContent).toContain('5.00')
     }, { timeout: 20000 })
 
     // Pick Sage, ask, send → the turn FIRES — no quote card, no confirm

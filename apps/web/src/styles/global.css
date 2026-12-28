@@ -929,12 +929,12 @@ html[data-theme='light'] {
   .support-panel {
     /* Owner order 2026-12-22: the panel DOCKS to the right edge at full
        window height and PUSHES the page (body margin) — the browser-console
-       model. 2026-12-28 refinement: it docks BESIDE the permanent bar —
-       right-[3.25rem], width capped to the remaining viewport; the bar
-       stays visible even while the chat is open. 100dvh tracks the
-       dynamic viewport (URL-bar collapse); the view's bottom padding
-       clears the safe area (home indicator). Motion-reduce: no slide. */
-    @apply fixed right-[3.75rem] top-0 z-40 flex h-[100dvh] w-[min(24rem,calc(100vw-3.75rem))] translate-x-[calc(100%+3.75rem)] flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
+       model. 2026-12-28 final: the panel takes the FULL right edge again —
+       the bar disappears while the chat is open (nothing rests against
+       the panel edge or the page scrollbar). 100dvh tracks the dynamic
+       viewport (URL-bar collapse); the view's bottom padding clears the
+       safe area (home indicator). Motion-reduce: no slide. */
+    @apply fixed right-0 top-0 z-40 flex h-[100dvh] w-[min(24rem,100vw)] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
   }
   .support-panel-open {
     @apply translate-x-0;
@@ -944,7 +944,7 @@ html[data-theme='light'] {
      — hidden while open — and the downloads verify modal, a deliberate
      overlay). */
   body.support-dock-open {
-    @apply mr-[min(24rem,calc(100vw-3.75rem))];
+    @apply mr-[min(24rem,100vw)];
   }
   body {
     @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;
@@ -952,16 +952,32 @@ html[data-theme='light'] {
   .support-head {
     @apply flex items-center gap-[0.5rem] border-b border-line px-[1rem] py-[0.7rem];
   }
-  /* THE ACTIVE AGENT chip (owner order 2026-12-28): the picked Guru
-     rides the header — avatar + name; Hazel for the anonymous free lane. */
+  /* THE ACTIVE AGENT in the header (owner order 2026-12-28, final: a
+     MUCH BIGGER avatar, right-aligned in the header's empty right space —
+     name + 48px circle beside the close button). */
   .support-head-agent {
-    @apply mt-[0.3rem] flex items-center gap-[0.4rem];
+    @apply ml-auto flex items-center gap-[0.55rem];
   }
   .support-head-agent img {
-    @apply h-[1.5rem] w-[1.5rem] rounded-full border border-line;
+    @apply h-12 w-12 rounded-full border-2 border-accent/50;
   }
   .support-head-agent span {
-    @apply text-[0.8rem] font-semibold text-ink;
+    @apply text-right text-[0.95rem] font-bold text-ink;
+  }
+  /* THE GURU BALANCE pill (owner order 2026-12-28: the balance gets a
+     designed chip — the tertiary-cyan energy family, ⚡ + GURU ENERGY +
+     the verbatim balance, linking /guru; hover brightens the ring). */
+  .support-guru-balance {
+    @apply mt-[0.4rem] inline-flex items-center gap-[0.35rem] self-start rounded-full border border-tertiary/45 bg-tertiary/12 px-[0.7rem] py-[0.22rem] font-[inherit] no-underline transition-colors duration-150 hover:border-tertiary;
+  }
+  .support-guru-balance em {
+    @apply not-italic text-[0.85rem] leading-none text-tertiary;
+  }
+  .support-guru-balance span {
+    @apply text-[0.6rem] font-semibold leading-none tracking-[0.14em] text-on-tertiary/75 uppercase;
+  }
+  .support-guru-balance strong {
+    @apply text-[0.82rem] font-bold leading-none text-on-tertiary;
   }
   .support-title {
     @apply font-bold;

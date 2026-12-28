@@ -329,22 +329,37 @@ const headTitle = el('p', 'support-title', '24x7 Concierge')
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
-// THE ACTIVE AGENT rides the header (owner order 2026-12-28): the picked
-// Guru — Hazel for the anonymous free lane, nothing while unpicked.
+// THE GURU BALANCE chip (owner order 2026-12-28: the balance was plain
+// text — "bland" — it now rides a designed energy pill, tertiary-cyan
+// family, linking /guru; the balance STRING stays verbatim off the quote
+// wire, 6 decimals and all).
+const headBalance = el('a', 'support-guru-balance')
+headBalance.href = '/guru'
+headBalance.hidden = true
+headBalance.appendChild(el('em', '', '⚡'))
+headBalance.appendChild(el('span', '', 'GURU energy'))
+const headBalanceText = el('strong', '', '')
+headBalance.appendChild(headBalanceText)
+headText.appendChild(headBalance)
+// THE ACTIVE AGENT rides the header (owner order 2026-12-28; final
+// refinement: a MUCH BIGGER avatar, right-aligned in the header's open
+// space beside the close button) — the picked Guru; Hazel for the
+// anonymous free lane.
 const headAgent = el('div', 'support-head-agent')
 headAgent.hidden = true
 const headAgentImg = el('img') as HTMLImageElement
 headAgentImg.alt = ''
-headAgentImg.width = 24
-headAgentImg.height = 24
+headAgentImg.width = 48
+headAgentImg.height = 48
+headAgentImg.loading = 'lazy'
 const headAgentName = el('span', '')
-headAgent.appendChild(headAgentImg)
 headAgent.appendChild(headAgentName)
-headText.appendChild(headAgent)
+headAgent.appendChild(headAgentImg)
 const closeBtn = el('button', 'support-close', '×')
 closeBtn.type = 'button'
 closeBtn.setAttribute('aria-label', 'Close support chat')
 head.appendChild(headText)
+head.appendChild(headAgent)
 head.appendChild(closeBtn)
 
 const body = el('div', 'support-body')
@@ -1007,12 +1022,15 @@ function renderMessage(msg: SupportMessage) {
 // handoff §1). The human chat needs no sign-in; the Gurus bill the
 // signed-in account (r.58/67).
 function syncHeadStatus() {
+  const balanceLive = signedIn && agentBalanceUsd !== null
+  headBalance.hidden = !balanceLive
+  if (balanceLive) headBalanceText.textContent = agentBalanceUsd as string
   const base = !signedIn
     ? 'No sign-in needed'
-    : agentBalanceUsd !== null
-      ? `GURU⚡ energy ${agentBalanceUsd}`
+    : balanceLive
+      ? '' // the chip says it — the sub goes quiet (the de-clutter law)
       : 'Signed in — the Gurus bill your account'
-  headStatus.textContent = conversationStatus === 'closed' ? `${base} · closed` : base
+  headStatus.textContent = conversationStatus === 'closed' ? `${base ? base + ' · ' : ''}closed` : base
   syncHeadAgent()
 }
 
@@ -2263,8 +2281,10 @@ function openPanel() {
   panelOpen = true
   panel.classList.add('support-panel-open')
   document.body.classList.add('support-dock-open')
-  // The bar is ALWAYS visible (owner order 2026-12-28, same-day
-  // refinement): the drawer docks BESIDE it — never covers it.
+  // The bar DISAPPEARS while the drawer is open (owner order, final:
+  // the drawer owns the right edge — no bar resting against the panel
+  // edge or the page scrollbar); it returns on close.
+  rail.hidden = true
   unread = 0
   updateBadge()
   refreshAgentPick()
@@ -2282,6 +2302,7 @@ function closePanel() {
   panelOpen = false
   panel.classList.remove('support-panel-open')
   document.body.classList.remove('support-dock-open')
+  rail.hidden = false
   if (session) {
     session.seen = lastMessageId
     saveSession(session)
