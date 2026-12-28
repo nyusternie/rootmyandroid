@@ -929,12 +929,19 @@ html[data-theme='light'] {
   .support-panel {
     /* Owner order 2026-12-22: the panel DOCKS to the right edge at full
        window height and PUSHES the page (body margin) — the browser-console
-       model. 2026-12-28 final: the panel takes the FULL right edge again —
-       the bar disappears while the chat is open (nothing rests against
-       the panel edge or the page scrollbar). 100dvh tracks the dynamic
-       viewport (URL-bar collapse); the view's bottom padding clears the
+       model. 2026-12-28 final: the panel carries the BAR'S BACKGROUND —
+       the brand green — and the inner surfaces ride WELLS AND PILLS
+       (owner order: "use wells and pills appropriately to keep text
+       VISIBLE") so every element stays legible on the green. 100dvh
+       tracks the dynamic viewport; the view's bottom padding clears the
        safe area (home indicator). Motion-reduce: no slide. */
-    @apply fixed right-0 top-0 z-40 flex h-[100dvh] w-[min(24rem,100vw)] translate-x-full flex-col overflow-hidden border-l border-accent/40 bg-raise bg-linear-to-b from-accent/20 via-raise to-raise shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
+    @apply fixed right-0 top-0 z-40 flex h-[100dvh] w-[min(24rem,100vw)] translate-x-full flex-col overflow-hidden border-l border-on-accent/25 bg-accent shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none;
+  }
+  /* The green panel's wells-and-pills pass (owner order 2026-12-28): the
+     primary buttons become dark wells (bg-accent would vanish on the
+     green) — every btn-primary INSIDE the panel only. */
+  .support-panel .btn-primary {
+    @apply border border-on-accent/25 bg-page text-ink hover:bg-inset;
   }
   .support-panel-open {
     @apply translate-x-0;
@@ -950,19 +957,37 @@ html[data-theme='light'] {
     @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;
   }
   .support-head {
-    @apply flex items-center gap-[0.5rem] border-b border-line px-[1rem] py-[0.7rem];
+    @apply flex flex-wrap items-center gap-[0.5rem] border-b border-on-accent/25 px-[1rem] py-[0.7rem];
+  }
+  .support-head-text {
+    @apply min-w-0 flex-1;
+  }
+  .support-title {
+    @apply flex items-center gap-[0.45rem] font-bold;
+  }
+  /* The title makeover (owner order 2026-12-28): the 24x7 badge + the
+     CONCIERGE wordmark — inverted ink on the green panel (the gradient
+     dies on the green bg; dark-on-green carries it). */
+  .support-title-badge {
+    @apply rounded-full border border-on-accent/35 bg-on-accent/15 px-[0.45rem] py-[0.1rem] text-[0.6rem] font-bold tracking-[0.08em] text-on-accent;
+  }
+  .support-title-main {
+    @apply text-[1.18rem] font-extrabold tracking-[0.02em] text-on-accent;
   }
   /* THE ACTIVE AGENT in the header (owner order 2026-12-28, final: a
      MUCH BIGGER avatar, right-aligned in the header's empty right space —
      name + 48px circle beside the close button). */
   .support-head-agent {
-    @apply ml-auto flex items-center gap-[0.55rem];
+    @apply mt-[0.4rem] flex w-full basis-full flex-col items-end gap-[0.15rem];
   }
   .support-head-agent img {
-    @apply h-12 w-12 rounded-full border-2 border-accent/50;
+    @apply h-12 w-12 rounded-full border-2 border-page;
   }
   .support-head-agent span {
-    @apply text-right text-[0.95rem] font-bold text-ink;
+    @apply text-[0.78rem] font-normal text-on-accent;
+  }
+  .support-head-agent small {
+    @apply text-[0.62rem] font-normal text-on-accent/70;
   }
   /* THE GURU BALANCE pill (owner order 2026-12-28: the balance gets a
      designed chip — the tertiary-cyan energy family, ⚡ + GURU ENERGY +
@@ -983,13 +1008,13 @@ html[data-theme='light'] {
     @apply font-bold;
   }
   .support-sub {
-    @apply flex-1 text-[0.75rem] text-faint;
+    @apply self-start rounded-full bg-on-accent/10 px-[0.55rem] py-[0.12rem] text-[0.72rem] text-on-accent/85;
   }
   /* (2) Owner order 2026-12-22: the × is BIGGER — a round 2.5rem hit
      area with a 1.7rem glyph, hover fill + focus ring (was a 1.2rem
      text-only tap). */
   .support-close {
-    @apply absolute right-[0.55rem] top-[0.5rem] flex h-[2.5rem] w-[2.5rem] cursor-pointer items-center justify-center rounded-full border-none bg-none p-0 text-[1.7rem] font-light leading-none text-dim hover:bg-raise hover:text-ink focus-visible:outline-2 focus-visible:outline-primary;
+    @apply absolute right-[0.5rem] top-[0.4rem] flex h-[2.75rem] w-[2.75rem] cursor-pointer items-center justify-center rounded-full border-none bg-none p-0 text-[2.1rem] font-light leading-none text-on-accent/90 hover:bg-on-accent/15 hover:text-on-accent focus-visible:outline-2 focus-visible:outline-primary;
   }
   /* Toast (owner order 2026-12-22: unmissable copy feedback) — an M3
      snackbar adapted to the token system: bottom-center pill, slides
@@ -1010,10 +1035,10 @@ html[data-theme='light'] {
     @apply flex min-h-full flex-col gap-[0.6rem] p-[1rem] pb-[calc(env(safe-area-inset-bottom)+1rem)];
   }
   .support-note {
-    @apply m-0 text-[0.85rem] text-dim;
+    @apply m-0 rounded-[0.5rem] bg-page/80 px-[0.6rem] py-[0.45rem] text-[0.85rem] text-dim;
   }
   .support-note-faint {
-    @apply text-[0.78rem] text-faint;
+    @apply rounded-[0.5rem] bg-page/80 px-[0.6rem] py-[0.45rem] text-[0.78rem] text-faint;
   }
   .support-note-warn {
     @apply rounded-[0.5rem] border border-warn/45 bg-warn/12 px-[0.75rem] py-[0.5rem] text-warn-ink;
@@ -1027,7 +1052,7 @@ html[data-theme='light'] {
   }
   /* One-time email nudge, shown when no admin reply has arrived. */
   .support-nudge {
-    @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];
+    @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-on-accent/25 bg-page/80 px-[0.75rem] py-[0.6rem];
   }
   .support-nudge-text {
     @apply m-0 text-[0.8rem] leading-snug text-dim;
@@ -1041,7 +1066,7 @@ html[data-theme='light'] {
   }
   /* A0 recovery card (handoff 2026-12-09 §2) — the greeting-state entry. */
   .support-recovery {
-    @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];
+    @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-on-accent/25 bg-page/80 px-[0.75rem] py-[0.6rem];
   }
   .support-recovery-text {
     @apply m-0 text-[0.8rem] leading-snug text-dim;
@@ -1062,14 +1087,14 @@ html[data-theme='light'] {
   }
   /* A0 persistent copy-code row + the code reveal (clipboard fallback). */
   .support-code-row {
-    @apply flex flex-wrap items-center gap-[0.45rem] px-[0.2rem] pt-[0.45rem] text-[0.75rem] text-faint;
+    @apply flex flex-wrap items-center gap-[0.45rem] px-[0.2rem] pt-[0.45rem] text-[0.75rem] text-on-accent/80;
   }
   .support-code-box {
     @apply break-all rounded-[0.35rem] border border-line bg-page px-[0.5rem] py-[0.35rem] font-mono text-[0.72rem] tracking-normal text-ink select-all;
   }
   /* Scoped so it outranks .support-msg's max-w regardless of rule order. */
   .support-widget .support-msg-system {
-    @apply max-w-full self-center text-center text-[0.8rem] italic leading-snug text-faint;
+    @apply max-w-full self-center rounded-[0.5rem] bg-page/70 px-[0.6rem] py-[0.35rem] text-center text-[0.8rem] italic leading-snug text-faint;
   }
   /* Scoped under .support-widget so it outranks the global input[type=text]
      mono/tracking rule above (specificity, same layer). */
@@ -1086,10 +1111,10 @@ html[data-theme='light'] {
     @apply self-end px-[1.1rem] py-[0.5rem] text-[0.9rem];
   }
   .support-link {
-    @apply cursor-pointer self-start border-none bg-none p-0 text-[0.82rem] text-accent hover:underline;
+    @apply cursor-pointer self-start rounded-full bg-on-accent/10 border-none px-[0.6rem] py-[0.15rem] text-[0.78rem] font-semibold text-on-accent hover:bg-on-accent/20 hover:no-underline;
   }
   .support-error {
-    @apply m-0 rounded-[0.5rem] border border-danger/45 bg-danger/12 px-[0.75rem] py-[0.5rem] text-[0.82rem] text-danger-ink;
+    @apply m-0 rounded-[0.5rem] border border-danger/45 bg-page/80 px-[0.75rem] py-[0.5rem] text-[0.82rem] text-danger-ink;
   }
   .support-messages {
     @apply flex min-h-[8rem] flex-1 flex-col gap-[0.5rem] overflow-y-auto rounded-[0.5rem] border border-line bg-inset p-[0.75rem];
@@ -1120,7 +1145,7 @@ html[data-theme='light'] {
     @apply bg-raise text-ink border border-line;
   }
   .support-msg-meta {
-    @apply mt-[0.15rem] text-[0.7rem] text-faint;
+    @apply mt-[0.15rem] inline-flex self-end rounded-full bg-on-accent/15 px-[0.45rem] py-[0.05rem] text-[0.66rem] text-on-accent/90;
   }
   .support-msg-visitor .support-msg-meta {
     @apply text-right;
@@ -1162,7 +1187,7 @@ html[data-theme='light'] {
     @apply absolute inset-0 h-full w-full object-cover;
   }
   .support-msg-label {
-    @apply text-[0.72rem] font-bold text-dim;
+    @apply text-[0.72rem] font-bold text-on-accent;
   }
   .support-msg-tag {
     @apply rounded-full border border-line px-[0.35rem] py-[0.05rem] text-[0.62rem] font-bold uppercase tracking-[0.05em] text-faint;
@@ -1226,7 +1251,7 @@ html[data-theme='light'] {
      when the visitor types/sends on TAB 1 without a pick — action
      affordance, never a blocker. */
   .support-agent-hint {
-    @apply mx-auto mt-2 max-w-full rounded-full bg-accent/15 px-[0.75rem] py-[0.3rem] text-center text-[0.78rem] font-medium leading-snug text-ink;
+    @apply mx-auto mt-2 max-w-full rounded-full bg-page/85 px-[0.75rem] py-[0.3rem] text-center text-[0.78rem] font-medium leading-snug text-ink;
   }
 
   /* Tabs (r.57/68): signed-in visitors only — TAB 1 agent, TAB 2 human */
@@ -1246,7 +1271,7 @@ html[data-theme='light'] {
     @apply relative border-b border-line px-[0.75rem] py-[0.45rem];
   }
   .support-thread-btn {
-    @apply flex w-full cursor-pointer items-center gap-[0.4rem] rounded-[0.4rem] bg-transparent px-[0.5rem] py-[0.35rem] text-left text-[0.78rem] text-dim transition-[color] duration-150 hover:text-ink;
+    @apply flex w-full cursor-pointer items-center gap-[0.4rem] rounded-[0.4rem] bg-transparent px-[0.5rem] py-[0.35rem] text-left text-[0.78rem] text-on-accent/85 transition-[color] duration-150 hover:text-on-accent;
   }
   .support-thread-label {
     @apply truncate;
@@ -1255,7 +1280,7 @@ html[data-theme='light'] {
     @apply rounded-full border border-line bg-raise px-[0.4rem] text-[0.68rem] text-faint;
   }
   .support-thread-caret {
-    @apply ml-auto text-[0.7rem] text-faint;
+    @apply ml-auto text-[0.7rem] text-on-accent/70;
   }
   .support-thread-list {
     @apply absolute left-[0.75rem] right-[0.75rem] top-full z-20 flex flex-col gap-[0.15rem] rounded-[0.5rem] border border-line bg-raise p-[0.4rem] shadow-lg;
@@ -1281,6 +1306,7 @@ html[data-theme='light'] {
     @apply flex flex-col gap-[0.5rem] rounded-[0.5rem] border border-accent/45 bg-accent/12 px-[0.75rem] py-[0.6rem];
   }
   .support-guru-state {
+    @apply rounded-[0.5rem] bg-page/70 px-[0.6rem] py-[0.5rem];
     @apply flex flex-col gap-[0.5rem];
   }
   .support-guru-title {

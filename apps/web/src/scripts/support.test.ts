@@ -139,7 +139,8 @@ describe('support widget', () => {
     expect(byClass('support-sub').textContent).toBe('No sign-in needed')
     // The anonymous free lane IS Hazel's — the header carries her chip.
     expect((byClass('support-head-agent') as HTMLElement).hidden).toBe(false)
-    expect(byClass('support-head-agent').textContent).toBe('Hazel')
+    expect(byClass('support-head-agent').textContent).toContain('Hazel')
+    expect(byClass('support-head-agent').textContent).toContain('free support')
   })
 
   it('sends an anonymous first message: creates the conversation, renders the thread, shows the save-code card', async () => {
@@ -568,7 +569,8 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     expect((q('button.support-agent-send') as HTMLButtonElement).textContent).toBe('Ask Sage')
     // The ACTIVE AGENT rides the header (owner order 2026-12-28).
     expect((byClass('support-head-agent') as HTMLElement).hidden).toBe(false)
-    expect(byClass('support-head-agent').textContent).toBe('Sage')
+    expect(byClass('support-head-agent').textContent).toContain('Sage')
+    expect(byClass('support-head-agent').textContent).toContain('GURU energy')
   })
 
   it('renders the PERMANENT RAIL for signed-in visitors — no tab row, no in-chat picker (owner order 2026-12-28)', async () => {

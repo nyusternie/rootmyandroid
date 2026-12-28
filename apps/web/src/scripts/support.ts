@@ -322,10 +322,14 @@ const panel = el('section', 'support-panel')
 panel.setAttribute('aria-label', 'Support chat')
 
 const head = el('header', 'support-head')
-const headText = el('div')
-// Static title (owner order 2026-12-22, same-day amendment; retitled
-// 2026-12-28): the header carries the 24x7 Concierge brand line.
-const headTitle = el('p', 'support-title', '24x7 Concierge')
+const headText = el('div', 'support-head-text')
+// The title, made over (owner order 2026-12-28: "24x7 Concierge" was too
+// boring): a 24x7 badge + the CONCIERGE wordmark in the brand gradient
+// (green → cyan). The textContent still reads "24x7 Concierge".
+const headTitle = el('p', 'support-title')
+headTitle.appendChild(el('span', 'support-title-badge', '24x7'))
+headTitle.appendChild(document.createTextNode(' '))
+headTitle.appendChild(el('span', 'support-title-main', 'Concierge'))
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
 headText.appendChild(headStatus)
@@ -341,9 +345,10 @@ headBalance.appendChild(el('span', '', 'GURU energy'))
 const headBalanceText = el('strong', '', '')
 headBalance.appendChild(headBalanceText)
 headText.appendChild(headBalance)
-// THE ACTIVE AGENT rides the header (owner order 2026-12-28; final
-// refinement: a MUCH BIGGER avatar, right-aligned in the header's open
-// space beside the close button) — the picked Guru; Hazel for the
+// THE ACTIVE AGENT rides the header (owner orders 2026-12-28: a MUCH
+// BIGGER avatar on its own row below the title line — the NAME below the
+// avatar, smaller and not bold, with the agent's DESCRIPTION under it
+// ("free support" / "GURU energy")) — the picked Guru; Hazel for the
 // anonymous free lane.
 const headAgent = el('div', 'support-head-agent')
 headAgent.hidden = true
@@ -353,8 +358,10 @@ headAgentImg.width = 48
 headAgentImg.height = 48
 headAgentImg.loading = 'lazy'
 const headAgentName = el('span', '')
-headAgent.appendChild(headAgentName)
+const headAgentNote = el('small', '')
 headAgent.appendChild(headAgentImg)
+headAgent.appendChild(headAgentName)
+headAgent.appendChild(headAgentNote)
 const closeBtn = el('button', 'support-close', '×')
 closeBtn.type = 'button'
 closeBtn.setAttribute('aria-label', 'Close support chat')
@@ -1045,6 +1052,7 @@ function syncHeadAgent() {
   }
   headAgentImg.src = GURU_AVATARS[active].src
   headAgentName.textContent = RAIL_LABELS[active].name
+  headAgentNote.textContent = RAIL_LABELS[active].note
   headAgent.hidden = false
 }
 
