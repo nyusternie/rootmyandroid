@@ -1,0 +1,260 @@
+/**
+ * apps/android/screens/RootDeviceScreen.tsx — "Root another device",
+ * the two-device flow's Phase A surface (the read-only journey: connect,
+ * identity, bootloader state). This phone becomes the USB HOST driving a
+ * second phone over a data cable: the ADB transport while the target
+ * runs its OS (the same yume-chan stack as the web scanner), then — after
+ * the user reboots the target to its bootloader — the fastboot transport
+ * for the getvar pre-flight (what am I talking to: product, unlocked
+ * state, bootloader version, serial).
+ *
+ * READ-ONLY BY CONSTRUCTION in this phase: usb-host.ts physically ships
+ * no write command (no unlock, no download, no flash) — this screen can
+ * only read facts. The single device action is the bootloader reboot,
+ * which is reversible (the power button exits the bootloader) and rides
+ * its own ConfirmSheet. The write surface ships as its own gated phase
+ * later; this screen never claims it can flash.
+ *
+ * The flow (every step copy lives in i18n):
+ *   1. Cable connect + the system USB permission dialog (this phone = host).
+ *   2. ADB auth — the TARGET shows its own "Allow USB debugging" RSA
+ *      prompt; the identity is our stored key (stable across sessions).
+ *   3. The identity read: getprop over the wire (read-only).
+ *   4. The bootloader reboot (confirm) → the target re-enumerates with a
+ *      new USB id → one more permission grant → the getvar panel.
+ *
+ * @format
+ */
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
+import {
+  BackRow,
+  ConfirmSheet,
+  GhostButton,
+  InfoRow,
+  Panel,
+  Row,
+  ScreenTitle,
+  useM3,
+} from '../shared';
+import toolsTitle from '../assets/tools-title.json';
+import { t } from '../i18n';
+import {
+  adbShellText,
+  connectAdb,
+  connectFastboot,
+  ensurePermission,
+  findUsbTarget,
+  readTargetIdentity,
+  usbHostAvailable,
+  watchUsbEvents,
+  type FastbootVars,
+  type TargetIdentity,
+  type UsbTarget,
+} from '../usb-host';
+
+type Stage = 'idle' | 'connecting' | 'adb' | 'boot-wait' | 'fastboot';
+
+export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
+  const m3 = useM3();
+  const [available] = useState(usbHostAvailable());
+  const [stage, setStage] = useState<Stage>('idle');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [adbTarget, setAdbTarget] = useState<UsbTarget | null>(null);
+  const [identity, setIdentity] = useState<TargetIdentity | null>(null);
+  const [rebootAsk, setRebootAsk] = useState(false);
+  const [fbVars, setFbVars] = useState<FastbootVars | null>(null);
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+
+  // Hot-plug: a fresh attach re-arms the connect button from any stage;
+  // a detach during a live session returns to idle with an honest note
+  // (the target's mode flip re-enumerates it — the detach/attach pair is
+  // part of the bootloader transition, not an error).
+  useEffect(() => {
+    const stop = watchUsbEvents((kind) => {
+      if (kind === 'detached') {
+        if (stageRef.current === 'adb' || stageRef.current === 'connecting') {
+          setStage('idle');
+          setError(t('rootdevice_error_detached'));
+        }
+      }
+    });
+    return stop;
+  }, []);
+
+  const connectAndIdentify = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    setStage('connecting');
+    try {
+      const target = await findUsbTarget({ class: 0xff, subclass: 0x42, protocol: 0x01 });
+      if (!target) {
+        setStage('idle');
+        setError(t('rootdevice_error_notarget'));
+        return;
+      }
+      if (!(await ensurePermission(target))) {
+        setStage('idle');
+        setError(t('rootdevice_error_permission'));
+        return;
+      }
+      // The RSA prompt fires on the TARGET while authenticate() runs —
+      // the copy above already told the user to watch for it.
+      const adb = await connectAdb(target);
+      setAdbTarget(target);
+      const id = await readTargetIdentity(adb);
+      setIdentity(id);
+      setStage('adb');
+    } catch (e) {
+      setStage('idle');
+      setError(
+        t('rootdevice_error_auth', {
+          detail: String((e as { message?: string })?.message ?? e ?? t('rootdevice_error_unknown')),
+        })
+      );
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const rebootToBootloader = useCallback(() => {
+    if (!adbTarget) return;
+    setRebootAsk(false);
+    setBusy(true);
+    setError(null);
+    Promise.resolve()
+      .then(async () => {
+        const adb = await connectAdb(adbTarget);
+        await adbShellText(adb, 'reboot bootloader');
+      })
+      .catch(() => {
+        // The target rebooting kills the adb transport mid-command —
+        // an expected shape, not a failure. The wait stage below owns
+        // the outcome.
+      })
+      .finally(() => {
+        setBusy(false);
+        setIdentity(null);
+        setStage('boot-wait');
+      });
+  }, [adbTarget]);
+
+  const connectBootloader = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const client = await connectFastboot();
+      if (!client) {
+        setError(t('rootdevice_error_fastboot_notfound'));
+        return;
+      }
+      const vars = await client.preflight();
+      setFbVars(vars);
+      setStage('fastboot');
+    } catch (e) {
+      setError(
+        t('rootdevice_error_fastboot', {
+          detail: String((e as { message?: string })?.message ?? e ?? t('rootdevice_error_unknown')),
+        })
+      );
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const startOver = useCallback(() => {
+    setStage('idle');
+    setIdentity(null);
+    setFbVars(null);
+    setAdbTarget(null);
+    setError(null);
+  }, []);
+
+  return (
+    <View>
+      <ScreenTitle title={t('rootdevice_title')} animation={toolsTitle} />
+      <BackRow label={t('hub_title')} onBack={onBack} />
+      <InfoRow title={t('rootdevice_title')} body={t('rootdevice_intro')} />
+
+      {!available ? (
+        <Panel title={t('rootdevice_unavailable_title')}>
+          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_unavailable_body')}</Text>
+        </Panel>
+      ) : null}
+
+      {error ? (
+        <Text className="mb-2 text-bodySmall" style={{ color: m3.error }}>
+          ✗ {error}
+        </Text>
+      ) : null}
+
+      {available && stage === 'idle' ? (
+        <Panel title={t('rootdevice_connect_title')}>
+          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connect_body')}</Text>
+          <View className="mt-3">
+            <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_connect_button')} onPress={connectAndIdentify} />
+          </View>
+        </Panel>
+      ) : null}
+
+      {stage === 'connecting' ? (
+        <Panel title={t('rootdevice_connecting_title')}>
+          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connecting_body')}</Text>
+        </Panel>
+      ) : null}
+
+      {stage === 'adb' && identity ? (
+        <Panel title={t('rootdevice_identity_title')}>
+          <Row label={t('rootdevice_id_model')} value={identity.model} />
+          <Row label={t('rootdevice_id_codename')} value={identity.device} />
+          <Row label={t('rootdevice_id_manufacturer')} value={identity.manufacturer} />
+          <Row label={t('rootdevice_id_android')} value={identity.androidVersion} />
+          <Row label={t('rootdevice_id_build')} value={identity.buildId} wide />
+          <View className="mt-3">
+            <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_bootloader_button')} onPress={() => setRebootAsk(true)} />
+          </View>
+        </Panel>
+      ) : null}
+
+      {stage === 'boot-wait' ? (
+        <Panel title={t('rootdevice_bootwait_title')}>
+          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_bootwait_body')}</Text>
+          <View className="mt-3">
+            <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_bootwait_button')} onPress={connectBootloader} />
+          </View>
+          <View className="mt-2">
+            <GhostButton label={t('rootdevice_start_over')} onPress={startOver} />
+          </View>
+        </Panel>
+      ) : null}
+
+      {stage === 'fastboot' && fbVars ? (
+        <Panel title={t('rootdevice_preflight_title')}>
+          <Row label={t('rootdevice_fb_product')} value={fbVars.product ?? 'unknown'} />
+          <Row label={t('rootdevice_fb_unlocked')} value={fbVars.unlocked ?? 'unknown'} tone={fbVars.unlocked === 'yes' ? 'good' : 'warn'} />
+          <Row label={t('rootdevice_fb_secure')} value={fbVars.secure ?? 'unknown'} />
+          <Row label={t('rootdevice_fb_bootloader')} value={fbVars.bootloaderVersion ?? 'unknown'} wide />
+          <Row label={t('rootdevice_fb_serial')} value={fbVars.serialno ?? 'unknown'} wide />
+          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{t('rootdevice_preflight_note')}</Text>
+          <View className="mt-3">
+            <GhostButton label={t('rootdevice_start_over')} onPress={startOver} />
+          </View>
+        </Panel>
+      ) : null}
+
+      {rebootAsk ? (
+        <ConfirmSheet
+          title={t('rootdevice_reboot_sheet_title')}
+          message={t('rootdevice_reboot_sheet_body')}
+          confirmLabel={t('rootdevice_reboot_sheet_confirm')}
+          busy={busy}
+          onCancel={() => setRebootAsk(false)}
+          onConfirm={rebootToBootloader}
+        />
+      ) : null}
+    </View>
+  );
+}

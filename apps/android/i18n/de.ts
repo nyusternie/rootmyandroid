@@ -913,4 +913,58 @@ export const de: typeof en = {
   statement_load_failed: 'Verlauf konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
   statement_retry: 'Erneut versuchen',
   statement_a11y_close: 'GURU-Verlauf schließen',
+
+  // ── RootDeviceScreen: der Zwei-Geräte-Flow, Phase A (nur lesend) ───
+  rootdevice_title: 'Ein anderes Gerät rooten',
+  rootdevice_intro:
+    'Nutze dieses Telefon als USB-Host, um ein zweites Telefon zu begleiten. Verbinde es mit einem DATEN-USB-C-Kabel, aktiviere dort USB-Debugging und folge den Schritten. Diese Phase liest nur Gerätedaten — auf keinem der beiden Telefone wird etwas geändert.',
+  rootdevice_unavailable_title: 'In dieser Version nicht verfügbar',
+  rootdevice_unavailable_body:
+    'Die USB-Host-Engine ist in dieser Version nicht verfügbar. Aktualisiere die App und versuche es erneut.',
+  rootdevice_connect_title: 'Verbinde das zweite Telefon',
+  rootdevice_connect_body:
+    'Schließe das andere Telefon mit einem Daten-USB-C-Kabel an dieses an und tippe auf Verbinden. Erscheint nichts, prüfe ob das Kabel Daten überträgt — reine Ladekabel funktionieren nicht.',
+  rootdevice_connect_button: 'Verbinden',
+  rootdevice_connecting_title: 'Verbindung wird aufgebaut',
+  rootdevice_connecting_body:
+    'Schau auf das ANDERE Telefon: Es zeigt während der Verbindung die Meldung „USB-Debugging zulassen“. Tippe dort auf Zulassen.',
+  rootdevice_working: 'Läuft…',
+  rootdevice_error_notarget:
+    'Kein Android-Gerät am USB-Kabel gefunden. Prüfe, ob das Kabel ein Datenkabel ist und ob USB-Debugging auf dem anderen Telefon aktiviert ist.',
+  rootdevice_error_permission:
+    'Die USB-Berechtigung wurde nicht erteilt. Der Systemdialog muss bestätigt werden, um mit dem anderen Telefon zu sprechen.',
+  rootdevice_error_detached:
+    'Das andere Telefon wurde getrennt. Schließe es erneut an und versuche es noch einmal.',
+  rootdevice_error_auth: 'Verbindung fehlgeschlagen: {detail}',
+  rootdevice_error_unknown: 'unbekannter Fehler',
+  rootdevice_error_fastboot_notfound:
+    'Kein Gerät im Bootloader-Modus gefunden. Stelle sicher, dass das andere Telefon seinen Bootloader-Bildschirm zeigt, und versuche es erneut.',
+  rootdevice_error_fastboot: 'Bootloader-Verbindung fehlgeschlagen: {detail}',
+  rootdevice_identity_title: 'Geräte-Identität',
+  rootdevice_id_model: 'Modell',
+  rootdevice_id_codename: 'Codename',
+  rootdevice_id_manufacturer: 'Hersteller',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: 'Build',
+  rootdevice_bootloader_button: 'Bootloader-Status prüfen',
+  rootdevice_reboot_sheet_title: 'In den Bootloader neu starten',
+  rootdevice_reboot_sheet_body:
+    'Das andere Telefon startet jetzt in seinen Bootloader neu. Dadurch wird nichts daran geändert — der Bootloader lässt sich mit dem Netzschalter verlassen. Fortfahren?',
+  rootdevice_reboot_sheet_confirm: 'Neu starten',
+  rootdevice_bootwait_title: 'Warten auf den Bootloader',
+  rootdevice_bootwait_body:
+    'Das andere Telefon startet neu. Sobald sein Bootloader-Bildschirm erscheint, tippe auf die Schaltfläche unten — das Telefon meldet sich als neues USB-Gerät und fragt noch einmal um Berechtigung.',
+  rootdevice_bootwait_button: 'Der Bootloader wird angezeigt',
+  rootdevice_start_over: 'Von vorn beginnen',
+  rootdevice_preflight_title: 'Bootloader-Fakten',
+  rootdevice_fb_product: 'Produkt',
+  rootdevice_fb_unlocked: 'Entsperrt',
+  rootdevice_fb_secure: 'Sicherheitsstatus',
+  rootdevice_fb_bootloader: 'Bootloader',
+  rootdevice_fb_serial: 'Seriennummer',
+  rootdevice_preflight_note:
+    'Diese Fakten sind reine Leseprüfungen des Bootloaders. An das Telefon wurde nichts gesendet.',
+  hub_rootdevice_name: 'Ein anderes Gerät rooten',
+  hub_rootdevice_desc: 'Ein zweites Telefon von diesem aus begleiten',
+
 };

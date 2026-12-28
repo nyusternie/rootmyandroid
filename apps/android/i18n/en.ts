@@ -940,4 +940,59 @@ export const en = {
   statement_load_failed: 'Could not load the history. Check your connection and try again.',
   statement_retry: 'Try again',
   statement_a11y_close: 'Close the GURU History',
+
+  // ── RootDeviceScreen: the two-device flow, Phase A (read-only: connect,
+  //    identity, bootloader state — the write surface ships as its own
+  //    gated phase later; this screen never claims it can flash) ──────
+  rootdevice_title: 'Root Another Device',
+  rootdevice_intro:
+    'Use this phone as the USB host to guide a second phone. Connect it with a DATA USB-C cable, enable USB debugging on it, and follow the steps. This phase reads device facts only — nothing is modified on either phone.',
+  rootdevice_unavailable_title: 'Not available on this build',
+  rootdevice_unavailable_body:
+    'The USB host engine is not available in this build. Update the app and try again.',
+  rootdevice_connect_title: 'Connect the second phone',
+  rootdevice_connect_body:
+    'Plug the other phone into this one with a data USB-C cable, then tap Connect. If nothing appears, check that the cable carries data — charge-only cables cannot.',
+  rootdevice_connect_button: 'Connect',
+  rootdevice_connecting_title: 'Connecting',
+  rootdevice_connecting_body:
+    'Watch the OTHER phone: it shows an “Allow USB debugging” prompt while we connect. Tap Allow on that phone.',
+  rootdevice_working: 'Working…',
+  rootdevice_error_notarget:
+    'No Android device found on the USB cable. Check the cable is a data cable and that USB debugging is enabled on the other phone.',
+  rootdevice_error_permission:
+    'USB permission was not granted. The system dialog must be accepted to talk to the other phone.',
+  rootdevice_error_detached:
+    'The other phone disconnected. Reconnect it and try again.',
+  rootdevice_error_auth: 'Could not connect: {detail}',
+  rootdevice_error_unknown: 'unknown error',
+  rootdevice_error_fastboot_notfound:
+    'No bootloader-mode device found. Make sure the other phone shows its bootloader screen, then try again.',
+  rootdevice_error_fastboot: 'Bootloader connection failed: {detail}',
+  rootdevice_identity_title: 'Device identity',
+  rootdevice_id_model: 'Model',
+  rootdevice_id_codename: 'Codename',
+  rootdevice_id_manufacturer: 'Manufacturer',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: 'Build',
+  rootdevice_bootloader_button: 'Check bootloader state',
+  rootdevice_reboot_sheet_title: 'Reboot to bootloader',
+  rootdevice_reboot_sheet_body:
+    'The other phone will reboot into its bootloader now. This changes nothing on it — the bootloader exits with its power button. Continue?',
+  rootdevice_reboot_sheet_confirm: 'Reboot it',
+  rootdevice_bootwait_title: 'Waiting for bootloader',
+  rootdevice_bootwait_body:
+    'The other phone is rebooting. When its bootloader screen appears, tap the button below — the phone shows up as a new USB device and asks for permission one more time.',
+  rootdevice_bootwait_button: 'It shows the bootloader',
+  rootdevice_start_over: 'Start over',
+  rootdevice_preflight_title: 'Bootloader facts',
+  rootdevice_fb_product: 'Product',
+  rootdevice_fb_unlocked: 'Unlocked',
+  rootdevice_fb_secure: 'Secure state',
+  rootdevice_fb_bootloader: 'Bootloader',
+  rootdevice_fb_serial: 'Serial',
+  rootdevice_preflight_note:
+    'These facts are read-only checks of the bootloader. Nothing was sent to the phone.',
+  hub_rootdevice_name: 'Root Another Device',
+  hub_rootdevice_desc: 'Guide a second phone from this one',
 };

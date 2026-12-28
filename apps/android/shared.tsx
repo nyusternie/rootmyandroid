@@ -71,7 +71,8 @@ export type DeviceScreen =
   | 'privacy'
   | 'rootrom'
   | 'trackers'
-  | 'clients';
+  | 'clients'
+  | 'rootdevice';
 
 /**
  * The active Material 3 scheme's role values — the JS side of the token

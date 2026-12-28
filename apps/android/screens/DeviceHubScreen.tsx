@@ -251,6 +251,11 @@ export function DeviceHubScreen({
       </Panel>
       <Panel title={t('hub_panel_device')}>
         <ToolRow
+          name={t('hub_rootdevice_name')}
+          desc={t('hub_rootdevice_desc')}
+          onPress={() => onOpen('rootdevice')}
+        />
+        <ToolRow
           name={t('hub_privacy_name')}
           desc={t('hub_privacy_desc')}
           onPress={() => onOpen('privacy')}

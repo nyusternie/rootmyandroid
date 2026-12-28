@@ -1,0 +1,483 @@
+/**
+ * apps/android/usb-host.ts — the two-device rooting engine, JS half.
+ *
+ * This phone becomes a USB HOST driving a second phone:
+ *   - OS mode: the ADB transport, reusing the same yume-chan protocol
+ *     stack the web scanner runs (@yume-chan/adb 2.6.4 — the identical
+ *     versions, so the protocol layer cannot drift between surfaces).
+ *     Only the transport is new: the native UsbHostModule bridges
+ *     Android's USB Host API instead of WebUSB.
+ *   - Bootloader mode: the fastboot transport — the AOSP ASCII protocol
+ *     (commands on the OUT endpoint, 4-byte response tags on IN), hand
+ *     rolled the same way the browser fastboot surface specs it.
+ *
+ * READ-ONLY IN THIS SLICE (Phase A): the ADB shell reads + the fastboot
+ * getvar pre-flight. There is NO write command here — no unlock, no
+ * download, no flash, no reboot. The write surface ships as its own
+ * gated phase (per-action consent + the Rootz tier gate) in a later
+ * release; until then this file physically cannot send a write.
+ *
+ * USB/protocol facts implemented here (verified, see the admin-lane
+ * design docs): ADB interface = class 0xFF / subclass 0x42 / protocol
+ * 0x01; fastboot interface = 0xFF/0x42/0x03; the mode flip re-enumerates
+ * the target with a new PID, so the app re-requests USB permission
+ * after a bootloader reboot; ADB's 24-byte packet header then payload;
+ * the zero-length packet rule when a write is a multiple of the
+ * endpoint packet size; fastboot frames are ASCII (≤64 bytes classic)
+ * and a sequence completes on OKAY or FAIL.
+ */
+
+/* eslint-disable no-bitwise -- this file IS wire math: the base64 codec,
+   the ADB packet magic/checksum, and the USB address/mask logic all live
+   on bit operations by protocol definition. */
+
+import { Adb, AdbDaemonTransport, AdbPacketHeader, AdbPacketSerializeStream, toLocalUint8Array } from '@yume-chan/adb';
+import type { AdbCredentialStore, AdbDaemonConnection, AdbDaemonDevice, AdbPacketData, AdbPrivateKey } from '@yume-chan/adb';
+import { Consumable, DuplexStreamFactory, MaybeConsumable, ReadableStream, pipeFrom } from '@yume-chan/stream-extra';
+import { EmptyUint8Array, Uint8ArrayExactReadable } from '@yume-chan/struct';
+import { DeviceEventEmitter, NativeModules } from 'react-native';
+
+// ---------- the native bridge (typed; absent native = unavailable) -------
+
+type UsbInterfaceInfo = {
+  id: number;
+  class: number;
+  subclass: number;
+  protocol: number;
+  endpoints: { address: number; dir: 'in' | 'out'; maxPacketSize: number }[];
+};
+
+export type UsbDeviceInfo = {
+  id: number;
+  vid: number;
+  pid: number;
+  name: string;
+  interfaces: UsbInterfaceInfo[];
+};
+
+export type UsbHostModuleShape = {
+  listDevices(): Promise<string[]>;
+  hasPermission(deviceId: number): Promise<boolean>;
+  requestPermission(deviceId: number): Promise<boolean>;
+  claimInterface(deviceId: number, ifaceId: number): Promise<boolean>;
+  bulkIn(deviceId: number, endpointAddress: number, length: number, timeoutMs: number): Promise<string | null>;
+  bulkOut(deviceId: number, endpointAddress: number, dataB64: string, timeoutMs: number): Promise<number>;
+  release(deviceId: number): Promise<boolean>;
+  adbGenerateKey(): Promise<string>;
+  adbIterateKeys(): Promise<string[]>;
+  startWatching(): Promise<boolean>;
+};
+
+/** LAZY native lookup — never a module-load capture. The bridge reads
+ *  NativeModules at every call so a late-registered module (or a test
+ *  mock installed after import) is always seen. */
+export function UsbHostModule(): UsbHostModuleShape | undefined {
+  return NativeModules.UsbHostModule as UsbHostModuleShape | undefined;
+}
+
+// ---------- self-contained base64 (no btoa/Buffer assumptions) ----------
+
+export function base64Encode(bytes: Uint8Array): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += alphabet[b0 >> 2];
+    out += alphabet[((b0 & 3) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? alphabet[((b1 & 15) << 2) | (b2 >> 6)] : '=';
+    out += i + 2 < bytes.length ? alphabet[b2 & 63] : '=';
+  }
+  return out;
+}
+
+export function base64Decode(text: string): Uint8Array {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const clean = text.replace(/[^A-Za-z0-9+/]/g, '');
+  const bytes = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let n = 0;
+  // One quantum per pass; a 2-char tail yields 1 byte, a 3-char tail 2 —
+  // the loop must RUN on those tails, so the gate is "2+ chars left".
+  for (let i = 0; i + 1 < clean.length; i += 4) {
+    const c0 = alphabet.indexOf(clean[i]);
+    const c1 = alphabet.indexOf(clean[i + 1]);
+    if (c0 < 0 || c1 < 0) break;
+    if (n < bytes.length) bytes[n++] = (c0 << 2) | (c1 >> 4);
+    const c2 = i + 2 < clean.length ? alphabet.indexOf(clean[i + 2]) : -1;
+    const c3 = i + 3 < clean.length ? alphabet.indexOf(clean[i + 3]) : -1;
+    if (c2 >= 0 && n < bytes.length) bytes[n++] = (c1 << 4) | (c2 >> 2);
+    if (c2 >= 0 && c3 >= 0 && n < bytes.length) bytes[n++] = (c2 << 6) | c3;
+  }
+  return n === bytes.length ? bytes : bytes.subarray(0, n);
+}
+
+// ---------- ASCII codec (RN ships no TextEncoder/TextDecoder globals;
+// fastboot frames and getprop output are ASCII by protocol) ----------
+
+function asciiEncode(text: string): Uint8Array {
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i) & 0xff;
+  return bytes;
+}
+
+function asciiDecode(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+  return out;
+}
+
+// ---------- device discovery ----------------------------------------------
+
+export const ADB_INTERFACE = { class: 0xff, subclass: 0x42, protocol: 0x01 } as const;
+export const FASTBOOT_INTERFACE = { class: 0xff, subclass: 0x42, protocol: 0x03 } as const;
+
+/** A claimed transport target: the device plus one matched interface's
+ *  endpoints. The interface classes are how we tell OS mode from
+ *  bootloader mode on the SAME wire — the fastboot device re-enumerates
+ *  after `adb reboot bootloader` and needs its own permission grant. */
+export type UsbTarget = {
+  device: UsbDeviceInfo;
+  iface: UsbInterfaceInfo;
+  inEndpoint: number;
+  outEndpoint: number;
+  inMaxPacketSize: number;
+  outMaxPacketSize: number;
+};
+
+function matches(info: UsbInterfaceInfo, want: { class: number; subclass: number; protocol: number }): boolean {
+  return info.class === want.class && info.subclass === want.subclass && info.protocol === want.protocol;
+}
+
+async function listUsbDevices(): Promise<UsbDeviceInfo[]> {
+  const raw = await UsbHostModule()?.listDevices();
+  if (!raw) return [];
+  return raw.map((s) => JSON.parse(s) as UsbDeviceInfo);
+}
+
+/** Find the first attached device exposing the requested interface class. */
+export async function findUsbTarget(kind: typeof ADB_INTERFACE | typeof FASTBOOT_INTERFACE): Promise<UsbTarget | null> {
+  const devices = await listUsbDevices();
+  for (const device of devices) {
+    const iface = device.interfaces.find((i) => matches(i, kind));
+    if (!iface) continue;
+    const inEp = iface.endpoints.find((e) => e.dir === 'in');
+    const outEp = iface.endpoints.find((e) => e.dir === 'out');
+    if (!inEp || !outEp) continue;
+    return {
+      device,
+      iface,
+      inEndpoint: inEp.address,
+      outEndpoint: outEp.address,
+      inMaxPacketSize: inEp.maxPacketSize,
+      outMaxPacketSize: outEp.maxPacketSize,
+    };
+  }
+  return null;
+}
+
+/** Ensure the permission is granted; false = the user denied the dialog. */
+export async function ensurePermission(target: UsbTarget): Promise<boolean> {
+  if (await UsbHostModule()?.hasPermission(target.device.id)) return true;
+  return (await UsbHostModule()?.requestPermission(target.device.id)) === true;
+}
+
+// ---------- the ADB transport (mirrors the yume-chan WebUSB adapter) ------
+
+/** The ADB transport adapter over the native bridge. Packet framing lives
+ *  in the library (AdbPacketSerializeStream on write; header parse on
+ *  read) — exactly the web adapter's split, byte for byte. */
+class RnUsbAdbConnection {
+  private readonly duplex: DuplexStreamFactory<AdbPacketData, Uint8Array | Consumable<Uint8Array>>;
+  private readonly readable_: ReadableStream<AdbPacketData>;
+  private readonly writable_: ReturnType<RnUsbAdbConnection['buildWritable']>;
+
+  constructor(private readonly deviceId: number, private readonly inEndpoint: number, private readonly outEndpoint: number, private readonly outMaxPacketSize: number) {
+    this.duplex = new DuplexStreamFactory({
+      close: async () => {
+        await UsbHostModule()?.release(this.deviceId);
+      },
+      dispose: () => {
+        detachSubscription?.remove();
+        detachSubscription = null;
+      },
+    });
+    const duplex = this.duplex;
+    let detachSubscription: { remove(): void } | null = DeviceEventEmitter.addListener('usbHostDetached', (e: { id?: number }) => {
+      if (e?.id === this.deviceId) duplex.dispose().catch(() => {});
+    });
+    this.readable_ = duplex.wrapReadable(
+      new ReadableStream(
+        {
+          pull: async (controller) => {
+            const packet = await this.readPacket();
+            if (packet) controller.enqueue(packet);
+            else controller.close();
+          },
+        },
+        { highWaterMark: 0 }
+      )
+    );
+    this.writable_ = this.buildWritable();
+  }
+
+  get readable(): ReadableStream<AdbPacketData> {
+    return this.readable_;
+  }
+
+  get writable() {
+    return this.writable_;
+  }
+
+  private buildWritable() {
+    const zeroMask = this.outMaxPacketSize - 1;
+    return pipeFrom(
+      this.duplex.createWritable(
+        new MaybeConsumable.WritableStream({
+          write: async (chunk: Uint8Array) => {
+            await UsbHostModule()?.bulkOut(this.deviceId, this.outEndpoint, base64Encode(toLocalUint8Array(chunk)), 10_000);
+            // USB: a not-full packet signals end-of-transfer. A write whose
+            // length is a multiple of the endpoint packet size needs an
+            // empty packet so the OS forwards it immediately.
+            if (zeroMask > 0 && (chunk.length & zeroMask) === 0) {
+              await UsbHostModule()?.bulkOut(this.deviceId, this.outEndpoint, base64Encode(EmptyUint8Array), 10_000);
+            }
+          },
+        })
+      ),
+      new AdbPacketSerializeStream()
+    );
+  }
+
+  /** One ADB packet: the 24-byte header, then the payload if any. A null
+   *  return = transport closed (native timeout or device gone). */
+  private async readPacket(): Promise<AdbPacketData | null> {
+    const usb = UsbHostModule();
+    if (!usb) return null;
+    for (;;) {
+      const headerB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, 64, 10_000);
+      if (headerB64 === null || headerB64 === undefined) return null;
+      const headerBytes = base64Decode(headerB64);
+      if (headerBytes.byteLength !== 24) continue;
+      const header = AdbPacketHeader.deserialize(new Uint8ArrayExactReadable(headerBytes)) as unknown as {
+        command: number;
+        payloadLength: number;
+        magic: number;
+      };
+      if (header.magic !== (header.command ^ 0xffffffff)) continue;
+      if (header.payloadLength !== 0) {
+        const payloadB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, header.payloadLength, 10_000);
+        if (payloadB64 === null || payloadB64 === undefined) return null;
+        return { ...header, payload: base64Decode(payloadB64) } as unknown as AdbPacketData;
+      }
+      return { ...header, payload: EmptyUint8Array } as unknown as AdbPacketData;
+    }
+  }
+}
+
+/** AdbDaemonDevice implementation for the RN transport. The library's
+ *  AdbDaemonTransport.authenticate consumes {serial, name, connect()}. */
+export class RnUsbAdbDevice implements AdbDaemonDevice {
+  constructor(private readonly target: UsbTarget) {}
+
+  get serial(): string {
+    return this.target.device.name || `usb:${this.target.device.id}`;
+  }
+
+  get name(): string | undefined {
+    return this.target.device.name || undefined;
+  }
+
+  async connect(): Promise<AdbDaemonConnection> {
+    await UsbHostModule()?.claimInterface(this.target.device.id, this.target.iface.id);
+    const connection = new RnUsbAdbConnection(this.target.device.id, this.target.inEndpoint, this.target.outEndpoint, this.target.outMaxPacketSize);
+    return { readable: connection.readable, writable: connection.writable };
+  }
+}
+
+// ---------- the ADB credential store (native RSA key) ---------------------
+
+class NativeCredentialStore implements AdbCredentialStore {
+  async *iterateKeys(): AsyncIterable<AdbPrivateKey> {
+    const keys = (await UsbHostModule()?.adbIterateKeys()) ?? [];
+    for (const key of keys) {
+      yield { buffer: base64Decode(key) };
+    }
+  }
+
+  async generateKey(): Promise<AdbPrivateKey> {
+    const key = await UsbHostModule()?.adbGenerateKey();
+    if (!key) throw new Error('ADB key generation unavailable');
+    return { buffer: base64Decode(key) };
+  }
+}
+
+/** Connect + authenticate to the target in OS mode. The target shows its
+ *  RSA "Allow USB debugging" prompt while this runs — the UI explains it
+ *  before calling. Resolves the live Adb instance. */
+export async function connectAdb(target: UsbTarget): Promise<Adb> {
+  const device = new RnUsbAdbDevice(target);
+  const connection = await device.connect();
+  const transport = await AdbDaemonTransport.authenticate({
+    serial: device.serial,
+    connection,
+    credentialStore: new NativeCredentialStore(),
+  });
+  return new Adb(transport);
+}
+
+/** One shell command's text output (read-only reads only ride this). */
+export async function adbShellText(adb: Adb, command: string): Promise<string> {
+  return adb.subprocess.noneProtocol.spawnWaitText(command);
+}
+
+// ---------- the identity read (read-only, the web scanner's read set) -----
+
+export type TargetIdentity = {
+  model: string;
+  device: string;
+  manufacturer: string;
+  androidVersion: string;
+  buildId: string;
+  fingerprint: string;
+};
+
+/** Parse the `[key]: [value]` getprop dump. Pure so tests cover it. */
+export function parseGetprop(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const line of text.split('\n')) {
+    const m = /^\[([^\]]+)\]: \[(.*)\]$/.exec(line.trim());
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+export async function readTargetIdentity(adb: Adb): Promise<TargetIdentity> {
+  const props = parseGetprop(await adbShellText(adb, 'getprop'));
+  const pick = (k: string) => props[k] || 'unknown';
+  return {
+    model: pick('ro.product.model'),
+    device: pick('ro.product.device'),
+    manufacturer: pick('ro.product.manufacturer'),
+    androidVersion: pick('ro.build.version.release'),
+    buildId: pick('ro.build.display.id'),
+    fingerprint: pick('ro.build.fingerprint'),
+  };
+}
+
+// ---------- the fastboot transport (read-only Phase A: getvar only) ------
+
+export type FastbootVars = {
+  product?: string;
+  unlocked?: string;
+  maxDownloadSize?: string;
+  bootloaderVersion?: string;
+  secure?: string;
+  serialno?: string;
+  error?: string;
+};
+
+/** The fastboot ASCII protocol over the same native bridge. Phase A ships
+ *  ONLY `getvar` — the pre-flight identity read. The write commands
+ *  (download/flash/flashing unlock) are a later gated phase and are
+ *  deliberately absent from this class. */
+export class FastbootClient {
+  constructor(
+    private readonly target: UsbTarget,
+    private readonly readTimeoutMs = 10_000
+  ) {}
+
+  private async send(text: string): Promise<void> {
+    await UsbHostModule()?.bulkOut(this.target.device.id, this.target.outEndpoint, base64Encode(asciiEncode(text)), 10_000);
+  }
+
+  /** Read response frames until OKAY/FAIL. INFO lines accumulate into the
+   *  returned list. A FAIL yields { error } — the caller decides whether
+   *  that is fatal (getvar on an unknown var FAILs by protocol). */
+  private async readUntilDone(timeoutMs?: number): Promise<{ ok: boolean; infos: string[]; error?: string }> {
+    const deadline = Date.now() + (timeoutMs ?? this.readTimeoutMs);
+    const infos: string[] = [];
+    for (;;) {
+      if (Date.now() > deadline) return { ok: false, infos, error: 'timeout' };
+      const b64 = await UsbHostModule()?.bulkIn(this.target.device.id, this.target.inEndpoint, this.target.inMaxPacketSize, 5_000);
+      if (b64 === null || b64 === undefined) continue;
+      const bytes = base64Decode(b64);
+      if (bytes.byteLength < 4) continue;
+      const tag = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      const payload = asciiDecode(bytes.subarray(4));
+      if (tag === 'INFO') {
+        infos.push(payload);
+      } else if (tag === 'OKAY') {
+        return { ok: true, infos };
+      } else if (tag === 'FAIL') {
+        return { ok: false, infos, error: payload.trim() || 'fastboot FAIL' };
+      }
+      // DATA and others are write-path tags; Phase A never receives them.
+    }
+  }
+
+  /** One getvar: getvar:<name> → the INFO payload "name: value" (or
+   *  FAIL for unknown vars — returned as undefined). */
+  async getvar(name: string): Promise<string | undefined> {
+    await this.send(`getvar:${name}`);
+    const result = await this.readUntilDone();
+    for (const line of result.infos) {
+      const m = /^\s*([A-Za-z0-9_.-]+):\s*(.*)$/.exec(line);
+      if (m && m[1] === name) return m[2];
+    }
+    if (result.ok) {
+      // A value split across INFO frames: join + collapse the frame
+      // boundaries into one readable string (the frames each end with
+      // their own spacing).
+      return result.infos.join(' ').replace(/\s+/g, ' ').trim() || undefined;
+    }
+    return undefined;
+  }
+
+  /** The pre-flight identity suite. Every var is a pure read; missing
+   *  vars stay undefined and render "unknown" — never a guessed value. */
+  async preflight(): Promise<FastbootVars> {
+    const out: FastbootVars = {};
+    const vars: [keyof FastbootVars, string][] = [
+      ['product', 'product'],
+      ['unlocked', 'unlocked'],
+      ['maxDownloadSize', 'max-download-size'],
+      ['bootloaderVersion', 'version-bootloader'],
+      ['secure', 'secure'],
+      ['serialno', 'serialno'],
+    ];
+    for (const [key, name] of vars) {
+      const value = await this.getvar(name);
+      if (value !== undefined) (out as Record<string, unknown>)[key] = value;
+    }
+    return out;
+  }
+}
+
+/** Connect to the target in bootloader mode: find the fastboot interface,
+ *  ensure its (fresh) USB permission, claim it. The caller re-runs this
+ *  after `adb reboot bootloader` — the device re-enumerates. */
+export async function connectFastboot(): Promise<FastbootClient | null> {
+  const target = await findUsbTarget(FASTBOOT_INTERFACE);
+  if (!target) return null;
+  if (!(await ensurePermission(target))) return null;
+  await UsbHostModule()?.claimInterface(target.device.id, target.iface.id);
+  return new FastbootClient(target);
+}
+
+/** Subscribe to the hot-plug events; returns an unsubscribe. */
+export function watchUsbEvents(onEvent: (kind: 'attached' | 'detached') => void): () => void {
+  const sub = DeviceEventEmitter.addListener('usbHostAttached', () => onEvent('attached'));
+  const sub2 = DeviceEventEmitter.addListener('usbHostDetached', () => onEvent('detached'));
+  // eslint-disable-next-line no-void -- fire-and-forget subscribe
+  void UsbHostModule()?.startWatching();
+  return () => {
+    sub.remove();
+    sub2.remove();
+  };
+}
+
+/** Feature guard: the native module exists on this build. */
+export function usbHostAvailable(): boolean {
+  return typeof UsbHostModule()?.listDevices === 'function';
+}

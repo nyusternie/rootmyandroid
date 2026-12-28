@@ -878,4 +878,58 @@ export const zh: typeof en = {
   statement_load_failed: '无法加载记录。请检查网络连接后重试。',
   statement_retry: '重试',
   statement_a11y_close: '关闭 GURU 记录',
+
+  // ── RootDeviceScreen：双机流程，A 阶段（只读） ─────────────────────
+  rootdevice_title: '为另一台设备获取 Root',
+  rootdevice_intro:
+    '将本机用作 USB 主机，引导第二台手机。用一根数据 USB-C 线连接它，在那台手机上开启 USB 调试，然后按步骤操作。本阶段只读取设备信息——两台手机都不会被修改。',
+  rootdevice_unavailable_title: '此版本暂不可用',
+  rootdevice_unavailable_body:
+    '此版本中未提供 USB 主机引擎。请更新应用后重试。',
+  rootdevice_connect_title: '连接第二台手机',
+  rootdevice_connect_body:
+    '用数据 USB-C 线把另一台手机连接到本机，然后点按「连接」。如果没有反应，请确认线材支持数据传输——纯充电线不行。',
+  rootdevice_connect_button: '连接',
+  rootdevice_connecting_title: '正在连接',
+  rootdevice_connecting_body:
+    '注意另一台手机：连接过程中它会显示「允许 USB 调试」的提示。在那台手机上点按「允许」。',
+  rootdevice_working: '处理中…',
+  rootdevice_error_notarget:
+    'USB 线上未找到 Android 设备。请确认线材支持数据传输，并且另一台手机已开启 USB 调试。',
+  rootdevice_error_permission:
+    '未授予 USB 权限。需要接受系统对话框才能与另一台手机通信。',
+  rootdevice_error_detached:
+    '另一台手机已断开。请重新连接后再试。',
+  rootdevice_error_auth: '无法连接：{detail}',
+  rootdevice_error_unknown: '未知错误',
+  rootdevice_error_fastboot_notfound:
+    '未找到处于引导加载程序模式的设备。请确认另一台手机显示引导加载程序界面后重试。',
+  rootdevice_error_fastboot: '引导加载程序连接失败：{detail}',
+  rootdevice_identity_title: '设备信息',
+  rootdevice_id_model: '型号',
+  rootdevice_id_codename: '代号',
+  rootdevice_id_manufacturer: '制造商',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: '构建版本',
+  rootdevice_bootloader_button: '检查引导加载程序状态',
+  rootdevice_reboot_sheet_title: '重启进入引导加载程序',
+  rootdevice_reboot_sheet_body:
+    '另一台手机现在将重启进入其引导加载程序。这不会改变手机上的任何内容——按电源键即可退出。是否继续？',
+  rootdevice_reboot_sheet_confirm: '重启它',
+  rootdevice_bootwait_title: '等待引导加载程序',
+  rootdevice_bootwait_body:
+    '另一台手机正在重启。当出现引导加载程序界面时，点按下方按钮——手机会作为新的 USB 设备出现，并再次请求权限。',
+  rootdevice_bootwait_button: '已显示引导加载程序',
+  rootdevice_start_over: '重新开始',
+  rootdevice_preflight_title: '引导加载程序信息',
+  rootdevice_fb_product: '产品',
+  rootdevice_fb_unlocked: '已解锁',
+  rootdevice_fb_secure: '安全状态',
+  rootdevice_fb_bootloader: '引导加载程序',
+  rootdevice_fb_serial: '序列号',
+  rootdevice_preflight_note:
+    '这些信息是对引导加载程序的只读检查。没有向手机发送任何内容。',
+  hub_rootdevice_name: '为另一台设备获取 Root',
+  hub_rootdevice_desc: '用本机引导第二台手机',
+
 };

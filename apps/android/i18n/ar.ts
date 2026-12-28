@@ -923,4 +923,58 @@ export const ar: typeof en = {
   statement_load_failed: 'تعذّر تحميل السجل. تحقق من اتصالك وحاول مجددًا.',
   statement_retry: 'إعادة المحاولة',
   statement_a11y_close: 'إغلاق سجل GURU',
+
+  // ── RootDeviceScreen: مسار الهاتفين، المرحلة أ (قراءة فقط: الاتصال،
+  //    الهوية، حالة أداة الإقلاع) ─────────────────────────────────────
+  rootdevice_title: 'عمل روت لجهاز آخر',
+  rootdevice_intro:
+    'استخدم هذا الهاتف كمضيف USB لتوجيه هاتف ثانٍ. اوصله بكابل USB-C للبيانات، وفعّل تصحيح USB في ذلك الهاتف، ثم اتبع الخطوات. هذه المرحلة تقرأ بيانات الجهاز فقط — لا يتغيّر شيء في أيّ من الهاتفين.',
+  rootdevice_unavailable_title: 'غير متاح في هذا الإصدار',
+  rootdevice_unavailable_body:
+    'محرك مضيف USB غير متاح في هذا الإصدار. حدّث التطبيق وحاول مجددًا.',
+  rootdevice_connect_title: 'اوصل الهاتف الثاني',
+  rootdevice_connect_body:
+    'وصّل الهاتف الآخر بهذا الهاتف بكابل USB-C للبيانات ثم اضغط اتصال. إذا لم يظهر شيء، تأكد أن الكابل ينقل البيانات — كابلات الشحن وحدها لا تصلح.',
+  rootdevice_connect_button: 'اتصال',
+  rootdevice_connecting_title: 'جارٍ الاتصال',
+  rootdevice_connecting_body:
+    'راقب الهاتف الآخر: سيعرض رسالة «السماح بتصحيح USB» أثناء اتصالنا. اضغط «السماح» على ذلك الهاتف.',
+  rootdevice_working: 'جارٍ العمل…',
+  rootdevice_error_notarget:
+    'لم يُعثر على أي هاتف Android على كابل USB. تأكد أن الكابل للبيانات وأن تصحيح USB مفعّل في الهاتف الآخر.',
+  rootdevice_error_permission:
+    'لم يُمنح إذن USB. يجب قبول نافذة النظام للتواصل مع الهاتف الآخر.',
+  rootdevice_error_detached:
+    'انفصل الهاتف الآخر. أعد وصله وحاول من جديد.',
+  rootdevice_error_auth: 'تعذّر الاتصال: {detail}',
+  rootdevice_error_unknown: 'خطأ غير معروف',
+  rootdevice_error_fastboot_notfound:
+    'لم يُعثر على هاتف في وضع أداة الإقلاع. تأكد أن الهاتف الآخر يعرض شاشة أداة الإقلاع ثم حاول مجددًا.',
+  rootdevice_error_fastboot: 'فشل الاتصال بأداة الإقلاع: {detail}',
+  rootdevice_identity_title: 'هوية الجهاز',
+  rootdevice_id_model: 'الطراز',
+  rootdevice_id_codename: 'الاسم الرمزي',
+  rootdevice_id_manufacturer: 'المُصنّع',
+  rootdevice_id_android: 'أندرويد',
+  rootdevice_id_build: 'الإصدار البرمجي',
+  rootdevice_bootloader_button: 'فحص حالة أداة الإقلاع',
+  rootdevice_reboot_sheet_title: 'إعادة تشغيل إلى أداة الإقلاع',
+  rootdevice_reboot_sheet_body:
+    'سيعاد تشغيل الهاتف الآخر الآن إلى أداة إقلاعه. هذا لا يغيّر شيئًا فيه — تُخرَج أداة الإقلاع بزر الطاقة. هل تريد المتابعة؟',
+  rootdevice_reboot_sheet_confirm: 'أعد تشغيله',
+  rootdevice_bootwait_title: 'بانتظار أداة الإقلاع',
+  rootdevice_bootwait_body:
+    'الهاتف الآخر يعيد التشغيل. عندما تظهر شاشة أداة الإقلاع، اضغط الزر أدناه — سيظهر الهاتف كجهاز USB جديد ويطلب الإذن مرة أخرى.',
+  rootdevice_bootwait_button: 'تعرض أداة الإقلاع الآن',
+  rootdevice_start_over: 'البدء من جديد',
+  rootdevice_preflight_title: 'بيانات أداة الإقلاع',
+  rootdevice_fb_product: 'المنتج',
+  rootdevice_fb_unlocked: 'مفتوح',
+  rootdevice_fb_secure: 'حالة الأمان',
+  rootdevice_fb_bootloader: 'أداة الإقلاع',
+  rootdevice_fb_serial: 'الرقم التسلسلي',
+  rootdevice_preflight_note:
+    'هذه البيانات فحوصات قراءة فقط لأداة الإقلاع. لم يُرسل شيء إلى الهاتف.',
+  hub_rootdevice_name: 'عمل روت لجهاز آخر',
+  hub_rootdevice_desc: 'وجّه هاتفًا ثانيًا من هذا الهاتف',
 };

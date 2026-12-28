@@ -33,6 +33,12 @@
          blocked-traffic VPN after reboot when a blocklist is armed. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Two-device rooting: this phone becomes a USB HOST driving a second
+         phone (ADB in OS mode, fastboot in bootloader mode). Host mode is
+         unprivileged — every device access goes through the system's own
+         USB permission dialog (see UsbHostModule). -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
