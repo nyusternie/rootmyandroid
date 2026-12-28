@@ -1,0 +1,7 @@
+Added:
+- Concierge tab: live chat with Sage, The Elder and Hazel
+- GURU History screen: your GURU usage and billing
+- Quick actions: free scan, root help, AI harness setup
+
+Improved:
+- The GURU peg reads 1.00 GURU = $1.00 USD everywhere
