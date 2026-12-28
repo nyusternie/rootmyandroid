@@ -111,8 +111,8 @@ After ANY infrastructure move, verify the served artifact's cert.
   that survives happyDOM.close() and starves later long-wait tests
   (bisected 2026-12-26; see VIOLATIONS (p)).
 - Every network-guarded waitFor in existing suites carries { timeout: 5000 }.
-- Before ANY non-docs push: check the WEBHOST VM uptime (`ssh apecsdev
-  uptime`) — a 15-min load avg above ~2 = WAIT (the storm window reds
+- Before ANY non-docs push: check the WEBHOST VM uptime (`ssh` the webhost
+  VM, `uptime`) — a 15-min load avg above ~2 = WAIT (the storm window reds
   even green bytes; measured twice 2026-12-26 — the ship AND its revert
   both red mid-storm, both green on the calm box).
 - Before any push: `git diff --name-only @{push}` — classify files. If every
@@ -128,14 +128,14 @@ After ANY infrastructure move, verify the served artifact's cert.
   also writes dist/ + .astro/ junk at the repo root).
 
 **Runner topology (owner ruling 2026-12-18):**
-- WEB lane → `[self-hosted, webhost]` = the local-VM `apecsdev-runner`
+- WEB lane → `[self-hosted, webhost]` = the local webhost runner VM
   (~/actions-runner). No systemd — nohup session process; if a job dies with
   NO step marked red, restart run.sh + rerun. The VM has crash-looped
-  before (VBoxManage startvm APECS --type headless recovers it; the runner
+  before (the hypervisor start-vm recovers it; the runner
   auto-recovers). Post-reboot clock can be ~10h off — verify on next
   touch, never change it mid-job.
 - ALL OTHER lanes (gradle, cargo, jest) → the runner-label
-  `[self-hosted, blackhost]` = `apecsdev-namecheap-runner` (the label
+  `[self-hosted, blackhost]` = the render-box runner (the label
   string is a legacy config token in the workflow files, not a host;
   user gh-runner, systemd). Its guest CPU has
   no AVX — the web lane SIGILLs there; never point web work at it.
@@ -177,10 +177,10 @@ After ANY infrastructure move, verify the served artifact's cert.
    src/scripts/support.ts site-wide — the permanent agent rail + the
    docked chat).
 5. **Guides are content collections** (src/content/guides/*.md). URL split:
-   /guide/<id> SINGULAR; /guides = searchable index; one-way 301s only
+   index; /guides = searchable index; one-way 301s only
    (never bidirectional — they loop). Every guide ships WITH its hero/og
-   card (media repo og-batch pipeline; one manifest line + batch render +
-   OCR verify — no guide page ever renders a 404ing image). App detail
+   card (every card batch-renders + OCR-verifies upstream — no guide
+   page ever renders a 404ing image). App detail
    pages /app/<package>: curated only, package name verified upstream, no
    ratings/counts/screenshots; the device block is client-side only (an
    indexed page never reveals who has what). /apps.json is the build-time
@@ -208,20 +208,14 @@ After ANY infrastructure move, verify the served artifact's cert.
    repo's docs/ only. Only a direct, same-task owner instruction suspends.
 10. **Date-based versioning, universal:** `YY.M.D` (e.g. v26.12.24);
     Android versionCode increments independently (YYYYMMDD since 26.12.20).
-11. **Credentials live on apecsdev AND the CI runner — always two
-    copies, never one.** apecsdev ~/.config/... and the namecheap
-    runner's /home/gh-runner/secrets/ (dirs 700, files 600,
-    byte-identical — sha256 both). Rotation rewrites BOTH. Never on the
-    workstation, never in git. (The original first-leg store is DEAD
-    AND GONE — owner ruling 2026-12-26 — apecsdev + the runner are the
-    pair.) This repo's Cloudflare credentials = `rootmyandroid.env` in
-    apecsdev's dir (NOT the sibling api_token file — account-scoped
-    elsewhere). Verified pairs include the VT key (apecsdev copy is the
-    survivor — the pair needs re-mirroring at the next review-lane
-    touch), runner secrets, CF envs, gh config, support-mailbox env,
-    NanoGPT key (apecsdev ~/.config/rootmyandroid/nanogpt.env), the
-    upload keystore (runner secrets + apecsdev, certs read byte-identical
-    in the 2026-12-26 audit). Read secrets where they live; do not copy
+11. **Credentials live only on the build/CI hosts — always two copies,
+    never one (byte-identical, sha256 both).** Rotation rewrites BOTH.
+    Never on the workstation, never in git. The full verified pair
+    inventory (the VT key, runner secrets, CF envs, gh config,
+    support-mailbox env, the NanoGPT key, the upload keystore — and
+    which host carries each copy) is recorded in the PRIVATE lane
+    docs, never in this public repo. Read secrets where they live; do
+    not copy them here.
     them here.
 12. **Workstation command timeouts ≤ 60 s; poll in bursts; never block on
     long waits; check completion before re-running.** Sustained transfers
@@ -273,7 +267,7 @@ Page-purpose ruling: /resident-gurus = the HUMANS page (Sage, The Elder,
 FAQ + schema), /agents = the AI-AGENT platform page — coexist, never merge.
 Profile pages (ten third-party + Qustodio) share Profile.astro: brand-cased
 paths canonical, case variants 301, facts sourced from the vendor's own
-site with fetch date, art in the media repo. llms.txt carries our-kernels
+site with fetch date, art on the media host. llms.txt carries our-kernels
 and community sections (agent-facing discovery). Media URLs are ABSOLUTE
 media.rootmyandroid.com URLs now — local /img paths are a regression.
 **OG copy rulings (owner 2026-12-28):** banner/card titles carry NO
@@ -292,8 +286,8 @@ icon.svg/apple-touch/brand-mark + the iOS AppIcon set (inside the
 maskable 80% circle; the Google SERP favicon circle and the iOS squircle
 fit inside). The PNGs are GENERATED, never hand-tuned:
 `apps/android/tools/gen-launcher-icons.py` +
-`apps/web/tools/gen-brand-icons.py` (both read the media repo's
-`tools/assets/hero-superman.jpg`; the brand-image skill's icon safe-zone
+`apps/web/tools/gen-brand-icons.py` (both read the shared brand source
+art; the brand-image skill's icon safe-zone
 law carries the full table). icon.svg is the 128px safe-master PNG
 embedded as base64 — NOT a hand-drawn vector.
 
@@ -323,7 +317,7 @@ pass (owner window).
 manifest.json). Element: <video controls preload="metadata" playsinline
 poster> + cross-origin <track kind="captions"> (media host sends CORS);
 zero JS. No video bytes in this repo. Copy = videoH2/videoP/videoFallback
-keys ×6; the owner reviews every cut; updates re-render in the media repo
+keys ×6; the owner reviews every cut; updates re-render outside this repo
 (URLs stable). KNOWN STALE: "Ninety seconds" in the three en dicts vs the
 1:35–1:52 cuts — fix rides the next code push.
 
@@ -348,7 +342,7 @@ Colonel Soo (Rootz PRO; FINAL name since 2026-12-24 — never "Colonel Su").
   surface is a regression.
 Android green #3DDC84; no root/plant motifs; full body (no head crops);
 typography rendered by the image LLM, never composited in post. New art
-lands in the MEDIA repo (nyusternie/rootmyandroid-media) — this repo
+lands outside this repo — this repo
 carries URLs only. Persona avatars: media /img/brand/{sage,the-elder,
 hazel}.webp.
 
@@ -706,8 +700,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
   netstats, disable the filter, restart; correction filed in docs/
   HANDOFF-2026-12-18-droidskills-capture-filter.md); (3) reports use the
   official template; (4) ALWAYS obtain a real VirusTotal scan
-  (tools/fdroid-review/virustotal.sh; key on apecsdev + the runner (the
-  apecsdev copy is the verified survivor; re-mirror at the next
+  (tools/fdroid-review/virustotal.sh; key on the CI hosts — the verified
+  pair inventory lives in the private lane docs; re-mirror at the next
   review-lane touch; sample staged there, never here); (5) NO asks —
   review notes discuss the app and nothing else (rule zero-b); (6) NO
   negative public statement — a bug, a defect, an absence, or a
@@ -741,7 +735,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   live (skill commit 07b6bcf, CI green, body byte-verified); that repo's
   workflow now lists doc paths explicitly instead of '**.md' — its skill
   bodies ARE the product, so skill .md gates and deploys; the
-  apecsdev-ds runner was re-registered (stale server-deleted registration)
+  ds runner was re-registered (stale server-deleted registration)
   and the deploy run 52156244145 is green. PENDING: the capture-filter
   correction (docs/HANDOFF-2026-12-18-droidskills-capture-filter.md) is
   filed but not applied to the skill.
@@ -1061,23 +1055,6 @@ a stale head).
 - The astro whitespace-collapse law binds widget markup: inline elements
   never start their own line after prose.
 
-## External record hygiene
-
-- Marketing lane: rootmyandroid-marketing repo (docs/PROGRAM.md) owns the
-  X program (organic-only; posts fire ONLY on explicit owner words —
-  "session end", "fire", "post it"; every post = prior sign-off +
-  calendar log). Social centers: Discord (discord.gg/deMmHtTJ8t) + X
-  (x.com/RootMyAndroid_) — TELEGRAM IS BANNED. Credentials live only on
-  apecsdev (~/.config/rootmyandroid/x-api.env).
-- Media assets: media.rootmyandroid.com (private media repo, Cloudflare
-  Pages Direct Upload); this repo carries URLs only. The og pipelines +
-  raw art live in the media repo's tools/assets/. Image-content review
-  uses local tesseract OCR — never upload binaries to third-party
-  services, never read large binaries into context.
-- Marketing session records live in rootmyandroid-marketing/docs/;
-  rootmyandroid-media = the asset library; admin-lane handoffs go in
-  docs/.
-
 ## Current state + standing queue
 
 **v26.12.28 IS CUT + LIVE (2026-12-28, owner GO + changelog sign-off in
@@ -1171,7 +1148,7 @@ frozen pill + the measure-first lesson).**
 
 - **The media lane's 2026-12-27:** the hero art (`/img/hero-scan.webp`)
   + the EOL section art (`/img/eol-hero.webp`, the owner-picked eol-3 —
-  the new homepage section's asset) are live in the media repo; the
+  the new homepage section's asset) are live on the media host; the
   three promo re-records + the EOL fourth film ride
   `docs/HANDOFF-2026-12-26-MEDIA-FILM-RERECORD-IDEAS.md` (the owner
   reviews every cut; the final runtime per film comes to this lane at
