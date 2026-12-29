@@ -931,6 +931,10 @@ export const de: typeof en = {
   rootdevice_working: 'Läuft…',
   rootdevice_error_notarget:
     'Kein Android-Gerät am USB-Kabel gefunden. Prüfe, ob das Kabel ein Datenkabel ist und ob USB-Debugging auf dem anderen Telefon aktiviert ist.',
+  rootdevice_role_host: 'Kabel verbunden — dieses Telefon ist der Host. Bereit zu verbinden.',
+  rootdevice_role_device: 'Kabel verbunden, aber dieses Telefon ist im GERÄT-Modus gelandet. Stecke beide Enden ab und wieder an — die Host-Rolle wird je nach Anschließen verhandelt.',
+  rootdevice_role_nolink: 'Keine USB-Verbindung. Wenn das Kabel angeschlossen ist, stecke beide Enden ab und wieder an.',
+  rootdevice_error_role: 'Die Host-Rolle ist bei diesem Anschließen falsch gelandet. Stecke beide Enden ab und wieder an und tippe dann erneut auf Verbinden.',
   rootdevice_error_permission:
     'Die USB-Berechtigung wurde nicht erteilt. Der Systemdialog muss bestätigt werden, um mit dem anderen Telefon zu sprechen.',
   rootdevice_error_detached:

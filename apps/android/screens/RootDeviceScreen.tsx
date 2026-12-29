@@ -44,8 +44,10 @@ import {
   adbShellText,
   connectAdb,
   connectFastboot,
+  describePortRole,
   ensurePermission,
   findUsbTarget,
+  readPortStatus,
   readTargetIdentity,
   usbHostAvailable,
   watchUsbEvents,
@@ -66,6 +68,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
   const [identity, setIdentity] = useState<TargetIdentity | null>(null);
   const [rebootAsk, setRebootAsk] = useState(false);
   const [fbVars, setFbVars] = useState<FastbootVars | null>(null);
+  const [roleVerdict, setRoleVerdict] = useState<'host' | 'device' | 'nolink' | 'unknown'>('unknown');
   const stageRef = useRef(stage);
   stageRef.current = stage;
 
@@ -85,6 +88,27 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
     return stop;
   }, []);
 
+  // The live USB-C role line (2026-12-29): the phone-to-phone host role
+  // is negotiated PER PLUG and lands host only on some plugs (measured:
+  // one plug = full auth, others = zero link events). Rather than failing
+  // with a generic "no device" error, the idle panel TELLS the user which
+  // state the plug landed in and what to do about it. Polled once a second
+  // while idle; stops the moment a session starts.
+  useEffect(() => {
+    if (!available || stage !== 'idle') return undefined;
+    let alive = true;
+    const poll = async (): Promise<void> => {
+      const verdict = describePortRole(await readPortStatus());
+      if (alive) setRoleVerdict(verdict);
+    };
+    void poll();
+    const iv = setInterval(() => void poll(), 1_000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+    };
+  }, [available, stage]);
+
   const connectAndIdentify = useCallback(async () => {
     setBusy(true);
     setError(null);
@@ -93,7 +117,11 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
       const target = await findUsbTarget({ class: 0xff, subclass: 0x42, protocol: 0x01 });
       if (!target) {
         setStage('idle');
-        setError(t('rootdevice_error_notarget'));
+        // The per-plug role negotiation failing to land host is the
+        // DOMINANT no-device cause between two phones (measured
+        // 2026-12-29) — name it when the port API shows it.
+        const verdict = describePortRole(await readPortStatus());
+        setError(verdict === 'device' ? t('rootdevice_error_role') : t('rootdevice_error_notarget'));
         return;
       }
       if (!(await ensurePermission(target))) {
@@ -193,6 +221,23 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
 
       {available && stage === 'idle' ? (
         <Panel title={t('rootdevice_connect_title')}>
+          {roleVerdict !== 'unknown' ? (
+            <Text
+              className={
+                'mb-2 text-bodySmall ' +
+                (roleVerdict === 'host' ? 'text-primary ' : roleVerdict === 'device' ? 'text-error ' : 'text-onSurfaceVariant ')
+              }
+              testID="rootdevice-role-line"
+            >
+              {t(
+                roleVerdict === 'host'
+                  ? 'rootdevice_role_host'
+                  : roleVerdict === 'device'
+                    ? 'rootdevice_role_device'
+                    : 'rootdevice_role_nolink'
+              )}
+            </Text>
+          ) : null}
           <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connect_body')}</Text>
           <View className="mt-3">
             <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_connect_button')} onPress={connectAndIdentify} />

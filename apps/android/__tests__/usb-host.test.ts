@@ -22,11 +22,13 @@ import {
   base64Decode,
   base64Encode,
   connectFastboot,
+  describePortRole,
   ensurePermission,
   findUsbTarget,
   parseGetprop,
   usbHostAvailable,
   type FastbootVars,
+  type PortStatus,
   type UsbDeviceInfo,
 } from '../usb-host';
 
@@ -291,3 +293,30 @@ function decodeAscii(b64: string): string {
   for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
   return out;
 }
+
+// ---------- the USB-C role verdict (the 2026-12-29 per-plug coin toss) ----
+// The phone-to-phone host role is negotiated PER PLUG (two dual-role
+// phones both preferring the device role: measured live, one plug = full
+// auth, others = zero link events). The idle panel reads the live port
+// status and names the state; this pins the verdict mapping.
+
+describe('describePortRole (the per-plug host-role verdict)', () => {
+  it('null status (API unavailable) => unknown', () => {
+    expect(describePortRole(null)).toBe('unknown');
+  });
+
+  it('port present but not connected => nolink (covers both no-cable and the deadlocked negotiation)', () => {
+    const s: PortStatus = { connected: false, dataRole: 'none', powerRole: 'none' };
+    expect(describePortRole(s)).toBe('nolink');
+  });
+
+  it('connected but in device role => device (the replug guidance state)', () => {
+    const s: PortStatus = { connected: true, dataRole: 'device', powerRole: 'sink' };
+    expect(describePortRole(s)).toBe('device');
+  });
+
+  it('connected as host => host (ready to Connect)', () => {
+    const s: PortStatus = { connected: true, dataRole: 'host', powerRole: 'source' };
+    expect(describePortRole(s)).toBe('host');
+  });
+});

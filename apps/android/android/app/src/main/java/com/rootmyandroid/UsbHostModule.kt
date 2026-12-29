@@ -40,6 +40,8 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import android.hardware.usb.UsbPort
+import android.hardware.usb.UsbPortStatus
 import android.util.Base64
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -101,6 +103,39 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
    * matches interfaces by class/subclass/protocol; this returns the raw
    * inventory so the matching logic (and its tests) live in JS.
    */
+  /** The USB-C port role, live — the phone-to-phone link's host role is
+   *  negotiated PER PLUG (two dual-role phones both preferring the device
+   * role: the negotiation lands host only on some plugs — measured live
+   * 2026-12-29: some plugs host + full auth, others produce zero link
+   *  events). This gives the JS the one fact the user cannot see: is THIS
+   *  phone currently hosting? (UsbManager.getPorts is public API since
+   *  SDK 28; the status roles are the framework's own constants.) */
+  @ReactMethod
+  fun getPortStatus(promise: Promise) {
+    try {
+      val port: UsbPort? = manager.ports.firstOrNull()
+      if (port == null) { promise.resolve(null); return }
+      val s: UsbPortStatus = port.status
+      val dataRole = when (s.dataRole) {
+        UsbPortStatus.DATA_ROLE_HOST -> "host"
+        UsbPortStatus.DATA_ROLE_DEVICE -> "device"
+        else -> "none"
+      }
+      val powerRole = when (s.powerRole) {
+        UsbPortStatus.POWER_ROLE_SOURCE -> "source"
+        UsbPortStatus.POWER_ROLE_SINK -> "sink"
+        else -> "none"
+      }
+      val o = JSONObject()
+        .put("connected", s.isConnected)
+        .put("dataRole", dataRole)
+        .put("powerRole", powerRole)
+      promise.resolve(o.toString())
+    } catch (e: Exception) {
+      promise.resolve(null)
+    }
+  }
+
   @ReactMethod
   fun listDevices(promise: Promise) {
     try {

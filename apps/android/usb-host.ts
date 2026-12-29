@@ -57,6 +57,7 @@ export type UsbDeviceInfo = {
 
 export type UsbHostModuleShape = {
   listDevices(): Promise<string[]>;
+  getPortStatus?(): Promise<string | null>;
   hasPermission(deviceId: number): Promise<boolean>;
   requestPermission(deviceId: number): Promise<boolean>;
   claimInterface(deviceId: number, ifaceId: number): Promise<boolean>;
@@ -167,6 +168,37 @@ async function listUsbDevices(): Promise<UsbDeviceInfo[]> {
   const raw = await UsbHostModule()?.listDevices();
   if (!raw) return [];
   return raw.map((s) => JSON.parse(s) as UsbDeviceInfo);
+}
+
+/** The USB-C port's live role — THE phone-to-phone fact (2026-12-29):
+ *  the host role between two dual-role phones is negotiated per plug and
+ *  lands host only on some plugs (measured: some plugs = full auth, others
+ *  = zero link events on either side). The connect UI reads this to tell
+ *  the user "replug" instead of failing with a generic no-device error. */
+export type PortStatus = {
+  connected: boolean;
+  dataRole: 'host' | 'device' | 'none';
+  powerRole: 'source' | 'sink' | 'none';
+} | null;
+
+export async function readPortStatus(): Promise<PortStatus> {
+  const raw = await UsbHostModule()?.getPortStatus?.();
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as NonNullable<PortStatus>;
+  } catch {
+    return null;
+  }
+}
+
+/** The UI verdict for the current port state: 'host' = ready to connect,
+ *  'device' = the plug landed the wrong role (replug), 'nolink' = no
+ *  cable OR the negotiation deadlocked (indistinguishable at the port
+ *  API — the honest copy covers both), 'unknown' = API unavailable. */
+export function describePortRole(status: PortStatus): 'host' | 'device' | 'nolink' | 'unknown' {
+  if (!status) return 'unknown';
+  if (!status.connected) return 'nolink';
+  return status.dataRole === 'host' ? 'host' : 'device';
 }
 
 /** Find the first attached device exposing the requested interface class. */

@@ -895,6 +895,10 @@ export const ko: typeof en = {
   rootdevice_working: '처리 중…',
   rootdevice_error_notarget:
     'USB 케이블에서 Android 기기를 찾을 수 없습니다. 케이블이 데이터용인지, 다른 전화에서 USB 디버깅이 켜져 있는지 확인하세요.',
+  rootdevice_role_host: '케이블 연결됨 — 이 휴대폰이 호스트입니다. 연결할 준비가 되었습니다.',
+  rootdevice_role_device: '케이블이 연결되었지만 이 휴대폰이 기기 모드로 설정되었습니다. 양쪽 끝을 분리했다가 다시 연결하세요 — 호스트 역할은 연결할 때마다 결정됩니다.',
+  rootdevice_role_nolink: 'USB 연결이 없습니다. 케이블이 연결되어 있다면 양쪽 끝을 분리했다가 다시 연결하세요.',
+  rootdevice_error_role: '이번 연결에서 호스트 역할이 잘못 설정되었습니다. 양쪽 끝을 분리했다가 다시 연결한 후 연결을 다시 누르세요.',
   rootdevice_error_permission:
     'USB 권한이 승인되지 않았습니다. 다른 전화와 통신하려면 시스템 대화상자를 수락해야 합니다.',
   rootdevice_error_detached:

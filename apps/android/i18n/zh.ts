@@ -896,6 +896,10 @@ export const zh: typeof en = {
   rootdevice_working: '处理中…',
   rootdevice_error_notarget:
     'USB 线上未找到 Android 设备。请确认线材支持数据传输，并且另一台手机已开启 USB 调试。',
+  rootdevice_role_host: '线缆已连接 — 此手机为主机。可以连接。',
+  rootdevice_role_device: '线缆已连接，但此手机落在了设备模式。请将两端拔下重插 — 主机角色在每次插拔时协商。',
+  rootdevice_role_nolink: '无 USB 链接。如果线缆已插入，请将两端拔下重插。',
+  rootdevice_error_role: '本次插拔的主机角色协商错误。请将两端拔下重插，然后再次点击连接。',
   rootdevice_error_permission:
     '未授予 USB 权限。需要接受系统对话框才能与另一台手机通信。',
   rootdevice_error_detached:
