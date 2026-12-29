@@ -1,0 +1,42 @@
+---
+// src/components/pages/WhySolution.astro — a single /why/<slug> solution
+// page, shared by every locale (route wrappers in src/pages/why/[slug].astro
+// and src/pages/<locale>/why/[slug].astro). The slug comes from the route
+// params; copy from src/i18n/<locale>/why.ts. CONTENT page: zero JavaScript
+// (AGENTS.md rule 4). The placeholder glyph is the same map the homepage
+// strip + the gallery cards use (one generated sample replaces it later).
+import Base from '../../layouts/Base.astro'
+import { dictFor, localeOf, lp } from '../../i18n/i18n'
+import { whyIcons } from '../../data/why-icons'
+
+const locale = localeOf(Astro.currentLocale)
+const d = dictFor(Astro.currentLocale)
+const w = d.why
+const slug = Astro.params.slug
+const s = w.solutions.find((x) => x.slug === slug) ?? w.solutions[0]
+---
+
+<Base title={s.title} description={s.blurb}>
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container relative">
+      <p class="mb-5">
+        <a class="btn btn-sm" href={lp(locale, '/why')}>{w.backToGallery}</a>
+      </p>
+      <span class="why-detail-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+      </span>
+      <h1 class="m-0">{s.title}</h1>
+      <p class="lede">{s.blurb}</p>
+      <p class="muted">{s.body}</p>
+      <ul class="checklist mt-5 mb-6 list-none p-0">
+        {s.points.map((p) => (
+          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{p}</li>
+        ))}
+      </ul>
+      <div class="row mt-7">
+        <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.ctaScan}</a>
+        <a class="btn" href={lp(locale, '/why')}>{w.backToGallery}</a>
+      </div>
+    </div>
+  </section>
+</Base>

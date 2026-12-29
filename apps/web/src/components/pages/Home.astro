@@ -4,6 +4,7 @@
 // Copy comes from src/i18n/<locale>/home.ts via Astro.currentLocale.
 import Base from '../../layouts/Base.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
+import { whyIcons } from '../../data/why-icons'
 
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
@@ -106,6 +107,21 @@ const faqSchema = {
         />
       </div>
     </div>
+    {/* Owner order 2026-12-29: the horizontal Gallery of Solutions strip
+        below the Why Root? section — 14 placeholder-glyph tiles linking to
+        /why/<slug> (labels are HTML copy, localized ×7; one generated icon
+        sample replaces its glyph later). Zero JS: native horizontal scroll +
+        snap, touch-friendly on mobile. */}
+    <nav class="why-strip mt-8 [scrollbar-width:thin]" aria-label={d.why.galleryH2}>
+      {d.why.solutions.map((s) => (
+        <a class="why-tile" href={lp(locale, `/why/${s.slug}`)}>
+          <span class="why-tile-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+          </span>
+          <span class="why-tile-label">{s.title}</span>
+        </a>
+      ))}
+    </nav>
   </section>
 
   <section class="container product-section pt-10 pb-4">

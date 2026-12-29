@@ -587,7 +587,8 @@ html[data-theme='light'] {
      lives here (Tailwind component layer), not in per-page styles. */
   .steps-grid .panel + .panel,
   .tier-grid .panel + .panel,
-  .dl-grid .panel + .panel {
+  .dl-grid .panel + .panel,
+  .why-grid .panel + .panel {
     @apply mt-0;
   }
   .panel h2 {
@@ -691,6 +692,32 @@ html[data-theme='light'] {
   }
   .grid-3 {
     @apply grid grid-cols-1 gap-[0.9rem] min-[560px]:grid-cols-3;
+  }
+
+  /* /why Gallery of Solutions + the homepage horizontal strip (owner order
+     2026-12-29). The .why-grid class carries the .panel + .panel margin
+     reset so the 14-card gallery never staggers (GRID LAW). */
+  .why-card {
+    @apply block text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+  }
+  .why-card-icon,
+  .why-tile-icon {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent;
+  }
+  .why-card-icon {
+    @apply mb-3;
+  }
+  .why-strip {
+    @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2;
+  }
+  .why-tile {
+    @apply flex w-[8.75rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[0.85rem] border border-line bg-raise px-3 py-4 text-center text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+  }
+  .why-tile-label {
+    @apply text-[0.86rem] font-semibold leading-tight;
+  }
+  .why-detail-icon {
+    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent/12 text-accent;
   }
 
   /* plan option buttons */

@@ -14,9 +14,13 @@ import zhCommon from './zh/common'
 import ruCommon from './ru/common'
 import koCommon from './ko/common'
 import enHome from './en/home'
+import enWhy from './en/why'
 import zhHome from './zh/home'
+import zhWhy from './zh/why'
 import ruHome from './ru/home'
+import ruWhy from './ru/why'
 import koHome from './ko/home'
+import koWhy from './ko/why'
 import enPricing from './en/pricing'
 import zhPricing from './zh/pricing'
 import ruPricing from './ru/pricing'
@@ -55,6 +59,7 @@ import ruGuru from './ru/guru'
 import koGuru from './ko/guru'
 import esCommon from './es/common'
 import esHome from './es/home'
+import esWhy from './es/why'
 import esPricing from './es/pricing'
 import esGuardian from './es/guardian'
 import esRootz from './es/rootz'
@@ -66,6 +71,7 @@ import esPay from './es/pay'
 import esGuru from './es/guru'
 import arCommon from './ar/common'
 import arHome from './ar/home'
+import arWhy from './ar/why'
 import arPricing from './ar/pricing'
 import arGuardian from './ar/guardian'
 import arRootz from './ar/rootz'
@@ -77,6 +83,7 @@ import arPay from './ar/pay'
 import arGuru from './ar/guru'
 import deCommon from './de/common'
 import deHome from './de/home'
+import deWhy from './de/why'
 import dePricing from './de/pricing'
 import deGuardian from './de/guardian'
 import deRootz from './de/rootz'
@@ -146,16 +153,30 @@ export const OG_LOCALES: Record<Locale, string> = {
 // checkout deep link) and now 301'd for every bare visit; it is
 // English-only, sitemap-excluded, and its per-locale dict entries stay
 // (the shell renders d.pay; removing them would churn the dictFor type).
-export const LOCALIZED_ROUTES: readonly string[] = ['/', '/pricing', '/guardian-angel', '/rootz', '/downloads', '/account', '/guru', '/rewards']
+// /why + the 14 /why/<slug> solution pages localized 2026-12-29 (owner
+// order: 100% localization for the Gallery of Solutions wave). The slugs
+// come from the en dict so the route list can never drift from the cards.
+export const LOCALIZED_ROUTES: readonly string[] = [
+  '/',
+  '/pricing',
+  '/guardian-angel',
+  '/rootz',
+  '/downloads',
+  '/account',
+  '/guru',
+  '/rewards',
+  '/why',
+  ...enWhy.solutions.map((s) => `/why/${s.slug}`),
+]
 
 const DICTS = {
-  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, rewards: enRewards, upgrade: enUpgrade, pay: enPay, guru: enGuru },
-  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, rewards: zhRewards, upgrade: zhUpgrade, pay: zhPay, guru: zhGuru },
-  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, rewards: ruRewards, upgrade: ruUpgrade, pay: ruPay, guru: ruGuru },
-  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, rewards: koRewards, upgrade: koUpgrade, pay: koPay, guru: koGuru },
-  es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, rewards: esRewards, upgrade: esUpgrade, pay: esPay, guru: esGuru },
-  ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, rewards: arRewards, upgrade: arUpgrade, pay: arPay, guru: arGuru },
-  de: { common: deCommon, home: deHome, pricing: dePricing, guardian: deGuardian, rootz: deRootz, download: deDownload, account: deAccount, rewards: deRewards, upgrade: deUpgrade, pay: dePay, guru: deGuru },
+  en: { common: enCommon, home: enHome, pricing: enPricing, guardian: enGuardian, rootz: enRootz, download: enDownload, account: enAccount, rewards: enRewards, upgrade: enUpgrade, pay: enPay, guru: enGuru, why: enWhy },
+  zh: { common: zhCommon, home: zhHome, pricing: zhPricing, guardian: zhGuardian, rootz: zhRootz, download: zhDownload, account: zhAccount, rewards: zhRewards, upgrade: zhUpgrade, pay: zhPay, guru: zhGuru, why: zhWhy },
+  ru: { common: ruCommon, home: ruHome, pricing: ruPricing, guardian: ruGuardian, rootz: ruRootz, download: ruDownload, account: ruAccount, rewards: ruRewards, upgrade: ruUpgrade, pay: ruPay, guru: ruGuru, why: ruWhy },
+  ko: { common: koCommon, home: koHome, pricing: koPricing, guardian: koGuardian, rootz: koRootz, download: koDownload, account: koAccount, rewards: koRewards, upgrade: koUpgrade, pay: koPay, guru: koGuru, why: koWhy },
+  es: { common: esCommon, home: esHome, pricing: esPricing, guardian: esGuardian, rootz: esRootz, download: esDownload, account: esAccount, rewards: esRewards, upgrade: esUpgrade, pay: esPay, guru: esGuru, why: esWhy },
+  ar: { common: arCommon, home: arHome, pricing: arPricing, guardian: arGuardian, rootz: arRootz, download: arDownload, account: arAccount, rewards: arRewards, upgrade: arUpgrade, pay: arPay, guru: arGuru, why: arWhy },
+  de: { common: deCommon, home: deHome, pricing: dePricing, guardian: deGuardian, rootz: deRootz, download: deDownload, account: deAccount, rewards: deRewards, upgrade: deUpgrade, pay: dePay, guru: deGuru, why: deWhy },
 }
 
 export function localeOf(currentLocale: string | undefined): Locale {

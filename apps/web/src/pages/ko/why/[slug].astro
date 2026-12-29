@@ -1,0 +1,12 @@
+---
+// src/pages/ko/why/[slug].astro — the 14 solution pages, ko route (/ko/why/<slug>).
+// Markup + copy live in src/components/pages/WhySolution.astro.
+import WhySolution from '../../../components/pages/WhySolution.astro'
+import enWhy from '../../../i18n/en/why'
+
+export function getStaticPaths() {
+  return enWhy.solutions.map((s) => ({ params: { slug: s.slug } }))
+}
+---
+
+<WhySolution />

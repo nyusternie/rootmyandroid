@@ -53,10 +53,10 @@ NO stored credit card.
 | Product | Plan | Price | Period |
 | ------- | ---- | ----- | ------ |
 | — (free core: in-browser scan + rooting plan) | Free | $0.00 | — |
-| Guardian Angel (up to 5 devices per account) | LITE | $5.00 | 30 days |
-| Guardian Angel (up to 5 devices per account) | PRO | $30.00 | 365 days |
 | **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | LITE | $2.00 | 30 days |
 | **Rootz — the Android AI Harness** (Terminal Editor, Log Analysis) | PRO | $15.00 | 365 days |
+| Guardian Angel (up to 5 devices per account) | LITE | $5.00 | 30 days |
+| Guardian Angel (up to 5 devices per account) | PRO | $30.00 | 365 days |
 | GURU tokens — energy for our Resident Gurus (Sage, The Elder) | — | 1.00 GURU = $1.00 | prepaid |
 
 *GURU is an open top-up: add any amount, minimum 1.00 GURU ($1.00) — inference is billed once per turn.*
