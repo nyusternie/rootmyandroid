@@ -1,0 +1,9 @@
+Novedades:
+- Rootear otro teléfono: conecta un segundo por USB-C
+- Lee modelo, versión de Android, build y bootloader
+- Reinicia el segundo teléfono al bootloader desde aquí
+- Sin ordenador y sin root en ningún teléfono
+
+Mejorado:
+- Nuevo robot de Root My Android en todos los iconos
+- Centro de dispositivos reordenado y robot de 48px

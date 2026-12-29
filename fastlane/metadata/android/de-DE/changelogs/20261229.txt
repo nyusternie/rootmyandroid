@@ -1,0 +1,9 @@
+Hinzugefügt:
+- Ein anderes Gerät rooten: zweites Telefon per USB-C
+- Modell, Android-Version, Build, Bootloader lesen
+- Das zweite Telefon von hier in den Bootloader starten
+- Kein PC und kein Root auf einem der beiden Telefone
+
+Verbessert:
+- Neuer Root My Android Roboter auf allen App-Icons
+- Geräte-Hub neu geordnet und 48px-Header-Roboter

@@ -1,0 +1,9 @@
+Added:
+- Root Another Device: connect a second phone via USB-C
+- Read model, Android version, build, bootloader facts
+- Reboot the second phone into its bootloader from here
+- No desktop and no root needed on either phone
+
+Improved:
+- New Root My Android robot across every app icon
+- Device hub reorder and the 48px header robot
