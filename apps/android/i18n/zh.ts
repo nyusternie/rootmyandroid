@@ -760,7 +760,7 @@ export const zh: typeof en = {
   tab_concierge: '礼宾部',
   concierge_status_anonymous: '无需登录',
   concierge_status_signed_in: '已登录 — Guru 从您的账户扣费',
-  concierge_status_balance: 'GURU⚡ 能量 {balance}',
+  concierge_status_balance: 'GURU ⚡ 能量 {balance}',
   concierge_status_closed_suffix: ' · 已关闭',
   concierge_threads: '会话',
   concierge_thread_new: '新会话',

@@ -759,7 +759,7 @@ export const ko: typeof en = {
   tab_concierge: '컨시어지',
   concierge_status_anonymous: '로그인 불필요',
   concierge_status_signed_in: '로그인됨 — Guru들이 회원님 계정에서 결제합니다',
-  concierge_status_balance: 'GURU⚡ 에너지 {balance}',
+  concierge_status_balance: 'GURU ⚡ 에너지 {balance}',
   concierge_status_closed_suffix: ' · 종료됨',
   concierge_threads: '대화',
   concierge_thread_new: '새 대화',

@@ -794,7 +794,7 @@ export const de: typeof en = {
   tab_concierge: 'Concierge',
   concierge_status_anonymous: 'Keine Anmeldung nötig',
   concierge_status_signed_in: 'Angemeldet — die Gurus buchen dein Konto ab',
-  concierge_status_balance: 'GURU⚡-Energie {balance}',
+  concierge_status_balance: 'GURU ⚡-Energie {balance}',
   concierge_status_closed_suffix: ' · geschlossen',
   concierge_threads: 'Unterhaltungen',
   concierge_thread_new: 'Neue Unterhaltung',

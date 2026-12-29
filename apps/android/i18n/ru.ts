@@ -760,7 +760,7 @@ export const ru: typeof en = {
   tab_concierge: 'Консьерж',
   concierge_status_anonymous: 'Вход не нужен',
   concierge_status_signed_in: 'Вы вошли — Гуру списывают с вашего счёта',
-  concierge_status_balance: 'Энергия GURU⚡ {balance}',
+  concierge_status_balance: 'Энергия GURU ⚡ {balance}',
   concierge_status_closed_suffix: ' · закрыт',
   concierge_threads: 'Диалоги',
   concierge_thread_new: 'Новый диалог',

@@ -801,7 +801,7 @@ export const es: typeof en = {
   tab_concierge: 'Conserjería',
   concierge_status_anonymous: 'No hace falta iniciar sesión',
   concierge_status_signed_in: 'Sesión iniciada — los Gurus cobran a tu cuenta',
-  concierge_status_balance: 'Energía GURU⚡ {balance}',
+  concierge_status_balance: 'Energía GURU ⚡ {balance}',
   concierge_status_closed_suffix: ' · cerrado',
   concierge_threads: 'Conversaciones',
   concierge_thread_new: 'Nueva conversación',

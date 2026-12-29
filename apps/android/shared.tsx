@@ -197,7 +197,7 @@ export function BillingChip({
     // 2026-12-01, pre-existing; measured: profile button clipped at the
     // screen edge). Spacing comes from the container's gap-2 + mx-1.
     <TouchableOpacity className="mx-1 h-8 flex-row items-center justify-center rounded-m3sm bg-secondaryContainer px-2" onPress={onPress}>
-      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-onSecondaryContainer">Guru⚡</Text>
+      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-onSecondaryContainer">GURU ⚡</Text>
       <View className="flex-row items-start">
         <Text className="text-[13px] font-bold text-onSecondaryContainer">{main}</Text>
         <Text className="mt-[1px] text-[8px] font-bold text-onSecondaryContainer">{sup}</Text>

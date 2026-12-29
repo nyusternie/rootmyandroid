@@ -804,7 +804,7 @@ export const ar: typeof en = {
   tab_concierge: 'الكونسيرج',
   concierge_status_anonymous: 'لا حاجة لتسجيل الدخول',
   concierge_status_signed_in: 'مسجّل الدخول — يحاسب الـ Gurus حسابك',
-  concierge_status_balance: 'طاقة GURU⚡ {balance}',
+  concierge_status_balance: 'طاقة GURU ⚡ {balance}',
   concierge_status_closed_suffix: ' · مغلق',
   concierge_threads: 'المحادثات',
   concierge_thread_new: 'محادثة جديدة',

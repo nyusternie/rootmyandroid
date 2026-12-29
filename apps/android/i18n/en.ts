@@ -818,7 +818,7 @@ export const en = {
   tab_concierge: 'Concierge',
   concierge_status_anonymous: 'No sign-in needed',
   concierge_status_signed_in: 'Signed in — the Gurus bill your account',
-  concierge_status_balance: 'GURU⚡ energy {balance}',
+  concierge_status_balance: 'GURU ⚡ energy {balance}',
   concierge_status_closed_suffix: ' · closed',
   concierge_threads: 'Conversations',
   concierge_thread_new: 'New conversation',
