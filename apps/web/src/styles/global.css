@@ -1786,14 +1786,70 @@ html[data-theme='light'] {
   .footer-grid {
     @apply grid grid-cols-1 gap-x-[2.5rem] gap-y-[2rem] py-[2.75rem] min-[560px]:grid-cols-2 min-[940px]:grid-cols-[1.35fr_1.1fr_1.05fr_0.75fr];
   }
+  /* The brand block (owner order 2026-12-29: the same Cyberpunk 2077
+     makeover as the CTA band): a clipped HUD card with yellow/cyan
+     corner brackets, the 56px brand mark under a neon glow, the brand
+     name in glitch display type, and the tagline as a terminal readout
+     with a cyan rule + yellow prompt. */
   .footer-brand {
-    @apply min-w-[12rem] max-w-[19rem] flex-1;
+    @apply relative min-w-[14rem] max-w-[22rem] flex-1 p-[1.15rem];
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 55%),
+      color-mix(in srgb, var(--color-inset) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 1rem 100%, 0 calc(100% - 1rem));
+  }
+  .footer-brand::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.7rem;
+    height: 1.7rem;
+    pointer-events: none;
+    border-top: 2px solid var(--cyber-yellow);
+    border-left: 2px solid var(--cyber-yellow);
+  }
+  .footer-brand::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.7rem;
+    height: 1.7rem;
+    pointer-events: none;
+    border-right: 2px solid var(--cyber-cyan);
+    border-bottom: 2px solid var(--cyber-cyan);
   }
   .footer-brand .brand {
-    @apply text-[1.35rem];
+    @apply flex items-center gap-[0.85rem] pb-[0.85rem] text-ink no-underline hover:no-underline;
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan)) 1;
+  }
+  .footer-brand .brand img {
+    @apply h-[3.6rem] w-[3.6rem] shrink-0;
+    filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--cyber-yellow) 45%, transparent)) drop-shadow(0 0 2rem color-mix(in srgb, var(--cyber-cyan) 28%, transparent));
+  }
+  .footer-brand-name {
+    @apply text-[clamp(1.55rem,2.4vw,2.1rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-ink;
+    text-wrap: balance;
+    text-shadow:
+      0.02em 0 color-mix(in srgb, var(--cyber-cyan) 45%, transparent),
+      -0.02em 0 color-mix(in srgb, var(--cyber-magenta) 40%, transparent);
+  }
+  .footer-brand .brand:hover .footer-brand-name {
+    color: var(--cyber-yellow);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--cyber-yellow) 45%, transparent);
   }
   .footer-brand p {
-    @apply mb-0 mt-[0.7rem] text-[0.9rem] leading-[1.6] text-dim;
+    @apply relative mb-0 mt-[1rem] pl-[0.9rem] text-[0.95rem] leading-[1.65] text-body;
+    border-inline-start: 2px solid var(--cyber-cyan);
+  }
+  .footer-brand p::before {
+    content: '> ';
+    color: var(--cyber-yellow);
+    font-family: var(--font-mono);
+    font-weight: 700;
   }
   .footer-col h2 {
     @apply mb-[0.85rem] mt-0 font-mono text-[0.7rem] font-bold uppercase tracking-[0.16em] text-warn;
