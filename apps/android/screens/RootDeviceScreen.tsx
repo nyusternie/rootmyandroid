@@ -168,6 +168,12 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
     const adb = adbRef.current;
     if (!adb) return;
     setRebootAsk(false);
+    // THE STAGE FLIPS BEFORE THE SHELL: the target's reboot detaches the
+    // USB device mid-command, and the hot-plug detach handler must read
+    // stage='boot-wait' (which it ignores) — not the stale 'adb' (which
+    // resets to idle + the disconnect error, the live 2026-12-29 race:
+    // the P3 landed in fastboot while the P5 showed 'disconnected').
+    setStage('boot-wait');
     setBusy(true);
     setError(null);
     Promise.resolve()
@@ -192,7 +198,6 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
         adbRef.current = null;
         setBusy(false);
         setIdentity(null);
-        setStage('boot-wait');
       });
   }, [adbTarget]);
 
