@@ -60,6 +60,17 @@ const d = dictFor(Astro.currentLocale)
 const bare = defaultPath(Astro.url.pathname)
 const alternates = alternateLinks(Astro.site, Astro.url.pathname)
 const metaDescription = description ?? d.common.metaDescription
+// Footer CTA band (owner order 2026-12-29: redesign the footer using
+// mobile-harness.com as the reference — its bottom band's full-bleed
+// background graphic + huge display text — in a Cyberpunk 2077 theme:
+// mono uppercase eyebrow, huge glitch headline with the accent span,
+// glass pills, angular yellow CTA with the diagonal arrow). Zero new
+// dictionary keys: the headline is the localized hero scan CTA split on
+// the em-dash so the trailing "FREE!" rides the accent highlight (every
+// locale's heroScanCta carries ' — ').
+const footerCta = d.home.heroScanCta.split(' — ')
+const footerCtaLead = footerCta[0]
+const footerCtaTail = footerCta.slice(1).join(' — ')
 
 // Sitewide structured data (JSON-LD). Page-specific schema (e.g.
 // SoftwareApplication on the landing page) lives in the page itself.
@@ -482,13 +493,43 @@ const footerIcons: Record<string, string> = {
     </main>
 
     <footer class="site-footer">
+      {/* FOOTER CTA BAND (owner order 2026-12-29: redesign the footer
+          using mobile-harness.com as the reference — its full-bleed
+          background graphic + huge text — in a Cyberpunk 2077 theme).
+          The band's huge background art + dark shade + scanlines live
+          in global.css (.footer-cta); this markup carries the mono
+          eyebrow, the huge display headline with the accent span, the
+          pills, and the angular yellow CTA with the diagonal arrow.
+          Zero new dictionary keys — the eyebrow is the brand name, the
+          headline is d.home.heroScanCta, the copy is footerTagline, the
+          pills are the three product links, the CTA is navScan. */}
+      <section class="footer-cta" aria-labelledby="footer-cta-title">
+        <div class="container footer-cta-inner">
+          <p class="footer-eyebrow"><span class="footer-eyebrow-dot" aria-hidden="true"></span>Root My Android</p>
+          <h2 id="footer-cta-title" class="footer-headline">{footerCtaLead}<span class="footer-headline-accent"> — {footerCtaTail}</span></h2>
+          <p class="footer-copy">{d.common.footerTagline}</p>
+          <div class="footer-pills">
+            <a class="footer-pill" href={lp(locale, '/rootz')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.rootz} />{d.common.footerRootz}</a>
+            <a class="footer-pill" href={lp(locale, '/guardian-angel')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.guardian} />{d.common.footerGa}</a>
+            <a class="footer-pill" href={lp(locale, '/kernels')}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={footerIcons.kernels} />{d.common.footerKernels}</a>
+          </div>
+          <div class="footer-actions">
+            <a class="footer-cta-btn" href={lp(locale, '/scan')}>
+              <span class="footer-cta-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={footerIcons.scan} /></span>
+              <span>{d.common.navScan}</span>
+              <svg class="footer-cta-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg>
+            </a>
+            <a class="footer-ghost-btn" href={lp(locale, '/pricing')}>{d.common.footerPricing}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+          </div>
+        </div>
+      </section>
       <div class="container footer-grid">
         <div class="footer-brand">
           <a class="brand" href="/">
             {/* The cape hero everywhere (owner order 2026-12-27: the winged
                 robot is PURGED — only the Superman-cape render is
                 acceptable, ever; header + footer share brand-mark.png). */}
-            <img src="/brand-mark.png" width="24" height="24" alt="" aria-hidden="true" class="align-middle" />
+            <img src="/brand-mark.png" width="32" height="32" alt="" aria-hidden="true" class="align-middle" />
             Root My Android
           </a>
           <p>{d.common.footerTagline}</p>
@@ -535,7 +576,7 @@ const footerIcons: Record<string, string> = {
         </nav>
       </div>
       <div class="container footer-bottom">
-        <span>© {year} Root My Android</span>
+        <span class="footer-copyline">© {year} Root My Android</span>
         {' '}
         {/* The Exodus Privacy tracker-database credit moved to /about
             (owner order 2026-12-27, item 2: off the footer, onto an About
@@ -564,7 +605,7 @@ const footerIcons: Record<string, string> = {
         </a>
         <ThemeToggle withLabel />
         <LangSwitcher dropup />
-        <a href="https://rootmyandroid.com/v1/health" rel="noopener">API</a>
+        <a class="footer-api" href="https://rootmyandroid.com/v1/health" rel="noopener">API</a>
       </div>
     </footer>
 
