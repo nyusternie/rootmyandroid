@@ -1,42 +1,96 @@
 ---
 // src/components/pages/WhySolution.astro — a single /why/<slug> solution
-// page, shared by every locale (route wrappers in src/pages/why/[slug].astro
-// and src/pages/<locale>/why/[slug].astro). The slug comes from the route
-// params; copy from src/i18n/<locale>/why.ts. CONTENT page: zero JavaScript
-// (AGENTS.md rule 4). The placeholder glyph is the same map the homepage
-// strip + the gallery cards use (one generated sample replaces it later).
+// landing page, shared by every locale (route wrappers in
+// src/pages/why/[slug].astro and src/pages/<locale>/why/[slug].astro). The
+// slug comes from the route params; copy from src/i18n/<locale>/why.ts.
+// CONTENT page: zero JavaScript (AGENTS.md rule 4). Owner order 2026-12-29:
+// directly under the title the page HIGHLIGHTS the solution it provides and
+// the problem it solves; the art slot shows the generated sample when its
+// slug is in whyArt (one sample at a time) and the placeholder glyph
+// otherwise — the same art rides og:image for social sharing; a strip of
+// the other solutions cross-links the whole gallery.
 import Base from '../../layouts/Base.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
-import { whyIcons } from '../../data/why-icons'
+import { whyArt, whyIcons } from '../../data/why-icons'
 
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
 const w = d.why
 const slug = Astro.params.slug
 const s = w.solutions.find((x) => x.slug === slug) ?? w.solutions[0]
+const art = whyArt[s.slug]
+const others = w.solutions.filter((x) => x.slug !== s.slug)
 ---
 
-<Base title={s.title} description={s.blurb}>
+<Base title={s.title} description={s.blurb} ogImage={art} ogImageAlt={art ? s.title : undefined}>
   <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
-    <div class="container relative">
-      <p class="mb-5">
-        <a class="btn btn-sm" href={lp(locale, '/why')}>{w.backToGallery}</a>
-      </p>
-      <span class="why-detail-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
-      </span>
-      <h1 class="m-0">{s.title}</h1>
-      <p class="lede">{s.blurb}</p>
-      <p class="muted">{s.body}</p>
-      <ul class="checklist mt-5 mb-6 list-none p-0">
-        {s.points.map((p) => (
-          <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">{p}</li>
-        ))}
-      </ul>
-      <div class="row mt-7">
-        <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.ctaScan}</a>
-        <a class="btn" href={lp(locale, '/why')}>{w.backToGallery}</a>
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <p class="mb-5">
+          <a class="btn btn-sm" href={lp(locale, '/why')}>{w.backToGallery}</a>
+        </p>
+        <h1>{s.title}</h1>
+        <div class="why-highlight">
+          <p class="why-highlight-row">
+            <span class="why-highlight-kicker">{w.problemLabel}</span>
+            <span>{s.problem}</span>
+          </p>
+          <p class="why-highlight-row why-highlight-row--solution">
+            <span class="why-highlight-kicker">{w.solutionLabel}</span>
+            <span>{s.solution}</span>
+          </p>
+        </div>
+        <p class="lede">
+          {s.blurb}
+        </p>
+        <p class="muted">{s.body}</p>
+        <div class="row mt-7">
+          <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.ctaScan}</a>
+          <a class="btn" href={lp(locale, '/why')}>{w.backToGallery}</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="why-detail-art group">
+          {art ? (
+            <img class="why-detail-img motion-safe:group-hover:animate-why-bob" src={art} alt={s.title} width="800" height="600" fetchpriority="high" />
+          ) : (
+            <span class="why-detail-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
+              <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+            </span>
+          )}
+        </span>
       </div>
     </div>
+  </section>
+
+  <section class="container pt-6 pb-8">
+    <div class="grid-3 why-grid">
+      {s.points.map((p) => (
+        <div class="panel why-point">
+          <span class="why-point-check" aria-hidden="true">✓</span>
+          <p class="m-0 font-semibold">{p}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container pb-12">
+    <h2>{w.galleryH2}</h2>
+    <nav class="why-strip mt-4 [scrollbar-width:thin]" aria-label={w.galleryH2}>
+      {others.map((x) => (
+        <a class="why-tile group" href={lp(locale, `/why/${x.slug}`)}>
+          <span class="why-tile-art">
+            {whyArt[x.slug] ? (
+              <img class="why-tile-art-img motion-safe:group-hover:animate-why-bob" src={whyArt[x.slug]} alt="" width="800" height="600" loading="lazy" />
+            ) : (
+              <span class="why-tile-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[x.slug]} />
+              </span>
+            )}
+          </span>
+          <span class="why-tile-label">{x.title}</span>
+        </a>
+      ))}
+    </nav>
   </section>
 </Base>

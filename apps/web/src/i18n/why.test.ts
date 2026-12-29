@@ -15,22 +15,23 @@ import de from './de/why'
 const slugs = en.solutions.map((s) => s.slug)
 
 describe('/why Gallery of Solutions', () => {
-  it('carries the fourteen ruled solutions in order', () => {
+  it('carries the fifteen ruled solutions in order', () => {
     expect(slugs).toEqual([
+      'ai-harness',
+      'de-googled-os',
+      'custom-roms',
       'remove-bloatware',
       'block-ads-everywhere',
       'app-firewall',
       'complete-backups',
-      'custom-roms',
       'deep-customization',
       'maintained-kernels',
-      'ai-harness',
-      'de-googled-os',
       'tracker-scanner',
       'privacy-lockdown',
       'disk-cleanup',
       'parental-controls',
       'secure-device-sync',
+      'root-management',
     ])
   })
 

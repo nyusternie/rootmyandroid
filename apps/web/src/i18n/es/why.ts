@@ -19,99 +19,10 @@ const why: typeof en = {
     'Catorce cosas que desbloquea el acceso root — toca cualquier tarjeta para ver qué hace y cómo lo ofrecemos.',
   solutions: [
     {
-      slug: 'remove-bloatware',
-      title: 'Eliminar Bloatware',
-      blurb:
-        'El Android de fábrica solo te deja "desactivar" las apps preinstaladas — siguen en el dispositivo ocupando espacio. Con root las desinstalas de verdad y recuperas ese espacio.',
-      body:
-        'Las apps preinstaladas que nunca pediste ocupan almacenamiento y recursos en segundo plano. El acceso root te deja desinstalarlas por completo en vez de esconderlas — nuestro Gestor de apps lista cada app con su tamaño real para que veas qué vale la pena quitar.',
-      points: [
-        'Desinstala apps preinstaladas en vez de desactivarlas',
-        'Recupera almacenamiento y recursos en segundo plano',
-        'Mira tamaños reales de apps en el Gestor de apps',
-      ],
-    },
-    {
-      slug: 'block-ads-everywhere',
-      title: 'Bloquear Anuncios en Todas Partes',
-      blurb:
-        'Root permite bloquear anuncios y rastreadores a nivel de archivo hosts: una lista de bloqueo cubre cada app y cada navegador del dispositivo, no solo una pestaña del navegador.',
-      body:
-        'Una lista de bloqueo en el archivo hosts funciona en todo el dispositivo — cada app, cada navegador. El Android de fábrica no te da un interruptor para todo el sistema; root sí. Sin root, un bloqueador de anuncios por DNS en nuestro nivel gratuito de Guardian Angel cubre los anuncios en apps y navegadores.',
-      points: [
-        'Bloqueo en todo el sistema a nivel de archivo hosts',
-        'Cubre cada app y cada navegador',
-        'Opción parcial sin root: bloqueador DNS de Guardian Angel',
-      ],
-    },
-    {
-      slug: 'app-firewall',
-      title: 'Firewall de Apps',
-      blurb:
-        'Un firewall con root te pone al mando de qué apps pueden llegar a internet, app por app — control de permisos mucho más allá de los ajustes de fábrica.',
-      body:
-        'Decide exactamente qué apps pueden llegar a internet. El gestor de firewall de Rootz bloquea una app por red — todas las redes, solo Wi-Fi o solo datos móviles — y forma parte de la caja de herramientas gratuita de Rootz.',
-      points: [
-        'Control de internet por app',
-        'Reglas por red: Todas, Wi-Fi, Móvil',
-        'Gestor de firewall en la caja de herramientas gratuita de Rootz',
-      ],
-    },
-    {
-      slug: 'complete-backups',
-      title: 'Copias de Seguridad Completas',
-      blurb:
-        'Las copias de fábrica omiten los datos de las apps. Las copias con root los incluyen — tus ajustes, partidas y sesiones vuelven exactamente como estaban.',
-      body:
-        'Las copias con root incluyen datos de apps, no solo la copia parcial en la nube. Nuestra app sube copias cifradas con AES-256-GCM, con las claves guardadas en el Android Keystore.',
-      points: [
-        'Datos de apps incluidos en las copias',
-        'Cifrado con AES-256-GCM antes de subir',
-        'Las claves se quedan en el Android Keystore',
-      ],
-    },
-    {
-      slug: 'custom-roms',
-      title: 'ROMs Personalizadas',
-      blurb:
-        'Reemplaza todo el sistema operativo por una compilación comunitaria como LineageOS — un sistema más limpio o uno completamente des-googleado. Explora nuestro catálogo de ROMs.',
-      body:
-        'Una ROM personalizada reemplaza el sistema que trajo tu fabricante — una compilación más limpia o un Android más nuevo en un teléfono que el fabricante abandonó. Nuestra sección de ROMs lista compilaciones verificadas para cada dispositivo con sus fuentes oficiales.',
-      points: [
-        'LineageOS y compilaciones comunitarias',
-        'Android más nuevo en teléfonos abandonados',
-        'Compilaciones verificadas por dispositivo con fuentes oficiales',
-      ],
-    },
-    {
-      slug: 'deep-customization',
-      title: 'Personalización Profunda',
-      blurb:
-        'Temas para todo el sistema, kernels personalizados y automatización que el Android de fábrica se niega a ejecutar — funciones que tu fabricante nunca ofreció, con herramientas como Magisk.',
-      body:
-        'Temas para todo el sistema, kernels personalizados y automatización que el Android de fábrica se niega a ejecutar. Gestores de root como Magisk, KernelSU y APatch manejan el acceso root en sí, y nuestros kernels añaden funciones que tu fabricante nunca ofreció.',
-      points: [
-        'Temas para todo el sistema',
-        'Kernels personalizados y automatización',
-        'Root gestionado por Magisk, KernelSU o APatch',
-      ],
-    },
-    {
-      slug: 'maintained-kernels',
-      title: 'Kernels Mantenidos',
-      blurb:
-        'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero se rinde el fabricante y luego muere la línea del kernel. Rootear abre el camino a un kernel personalizado mantenido.',
-      body:
-        'El último kernel del Pixel 5 salió en noviembre de 2023 y el parche final de Linux 4.19 llegó en diciembre de 2024. Nosotros construimos y publicamos kernels mantenidos — con root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
-      points: [
-        'Kernels mantenidos para teléfonos huérfanos',
-        'Root de KernelSU integrado',
-        'Descargas gratuitas con hashes reales',
-      ],
-    },
-    {
       slug: 'ai-harness',
       title: 'AI Harness',
+      problem: 'Quieres potencia real de IA en tu teléfono — sin que tus preguntas salgan de él.',
+      solution: 'El harness de Rootz ejecuta IA de modelos abiertos totalmente en tu teléfono — incluido con Rootz LITE o PRO.',
       blurb:
         'Rootz se presenta como el Android AI Harness — modelos abiertos, IA en el dispositivo. Nada de lo que dices o preguntas sale de tu dispositivo.',
       body:
@@ -125,6 +36,8 @@ const why: typeof en = {
     {
       slug: 'de-googled-os',
       title: 'SO Des-Googleado',
+      problem: 'El Android de fábrica viene con los servicios de Google integrados.',
+      solution: 'Reemplaza todo el sistema por una compilación comunitaria des-googleada como GrapheneOS.',
       blurb:
         'Reemplaza todo el sistema operativo por una compilación comunitaria des-googleada como GrapheneOS.',
       body:
@@ -136,8 +49,115 @@ const why: typeof en = {
       ],
     },
     {
+      slug: 'custom-roms',
+      title: 'ROMs Personalizadas',
+      problem: 'Los fabricantes dejan de enviar actualizaciones mientras el hardware sigue perfecto.',
+      solution: 'Una ROM personalizada como LineageOS reemplaza el sistema — más limpio, o un Android más nuevo en un teléfono abandonado.',
+      blurb:
+        'Reemplaza todo el sistema operativo por una compilación comunitaria como LineageOS — un sistema más limpio o uno completamente des-googleado. Explora nuestro catálogo de ROMs.',
+      body:
+        'Una ROM personalizada reemplaza el sistema que trajo tu fabricante — una compilación más limpia o un Android más nuevo en un teléfono que el fabricante abandonó. Nuestra sección de ROMs lista compilaciones verificadas para cada dispositivo con sus fuentes oficiales.',
+      points: [
+        'LineageOS y compilaciones comunitarias',
+        'Android más nuevo en teléfonos abandonados',
+        'Compilaciones verificadas por dispositivo con fuentes oficiales',
+      ],
+    },
+    {
+      slug: 'remove-bloatware',
+      title: 'Eliminar Bloatware',
+      problem: 'El Android de fábrica solo deja "desactivar" las apps preinstaladas — siguen en el dispositivo ocupando espacio.',
+      solution: 'El acceso root las desinstala de verdad y te devuelve el espacio.',
+      blurb:
+        'El Android de fábrica solo te deja "desactivar" las apps preinstaladas — siguen en el dispositivo ocupando espacio. Con root las desinstalas de verdad y recuperas ese espacio.',
+      body:
+        'Las apps preinstaladas que nunca pediste ocupan almacenamiento y recursos en segundo plano. El acceso root te deja desinstalarlas por completo en vez de esconderlas — nuestro Gestor de apps lista cada app con su tamaño real para que veas qué vale la pena quitar.',
+      points: [
+        'Desinstala apps preinstaladas en vez de desactivarlas',
+        'Recupera almacenamiento y recursos en segundo plano',
+        'Mira tamaños reales de apps en el Gestor de apps',
+      ],
+    },
+    {
+      slug: 'block-ads-everywhere',
+      title: 'Bloquear Anuncios en Todas Partes',
+      problem: 'Los anuncios y rastreadores están en cada app y navegador — y el Android de fábrica no tiene interruptor para todo el sistema.',
+      solution: 'Root bloquea anuncios y rastreadores a nivel de archivo hosts — una lista cubre cada app y cada navegador.',
+      blurb:
+        'Root permite bloquear anuncios y rastreadores a nivel de archivo hosts: una lista de bloqueo cubre cada app y cada navegador del dispositivo, no solo una pestaña del navegador.',
+      body:
+        'Una lista de bloqueo en el archivo hosts funciona en todo el dispositivo — cada app, cada navegador. El Android de fábrica no te da un interruptor para todo el sistema; root sí. Sin root, un bloqueador de anuncios por DNS en nuestro nivel gratuito de Guardian Angel cubre los anuncios en apps y navegadores.',
+      points: [
+        'Bloqueo en todo el sistema a nivel de archivo hosts',
+        'Cubre cada app y cada navegador',
+        'Opción parcial sin root: bloqueador DNS de Guardian Angel',
+      ],
+    },
+    {
+      slug: 'app-firewall',
+      title: 'Firewall de Apps',
+      problem: 'El control de firewall por app está más allá de los ajustes de fábrica.',
+      solution: 'Un firewall con root decide qué apps llegan a internet, app por app — todas las redes, solo Wi-Fi o solo móvil.',
+      blurb:
+        'Un firewall con root te pone al mando de qué apps pueden llegar a internet, app por app — control de permisos mucho más allá de los ajustes de fábrica.',
+      body:
+        'Decide exactamente qué apps pueden llegar a internet. El gestor de firewall de Rootz bloquea una app por red — todas las redes, solo Wi-Fi o solo datos móviles — y forma parte de la caja de herramientas gratuita de Rootz.',
+      points: [
+        'Control de internet por app',
+        'Reglas por red: Todas, Wi-Fi, Móvil',
+        'Gestor de firewall en la caja de herramientas gratuita de Rootz',
+      ],
+    },
+    {
+      slug: 'complete-backups',
+      title: 'Copias de Seguridad Completas',
+      problem: 'Las copias de fábrica omiten los datos de las apps.',
+      solution: 'Las copias con root incluyen datos de apps — cifradas con AES-256-GCM antes de subir, claves en el Android Keystore.',
+      blurb:
+        'Las copias de fábrica omiten los datos de las apps. Las copias con root los incluyen — tus ajustes, partidas y sesiones vuelven exactamente como estaban.',
+      body:
+        'Las copias con root incluyen datos de apps, no solo la copia parcial en la nube. Nuestra app sube copias cifradas con AES-256-GCM, con las claves guardadas en el Android Keystore.',
+      points: [
+        'Datos de apps incluidos en las copias',
+        'Cifrado con AES-256-GCM antes de subir',
+        'Las claves se quedan en el Android Keystore',
+      ],
+    },
+    {
+      slug: 'deep-customization',
+      title: 'Personalización Profunda',
+      problem: 'Temas para todo el sistema, kernels personalizados y automatización: cosas que el Android de fábrica se niega a ejecutar.',
+      solution: 'Root abre la personalización profunda — con Magisk, KernelSU o APatch gestionando el acceso root.',
+      blurb:
+        'Temas para todo el sistema, kernels personalizados y automatización que el Android de fábrica se niega a ejecutar — funciones que tu fabricante nunca ofreció, con herramientas como Magisk.',
+      body:
+        'Temas para todo el sistema, kernels personalizados y automatización que el Android de fábrica se niega a ejecutar. Gestores de root como Magisk, KernelSU y APatch manejan el acceso root en sí, y nuestros kernels añaden funciones que tu fabricante nunca ofreció.',
+      points: [
+        'Temas para todo el sistema',
+        'Kernels personalizados y automatización',
+        'Root gestionado por Magisk, KernelSU o APatch',
+      ],
+    },
+    {
+      slug: 'maintained-kernels',
+      title: 'Kernels Mantenidos',
+      problem: 'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero el fabricante, luego la línea del kernel.',
+      solution: 'Construimos y publicamos kernels mantenidos — root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
+      blurb:
+        'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero se rinde el fabricante y luego muere la línea del kernel. Rootear abre el camino a un kernel personalizado mantenido.',
+      body:
+        'El último kernel del Pixel 5 salió en noviembre de 2023 y el parche final de Linux 4.19 llegó en diciembre de 2024. Nosotros construimos y publicamos kernels mantenidos — con root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
+      points: [
+        'Kernels mantenidos para teléfonos huérfanos',
+        'Root de KernelSU integrado',
+        'Descargas gratuitas con hashes reales',
+      ],
+    },
+    {
       slug: 'tracker-scanner',
       title: 'Escáner de Rastreadores',
+      problem: 'No puedes ver qué rastreadores lleva una app antes de decidir conservarla.',
+      solution: 'El escáner de rastreadores compara las firmas incrustadas con el espejo de Exodus — paridad con Exodus.',
       blurb:
         'Mira quién informa sobre ti — el escáner de rastreadores muestra qué rastreadores incrustan las apps, con paridad con Exodus.',
       body:
@@ -151,6 +171,8 @@ const why: typeof en = {
     {
       slug: 'privacy-lockdown',
       title: 'Bloqueo de Privacidad',
+      problem: 'Los controles de privacidad están dispersos y son difíciles de encontrar.',
+      solution: 'El bloqueo de privacidad lleva los controles a la app principal — en niveles root y sin root, y accesible por el relay con aprobación.',
       blurb:
         'Toma el control de los ajustes de privacidad de tu teléfono con el bloqueo de privacidad — integrado en la app principal.',
       body:
@@ -164,6 +186,8 @@ const why: typeof en = {
     {
       slug: 'disk-cleanup',
       title: 'Limpieza de Disco',
+      problem: 'Las cachés se acumulan y comen almacenamiento — y limpiarlas nunca debe tocar tus datos.',
+      solution: 'La limpieza de disco libera espacio de las cachés, estrictamente del lado de la caché — tus datos nunca se tocan.',
       blurb:
         'Limpia cachés y libera almacenamiento — estrictamente del lado de la caché en la línea caché/datos, nunca tus datos.',
       body:
@@ -177,6 +201,8 @@ const why: typeof en = {
     {
       slug: 'parental-controls',
       title: 'Control Parental',
+      problem: 'Cuidar del teléfono de un hijo no debería significar verlo todo.',
+      solution: 'Guardian Angel es gestión parental de dispositivos con la privacidad primero — cifrado en el cliente, niveles LITE y PRO.',
       blurb:
         'Guardian Angel es gestión parental de dispositivos para tu familia — estadísticas de uso, bloqueo de anuncios y monitoreo de mensajes/registro de llamadas, cifrado en el cliente.',
       body:
@@ -190,6 +216,8 @@ const why: typeof en = {
     {
       slug: 'secure-device-sync',
       title: 'Sincronización Segura de Dispositivos',
+      problem: 'Cada cliente remoto es una puerta a tu teléfono.',
+      solution: 'La sincronización segura cierra (fail-closed) cada puente sin aprobación en el dispositivo — el almacén de conocidos es local, y el kill switch revoca al instante.',
       blurb:
         'Conecta clientes de navegador y de dispositivo a tu teléfono — cada cliente nuevo necesita tu aprobación en el dispositivo.',
       body:
@@ -200,7 +228,24 @@ const why: typeof en = {
         'El kill switch revoca al instante',
       ],
     },
+    {
+      slug: 'root-management',
+      title: 'Gestión de Root',
+      problem: 'El acceso root es la base — y necesita un gestor de confianza.',
+      solution: 'Magisk, KernelSU y APatch gestionan el acceso root en sí; nuestros kernels mantenidos incluyen root de KernelSU integrado.',
+      blurb:
+        'Magisk, KernelSU y APatch gestionan el acceso root en sí — la base sobre la que se construyen todas las demás soluciones.',
+      body:
+        'Gestores de root como Magisk, KernelSU y APatch manejan el acceso de superusuario en tu dispositivo. Nuestros kernels mantenidos incluyen root de KernelSU integrado, y la guía de rooteo te acompaña en el desbloqueo y el rooteo.',
+      points: [
+        'Magisk, KernelSU o APatch gestionan el root en sí',
+        'Root de KernelSU integrado en nuestros kernels',
+        'La base de todas las demás soluciones',
+      ],
+    },
   ],
+  problemLabel: 'El problema',
+  solutionLabel: 'La solución',
   backToGallery: 'Todas las soluciones',
   aliveH2: 'Mantén vivo un buen teléfono años más',
   aliveP1:

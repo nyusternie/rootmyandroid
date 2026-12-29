@@ -243,6 +243,19 @@
     }
   }
 
+  /* Gallery of Solutions card-art hover bob (owner order 2026-12-29: the
+     cards animate on mouseover; used with motion-safe:group-hover:animate-why-bob) */
+  --animate-why-bob: why-bob 1.1s ease-in-out infinite;
+  @keyframes why-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg) scale(1.04);
+    }
+    50% {
+      transform: translateY(-4px) rotate(-1.5deg) scale(1.08);
+    }
+  }
+
   /* downloads-page hero: two dashed orbit rings behind the art (used with
      motion-reduce:animate-none) */
   --animate-orbit: orbit 28s linear infinite;
@@ -751,30 +764,59 @@ html[data-theme='light'] {
     @apply grid grid-cols-1 gap-[0.9rem] min-[560px]:grid-cols-3;
   }
 
-  /* /why Gallery of Solutions + the homepage horizontal strip (owner order
-     2026-12-29). The .why-grid class carries the .panel + .panel margin
-     reset so the 14-card gallery never staggers (GRID LAW). */
+  /* /why Gallery of Solutions + the homepage horizontal strip + the
+     /why/<slug> landing pages (owner order 2026-12-29: custom graphic per
+     solution, animated on mouseover; the problem/solution highlight sits
+     directly under the page title). The .why-grid class carries the
+     .panel + .panel margin reset so the card grid never staggers (GRID LAW). */
   .why-card {
     @apply block text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
   }
-  .why-card-icon,
-  .why-tile-icon {
-    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent;
+  .why-card-art {
+    @apply relative mb-4 block aspect-[4/3] overflow-hidden rounded-[0.6rem] border border-line bg-inset;
   }
-  .why-card-icon {
-    @apply mb-3;
+  .why-card-art-img,
+  .why-tile-art-img,
+  .why-detail-img {
+    @apply block h-full w-full object-cover;
+  }
+  .why-card-glyph,
+  .why-tile-glyph,
+  .why-detail-glyph {
+    @apply flex h-full w-full items-center justify-center bg-accent/10 text-accent;
   }
   .why-strip {
     @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2;
   }
   .why-tile {
-    @apply flex w-[8.75rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[0.85rem] border border-line bg-raise px-3 py-4 text-center text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+    @apply flex w-[9.25rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[0.85rem] border border-line bg-raise p-2 text-center text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+  }
+  .why-tile-art {
+    @apply relative block aspect-[4/3] w-full overflow-hidden rounded-[0.55rem] border border-line bg-inset;
   }
   .why-tile-label {
-    @apply text-[0.86rem] font-semibold leading-tight;
+    @apply px-1 pb-1 text-[0.86rem] font-semibold leading-tight;
   }
-  .why-detail-icon {
-    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent/12 text-accent;
+  .why-detail-art {
+    @apply block aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-line bg-inset shadow-[0_12px_32px_rgba(0,0,0,0.45)];
+  }
+  .why-highlight {
+    @apply mb-5 rounded-[0.75rem] border border-accent/45 bg-linear-to-br from-accent-dim to-raise p-[1rem];
+  }
+  .why-highlight-row {
+    @apply m-0 flex flex-col gap-[0.15rem] text-[0.98rem] text-ink;
+  }
+  .why-highlight-row--solution {
+    @apply mt-3 border-t border-accent/30 pt-3;
+  }
+  .why-highlight-kicker {
+    @apply text-[0.72rem] font-bold uppercase tracking-[0.08em] text-accent;
+  }
+  .why-point {
+    @apply flex items-center gap-3 p-[1.25rem];
+  }
+  .why-point-check {
+    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/12 font-bold text-accent;
   }
 
   /* plan option buttons */

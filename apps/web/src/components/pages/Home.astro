@@ -4,7 +4,7 @@
 // Copy comes from src/i18n/<locale>/home.ts via Astro.currentLocale.
 import Base from '../../layouts/Base.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
-import { whyIcons } from '../../data/why-icons'
+import { whyArt, whyIcons } from '../../data/why-icons'
 
 const locale = localeOf(Astro.currentLocale)
 const d = dictFor(Astro.currentLocale)
@@ -114,9 +114,15 @@ const faqSchema = {
         snap, touch-friendly on mobile. */}
     <nav class="why-strip mt-8 [scrollbar-width:thin]" aria-label={d.why.galleryH2}>
       {d.why.solutions.map((s) => (
-        <a class="why-tile" href={lp(locale, `/why/${s.slug}`)}>
-          <span class="why-tile-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+        <a class="why-tile group" href={lp(locale, `/why/${s.slug}`)}>
+          <span class="why-tile-art">
+            {whyArt[s.slug] ? (
+              <img class="why-tile-art-img motion-safe:group-hover:animate-why-bob" src={whyArt[s.slug]} alt="" width="800" height="600" loading="lazy" />
+            ) : (
+              <span class="why-tile-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+              </span>
+            )}
           </span>
           <span class="why-tile-label">{s.title}</span>
         </a>
