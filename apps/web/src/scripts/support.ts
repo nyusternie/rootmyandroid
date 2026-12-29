@@ -1058,15 +1058,15 @@ function syncHeadStatus() {
   syncHeadAgent()
 }
 
-// The ACTIVE AGENT chip (owner order 2026-12-28): the picked Guru —
-// Hazel for the anonymous free lane (her auto-responder owns that
-// composer), nothing while signed-in-unpicked.
+// The ACTIVE AGENT chip (owner orders 2026-12-28 → 2026-12-29 final:
+// the Guru's AVATAR AND DETAILS always ride the header, placed to the
+// LEFT of the closing × — NEVER a bare header, even signed-in-unpicked):
+// the picked Guru; the Resident Sage for the signed-in unpicked state
+// (presence, not selection — the rail's active class still marks only a
+// REAL pick); Hazel for the anonymous free lane (her auto-responder
+// owns that composer).
 function syncHeadAgent() {
-  const active: RailAgent | null = agentPicked ?? (!signedIn ? 'hazel' : null)
-  if (!active) {
-    headAgent.hidden = true
-    return
-  }
+  const active: RailAgent = agentPicked ?? (signedIn ? 'sage' : 'hazel')
   headAgentImg.src = GURU_AVATARS[active].src
   headAgentName.textContent = RAIL_LABELS[active].name
   headAgentNote.textContent = RAIL_LABELS[active].note
@@ -2486,5 +2486,8 @@ if (signedIn) {
   setTab('human')
 }
 syncHeadStatus()
+// syncHeadStatus chains syncHeadAgent — the Guru's avatar + details
+// ALWAYS ride the header now (owner order 2026-12-29), armed at boot
+// right here.
 
 export {}
