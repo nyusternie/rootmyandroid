@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """apps/web/tools/gen-brand-icons.py — regenerate the web + iOS brand icons
-from the canonical SU superhero render (the media repo's
-tools/assets/hero-superman.jpg; the 2026-12-23 media migration moved the
-bytes there — RMA_ICON_SRC overrides the lookup).
+from the canonical Modern Robot BUST (the media repo's
+tools/assets/icon-modern-bust-v3.png — owner order 2026-12-29: the bust
+replaces the SU superhero render on EVERY icon surface; RMA_ICON_SRC
+overrides the lookup). The bust is an RGBA cutout, so its mask comes from
+the alpha channel; the opaque SU render stays supported as a fallback.
 
 Derives:
   - apps/web/public/icon.svg          the site favicon (128 viewBox, the
@@ -17,9 +19,11 @@ SAFE ZONE (owner order 2026-12-27 — the right antenna, the right foot and
 the cape were clipped by the circular icons): the metric is the
 SILHOUETTE's max radius (the actual content pixels — the sparkles
 included), not the bbox diagonal (the bbox corners are empty): the
-content's farthest pixel sits at 0.78 of the half-canvas — inside the
-maskable 80% safe circle, and the Google SERP favicon circle and the iOS
-squircle both sit inside it. The Android adaptive icons use the stricter
+content's farthest pixel sits at 0.80 of the half-canvas — the maskable
+80% safe circle's own boundary, the largest value in the recommended
+range (owner order 2026-12-29: stay on the largest safe size to maximise
+detail recognition); the Google SERP favicon circle and the iOS squircle
+both sit inside it. The Android adaptive icons use the stricter
 66dp/108dp rule — see apps/android/tools/gen-launcher-icons.py.
 
 Usage: python3 apps/web/tools/gen-brand-icons.py
@@ -40,6 +44,8 @@ IOS = os.path.join(REPO, "apps", "ios", "ios", "RootMyAndroid",
 
 SOURCE_CANDIDATES = [
     os.path.join(os.path.dirname(REPO), "rootmyandroid-media",
+                 "tools", "assets", "icon-modern-bust-v3.png"),
+    os.path.join(os.path.dirname(REPO), "rootmyandroid-media",
                  "tools", "assets", "hero-superman.jpg"),
     os.path.join(PUBLIC, "img", "hero-su.webp"),   # the pre-migration path
 ]
@@ -48,7 +54,9 @@ BG = (14, 15, 19)          # #0E0F13 brand near-black navy
 DIFF = 40                  # strong-diff threshold: body/cape/shield only
 FG_CUT = 12                # the transparent cutout's threshold
 
-SAFE_RADIUS = 0.78         # the silhouette's max radius / the half-canvas
+SAFE_RADIUS = 0.80         # the silhouette's max radius / the half-canvas
+                           # (the maskable 80% circle's boundary — the
+                           # largest safe value, owner order 2026-12-29)
 ICON_SVG_SIZE = 128        # the embedded PNG inside icon.svg
 
 IOS_SIZES = [
@@ -71,7 +79,15 @@ def source_path():
 
 
 def robot_image():
-    im = Image.open(source_path()).convert("RGB")
+    src = Image.open(source_path())
+    if "A" in src.getbands():
+        # an alpha cutout (the Modern Robot bust): the mask IS the alpha
+        # channel. The colour key cannot be used here — a transparent
+        # field composites to near-black, which reads as content.
+        im = src.convert("RGBA")
+        box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+        return im.crop(box)
+    im = src.convert("RGB")
     px = im.load()
     w, h = im.size
     xs, ys = [], []
@@ -92,10 +108,16 @@ def content_radius(robot):
     w, h = robot.size
     cx, cy = (w - 1) / 2, (h - 1) / 2
     worst = 0.0
+    alpha = robot.mode == "RGBA"
     for y in range(h):
         for x in range(w):
-            r, g, b = px[x, y]
-            if max(abs(r - BG[0]), abs(g - BG[1]), abs(b - BG[2])) > FG_CUT:
+            if alpha:
+                on = px[x, y][3] > 8
+            else:
+                r, g, b = px[x, y]
+                on = max(abs(r - BG[0]), abs(g - BG[1]),
+                         abs(b - BG[2])) > FG_CUT
+            if on:
                 d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
                 if d > worst:
                     worst = d
@@ -113,7 +135,11 @@ def paste_robot(canvas_size, robot, radius, radius_px=None):
     rw = max(1, int(round(robot.width * scale)))
     rh = max(1, int(round(robot.height * scale)))
     r = robot.resize((rw, rh), Image.LANCZOS)
-    tile.paste(r, ((canvas_size - rw) // 2, (canvas_size - rh) // 2))
+    pos = ((canvas_size - rw) // 2, (canvas_size - rh) // 2)
+    if r.mode == "RGBA":
+        tile.paste(r, pos, r)          # the alpha channel is the mask
+    else:
+        tile.paste(r, pos)
     return tile
 
 
@@ -151,13 +177,14 @@ def content_radius_fraction(tile):
 def write_icon_svg(png_bytes):
     b64 = base64.b64encode(png_bytes).decode()
     svg = (
-        "<!-- apps/web/public/icon.svg — site favicon: the Root My Android\n"
-        "     hero (the SU superhero render, media repo\n"
-        "     tools/assets/hero-superman.jpg = public/img/hero-su.webp).\n"
-        "     SAFE ZONE (owner order 2026-12-27): the robot's whole\n"
-        "     silhouette (antenna, cape, foot) sits inside the 80% circle —\n"
-        "     the Google SERP favicon circle and the PWA masks never clip\n"
-        "     it. Generated by apps/web/tools/gen-brand-icons.py. -->\n"
+        "<!-- apps/web/public/icon.svg — site favicon: the Modern Robot\n"
+        "     BUST (owner order 2026-12-29 — total replace on every icon\n"
+        "     surface; media repo tools/assets/icon-modern-bust-v3.png,\n"
+        "     the img2img render with the SU chest shield in frame).\n"
+        "     SAFE ZONE (owner order 2026-12-27): the bust's whole\n"
+        "     silhouette (antenna, shoulders, cape) sits inside the 80%\n"
+        "     circle — the Google SERP favicon circle and the PWA masks\n"
+        "     never clip it. Generated by apps/web/tools/gen-brand-icons.py. -->\n"
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n'
         f'  <image width="128" height="128" href="data:image/png;base64,{b64}"/>\n'
         "</svg>\n"

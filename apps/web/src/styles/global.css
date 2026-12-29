@@ -957,10 +957,17 @@ html[data-theme='light'] {
     @apply transition-[margin-right] duration-300 ease-out motion-reduce:transition-none;
   }
   .support-head {
-    @apply flex flex-wrap items-center gap-[0.5rem] border-b border-on-accent/25 px-[1rem] py-[0.7rem];
+    /* Owner order 2026-12-28 evening: the header was WASTED VERTICAL
+       SPACE (a ~150px stack on a 24rem drawer) — ONE compact row now:
+       title + pills stack left, the inline agent chip right, the × in
+       the reserved right pad. */
+    @apply flex items-center gap-[0.5rem] border-b border-on-accent/25 py-[0.55rem] pl-[1rem] pr-[3.1rem];
   }
   .support-head-text {
     @apply min-w-0 flex-1;
+  }
+  .support-head-pills {
+    @apply flex flex-wrap items-center gap-[0.4rem] pt-[0.15rem];
   }
   .support-title {
     @apply flex items-center gap-[0.45rem] font-bold;
@@ -978,16 +985,19 @@ html[data-theme='light'] {
      MUCH BIGGER avatar, right-aligned in the header's empty right space —
      name + 48px circle beside the close button). */
   .support-head-agent {
-    @apply mt-[0.4rem] flex w-full basis-full flex-col items-end gap-[0.15rem];
+    @apply flex items-center gap-[0.45rem];
+  }
+  .support-head-agent-info {
+    @apply flex flex-col items-end leading-[1.15];
   }
   .support-head-agent img {
-    @apply h-12 w-12 rounded-full border-2 border-page;
+    @apply h-9 w-9 rounded-full border-2 border-page;
   }
   .support-head-agent span {
-    @apply text-[0.78rem] font-normal text-on-accent;
+    @apply text-[0.75rem] font-normal text-on-accent;
   }
   .support-head-agent small {
-    @apply text-[0.62rem] font-normal text-on-accent/70;
+    @apply text-[0.6rem] font-normal text-on-accent/70;
   }
   /* THE GURU BALANCE pill (owner order 2026-12-28: the balance gets a
      designed chip — the tertiary-cyan energy family, ⚡ + GURU ENERGY +
@@ -1032,7 +1042,14 @@ html[data-theme='light'] {
     @apply flex-1 overflow-y-auto;
   }
   .support-view {
-    @apply flex min-h-full flex-col gap-[0.6rem] p-[1rem] pb-[calc(env(safe-area-inset-bottom)+1rem)];
+    @apply flex min-h-full flex-col gap-[0.6rem] p-[1rem];
+  }
+  /* THE PINNED FOOT (owner order: users must NOT scroll to reach the
+     composer): both composers live outside the scroll body, docked at
+     the drawer's bottom — a dark well strip on the green, carrying the
+     safe-area bottom padding. */
+  .support-foot {
+    @apply border-t border-on-accent/25 bg-page/60 px-[0.75rem] pt-[0.6rem] pb-[calc(env(safe-area-inset-bottom)+0.6rem)];
   }
   .support-note {
     @apply m-0 rounded-[0.5rem] bg-page/80 px-[0.6rem] py-[0.45rem] text-[0.85rem] text-dim;

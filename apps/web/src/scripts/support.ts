@@ -332,6 +332,12 @@ headTitle.appendChild(document.createTextNode(' '))
 headTitle.appendChild(el('span', 'support-title-main', 'Concierge'))
 headText.appendChild(headTitle)
 const headStatus = el('p', 'support-sub', 'No sign-in needed')
+// The compact head (owner order 2026-12-28 evening: "the header is
+// WASTED VERTICAL SPACE"): the status pill + the GURU pill share ONE
+// pills row under the title; the agent chip shrinks INLINE beside it —
+// no third full row.
+const headPills = el('div', 'support-head-pills')
+headPills.appendChild(headStatus)
 headText.appendChild(headStatus)
 // THE GURU BALANCE chip (owner order 2026-12-28: the balance was plain
 // text — "bland" — it now rides a designed energy pill, tertiary-cyan
@@ -344,24 +350,27 @@ headBalance.appendChild(el('em', '', '⚡'))
 headBalance.appendChild(el('span', '', 'GURU energy'))
 const headBalanceText = el('strong', '', '')
 headBalance.appendChild(headBalanceText)
-headText.appendChild(headBalance)
-// THE ACTIVE AGENT rides the header (owner orders 2026-12-28: a MUCH
-// BIGGER avatar on its own row below the title line — the NAME below the
-// avatar, smaller and not bold, with the agent's DESCRIPTION under it
-// ("free support" / "GURU energy")) — the picked Guru; Hazel for the
-// anonymous free lane.
+headPills.appendChild(headBalance)
+headText.appendChild(headPills)
+// THE ACTIVE AGENT rides the header (owner orders 2026-12-28: the
+// name SMALL + NOT BOLD with the agent's DESCRIPTION under it
+// ("free support" / "GURU energy") — the evening compact pass makes the
+// chip INLINE: the stacked name + note beside a 36px avatar, no own
+// row) — the picked Guru; Hazel for the anonymous free lane.
 const headAgent = el('div', 'support-head-agent')
 headAgent.hidden = true
 const headAgentImg = el('img') as HTMLImageElement
 headAgentImg.alt = ''
-headAgentImg.width = 48
-headAgentImg.height = 48
+headAgentImg.width = 36
+headAgentImg.height = 36
 headAgentImg.loading = 'lazy'
+const headAgentInfo = el('div', 'support-head-agent-info')
 const headAgentName = el('span', '')
 const headAgentNote = el('small', '')
+headAgentInfo.appendChild(headAgentName)
+headAgentInfo.appendChild(headAgentNote)
+headAgent.appendChild(headAgentInfo)
 headAgent.appendChild(headAgentImg)
-headAgent.appendChild(headAgentName)
-headAgent.appendChild(headAgentNote)
 const closeBtn = el('button', 'support-close', '×')
 closeBtn.type = 'button'
 closeBtn.setAttribute('aria-label', 'Close support chat')
@@ -714,18 +723,26 @@ view.appendChild(verifyCard)
 view.appendChild(agentCard)
 view.appendChild(consentCard)
 view.appendChild(scanChipRow)
-view.appendChild(composer)
-view.appendChild(agentInputRow)
 view.appendChild(codeRow)
 view.appendChild(sendError)
 view.appendChild(closedNote)
 view.appendChild(rateNote)
 view.appendChild(downNote)
+// THE PINNED FOOT (owner order 2026-12-28 evening: users must NOT have
+// to scroll to the bottom to send a new message): BOTH composers — the
+// free-lane composer and the GURU agentInputRow — live OUTSIDE the
+// scroll body, pinned at the panel's bottom. The body scrolls ONLY the
+// conversation + its state cards.
+const foot = el('div', 'support-foot')
+foot.appendChild(composer)
+foot.appendChild(agentInputRow)
 view.appendChild(staleNote)
 body.appendChild(view)
 panel.appendChild(head)
 panel.appendChild(threadBar)
 panel.appendChild(body)
+panel.appendChild(foot)
+
 root.appendChild(rail)
 root.appendChild(panel)
 document.body.appendChild(root)
@@ -1041,15 +1058,15 @@ function syncHeadStatus() {
   syncHeadAgent()
 }
 
-// The ACTIVE AGENT chip (owner order 2026-12-28): the picked Guru —
-// Hazel for the anonymous free lane (her auto-responder owns that
-// composer), nothing while signed-in-unpicked.
+// The ACTIVE AGENT chip (owner orders 2026-12-28 → 2026-12-29 final:
+// the Guru's AVATAR AND DETAILS always ride the header, placed to the
+// LEFT of the closing × — NEVER a bare header, even signed-in-unpicked):
+// the picked Guru; the Resident Sage for the signed-in unpicked state
+// (presence, not selection — the rail's active class still marks only a
+// REAL pick); Hazel for the anonymous free lane (her auto-responder
+// owns that composer).
 function syncHeadAgent() {
-  const active: RailAgent | null = agentPicked ?? (!signedIn ? 'hazel' : null)
-  if (!active) {
-    headAgent.hidden = true
-    return
-  }
+  const active: RailAgent = agentPicked ?? (signedIn ? 'sage' : 'hazel')
   headAgentImg.src = GURU_AVATARS[active].src
   headAgentName.textContent = RAIL_LABELS[active].name
   headAgentNote.textContent = RAIL_LABELS[active].note
@@ -2469,5 +2486,8 @@ if (signedIn) {
   setTab('human')
 }
 syncHeadStatus()
+// syncHeadStatus chains syncHeadAgent — the Guru's avatar + details
+// ALWAYS ride the header now (owner order 2026-12-29), armed at boot
+// right here.
 
 export {}
