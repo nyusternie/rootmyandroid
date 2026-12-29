@@ -28,6 +28,7 @@ the bot.
 | our fork | `nyusternie/fdroiddata`, project ID **89251913** |
 | local checkout | `/Workspace/fdroiddata` (fdroidserver 2.4.4 on PATH as `fdroid`) |
 | auth | `glab` CLI, logged in as `nyusternie` (keyring); git over SSH |
+| **THE GATE** | **ALL fork pushes go through `tools/fdroid-submit/wrapper.mjs`** (owner order 2026-12-29, the !64791 incident law) — it refuses everything without an owner-signed GO record (HMAC, sha256-exact, same-session) and hard-bans the screenshots channel in code. There is NO sanctioned push path that bypasses the wrapper; a direct `git push`/`glab` MR POST is itself a violation. Tests: `tools/fdroid-submit/wrapper.test.mjs`, wired into root `pnpm check`. |
 
 ## The flow, in order — no step skipped
 
