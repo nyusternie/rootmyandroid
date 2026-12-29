@@ -896,13 +896,15 @@ html[data-theme='light'] {
   .support-rail-flash {
     @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
   }
-  /* MOBILE SIDEBAR (owner order 2026-12-29: "a better sidebar for mobile,
-     so it doesn't cover everything on the right side of the screen"):
-     under 640px the full-height right rail becomes a compact horizontal
-     dock pinned flush BOTTOM-right — the recorded mobile-first intent
-     (avatar-only circles; labels join at 640px), no wordmark, the unread
-     badge over its top edge, the safe-area inset respected (home
-     indicator). The drawer keeps its own fixed geometry
+  /* MOBILE SIDEBAR (owner orders 2026-12-29: "a better sidebar for mobile,
+     so it doesn't cover everything on the right side of the screen" +
+     "make the mobile version VERTICAL, not horizontal — and see if you can
+     still fit 'RMA Concierge' somewhere"): under 640px the full-height
+     right rail becomes a compact VERTICAL avatar column pinned flush
+     BOTTOM-right — avatar-only (labels join at 640px), the unread badge
+     over its top edge, the safe-area inset respected (home indicator),
+     and the CONCIERGE wordmark kept as a tiny upright stack under the
+     avatars. The drawer keeps its own fixed geometry
      (w-[min(24rem,100vw)] is already phone-safe) and still hides the
      dock while open (rail.hidden). Desktop >= 640px is untouched. */
   @media (max-width: 639.98px) {
@@ -910,7 +912,7 @@ html[data-theme='light'] {
       @apply top-auto bottom-0;
     }
     .support-rail {
-      @apply h-auto w-auto flex-row gap-[0.6rem] rounded-l-none rounded-tl-[0.9rem] border-r-0 border-b-0 pt-[0.55rem] pl-[0.6rem] pr-[0.35rem] pb-[calc(0.55rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)];
+      @apply h-auto w-auto flex-col gap-[0.6rem] rounded-l-none rounded-tl-[0.9rem] border-r-0 border-b-0 pt-[0.55rem] pl-[0.4rem] pr-[0.35rem] pb-[calc(0.55rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.5)];
     }
     .support-rail .support-badge {
       @apply top-[-0.35rem];
@@ -918,9 +920,11 @@ html[data-theme='light'] {
     .support-rail-btn {
       @apply w-auto;
     }
-    .support-rail-label,
-    .support-rail-brand {
+    .support-rail-label {
       @apply hidden;
+    }
+    .support-rail-brand {
+      @apply mt-[0.1rem] mb-0 text-[0.5rem] tracking-[0.12em];
     }
   }
   /* [The .support-toggle/.support-pill rules are RETIRED with their DOM
