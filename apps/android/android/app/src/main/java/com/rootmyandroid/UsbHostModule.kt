@@ -40,8 +40,6 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
-import android.hardware.usb.UsbPort
-import android.hardware.usb.UsbPortStatus
 import android.util.Base64
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -98,43 +96,49 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
 
   // ---------- device enumeration ----------
 
-  /**
-   * List every attached USB device with its interface map. The JS layer
-   * matches interfaces by class/subclass/protocol; this returns the raw
-   * inventory so the matching logic (and its tests) live in JS.
-   */
   /** The USB-C port role, live — the phone-to-phone link's host role is
    *  negotiated PER PLUG (two dual-role phones both preferring the device
-   * role: the negotiation lands host only on some plugs — measured live
-   * 2026-12-29: some plugs host + full auth, others produce zero link
+   *  role: the negotiation lands host only on some plugs — measured live
+   *  2026-12-29: some plugs host + full auth, others produce zero link
    *  events). This gives the JS the one fact the user cannot see: is THIS
-   *  phone currently hosting? (UsbManager.getPorts is public API since
-   *  SDK 28; the status roles are the framework's own constants.) */
+   *  phone currently hosting?
+   *
+   *  READ VIA REFLECTION: UsbPort/UsbPortStatus/getPorts are not on the
+   *  public compile classpath (unresolved in the fdroid flavor compile,
+   *  CI run 52469894072) but exist on every USB-C device's runtime
+   *  (API 28+). Any miss (pre-28 device, OEM variant, hidden-API
+   *  restrictions) lands in the catch and resolves null — the JS
+   *  renders 'unknown' and nothing breaks. */
   @ReactMethod
   fun getPortStatus(promise: Promise) {
     try {
-      val port: UsbPort? = manager.ports.firstOrNull()
+      val ports = manager.javaClass.getMethod("getPorts").invoke(manager) as? List<*>
+      val port = ports?.firstOrNull()
       if (port == null) { promise.resolve(null); return }
-      val s: UsbPortStatus = port.status
-      val dataRole = when (s.dataRole) {
-        UsbPortStatus.DATA_ROLE_HOST -> "host"
-        UsbPortStatus.DATA_ROLE_DEVICE -> "device"
-        else -> "none"
-      }
-      val powerRole = when (s.powerRole) {
-        UsbPortStatus.POWER_ROLE_SOURCE -> "source"
-        UsbPortStatus.POWER_ROLE_SINK -> "sink"
-        else -> "none"
-      }
+      val status = port.javaClass.getMethod("getStatus").invoke(port)
+      val sClass = status.javaClass
+      val connected = sClass.getMethod("isConnected").invoke(status) as Boolean
+      val dataRoleInt = sClass.getMethod("getDataRole").invoke(status) as Int
+      val powerRoleInt = sClass.getMethod("getPowerRole").invoke(status) as Int
+      val dataHost = sClass.getField("DATA_ROLE_HOST").get(null) as Int
+      val dataDevice = sClass.getField("DATA_ROLE_DEVICE").get(null) as Int
+      val powerSource = sClass.getField("POWER_ROLE_SOURCE").get(null) as Int
+      val powerSink = sClass.getField("POWER_ROLE_SINK").get(null) as Int
       val o = JSONObject()
-        .put("connected", s.isConnected)
-        .put("dataRole", dataRole)
-        .put("powerRole", powerRole)
+        .put("connected", connected)
+        .put("dataRole", if (dataRoleInt == dataHost) "host" else if (dataRoleInt == dataDevice) "device" else "none")
+        .put("powerRole", if (powerRoleInt == powerSource) "source" else if (powerRoleInt == powerSink) "sink" else "none")
       promise.resolve(o.toString())
     } catch (e: Exception) {
       promise.resolve(null)
     }
   }
+
+  /**
+   * List every attached USB device with its interface map. The JS layer
+   * matches interfaces by class/subclass/protocol; this returns the raw
+   * inventory so the matching logic (and its tests) live in JS.
+   */
 
   @ReactMethod
   fun listDevices(promise: Promise) {
