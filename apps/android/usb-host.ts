@@ -541,9 +541,13 @@ export class FastbootClient {
   }
 
   /** Read response frames until OKAY/FAIL. INFO lines accumulate into the
-   *  returned list. A FAIL yields { error } — the caller decides whether
-   *  that is fatal (getvar on an unknown var FAILs by protocol). */
-  private async readUntilDone(timeoutMs?: number): Promise<{ ok: boolean; infos: string[]; error?: string }> {
+   *  returned list; the OKAY frame's OWN payload is captured too — Pixel
+   * bootloaders answer getvar with the value riding the OKAY frame itself
+   * (fastboot_okay(value), the live 2026-12-29 receipts: six getvars, six
+   * bare-OKAY answers, every panel field 'unknown' while the values sat in
+   * the discarded payload). A FAIL yields { error } — the caller decides
+   * whether that is fatal (getvar on an unknown var FAILs by protocol). */
+  private async readUntilDone(timeoutMs?: number): Promise<{ ok: boolean; infos: string[]; okay?: string; error?: string }> {
     const deadline = Date.now() + (timeoutMs ?? this.readTimeoutMs);
     const infos: string[] = [];
     for (;;) {
@@ -557,7 +561,7 @@ export class FastbootClient {
       if (tag === 'INFO') {
         infos.push(payload);
       } else if (tag === 'OKAY') {
-        return { ok: true, infos };
+        return { ok: true, infos, okay: payload.trim() };
       } else if (tag === 'FAIL') {
         return { ok: false, infos, error: payload.trim() || 'fastboot FAIL' };
       }
@@ -566,17 +570,25 @@ export class FastbootClient {
   }
 
   /** One getvar: getvar:<name> → the INFO payload "name: value" (or
-   *  FAIL for unknown vars — returned as undefined). */
+   *  FAIL for unknown vars — returned as undefined). Pixel bootloaders
+   *  also answer with the value riding the OKAY frame's own payload —
+   *  both shapes are read. */
   async getvar(name: string): Promise<string | undefined> {
     usbTrace('fb', 'getvar', name);
     await this.send(`getvar:${name}`);
     const result = await this.readUntilDone();
-    usbTrace('fb', 'getvar', name, '→', result.ok ? 'OKAY' : `FAIL(${result.error})`, result.infos.length ? 'info' : '');
+    usbTrace('fb', 'getvar', name, '→', result.ok ? 'OKAY' : `FAIL(${result.error})`, JSON.stringify({ infos: result.infos, okay: result.okay }));
     for (const line of result.infos) {
       const m = /^\s*([A-Za-z0-9_.-]+):\s*(.*)$/.exec(line);
       if (m && m[1] === name) return m[2];
     }
     if (result.ok) {
+      // The OKAY-payload shape (Pixel bootloaders): either the bare value
+      // or a 'name: value' line riding the OKAY frame.
+      const okay = result.okay ?? '';
+      const named = /^\s*([A-Za-z0-9_.-]+):\s*(.*)$/.exec(okay);
+      if (named && named[1] === name) return named[2];
+      if (okay) return okay.replace(/\s+/g, ' ').trim() || undefined;
       // A value split across INFO frames: join + collapse the frame
       // boundaries into one readable string (the frames each end with
       // their own spacing).

@@ -175,6 +175,26 @@ describe('fastboot getvar framing', () => {
     // did not send.
     expect(value).toBe('(Recovery) is yes');
   });
+
+  it('THE PIXEL SHAPE: reads the value riding the OKAY frame itself (bare payload)', async () => {
+    // Pixel bootloaders answer getvar with fastboot_okay(value) — the
+    // value rides the OKAY frame's own payload (live 2026-12-29: six
+    // getvars, six bare-OKAY answers, every panel field 'unknown'
+    // because the old parser discarded the payload).
+    installNative([makeDevice(9, 0x03)], {
+      in: [b64Frame('OKAYblueline')],
+    });
+    const client = await connectFastboot();
+    await expect(client!.getvar('product')).resolves.toBe('blueline');
+  });
+
+  it('THE PIXEL SHAPE (named): reads a "name: value" line riding the OKAY frame', async () => {
+    installNative([makeDevice(9, 0x03)], {
+      in: [b64Frame('OKAYproduct: blueline')],
+    });
+    const client = await connectFastboot();
+    await expect(client!.getvar('product')).resolves.toBe('blueline');
+  });
 });
 
 describe('the preflight suite', () => {
