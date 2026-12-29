@@ -155,8 +155,10 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
     setError(null);
     Promise.resolve()
       .then(async () => {
+        console.log('[usb] reboot: re-connecting for the reboot shell');
         const adb = await connectAdb(adbTarget);
         await adbShellText(adb, 'reboot bootloader');
+        console.log('[usb] reboot: shell returned (unexpected — the reboot usually kills the transport first)');
       })
       .catch(() => {
         // The target rebooting kills the adb transport mid-command —

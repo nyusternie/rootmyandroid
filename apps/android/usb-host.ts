@@ -237,6 +237,15 @@ export async function ensurePermission(target: UsbTarget): Promise<boolean> {
  *  in the library (AdbPacketSerializeStream on write; header parse on
  *  read) — exactly the web adapter's split, byte for byte. */
 class RnUsbAdbConnection {
+  /** Monotonic claim epoch: the release MUST be bound to the session that
+   *  claimed, never the raw device id — the same phone re-attaches with
+   *  the SAME id, and a prior session's delayed cleanup RELEASED the
+   *  new session's claim from under it (live 2026-12-29 receipts:
+   *  session 1 detached, session 2 claimed at 02:37:12, session 1's
+   *  dispose fired its release at 02:37:53 → every later bulk died
+   *  'claim first' and the identity panel went dead to its buttons). */
+  private static claimEpoch = 0;
+  private readonly epoch: number;
   private readonly duplex: DuplexStreamFactory<AdbPacketData, Uint8Array | Consumable<Uint8Array>>;
   private readonly readable_: ReadableStream<AdbPacketData>;
   private readonly writable_: ReturnType<RnUsbAdbConnection['buildWritable']>;
@@ -252,9 +261,14 @@ class RnUsbAdbConnection {
   private waitLogged = false;
 
   constructor(private readonly deviceId: number, private readonly inEndpoint: number, private readonly outEndpoint: number, private readonly outMaxPacketSize: number) {
+    this.epoch = ++RnUsbAdbConnection.claimEpoch;
     this.duplex = new DuplexStreamFactory({
       close: async () => {
-        await UsbHostModule()?.release(this.deviceId);
+        // Bound to THIS session: a newer claim on the same device id must
+        // survive an older session's cleanup (the epoch guard).
+        if (this.epoch === RnUsbAdbConnection.claimEpoch) {
+          await UsbHostModule()?.release(this.deviceId);
+        }
       },
       dispose: () => {
         detachSubscription?.remove();
@@ -554,8 +568,10 @@ export class FastbootClient {
   /** One getvar: getvar:<name> → the INFO payload "name: value" (or
    *  FAIL for unknown vars — returned as undefined). */
   async getvar(name: string): Promise<string | undefined> {
+    usbTrace('fb', 'getvar', name);
     await this.send(`getvar:${name}`);
     const result = await this.readUntilDone();
+    usbTrace('fb', 'getvar', name, '→', result.ok ? 'OKAY' : `FAIL(${result.error})`, result.infos.length ? 'info' : '');
     for (const line of result.infos) {
       const m = /^\s*([A-Za-z0-9_.-]+):\s*(.*)$/.exec(line);
       if (m && m[1] === name) return m[2];
@@ -594,9 +610,11 @@ export class FastbootClient {
  *  after `adb reboot bootloader` — the device re-enumerates. */
 export async function connectFastboot(): Promise<FastbootClient | null> {
   const target = await findUsbTarget(FASTBOOT_INTERFACE);
-  if (!target) return null;
-  if (!(await ensurePermission(target))) return null;
+  if (!target) { usbTrace('fb', 'no fastboot-interface device found'); return null; }
+  if (!(await ensurePermission(target))) { usbTrace('fb', 'permission denied'); return null; }
+  usbTrace('fb', 'claim', target.device.id);
   await UsbHostModule()?.claimInterface(target.device.id, target.iface.id);
+  usbTrace('fb', 'claimed — connected');
   return new FastbootClient(target);
 }
 
