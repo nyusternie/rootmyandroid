@@ -265,6 +265,13 @@ export function DeviceHubScreen({
           desc={t('hub_scan_desc')}
           onPress={() => openTab('scan')}
         />
+        {/* The two-device flow entry (owner order 2026-12-29: moved to the
+            END of the hub's selection list). */}
+        <ToolRow
+          name={t('hub_rootdevice_name')}
+          desc={t('hub_rootdevice_desc')}
+          onPress={() => onOpen('rootdevice')}
+        />
       </Panel>
       {/* The switch confirm (owner ruling 2026-11-29: never Alert.alert —
           custom UI). Pair-first honesty in the copy: nothing changes on

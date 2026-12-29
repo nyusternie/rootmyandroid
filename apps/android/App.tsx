@@ -205,6 +205,7 @@ import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
+import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
@@ -678,8 +679,11 @@ function App() {
           {/* Owner ruling 2026-11-13: the header shows the brand mark.
               Owner order 2026-12-27: the WINGED vector is PURGED — only
               the Superman-cape render is acceptable, ever (the same
-              brand-mark.png the web header/footer carry). */}
-          <Image source={brandMark} style={{ width: 36, height: 36 }} />
+              brand-mark.png the web header/footer carry).
+              Owner order 2026-12-29: AS BIG AS the header container
+              supports — 48×48, the M3 large-top-bar emphasis class; the
+              band (pt-5/pb-3) and the 40px control cluster absorb it. */}
+          <Image source={brandMark} style={{ width: 48, height: 48 }} />
           {/* Owner rulings 2026-11-13: the Guru⚡ chip sits top-right (left
               of the profile button); the QR scanner button sits DIRECTLY
               left of the profile button; the profile button loses its
@@ -758,6 +762,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'rootdevice' && (
+            <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'cleanup' && (
             <CleanupScreen onBack={() => setDeviceScreen('hub')} />

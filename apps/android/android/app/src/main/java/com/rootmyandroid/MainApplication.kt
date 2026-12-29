@@ -28,6 +28,7 @@ class MainApplication : Application(), ReactApplication {
           add(TelemetryPackage())
           add(PrivacyPackage())
           add(RootzdLanePackage())
+          add(UsbHostPackage())
         },
     )
   }

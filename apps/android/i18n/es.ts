@@ -801,7 +801,7 @@ export const es: typeof en = {
   tab_concierge: 'Conserjería',
   concierge_status_anonymous: 'No hace falta iniciar sesión',
   concierge_status_signed_in: 'Sesión iniciada — los Gurus cobran a tu cuenta',
-  concierge_status_balance: 'Energía GURU⚡ {balance}',
+  concierge_status_balance: 'Energía GURU ⚡ {balance}',
   concierge_status_closed_suffix: ' · cerrado',
   concierge_threads: 'Conversaciones',
   concierge_thread_new: 'Nueva conversación',
@@ -920,4 +920,62 @@ export const es: typeof en = {
   statement_load_failed: 'No se pudo cargar el historial. Revisa tu conexión e inténtalo de nuevo.',
   statement_retry: 'Reintentar',
   statement_a11y_close: 'Cerrar el historial de GURU',
+
+  // ── RootDeviceScreen: el flujo de dos teléfonos, Fase A (solo
+  //    lectura: conectar, identidad, estado del bootloader) ───────────
+  rootdevice_title: 'Rootear otro teléfono',
+  rootdevice_intro:
+    'Usa este teléfono como anfitrión USB para guiar un segundo teléfono. Conéctalo con un cable USB-C DE DATOS, activa la depuración USB en él y sigue los pasos. Esta fase solo lee datos del teléfono — no se modifica nada en ninguno de los dos.',
+  rootdevice_unavailable_title: 'No disponible en esta versión',
+  rootdevice_unavailable_body:
+    'El motor de anfitrión USB no está disponible en esta versión. Actualiza la app e inténtalo de nuevo.',
+  rootdevice_connect_title: 'Conecta el segundo teléfono',
+  rootdevice_connect_body:
+    'Conecta el otro teléfono a este con un cable USB-C de datos y toca Conectar. Si no aparece nada, verifica que el cable transfiera datos — los cables de solo carga no sirven.',
+  rootdevice_connect_button: 'Conectar',
+  rootdevice_connecting_title: 'Conectando',
+  rootdevice_connecting_body:
+    'Mira el OTRO teléfono: muestra un aviso “Permitir depuración USB” mientras nos conectamos. Toca Permitir en ese teléfono.',
+  rootdevice_working: 'Trabajando…',
+  rootdevice_error_notarget:
+    'No se encontró ningún teléfono Android en el cable USB. Verifica que el cable sea de datos y que la depuración USB esté activada en el otro teléfono.',
+  rootdevice_role_host: 'Cable conectado — este teléfono actúa como anfitrión. Listo para conectar.',
+  rootdevice_role_device: 'Cable conectado, pero este teléfono quedó en modo DISPOSITIVO. Desconecta y vuelve a conectar ambos extremos — el rol de anfitrión se negocia en cada conexión.',
+  rootdevice_role_nolink: 'Sin enlace USB. Si el cable está conectado, desconecta y vuelve a conectar ambos extremos.',
+  rootdevice_error_role: 'El rol de anfitrión quedó mal en esta conexión. Desconecta y vuelve a conectar ambos extremos y toca Conectar de nuevo.',
+  rootdevice_error_permission:
+    'No se concedió el permiso USB. Hay que aceptar el diálogo del sistema para comunicarse con el otro teléfono.',
+  rootdevice_error_detached:
+    'El otro teléfono se desconectó. Vuelve a conectarlo e inténtalo de nuevo.',
+  rootdevice_error_auth: 'No se pudo conectar: {detail}',
+  rootdevice_error_unknown: 'error desconocido',
+  rootdevice_error_fastboot_notfound:
+    'No se encontró ningún teléfono en modo bootloader. Asegúrate de que el otro teléfono muestre su pantalla de bootloader e inténtalo de nuevo.',
+  rootdevice_error_fastboot: 'Falló la conexión con el bootloader: {detail}',
+  rootdevice_identity_title: 'Identidad del teléfono',
+  rootdevice_id_model: 'Modelo',
+  rootdevice_id_codename: 'Nombre en clave',
+  rootdevice_id_manufacturer: 'Fabricante',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: 'Compilación',
+  rootdevice_bootloader_button: 'Verificar estado del bootloader',
+  rootdevice_reboot_sheet_title: 'Reiniciar al bootloader',
+  rootdevice_reboot_sheet_body:
+    'El otro teléfono se reiniciará ahora en su bootloader. Esto no cambia nada en él — el bootloader se cierra con su botón de encendido. ¿Continuar?',
+  rootdevice_reboot_sheet_confirm: 'Reiniciarlo',
+  rootdevice_bootwait_title: 'Esperando el bootloader',
+  rootdevice_bootwait_body:
+    'El otro teléfono se está reiniciando. Cuando aparezca su pantalla de bootloader, toca el botón de abajo — el teléfono aparecerá como un dispositivo USB nuevo y pedirá permiso una vez más.',
+  rootdevice_bootwait_button: 'Ya muestra el bootloader',
+  rootdevice_start_over: 'Empezar de nuevo',
+  rootdevice_preflight_title: 'Datos del bootloader',
+  rootdevice_fb_product: 'Producto',
+  rootdevice_fb_unlocked: 'Desbloqueado',
+  rootdevice_fb_secure: 'Estado de seguridad',
+  rootdevice_fb_bootloader: 'Bootloader',
+  rootdevice_fb_serial: 'Número de serie',
+  rootdevice_preflight_note:
+    'Estos datos son verificaciones de solo lectura del bootloader. No se envió nada al teléfono.',
+  hub_rootdevice_name: 'Rootear otro teléfono',
+  hub_rootdevice_desc: 'Guía un segundo teléfono desde este',
 };

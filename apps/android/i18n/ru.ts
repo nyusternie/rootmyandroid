@@ -760,7 +760,7 @@ export const ru: typeof en = {
   tab_concierge: 'Консьерж',
   concierge_status_anonymous: 'Вход не нужен',
   concierge_status_signed_in: 'Вы вошли — Гуру списывают с вашего счёта',
-  concierge_status_balance: 'Энергия GURU⚡ {balance}',
+  concierge_status_balance: 'Энергия GURU ⚡ {balance}',
   concierge_status_closed_suffix: ' · закрыт',
   concierge_threads: 'Диалоги',
   concierge_thread_new: 'Новый диалог',
@@ -879,4 +879,62 @@ export const ru: typeof en = {
   statement_load_failed: 'Не удалось загрузить историю. Проверьте соединение и попробуйте ещё раз.',
   statement_retry: 'Повторить',
   statement_a11y_close: 'Закрыть историю GURU',
+
+  // ── RootDeviceScreen: сценарий двух телефонов, фаза A (только чтение) ─
+  rootdevice_title: 'Рутировать другой телефон',
+  rootdevice_intro:
+    'Используйте этот телефон как USB-хост, чтобы провести второй телефон. Подключите его кабелем USB-C для ПЕРЕДАЧИ ДАННЫХ, включите на нём отладку по USB и следуйте шагам. Эта фаза только читает данные устройства — на обоих телефонах ничего не меняется.',
+  rootdevice_unavailable_title: 'Недоступно в этой сборке',
+  rootdevice_unavailable_body:
+    'Механизм USB-хоста недоступен в этой сборке. Обновите приложение и попробуйте снова.',
+  rootdevice_connect_title: 'Подключите второй телефон',
+  rootdevice_connect_body:
+    'Соедините другой телефон с этим кабелем USB-C для данных и нажмите «Подключить». Если ничего не произошло, проверьте, что кабель передаёт данные — зарядные кабели не подходят.',
+  rootdevice_connect_button: 'Подключить',
+  rootdevice_connecting_title: 'Подключение',
+  rootdevice_connecting_body:
+    'Посмотрите на ДРУГОЙ телефон: во время подключения он покажет запрос «Разрешить отладку по USB». Нажмите «Разрешить» на нём.',
+  rootdevice_working: 'Выполняется…',
+  rootdevice_error_notarget:
+    'Телефон Android не найден на USB-кабеле. Проверьте, что кабель передаёт данные и что на другом телефоне включена отладка по USB.',
+  rootdevice_role_host: 'Кабель подключён — этот телефон является хостом. Готово к подключению.',
+  rootdevice_role_device: 'Кабель подключён, но этот телефон оказался в режиме УСТРОЙСТВА. Отсоедините и снова подсоедините оба конца — роль хоста определяется при каждом подключении.',
+  rootdevice_role_nolink: 'Нет USB-соединения. Если кабель подключён, отсоедините и снова подсоедините оба конца.',
+  rootdevice_error_role: 'При этом подключении роль хоста определилась неверно. Отсоедините и снова подсоедините оба конца, затем снова нажмите «Подключить».',
+  rootdevice_error_permission:
+    'Разрешение USB не выдано. Чтобы общаться с другим телефоном, нужно принять системный диалог.',
+  rootdevice_error_detached:
+    'Другой телефон отключился. Подключите его снова и попробуйте ещё раз.',
+  rootdevice_error_auth: 'Не удалось подключиться: {detail}',
+  rootdevice_error_unknown: 'неизвестная ошибка',
+  rootdevice_error_fastboot_notfound:
+    'Телефон в режиме загрузчика не найден. Убедитесь, что на другом телефоне показан экран загрузчика, и попробуйте снова.',
+  rootdevice_error_fastboot: 'Не удалось подключиться к загрузчику: {detail}',
+  rootdevice_identity_title: 'Идентификация устройства',
+  rootdevice_id_model: 'Модель',
+  rootdevice_id_codename: 'Кодовое имя',
+  rootdevice_id_manufacturer: 'Производитель',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: 'Сборка',
+  rootdevice_bootloader_button: 'Проверить состояние загрузчика',
+  rootdevice_reboot_sheet_title: 'Перезагрузка в загрузчик',
+  rootdevice_reboot_sheet_body:
+    'Другой телефон сейчас перезагрузится в свой загрузчик. Это ничего в нём не меняет — из загрузчика можно выйти кнопкой питания. Продолжить?',
+  rootdevice_reboot_sheet_confirm: 'Перезагрузить',
+  rootdevice_bootwait_title: 'Ожидание загрузчика',
+  rootdevice_bootwait_body:
+    'Другой телефон перезагружается. Когда появится экран загрузчика, нажмите кнопку ниже — телефон определится как новое USB-устройство и ещё раз запросит разрешение.',
+  rootdevice_bootwait_button: 'Экран загрузчика показан',
+  rootdevice_start_over: 'Начать заново',
+  rootdevice_preflight_title: 'Данные загрузчика',
+  rootdevice_fb_product: 'Продукт',
+  rootdevice_fb_unlocked: 'Разблокирован',
+  rootdevice_fb_secure: 'Состояние защиты',
+  rootdevice_fb_bootloader: 'Загрузчик',
+  rootdevice_fb_serial: 'Серийный номер',
+  rootdevice_preflight_note:
+    'Эти данные — проверки загрузчика только на чтение. На телефон ничего не отправлялось.',
+  hub_rootdevice_name: 'Рутировать другой телефон',
+  hub_rootdevice_desc: 'Ведите второй телефон с этого',
+
 };

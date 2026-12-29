@@ -8,7 +8,10 @@ module.exports = {
   },
   // jsxImportSource: 'nativewind' pulls react-native-css-interop into the
   // JSX runtime; it ships raw JSX (doctor.native.js) and must be transformed.
+  // @yume-chan ships ESM-only (main: esm/index.js — verified against the
+  // installed package.json files); babel must transform it for jest the
+  // same way metro already does for the app bundle.
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|nativewind|react-native-css-interop)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|nativewind|react-native-css-interop|@yume-chan)/)',
   ],
 };

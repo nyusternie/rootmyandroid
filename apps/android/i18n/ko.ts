@@ -759,7 +759,7 @@ export const ko: typeof en = {
   tab_concierge: '컨시어지',
   concierge_status_anonymous: '로그인 불필요',
   concierge_status_signed_in: '로그인됨 — Guru들이 회원님 계정에서 결제합니다',
-  concierge_status_balance: 'GURU⚡ 에너지 {balance}',
+  concierge_status_balance: 'GURU ⚡ 에너지 {balance}',
   concierge_status_closed_suffix: ' · 종료됨',
   concierge_threads: '대화',
   concierge_thread_new: '새 대화',
@@ -877,4 +877,62 @@ export const ko: typeof en = {
   statement_load_failed: '내역을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   statement_retry: '다시 시도',
   statement_a11y_close: 'GURU 내역 닫기',
+
+  // ── RootDeviceScreen: 두 전화기 흐름, A 단계 (읽기 전용) ────────────
+  rootdevice_title: '다른 기기 루팅',
+  rootdevice_intro:
+    '이 전화를 USB 호스트로 사용해 두 번째 전화를 안내하세요. 데이터 전송용 USB-C 케이블로 연결하고, 그 전화에서 USB 디버깅을 켠 뒤 단계를 따르세요. 이 단계는 기기 정보만 읽습니다 — 두 전화 모두 아무것도 변경되지 않습니다.',
+  rootdevice_unavailable_title: '이 빌드에서 사용할 수 없음',
+  rootdevice_unavailable_body:
+    'USB 호스트 엔진이 이 빌드에 없습니다. 앱을 업데이트한 뒤 다시 시도하세요.',
+  rootdevice_connect_title: '두 번째 전화 연결',
+  rootdevice_connect_body:
+    '다른 전화를 데이터 전송용 USB-C 케이블로 이 전화에 연결한 뒤 연결을 누르세요. 아무것도 나타나지 않으면 케이블이 데이터를 전송하는지 확인하세요 — 충전 전용 케이블로는 안 됩니다.',
+  rootdevice_connect_button: '연결',
+  rootdevice_connecting_title: '연결 중',
+  rootdevice_connecting_body:
+    '다른 전화를 보세요: 연결되는 동안 「USB 디버깅 허용」 알림이 표시됩니다. 그 전화에서 허용을 누르세요.',
+  rootdevice_working: '처리 중…',
+  rootdevice_error_notarget:
+    'USB 케이블에서 Android 기기를 찾을 수 없습니다. 케이블이 데이터용인지, 다른 전화에서 USB 디버깅이 켜져 있는지 확인하세요.',
+  rootdevice_role_host: '케이블 연결됨 — 이 휴대폰이 호스트입니다. 연결할 준비가 되었습니다.',
+  rootdevice_role_device: '케이블이 연결되었지만 이 휴대폰이 기기 모드로 설정되었습니다. 양쪽 끝을 분리했다가 다시 연결하세요 — 호스트 역할은 연결할 때마다 결정됩니다.',
+  rootdevice_role_nolink: 'USB 연결이 없습니다. 케이블이 연결되어 있다면 양쪽 끝을 분리했다가 다시 연결하세요.',
+  rootdevice_error_role: '이번 연결에서 호스트 역할이 잘못 설정되었습니다. 양쪽 끝을 분리했다가 다시 연결한 후 연결을 다시 누르세요.',
+  rootdevice_error_permission:
+    'USB 권한이 승인되지 않았습니다. 다른 전화와 통신하려면 시스템 대화상자를 수락해야 합니다.',
+  rootdevice_error_detached:
+    '다른 전화 연결이 끊겼습니다. 다시 연결하고 다시 시도하세요.',
+  rootdevice_error_auth: '연결할 수 없습니다: {detail}',
+  rootdevice_error_unknown: '알 수 없는 오류',
+  rootdevice_error_fastboot_notfound:
+    '부트로더 모드의 기기를 찾을 수 없습니다. 다른 전화에 부트로더 화면이 표시되는지 확인하고 다시 시도하세요.',
+  rootdevice_error_fastboot: '부트로더 연결 실패: {detail}',
+  rootdevice_identity_title: '기기 정보',
+  rootdevice_id_model: '모델',
+  rootdevice_id_codename: '코드네임',
+  rootdevice_id_manufacturer: '제조사',
+  rootdevice_id_android: 'Android',
+  rootdevice_id_build: '빌드',
+  rootdevice_bootloader_button: '부트로더 상태 확인',
+  rootdevice_reboot_sheet_title: '부트로더로 재시작',
+  rootdevice_reboot_sheet_body:
+    '다른 전화가 지금 부트로더로 재시작됩니다. 이것은 아무것도 변경하지 않습니다 — 부트로더는 전원 버튼으로 빠져나올 수 있습니다. 계속할까요?',
+  rootdevice_reboot_sheet_confirm: '재시작',
+  rootdevice_bootwait_title: '부트로더 대기 중',
+  rootdevice_bootwait_body:
+    '다른 전화가 재시작되고 있습니다. 부트로더 화면이 나타나면 아래 버튼을 누르세요 — 전화가 새 USB 기기로 나타나고 권한을 한 번 더 요청합니다.',
+  rootdevice_bootwait_button: '부트로더 화면이 표시됨',
+  rootdevice_start_over: '처음부터',
+  rootdevice_preflight_title: '부트로더 정보',
+  rootdevice_fb_product: '제품',
+  rootdevice_fb_unlocked: '잠금 해제됨',
+  rootdevice_fb_secure: '보안 상태',
+  rootdevice_fb_bootloader: '부트로더',
+  rootdevice_fb_serial: '일련번호',
+  rootdevice_preflight_note:
+    '이 정보는 부트로더에 대한 읽기 전용 확인입니다. 전화로 아무것도 전송되지 않았습니다.',
+  hub_rootdevice_name: '다른 기기 루팅',
+  hub_rootdevice_desc: '이 전화에서 두 번째 전화 안내',
+
 };
