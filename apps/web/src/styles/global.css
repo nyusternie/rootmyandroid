@@ -449,6 +449,63 @@ html[data-theme='light'] {
   .brand svg {
     @apply block;
   }
+  /* CYBERPUNK 2077 HEADER BRAND (owner order 2026-12-29: the same
+     makeover as the footer): a compact dark HUD chip with yellow/cyan
+     corner ticks, the 48px brand mark under a neon glow, and the
+     uppercase glitch wordmark. The chip re-binds the light text token
+     locally so it stays readable in both page themes. */
+  .site-header .brand {
+    --color-ink: #eef6ef;
+    --cyber-yellow: #fcee0a;
+    --cyber-cyan: #00f0ff;
+    --cyber-magenta: #ff2a6d;
+    @apply relative flex items-center gap-[0.55rem] px-[0.65rem] py-[0.25rem] no-underline hover:no-underline;
+    color: var(--color-ink);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, #96d5a6 12%, transparent), transparent 55%),
+      color-mix(in srgb, #05070a 90%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 32%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.55rem) 0, 100% 0.55rem, 100% 100%, 0.55rem 100%, 0 calc(100% - 0.55rem));
+  }
+  .site-header .brand::before,
+  .site-header .brand::after {
+    content: '';
+    position: absolute;
+    width: 0.6rem;
+    height: 0.6rem;
+    pointer-events: none;
+  }
+  .site-header .brand::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid var(--cyber-yellow);
+    border-left: 2px solid var(--cyber-yellow);
+  }
+  .site-header .brand::after {
+    right: 0;
+    bottom: 0;
+    border-right: 2px solid var(--cyber-cyan);
+    border-bottom: 2px solid var(--cyber-cyan);
+  }
+  .site-header .brand img {
+    @apply h-[3rem] w-[3rem] shrink-0;
+    filter: drop-shadow(0 0 0.7rem color-mix(in srgb, var(--cyber-yellow) 45%, transparent)) drop-shadow(0 0 1.5rem color-mix(in srgb, var(--cyber-cyan) 25%, transparent));
+  }
+  .site-brand-name {
+    @apply text-[1.15rem] font-black uppercase leading-none tracking-[-0.03em] text-ink;
+    text-shadow:
+      0.02em 0 color-mix(in srgb, var(--cyber-cyan) 45%, transparent),
+      -0.02em 0 color-mix(in srgb, var(--cyber-magenta) 40%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .site-brand-name {
+      font-size: 2.2rem;
+    }
+  }
+  .site-header .brand:hover .site-brand-name {
+    color: var(--cyber-yellow);
+    text-shadow: 0 0 24px color-mix(in srgb, var(--cyber-yellow) 45%, transparent);
+  }
   .nav {
     @apply flex items-center gap-[1.25rem];
   }
