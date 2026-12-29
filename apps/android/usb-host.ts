@@ -31,8 +31,8 @@
    the ADB packet magic/checksum, and the USB address/mask logic all live
    on bit operations by protocol definition. */
 
-import { Adb, AdbDaemonTransport, AdbPacketHeader, AdbPacketSerializeStream, toLocalUint8Array } from '@yume-chan/adb';
-import type { AdbCredentialStore, AdbDaemonConnection, AdbDaemonDevice, AdbPacketData, AdbPrivateKey } from '@yume-chan/adb';
+import { Adb, AdbAuthType, AdbCommand, AdbDaemonTransport, AdbPacketHeader, AdbPacketSerializeStream, AdbPublicKeyAuthenticator, toLocalUint8Array } from '@yume-chan/adb';
+import type { AdbAuthenticator, AdbCredentialStore, AdbDaemonConnection, AdbDaemonDevice, AdbPacketData, AdbPrivateKey } from '@yume-chan/adb';
 import { Consumable, DuplexStreamFactory, MaybeConsumable, ReadableStream, pipeFrom } from '@yume-chan/stream-extra';
 import { EmptyUint8Array, Uint8ArrayExactReadable } from '@yume-chan/struct';
 import { DeviceEventEmitter, NativeModules } from 'react-native';
@@ -65,6 +65,7 @@ export type UsbHostModuleShape = {
   release(deviceId: number): Promise<boolean>;
   adbGenerateKey(): Promise<string>;
   adbIterateKeys(): Promise<string[]>;
+  adbSignToken(tokenB64: string): Promise<string>;
   startWatching(): Promise<boolean>;
 };
 
@@ -312,16 +313,57 @@ class NativeCredentialStore implements AdbCredentialStore {
   }
 }
 
+/**
+ * The library's AdbSignatureAuthenticator with ONE surgical change: the
+ * 2048-bit RSA modexp runs in java.security (AdbCrypto via adbSignToken,
+ * milliseconds) instead of the library's pure-JS BigInt rsaSign — which
+ * on Hermes exceeded the 10s USB read timeout and killed the auth
+ * exchange before the signature ever computed (2026-12-29, paid for live:
+ * the Pixel 3's adbd logged token-sent, 10.4s of silence, transport
+ * shutdown — no prompt, "Connection closed unexpectedly" on our side).
+ * The protocol shape is mirrored exactly: one AUTH SIGNATURE per stored
+ * key, return on any non-TOKEN packet.
+ */
+export const NativeSignatureAuthenticator: AdbAuthenticator = async function* (
+  credentialStore: AdbCredentialStore,
+  getNextRequest: () => Promise<AdbPacketData>,
+): AsyncIterable<AdbPacketData> {
+  // One signature attempt per stored key — the library's cadence; the key
+  // bytes stay in the native store (adbSignToken reads them).
+  for await (const key of credentialStore.iterateKeys()) {
+    void key;
+    const packet = await getNextRequest();
+    if (packet.arg0 !== AdbAuthType.Token) {
+      return;
+    }
+    const mod = UsbHostModule();
+    if (!mod?.adbSignToken) {
+      throw new Error('the native ADB signature bridge (adbSignToken) is unavailable in this build');
+    }
+    const signature = base64Decode(await mod.adbSignToken(base64Encode(packet.payload)));
+    yield { command: AdbCommand.Auth, arg0: AdbAuthType.Signature, arg1: 0, payload: signature } as AdbPacketData;
+  }
+};
+
 /** Connect + authenticate to the target in OS mode. The target shows its
  *  RSA "Allow USB debugging" prompt while this runs — the UI explains it
  *  before calling. Resolves the live Adb instance. */
 export async function connectAdb(target: UsbTarget): Promise<Adb> {
   const device = new RnUsbAdbDevice(target);
   const connection = await device.connect();
+  // Pre-warm the RSA key OUTSIDE the auth window: the 1-3s Kotlin keygen
+  // used to fire inside the exchange (AdbPublicKeyAuthenticator generates
+  // when the store is empty), stacking on the signature time against the
+  // 10s USB read timeout. Paid for live on the Pixel 3 (2026-12-29).
+  await UsbHostModule()?.adbGenerateKey();
   const transport = await AdbDaemonTransport.authenticate({
     serial: device.serial,
     connection,
     credentialStore: new NativeCredentialStore(),
+    // The native-signing signature authenticator (see below) + the
+    // library's public-key authenticator unchanged (its DER parse is
+    // BigInt-cheap; only the modexp was the Hermes killer).
+    authenticators: [NativeSignatureAuthenticator, AdbPublicKeyAuthenticator],
   });
   return new Adb(transport);
 }

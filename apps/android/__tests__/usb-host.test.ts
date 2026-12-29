@@ -11,10 +11,14 @@
    protocol byte values; the bit ops are the assertions. */
 import { NativeModules } from 'react-native';
 
+import { AdbAuthType, AdbCommand } from '@yume-chan/adb';
+import type { AdbCredentialStore, AdbPacketData, AdbPrivateKey } from '@yume-chan/adb';
+
 import {
   ADB_INTERFACE,
   FASTBOOT_INTERFACE,
   FastbootClient,
+  NativeSignatureAuthenticator,
   base64Decode,
   base64Encode,
   connectFastboot,
@@ -66,6 +70,7 @@ function installNative(devices: UsbDeviceInfo[], script: BulkScript = {}, opts: 
     release: async () => true,
     adbGenerateKey: async () => 'AAECAw==',
     adbIterateKeys: async () => ['AAECAw=='],
+    adbSignToken: async (tokenB64: string) => tokenB64,
     startWatching: async () => true,
   } as never;
   return { sent };
@@ -212,6 +217,66 @@ describe('the preflight suite', () => {
     await expect(client.getvar('product')).resolves.toBeUndefined();
   });
 });
+
+describe('the native-signing ADB authenticator (the Hermes 10s-stall fix)', () => {
+  const tokenPacket: AdbPacketData = {
+    command: AdbCommand.Auth,
+    arg0: AdbAuthType.Token,
+    arg1: 0,
+    payload: new Uint8Array(20).map((_, i) => i + 1),
+  } as AdbPacketData;
+
+  const oneKeyStore = (): AdbCredentialStore => ({
+    async *iterateKeys(): AsyncIterable<AdbPrivateKey> {
+      yield { buffer: new Uint8Array(8) };
+    },
+    async generateKey(): Promise<AdbPrivateKey> {
+      return { buffer: new Uint8Array(8) };
+    },
+  });
+
+  it('yields AUTH SIGNATURE carrying the native signature bytes, command-for-command with the library flow', async () => {
+    installNative([]);
+    const sent: string[] = [];
+    NativeModules.UsbHostModule.adbSignToken = async (tokenB64: string) => {
+      sent.push(tokenB64);
+      return base64Encode(new Uint8Array(256).fill(0xab));
+    };
+    const gen = NativeSignatureAuthenticator(oneKeyStore(), async () => tokenPacket);
+    const out: AdbPacketData[] = [];
+    for await (const packet of gen) out.push(packet);
+
+    // Exactly one signature for the one stored key, and the native side
+    // received the 20-byte token over the base64 wire.
+    expect(out).toHaveLength(1);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toBe(base64Encode(tokenPacket.payload));
+    expect(out[0].command).toBe(AdbCommand.Auth);
+    expect(out[0].arg0).toBe(AdbAuthType.Signature);
+    expect(out[0].payload).toEqual(new Uint8Array(256).fill(0xab));
+  });
+
+  it('returns without yielding on any non-TOKEN packet (the library contract)', async () => {
+    installNative([]);
+    const gen = NativeSignatureAuthenticator(oneKeyStore(), async () => ({
+      ...tokenPacket,
+      arg0: AdbAuthType.Signature,
+    } as AdbPacketData));
+    const out: AdbPacketData[] = [];
+    for await (const packet of gen) out.push(packet);
+    expect(out).toHaveLength(0);
+  });
+
+  it('throws when the native bridge lacks adbSignToken (the unavailable-build guard)', async () => {
+    installNative([]);
+    delete (NativeModules.UsbHostModule as Record<string, unknown>).adbSignToken;
+    const gen = NativeSignatureAuthenticator(oneKeyStore(), async () => tokenPacket);
+    await expect(async () => {
+      for await (const _packet of gen) void _packet;
+    }).rejects.toThrow('adbSignToken');
+  });
+});
+
 
 /** Encode one fastboot frame (tag + payload) as the bridge's base64. */
 function b64Frame(tagAndPayload: string): string {

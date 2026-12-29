@@ -283,6 +283,32 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
     promise.resolve(arr)
   }
 
+  /**
+   * The ADB auth signature — the raw RSA private operation in
+   * java.security (AdbCrypto, milliseconds). REPLACES the library's
+   * pure-JS BigInt modexp on this path: on Hermes that exceeded the
+   * 10s USB read timeout and the connection died mid-auth (2026-12-29,
+   * paid for live on the Pixel 3 — the target's adbd logged the token
+   * sent, then 10.4s of silence, then the transport shutdown; no RSA
+   * prompt was ever shown).
+   */
+  @ReactMethod
+  fun adbSignToken(tokenB64: String, promise: Promise) {
+    try {
+      val prefs = ctx.getSharedPreferences("adb_usb_keys", Context.MODE_PRIVATE)
+      val pkcs8B64 = prefs.getString("adb_pkcs8", null)
+      if (pkcs8B64 == null) {
+        promise.reject("NO_KEY", "no stored ADB key - call adbGenerateKey first")
+        return
+      }
+      val token = Base64.decode(tokenB64, Base64.NO_WRAP)
+      val signature = AdbCrypto.signToken(Base64.decode(pkcs8B64, Base64.NO_WRAP), token)
+      promise.resolve(Base64.encodeToString(signature, Base64.NO_WRAP))
+    } catch (e: Exception) {
+      promise.reject("SIGN_FAILED", e.message ?: e.javaClass.simpleName)
+    }
+  }
+
   // ---------- hot-plug events ----------
 
   private var plugReceiver: BroadcastReceiver? = null
