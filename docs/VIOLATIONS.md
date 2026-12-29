@@ -940,3 +940,31 @@ red gate), with the dormant shots-20261229 branch ref WARNED and kept as
 evidence. The remaining prose of rule 13b (the wrapper + owner-held
 HMAC authorization) still awaits the owner's custody decision — prose
 without a machine is what made (x) possible.
+
+## (y) The banner well-pill vanished the rail title in dark mode — 2026-12-29 (owner-caught; a REPEAT of (w))
+
+**The act:** the "highlight the CONCIERGE banner" order was implemented
+as a dark well pill (bg-page/85 + rounded) behind the wordmark —
+shipped live without checking the dark-mode pairing. In dark mode the
+bar's ink (on-accent #00391c) is DARK and the pill (page #101510) is
+DARK: dark-on-dark — the banner disappeared on both desktop and
+mobile. The owner saw it live within minutes.
+
+**Why this is a repeat:** violation (w) exists for exactly this —
+"verify the COMPUTED rendered state... never by reading the utility
+class list," explicitly naming the theme pairing (dark + light) as a
+mandatory pre-push check. The pill was reasoned about in light-mode
+terms ("a dark well behind text") without once computing what bg-page
+resolves to in the theme the owner actually uses. The (w) gate was
+skipped, not missing.
+
+**The fix that shipped:** the pill fully REVERTED (the owner's order:
+remove the background immediately — text-color-only); the banner is
+"RMA " (on-accent) + "Concierge" (.support-rail-brand-word, the
+near-black page token — the one-word contrast; the light theme scoped
+to on-accent per its confirmed-good ruling). Divider position kept.
+
+**Gate reinforced:** (w) now reads with teeth for every accent-surface
+color change: compute the INK and its BACKDROP as a resolved pair in
+BOTH themes before push — a background introduced behind existing ink
+is a new pair, not a decoration. The repeat metric is the metric.
