@@ -741,6 +741,16 @@ order, footer column, downloads cards. New surfaces obey the same law.
   title.txt/short_description.txt/full_description.txt (Triple-T names
   rejected), changelogs/<versionCode>.txt, images/. PNGs carry no
   EXIF/ICC (strip). full_description = 4000 chars MAX (wc -m).
+- **phoneScreenshots live HERE too** — `fastlane/metadata/android/
+  <locale>/phoneScreenshots/`. This tree IS the delivery: `fdroid update`
+  copies it out of the build checkout at build time (fdroidserver
+  update.py `insert_localized_app_metadata`, `SCREENSHOT_DIRS`), and the
+  Play listing is uploaded by hand from the same files. **fdroiddata
+  never carries screenshots** (maintainer `linsui`, 2026-12-29, closing
+  MR !64791: "Don't add screenshots here."); its metadata dir is the
+  recipe only. `apps/android/metadata/com.rootmyandroid/en-US/
+  phoneScreenshots/` is a MIRROR — keep it byte-identical if you like,
+  but no store reads it, and shipping only there ships nothing.
 - Signing: our upload key only — AllowedAPKSigningKeys pin
   1c59c4331c9c8f1fc0e41578ef47ac404396ba7596f5a4c8e94528d4886bceca.
   With Play App Signing, Play re-signs — sideload/F-Droid and Play builds

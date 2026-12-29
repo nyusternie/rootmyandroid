@@ -9,9 +9,22 @@ the Play upload and the F-Droid merge, which are the release lane's to time.
 
 | where | reference |
 |---|---|
-| `apps/android/metadata/com.rootmyandroid/en-US/phoneScreenshots/` | commits **`068e737`** + **`7f56edf`** on `master` |
-| fdroiddata, screenshots-only MR | **!64791** — https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64791 |
+| `apps/android/metadata/com.rootmyandroid/en-US/phoneScreenshots/` | commits **`068e737`** + **`7f56edf`** on `master` — **a MIRROR, not the delivery** (see §1a) |
+| fdroiddata, screenshots-only MR | **!64791** — **CLOSED by `linsui`, "Don't add screenshots here."** — the wrong venue; do not repeat |
 | the capture tooling + the record | the media repo, `021668f` (+ `9e3d3cc` for the owner's balance ruling) |
+
+### 1a. CORRECTION — the delivery tree is `fastlane/`, not the mirror
+
+`fdroid update` reads the app repo's `fastlane/metadata/android/<locale>/
+phoneScreenshots/` out of the build checkout (fdroidserver `update.py`,
+`insert_localized_app_metadata` + `SCREENSHOT_DIRS`), and the Play listing is
+uploaded by hand from the same files. `apps/android/metadata/` is the recipe
+mirror (the `.yml` the F-Droid gate reads) — **no store reads its screenshots**.
+
+So the 10 finals still have to land in
+`fastlane/metadata/android/en-US/phoneScreenshots/`; until they do, the F-Droid
+page and any Play upload keep the previous set. fdroiddata carries the recipe
+only, and screenshots are never an MR.
 
 Ten PNGs: the 8 existing surfaces re-shot, plus `09-concierge.png` and
 `10-guru-history.png`. `07-tools-fdroid.png` is replaced in place (see §3.1).
@@ -96,13 +109,15 @@ unlocks nothing. It stays visible. Recorded in the media repo `AGENTS.md §8.5`.
 4. **`07`'s filename** (§3.1) and **`06b`'s existence** (§3.2) — both are reversible
    with one commit each.
 
-## 6. What is NOT done — the release lane's to time
+## 6. What is NOT done — and none of it is the media lane's to do
 
-- **The fdroiddata MR is open, not merged.** Maintainers merge it; our own merge
-  would be the bot's job for versions, never ours.
-- **The Play Console upload is manual.** There is no `supply`/fastlane publish in
-  this repo (checked: no Play upload step in any workflow) — the listing's
-  screenshots are uploaded by hand at the cut.
+- **The fastlane tree is not updated yet** (§1a) — that is the one outstanding
+  delivery, and it is the media lane's.
+- **The release cut, the tag and the version bump belong to the release lane.**
+  The media lane never tags, never bumps, never dispatches a release workflow, and
+  does not propose the cut as a next step (media repo `AGENTS.md` §8.15, owner
+  order 2026-12-29).
+- **The Play Console upload is manual** (no `supply` step in any workflow).
 - **No binary was rebuilt here** (standing rule: no builds on the workstation), and
   the capture build is the branch tip, not the tagged cut — §2 explains why that is
   equivalent for these frames.
