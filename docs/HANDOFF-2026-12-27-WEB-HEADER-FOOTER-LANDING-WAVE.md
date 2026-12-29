@@ -33,6 +33,11 @@ transcript; this doc is the compaction anchor.**
   /icon.svg itself (the transparent Superman-cape render — NOT the
   retired diamond-SU line-art), 22rem (the previous size, after the
   10rem first cut), opacity 0.1 (BLEND — the owner's watermark order).
+  **SUPERSEDED 2026-12-29: /icon.svg's embedded 128×128 PNG carries the
+  baked #0E0F13 tile (it read as a black box in light mode) — the footer
+  watermark now uses /brand-mark.png, the transparent RGBA cutout, and
+  the footer was redesigned in the Cyberpunk 2077 style; see
+  docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md.**
 - **/about is LIVE** (new zero-JS EN-only page): the Exodus Privacy
   AGPL attribution moved off the footer-bottom onto it (owner order
   item 2); the footer Legal column gains the About link (footerAbout

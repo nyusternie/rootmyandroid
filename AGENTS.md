@@ -398,6 +398,21 @@ hazel}.webp.
   min-[560px]:inline, the space riding INSIDE the span per the
   whitespace-collapse law; aria-label keeps the link named — the img
   is decorative). Desktop ≥ 560px renders both, unchanged.
+- **Cyberpunk 2077 footer + brand chips (owner order 2026-12-29):**
+  the footer is a self-contained dark neon console in BOTH themes —
+  `.site-footer` re-binds the M3 dark token ladder locally + the neon
+  trio (yellow #fcee0a / cyan #00f0ff / magenta #ff2a6d); the CTA band
+  is the mobile-harness.com bottom-band reference (full-bleed
+  hero-scan.webp cover, min-height 35rem, headline clamp(3rem,8.5vw,
+  6.5rem), the accent split on d.home.heroScanCta's ' — '); the footer
+  brand block and the header brand are HUD chips (clipped corners,
+  yellow/cyan corner ticks, uppercase glitch wordmark). The footer
+  watermark is `/brand-mark.png` (the transparent RGBA cutout), NEVER
+  `/icon.svg` (its embedded 128px PNG carries the baked #0E0F13 tile;
+  the favicon keeps that tile). Every existing footer link/social/
+  theme/lang/API item and the header's icon-only-under-560px +
+  aria-label are preserved. Full record:
+  docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md.
 - NEW-SECTION LAW (owner order 2026-12-26): EVERY new page section
   ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections. The art
   lands through the MEDIA team (they generate what the web lane needs;
@@ -1303,7 +1318,11 @@ frozen pill + the measure-first lesson).**
   container — now `>`; Tailwind v4 animates the `translate` PROPERTY,
   never `transform`); the Explore button (navExplore ×7, inline-flex —
   the .btn class has NO flex of its own); the footer watermark = the
-  official favicon /icon.svg at 22rem/0.1; /about LIVE (the Exodus
+  official favicon /icon.svg at 22rem/0.1 (SUPERSEDED 2026-12-29:
+  /icon.svg's embedded PNG carries the baked #0E0F13 tile — the
+  watermark now uses /brand-mark.png, the transparent RGBA cutout, and
+  the footer was redesigned in the Cyberpunk 2077 style; see
+  docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md); /about LIVE (the Exodus
   AGPL credit moved there); featured socials; the REAL 3-mode theme
   (light|dark|system prefs + labels ×7 on the footer toggle); the
   header LangSwitcher flag-only. THE LANDING PAGE: the H1 "Why Root
@@ -1396,6 +1415,36 @@ frozen pill + the measure-first lesson).**
   verified silent, no run started). Full record:
   docs/HANDOFF-2026-12-29-LATE-CONTINUATION.md.
 
+- **THE CYBERPUNK 2077 WEB FOOTER + BRAND WAVE (2026-12-29, all
+  live):** (1) THE WATERMARK FIX (853e328): the footer watermark read
+  as a black box in light mode — /icon.svg embeds a 128×128 RGB PNG
+  with the baked #0E0F13 tile; .site-footer::after now loads
+  /brand-mark.png (the 192×192 RGBA transparent cutout the header
+  uses); the favicon keeps its tile. (2) THE FOOTER REDESIGN (5bc3265,
+  owner orders: mobile-harness.com reference + Cyberpunk 2077 +
+  "how large the background graphic is and how large the text is"):
+  a self-contained dark neon console in BOTH themes (local M3-dark
+  token rebind + yellow #fcee0a / cyan #00f0ff / magenta #ff2a6d), the
+  horizontal base gradient + circuit tile + watermark layers kept; the
+  .footer-cta band is the mobile-harness .scale-cta look (full-bleed
+  media-host hero-scan.webp cover, min-height 35rem, the reference's
+  dark top/bottom/left shade + scanlines, headline clamp(3rem,8.5vw,
+  6.5rem) uppercase glitch with the accent span split from
+  d.home.heroScanCta's ' — ', glass pills, angular yellow Scan CTA +
+  cyan ghost Pricing, HUD corner brackets); all existing links,
+  socials, theme/lang controls and the API link preserved; zero new
+  dictionary keys. (3) THE BRAND CHIPS (3f26096 footer brand block +
+  f199232 header brand): clipped-corner dark HUD cards with yellow/cyan
+  corner brackets/ticks, glowing brand-mark.png (56px footer / 48px
+  header), uppercase glitch wordmark, the footer tagline as a terminal
+  readout (cyan rule + yellow '>' prompt); the header keeps the
+  icon-only-under-560px + aria-label behavior. Verified: styling gate
+  OK, astro check 0 errors, 1,057-page build exit 0 on the webhost; CI
+  52625697377 / 52629180522 / 52631981406 green + deployed (the
+  documented support.test.ts flake cost 3 reruns); live CSS
+  Base.B9CiQAMK.css carries the header/footer brand rules + hero-scan.
+  Full record: docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md.
+
 - **THE MANUFACTURER HUBS (2026-12-27 night, admin handoff executed —
   LIVE + triad-verified):** five SEO hubs at /manufacturers/{samsung,
   xiaomi, google, motorola,budget} from the live device_audits priority
@@ -1431,7 +1480,9 @@ frozen pill + the measure-first lesson).**
   full parallel suite + coverage (the file passes 42/42 on a calm box;
   the 20s waits + `retry: 2` are the interim) — the queued real fix is
   the fresh-Window refactor; it cost the 2026-12-27 icon wave's CI
-  three reruns.
+  three reruns and the 2026-12-29 footer wave's CI three more
+  (52625697377 + 52631981406 ×2, each cleared by rerun-failed-job on
+  the calm box).
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
@@ -1512,9 +1563,10 @@ frozen pill + the measure-first lesson).**
   screen_view); the EOL/media/device-page blocked
   items; Rootz pass 2 (owner review); the web support.test.ts
   dead-air flake (the reds of 2026-12-29 — storm AND calm, incl. the
-  homepage-wave run 52617422196 — all rode the same
-  create-never-observed class; every one cleared by rerun on the
-  calm box; the fresh-Window refactor stays THE queued real fix); the
+  homepage-wave run 52617422196 + the footer wave's 52625697377 and
+  52631981406 (×2) — all rode the same create-never-observed class;
+  every one cleared by rerun on the calm box; the fresh-Window
+  refactor stays THE queued real fix); the
   Concierge Pushy push lane (owner note — no design ruled yet); the
   API LANE's never-fail halves (§1 CTA row, §2 injection, §3.2 cap +
   fallback, §4 catalog/KB — the owner following up); the F-Droid
