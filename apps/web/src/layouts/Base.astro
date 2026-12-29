@@ -588,6 +588,14 @@ const footerIcons: Record<string, string> = {
         Pages that already import support.ts dedupe to this same module. */}
     <script>
       import '../scripts/support.ts'
+      // Owner ruling 2026-12-29 — the beacon-coverage decision: analytics.ts
+      // deploys SITE-WIDE (every page loads the first-party collector; the
+      // queued video-funnel + engagement-bar beacons come alive in this one
+      // pass). promo-video.ts self-wires the [data-rma-video] promo mounts
+      // (the pinned 5-event watch contract — admin handoff 5db228f) and
+      // no-ops on pages without videos.
+      import '../scripts/analytics.ts'
+      import '../scripts/promo-video.ts'
     </script>
   </body>
 </html>
