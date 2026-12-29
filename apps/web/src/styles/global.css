@@ -894,7 +894,19 @@ html[data-theme='light'] {
     @apply mt-[0.55rem] self-stretch border-t border-on-accent/25;
   }
   .support-rail-brand {
-    @apply mt-auto mb-[1.25rem] rounded-[0.45rem] bg-page/85 px-[0.35rem] py-[0.55rem] text-[0.72rem] font-black tracking-[0.2em] text-on-accent uppercase [writing-mode:vertical-rl] [text-orientation:upright];
+    @apply mt-auto mb-[1.25rem] text-[0.72rem] font-black tracking-[0.2em] text-on-accent uppercase [writing-mode:vertical-rl] [text-orientation:upright];
+  }
+  /* The one-word contrast (owner order 2026-12-29): "Concierge" in the
+     near-black page token — crisper than the green-black "RMA" on the
+     dark-mode bar. NO background (the well-pill experiment is REVERTED —
+     it put dark ink on a dark well and vanished the banner in dark
+     mode). The light theme keeps on-accent white (its confirmed-good
+     ruling; only the dark bar takes the word-color pop). */
+  .support-rail-brand-word {
+    @apply text-page;
+  }
+  [data-theme='light'] .support-rail-brand-word {
+    @apply text-on-accent;
   }
   .support-rail-flash {
     @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
@@ -927,7 +939,7 @@ html[data-theme='light'] {
       @apply mt-[0.45rem];
     }
     .support-rail-brand {
-      @apply mt-[0.35rem] mb-0 rounded-[0.35rem] bg-page/85 px-[0.25rem] py-[0.3rem] text-[0.55rem] font-black;
+      @apply mt-[0.35rem] mb-0 text-[0.55rem] font-black;
     }
     .support-rail-label {
       @apply leading-[1.05];

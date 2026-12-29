@@ -273,7 +273,14 @@ rail.appendChild(railBadge)
 // divider rides between the agents and the wordmark.
 const railDivider = el('div', 'support-rail-divider')
 rail.appendChild(railDivider)
-const railBrand = el('span', 'support-rail-brand', 'RMA Concierge')
+// Owner order 2026-12-29 (final form, after the pill revert): the banner
+// stays TEXT-ONLY — no background — with ONE WORD standing out: "RMA"
+// keeps the on-accent ink, "Concierge" rides .support-rail-brand-word in
+// the contrasting page token (near-black on the dark-mode green bar;
+// the light theme keeps on-accent white per its confirmed-good ruling).
+const railBrand = el('span', 'support-rail-brand')
+railBrand.append('RMA ')
+railBrand.appendChild(el('span', 'support-rail-brand-word', 'Concierge'))
 rail.appendChild(railBrand)
 type RailAgent = 'hazel' | 'sage' | 'elder'
 // The owner's own list order: Hazel first, then the two Residents.
