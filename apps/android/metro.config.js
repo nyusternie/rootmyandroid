@@ -29,6 +29,28 @@ const androidFlavor = detectAndroidFlavor(process.argv);
 const config = {
   projectRoot,
   watchFolders: [workspaceRoot],
+  transformer: {
+    // CRASH FIX (2026-12-29, live Phase A review on redfin): RN's default
+    // transformer options enable `inlineRequires: true` GLOBALLY
+    // (@react-native/metro-config dist/index.js:86). With inlined
+    // requires, the first Connect tap lazily evaluates the @yume-chan
+    // ESM chain in a reordered order and a circular binding inside the
+    // chain is read while still undefined — the release bundle dies:
+    //   "TypeError: Cannot read property 'from' of undefined"
+    //   inside RnUsbAdbConnection's metroRequire chain (crash buffer,
+    //   2× at 21:39). Jest's classic eager ordering is why 214/214
+    // passed and the phone still crashed: jest never applies metro's
+    // getTransformOptions. Disabling inline requires restores the
+    // jest-verified eager evaluation order for the whole graph (the
+    // startup cost is nil for this app — every screen is statically
+    // imported and evaluates at launch either way).
+    getTransformOptions: async () => ({
+      transform: {
+        experimentalImportSupport: false,
+        inlineRequires: false,
+      },
+    }),
+  },
   resolver: {
     nodeModulesPaths: [
       path.join(projectRoot, 'node_modules'),
