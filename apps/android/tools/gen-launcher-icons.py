@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """apps/android/tools/gen-launcher-icons.py — generate the launcher icon set
-for the Root My Android Android edition from the canonical SU superhero
-render (the media repo's tools/assets/hero-superman.jpg — the source that
-the 2026-12-23 media migration moved out of the monorepo).
+for the Root My Android Android edition from the canonical Modern Robot
+BUST (the media repo's tools/assets/icon-modern-bust-v3.png — owner order
+2026-12-29: the bust replaces the SU superhero render on EVERY icon
+surface, superseding the full-body rule for icons). The bust is an RGBA
+cutout, so its mask comes from the alpha channel; the opaque SU render
+stays supported as a fallback.
 
-Derives (no typography, full-body robot per .agents/skills/brand-image/ —
-head-only icons are banned):
+Derives (no typography — the bust carries the rendered SU chest shield):
   - legacy mipmap ic_launcher.png / ic_launcher_round.png (48..192 px)
   - adaptive layers (mipmap-anydpi-v26 XML + foreground/background PNGs
     108..432 px): foreground = robot inside the 66dp safe zone, background
@@ -21,10 +23,13 @@ metric is the SILHOUETTE's max radius (the actual content pixels — the
 sparkles included), not the bbox diagonal (the bbox corners are empty and
 wasted ~17% of the safe zone): the content's farthest pixel sits at the
 stated fraction of the half-canvas:
-  - adaptive foreground: 0.60 (the 66dp safe zone is 0.611 — a ~2% margin)
+  - adaptive foreground: 0.611 (the 66dp safe zone of the 108dp canvas —
+    the spec's own boundary, the largest safe value; owner order
+    2026-12-29: stay on the largest safe size to maximise detail)
   - legacy square + round: 0.88 (the round mask is the full inscribed
     circle at 1.0 — a 12% margin)
-  - the 512 listing icon: 0.78 (the Play surfaces mask it circularly)
+  - the 512 listing icon: 0.80 (the Play surfaces mask it circularly —
+    the maskable 80% boundary)
 
 Robot extraction: tight bbox over pixels that differ strongly from the
 #0E0F13 background (bright body/cape/shield only — dim sparkles excluded
@@ -50,6 +55,8 @@ FDMETA = os.path.join(ROOT, "metadata/com.rootmyandroid")
 # fallback for older checkouts. RMA_ICON_SRC overrides both.
 SOURCE_CANDIDATES = [
     os.path.join(ROOT, "..", "..", "..", "rootmyandroid-media",
+                 "tools", "assets", "icon-modern-bust-v3.png"),
+    os.path.join(ROOT, "..", "..", "..", "rootmyandroid-media",
                  "tools", "assets", "hero-superman.jpg"),
     os.path.join(ROOT, "..", "web", "public", "img", "hero-su.webp"),
 ]
@@ -64,8 +71,8 @@ ADAPTIVE = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324,
             "xxxhdpi": 432}
 
 LEGACY_RADIUS = 0.88        # the round mask's full circle at 1.0 — 12% margin
-ADAPTIVE_RADIUS = 0.60      # the 66dp safe zone is 0.611 — a ~2% margin
-LISTING_RADIUS = 0.78       # the Play surfaces' circular masks
+ADAPTIVE_RADIUS = 0.611     # the 66dp safe zone of the 108dp canvas exactly
+LISTING_RADIUS = 0.80       # the Play surfaces' circular masks (80% boundary)
 
 
 def source_path():
@@ -79,7 +86,15 @@ def source_path():
 
 
 def robot_image():
-    im = Image.open(source_path()).convert("RGB")
+    src = Image.open(source_path())
+    if "A" in src.getbands():
+        # an alpha cutout (the Modern Robot bust): the mask IS the alpha
+        # channel. The colour key cannot be used here — a transparent
+        # field composites to near-black, which reads as content.
+        im = src.convert("RGBA")
+        box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+        return im.crop(box)
+    im = src.convert("RGB")
     px = im.load()
     w, h = im.size
     xs, ys = [], []
@@ -100,10 +115,16 @@ def content_radius(robot):
     w, h = robot.size
     cx, cy = (w - 1) / 2, (h - 1) / 2
     worst = 0.0
+    alpha = robot.mode == "RGBA"
     for y in range(h):
         for x in range(w):
-            r, g, b = px[x, y]
-            if max(abs(r - BG[0]), abs(g - BG[1]), abs(b - BG[2])) > FG_CUT:
+            if alpha:
+                on = px[x, y][3] > 8
+            else:
+                r, g, b = px[x, y]
+                on = max(abs(r - BG[0]), abs(g - BG[1]),
+                         abs(b - BG[2])) > FG_CUT
+            if on:
                 d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
                 if d > worst:
                     worst = d
@@ -121,7 +142,11 @@ def paste_robot(canvas_size, robot, radius, radius_px=None):
     rw = max(1, int(round(robot.width * scale)))
     rh = max(1, int(round(robot.height * scale)))
     r = robot.resize((rw, rh), Image.LANCZOS)
-    tile.paste(r, ((canvas_size - rw) // 2, (canvas_size - rh) // 2))
+    pos = ((canvas_size - rw) // 2, (canvas_size - rh) // 2)
+    if r.mode == "RGBA":
+        tile.paste(r, pos, r)          # the alpha channel is the mask
+    else:
+        tile.paste(r, pos)
     return tile
 
 
