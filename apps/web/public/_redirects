@@ -47,6 +47,17 @@
 /rooted  /rootz  301
 /rooted/  /rootz  301
 
+# The rooting guide renamed /rooting -> /how-to (owner order 2026-12-29),
+# with the spoken aliases /howto and /how. One-way only, direct targets
+# (the /rooted -> /rootz pattern); /rooting keeps its 301 so old links
+# and search indexes land on the new route.
+/rooting  /how-to  301
+/rooting/  /how-to  301
+/howto  /how-to  301
+/howto/  /how-to  301
+/how  /how-to  301
+/how/  /how-to  301
+
 # /backup-audit -> /audit (owner OK 2026-12-25, closing the test-mode stub
 # edge): the meta-refresh stub's static form dropped query strings (a
 # ?rma_test=1 entry via the stub lost the param); the 301 preserves them

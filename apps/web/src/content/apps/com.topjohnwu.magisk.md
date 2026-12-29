@@ -9,7 +9,7 @@ license: GPL-3.0
 system: false
 profile: /Magisk
 related:
-  - href: /rooting
+  - href: /how-to
     label: How rooting works, and what it costs you
   - href: /device
     label: Device pages — boot images and recovery per model

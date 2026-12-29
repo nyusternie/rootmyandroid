@@ -48,7 +48,7 @@ The site is fully static. All dynamic/backend functionality lives in a public RE
 - [Guardian Angel](https://rootmyandroid.com/guardian-angel): parental device management — free tier, LITE $5.00/30 days, PRO $30.00/365 days; client-side encrypted, AI summaries in development
 - [Resident Gurus](https://rootmyandroid.com/resident-gurus): the Gurus page — the two LIVE chat agents (Sage and The Elder) answering device and rooting questions in the site's chat on the tool pages, plus the Guru model (every recommendation is a plan, read-only checks first, nothing irreversible without your explicit OK), hardware-backed security stated precisely, pay-per-use from prepaid GURU energy — 1.00 GURU = $1.00 USD; open top-up, minimum 1.00 GURU, exact price quoted before every turn, top-ups non-refundable — and the PLANNED product Gurus roadmap
 - [Harness](https://rootmyandroid.com/harness): the Rootz on-device AI agent registry — runtime, model, 4-bit quantization, memory budget, and sync status; read-only snapshot via the dedicated harness route with an audit fallback
-- [Rooting guide](https://rootmyandroid.com/rooting): what rooting is, how bootloader unlocking works, what you gain, and what you risk
+- [Rooting guide](https://rootmyandroid.com/how-to): what rooting is, how bootloader unlocking works, what you gain, and what you risk
 - [For Parents](https://rootmyandroid.com/parents): parental controls on Android, and what Guardian Angel adds on top
 
 ## Guides

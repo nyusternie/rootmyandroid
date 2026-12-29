@@ -13,7 +13,7 @@ related:
     label: Magisk — boot-image root
   - href: /KernelSU
     label: KernelSU — kernel-module root
-  - href: /rooting
+  - href: /how-to
     label: How rooting works
 checked: 26 Nov 2026
 ---
@@ -50,7 +50,7 @@ An APatch manager means the kernel on that phone was patched. Kernel patches do
 not survive a stock firmware update, so a device can end up in a mixed state:
 new system, patched old kernel, or the reverse. Before removing anything, note
 the exact build number — the [device pages](/device) list boot images per model
-and the [rooting guide](/rooting) explains how to restore a stock boot image
+and the [rooting guide](/how-to) explains how to restore a stock boot image
 safely.
 
 ## How to check it on your own phone

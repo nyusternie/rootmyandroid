@@ -11,7 +11,7 @@ profile: /Shizuku
 related:
   - href: /ADB
     label: ADB — what the shell can and cannot do
-  - href: /rooting
+  - href: /how-to
     label: How rooting works
   - href: /guardian
     label: Guardian Angel — the app list a device shares

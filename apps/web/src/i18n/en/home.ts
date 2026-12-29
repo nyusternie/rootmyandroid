@@ -58,6 +58,16 @@ const home = {
   whyP2And: ' and our ',
   whyLinkRisk: 'rooting & unlocking risk disclosure',
   whyP2End: ' first.',
+  whyRootH2: 'Why Root?',
+  whyRootP:
+    'Rooting unlocks what Android locks away: full system backups, custom ROMs, system-wide ad blocking, and true ownership of the hardware you already paid for.',
+  whyRootCta: 'Learn the benefits',
+  whyRootImgAlt: 'The green SU superhero Android robot, cape up',
+  howRootH2: 'How to Root?',
+  howRootP:
+    'Start with our free browser scan: read-only, device-side, it builds a rooting plan matched to your exact model — then the how-to guide walks you through it.',
+  howRootCta: 'Read the how-to guide',
+  howRootImgAlt: 'A rooted Android robot, cape streaming',
   whyImgAlt:
     'Illustration of the green SU superhero Android robot projecting a glowing energy shield that blocks sparks from a brick wall — firewall protection and ad blocking with root access',
   gaH2: 'Guardian Angel',

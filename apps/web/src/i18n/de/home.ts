@@ -64,6 +64,16 @@ const home: typeof en = {
   whyP2And: ' und unsere ',
   whyLinkRisk: 'Risiko-Erklärung zu Rooting & Entsperren',
   whyP2End: '.',
+  whyRootH2: 'Warum rooten?',
+  whyRootP:
+    'Rooten schaltet frei, was Android sperrt: vollständige System-Backups, Custom-ROMs, systemweites Werbeblocken und echte Kontrolle über die Hardware, die dir gehört.',
+  whyRootCta: 'Die Vorteile entdecken',
+  whyRootImgAlt: 'Der grüne SU-Superheld-Roboter, Umhang wehend',
+  howRootH2: 'Wie rooten?',
+  howRootP:
+    'Starte mit unserem kostenlosen Browser-Scan: schreibgeschützt, direkt am Gerät — er erstellt einen Rooting-Plan für dein genaues Modell, und die Anleitung führt dich Schritt für Schritt.',
+  howRootCta: 'Zur Anleitung',
+  howRootImgAlt: 'Ein gerooteter Android-Roboter mit wehendem Umhang',
   whyImgAlt:
     'Illustration des grünen SU-Superhelden, der ein leuchtendes Energieschild projiziert, das Funken von einer Mauer abwehrt — Firewall-Schutz und Werbeblocker durch Root-Zugriff',
   gaH2: 'Guardian Angel',

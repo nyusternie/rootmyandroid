@@ -54,6 +54,16 @@ const home: typeof en = {
   whyP2And: '와 저희 ',
   whyLinkRisk: '루팅 및 잠금 해제 위험 고지',
   whyP2End: '를 읽어보세요.',
+  whyRootH2: '왜 루팅해야 할까요?',
+  whyRootP:
+    '루팅은 안드로이드가 잠가 둔 것을 엽니다: 전체 시스템 백업, 커스텀 ROM, 시스템 전체 광고 차단, 이미 결제한 하드웨어의 진짜 주인 되기.',
+  whyRootCta: '장점 알아보기',
+  whyRootImgAlt: '망토를 펄럭이는 초록 SU 슈퍼히어로 안드로이드 로봇',
+  howRootH2: '루팅은 어떻게 하나요?',
+  howRootP:
+    '무료 브라우저 스캔으로 시작하세요: 읽기 전용으로 기기에서 직접, 정확한 모델에 맞춘 루팅 계획을 세워줍니다 — 그다음 가이드가 단계별로 안내합니다.',
+  howRootCta: '가이드 읽기',
+  howRootImgAlt: '망토가 흩날리는 루팅된 안드로이드 로봇',
   whyImgAlt:
     '초록색 SU 슈퍼히어로 Android 로봇이 벽돌 벽에서 튀는 불꽃을 막는 빛나는 에너지 방패를 투사하는 일러스트 — 루팅으로 방화벽 보호와 광고 차단',
   gaH2: 'Guardian Angel',

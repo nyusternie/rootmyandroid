@@ -13,7 +13,7 @@ related:
     label: Guardian Angel — device administrator, explained
   - href: /ADB
     label: ADB — the shell on a phone
-  - href: /rooting
+  - href: /how-to
     label: How rooting works
 checked: 26 Nov 2026
 ---

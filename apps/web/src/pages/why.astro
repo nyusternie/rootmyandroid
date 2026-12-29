@@ -14,11 +14,11 @@
 //     no-root partial alternative cited in the FAQ).
 //   - src/pages/LineageOS.astro — LineageOS keeps devices on a current
 //     Android version after the maker stops shipping updates.
-//   - src/pages/rooting.astro — deep customization (theming, kernels,
+//   - src/pages/how-to.astro — deep customization (theming, kernels,
 //     automation), unlock factory-resets the device, warranty risk.
 // FAQ entries render visibly in the <details> list below AND feed the
 // FAQPage JSON-LD — the two must stay text-identical (structured data
-// mirrors copy, same pattern as src/pages/rooting.astro).
+// mirrors copy, same pattern as src/pages/how-to.astro).
 import Base from '../layouts/Base.astro'
 
 const faq = [
@@ -72,7 +72,7 @@ const faqSchema = {
               "Scan Your Device — FREE!" and the secondary button relabeled
               "Why Root? — Learn the BENEFITS!" pointing at /why (the page
               this hero lives on — the overhaul moves it wherever the owner
-              wants; the /rooting page keeps its own nav surfaces). */}
+              wants; the /how-to page keeps its own nav surfaces). */}
           <a class="btn btn-primary" href="/scan">Scan Your Device — FREE!</a>
           <a class="btn" href="/why">Why Root? — Learn the BENEFITS!</a>
         </div>
@@ -189,7 +189,7 @@ const faqSchema = {
       Benefits this big come with real consequences, and we would rather you
       hear them from us: unlocking the bootloader factory-resets the device,
       rooting can void your warranty, and banking and payment apps may
-      refuse to run. Read the full <a href="/terms">rooting &amp; unlocking risk disclosure</a> and our <a href="/rooting">rooting guide</a> before you begin — then let the
+      refuse to run. Read the full <a href="/terms">rooting &amp; unlocking risk disclosure</a> and our <a href="/how-to">rooting guide</a> before you begin — then let the
       free <a href="/scan">scanner</a> confirm what your exact device
       supports.
     </p>

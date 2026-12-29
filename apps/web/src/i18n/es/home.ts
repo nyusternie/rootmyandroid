@@ -59,6 +59,16 @@ const home: typeof en = {
   whyP2And: ' y nuestra ',
   whyLinkRisk: 'declaración de riesgos de rooteo y desbloqueo',
   whyP2End: '.',
+  whyRootH2: '¿Por qué rotear?',
+  whyRootP:
+    'Rotear desbloquea lo que Android esconde: copias completas del sistema, ROMs personalizadas, bloqueo de anuncios en todo el sistema y control real del hardware que ya pagaste.',
+  whyRootCta: 'Descubre los beneficios',
+  whyRootImgAlt: 'El robot androide súper héroe verde de SU, capa al viento',
+  howRootH2: '¿Cómo rotear?',
+  howRootP:
+    'Empieza con nuestro escaneo gratuito en el navegador: de solo lectura, en tu dispositivo, genera un plan de rooteo para tu modelo exacto — y la guía te lleva paso a paso.',
+  howRootCta: 'Lee la guía',
+  howRootImgAlt: 'Un androide rooteado con la capa al viento',
   whyImgAlt:
     'Ilustración del súper héroe android verde SU proyectando un escudo de energía brillante que bloquea chispas de un muro de ladrillo — protección firewall y bloqueo de anuncios con acceso root',
   gaH2: 'Guardian Angel',

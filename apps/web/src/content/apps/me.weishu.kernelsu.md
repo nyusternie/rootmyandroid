@@ -13,7 +13,7 @@ related:
     label: Magisk — boot-image root
   - href: /APatch
     label: APatch — kernel patching
-  - href: /rooting
+  - href: /how-to
     label: How rooting works
 checked: 26 Nov 2026
 ---
@@ -49,7 +49,7 @@ device. That is a deeper modification than installing an app: the kernel is
 part of the boot chain. Do not flash a stock kernel or uninstall the manager to
 "clean up" unless you have the matching stock boot image for that exact model
 and build — the [device pages](/device) list boot images and recovery per
-model, and the [rooting guide](/rooting) explains the order of operations.
+model, and the [rooting guide](/how-to) explains the order of operations.
 
 ## How to check it on your own phone
 

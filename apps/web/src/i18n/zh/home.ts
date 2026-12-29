@@ -52,6 +52,16 @@ const home: typeof en = {
   whyP2And: '以及我们的',
   whyLinkRisk: 'root 与解锁风险披露',
   whyP2End: '。',
+  whyRootH2: '为什么要获取 Root？',
+  whyRootP:
+    'Root 解锁安卓封存的一切：完整系统备份、自定义 ROM、系统级广告拦截，以及对你已付费硬件的真正掌控。',
+  whyRootCta: '了解全部好处',
+  whyRootImgAlt: '身披斗篷的绿色 SU 超级英雄安卓机器人',
+  howRootH2: '如何获取 Root？',
+  howRootP:
+    '从我们的免费浏览器扫描开始：只读、在设备本地进行，生成完全匹配你机型的 Root 方案——随后分步指南带你完成。',
+  howRootCta: '阅读分步指南',
+  howRootImgAlt: '斗篷飞扬的已 Root 安卓机器人',
   whyImgAlt: '绿色 SU 超级英雄 Android 机器人投射能量护盾、挡住砖墙火花的插画——root 权限下的防火墙保护与广告拦截',
   gaH2: 'Guardian Angel',
   gaP1:

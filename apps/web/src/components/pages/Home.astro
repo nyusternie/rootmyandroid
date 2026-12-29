@@ -81,24 +81,51 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="container pt-10 pb-0">
-    <div class="panel">
-      <h2 class="mt-0">{d.home.videoH2}</h2>
-      <p class="muted">{d.home.videoP}</p>
-      <video
-        data-rma-video="app"
-        class="block h-auto w-full rounded-[0.6rem] border border-line bg-inset"
-        width="1920"
-        height="1080"
-        controls
-        preload="metadata"
-        playsinline
-        poster="https://media.rootmyandroid.com/app/poster.jpg"
-      >
-        <source src="https://media.rootmyandroid.com/app/promo.mp4" type="video/mp4" />
-        <track kind="captions" srclang="en" label="English" src="https://media.rootmyandroid.com/app/captions.vtt" />
-        {d.home.videoFallback}
-      </video>
+  {/* Owner order 2026-12-29: the homepage leads with the two intent
+      sections — Why Root? → /why and How to Root? → /how-to (the renamed
+      guide). NEW-SECTION LAW: both carry brand art from the media host —
+      the Superman-cape render (the canon default character) and the
+      rooted-android hero (the /how-to page's own art; the section
+      previews the guide it links to). */}
+  <section class="container product-section pt-10 pb-4">
+    <div class="feature-row grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div class="feature-copy">
+        <h2>{d.home.whyRootH2}</h2>
+        <p class="muted">
+          {d.home.whyRootP}
+        </p>
+        <a class="btn mt-5" href={lp(locale, '/why')}>{d.home.whyRootCta}</a>
+      </div>
+      <div class="feature-art reveal motion-safe:supports-[animation-timeline:view()]:animate-reveal-in motion-safe:supports-[animation-timeline:view()]:[animation-timeline:view()] motion-safe:supports-[animation-timeline:view()]:[animation-range:entry_0%_entry_60%]">
+        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          src="https://media.rootmyandroid.com/img/brand/hero-superman.webp"
+          alt={d.home.whyRootImgAlt}
+          width="880"
+          height="880"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="container product-section pt-10 pb-4">
+    <div class="feature-row grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div class="feature-copy">
+        <h2>{d.home.howRootH2}</h2>
+        <p class="muted">
+          {d.home.howRootP}
+        </p>
+        <a class="btn mt-5" href={lp(locale, '/how-to')}>{d.home.howRootCta}</a>
+      </div>
+      <div class="feature-art reveal motion-safe:supports-[animation-timeline:view()]:animate-reveal-in motion-safe:supports-[animation-timeline:view()]:[animation-timeline:view()] motion-safe:supports-[animation-timeline:view()]:[animation-range:entry_0%_entry_60%]">
+        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          src="https://media.rootmyandroid.com/img/hero.webp"
+          alt={d.home.howRootImgAlt}
+          width="880"
+          height="880"
+          loading="lazy"
+        />
+      </div>
     </div>
   </section>
 
@@ -168,7 +195,7 @@ const faqSchema = {
           </li>
         </ul>
         <p class="muted">
-          {d.home.whyP2Before}<a href={lp(locale, '/rooting')}>{d.home.whyLinkRooting}</a>{d.home.whyP2And}<a href={lp(locale, '/terms')}>{d.home.whyLinkRisk}</a>{d.home.whyP2End}
+          {d.home.whyP2Before}<a href={lp(locale, '/how-to')}>{d.home.whyLinkRooting}</a>{d.home.whyP2And}<a href={lp(locale, '/terms')}>{d.home.whyLinkRisk}</a>{d.home.whyP2End}
         </p>
       </div>
       <div class="feature-art reveal motion-safe:supports-[animation-timeline:view()]:animate-reveal-in motion-safe:supports-[animation-timeline:view()]:[animation-timeline:view()] motion-safe:supports-[animation-timeline:view()]:[animation-range:entry_0%_entry_60%]">
@@ -195,7 +222,7 @@ const faqSchema = {
           <a class="btn" href={lp(locale, '/downloads')}>{d.home.rootzDownload}</a>
         </div>
         <p class="muted mt-3">
-          {d.home.rootzNewBefore}<a href={lp(locale, '/rooting')}>{d.home.rootzLinkGuide}</a>{d.home.rootzNewEnd}
+          {d.home.rootzNewBefore}<a href={lp(locale, '/how-to')}>{d.home.rootzLinkGuide}</a>{d.home.rootzNewEnd}
         </p>
       </div>
       <div class="feature-art reveal motion-safe:supports-[animation-timeline:view()]:animate-reveal-in motion-safe:supports-[animation-timeline:view()]:[animation-timeline:view()] motion-safe:supports-[animation-timeline:view()]:[animation-range:entry_0%_entry_60%]">
@@ -320,6 +347,30 @@ const faqSchema = {
           loading="lazy"
         />
       </div>
+    </div>
+  </section>
+
+  {/* Owner order 2026-12-29: the film moved down — it now sits just
+      before the FAQ (the promo funnel beacons ride data-rma-video on the
+      mount itself, position-independent). */}
+  <section class="container pt-10 pb-0">
+    <div class="panel">
+      <h2 class="mt-0">{d.home.videoH2}</h2>
+      <p class="muted">{d.home.videoP}</p>
+      <video
+        data-rma-video="app"
+        class="block h-auto w-full rounded-[0.6rem] border border-line bg-inset"
+        width="1920"
+        height="1080"
+        controls
+        preload="metadata"
+        playsinline
+        poster="https://media.rootmyandroid.com/app/poster.jpg"
+      >
+        <source src="https://media.rootmyandroid.com/app/promo.mp4" type="video/mp4" />
+        <track kind="captions" srclang="en" label="English" src="https://media.rootmyandroid.com/app/captions.vtt" />
+        {d.home.videoFallback}
+      </video>
     </div>
   </section>
 
