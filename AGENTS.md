@@ -365,6 +365,24 @@ carries URLs only. Persona avatars: media /img/brand/{sage,the-elder,
 hazel}.webp.
 
 **UI/UX laws (sitewide):**
+- **Scrollbars (owner order 2026-12-29):** the MAIN page scrollbar
+  keeps its NATIVE WIDTH — custom colors only, via the standard
+  scrollbar-color (accent-dim thumb over the page track; never
+  ::-webkit-scrollbar on html — that would change the width). The
+  CONVERSATION scrollers (the drawer body + the message view) are VERY
+  THIN (0.25rem webkit pseudos; Firefox gets scrollbar-width: thin via
+  an @supports-not-webkit block — setting scrollbar-width in Chromium
+  DISABLES the pseudos and lands ~8px) in the GURU-energy cyan family
+  (tertiary over inset). Raw CSS rules in global.css like the
+  ::placeholder precedent — @apply never emits on scrollbar pseudos.
+- **Header/footer gradients (owner order 2026-12-29):** the header bar
+  rides a VERTICAL gradient whose BOTTOM matches the existing page/88
+  background exactly, the top DARKENED one surface step — inset in the
+  dark theme, but `raise` in light (inset is a WHITE well there); the
+  scoped light stop override lives next to the bar rule. The footer's
+  base gradient is HORIZONTAL (the 12-25 page →
+  surface-container-lowest pair at 90deg); the primary glow + circuit
+  tile + watermark layers unchanged.
 - NEW-SECTION LAW (owner order 2026-12-26): EVERY new page section
   ships with CUSTOM MEDIA/GRAPHICS — no text-only new sections. The art
   lands through the MEDIA team (they generate what the web lane needs;
@@ -760,6 +778,23 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - F-Droid index state at compression: live index serves 26.12.19;
   upstream metadata carries through 26.12.24 (CurrentVersion 26.12.24);
   v26.12.25 awaits the bot append.
+- **Screenshots + the graphics MR (2026-12-29, live):** the 10 store
+  screenshots (the 8 re-shot + 09-concierge + 10-guru-history) are in
+  the SSOT tree (068e737 + 7f56edf) — the media team captured them on
+  the bust-carrying usb-host-engine build 37b4e57, masked the account
+  number on both surfaces (OCR-proof destroyed: zero 16-digit fragments
+  in the delivered frames — independently re-verified by the release
+  lane), EXIF/ICC stripped. fdroiddata **MR !64791** (screenshots-only,
+  10 PNGs, ZERO non-PNG changes — the owner-gated exception class,
+  exercised via the capture-wave handoff) is OPEN awaiting a
+  maintainer; our f-droid.org package page renders exactly these.
+  The review handoff: docs/HANDOFF-2026-12-29-SCREENSHOTS-REVIEW.md
+  (media lane). PLAY CAPS PHONE SCREENSHOTS AT 8: the manual upload at
+  the cut selects 8 of 10 (release-lane rec: 01, 02, 05, 06, 07, 08
+  + the two new feature shots; the owner picks). 07 keeps its filename
+  (F-Droid never deletes a de-named screenshot — a rename would serve
+  the stale frame forever); 06/06b both stay for F-Droid (the empty
+  state is gone with the demo account's real backups).
 
 ## Tracker scanner (live)
 
@@ -971,6 +1006,20 @@ a stale head).
 
 ## Product rulings (standing)
 
+- **THE GURUS ARE NEVER "AI" + "RESIDENT GURU" IS TRANSLATED** (owner
+  orders 2026-12-29, the api-lane handoff executed estate-wide: the
+  Resident Gurus — Sage, The Elder, Hazel — are never "AI", "AI
+  agents", "AI assistants", or "AI Gurus" in ANY language; and
+  "Resident Guru(s)" is DESCRIPTIVE COPY, fully translated — owner,
+  verbatim: "PLEASE TRANSLATE! THERE IS NO REASON NOT TO. THIS HAS
+  NOTHING TO DO WITH BRANDING. IT IS MEANT TO BE DESCRIPTIVE.") House
+  forms: es Gurús Residentes · ru штатные Гуру · de hauseigene(n)
+  Gurus · ko 상주 구루 · zh 常驻导师 · ar الغورو المقيمون. OUT OF
+  SCOPE (Rootz IS an AI product): the Android AI Harness positioning,
+  models.astro, agents.astro, the GURU-unit inference framing ("GURU
+  buys AI thinking" = the energy's purpose, stands). Executed 2026-12-29
+  across web + android (27 files); the api half fixed at source
+  (docs/HANDOFF-2026-12-29-api-gurus-never-ai-law.md).
 - **DEVICE OPS BELONG TO THE WEBAPP + RESIDENT GURUS** (owner, 2026-12-22):
   the agent's manual adb/fastboot device lane is SUPERSEDED. The product
   path (Webapp + trained Gurus) owns device operations. The agent builds
@@ -1034,14 +1083,24 @@ a stale head).
   appropriately to keep text visible") — status line/links/metas/
   guard-hint = on-accent pills; notes/system messages/nudge/recovery/
   error/agent-state = dark page-bg wells; the panel's btn-primary = dark
-  wells (accent buttons vanish on green). The header: the made-over
-  title (24x7 badge + CONCIERGE wordmark, on-accent ink), the ×
-  enlarged (2.1rem), the ACTIVE-AGENT chip (48px avatar on its own row,
-  name below it SMALL + NOT BOLD + the agent's DESCRIPTION under it;
-  Hazel for the anonymous free lane), and the GURU balance as a
-  tertiary-container PILL (⚡ + GURU ENERGY + the verbatim balance,
-  linking /guru — the container pair is the dark-mode legibility fix;
-  never on-tertiary ink over a translucent tint). The dead-air guard
+  wells (accent buttons vanish on green). The header (owner orders
+  2026-12-28 evening → 2026-12-29: was ~150px of stacked rows — now ONE
+  compact ~62px row): the title (24x7 badge + CONCIERGE wordmark,
+  on-accent ink) + the status/GURU pills in a tight stack left, the ×
+  enlarged (2.1rem) in a reserved right pad, and the ACTIVE-AGENT chip
+  INLINE right-aligned — 36px avatar beside its stacked name (small,
+  NOT bold) + the agent's description. THE CHIP IS ALWAYS PRESENT
+  (owner order 2026-12-29: never a bare header): the picked Guru;
+  Sage for signed-in-unpicked (presence, not selection — the tab active
+  class still marks only a REAL pick); Hazel for the anonymous lane.
+  THE PINNED FOOT (owner order: users must NOT scroll to send): BOTH
+  composers — the free-lane input + the GURU agent input — live
+  OUTSIDE the scroll body, docked at the drawer's bottom; the body
+  scrolls only the conversation + its state cards; the safe-area bottom
+  padding rides the foot. The GURU balance pill: the label leads —
+  GURU Energy, then the bolt, then the verbatim balance (owner order
+  2026-12-29; tertiary-container pair, links /guru — never on-tertiary
+  ink over a translucent tint). The dead-air guard
   points at the bar + flashes it; the r.85 AUTOMATED collapse hides
   The Elder's tab; the sticky pick rides the tab active class; the
   unread badge rides the bar; the emailed-resume auto-open is the one
@@ -1088,8 +1147,9 @@ a stale head).
   install half: the APK tap seeds the conversation + the beacon
   hazel_install_guide; window.rmaOpenHazelInstall is the panel entry.
   Install help = free CS scope; Hazel never roots (the fence). The
-  header reads "24x7 Support Center"; the intro greeting centers
-  vertically and is removed on first message; the × is 2.5rem.
+  header title reads "24x7 Concierge" (the 24x7 badge + CONCIERGE
+  wordmark — 2026-12-28 makeover); the × rides a 2.75rem box at 2.1rem;
+  the intro greeting centers vertically and is removed on first message.
 - The astro whitespace-collapse law binds widget markup: inline elements
   never start their own line after prose.
 
@@ -1172,6 +1232,35 @@ frozen pill + the measure-first lesson).**
   pinned-open drawer bug (latent since the 12-22 wave) was found +
   fixed. VIOLATIONS (w) registers the three owner-caught UI defects +
   the computed-states gate born from them.
+- **THE 2026-12-29 EVENING WAVE (all live, CI green on the calm box):**
+  (1) the compact Concierge header (~150px → ~62px — the
+  wasted-space order) + THE PINNED FOOT (both composers docked outside
+  the scroll body; users never scroll to send) + the ALWAYS-ON agent
+  chip (never a bare header: picked / Sage for signed-in-unpicked /
+  Hazel anonymous — commit 9731d77; the 4 CI reds it rode were the
+  BOX STORM, measured 15-min load up to 9.21 with the parallel
+  session churning — zero behavioral delta in the failing tests'
+  state space + green-in-one on the calm box; the (v) gate held every
+  push until 15-min < 2). (2) THE GURUS-NEVER-AI LAW executed
+  estate-wide + the TRANSLATION order (9ed614b — 27 files, the house
+  forms registered in Product rulings). (3) the icon BUST wave
+  reviewed + adopted (7b57155/61eb7f8/8df3a67 — verified: law files
+  consistent, generators alpha-patched, live icons md5-matched;
+  12-27 fractions superseded). (4) the release-cut prep: the admin
+  team = the timing gate; the graphics inventory (bust-current vs
+  stale); the capture plan handed to the MEDIA TEAM (dbc2163 in THEIR
+  repo — owner order: the media team's handoffs live in THEIR repo);
+  the media team DELIVERED AHEAD of the cut (the 10 screenshots +
+  fdroiddata MR !64791) and the release lane ACCEPTED after
+  independent verification (dims/ICC/EXIF clean, the masking re-proven
+  by its own OCR sweep — zero account-number/invite-code hits, content
+  spot-checks pass, MR = 10 PNGs only; copies staged for the owner in
+  ~/Downloads/rma-store-screenshots-2026-12-29/). Play caps phone
+  screenshots at 8 — the cut's manual upload selects 8 of 10.
+  (5) the GURU pill reorder (GURU Energy ⚡ then the balance — 093e316)
+  + the custom scrollbars + the header/footer gradients (f7303ec) —
+  the standing UI laws registered above. Full record:
+  docs/HANDOFF-2026-12-29-SESSION-END.md.
 
 - **THE MANUFACTURER HUBS (2026-12-27 night, admin handoff executed —
   LIVE + triad-verified):** five SEO hubs at /manufacturers/{samsung,
@@ -1259,9 +1348,12 @@ frozen pill + the measure-first lesson).**
   is USD-pegged; a user-settable currency needs an FX source (the api
   lane serves rates, or a bundled offline table) + which currencies
   first. ASKED, unanswered.
-- **Standing queue:** F-Droid index watch (the 26.12.25/26/27/28 tags
-  all await the bot's appends — the index last deployed 2026-12-26,
-  33.6h before the 26.12.28 cut; tripwire check-fdroid-public.mjs);
+- **Standing queue:** THE RELEASE CUT (awaits the admin team + the
+  owner's GO — the graphics are DONE: the 10 screenshots accepted, the
+  bust icons in-tree, the Play 8-of-10 pick + the fdroiddata MR
+  !64791 merge on the maintainers' clock; the changelogs ×7 + the
+  sign-off package at cut); F-Droid index watch (the 26.12.25/26/27/28
+  tags all await the bot's appends — tripwire check-fdroid-public.mjs);
   the api-lane peg handoff (flip the web nudge fixture in the same
   window they ship); the Sage-turn NanoGPT failure handoff (the api
   lane's logs hold the why — evidence in the bar-wave handoff §6.3);
@@ -1272,11 +1364,13 @@ frozen pill + the measure-first lesson).**
   stale-heartbeat panel, the chat pre-gate on STOPPED, the corrected
   force-stop-and-relaunch copy); the beacon-coverage decision (the
   engagement bar's beacons no-op on content pages until analytics.ts
-  ships site-wide — an owner call); the 2027-01-07 analytics re-read
-  (plus a glance at the new Concierge beacons: concierge_root_guide,
-  concierge_harness_guide, the Concierge screen_view); the EOL/media/
-  device-page blocked items; Rootz pass 2 (owner review); the web
-  support.test.ts dead-air flake (7 reds now — the cut CI + two
-  bar-wave CIs, rerun-failed-job resolved each; the fresh-Window
-  refactor stays THE queued real fix); the
+  ships site-wide — an owner call); the Pixel 5 lane-ownership rule
+  (if captures become routine — a parallel lane installed mid-capture
+  once); the 2027-01-07 analytics re-read (plus a glance at the new
+  Concierge beacons: concierge_root_guide, concierge_harness_guide,
+  the Concierge screen_view); the EOL/media/device-page blocked
+  items; Rootz pass 2 (owner review); the web support.test.ts
+  dead-air flake (the storm reds of 2026-12-29 rode the same
+  create-never-observed class — every one cleared by rerun on the
+  calm box; the fresh-Window refactor stays THE queued real fix); the
   Concierge Pushy push lane (owner note — no design ruled yet).
