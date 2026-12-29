@@ -738,9 +738,11 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     await vi.waitFor(() => {
       expect(byClass('support-guru-text').textContent).toContain('no GURU energy is charged')
     }, { timeout: 20000 })
-    // The Elder button is hidden; Sage runs the turn — pick, then ask,
+    // The Elder button STAYS VISIBLE in automated mode (owner order
+    // 2026-12-29, superseding the r.85 collapse — the rail shows all
+    // three agents at every width); Sage runs the turn — pick, then ask,
     // and the turn fires with no gate.
-    expect((q('.support-rail-elder') as HTMLElement).hidden).toBe(true)
+    expect((q('.support-rail-elder') as HTMLElement).hidden).toBe(false)
     ;(q('.support-rail-sage') as HTMLElement).click()
     typeInto(q('textarea.support-agent-input'), 'Run my morning audit')
     click('button.support-agent-send')

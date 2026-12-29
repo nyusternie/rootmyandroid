@@ -1173,14 +1173,16 @@ function refreshAgentPick() {
     return
   }
   // r.85: in AUTOMATED mode agent selection is SYSTEM-ONLY (The Elder
-  // plans, Sage executes) — the picker collapses to the executor; no
-  // choice is offered and no GURU is charged.
+  // plans, Sage executes) — no GURU is charged. SUPERSEDED IN PART
+  // (owner order 2026-12-29): the rail keeps ALL THREE agents VISIBLE
+  // at every width (the r.95-era tab-hiding is dead — their desktop
+  // ran an automated thread and lost The Elder while mobile kept it);
+  // the automated no-burn + plan-covered notes below still live.
   const automated =
     agentModeBy !== null &&
     session !== null &&
     agentModeBy.id === session.id &&
     agentModeBy.mode === 'automated'
-  railBtns.elder.hidden = automated
   railBtns.sage.disabled = pendingGuru !== null
   railBtns.elder.disabled = pendingGuru !== null
   // The Send button gates on: a typed question, a live thread state,
