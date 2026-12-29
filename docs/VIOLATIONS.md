@@ -863,3 +863,39 @@ correctly: the load was polled across four separate checks until the
 when the load is elevated. Elevated (>~2 on the 15-min avg, or any
 1-min reading above ~4) = a separate poll loop first; the push is its
 own command AFTER a green reading, re-read at push time.
+
+## (w) Three owner-caught UI defects in one night — 2026-12-28
+
+**What happened:** the engagement-bar wave shipped three defects the
+owner caught live, one after another, all in the same evening:
+
+1. **The default-open drawer** — moving the drawer to dock beside the
+   bar left its closed-state slide mathematically short: translate-x-
+   full only shifts the drawer's own width, so the 3.25rem bar offset
+   left a 52px full-height sliver of the chat panel on-screen BY
+   DEFAULT ("THAT IS WRONG!! YOU HAVE THE FULL PANEL UI/UX AS
+   DEFAULT"). The same investigation exposed a LATENT pre-existing
+   bug: `motion-reduce:translate-x-0` (from the 2026-12-22 drawer wave)
+   pinned the panel to its OPEN position for every reduced-motion user.
+2. **The bar resting inside the panel + the scrollbar** — the bar stayed
+   visible beside the open drawer, colliding with the panel edge and
+   the page scrollbar.
+3. **The GURU energy text illegible in dark mode** — the balance pill
+   used `text-on-tertiary` (an ink designed for SOLID tertiary
+   backgrounds) over a 12% translucent tertiary tint on a dark panel:
+   dark ink on a dark surface. The M3 container pair
+   (tertiary-container + on-tertiary-container) is the correct
+   translucent-surface pairing and flips correctly per theme.
+
+**The common cause:** each shipped on class-list reasoning ("the
+translate is set", "the token exists") without verifying the COMPUTED
+rendered state of the surface being changed — the closed position, the
+open position, the motion-reduce variant, and the dark-mode pairing were
+never looked at before push.
+
+**Gate added:** a UI-state change verifies the COMPUTED default states
+before push — closed AND open, the motion-reduce variant, and the
+theme pairing (dark + light) — by reading the compiled CSS for the
+actual property values (position, translate, background, color pairs),
+never by reading the utility class list. The uiautomator-measure-first
+law's web analog: the pixels are the truth, the class list is a claim.

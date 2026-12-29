@@ -1001,26 +1001,46 @@ a stale head).
 ## Support surface (standing)
 
 - **HAZEL PERSONA LAW (2026-12-26) — SUPERSEDED 2026-12-28 by THE
-  PERMANENT RAIL (owner order, quoted: "EVERY PAGE MUST ENCOURAGE USER
-  ENGAGEMENT"):** the support widget ships on EVERY page via a fixed
-  vertical agent RAIL (bottom-right card): three tabs in the owner's list
+  PERMANENT BAR (owner order, quoted: "EVERY PAGE MUST ENCOURAGE USER
+  ENGAGEMENT") — final form after the same-night refinement wave:** the
+  support widget ships on EVERY page (Base.astro imports support.ts
+  site-wide) as a FULL-WINDOW-HEIGHT bar pinned flush right, ALWAYS
+  visible, minimized by default: the three agents in the owner's list
   order — Hazel (free support), Sage (GURU energy), The Elder (GURU
-  energy) — each a live avatar + name/tier label (avatar-only circles
-  under 640px, 44px touch targets — mobile-friendly; labels join at
-  640px). A tab click expands the docked chat DIRECTLY onto that agent:
-  NO tabs or picker cards within the chat (the tab row, the picker
-  cards, the text pill, and the bubble toggle are all dead). Hazel IS a
-  launcher placement again BY THIS ORDER. Anonymous: Hazel opens her
-  free composer lane; Sage/The Elder open the honest /account path.
-  The dead-air guard points at the rail + flashes it; the r.85
-  AUTOMATED collapse hides The Elder's rail tab; the sticky pick rides
-  the rail active class; the unread badge rides the rail card; the
-  emailed-resume auto-open is the one signed-in UNPICKED entry. EACH
-  AGENT EVENTUALLY GETS ITS OWN CUSTOM UI/UX (owner note 2026-12-28 —
-  the rail buttons are the seam those surfaces hang from).
+  energy) — TOP-aligned with generous top padding + spacing, avatar +
+  name/tier label BENEATH each, the RMA CONCIERGE wordmark stacked
+  UPRIGHT (letters top-down, never rotated) up the bar's lower half.
+  HIGH CONTRAST (owner order: users must be DRAWN to it): the bar wears
+  the BRAND GREEN (bg-accent) with dark-on-green labels. A tab click
+  expands the docked chat DIRECTLY onto that agent — and the bar
+  DISAPPEARS while the drawer is open (the drawer reclaims the FULL
+  right edge; the body push matches; nothing rests against the panel
+  edge or the page scrollbar). NO tabs or picker cards within the chat
+  (the tab row, the picker cards, the text pill, and the bubble toggle
+  are all dead). Hazel IS a launcher placement again BY THIS ORDER.
+  Anonymous: Hazel opens her free composer lane; Sage/The Elder open the
+  honest /account path. The DRAWER carries the bar's green background
+  too, with WELLS AND PILLS (owner order: "use wells and pills
+  appropriately to keep text visible") — status line/links/metas/
+  guard-hint = on-accent pills; notes/system messages/nudge/recovery/
+  error/agent-state = dark page-bg wells; the panel's btn-primary = dark
+  wells (accent buttons vanish on green). The header: the made-over
+  title (24x7 badge + CONCIERGE wordmark, on-accent ink), the ×
+  enlarged (2.1rem), the ACTIVE-AGENT chip (48px avatar on its own row,
+  name below it SMALL + NOT BOLD + the agent's DESCRIPTION under it;
+  Hazel for the anonymous free lane), and the GURU balance as a
+  tertiary-container PILL (⚡ + GURU ENERGY + the verbatim balance,
+  linking /guru — the container pair is the dark-mode legibility fix;
+  never on-tertiary ink over a translucent tint). The dead-air guard
+  points at the bar + flashes it; the r.85 AUTOMATED collapse hides
+  The Elder's tab; the sticky pick rides the tab active class; the
+  unread badge rides the bar; the emailed-resume auto-open is the one
+  signed-in UNPICKED entry. EACH AGENT EVENTUALLY GETS ITS OWN CUSTOM
+  UI/UX (owner note 2026-12-28 — the bar buttons are the seam those
+  surfaces hang from).
 - The widget is GURUS-ONLY: NO Human support tab, no fallback surface —
   humans are the silent backstop in the admin queue. Signed-in users get
-  three picker cards (Sage + The Elder billed; Hazel free). agentLane
+  the three agents ON THE BAR (Sage + The Elder billed; Hazel free). agentLane
   contract: picker-lane posts carry agentLane: true; the composer lane
   leaves it undefined (never false — JSON drops undefined, a false leaks).
   The degraded-Guru-lane state has NO fallback surface (the honest
@@ -1129,6 +1149,19 @@ frozen pill + the measure-first lesson).**
   `export ` prefixes + quotes, and VERIFY the account in the deploy
   output (a tokenless run silently rode the workstation's own OAuth
   onto the WRONG account).**
+- **THE ENGAGEMENT BAR WAVE (2026-12-28 evening, all live):** the
+  permanent green agent bar on EVERY page + the green drawer with
+  wells/pills (the full law in the Support surface section above;
+  the build chronicle + the verification-methodology notes + the
+  six-round refinement history:
+  docs/HANDOFF-2026-12-28-engagement-bar-wave.md). Same session, also
+  live: /harness finalized (the PREVIEW banner kill + the
+  console-only move — the education landed on /models) and the new
+  /models hero through the standard media process (hero-models.webp,
+  $0.0359, OCR text-free, md5-verified live). The motion-reduce
+  pinned-open drawer bug (latent since the 12-22 wave) was found +
+  fixed. VIOLATIONS (w) registers the three owner-caught UI defects +
+  the computed-states gate born from them.
 
 - **THE MANUFACTURER HUBS (2026-12-27 night, admin handoff executed —
   LIVE + triad-verified):** five SEO hubs at /manufacturers/{samsung,
@@ -1220,10 +1253,20 @@ frozen pill + the measure-first lesson).**
   all await the bot's appends — the index last deployed 2026-12-26,
   33.6h before the 26.12.28 cut; tripwire check-fdroid-public.mjs);
   the api-lane peg handoff (flip the web nudge fixture in the same
-  window they ship); the 2027-01-07 analytics re-read (plus a glance
-  at the new Concierge beacons: concierge_root_guide,
+  window they ship); the Sage-turn NanoGPT failure handoff (the api
+  lane's logs hold the why — evidence in the bar-wave handoff §6.3);
+  the app AUTO-START fix (the harness diagnosis: BOOT_COMPLETED +
+  MY_PACKAGE_REPLACED receivers starting the foreground RelayService —
+  the app goes dark on every reboot/update until this lands; needs
+  the android-lane GO); the web harness honesty upgrades (the
+  stale-heartbeat panel, the chat pre-gate on STOPPED, the corrected
+  force-stop-and-relaunch copy); the beacon-coverage decision (the
+  engagement bar's beacons no-op on content pages until analytics.ts
+  ships site-wide — an owner call); the 2027-01-07 analytics re-read
+  (plus a glance at the new Concierge beacons: concierge_root_guide,
   concierge_harness_guide, the Concierge screen_view); the EOL/media/
   device-page blocked items; Rootz pass 2 (owner review); the web
-  support.test.ts dead-air flake (5th red = the cut CI, rerun-failed-
-  job resolved it; the fresh-Window refactor stays queued); the
+  support.test.ts dead-air flake (7 reds now — the cut CI + two
+  bar-wave CIs, rerun-failed-job resolved each; the fresh-Window
+  refactor stays THE queued real fix); the
   Concierge Pushy push lane (owner note — no design ruled yet).
