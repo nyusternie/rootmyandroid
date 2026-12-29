@@ -89,3 +89,106 @@ describe('the Hermes streams environment (the 2026-12-29 launch-crash regression
     });
   });
 });
+
+/**
+ * The Hermes encoding-streams regression (the 2026-12-29 POST-AUTH
+ * crash class). The launch crash fixed by the polyfill above was the
+ * stream classes; this one is one layer up and only fired AFTER a
+ * fully successful auth + shell — the trace: CNXN → token → 12ms
+ * native signature → pubkey → the user's Allow tap → 27KB of getprop
+ * data → `new TextDecoderStream()` threw
+ * "undefined cannot be used as a constructor" because
+ * stream-extra/esm/encoding.js re-exports
+ * `Global.TextDecoderStream`/`Global.TextEncoderStream` — globals Node
+ * and browsers ship and Hermes does not. Same jest blindness as the
+ * launch class: Node has the globals.
+ *
+ * Simulates Hermes by deleting the two globals, then proves the shim
+ * module restores them with working round-trips (built on the
+ * TextDecoder/TextEncoder Hermes DOES ship).
+ */
+
+describe('the Hermes encoding-streams environment (the 2026-12-29 post-auth-crash regression)', () => {
+  const ENCODING_GLOBALS = ['TextDecoderStream', 'TextEncoderStream'] as const;
+  let savedEncoding: Record<string, unknown> = {};
+
+  const deleteEncodingGlobals = (): void => {
+    for (const key of ENCODING_GLOBALS) {
+      savedEncoding[key] = (globalThis as Record<string, unknown>)[key];
+      delete (globalThis as Record<string, unknown>)[key];
+    }
+  };
+
+  const restoreEncodingGlobals = (): void => {
+    for (const key of ENCODING_GLOBALS) {
+      (globalThis as Record<string, unknown>)[key] = savedEncoding[key];
+    }
+    savedEncoding = {};
+  };
+
+  afterEach(() => {
+    restoreEncodingGlobals();
+  });
+
+  it('THE BUG: the library exports undefined globals — the constructor throws', () => {
+    deleteEncodingGlobals();
+    expect((globalThis as Record<string, unknown>).TextDecoderStream).toBeUndefined();
+
+    jest.isolateModules(() => {
+      // The library module-eval re-exports the (missing) globals.
+      const encoding = require('@yume-chan/stream-extra/esm/encoding.js');
+      expect(encoding.TextDecoderStream).toBeUndefined();
+      expect(() => {
+        // eslint-disable-next-line no-new
+        new encoding.TextDecoderStream();
+      }).toThrow(/cannot be used as a constructor|not a constructor|is not a constructor/);
+    });
+  });
+
+  it('THE CURE: the shim restores both classes and round-trips bytes ↔ text', async () => {
+    deleteEncodingGlobals();
+    expect((globalThis as Record<string, unknown>).TextDecoderStream).toBeUndefined();
+
+    let DecoderStreamCtor: unknown;
+    let EncoderStreamCtor: unknown;
+    jest.isolateModules(() => {
+      // The streams polyfill first (the shim extends TransformStream),
+      // then the shim — the exact entry-file import order.
+      require('web-streams-polyfill/polyfill');
+      require('../polyfill-encoding-streams');
+
+      DecoderStreamCtor = (globalThis as Record<string, unknown>).TextDecoderStream;
+      EncoderStreamCtor = (globalThis as Record<string, unknown>).TextEncoderStream;
+    });
+    expect(typeof DecoderStreamCtor).toBe('function');
+    expect(typeof EncoderStreamCtor).toBe('function');
+
+    // Round-trip: text → encoder stream → bytes → decoder stream → text.
+    // Runtime shapes only (the classes are the shim's; the streams come
+    // from the polyfill / Node) — kept deliberately untyped.
+    const DecoderStream = DecoderStreamCtor as new (...args: unknown[]) => never;
+    const EncoderStream = EncoderStreamCtor as new () => never;
+    const StreamCtor = (globalThis as Record<string, unknown>).ReadableStream as new (...args: unknown[]) => never;
+    const text = 'Pixel 3 — bootloader unlocked ✓';
+    const src = new StreamCtor({
+      start(controller: { enqueue(v: unknown): void; close(): void }) {
+        controller.enqueue(text);
+        controller.close();
+      },
+    });
+    const piped = (src as { pipeThrough(t: unknown): { pipeThrough(t: unknown): unknown } })
+      .pipeThrough(new (EncoderStream as unknown as new () => unknown)())
+      .pipeThrough(new (DecoderStream as unknown as new () => unknown)());
+    // Collect via pipeTo (the polyfill's streams carry no yume-chan
+    // .toArray extension — that helper belongs to the wrapped classes).
+    const WritableCtor = (globalThis as Record<string, unknown>).WritableStream as new (...args: unknown[]) => never;
+    const chunks: string[] = [];
+    const sink = new WritableCtor({
+      write(chunk: string) {
+        chunks.push(chunk);
+      },
+    });
+    await (piped as { pipeTo(w: unknown): Promise<void> }).pipeTo(sink);
+    expect(chunks.join('')).toBe(text);
+  });
+});
