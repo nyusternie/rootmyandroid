@@ -431,7 +431,17 @@ html[data-theme='light'] {
        before (bg-page/88 + blur), now scoped to the bar itself. */
   }
   .site-header > .container {
-    @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between bg-page/88 backdrop-blur min-[1024px]:h-[5rem];
+    @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between bg-linear-to-b from-inset/92 to-page/88 backdrop-blur min-[1024px]:h-[5rem];
+    /* Owner orders 2026-12-29: the header bar rides a VERTICAL gradient
+     — the BOTTOM matches the existing page background exactly
+     (page/88, the old bar), the top simply DARKENED one surface step
+     (inset — the deepest token in the dark theme; in the LIGHT theme
+     the deeper step is `raise`, inset is a white well there — hence
+     the scoped stop override below). Translucency keeps the sticky
+     backdrop-blur + the megamenu slide-from-behind intact. */
+  }
+  [data-theme='light'] .site-header > .container {
+    @apply from-raise/92;
   }
   .brand {
     @apply flex items-center gap-[0.6rem] text-[1.35rem] font-bold tracking-[-0.01em] text-ink hover:no-underline;
@@ -1136,6 +1146,45 @@ html[data-theme='light'] {
   .support-messages {
     @apply flex min-h-[8rem] flex-1 flex-col gap-[0.5rem] overflow-y-auto rounded-[0.5rem] border border-line bg-inset p-[0.75rem];
   }
+  /* THE CUSTOM SCROLLBARS (owner order 2026-12-29): the MAIN page
+     scrollbar keeps its native WIDTH — only the colors change (the
+     standard scrollbar-color property never touches the width; the
+     deep brand-green accent-dim thumb over the page track, both tokens
+     flip with the theme). The CONVERSATION scrollers — the drawer's
+     body + the message view — go VERY THIN in the GURU-energy cyan
+     family (tertiary over inset), distinct from the main scheme.
+     Raw rules like the ::placeholder precedent: @apply never emits on
+     these pseudo-elements. */
+  html {
+    scrollbar-color: var(--color-accent-dim) var(--color-page);
+  }
+  .support-body,
+  .support-messages {
+    scrollbar-color: var(--color-tertiary) var(--color-inset);
+  }
+  /* Firefox has no per-pixel width — thin is its only smaller gear.
+   Chromium takes the 0.25rem pseudos below instead: setting
+   scrollbar-width there would disable the pseudos and land ~8px,
+   not the ordered VERY THIN. */
+  @supports not selector(::-webkit-scrollbar) {
+    .support-body,
+    .support-messages {
+      scrollbar-width: thin;
+    }
+  }
+  .support-body::-webkit-scrollbar,
+  .support-messages::-webkit-scrollbar {
+    width: 0.25rem;
+  }
+  .support-body::-webkit-scrollbar-thumb,
+  .support-messages::-webkit-scrollbar-thumb {
+    background: var(--color-tertiary);
+    border-radius: 9999px;
+  }
+  .support-body::-webkit-scrollbar-track,
+  .support-messages::-webkit-scrollbar-track {
+    background: var(--color-inset);
+  }
   .support-msg {
     @apply max-w-[85%];
   }
@@ -1453,7 +1502,12 @@ html[data-theme='light'] {
        themes. */
     background:
       radial-gradient(52rem 14rem at 50% -4rem, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%),
-      linear-gradient(180deg, var(--color-page), var(--color-surface-container-lowest));
+      linear-gradient(90deg, var(--color-page), var(--color-surface-container-lowest));
+    /* Owner order 2026-12-29: the footer's base gradient is now
+       HORIZONTAL — the same page → surface-container-lowest pair the
+       12-25 makeover used, rotated 180deg → 90deg (dark at the left
+       edge, lighter toward the right); the primary glow, the
+       circuit-roots tile and the watermark layer unchanged. */
   }
   /* Circuit-roots backdrop (owner request 2026-11-11): a 240x200 SVG tile
      — right-angle circuit traces with node pads plus a few organic
