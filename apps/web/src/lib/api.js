@@ -124,6 +124,20 @@ export function bindReferral({ accountNumber, code, source = 'link' }) {
   })
 }
 
+// POST /v1/guru — an account's GURU balance plus its 20 most recent
+// guru_ledger rows (POST not GET so the account number travels in the
+// body, never the URL/logs — the same convention as /referral/bind).
+// The statement wire: µGURU strings kept verbatim, parsed by
+// src/lib/guru-statement.ts (the app's twin). Powers the /account
+// activity surface — the "view their activity history on the
+// appropriate screen" pointer's landing (never-fail handoff §5).
+export function getGuruStatement(accountNumber) {
+  return request('/guru', {
+    method: 'POST',
+    body: { account_number: accountNumber },
+  })
+}
+
 // GET /v1/referrals/{n} — the per-friend referral history (API-lane
 // proposal 2026-12-22, docs/HANDOFF-2026-12-22-API-REFERRAL-HISTORY-
 // ROUTE.md): masked_account rows + milestone keys + credited µGURU

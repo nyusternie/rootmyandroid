@@ -1,8 +1,9 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { bindReferral, capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount } from '../lib/api.js'
+import { bindReferral, capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount, getGuruStatement } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
+import { parseGuruStatement, ledgerClassOf, formatGuruDelta, statementWhen } from '../lib/guru-statement'
 import { showModal } from './modal'
 import { initDepositPanel, type DepositData } from './deposit'
 
@@ -28,6 +29,8 @@ const invitePanel = $('invite-panel')
 const referralCode = $('referral-code')
 const referralEarned = $('referral-earned')
 const inviteCopy = $('invite-copy') as HTMLButtonElement
+const activityPanel = $('guru-activity')
+const activityList = $('activity-list')
 const lookupBtn = $('lookup-btn') as HTMLButtonElement
 const createBtn = $('create-btn') as HTMLButtonElement
 
@@ -129,6 +132,62 @@ function syncInvite(data: Record<string, unknown>): void {
   invitePanel.hidden = false
 }
 
+// §5 (the never-fail handoff): the GURU activity surface — the statement
+// wire (POST /v1/guru) renders the 20 most recent ledger rows under the
+// balance, so "view their activity history on the appropriate screen"
+// lands somewhere real. Rows: localized label · signed 6-decimal delta ·
+// locale-neutral stamp · balance after (µGURU verbatim, never Number()).
+// Fail-closed: a failed/absent/empty statement keeps the panel hidden —
+// the balance itself already rendered. Labels ride the container's
+// data-act-* attributes (the same channel as data-msg-*: non-English
+// locales carry them in the markup).
+async function loadActivity(n: string): Promise<void> {
+  try {
+    const res = await getGuruStatement(n.replace(/\s+/g, ''))
+    if (!res.ok) return
+    const parsed = parseGuruStatement(res.data)
+    if (!parsed || parsed.rows.length === 0) return
+    const labels = activityPanel.dataset
+    const labelOf: Record<string, string | undefined> = {
+      topup: labels.actTopup,
+      turn_sage: labels.actSage,
+      turn_elder: labels.actElder,
+      referral: labels.actReferral,
+      voucher: labels.actVoucher,
+    }
+    activityList.textContent = ''
+    for (const row of parsed.rows) {
+      const li = document.createElement('li')
+      li.className = 'flex flex-wrap items-baseline justify-between gap-x-3'
+      const left = document.createElement('span')
+      const label = document.createElement('span')
+      label.textContent = labelOf[ledgerClassOf(row)] ?? labels.actOther ?? 'GURU activity'
+      left.appendChild(label)
+      const when = statementWhen(row.createdAtIso)
+      if (when !== '') {
+        const whenEl = document.createElement('span')
+        whenEl.className = 'small muted'
+        whenEl.textContent = ` ${when}`
+        left.appendChild(whenEl)
+      }
+      const right = document.createElement('span')
+      const delta = document.createElement('span')
+      delta.textContent = formatGuruDelta(row.deltaMicro)
+      right.appendChild(delta)
+      const after = document.createElement('span')
+      after.className = 'small muted'
+      after.textContent = ` ${(labels.actAfter ?? 'Balance {balance}').replace('{balance}', formatMicroUsd(row.balanceAfterMicro))}`
+      right.appendChild(after)
+      li.appendChild(left)
+      li.appendChild(right)
+      activityList.appendChild(li)
+    }
+    activityPanel.hidden = false
+  } catch {
+    // network/parse failure — the panel stays hidden (fail-closed)
+  }
+}
+
 createBtn.addEventListener('click', async () => {
   setBusy(true)
   clearMessages()
@@ -148,6 +207,7 @@ createBtn.addEventListener('click', async () => {
       syncInvite(res.data)
       show(notice, msg('msgSaved', 'Save this number — it is the only way to access your account.'))
       if (pendingInvite !== null) await bindPendingInvite()
+      void loadActivity(res.data?.account_number ? String(res.data.account_number) : accountNumber())
     } else {
       show(error, res.data?.error || msg('msgCreateFail', 'Could not create an account. Please try again.'))
     }
@@ -174,6 +234,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
       balance.hidden = false
       syncInvite(res.data)
       if (pendingInvite !== null) await bindPendingInvite()
+      void loadActivity(accountNumber())
     } else if (res.status === 404) {
       balance.hidden = true
       show(error, msg('msgNotFound', 'Account not found. Check the number and try again.'))

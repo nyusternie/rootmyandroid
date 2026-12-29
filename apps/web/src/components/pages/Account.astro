@@ -95,6 +95,26 @@ const checkoutMsgs =
           <br />
           <span class="days"><span id="guru-balance">0</span> <span class="muted text-[1rem]">GURU</span></span>
         </span>
+        {/* §5 (the never-fail handoff): the GURU activity surface — the
+            statement wire's 20 most recent ledger rows, so "view their
+            activity history on the appropriate screen" lands somewhere
+            real. Hidden until a successful lookup renders rows; the row
+            labels ride data-act-* (the same channel as data-msg-*). */}
+        <div
+          id="guru-activity"
+          class="mt-3"
+          hidden
+          data-act-topup={d.account.actTopup}
+          data-act-sage={d.account.actSage}
+          data-act-elder={d.account.actElder}
+          data-act-referral={d.account.actReferral}
+          data-act-voucher={d.account.actVoucher}
+          data-act-other={d.account.actOther}
+          data-act-after={d.account.actAfter}
+        >
+          <span class="label">{d.account.actH}</span>
+          <ul id="activity-list" class="mt-1 list-none space-y-1"></ul>
+        </div>
       </div>
     </div>
 

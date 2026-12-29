@@ -54,6 +54,9 @@ const PAGE = `
 <p id="notice" hidden></p><p id="error" hidden></p>
 <p id="balance" hidden><span id="credit-days"></span></p>
 <p id="guru-balance"></p>
+<div id="guru-activity" hidden data-act-topup="GURU top-up" data-act-sage="Sage turn" data-act-elder="The Elder turn" data-act-referral="Referral reward" data-act-voucher="Voucher redeemed" data-act-other="GURU activity" data-act-after="Balance {balance}">
+  <ul id="activity-list"></ul>
+</div>
 <div id="invite-panel" hidden>
   <span id="referral-code"></span><span id="referral-earned"></span>
   <button id="invite-copy">Copy</button>
@@ -151,6 +154,11 @@ function happyFetch(overrides: Record<string, () => Response> = {}): FetchMock {
         ? overrides.account()
         : jsonResponse(200, { ok: true, ...ACCOUNT_DATA })
     }
+    // POST /v1/guru — the statement wire (§5). Default 404: callers
+    // without an override exercise the fail-closed path.
+    if (url === `${BASE}/guru`) {
+      return overrides.guru ? overrides.guru() : jsonResponse(404, { ok: false })
+    }
     if (url === `${BASE}/billing/crypto/checkout`) {
       return overrides.checkout
         ? overrides.checkout()
@@ -209,6 +217,49 @@ describe('account page — create + lookup', () => {
     expect(
       callsOf(fetchMock).some(([u]) => String(u).startsWith(`${BASE}/accounts/1234`)),
     ).toBe(true)
+  })
+
+  it('§5: a successful lookup renders the GURU activity rows (label · signed delta · balance after), fail-closed on error', async () => {
+    const fetchMock = happyFetch({
+      guru: () =>
+        jsonResponse(200, {
+          ok: true,
+          account_number: ACCOUNT_SPACED,
+          guru_balance: '1336501',
+          recent: [
+            { delta: '-330000', balance_after: '1336501', kind: 'agent_turn', service: 'elder', created_at: '2026-12-28T00:13:17.000Z' },
+            { delta: '2500000', balance_after: '1666501', kind: 'purchase', created_at: '2026-12-27T18:00:00.000Z' },
+          ],
+        }),
+    })
+    await freshStart(fetchMock)
+    typeAccount(ACCOUNT_SPACED)
+    submitLookup()
+    await vi.waitFor(() => {
+      expect((node('guru-activity') as HTMLElement).hidden).toBe(false)
+    }, { timeout: 5000 })
+    const rows = node('activity-list').querySelectorAll('li')
+    expect(rows.length).toBe(2)
+    expect(rows[0].textContent).toContain('The Elder turn')
+    expect(rows[0].textContent).toContain('−0.330000')
+    expect(rows[0].textContent).toContain('Balance 1.336501')
+    expect(rows[1].textContent).toContain('GURU top-up')
+    expect(rows[1].textContent).toContain('+2.500000')
+    // Wire: POST /v1/guru with the bare account number in the body.
+    const guruCall = callsOf(fetchMock).find(
+      ([u, i]) => String(u) === `${BASE}/guru` && i?.method === 'POST',
+    )
+    expect(guruCall).toBeDefined()
+    expect(bodyOf(guruCall?.[1])).toEqual({ account_number: ACCOUNT })
+    // Fail-closed: a failed statement keeps the panel hidden — the
+    // balance itself already rendered.
+    await freshStart(happyFetch({ guru: () => jsonResponse(500, { ok: false }) }))
+    typeAccount(ACCOUNT_SPACED)
+    submitLookup()
+    await vi.waitFor(() => {
+      expect(node('credit-days').textContent).toBe('Rootz Pro 365')
+    }, { timeout: 5000 })
+    expect((node('guru-activity') as HTMLElement).hidden).toBe(true)
   })
 
   it('lookup failures: 404 vs 400 are distinct honest states', async () => {
