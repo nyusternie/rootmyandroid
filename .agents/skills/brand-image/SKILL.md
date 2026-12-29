@@ -75,21 +75,29 @@ per 1200x630 card).
 3. Halo rings (1/2) are the Guardian Angel level badges on `/pricing`
    (Lite/Pro) — level marks, not mascots. Rootz Pro carries the Colonel
    Su robot instead of a halo badge.
-4. **App icons show the FULL BODY** — owner rejected a head-only icon ("looks like
-   Dracula", "SU floats with no body"). Never ship head-only icon crops.
+4. **App icons are the Modern Robot BUST** (owner order 2026-12-29 —
+   supersedes the FULL-BODY rule for icon surfaces ONLY): head + chest,
+   both arms down and hands empty, the cape over both shoulders, the SU
+   chest shield in frame. The old objection still binds in spirit — a
+   head floating with no body is wrong; a bust carries shoulders + chest.
+   Source: the media repo's `tools/assets/icon-modern-bust-v3.png` (an
+   RGBA cutout — the mask comes from the alpha channel, never the colour
+   key). Banner/hero art stays full-body per the style law.
 5. **THE ICON SAFE ZONE (owner order 2026-12-27 — the right antenna, the
    right foot and the cape were clipped by the circular icons; refined the
    same day: the bbox metric wasted the empty bbox corners, so the metric
    is the SILHOUETTE's max radius — every content pixel, the sparkles
    included).** The content's farthest pixel sits at the stated fraction
-   of the half-canvas: the Android adaptive foreground = **0.60** (the
-   66dp safe zone of the 108dp canvas is 0.611 — the binding spec; 72dp
+   of the half-canvas: the Android adaptive foreground = **0.611** (the
+   66dp safe zone of the 108dp canvas exactly — the binding spec; 72dp
    is the visible viewport); the legacy square/round mipmaps = **0.88**
    (the round mask is the full inscribed circle at 1.0 — a 12% margin);
-   the Play 512 = **0.78**; the web icon.svg / apple-touch / brand-mark
-   and the iOS AppIcon set = **0.78** (inside the maskable 80% safe
-   circle; the Google SERP favicon circle and the iOS squircle sit inside
-   it). Generators (never hand-tune the PNGs):
+   the Play 512 = **0.80**; the web icon.svg / apple-touch / brand-mark
+   and the iOS AppIcon set = **0.80** (the maskable 80% safe circle's own
+   boundary; the Google SERP favicon circle and the iOS squircle sit
+   inside it). Owner order 2026-12-29: stay on the LARGEST value of each
+   recommended range to maximise detail recognition. Generators (never
+   hand-tune the PNGs):
    `apps/android/tools/gen-launcher-icons.py` and
    `apps/web/tools/gen-brand-icons.py` — both read the media repo's
    `tools/assets/hero-superman.jpg` (the 2026-12-23 migration moved the
@@ -102,13 +110,13 @@ per 1200x630 card).
 | `media.rootmyandroid.com/og-image.png` | 1200x630 | PNG optimize | full-art wide prompt (1.91:1, headline+URL rendered by model) → center-crop exact. Canonical = SU robot |
 | `media.rootmyandroid.com/img/brand/og-variant-N-*.png` | 1200x630 | PNG | review shelf, unlinked pages |
 | `media.rootmyandroid.com/img/hero-su.webp` | 880x880 | webp q84 | square SU prompt → center-crop → resize |
-| `public/apple-touch-icon.png` | 180x180 | PNG | `apps/web/tools/gen-brand-icons.py` — the SU render, the silhouette max radius at 0.78 of the half-canvas, on the #0E0F13 tile |
-| `public/icon.svg` | 128 viewBox | SVG | `apps/web/tools/gen-brand-icons.py` — the 128px safe-master PNG embedded as base64 (the silhouette at 0.78 of the half-canvas); NOT a hand-drawn vector |
-| `public/brand-mark.png` | 192x192 | PNG (RGBA) | `apps/web/tools/gen-brand-icons.py` — the transparent cutout of the safe master (the header/footer inline mark at 24/48 px) |
+| `public/apple-touch-icon.png` | 180x180 | PNG | `apps/web/tools/gen-brand-icons.py` — the Modern Robot bust, the silhouette max radius at 0.80 of the half-canvas, on the #0E0F13 tile |
+| `public/icon.svg` | 128 viewBox | SVG | `apps/web/tools/gen-brand-icons.py` — the 128px safe-master PNG embedded as base64 (the silhouette at 0.80 of the half-canvas); NOT a hand-drawn vector |
+| `public/brand-mark.png` | 192x192 | PNG (RGBA) | `apps/web/tools/gen-brand-icons.py` — the transparent cutout of the safe master (the header/footer inline mark at 24/48 px, and the app header) |
 | `apps/android/.../res/mipmap-*/ic_launcher{,_round}.png` | 48–192 | PNG | `apps/android/tools/gen-launcher-icons.py` — the silhouette max radius = 0.88 of the half-canvas (the round mask's full circle + margin) |
-| `apps/android/.../res/mipmap-*/ic_launcher_{foreground,background}.png` | 108–432 | PNG | the same generator — foreground = the robot inside the 66dp safe zone (the silhouette at 0.60), background = the solid #0E0F13 |
-| `apps/android/.../metadata/com.rootmyandroid/icon.png` + the Play listing icon | 512x512 | PNG | the same generator — the silhouette max radius = 0.78 (the Play's circular masks) |
-| `apps/ios/.../AppIcon.appiconset/*.png` | 20–1024 | PNG | `apps/web/tools/gen-brand-icons.py` — the silhouette max radius = 0.78 (the iOS squircle) |
+| `apps/android/.../res/mipmap-*/ic_launcher_{foreground,background}.png` | 108–432 | PNG | the same generator — foreground = the robot inside the 66dp safe zone (the silhouette at 0.611), background = the solid #0E0F13 |
+| `apps/android/.../metadata/com.rootmyandroid/icon.png` + the Play listing icon | 512x512 | PNG | the same generator — the silhouette max radius = 0.80 (the Play's circular masks) |
+| `apps/ios/.../AppIcon.appiconset/*.png` | 20–1024 | PNG | `apps/web/tools/gen-brand-icons.py` — the silhouette max radius = 0.80 (the iOS squircle) |
 | `media.rootmyandroid.com/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
 | `media.rootmyandroid.com/img/brand/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | square persona prompt → resize |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |

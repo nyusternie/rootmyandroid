@@ -283,17 +283,21 @@ UNIQUE scene per banner page — never the one base cutout pasted
 everywhere; the SU superhero/favicon robot and the persona arts are
 icon/persona/page-art only, never banners.
 
-**Icons (owner order 2026-12-27 — the circular masks clipped the right
-antenna, the right foot and the cape):** the metric is the SILHOUETTE's
-max radius (every content pixel; the bbox diagonal wastes the empty
-corners) — the content's farthest pixel at 0.60 of the half-canvas for
-the Android adaptive foreground (the 66dp safe zone of the 108dp canvas
-is 0.611, the binding spec), 0.88 for the legacy mipmaps (the round
-mask's full circle at 1.0), 0.78 for the Play 512 and the web
-icon.svg/apple-touch/brand-mark + the iOS AppIcon set (inside the
-maskable 80% circle; the Google SERP favicon circle and the iOS squircle
-fit inside). The PNGs are GENERATED, never hand-tuned:
-`apps/android/tools/gen-launcher-icons.py` +
+**Icons (owner orders 2026-12-27 + 2026-12-29 — the circular masks
+clipped the right antenna, the right foot and the cape; then the owner
+ruled the Modern Robot BUST replaces the SU render and the sizes go to
+the LARGEST safe value):** the metric is the SILHOUETTE's max radius
+(every content pixel; the bbox diagonal wastes the empty corners) — the
+content's farthest pixel at **0.611** of the half-canvas for the Android
+adaptive foreground (the 66dp safe zone of the 108dp canvas exactly, the
+binding spec), **0.88** for the legacy mipmaps (the round mask's full
+circle at 1.0), **0.80** for the Play 512 and the web
+icon.svg/apple-touch/brand-mark + the iOS AppIcon set (the maskable 80%
+circle's own boundary; the Google SERP favicon circle and the iOS
+squircle fit inside). Source art = the media repo's
+`tools/assets/icon-modern-bust-v3.png` (an RGBA cutout — the generators
+take the mask from the alpha channel). The PNGs are GENERATED, never
+hand-tuned: `apps/android/tools/gen-launcher-icons.py` +
 `apps/web/tools/gen-brand-icons.py` (both read the shared brand source
 art; the brand-image skill's icon safe-zone
 law carries the full table). icon.svg is the 128px safe-master PNG
@@ -348,7 +352,11 @@ Colonel Soo (Rootz PRO; FINAL name since 2026-12-24 — never "Colonel Su").
   header, footer + the app header. ONLY the Superman-cape render
   (brand-mark.png / hero-su) is acceptable, ever; a winged glyph on any
   surface is a regression.
-Android green #3DDC84; no root/plant motifs; full body (no head crops);
+Android green #3DDC84; no root/plant motifs; the ICON surface is the
+Modern Robot BUST — head + chest, both arms down and hands empty, the
+cape over both shoulders, the SU chest shield in frame (owner order
+2026-12-29, superseding "full body" for icon surfaces ONLY; banner and
+hero art stay full-body per the style law);
 typography rendered by the image LLM, never composited in post. New art
 lands outside this repo — this repo
 carries URLs only. Persona avatars: media /img/brand/{sage,the-elder,
