@@ -130,6 +130,19 @@ function asciiDecode(bytes: Uint8Array): string {
 
 // ---------- device discovery ----------------------------------------------
 
+/** Wire-level connect diagnostics (2026-12-29): the connect path was a
+ *  black box — every failure cost two-phone logcat archaeology. Every
+ *  stage + packet boundary now lands in logcat ([usb] via ReactNativeJS):
+ *  the next failed attempt names its own dying step. */
+function packetName(bytes: Uint8Array): string {
+  let s = '';
+  for (const c of bytes.subarray(0, 4)) s += String.fromCharCode(c);
+  return s.replace(/[^\x20-\x7e]/g, '?');
+}
+function usbTrace(stage: string, ...detail: unknown[]): void {
+  console.log('[usb]', stage, ...detail);
+}
+
 export const ADB_INTERFACE = { class: 0xff, subclass: 0x42, protocol: 0x01 } as const;
 export const FASTBOOT_INTERFACE = { class: 0xff, subclass: 0x42, protocol: 0x03 } as const;
 
@@ -198,6 +211,10 @@ class RnUsbAdbConnection {
    *  reads the RSA prompt, and the pre-fix code closed the stream on the
    *  first 10s timeout (the mid-auth death, 2026-12-29). */
   private detached = false;
+  /** One-shot: distinguishes 'claimed but no packet ever crossed' (the
+   *  read loop is polling into silence) from a mid-exchange death — the
+   *  two failure classes need different fixes. */
+  private waitLogged = false;
 
   constructor(private readonly deviceId: number, private readonly inEndpoint: number, private readonly outEndpoint: number, private readonly outMaxPacketSize: number) {
     this.duplex = new DuplexStreamFactory({
@@ -245,11 +262,13 @@ class RnUsbAdbConnection {
       this.duplex.createWritable(
         new MaybeConsumable.WritableStream({
           write: async (chunk: Uint8Array) => {
-            await UsbHostModule()?.bulkOut(this.deviceId, this.outEndpoint, base64Encode(toLocalUint8Array(chunk)), 10_000);
+            const bytes = toLocalUint8Array(chunk);
+            usbTrace('out', packetName(bytes), bytes.length);
+            await UsbHostModule()?.bulkOut(this.deviceId, this.outEndpoint, base64Encode(bytes), 10_000);
             // USB: a not-full packet signals end-of-transfer. A write whose
             // length is a multiple of the endpoint packet size needs an
             // empty packet so the OS forwards it immediately.
-            if (zeroMask > 0 && (chunk.length & zeroMask) === 0) {
+            if (zeroMask > 0 && (bytes.length & zeroMask) === 0) {
               await UsbHostModule()?.bulkOut(this.deviceId, this.outEndpoint, base64Encode(EmptyUint8Array), 10_000);
             }
           },
@@ -272,6 +291,10 @@ class RnUsbAdbConnection {
     for (;;) {
       const headerB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, 64, 250);
       if (headerB64 === null || headerB64 === undefined) {
+        if (!this.waitLogged) {
+          this.waitLogged = true;
+          usbTrace('read waiting (250ms polls, no packet yet)');
+        }
         if (this.detached) return null;
         continue;
       }
@@ -289,8 +312,10 @@ class RnUsbAdbConnection {
           if (this.detached) return null;
           continue;
         }
+        usbTrace('in', packetName(headerBytes), header.payloadLength);
         return { ...header, payload: base64Decode(payloadB64) } as unknown as AdbPacketData;
       }
+      usbTrace('in', packetName(headerBytes), 0);
       return { ...header, payload: EmptyUint8Array } as unknown as AdbPacketData;
     }
   }
@@ -310,7 +335,9 @@ export class RnUsbAdbDevice implements AdbDaemonDevice {
   }
 
   async connect(): Promise<AdbDaemonConnection> {
+    usbTrace('claim', this.target.device.id, 'iface', this.target.iface.id);
     await UsbHostModule()?.claimInterface(this.target.device.id, this.target.iface.id);
+    usbTrace('claimed');
     const connection = new RnUsbAdbConnection(this.target.device.id, this.target.inEndpoint, this.target.outEndpoint, this.target.outMaxPacketSize);
     return { readable: connection.readable, writable: connection.writable };
   }
@@ -354,13 +381,16 @@ export const NativeSignatureAuthenticator: AdbAuthenticator = async function* (
     void key;
     const packet = await getNextRequest();
     if (packet.arg0 !== AdbAuthType.Token) {
+      usbTrace('auth', 'non-token packet', packet.arg0);
       return;
     }
     const mod = UsbHostModule();
     if (!mod?.adbSignToken) {
       throw new Error('the native ADB signature bridge (adbSignToken) is unavailable in this build');
     }
+    usbTrace('auth', 'token received', packet.payload.length, 'signing (native)');
     const signature = base64Decode(await mod.adbSignToken(base64Encode(packet.payload)));
+    usbTrace('auth', 'signature ready', signature.length);
     yield { command: AdbCommand.Auth, arg0: AdbAuthType.Signature, arg1: 0, payload: signature } as AdbPacketData;
   }
 };
@@ -370,22 +400,30 @@ export const NativeSignatureAuthenticator: AdbAuthenticator = async function* (
  *  before calling. Resolves the live Adb instance. */
 export async function connectAdb(target: UsbTarget): Promise<Adb> {
   const device = new RnUsbAdbDevice(target);
-  const connection = await device.connect();
-  // Pre-warm the RSA key OUTSIDE the auth window: the 1-3s Kotlin keygen
-  // used to fire inside the exchange (AdbPublicKeyAuthenticator generates
-  // when the store is empty), stacking on the signature time against the
-  // 10s USB read timeout. Paid for live on the Pixel 3 (2026-12-29).
-  await UsbHostModule()?.adbGenerateKey();
-  const transport = await AdbDaemonTransport.authenticate({
-    serial: device.serial,
-    connection,
-    credentialStore: new NativeCredentialStore(),
-    // The native-signing signature authenticator (see below) + the
-    // library's public-key authenticator unchanged (its DER parse is
-    // BigInt-cheap; only the modexp was the Hermes killer).
-    authenticators: [NativeSignatureAuthenticator, AdbPublicKeyAuthenticator],
-  });
-  return new Adb(transport);
+  try {
+    const connection = await device.connect();
+    // Pre-warm the RSA key OUTSIDE the auth window: the 1-3s Kotlin keygen
+    // used to fire inside the exchange (AdbPublicKeyAuthenticator generates
+    // when the store is empty), stacking on the signature time against the
+    // 10s USB read timeout. Paid for live on the Pixel 3 (2026-12-29).
+    usbTrace('prewarm keygen');
+    await UsbHostModule()?.adbGenerateKey();
+    usbTrace('authenticate start');
+    const transport = await AdbDaemonTransport.authenticate({
+      serial: device.serial,
+      connection,
+      credentialStore: new NativeCredentialStore(),
+      // The native-signing signature authenticator (see below) + the
+      // library's public-key authenticator unchanged (its DER parse is
+      // BigInt-cheap; only the modexp was the Hermes killer).
+      authenticators: [NativeSignatureAuthenticator, AdbPublicKeyAuthenticator],
+    });
+    usbTrace('authenticated');
+    return new Adb(transport);
+  } catch (e) {
+    usbTrace('connect failed:', String((e as { message?: string })?.message ?? e));
+    throw e;
+  }
 }
 
 /** One shell command's text output (read-only reads only ride this). */
