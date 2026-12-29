@@ -12,6 +12,6 @@
 // real, not free, with plain-text web direction only (r.15/r.16,
 // superseding the 2026-11-13 everything-free posture now that billing is
 // live; F-Droid policy — see docs/FDROID-SUBMISSION-PLAN.md and the
-// sidecoin fdroiddata!50457 precedent).
+// the reference app fdroiddata!50457 precedent).
 
 export const IS_FDROID_BUILD = false;

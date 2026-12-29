@@ -34,7 +34,7 @@ import java.util.concurrent.Executors
  * ZXing MultiFormatReader restricted to QR codes. ZXing core is Apache-2.0
  * and builds from source; the original ML Kit choice was a closed-source
  * Google AAR and would have failed F-Droid review (owner ruling
- * 2026-11-13: swap to ZXing; sidecoin removed vision-camera/MLKit for the
+ * 2026-11-13: swap to ZXing; the reference app removed vision-camera/MLKit for the
  * same reason). Decoded values are emitted to JS as `onQrResult`
  * DeviceEvents ({value: string}); repeats of the same value are suppressed
  * so the JS side doesn't flood. The camera binds to the PROCESS lifecycle

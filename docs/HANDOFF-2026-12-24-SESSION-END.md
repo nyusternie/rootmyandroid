@@ -85,10 +85,10 @@ comment guards the line; never change it without a fresh owner order.
   fdroid-submission skill, 13a preflight PASSED (recipe sha256
   `6f6083bab132bb7ede951a2eba0d767424cc3ff85f1b7a17b5324dc3bddb4244`,
   scanner ERROR count 0, +34/−2 off upstream master), pipeline GREEN.
-- **linsui CLOSED it: "It's on auto update so no need to open MRs."**
+- **the maintainer CLOSED it: "It's on auto update so no need to open MRs."**
   — and the close was correct: the bot commit `d4c0682399` had already
   appended 26.12.24; upstream master carries CurrentVersion 26.12.24.
-  The owner sent the follow-up himself (agent drafted /tmp/linsui-
+  The owner sent the follow-up himself (agent drafted /tmp/the maintainer-
   followup-63988.md, never posted; final wording the owner's): the
   index-lag misread acknowledged, the proactive telemetry heads-up,
   "we'll trust the bot going forward").

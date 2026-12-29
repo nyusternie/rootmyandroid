@@ -1,6 +1,6 @@
 # .github/workflows/fdroid-gate.yml
 #
-# F-Droid recipe gate (docs/FDROID-SUBMISSION-PLAN.md §2 item 8, sidecoin
+# F-Droid recipe gate (docs/FDROID-SUBMISSION-PLAN.md §2 item 8, the reference app
 # gate 4): every change to the maintainer recipe must pass fdroidserver's
 # own `fdroid rewritemeta` — a schema-valid, canonical-form recipe — and
 # the parsed content must be UNCHANGED by the rewrite (comments are not

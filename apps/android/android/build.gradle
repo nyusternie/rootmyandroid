@@ -41,7 +41,7 @@ buildscript {
 //     react_native_dev_server_ip pin that already lives in the same
 //     callback.
 //
-// Two halves, both required (sidecoin precedent, their commits d9700ff +
+// Two halves, both required (the reference app precedent, their commits d9700ff +
 // 762805a):
 //   1. -ffile-prefix-map rewrites fixed leading prefixes (repo root,
 //      android root, gradle user home) so __FILE__-derived strings become

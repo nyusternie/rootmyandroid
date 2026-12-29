@@ -4,9 +4,9 @@ The record of everything after the earlier session-end pass
 (HANDOFF-2026-12-29-SESSION-END.md) through the banner-pill revert
 (0a6b6a7). Read together with it and docs/VIOLATIONS.md (x) + (y).
 
-## 1. The linsui closure discovered — the !64791 postmortem
+## 1. The the maintainer closure discovered — the !64791 postmortem
 
-At 2026-12-29T10:45Z linsui closed our fdroiddata MR !64791 with the
+At 2026-12-29T10:45Z the maintainer closed our fdroiddata MR !64791 with the
 note "Don't add screenshots here." (opened 04:50Z from our fork; NEVER
 MERGED — no store surface changed). The investigation (all verified
 from the GitLab API + the fdroiddata git history + F-Droid's own

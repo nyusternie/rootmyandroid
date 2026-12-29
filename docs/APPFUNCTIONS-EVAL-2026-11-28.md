@@ -160,7 +160,7 @@ Android, folded into the Play-push train.
   then exact-pin `androidx.appfunctions:appfunctions` and
   `…:appfunctions-compiler` at 1.0.0.
 - F-Droid impact: mid-review perturbation is the reason NOT to rush —
-  MR !58486 is live and "mostly ready" (linsui note 4304345948); a new
+  MR !58486 is live and "mostly ready" (the maintainer note 4304345948); a new
   dep tree would force the next fdroiddata recipe cycle + full rule-13a
   preflight for a feature that is inert everywhere today.
 

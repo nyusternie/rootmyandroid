@@ -5,8 +5,8 @@
 # STATUS: SUBMITTED — fdroiddata MR !58486 (open; live pipeline). Kept
 # in-repo so the recipe stays in sync
 # with the actual build (versionCode, flavor, and the FOSS-only guarantee),
-# exactly like the sidecoin precedent this file is modeled on
-# (sidecoin: apps/mobile/metadata/app.sidecoin.yml, MR fdroiddata!50457).
+# exactly like the reference app precedent this file is modeled on
+# (the reference app: apps/mobile/metadata/app.reference.yml, MR fdroiddata!50457).
 #
 # WHY NOT `fdroid/fdroiddata` YET (HISTORICAL — superseded 2026-11-21,
 # when MR !58486 went live after the Phase 2 proof):
@@ -44,7 +44,7 @@
 #   (/home/gh-runner/secrets/rootmyandroid-upload.keystore — repo rule 11).
 #
 # VERSIONING — versionCode is 9-digit YYYYMMDD (2026-11-16 -> 20261116).
-#   Date scheme is monotonically increasing (sidecoin's proven scheme);
+#   Date scheme is monotonically increasing (the reference app's proven scheme);
 #   versionCode must INCREASE with every release — never ship twice in one
 #   day without a suffix, and keep the build.gradle defaultConfig in sync
 #   with the single Builds block below. (Repo rule 10: date-based
@@ -87,7 +87,7 @@ Builds:
   # versionCode / versionName MUST match apps/android/android/app/build.gradle.
   # If this drifts, F-Droid will build a different APK than the one tested.
   # Keep ONLY the latest block: F-Droid builds and publishes every entry
-  # (sidecoin's stale-second-block lesson, MR fdroiddata!50457).
+  # (the reference app's stale-second-block lesson, MR fdroiddata!50457).
   - versionName: 26.11.30
     versionCode: 20261130
     # FULL 40-char hash, not the tag (Build_Metadata_Reference). This is the
@@ -121,7 +121,7 @@ Builds:
     # `subdir` is the MODULE directory (…/android/app), not the Gradle
     # project root: fdroidserver roots its default APK glob at
     # `<root_dir>/build/outputs/apk/<flavor>/release`, which is exactly
-    # where the RN app module writes — no `output:` line needed (sidecoin
+    # where the RN app module writes — no `output:` line needed (the reference app
     # lesson: a project-root subdir with an explicit output glob failed
     # with "Failed to find any output apks").
     subdir: apps/android/android/app
@@ -209,7 +209,7 @@ Builds:
     # `scanignore` is checked BEFORE scandelete in handleproblem, so these
     # entries keep the files in the tree. NOTE: this repo sets
     # `nodeLinker: hoisted` in pnpm-workspace.yaml (RN tooling cannot
-    # traverse pnpm's symlinked layout), so unlike sidecoin these are
+    # traverse pnpm's symlinked layout), so unlike the reference app these are
     # PLAIN node_modules/… paths — no `.pnpm/<hash>` globs needed.
     # List verified against the real install (2026-11-16).
     # Verified against the real 9ed4c0c install tree (blackhost two-path
@@ -220,7 +220,7 @@ Builds:
     # lines). RN 0.88 ships NO hermesc binary in node_modules (sdks/ has
     # only hermes-engine metadata; the bundle task needs no hermesc from
     # node_modules) — no hermesc scanignore entry required, unlike
-    # sidecoin's RN 0.7x tree. Final confirmation happens at the first
+    # the reference app's RN 0.7x tree. Final confirmation happens at the first
     # fdroid CI build (Phase 4): any further flagged path gets added here.
     # Path is relative to the checkout root (build_dir), per fdroidserver's
     # scanner; the workspace hoists react-native at the root and the app
@@ -292,7 +292,7 @@ CurrentVersionCode: 20261130
 # The relay tunnel (wss://relay.rootmyandroid.com) belongs to the SEPARATE
 # Rootz app (com.rootmyandroid.rootz) — com.rootmyandroid never opens it.
 # This is an anti-feature, not a blocker. The reason is carried in the
-# localized-string form below (linsui's "Add the reasons." standard).
+# localized-string form below (the maintainer's "Add the reasons." standard).
 # The scan and the backup audit run fully offline; a request is sent only
 # when the user presses "Sync audit to account" with a 16-digit number.
 AntiFeatures:

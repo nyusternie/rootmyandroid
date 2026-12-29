@@ -6,7 +6,7 @@
 //
 // THE CROWN REGRESSION: the !64791 incident. Ten screenshot PNGs were
 // pushed to fdroiddata without the owner's GO on 2026-12-29 and closed
-// by linsui ("Don't add screenshots here."). This suite pins the
+// by the maintainer ("Don't add screenshots here."). This suite pins the
 // STRONGEST form of the lesson: even if an agent FORGES the entire
 // ceremony — a perfectly well-formed GO record, correct sha256s, a
 // VALID HMAC signature under a real key — the screenshots channel is

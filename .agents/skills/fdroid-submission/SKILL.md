@@ -64,7 +64,7 @@ the bot.
    `git remote get-url fork` MUST be
    `git@gitlab.com:nyusternie/fdroiddata.git`. TRAP (live 2026-12-18):
    the checkout's `fork` remote was a stale pointer at
-   `nyusternie/fdroiddata-sidecoin.git` from another app's session.
+   `nyusternie/fdroiddata-review.git` from another app's session.
    Fix with `git remote set-url fork …` — then push.
 6. **Aborted command? Clear the lock**: an interrupted `git add`/`commit`
    leaves `.git/index.lock`; verify no live git process

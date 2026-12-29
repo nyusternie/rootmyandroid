@@ -77,8 +77,8 @@ site push (the Pages project `rootmyandroid`).
 ## The cleanup (2026-12-18)
 
 - The old working tree `/Workspace/hos/rootmyandroid-video-demo/` (the
-  imported sidecoin template + the app-showcase + the run dirs + the
-  plan doc) was REMOVED — the media repo is the media home; the sidecoin
+  imported the reference app template + the app-showcase + the run dirs + the
+  plan doc) was REMOVED — the media repo is the media home; the reference app
   template remains in the `apecsdev/video-demo` source and the
   `APECSdev/apecs-media` archive.
 - The local build caches (`.astro`, `apps/web/dist`, `apps/web/.astro`)

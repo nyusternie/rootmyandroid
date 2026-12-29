@@ -7,7 +7,7 @@ commit `6449ae6663fbac96a88ef7a37f73175bdfe043d7`, based on the fork's
 `master` (`aed9e850`, one day behind upstream `c4d5a225`).
 **Changes:** exactly ONE file — `metadata/com.rootmyandroid.yml`.
 
-Supersedes **!58356**, closed 2026-11-21 by linsui with *"Merge Request
+Supersedes **!58356**, closed 2026-11-21 by the maintainer with *"Merge Request
 template is not followed."* The pipeline had been fully green; a green
 pipeline is not acceptance.
 
@@ -117,7 +117,7 @@ is what the checklist asks for.
 
 ## 8. JDK 21 round (2026-11-21 evening) — reviewer request, and what it cost
 
-@linsui, 19:21Z on !58486: *"Can you use jdk 21? See the template at
+the maintainer, 19:21Z on !58486: *"Can you use jdk 21? See the template at
 templates/build-react-native.yml"*. The recipe had installed
 `openjdk-17-jdk-headless` from **bookworm** (copied from
 `dev.djara.wafrn_rn`) because the RN Gradle plugin pins

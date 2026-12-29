@@ -125,7 +125,7 @@ is GURU-billed with a published quote before each spend, and the
   26.11.30 after their NEXT publish cycle, escalate via the MANUAL MR
   LANE — both lanes are sanctioned (fdroiddata's MR template first
   line: "For updates or other types of MRs replace the text below");
-  sidecoin's update MR !60403 proved the lane end-to-end (merged,
+  the reference app's update MR !60403 proved the lane end-to-end (merged,
   26.12.3 live, old Builds block kept, old APK still in /repo/).
 - Monitor: `node apps/android/tools/check-fdroid-public.mjs` — when
   watching the 26.12.3 rollout, bump the `VERSION_CODE` const from

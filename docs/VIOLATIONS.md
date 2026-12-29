@@ -78,7 +78,7 @@ violations of a gated class** — not zero mistakes overall. Rules live in
 - **True:** wrong review pool (`New App` label with zero notes instead of
   `review-requested` with fewest non-maintainer notes), no network capture on
   `INTERNET` apps, freeform prose instead of the official template. Caught by
-  the owner against the Sidecoin precedent.
+  the owner against the reference app precedent.
 - **Gate that would have caught it:** read the published tester procedure
   before reviewing, and check the pool definition.
 - **Gate added:** `.agents/skills/fdroid-review/SKILL.md` (procedure, PCAPdroid
@@ -907,7 +907,7 @@ screenshots (10, 2026-12-29)") was opened from our fork account at
 2026-12-29T04:50:30Z — 10 PNGs at metadata/com.rootmyandroid/en-US/
 phoneScreenshots/, a directory fdroiddata has NEVER tracked and whose
 own docs forbid ("screenshots may not be added to the fdroiddata
-repository"). linsui closed it at 10:45:12Z — "Don't add screenshots
+repository"). the maintainer closed it at 10:45:12Z — "Don't add screenshots
 here." — nothing merged; the live package page never changed.
 
 **The bypassed laws, plainly:** (1) the release-cutoff sign-off law —

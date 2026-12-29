@@ -10,7 +10,7 @@
 //   01-scan-results  02-backup-audit  04-qr-scanner  05-devices
 //   06-backups  06b-backups-stored  07-tools-fdroid  08-account
 //   09-concierge  10-guru-history
-// linsui closed it at 10:45:12Z — "Don't add screenshots here." — and
+// the maintainer closed it at 10:45:12Z — "Don't add screenshots here." — and
 // F-Droid's own docs state "screenshots may not be added to the
 // fdroiddata repository." Every one of those exact paths, and every
 // path shaped like them, must fail this gate forever.

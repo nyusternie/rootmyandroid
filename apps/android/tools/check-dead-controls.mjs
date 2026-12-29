@@ -3,7 +3,7 @@
  * apps/android/tools/check-dead-controls.mjs — F-Droid gate 10 sweep
  * (docs/FDROID-CHECKLIST.md): "no <Pressable>/<TouchableOpacity> without
  * onPress unless disabled" (mezinster's recurring finding — twice on
- * sidecoin). Also checks our own button wrappers, whose onPress is
+ * the reference app). Also checks our own button wrappers, whose onPress is
  * OPTIONAL, so a missing handler compiles clean and ships a tappable
  * control that does nothing.
  *

@@ -1,7 +1,7 @@
 // tools/check-fdroid-media-placement.mjs — CI gate for the F-Droid media
 // placement law (owner order 2026-12-29, born from the fdroiddata
 // !64791 incident: a screenshots-only MR was opened at 04:50Z without
-// the owner's GO and closed by linsui at 10:45Z — "Don't add screenshots
+// the owner's GO and closed by the maintainer at 10:45Z — "Don't add screenshots
 // here." — putting 10 PNGs at metadata/com.rootmyandroid/en-US/
 // phoneScreenshots/ in fdroiddata, a directory that repo has NEVER
 // tracked and whose own docs forbid: "screenshots may not be added to

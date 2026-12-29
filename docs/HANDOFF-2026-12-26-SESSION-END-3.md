@@ -101,7 +101,7 @@ executed end-to-end:
 - **redfin smoke: PASSED** (corrected above — the admin lane ran
   it 02:30–02:40Z on the attached phone; the PENDING below was the
   state at cut time, superseded within the hour).
-- **F-Droid: the bot is the delivery** (owner re-confirmed; linsui's
+- **F-Droid: the bot is the delivery** (owner re-confirmed; the maintainer's
   own ruling — no MR, ever; the tag alone). Live state at the cut:
   recipe at 26.12.24 (CurrentVersion 26.12.24), the bot's ~daily pass
   will append 25; the index serves 26.12.19 (deploy due by cadence);

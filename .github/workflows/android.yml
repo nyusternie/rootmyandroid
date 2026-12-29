@@ -24,7 +24,7 @@ name: Android app build
 #   • v-tag push — the RELEASE build, published under the EXACT asset name
 #     `app-fdroid-release.apk` that the recipe's `Binaries:` resolves via
 #     %v (github release download URL). F-Droid's pipeline 404s without it
-#     (sidecoin lesson: recipe-before-release costs a full CI round), so the
+#     (the reference app lesson: recipe-before-release costs a full CI round), so the
 #     asset MUST exist before the fdroiddata MR is pushed.
 on:
   workflow_dispatch:

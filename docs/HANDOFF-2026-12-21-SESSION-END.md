@@ -35,7 +35,7 @@ Release assets: `app-fdroid-release.apk` 14,441,670 B sha256
   to build from source and verify against our binary before the index
   carries it. Deploy cadence: 12-13 → 12-16 → 12-20 (2.5d, 4.1d).
 - 26.12.3's completed circuit: append 12-10 06:56Z → index 12-13
-  17:10Z → deploy 18:38Z ≈ 3.4 days. 26.12.17 was removed by linsui's
+  17:10Z → deploy 18:38Z ≈ 3.4 days. 26.12.17 was removed by the maintainer's
   "keep latest" (never publishes). 26.12.19 + 26.12.22 sit in the
   recipe awaiting their buildserver runs; our app is absent from all
   monitor build-stage pages (not failed — not yet run).

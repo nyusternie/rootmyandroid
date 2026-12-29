@@ -6,7 +6,7 @@ a file byte, or a note id.
 
 ## !64322 Tiwee
 
-- Pool rank: 4 notes at pick time; notes = MAINTAINER (linsui) + AUTHOR
+- Pool rank: 4 notes at pick time; notes = MAINTAINER + AUTHOR
   (hossein.moosavi97) only — no outsider review.
 - Reference binary: `tmp/binaries/com.tiwee.media_103022.binary.apk` (the
   arm64-v8a split; the recipe builds 103021/103022/103023 for
@@ -142,7 +142,7 @@ pynb, Hotspot Bypass VPN, OneCamera, Ephyra, Orbiter, BP Digitizer.
 
 ## !64188 XHermes
 
-- Pool rank: 9 notes at pick time; notes = MAINTAINER (linsui) + AUTHOR
+- Pool rank: 9 notes at pick time; notes = MAINTAINER + AUTHOR
   (GokturkA1) only — no outsider review. Every other clean-looking MR in
   the top 40 already carried an outsider test (fearmikey, dev_masterit,
   oikumene-works and others), so this was the only eligible candidate.

@@ -16,11 +16,11 @@ Session state at close. Everything below was measured; nothing is assumed.
 | labels | `[]` — a non-member cannot set them; maintainers label at triage |
 | release | `v26.11.28` → `13c3f95`, `app-fdroid-release.apk` 17,993,664 B, sha256 `954447cd…478e` |
 
-`!58356` was closed by linsui on 2026-11-21 with "Merge Request template is
+`!58356` was closed by the maintainer on 2026-11-21 with "Merge Request template is
 not followed"; `!58486` supersedes it and is the first MR that follows
 `Default.md` verbatim (28/28 checklist items, all 9 headings).
 
-Conversation on the MR: linsui asked *"Can you use jdk 21? See the template at
+Conversation on the MR: the maintainer asked *"Can you use jdk 21? See the template at
 templates/build-react-native.yml"* (note 4292726192); the reply with the
 measurement is note 4293152953.
 

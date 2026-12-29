@@ -1211,11 +1211,11 @@ ABORTS and the commit lands on the OLD branch (unpushed, reset away) —
 ALWAYS `git status`/branch-confirm before the recipe commit in the
 fdroiddata checkout.
 
-**!63988 CLOSED by linsui 2026-12-24T12:13Z — "It's on auto update so
+**!63988 CLOSED by the maintainer 2026-12-24T12:13Z — "It's on auto update so
 no need to open MRs."** The close was CORRECT: the bot commit
 `d4c0682399 "bot: Update Root My Android to 20261224"` had already
 appended our version; upstream master carries 26.12.24 (CurrentVersion
-26.12.24/20261224). The owner sent linsui the follow-up himself (his
+26.12.24/20261224). The owner sent the maintainer the follow-up himself (his
 channel, his final wording — the agent drafted it, never posted:
 acknowledged the close, the index-lag misread, the proactive telemetry
 heads-up for 26.12.24, "we'll trust the bot going forward").
@@ -1225,7 +1225,7 @@ this app — UpdateCheckMode: Tags + AutoUpdateMode: Version means the
 bot appends every tag on its cycle; version bumps need NOTHING from us
 but the tag.** (!63475's merge beat the bot once — the exception, not a
 pattern.) Owner RE-CONFIRMED 2026-12-26 at the v26.12.25 cut
-("linsui wants us to go back to using the BOT" — we never left it);
+("the maintainer wants us to go back to using the BOT" — we never left it);
 the tag alone delivered 25 (cut 2026-12-26T02:14Z; watch the bot
 append → buildserver compare → the index tripwire,
 check-fdroid-public.mjs). The F-Droid lane's only remaining watch: the index deploy
@@ -1267,7 +1267,7 @@ version entries back to 0.17), superseded APKs stay in /repo/
 only way to lose an old APK is deleting it on OUR side — v26.11.30 and
 every earlier release stay, byte-for-byte, indefinitely.
 
-**2026-12-03 — MERGED.** linsui merged !58486 at 2026-12-03T20:45:16Z
+**2026-12-03 — MERGED.** the maintainer merged !58486 at 2026-12-03T20:45:16Z
 (merge commit `46ce4b29`, "New app: Root My Android");
 `metadata/com.rootmyandroid.yml` is in fdroiddata master with
 `versionName: 26.11.30`, `versionCode: 20261130`, commit `c4843261…` and
@@ -1278,7 +1278,7 @@ buildserver publishes the first APK from the merged metadata — their
 pipeline, not ours.
 
 **2026-11-23 EVENING STATE:** MR head `7a7fd02`, pipeline `3104134481`
-9/9 green, `mergeable`. linsui: "This MR is mostly ready. We'll test it
+9/9 green, `mergeable`. the maintainer: "This MR is mostly ready. We'll test it
 later. If everything works well we'll merge it" (note 4304345948) — nothing
 further is owed until they test; update the MR only on a new release. A
 community tester (MinekPo1, note 4304612051) challenged the "active
@@ -1297,7 +1297,7 @@ answer 4305183725; !58328 (Spunto) review 4304039049 + cleartext answer
 runbook, session notes) were moved to the PRIVATE `rootmyandroid-admin`
 repo (commit 169196f there) and deleted here — this repo is public.
 
-**2026-11-23 END STATE:** the linsui scanignore suggestion (note 4294587955,
+**2026-11-23 END STATE:** the the maintainer scanignore suggestion (note 4294587955,
 delete `- .vendor` + `- apps/desktop`) was applied as written and FAILED
 (pipeline 3101366239: `Found gzip file archive at .vendor/…`, `Found
 dependency file without lock at apps/desktop/src-tauri/Cargo.toml` —
@@ -1318,7 +1318,7 @@ because the recipe matches the newest tag. The MR description is fully
 synced (commit hash, changelog file, pipeline 3098300035 reference,
 version pairs, v26.11.29 screenshot URLs, scanignore justification per
 BMR's "explain in the MR" rule, `/label ~"New App"` consumed — label
-applied). The linsui reply is drafted at `/tmp/linsui-reply-58486.md` for
+applied). The the maintainer reply is drafted at `/tmp/the maintainer-reply-58486.md` for
 the OWNER to post manually (owner order 2026-11-23 — the agent never
 posts it).
 
@@ -1327,7 +1327,7 @@ posts it).
 `com.rootmyandroid` @ `b108c321`). All 9 pipeline jobs pass, including
 `fdroid build` (*"compared built binary to supplied reference binary
 successfully"*, signer `1c59c433…`) and `check apk`. One file in the diff:
-`metadata/com.rootmyandroid.yml`. **!58356 was closed by linsui** on
+`metadata/com.rootmyandroid.yml`. **!58356 was closed by the maintainer** on
 2026-11-21 ("Merge Request template is not followed") and is superseded.
 
 - **Release it points at:** `v26.11.30` — commit
@@ -1336,7 +1336,7 @@ successfully"*, signer `1c59c433…`) and `check apk`. One file in the diff:
   `89d3878c9d0a36f6566f36f12b241c09ec2e39bd9a20a67da989bcec20474f14`
   (HTTP 200 + content-length, sha256sum on blackhost AND on-device at
   /data/local/tmp before pm install — same hash both, 2026-11-23).
-  **R8 is enabled in this release** (linsui ask, note 4301728822): APK
+  **R8 is enabled in this release** (the maintainer ask, note 4301728822): APK
   −21% (18M→14M), codequality report now shows the R8 marker
   (`r8-mode":"full"`, R8 9.2.14, pg-map-id `9267bed1…`); R8 forced memory
   caps in the COMMITTED apps/android/android/gradle.properties (Kotlin
@@ -1356,7 +1356,7 @@ successfully"*, signer `1c59c433…`) and `check apk`. One file in the diff:
   sha256 `869da59b3ac7f37343ba4c826e64e306da725a652db2af06cf2ac584439bfa75`
   (17,993,664 bytes); `v26.11.28` @ `13c3f958ff7a228acab958dc6d82b4bb5c32cded`,
   sha256 `954447cd79cd8c12b2d26a850d40a680ce8c0767799cc0d324e26c84f70c478e`.
-- **JDK 21, not 17** (linsui, note 4292726192). The buildserver image is
+- **JDK 21, not 17** (the maintainer, note 4292726192). The buildserver image is
   Debian trixie with openjdk-21; the recipe must NOT install a JDK 17 from
   bookworm. `templates/build-react-native.yml` prescribes a `prebuild` sed
   (`jvmToolchain`/`JavaVersion` 17→21), and **our CI must run the identical
@@ -1472,7 +1472,7 @@ Four rules that are not negotiable:
 
 Rounds: `2026-11-21` (3 reviews), `2026-11-22` (2 reviews + TetheredNet
 ruling), `2026-11-23` (Usuals !58329 + Spunto !58328), `2026-11-24`
-(Counting Edge !53737, note 4324021185 — merged by linsui 2026-11-25 17:52Z,
+(Counting Edge !53737, note 4324021185 — merged by the maintainer 2026-11-25 17:52Z,
 52 minutes after the review; the first with a real upload scan:
 `malicious=0 suspicious=0 harmless=0 undetected=66`, 0 of 66 engines),
 `2026-11-27` (DropSauce !57505, note 4343511730 — `undetected=66 timeout=1
@@ -1488,7 +1488,7 @@ created/pressed/edited/deleted log entries, export ZIP, `undetected=66
 timeout=1`, 0 detections; P18 (an "offline" app can demand a server on first
 launch — 24seven dropped) and P19 (probe that the core output is capturable
 — AODLed dropped) added).
-**!58486 was merged 2026-12-03T20:45:16Z** by linsui, 56 minutes after the
+**!58486 was merged 2026-12-03T20:45:16Z** by the maintainer, 56 minutes after the
 test-request note — the first Root My Android release in F-Droid.
 `2026-12-10` (Naqbu !61269, note 4443574427 — a Capacitor WebView roguelike
 played by hand: character sheet, shops, a full run ending "Killed at 50 ft
@@ -1514,7 +1514,7 @@ Tailscale account) were all dropped before testing).
 
 ### F-Droid MR SUBMISSION FORMAT — the rule that cost a rejection
 
-**MR !58356 was CLOSED by linsui on 2026-11-21 with exactly one reason:
+**MR !58356 was CLOSED by the maintainer on 2026-11-21 with exactly one reason:
 "Merge Request template is not followed."** The pipeline was fully green —
 `fdroid build` and `check apk` both passed — and it was still rejected.
 A green pipeline is NOT acceptance.
@@ -2288,7 +2288,7 @@ Vito reply + the admin fire-watch.** Master chain:
    first cut as PENDING while the phone sat unplugged; corrected
    same day when their run landed).
 7. **F-Droid: THE BOT IS THE DELIVERY (owner re-confirmed 2026-12-26;
-   linsui's own ruling). NOTHING from us but the tag — which is cut.**
+   the maintainer's own ruling). NOTHING from us but the tag — which is cut.**
    Live state at the cut: upstream recipe carries entries through
    26.12.24 (CurrentVersion 26.12.24, bot commit d4c0682399); 26.12.25
    awaits the bot's ~daily pass; the live index still serves 26.12.19
@@ -2894,7 +2894,7 @@ NOT shipped — the code comment guards the line. (4) **APP RELEASE
 26.12.24 + MR !63988 — CLOSED BY THE MAINTAINER, DELIVERED BY THE
 BOT** — see the F-Droid section block above for the full state (release
 assets + hashes, !63475 MERGED, the !63988 preflight record, the
-dirty-checkout trap) + the close-out: linsui closed !63988 ("It's on
+dirty-checkout trap) + the close-out: the maintainer closed !63988 ("It's on
 auto update so no need to open MRs" — correct; the bot commit
 d4c0682399 had already appended 26.12.24), the owner sent the
 follow-up himself, and the STANDING POLICY is recorded: never another
@@ -3503,7 +3503,7 @@ sha256 8bb3a972… size 14245818 — byte-exact our release asset) →
 deployed 12-13 18:38Z. End-to-end latency: ~3.4 days. That insert is
 also the proof their buildserver comparison PASSED for 26.12.3.
 (b) 26.12.17: appended 12-18 09:07Z, then REMOVED from the recipe by
-linsui 12-20 16:35Z ("keep latest", bulk trim across many apps) BEFORE
+the maintainer 12-20 16:35Z ("keep latest", bulk trim across many apps) BEFORE
 any deploy processed it — it will never publish (superseded same-day
 by 26.12.19 anyway).
 (c) 26.12.19: appended 12-20 15:26Z. The only deploy since (12-20
@@ -3527,7 +3527,7 @@ monitor.f-droid.org stage page grepped: /builds, /builds/build,
 build FAILS on their side, the version never publishes and the reason
 lives only in their logs. THE FALSIFIABLE TEST: after the next deploy,
 re-run the diff grep — our package absent again ⇒ escalate with the
-diff-file evidence (their forum/IRC, linsui, or our own update MR per
+diff-file evidence (their forum/IRC, the maintainer, or our own update MR per
 their template — the fdroid-submission skill covers the MR path).
 The keep-old-releases
 rule + Binaries: URLs are intact (all four recipe entries live).

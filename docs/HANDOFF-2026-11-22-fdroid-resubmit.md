@@ -3,7 +3,7 @@
 **Mission: re-submit `com.rootmyandroid` correctly, then spend the rest of
 the session reviewing other people's fdroiddata MRs.**
 
-The first MR (!58356) was **closed 2026-11-21 by linsui**: *"Merge Request
+The first MR (!58356) was **closed 2026-11-21 by the maintainer**: *"Merge Request
 template is not followed."* The pipeline was green — `fdroid build` and
 `check apk` both passed. **A green pipeline is not acceptance.**
 
@@ -64,7 +64,7 @@ exists. It exists now, so this ordering is safe.
 - The MR added **13 files** — the template explicitly forbids shipping
   summary/description/images in the MR; they belong in the upstream repo.
 - Root cause of the miss: I validated against the *pipeline gates*
-  (`docs/FDROID-CHECKLIST.md`, ported from sidecoin) which only cover
+  (`docs/FDROID-CHECKLIST.md`, ported from the reference app) which only cover
   build failures, and never opened fdroiddata's own
   `.gitlab/merge_request_templates/Default.md` or `CONTRIBUTING.md`.
   **Read the template first, every time.**

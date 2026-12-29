@@ -120,7 +120,7 @@ Flow per the skill, no step skipped:
 - The 26.12.3 precedent (the only completed circuit): appended 12-10
   06:56Z → index insert 12-13 17:10Z → deployed 18:38Z ≈ 3.4 days.
 - Pending in the recipe right now: 26.12.19 + 26.12.22 (bot-appended,
-  awaiting their buildserver; 26.12.17 was removed by linsui's
+  awaiting their buildserver; 26.12.17 was removed by the maintainer's
   "keep latest" and never publishes). The live index still suggests
   20261203.
 - **The falsifiable probe** (run after any deploy): fetch

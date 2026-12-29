@@ -1,6 +1,6 @@
 # F-Droid submission checklist — the 11 gates
 
-Port of the sidecoin post-MR-50457 gate list (sidecoin AGENTS.md, 2026-11)
+Port of the reference app post-MR-50457 gate list (the reference app's AGENTS.md, 2026-11)
 into this repo (owner request: "port the 11-gate checklist into our
 docs/CI"). Every item maps to a reviewer comment that cost a full review
 round; run ALL of them before pushing a recipe update or answering a
@@ -39,7 +39,7 @@ sequencing rule).
    `apps/android/android/app/src/fdroid/play/listings/en-US/full-description.txt`
    line by line against the REAL screens (`apps/android/src/screens/`) —
    every named feature must exist and be reachable on the fdroid flavor,
-   every count must match the code. Sidecoin's reviewers caught a
+   every count must match the code. The reference app's reviewers caught a
    "Deposit/withdraw" claim on `Pressable`s with no `onPress`, a
    "10 live sidechains" that disagreed with the code's 11 entries, and an
    undescribed WebView browser — three separate ways in one round.
@@ -47,14 +47,14 @@ sequencing rule).
 6. **Defer maintainer-side questions to the maintainers.** If a reviewer
    asks for an upstream fdroidserver change or flags a scanner behavior
    outside our tree, note it and wait — do not "fix" it unilaterally
-   (sidecoin's Skia `.a` scanignore question, linsui).
+   (the reference app's Skia `.a` scanignore question, the maintainer).
 
 7. **Flavor-scoped string audit — grep, never memory.** After ANY flavor
    sweep, enumerate EVERY user-visible paid-tier string that renders when
    `IS_FDROID_BUILD === false`, and gate or reword each one:
    `grep -rn 'PRO\b\|Upgrade\|Top up\|time credit\|Guru' apps/android/src/`
    — every hit must be behind `!IS_FDROID_BUILD` or flavor-conditional.
-   Sidecoin's sweep gated components but never grepped strings, so two PRO
+   The reference app's sweep gated components but never grepped strings, so two PRO
    mentions survived in Settings while the commit message claimed "no PRO
    mention anywhere" (never write that claim without the grep proving it —
    repo rule 3: no guessing).

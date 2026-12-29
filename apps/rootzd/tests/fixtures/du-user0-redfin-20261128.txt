@@ -3,7 +3,7 @@
 11	/data/user/0/android.auto_generated_rro_vendor__
 11	/data/user/0/android.autoinstalls.config.google.nexus
 808260	/data/user/0/app.evonext.debug
-5319	/data/user/0/app.sidecoin
+5319	/data/user/0/app.reference
 11	/data/user/0/com.android.backupconfirm
 11	/data/user/0/com.android.bips
 11	/data/user/0/com.android.bips.auto_generated_rro_product__

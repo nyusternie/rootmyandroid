@@ -1,16 +1,16 @@
 # F-Droid Submission Plan — Root My Android (com.rootmyandroid)
 
 Status: PLAN (pre-submission) — prepared 2026-11-13, after studying the
-accepted Sidecoin submission end-to-end (repo `/Workspace/apecsdev/sidecoin`,
-MR fdroiddata!50457, merged 2026-11-15 by linsui).
+accepted the reference-app submission end-to-end (its read-only checkout on apecsdev,
+MR fdroiddata!50457, merged 2026-11-15 by the maintainer).
 
-This document maps the Sidecoin F-Droid journey onto our monorepo, audits
+This document maps the reference app F-Droid journey onto our monorepo, audits
 `apps/android` against every gate that cost them a review round, and lays out
 the phased path to a merged fdroiddata MR.
 
 ---
 
-## 1. What Sidecoin went through (the trail)
+## 1. What the reference app went through (the trail)
 
 Route they used: **(a) upstream-signed binary** — F-Droid builds from source,
 byte-compares against our hosted APK (`Binaries:` URL + `AllowedAPKSigningKeys`
@@ -22,7 +22,7 @@ Timeline of findings that each cost a review round (do not repeat):
 | Finding | Reviewer | Fix |
 | --- | --- | --- |
 | Prebuilt OpenSSL AAR (`io.github.ronickg:openssl`) shipped `libcrypto.so`/`libssl.so` via Gradle — invisible to `scandelete` | mezinster | Drop quick-crypto/nitro; pure-JS crypto only |
-| Prebuilt Skia `.a` statics (653 MB) | linsui | Removed victory-native/skia; pure react-native-svg charts |
+| Prebuilt Skia `.a` statics (653 MB) | the maintainer | Removed victory-native/skia; pure react-native-svg charts |
 | `react-native-vision-camera` + MLKit and passkey/play-services — proprietary | (pre-submission audit) | Removed; QR = own CameraX + **ZXing** implementation |
 | AGP "Dependency metadata" signing block rejected by `fdroid check apk` | CI | `dependenciesInfo { includeInAPK = false }` |
 | `resources.arsc` reproducibility failure: RN Gradle plugin bakes the build host IP (`react_native_dev_server_ip`) | CI | finalizeDsl pin to `localhost` |
@@ -32,7 +32,7 @@ Timeline of findings that each cost a review round (do not repeat):
 | Maintenance copy drifted from fdroiddata copy | (self) | Bump both in the same change |
 | Listing promised unwired features; dead `Pressable`s; hardcoded literals exposed after flavor ungating; PRO strings survived a "sweep"; inset bugs on self-rooted screens | mezinster, junkerderprovinz | 11-gate checklist (below) |
 | Recipe pushed BEFORE the GitHub release asset existed → CI `Binaries:` 404, ~25 min wasted | (self) | Gate 11: recipe push LAST |
-| `NonFreeNet` reason missing for hosted services | linsui | AntiFeatures with localized reason |
+| `NonFreeNet` reason missing for hosted services | the maintainer | AntiFeatures with localized reason |
 | `fdroid rewritemeta` must produce zero diff; comments are stripped from the fdroiddata copy | (self) | Edit maintenance copy → copy over → rewritemeta; CI enforces |
 
 Reviewer's test cycle: green fdroiddata MR pipeline → CI `fdroid build` (downloads
@@ -46,7 +46,7 @@ Reviewer's test cycle: green fdroiddata MR pipeline → CI `fdroid build` (downl
 Already compliant:
 
 - **MIT LICENSE** at repo root.
-- **versionCode 20261110 = YYYYMMDD scheme** — same monotonic scheme Sidecoin
+- **versionCode 20261110 = YYYYMMDD scheme** — same monotonic scheme the reference app
   proved; matches rule 10 (date-based versions).
 - **No Firebase / GMS / Play-Services / crash-reporting SDKs** — nothing to
   exclude on the flavor.
@@ -59,13 +59,13 @@ Already compliant:
 - **Public GitHub repo** for `Repo:` + tag/asset hosting.
 - **No paid/unlock code path inside the app** today (billing UI is a mock
   chip; nothing is purchasable in-app) — smaller flavor surface than
-  Sidecoin's PRO-tier sweep.
+  The reference app's PRO-tier sweep.
 
-Must fix before submission (each traces to a Sidecoin finding):
+Must fix before submission (each traces to a reference-app finding):
 
 1. **ML Kit is proprietary and will be rejected.**
    `com.google.mlkit:barcode-scanning:17.3.0` (added this session for the QR
-   wire-up) is a closed-source Google binary. Direct precedent: Sidecoin
+   wire-up) is a closed-source Google binary. Direct precedent: the reference app
    removed vision-camera/MLKit and wrote "QR scanning is now our own CameraX
    + ZXing implementation". We already own the CameraX analysis scaffold
    (`QrScanView.kt`) — swap the MLKit scanner for **ZXing core
@@ -91,7 +91,7 @@ Must fix before submission (each traces to a Sidecoin finding):
 5. **Triple-T store metadata** at
    `apps/android/android/app/src/<flavor>/play/listings/en-US/`:
    `title.txt`, `short-description.txt`, `full-description.txt` (walk it
-   line-by-line against real screens — Sidecoin's listing/description
+   line-by-line against real screens — the reference app's listing/description
    findings), `graphics/icon/icon.png` (512×512), phone screenshots.
 6. **Recipe**: maintenance copy `apps/android/metadata/com.rootmyandroid.yml`
    (commented) → fdroiddata copy (comment-free, rewritemeta-verified):
@@ -102,13 +102,13 @@ Must fix before submission (each traces to a Sidecoin finding):
    `AutoUpdateMode: Version`, `UpdateCheckMode: Tags`,
    `AntiFeatures: NonFreeNet` (talks to `rootmyandroid.com/v1`),
    `sudo:` (JDK 17 from bookworm on the trixie buildserver + node from forky +
-   `pnpm@11.21.0` — OUR pin differs from Sidecoin's 9.15.4),
+   `pnpm@11.21.0` — OUR pin differs from the reference app's 9.15.4),
    `init:` (`CI=true pnpm install --frozen-lockfile` — verify the workspace
    has no non-CI-guarded postinstall first),
    `scandelete: node_modules` + `scanignore` for the RN-family
    `android/build.gradle` maven-URL false positives + `hermesc` (our
    `nodeLinker: hoisted` layout makes these plain `node_modules/…` paths —
-   simpler than Sidecoin's `.pnpm/<hash>` globs).
+   simpler than the reference app's `.pnpm/<hash>` globs).
 7. **Release asset name**: every tagged release must upload the APK with the
    EXACT filename `app-fdroid-release.apk` (`gh release upload`, not
    `file#label`).
@@ -148,8 +148,8 @@ Must fix before submission (each traces to a Sidecoin finding):
   content-length + sha256 recorded.
 - THEN bump + push the fdroiddata branch (fork of gitlab.com/fdroid/fdroiddata)
   → MR → CI build (download + check apk + reproducibility) green.
-- Answer tester reviews (expect 2-3 rounds: linsui + testers walk every
-  screen; run our own self-audit sweep BEFORE replying — the Sidecoin
+- Answer tester reviews (expect 2-3 rounds: the maintainer + testers walk every
+  screen; run our own self-audit sweep BEFORE replying — the reference app
   pattern).
 - Merge → buildbot publishes → verify `curl https://f-droid.org/api/v1/packages/com.rootmyandroid`.
 
@@ -165,12 +165,12 @@ master → tag + release + asset upload → verify URL → bump BOTH recipe copi
    (`com.rootmyandroid.rootz`) and Guardian Angel previews? Recommend one app
    first; previews are moving targets under review.
 2. **ML Kit → ZXing** — required for FOSS inclusion; confirm the swap
-   (small decode-quality tradeoff, QR-only use, sidecoin precedent).
+   (small decode-quality tradeoff, QR-only use, the reference app precedent).
 3. **fdroid-flavor policy for the billing chip + PRO copy** — recommend
-   Sidecoin's route: F-Droid build shows everything free, no payment/upsell
+   The reference app's route: F-Droid build shows everything free, no payment/upsell
    UI at all (the chip is a mock today, so removing it on the flavor is also
    the honest state).
-4. **Route (a) upstream-signed** (Sidecoin's route; needs the Phase-2
+4. **Route (a) upstream-signed** (the reference app's route; needs the Phase-2
    reproducibility work but keeps key continuity) vs default F-Droid signing
    (simpler, but users get F-Droid's key, breaking update-continuity with our
    sideload APKs — an installed F-Droid-signed build will not accept our

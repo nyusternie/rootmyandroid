@@ -4,12 +4,12 @@ const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
 
 // Android build-flavor detection (F-Droid FOSS guarantee — see
-// docs/FDROID-SUBMISSION-PLAN.md and the sidecoin fdroiddata!50457
+// docs/FDROID-SUBMISSION-PLAN.md and the reference app fdroiddata!50457
 // precedent). Metro is invoked by Gradle's per-variant bundle task and RN
 // exposes the flavor no other way (no env var, no runtime flag). MEASURED
 // on RN 0.88 (CI run 43759473809): the CLI's --bundle-output path is
 // `build/generated/assets/react/<flavor><BuildType>/index.android.bundle`
-// — `fdroidRelease` — NOT the task name (the sidecoin argv-shape predates
+// — `fdroidRelease` — NOT the task name (the reference app argv-shape predates
 // this). Match both the RN 0.88 path form and the task name as a
 // fallback. Only the fdroid flavor redirects the build-flavor flag to its
 // `true` variant.

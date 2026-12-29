@@ -113,7 +113,7 @@ android {
         // reproducibility needs). The properties are injected by CI
         // (.github/workflows/android.yml) from the blackhost-local secrets
         // file — or the public debug fallback — so CI behavior is
-        // unchanged. Sidecoin precedent: their app-level build.gradle
+        // unchanged. The reference app precedent: their app-level build.gradle
         // carries no release signing block at all (unsigned by default).
         release {
             if (project.hasProperty('ROOTMYANDROID_UPLOAD_STORE_FILE')) {
@@ -157,7 +157,7 @@ android {
 
     // AGP 7+ writes a "Dependency metadata" (0x504b4453) signing block that
     // is read only by Play Console tooling; fdroidserver's `check apk`
-    // rejects it outright (sidecoin finding, commit 362709c).
+    // rejects it outright (the reference app finding, commit 362709c).
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -166,7 +166,7 @@ android {
     // Deflate bundled .so files. AGP's default stores them uncompressed so
     // the loader can mmap them (better install size/startup), but the
     // download balloons; F-Droid ships a single universal APK per version,
-    // so download size wins (sidecoin: 74,521,086 -> 35,187,266 bytes).
+    // so download size wins (the reference app: 74,521,086 -> 35,187,266 bytes).
     // Use the DSL flag, not the manifest attribute: AGP writes
     // extractNativeLibs=false after manifest merge and can override a
     // hand-written attribute.
@@ -181,7 +181,7 @@ android {
 // Gradle plugin bakes the BUILD MACHINE's first non-loopback IPv4 into the
 // react_native_dev_server_ip resource (AgpConfiguratorUtils.getHostIpAddress),
 // so two builders produce different resources.arsc for the same commit — the
-// exact failure that broke sidecoin's byte-compare (fixed in their 7aa639f).
+// exact failure that broke the reference app's byte-compare (fixed in their 7aa639f).
 // Pinning it to localhost makes the release resource constant. The resValue
 // must be set from a finalizeDsl callback: ReactPlugin sets it from its own
 // finalizeDsl callback, and later callbacks win. Nothing in the release
@@ -218,7 +218,7 @@ dependencies {
     // QR scanner (owner request 2026-11-13): CameraX preview + analysis.
     // The decoder is ZXing core (Apache-2.0, built from source) — ML Kit's
     // barcode-scanning AAR is a CLOSED-SOURCE Google binary and would be
-    // rejected by F-Droid (sidecoin removed vision-camera/MLKit for exactly
+    // rejected by F-Droid (the reference app removed vision-camera/MLKit for exactly
     // this reason). QR-only use keeps ZXing coverage sufficient. Pinned
     // exact per the repo's dependency rule.
     implementation("androidx.documentfile:documentfile:1.0.0")

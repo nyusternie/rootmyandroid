@@ -258,7 +258,7 @@ everything free = YES; upstream-signed route = YES.
 - **Phase 2 — reproducibility proof**: conditional release-signing in
   `apps/android/android/app/build.gradle` is REQUIRED FIRST (leave
   signingConfig null when the keystore props are absent → unsigned APK
-  from a clean checkout — sidecoin's approach, their build.gradle
+  from a clean checkout — the reference app's approach, their build.gradle
   release-signing block ~lines 202-215; our current build.gradle FAILS
   a clean checkout because the props are unconditionally required).
   Then a two-path build on the runner (same commit, two checkout paths,
@@ -275,13 +275,13 @@ everything free = YES; upstream-signed route = YES.
 - **Phase 4 — release + MR**: version bump → tag → release with EXACT
   asset name `app-fdroid-release.apk` → verify URL → bump/push
   fdroiddata MR (fork of gitlab.com/fdroid/fdroiddata) → tester rounds
-  (expect 2-3). Model: sidecoin MR !50457 (route a — F-Droid builds from
-  source, byte-compares, ships OUR binary on match). Costly sidecoin
+  (expect 2-3). Model: the reference app MR !50457 (route a — F-Droid builds from
+  source, byte-compares, ships OUR binary on match). Costly the reference app
   lessons: dependenciesInfo block, RN dev-IP resource, ABI bloat, stale
   second Builds: block, maintenance-copy drift, listing dishonesty,
   recipe-before-release 404, NonFreeNet reason required. Full plan:
-  `docs/FDROID-SUBMISSION-PLAN.md`; sidecoin source:
-  `/Workspace/apecsdev/sidecoin` (READ-ONLY, rule 9).
+  `docs/FDROID-SUBMISSION-PLAN.md`; the reference app source:
+  its read-only checkout on apecsdev (rule 9; the path is in the session records).
 
 ## 9. Owner rulings from today (2026-11-15/16) — BINDING
 
@@ -331,7 +331,7 @@ Reviewer-friction audit before the Phase-4 release. Two gates were tripped
 in-tree; both are now closed and device-verified.
 
 **Gate 10 — dead controls (mezinster's recurring finding, twice on
-sidecoin).** Four instances found: `ToolRow` rendered a `›` chevron with no
+the reference app).** Four instances found: `ToolRow` rendered a `›` chevron with no
 handler, and three `PrimaryButton`s ("Pair a new device", "New backup",
 "Top up — from $5") were tappable no-ops because `onPress` is optional in
 the wrapper signature. Fix (commit `64e2726`): wrappers render INERT
@@ -540,7 +540,7 @@ matched — all 9 jobs green. The MR now waits on reviewers/testers.
 
 ## 17. MR !58356 CLOSED (2026-11-21) — re-submission prepared
 
-linsui closed the MR with one reason: **"Merge Request template is not
+the maintainer closed the MR with one reason: **"Merge Request template is not
 followed."** The pipeline was fully green (fdroid build + check apk both
 passed) — a green pipeline is not acceptance.
 

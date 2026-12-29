@@ -31,8 +31,8 @@ upstream-signed route (a) is proven end-to-end.
 
 ## 2. What happens next (no owner input needed yet)
 
-1. **Review queue.** linsui reviews first, then testers walk every screen.
-   Sidecoin took ~7 weeks from first MR to merge; ours is a smaller app.
+1. **Review queue.** the maintainer reviews first, then testers walk every screen.
+   The reference app took ~7 weeks from first MR to merge; ours is a smaller app.
 2. **On a reviewer note:** reproduce → fix on `master` → `pnpm test` via CI
    → **tag a new release** (`v26.11.NN`) → wait for the asset → bump the
    recipe (`versionName`, `versionCode`, `commit`, `CurrentVersion*`) →

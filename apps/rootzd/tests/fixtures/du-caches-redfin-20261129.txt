@@ -3,7 +3,7 @@
 4	/proc/1/root/data/user/0/android.autoinstalls.config.google.nexus/cache
 4	/proc/1/root/data/user/0/android/cache
 4	/proc/1/root/data/user/0/app.evonext.debug/cache
-902	/proc/1/root/data/user/0/app.sidecoin/cache
+902	/proc/1/root/data/user/0/app.reference/cache
 4	/proc/1/root/data/user/0/com.android.backupconfirm/cache
 4	/proc/1/root/data/user/0/com.android.bips.auto_generated_rro_product__/cache
 4	/proc/1/root/data/user/0/com.android.bips/cache
@@ -321,7 +321,7 @@
 4	/proc/1/root/data/user/0/android.autoinstalls.config.google.nexus/code_cache
 4	/proc/1/root/data/user/0/android/code_cache
 4	/proc/1/root/data/user/0/app.evonext.debug/code_cache
-4	/proc/1/root/data/user/0/app.sidecoin/code_cache
+4	/proc/1/root/data/user/0/app.reference/code_cache
 4	/proc/1/root/data/user/0/com.android.backupconfirm/code_cache
 4	/proc/1/root/data/user/0/com.android.bips.auto_generated_rro_product__/code_cache
 4	/proc/1/root/data/user/0/com.android.bips/code_cache

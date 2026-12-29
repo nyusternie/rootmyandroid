@@ -10,7 +10,7 @@
 //      (metadata/com.rootmyandroid.yml) — and only behind an owner GO.
 //   2. SCREENSHOTS ARE A BANNED CHANNEL, UNCONDITIONALLY: F-Droid's own
 //      docs state "screenshots may not be added to the fdroiddata
-//      repository" (linsui enforced it on our !64791 — "Don't add
+//      repository" (the maintainer enforced it on our !64791 — "Don't add
 //      screenshots here."). Even a perfectly signed GO record cannot
 //      push them. The real screenshots channel is this repo's
 //      fastlane/metadata/android/<locale>/ tree, imported by F-Droid's

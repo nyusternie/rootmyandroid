@@ -255,6 +255,14 @@ After ANY infrastructure move, verify the served artifact's cert.
     inspiration is NEVER named in this repo (docs, commits, comments,
     metadata) and its code/assets are never copied. We take the FEATURES
     and write our own code. The source may be named in chat only.
+    **15a. NO USERNAMES on the public record** (owner order 2026-12-29):
+    third-party people-handles never appear in tracked files OR commit
+    messages — they can trigger platform alerts/mentions when pushed;
+    roles, rulings, quotes, and facts stay, handles go ("the
+    maintainer", "the reference app"). App/package NAMES of reviewed
+    apps follow rule 15: not in OUR docs either. The 2026-12-29 sweep
+    cleaned the historical record; grep the tree before any push that
+    quotes platform activity.
 
 ## Web standing rules
 
@@ -697,7 +705,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - The app is PUBLIC (MR !58486 merged 2026-12-03; first release 26.11.30).
   Recipe upstream: metadata/com.rootmyandroid.yml, UpdateCheckMode: Tags +
   AutoUpdateMode: Version.
-- **STANDING POLICY (linsui's own ruling, owner re-confirmed):** NEVER
+- **STANDING POLICY (the maintainer's own ruling, owner re-confirmed):** NEVER
   open another version-update MR — the bot appends every tag on its cycle;
   a version bump needs NOTHING from us but the tag. Watch: bot append on
   upstream master → buildserver compare → index deploy; probe with `node
@@ -804,7 +812,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   GitLab API + the fdroiddata git history): the media lane opened MR
   !64791 at 2026-12-29T04:50Z from our fork (10 PNGs at
   metadata/com.rootmyandroid/en-US/phoneScreenshots/ — a path fdroiddata
-  has NEVER tracked) following MY capture-wave delivery map; linsui
+  has NEVER tracked) following MY capture-wave delivery map; the maintainer
   closed it at 10:45Z — "Don't add screenshots here." — NOTHING merged,
   no store surface changed. THE CHANNEL LAW (now verified, was guessed):
   fdroiddata NEVER carries screenshots (their docs: "screenshots may not
@@ -1423,7 +1431,7 @@ frozen pill + the measure-first lesson).**
 - **Standing queue:** THE RELEASE CUT (awaits the admin team + the
   owner's GO — the graphics are DONE: the 10 screenshots accepted, the
   bust icons in-tree, the Play 8-of-10 pick at the manual upload;
-  fdroiddata MR !64791 is CLOSED by linsui — never merged, no
+  fdroiddata MR !64791 is CLOSED by the maintainer — never merged, no
   reopen; the changelogs ×7 + the sign-off package at cut); the
   fdroid-go.key ARM (the owner's hands — the 3-command recipe in the
   wrapper header; until armed the submission gate refuses everything

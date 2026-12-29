@@ -615,7 +615,7 @@ export function ConfirmSheet({
 
 /**
  * Filled action button. F-Droid gate 10 (mezinster's recurring finding, twice
- * on sidecoin): a control that renders tappable but does nothing is a review
+ * on the reference app): a control that renders tappable but does nothing is a review
  * finding. A button without a handler renders inert (muted, bordered,
  * non-pressable) and carries a note saying why.
  */
