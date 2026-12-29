@@ -890,8 +890,11 @@ html[data-theme='light'] {
   .support-rail-label em {
     @apply text-[0.58rem] font-medium not-italic text-on-accent/75;
   }
+  .support-rail-divider {
+    @apply mt-auto self-stretch border-t border-on-accent/25;
+  }
   .support-rail-brand {
-    @apply mt-auto mb-[1.25rem] text-[0.72rem] font-bold tracking-[0.2em] text-on-accent/90 uppercase [writing-mode:vertical-rl] [text-orientation:upright];
+    @apply mt-[0.55rem] mb-[1.25rem] text-[0.72rem] font-black tracking-[0.2em] text-on-accent uppercase [writing-mode:vertical-rl] [text-orientation:upright];
   }
   .support-rail-flash {
     @apply animate-support-ping rounded-l-[0.9rem] motion-reduce:animate-none;
@@ -920,11 +923,20 @@ html[data-theme='light'] {
     .support-rail-btn {
       @apply w-auto;
     }
-    .support-rail-label {
-      @apply hidden;
+    .support-rail-divider {
+      @apply mt-[0.45rem];
     }
     .support-rail-brand {
-      @apply mt-[0.1rem] mb-0 text-[0.5rem] tracking-[0.12em];
+      @apply mt-[0.35rem] mb-0 text-[0.55rem] font-black;
+    }
+    .support-rail-label {
+      @apply leading-[1.05];
+    }
+    .support-rail-label strong {
+      @apply text-[0.58rem];
+    }
+    .support-rail-label em {
+      @apply hidden;
     }
   }
   /* [The .support-toggle/.support-pill rules are RETIRED with their DOM

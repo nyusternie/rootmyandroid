@@ -268,7 +268,11 @@ rail.appendChild(railBadge)
 // The CONCIERGE wordmark (owner order 2026-12-28, final form: "RMA
 // CONCIERGE", the letters UPRIGHT, starting at the top and coming down —
 // never rotated): a stacked brand column riding the bar's lower half
-// under the top-aligned agents.
+// under the top-aligned agents. Owner order 2026-12-29: the banner gets
+// full contrast (font-black, full on-accent ink) + a subtle hairline
+// divider rides between the agents and the wordmark.
+const railDivider = el('div', 'support-rail-divider')
+rail.appendChild(railDivider)
 const railBrand = el('span', 'support-rail-brand', 'RMA Concierge')
 rail.appendChild(railBrand)
 type RailAgent = 'hazel' | 'sage' | 'elder'
