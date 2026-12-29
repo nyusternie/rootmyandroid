@@ -301,22 +301,22 @@ function decodeAscii(b64: string): string {
 // status and names the state; this pins the verdict mapping.
 
 describe('describePortRole (the per-plug host-role verdict)', () => {
-  it('null status (API unavailable) => unknown', () => {
+  it('null status (read unavailable) => unknown — the role line stays hidden', () => {
     expect(describePortRole(null)).toBe('unknown');
   });
 
   it('port present but not connected => nolink (covers both no-cable and the deadlocked negotiation)', () => {
-    const s: PortStatus = { connected: false, dataRole: 'none', powerRole: 'none' };
+    const s: PortStatus = { connected: false, hostConnected: false, powerRole: 'none' };
     expect(describePortRole(s)).toBe('nolink');
   });
 
-  it('connected but in device role => device (the replug guidance state)', () => {
-    const s: PortStatus = { connected: true, dataRole: 'device', powerRole: 'sink' };
+  it('connected but not hosting => device (the replug guidance state — e.g. this phone cabled to a laptop)', () => {
+    const s: PortStatus = { connected: true, hostConnected: false, powerRole: 'sink' };
     expect(describePortRole(s)).toBe('device');
   });
 
-  it('connected as host => host (ready to Connect)', () => {
-    const s: PortStatus = { connected: true, dataRole: 'host', powerRole: 'source' };
+  it('connected and hosting => host (ready to Connect)', () => {
+    const s: PortStatus = { connected: true, hostConnected: true, powerRole: 'source' };
     expect(describePortRole(s)).toBe('host');
   });
 });

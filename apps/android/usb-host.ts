@@ -170,14 +170,16 @@ async function listUsbDevices(): Promise<UsbDeviceInfo[]> {
   return raw.map((s) => JSON.parse(s) as UsbDeviceInfo);
 }
 
-/** The USB-C port's live role — THE phone-to-phone fact (2026-12-29):
- *  the host role between two dual-role phones is negotiated per plug and
- *  lands host only on some plugs (measured: some plugs = full auth, others
- *  = zero link events on either side). The connect UI reads this to tell
- *  the user "replug" instead of failing with a generic no-device error. */
+/** The live USB host state, read from the PUBLIC sticky USB_STATE
+ *  broadcast via the native bridge (the UsbPort/getPorts route is neither
+ *  on the public compile classpath nor reflectable at runtime — greylisted
+ *  hidden API, verified on the live Pixel 5). `hostConnected` = this phone
+ *  is currently HOSTING a USB device — the one fact the phone-to-phone
+ *  connect flow needs (the host role is negotiated per plug and lands
+ *  host only on some plugs). */
 export type PortStatus = {
   connected: boolean;
-  dataRole: 'host' | 'device' | 'none';
+  hostConnected: boolean;
   powerRole: 'source' | 'sink' | 'none';
 } | null;
 
@@ -191,14 +193,15 @@ export async function readPortStatus(): Promise<PortStatus> {
   }
 }
 
-/** The UI verdict for the current port state: 'host' = ready to connect,
- *  'device' = the plug landed the wrong role (replug), 'nolink' = no
- *  cable OR the negotiation deadlocked (indistinguishable at the port
- *  API — the honest copy covers both), 'unknown' = API unavailable. */
+/** The UI verdict for the current port state: 'host' = this phone is
+ *  hosting (ready to Connect), 'device' = the plug landed the wrong role
+ *  (replug), 'nolink' = no cable OR the negotiation deadlocked
+ *  (indistinguishable here — the honest copy covers both), 'unknown' = the
+ *  read unavailable (the line stays hidden). */
 export function describePortRole(status: PortStatus): 'host' | 'device' | 'nolink' | 'unknown' {
   if (!status) return 'unknown';
   if (!status.connected) return 'nolink';
-  return status.dataRole === 'host' ? 'host' : 'device';
+  return status.hostConnected ? 'host' : 'device';
 }
 
 /** Find the first attached device exposing the requested interface class. */

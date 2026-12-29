@@ -96,38 +96,39 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
 
   // ---------- device enumeration ----------
 
-  /** The USB-C port role, live — the phone-to-phone link's host role is
-   *  negotiated PER PLUG (two dual-role phones both preferring the device
-   *  role: the negotiation lands host only on some plugs — measured live
-   *  2026-12-29: some plugs host + full auth, others produce zero link
-   *  events). This gives the JS the one fact the user cannot see: is THIS
-   *  phone currently hosting?
+  /** The live USB host state, via the PUBLIC sticky broadcast contract
+   *  (2026-12-29). The phone-to-phone link's host role is negotiated PER
+   *  PLUG (two dual-role phones both preferring the device role: some
+   *  plugs land host + full auth, others produce zero link events) — the
+   *  connect UI needs the one fact the user cannot see: is THIS phone
+   *  currently hosting?
    *
-   *  READ VIA REFLECTION: UsbPort/UsbPortStatus/getPorts are not on the
+   *  PATH HISTORY: UsbPort/UsbPortStatus/getPorts are neither on the
    *  public compile classpath (unresolved in the fdroid flavor compile,
-   *  CI run 52469894072) but exist on every USB-C device's runtime
-   *  (API 28+). Any miss (pre-28 device, OEM variant, hidden-API
-   *  restrictions) lands in the catch and resolves null — the JS
-   *  renders 'unknown' and nothing breaks. */
+   *  CI run 52469894072) NOR reflectable at runtime (greylisted hidden
+   *  API — the reflective read returned null on the live Pixel 5, CI run
+   *  52470550245's build). THE STICKY USB_STATE BROADCAST is the public,
+   *  permission-free contract: UsbDeviceManager fires
+   *  android.hardware.usb.action.USB_STATE on every role transition and
+   *  registerReceiver(null, filter) returns the last one; the extras
+   *  carry connected/host_connected/source_power/sink_power (stable
+   *  framework key strings, live-verified in the P5's own logcat). Any
+   *  miss resolves null and the JS renders 'unknown' — nothing breaks. */
   @ReactMethod
   fun getPortStatus(promise: Promise) {
     try {
-      val ports = manager.javaClass.getMethod("getPorts").invoke(manager) as? List<*>
-      val port = ports?.firstOrNull()
-      if (port == null) { promise.resolve(null); return }
-      val status = port.javaClass.getMethod("getStatus").invoke(port)
-      val sClass = status.javaClass
-      val connected = sClass.getMethod("isConnected").invoke(status) as Boolean
-      val dataRoleInt = sClass.getMethod("getDataRole").invoke(status) as Int
-      val powerRoleInt = sClass.getMethod("getPowerRole").invoke(status) as Int
-      val dataHost = sClass.getField("DATA_ROLE_HOST").get(null) as Int
-      val dataDevice = sClass.getField("DATA_ROLE_DEVICE").get(null) as Int
-      val powerSource = sClass.getField("POWER_ROLE_SOURCE").get(null) as Int
-      val powerSink = sClass.getField("POWER_ROLE_SINK").get(null) as Int
+      val filter = IntentFilter("android.hardware.usb.action.USB_STATE")
+      val intent = ctx.registerReceiver(null, filter)
+      if (intent == null) { promise.resolve(null); return }
       val o = JSONObject()
-        .put("connected", connected)
-        .put("dataRole", if (dataRoleInt == dataHost) "host" else if (dataRoleInt == dataDevice) "device" else "none")
-        .put("powerRole", if (powerRoleInt == powerSource) "source" else if (powerRoleInt == powerSink) "sink" else "none")
+        .put("connected", intent.getBooleanExtra("connected", false))
+        .put("hostConnected", intent.getBooleanExtra("host_connected", false))
+        .put(
+          "powerRole",
+          if (intent.getBooleanExtra("source_power", false)) "source"
+          else if (intent.getBooleanExtra("sink_power", false)) "sink"
+          else "none"
+        )
       promise.resolve(o.toString())
     } catch (e: Exception) {
       promise.resolve(null)
