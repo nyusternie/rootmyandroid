@@ -40,6 +40,7 @@ import {
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
+import type { Adb } from '@yume-chan/adb';
 import {
   adbShellText,
   connectAdb,
@@ -65,6 +66,18 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [adbTarget, setAdbTarget] = useState<UsbTarget | null>(null);
+  /** The LIVE Adb session from the identity read — the reboot shell rides
+   *  IT (never a second connection: two read loops on one claimed USB
+   *  interface = the old loop swallows the new one's packets and the
+   *  new handshake hangs forever — the live 2026-12-29 'Working...' hang,
+   *  the reboot button's re-connect raced the identity session's still-
+   *  alive loop). Disposed on detach / start-over. */
+  const adbRef = useRef<Adb | null>(null);
+  const disposeAdb = useCallback(() => {
+    const adb = adbRef.current;
+    adbRef.current = null;
+    adb?.close().catch(() => {});
+  }, []);
   const [identity, setIdentity] = useState<TargetIdentity | null>(null);
   const [rebootAsk, setRebootAsk] = useState(false);
   const [fbVars, setFbVars] = useState<FastbootVars | null>(null);
@@ -80,6 +93,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
     const stop = watchUsbEvents((kind) => {
       if (kind === 'detached') {
         if (stageRef.current === 'adb' || stageRef.current === 'connecting') {
+          disposeAdb();
           setStage('idle');
           setError(t('rootdevice_error_detached'));
         }
@@ -132,6 +146,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
       // The RSA prompt fires on the TARGET while authenticate() runs —
       // the copy above already told the user to watch for it.
       const adb = await connectAdb(target);
+      adbRef.current = adb;
       setAdbTarget(target);
       const id = await readTargetIdentity(adb);
       setIdentity(id);
@@ -150,13 +165,18 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
 
   const rebootToBootloader = useCallback(() => {
     if (!adbTarget) return;
+    const adb = adbRef.current;
+    if (!adb) return;
     setRebootAsk(false);
     setBusy(true);
     setError(null);
     Promise.resolve()
       .then(async () => {
-        console.log('[usb] reboot: re-connecting for the reboot shell');
-        const adb = await connectAdb(adbTarget);
+        console.log('[usb] reboot: sending the reboot shell over the LIVE identity session');
+        // THE LIVE SESSION — never a re-connect: two read loops on one
+        // claimed interface hang the second handshake (the 2026-12-29
+        // 'Working...' hang). The reboot kills this transport mid-shell;
+        // the catch below expects exactly that.
         await adbShellText(adb, 'reboot bootloader');
         console.log('[usb] reboot: shell returned (unexpected — the reboot usually kills the transport first)');
       })
@@ -166,6 +186,10 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
         // the outcome.
       })
       .finally(() => {
+        // The transport is dead or dying by design — release the ref so
+        // nothing re-uses the corpse; the epoch guard already keeps a
+        // stale release from touching a FUTURE claim.
+        adbRef.current = null;
         setBusy(false);
         setIdentity(null);
         setStage('boot-wait');
@@ -196,12 +220,13 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
   }, []);
 
   const startOver = useCallback(() => {
+    disposeAdb();
     setStage('idle');
     setIdentity(null);
     setFbVars(null);
     setAdbTarget(null);
     setError(null);
-  }, []);
+  }, [disposeAdb]);
 
   return (
     <View>
