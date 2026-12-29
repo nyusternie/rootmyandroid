@@ -192,6 +192,12 @@ class RnUsbAdbConnection {
   private readonly duplex: DuplexStreamFactory<AdbPacketData, Uint8Array | Consumable<Uint8Array>>;
   private readonly readable_: ReadableStream<AdbPacketData>;
   private readonly writable_: ReturnType<RnUsbAdbConnection['buildWritable']>;
+  /** Set by the hot-plug detach broadcast — THE ONLY legitimate EOF for
+   *  the read loop. A bulkIn timeout means "no data yet", never "gone":
+   *  the auth exchange legitimately idles for minutes while the user
+   *  reads the RSA prompt, and the pre-fix code closed the stream on the
+   *  first 10s timeout (the mid-auth death, 2026-12-29). */
+  private detached = false;
 
   constructor(private readonly deviceId: number, private readonly inEndpoint: number, private readonly outEndpoint: number, private readonly outMaxPacketSize: number) {
     this.duplex = new DuplexStreamFactory({
@@ -205,7 +211,10 @@ class RnUsbAdbConnection {
     });
     const duplex = this.duplex;
     let detachSubscription: { remove(): void } | null = DeviceEventEmitter.addListener('usbHostDetached', (e: { id?: number }) => {
-      if (e?.id === this.deviceId) duplex.dispose().catch(() => {});
+      if (e?.id === this.deviceId) {
+        this.detached = true;
+        duplex.dispose().catch(() => {});
+      }
     });
     this.readable_ = duplex.wrapReadable(
       new ReadableStream(
@@ -250,14 +259,22 @@ class RnUsbAdbConnection {
     );
   }
 
-  /** One ADB packet: the 24-byte header, then the payload if any. A null
-   *  return = transport closed (native timeout or device gone). */
+  /** One ADB packet: the 24-byte header, then the payload if any.
+   *  A null bulkIn = a poll timeout = "no data yet" — re-issue while
+   *  attached; only the detach flag (set by the hot-plug broadcast)
+   *  ends the stream. The 250ms poll cadence also keeps the native USB
+   *  executor free often enough that a queued write (e.g. the auth
+   *  signature) lands within one poll slot of the next tick — the
+   *  bridge-deadlock fix's other half. */
   private async readPacket(): Promise<AdbPacketData | null> {
     const usb = UsbHostModule();
-    if (!usb) return null;
+    if (!usb || this.detached) return null;
     for (;;) {
-      const headerB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, 64, 10_000);
-      if (headerB64 === null || headerB64 === undefined) return null;
+      const headerB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, 64, 250);
+      if (headerB64 === null || headerB64 === undefined) {
+        if (this.detached) return null;
+        continue;
+      }
       const headerBytes = base64Decode(headerB64);
       if (headerBytes.byteLength !== 24) continue;
       const header = AdbPacketHeader.deserialize(new Uint8ArrayExactReadable(headerBytes)) as unknown as {
@@ -267,8 +284,11 @@ class RnUsbAdbConnection {
       };
       if (header.magic !== (header.command ^ 0xffffffff)) continue;
       if (header.payloadLength !== 0) {
-        const payloadB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, header.payloadLength, 10_000);
-        if (payloadB64 === null || payloadB64 === undefined) return null;
+        const payloadB64 = await usb.bulkIn(this.deviceId, this.inEndpoint, header.payloadLength, 250);
+        if (payloadB64 === null || payloadB64 === undefined) {
+          if (this.detached) return null;
+          continue;
+        }
         return { ...header, payload: base64Decode(payloadB64) } as unknown as AdbPacketData;
       }
       return { ...header, payload: EmptyUint8Array } as unknown as AdbPacketData;

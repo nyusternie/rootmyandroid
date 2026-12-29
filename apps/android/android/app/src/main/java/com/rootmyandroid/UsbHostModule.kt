@@ -51,6 +51,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
 import java.security.KeyPairGenerator
 import java.security.spec.RSAKeyGenParameterSpec
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -74,6 +75,22 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
   // One open connection per device id — the JS layer opens at most one
   // transport at a time (one device, one session, one command).
   private val connections = ConcurrentHashMap<Int, Pair<UsbInterface, android.hardware.usb.UsbDeviceConnection>>()
+
+  /** THE BRIDGE-THREAD LAW (2026-12-29, the auth-deadlock fix): the USB
+   *  bulk transfers are BLOCKING syscalls (bulkTransfer parks up to
+   *  timeoutMs). They used to run directly on RN's single NativeModules
+   *  thread — so an outstanding 10s bulkIn parked the WHOLE bridge queue,
+   *  and the queued adbSignToken (and the signature's bulkOut) could
+   *  never run ahead of it: the target waited for a signature that was
+   *  queued behind a read that was waiting for the signature. Paid for
+   *  live twice on the Pixel 3 (token sent, then silence, then the
+   *  transport died mid-auth). Every blocking USB op now runs on this
+   *  dedicated single thread — USB access stays serialized (one transfer
+   *  at a time, as the connection requires) while the bridge thread
+   *  returns immediately and every non-USB bridge call (the RSA keygen,
+   *  the signature, listDevices, permission queries) runs unblocked.
+   *  Promise resolve/reject from this thread is safe in RN. */
+  private val usbExecutor = Executors.newSingleThreadExecutor()
 
   override fun getName(): String = NAME
 
@@ -200,16 +217,18 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
   fun bulkIn(deviceId: Int, endpointAddress: Int, length: Int, timeoutMs: Int, promise: Promise) {
     val entry = connections[deviceId]
     if (entry == null) { promise.reject("NOT_CLAIMED", "claim first"); return }
-    try {
-      val ep = findEndpoint(entry.first, endpointAddress)
-        ?: throw IllegalStateException("endpoint $endpointAddress not in claimed interface")
-      val buf = ByteArray(length)
-      val n = entry.second.bulkTransfer(ep, buf, length, timeoutMs)
-      if (n < 0) { promise.resolve(null); return }
-      val out = if (n == length) buf else buf.copyOf(n)
-      promise.resolve(Base64.encodeToString(out, Base64.NO_WRAP))
-    } catch (e: Exception) {
-      promise.reject("BULK_IN_FAILED", e.message ?: e.javaClass.simpleName)
+    usbExecutor.execute {
+      try {
+        val ep = findEndpoint(entry.first, endpointAddress)
+          ?: throw IllegalStateException("endpoint $endpointAddress not in claimed interface")
+        val buf = ByteArray(length)
+        val n = entry.second.bulkTransfer(ep, buf, length, timeoutMs)
+        if (n < 0) { promise.resolve(null); return@execute }
+        val out = if (n == length) buf else buf.copyOf(n)
+        promise.resolve(Base64.encodeToString(out, Base64.NO_WRAP))
+      } catch (e: Exception) {
+        promise.reject("BULK_IN_FAILED", e.message ?: e.javaClass.simpleName)
+      }
     }
   }
 
@@ -218,15 +237,17 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
   fun bulkOut(deviceId: Int, endpointAddress: Int, dataB64: String, timeoutMs: Int, promise: Promise) {
     val entry = connections[deviceId]
     if (entry == null) { promise.reject("NOT_CLAIMED", "claim first"); return }
-    try {
-      val ep = findEndpoint(entry.first, endpointAddress)
-        ?: throw IllegalStateException("endpoint $endpointAddress not in claimed interface")
-      val data = Base64.decode(dataB64, Base64.NO_WRAP)
-      val n = entry.second.bulkTransfer(ep, data, data.size, timeoutMs)
-      if (n < 0) { promise.reject("BULK_OUT_FAILED", "bulkTransfer error $n"); return }
-      promise.resolve(n)
-    } catch (e: Exception) {
-      promise.reject("BULK_OUT_FAILED", e.message ?: e.javaClass.simpleName)
+    usbExecutor.execute {
+      try {
+        val ep = findEndpoint(entry.first, endpointAddress)
+          ?: throw IllegalStateException("endpoint $endpointAddress not in claimed interface")
+        val data = Base64.decode(dataB64, Base64.NO_WRAP)
+        val n = entry.second.bulkTransfer(ep, data, data.size, timeoutMs)
+        if (n < 0) { promise.reject("BULK_OUT_FAILED", "bulkTransfer error $n"); return@execute }
+        promise.resolve(n)
+      } catch (e: Exception) {
+        promise.reject("BULK_OUT_FAILED", e.message ?: e.javaClass.simpleName)
+      }
     }
   }
 
