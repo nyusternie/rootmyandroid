@@ -1594,15 +1594,17 @@ html[data-theme='light'] {
     z-index: -1;
     pointer-events: none;
     /* Robot watermark (owner order 2026-12-27: "match the official
-       favicon"): the diamond-SU line-art is RETIRED — the watermark now
-       IS the official favicon, /icon.svg (the app icon's Superman-cape
-       render, transparent background). 10rem ≈ 160px against the
-       favicon's native 128px raster — a 1.25x scale, negligible at
-       watermark strength. */
+       favicon"; owner fix: the footer watermark must be TRANSPARENT like
+       the header): the diamond-SU line-art is RETIRED — the watermark now
+       IS the official robot render, /brand-mark.png (the transparent
+       RGBA cutout, shared with the header/footer brand marks). /icon.svg
+       is NOT used here: its embedded 128px PNG carries the baked-in
+       #0E0F13 tile (the favicon keeps that tile; on the footer's light
+       surface it read as a black box). */
     width: 22rem;
     height: 22rem;
     opacity: 0.1;
-    background-image: url('/icon.svg');
+    background-image: url('/brand-mark.png');
     background-repeat: no-repeat;
     background-size: contain;
   }
