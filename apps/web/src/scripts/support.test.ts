@@ -660,6 +660,35 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     expect(document.body.textContent).toContain('Sage is a Resident Guru')
   })
 
+  it('§3.1 never-fail timer: the pending row shows a VISIBLE per-second count that advances while the turn runs', async () => {
+    // The poll carries a turn already 10s in — the thinking row must SHOW
+    // the wait (owner order 2026-12-28: "show them how long they're
+    // already waiting"), ticking up each second — never a static label.
+    const submitted = Math.floor(Date.now() / 1000) - 10
+    await mountSignedIn(vi.fn(async () => pollResponse([], 'open', { guru: 'sage', name: 'Sage', submitted_ts: submitted })))
+    openPanel()
+    await vi.waitFor(() => {
+      const text = document.querySelector('.support-thinking')?.textContent ?? ''
+      expect(text).toContain('Sage is thinking… ')
+      expect(text).toMatch(/\d+s/)
+    }, { timeout: 5000 })
+    const first = Number((document.querySelector('.support-thinking')!.textContent!.match(/(\d+)s/) ?? ['0', '0'])[1])
+    // The 1s interval advances the count while the turn runs.
+    await vi.waitFor(() => {
+      const text = document.querySelector('.support-thinking')?.textContent ?? ''
+      const now = Number((text.match(/(\d+)s/) ?? ['0', '0'])[1])
+      expect(now).toBeGreaterThan(first)
+    }, { timeout: 5000 })
+    // Hygiene (the timer-outlives-DOM law): kill through startNewChat so
+    // the row AND its 1s ticker die with the window — never a bare-interval
+    // zombie (the support.test flake class).
+    const newChat = [...document.querySelectorAll('button.support-link')].find(
+      (b) => b.textContent === 'Start a new chat',
+    ) as HTMLButtonElement
+    newChat.click()
+    expect(document.querySelector('.support-thinking')).toBeNull()
+  })
+
   it('renders a failed Sage turn with the apology and the free retry (no new visitor message)', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)

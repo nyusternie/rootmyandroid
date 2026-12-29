@@ -787,6 +787,17 @@ let activeTab: 'agent' | 'human' = 'agent'
 let transparencyShown = false // the first-Sage-turn transparency note (§3 step 2)
 let pendingGuru: PendingGuru | null = null
 let pendingRowEl: HTMLElement | null = null
+let pendingTick: ReturnType<typeof setInterval> | null = null
+// §3.1 never-fail timer (owner order 2026-12-28): the pending row's
+// per-second count — cleared on every row teardown/kill path and
+// self-limiting if the row detaches out from under it (never a
+// bare-setTimeout zombie — the test-window law).
+function stopPendingTick(): void {
+  if (pendingTick !== null) {
+    clearInterval(pendingTick)
+    pendingTick = null
+  }
+}
 let agentBusy = false
 // r.85 mode state, learned from the quote wire (the server owns billing
 // either way): 'automated' = an active Guardian plan covers the turn (zero
@@ -1300,6 +1311,7 @@ async function poll(after?: number) {
       messagesEl.textContent = ''
       greetingEl = null
       pendingRowEl = null
+      stopPendingTick()
       lastMessageId = 0
       lastVisitorTs = 0
       lastGuruTs = 0
@@ -1751,6 +1763,7 @@ async function resumeFromLink(token: string) {
 // ~2 min on Sage (§3.1) — the hint appears once the wait gets long.
 function renderPendingGuru(pg: PendingGuru | null) {
   pendingGuru = pg
+  stopPendingTick()
   if (pendingRowEl) {
     pendingRowEl.remove()
     pendingRowEl = null
@@ -1759,12 +1772,28 @@ function renderPendingGuru(pg: PendingGuru | null) {
   if (!pg) return
   const row = el('div', `support-msg support-msg-${pg.guru}`)
   row.appendChild(guruHead(pg.guru, pg.name))
-  const waitedS = Math.max(0, Date.now() / 1000 - (pg.submitted_ts || 0))
+  // §3.1: the wait is VISIBLE — a per-second count off submitted_ts
+  // (locale-neutral digits ride a bare span inside .support-thinking,
+  // inheriting its token pair — zero new CSS; the 90s api-side cap +
+  // provider fallback ride the api lane, the long-wait hint stays honest).
+  const waitedS = Math.max(0, Math.floor(Date.now() / 1000 - (pg.submitted_ts || 0)))
   const hint = waitedS >= 90 ? ' — large logs can take a couple of minutes' : ''
-  row.appendChild(el('div', 'support-thinking', `${pg.name} is thinking…${hint}`))
+  const thinking = el('div', 'support-thinking')
+  thinking.appendChild(el('span', '', `${pg.name} is thinking… `))
+  const tickEl = el('span', '', `${waitedS}s`)
+  thinking.appendChild(tickEl)
+  if (hint) thinking.appendChild(el('span', '', hint))
+  row.appendChild(thinking)
   messagesEl.appendChild(row)
   pendingRowEl = row
   messagesEl.scrollTop = messagesEl.scrollHeight
+  pendingTick = setInterval(() => {
+    if (!pendingRowEl || !pendingGuru || !tickEl.isConnected) {
+      stopPendingTick()
+      return
+    }
+    tickEl.textContent = `${Math.max(0, Math.floor(Date.now() / 1000 - (pendingGuru.submitted_ts || 0)))}s`
+  }, 1000)
 }
 
 // A 404 from any Guru endpoint means the deployed backend predates BE-1 —
@@ -2192,6 +2221,7 @@ function startNewChat() {
   messagesEl.textContent = ''
   greetingEl = null
   pendingRowEl = null
+  stopPendingTick()
   lastMessageId = 0
   lastVisitorTs = 0
   hasTeamMessage = false

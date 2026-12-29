@@ -285,6 +285,7 @@ function MessageRow({
   avatarFailed,
   onAvatarFail,
   m3,
+  tickTs,
 }: {
   row: ConciergeRow;
   spentFor: Set<string>;
@@ -293,6 +294,7 @@ function MessageRow({
   avatarFailed: Record<string, boolean>;
   onAvatarFail: (author: 'sage' | 'elder' | 'hazel') => void;
   m3: ReturnType<typeof useM3>;
+  tickTs: number;
 }) {
   if (row.kind === 'transparency') {
     return (
@@ -310,15 +312,14 @@ function MessageRow({
     return <SystemText>{row.text}</SystemText>;
   }
   if (row.kind === 'pending') {
-    const waitedS = Math.max(0, Date.now() / 1000 - (row.pg.submitted_ts || 0));
+    const waitedS = Math.max(0, tickTs - (row.pg.submitted_ts || 0));
     const hint = waitedS >= PENDING_SLOW_S ? t('concierge_thinking_slow') : '';
     return (
       <View className="mb-2 max-w-[85%] self-start px-1">
         <MsgHead author={row.pg.guru} failed={false} onFail={() => {}} m3={m3} />
         <View className="rounded-m3lg bg-surfaceContainerHigh px-4 py-2.5">
           <Text className="text-bodyMedium text-onSurfaceVariant">
-            {t('concierge_thinking', { name: row.pg.name })}
-            {hint}
+            {t('concierge_thinking', { name: row.pg.name })} {Math.floor(waitedS)}s{hint}
           </Text>
         </View>
       </View>
@@ -460,6 +461,7 @@ export function ConciergeScreen({
   const [saveCodeFor, setSaveCodeFor] = useState<string | null>(null); // A0 creation-moment card
   const [localNote, setLocalNote] = useState<string | null>(null); // email-confirmed row
   const [pollTick, setPollTick] = useState(0); // time-derived re-render cadence (the nudge/slow-hint driver)
+  const [tickTs, setTickTs] = useState(() => Date.now() / 1000); // §3.1: drives the pending row's visible per-second wait count
   // per-thread flags (refs — they ride the setMessages/pollTick renders)
   const lastMessageIdRef = useRef(0);
   const lastVisitorTsRef = useRef(0);
@@ -551,6 +553,16 @@ export function ConciergeScreen({
 
   // Boot: load the stored session + registry (web: loadSession/loadThreads
   // at init; a stored session polls its full history immediately).
+  // §3.1 never-fail timer (owner order 2026-12-28): while a Guru turn
+  // runs, a 1s tick re-renders the pending row so the visitor SEES how long
+  // they're already waiting (the 90s slow-hint rides the same row; the
+  // api-side hard cap + provider fallback are the api lane's half).
+  useEffect(() => {
+    if (!pendingGuru) return;
+    const id = setInterval(() => setTickTs(Date.now() / 1000), 1000);
+    return () => clearInterval(id);
+  }, [pendingGuru]);
+
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -1373,6 +1385,7 @@ export function ConciergeScreen({
               avatarFailed={avatarFailed}
               onAvatarFail={author => setAvatarFailed(prev => ({ ...prev, [author]: true }))}
               m3={m3}
+              tickTs={tickTs}
             />
           )}
         />
