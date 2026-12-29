@@ -342,12 +342,13 @@ headText.appendChild(headStatus)
 // THE GURU BALANCE chip (owner order 2026-12-28: the balance was plain
 // text — "bland" — it now rides a designed energy pill, tertiary-cyan
 // family, linking /guru; the balance STRING stays verbatim off the quote
-// wire, 6 decimals and all).
+// wire, 6 decimals and all. Owner order 2026-12-29: the label leads —
+// GURU Energy, then the bolt, then the balance).
 const headBalance = el('a', 'support-guru-balance')
 headBalance.href = '/guru'
 headBalance.hidden = true
+headBalance.appendChild(el('span', '', 'GURU Energy'))
 headBalance.appendChild(el('em', '', '⚡'))
-headBalance.appendChild(el('span', '', 'GURU energy'))
 const headBalanceText = el('strong', '', '')
 headBalance.appendChild(headBalanceText)
 headPills.appendChild(headBalance)
