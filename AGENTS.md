@@ -328,8 +328,9 @@ DICTS + LOCALIZED_ROUTES → build + diff (only hreflang/og:locale/switcher
 may change). LOCKSTEP: a route ships COMPLETE in all six locales or not at
 all. Glossary: product/plan names, prices, commands, status labels never
 translated. Localized today: /, /pricing, /guardian-angel, /rootz,
-/downloads, /account, /pay, /guru. Next candidates: /why, /rooting,
-/parents. Guides need a separate MD-per-locale strategy. /resident-gurus +
+/downloads, /account, /pay, /guru. Next candidates: /why, /how-to
+(the /rooting URL is DEAD — renamed 2026-12-29; /rooting + /howto +
+/how 301 to it), /parents. Guides need a separate MD-per-locale strategy. /resident-gurus +
 /agents stay English-only deliberately. OPEN: ar physical-utility RTL visual
 pass (owner window).
 
@@ -519,7 +520,13 @@ hazel}.webp.
 - GURU display: "GURU energy" (+ ⚡ in the app-chip form Guru⚡); balances
   keep their exact 6-decimal ledger display; GURU amounts/prices carry 2
   decimals. Wire + DB names UNCHANGED (guruBalance, guru_balance,
-  balanceUsd).
+  balanceUsd). The /account page carries the GURU ACTIVITY panel
+  (never-fail handoff §5, shipped 2026-12-29): POST /v1/guru's 20
+  most recent ledger rows — localized label + signed 6-decimal
+  delta + locale-neutral stamp + balance after, parsed by
+  src/lib/guru-statement.ts (the app parser's twin, 5-case mirrored
+  suite), fail-closed; it is the KB #13 activity-history pointer's
+  landing.
 - Payment crediting is self-healing (status-polling reconciles terminal
   payments server-side; webhooks off the critical path).
 
@@ -829,11 +836,17 @@ order, footer column, downloads cards. New surfaces obey the same law.
   usb-host-engine build 37b4e57, masked the account number (OCR-proof:
   zero 16-digit fragments in the delivered frames), EXIF/ICC stripped;
   review handoff docs/HANDOFF-2026-12-29-SCREENSHOTS-REVIEW.md (media
-  lane). PLAY CAPS PHONE SCREENSHOTS AT 8: the manual
-  upload at the cut selects 8 of 10 (release-lane rec: 01, 02, 05,
-  06, 07, 08 + the two new feature shots; the owner picks). 07 keeps
-  its filename (F-Droid never deletes a de-named screenshot); 06/06b
-  both stay for F-Droid.
+  lane). SUPERSEDED 2026-12-29 (SET-21311): the owner approved the media
+  lane's captioned 8 (2-1-3-1-1 groups) — "THAT'S ALL 100% PERFECT" —
+  and the fastlane tree NOW CARRIES EXACTLY THOSE 8 (commit 268e331,
+  md5-verified against the approved staging table; OCR-proven captions;
+  the account sweep 0/8; the QR-scanner frame + 06b GONE from the tree).
+  The 8-of-10 Play pick is MOOT — the manual upload reads these 8.
+  CAVEAT (the media handoff §5.2): F-Droid's repo dir never deletes a
+  screenshot it already serves — the six de-named old frames (incl. the
+  banned QR one) may persist on the f-droid.org page until their NEXT
+  BUILD imports this tree; the release lane re-checks the page after
+  the next tag.
 - **THE FDROIDDATA GATES (owner orders 2026-12-29 — NOTHING PUSHES
   WITHOUT A MACHINE):** (1) the PLACEMENT GATE —
   tools/check-fdroid-media-placement.mjs + 13 tests in root pnpm check:
@@ -1232,6 +1245,15 @@ a stale head).
   the intro greeting centers vertically and is removed on first message.
 - The astro whitespace-collapse law binds widget markup: inline elements
   never start their own line after prose.
+- THE NEVER-FAIL TIMER LAW (the admin lane's never-fail handoff §3.1,
+  owner order 2026-12-28): while a Guru turn runs, the wait is VISIBLE —
+  a per-second count off submitted_ts on BOTH surfaces (the widget's
+  ticking span inside .support-thinking, zero new CSS; the app
+  Concierge's tickTs-driven '… Ns' row); the 90-second hard cap, the
+  provider fallback, and the retry-with-a-new-prompt copy are the API
+  lane's half; the web interval self-limits (isConnected check) and is
+  cleared on every row teardown + the startNewChat kill — never a
+  bare-interval zombie (the support.test flake class).
 
 ## Current state + standing queue
 
@@ -1341,6 +1363,38 @@ frozen pill + the measure-first lesson).**
   + the custom scrollbars + the header/footer gradients (f7303ec) —
   the standing UI laws registered above. Full record:
   docs/HANDOFF-2026-12-29-SESSION-END.md.
+
+- **THE 2026-12-29 LATE CONTINUATION (all live, CI green):** (1) THE
+  USERNAME SWEEP (owner order: handles can trigger platform alerts
+  when committed/pushed) — rule 15a is standing law: third-party
+  people-handles never appear in tracked files OR commit messages;
+  the maintainer handle is now "the maintainer" (22 files), the
+  reference-app handle "the reference app"/"app.reference" (37 files,
+  incl. the device-capture fixtures + the audit demo chip). (2) THE
+  NEVER-FAIL HANDOFF (the admin lane's
+  docs/HANDOFF-2026-12-28-guru-lane-never-fail.md, in THEIR repo —
+  reviewed in full, verdict: sound, consistent with our standing
+  laws): OUR halves shipped — §3.1 the ticking timer on both surfaces
+  + §5 the /account GURU activity panel (registered in the Support
+  surface + economy sections above); the API LANE still owes §1 (the
+  failure CTA row with both acquisition CTAs), §2 (account-state
+  injection), §3.2 (the 90s cap + provider fallback), §4 (the choice
+  catalog + KB prompts) — the owner is following up. (3) THE HOMEPAGE
+  WAVE: /rooting → /how-to (one-way 301s for /rooting + the spoken
+  aliases /howto + /how; every internal link retargeted — homepage,
+  /why, llms.txt, the app-detail related links), the two owner-named
+  sections right after the hero — "Why Root?" → /why (the canon
+  Superman-cape render) + "How to Root?" → /how-to (the rooted-android
+  hero, the target page's own art) — both ×7 locales LOCKSTEP, and
+  the promo film moved to sit just before the FAQ (data-rma-video
+  rides the mount — the funnel beacons are position-independent).
+  (4) THE SET-21311 DELIVERY: reviewed (8/8 md5s byte-identical to
+  the approved table, 1080×1920 RGB no-ICC/EXIF, OCR-read captions,
+  the 1.330457 visible, the account sweep 0/8, no QR frame, no 06b)
+  + delivered to the fastlane tree (268e331, CI-silent by design —
+  fastlane/** rides web.yml's paths-ignore, all five workflows
+  verified silent, no run started). Full record:
+  docs/HANDOFF-2026-12-29-LATE-CONTINUATION.md.
 
 - **THE MANUFACTURER HUBS (2026-12-27 night, admin handoff executed —
   LIVE + triad-verified):** five SEO hubs at /manufacturers/{samsung,
@@ -1457,7 +1511,17 @@ frozen pill + the measure-first lesson).**
   concierge_root_guide, concierge_harness_guide, the Concierge
   screen_view); the EOL/media/device-page blocked
   items; Rootz pass 2 (owner review); the web support.test.ts
-  dead-air flake (the storm reds of 2026-12-29 rode the same
-  create-never-observed class — every one cleared by rerun on the
+  dead-air flake (the reds of 2026-12-29 — storm AND calm, incl. the
+  homepage-wave run 52617422196 — all rode the same
+  create-never-observed class; every one cleared by rerun on the
   calm box; the fresh-Window refactor stays THE queued real fix); the
-  Concierge Pushy push lane (owner note — no design ruled yet).
+  Concierge Pushy push lane (owner note — no design ruled yet); the
+  API LANE's never-fail halves (§1 CTA row, §2 injection, §3.2 cap +
+  fallback, §4 catalog/KB — the owner following up); the F-Droid
+  old-frame re-check after the NEXT BUILD imports the SET-21311
+  tree (six de-named frames may persist on their page, incl. the
+  banned QR one); the media repo's capture-wave handoff correction
+  (its fdroiddata "verified live" + "owner-ruled exception class"
+  claims are pre-incident FALSE — owner-ruled delivery); the
+  release cut (awaits the ADMIN team + the owner's GO — the
+  screenshots piece is DONE on our side).
