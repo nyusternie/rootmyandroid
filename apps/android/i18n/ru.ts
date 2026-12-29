@@ -215,7 +215,7 @@ export const ru: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'Стоимость в USD',
   acc_guru_spent_label: 'Потрачено на',
-  acc_guru_spent: 'Ходы ИИ-агентов — Sage и The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: 'Ходы штатных Гуру — Sage и The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Без автопродления и автосписаний — пополняйте на https://rootmyandroid.com/guru',
   acc_plan_panel: 'Время плана',
   acc_current_plan: 'Текущий план',
@@ -800,16 +800,16 @@ export const ru: typeof en = {
   concierge_pick_elder_a11y: 'Выбрать The Elder',
   concierge_pick_hazel_a11y: 'Выбрать Hazel',
   concierge_signin_note:
-    'ИИ-Гуру отвечают здесь — каждый ход списывает вашу энергию GURU. Войдите с номером счёта и выберите Гуру.',
+    'Штатные Гуру отвечают здесь — каждый ход списывает вашу энергию GURU. Войдите с номером счёта и выберите Гуру.',
   concierge_signin_btn: 'Войти по номеру счёта',
   concierge_pick_hint: 'Выберите Sage или The Elder, чтобы получить ответ — ваш вопрос сохранён в этом чате.',
-  concierge_unavailable: 'ИИ-агенты сейчас недоступны.',
+  concierge_unavailable: 'Штатные Гуру сейчас недоступны.',
   concierge_zero_note:
     'Ваша энергия GURU пуста — пополните на сайте и спрашивайте Гуру здесь. Ваши вопросы сохраняются в этом чате.',
   concierge_automated_note:
     'Ваш план покрывает ходы агентов — Sage выполняет их за вас, энергия GURU не списывается.',
   concierge_went_to_team:
-    'Ваш вопрос сохранён в этом чате — без списаний. Спрашивайте наших Resident Gurus когда угодно для мгновенных ответов.',
+    'Ваш вопрос сохранён в этом чате — без списаний. Спрашивайте наших штатных Гуру когда угодно для мгновенных ответов.',
   concierge_topup_line: 'Пополнение на сайте: https://rootmyandroid.com/guru',
   concierge_scan_chip: 'Запустить бесплатное сканирование',
   concierge_root_chip: 'Помогите с рутом',
@@ -856,7 +856,7 @@ export const ru: typeof en = {
   concierge_retry_elder: 'Повторить с The Elder',
   concierge_retry_hazel: 'Повторить с Hazel',
   concierge_receipt: 'Списано {amount} USD из энергии GURU',
-  concierge_transparency: 'Sage — ИИ-Гуру: он объясняет и направляет; команды на устройстве он никогда не выполняет.',
+  concierge_transparency: 'Sage — штатный Гуру: он объясняет и направляет; команды на устройстве он никогда не выполняет.',
   concierge_thinking: '{name} думает…',
   concierge_thinking_slow: ' — большие логи могут занять пару минут',
   concierge_web_title: 'Открыть на сайте',

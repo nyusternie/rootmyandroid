@@ -232,7 +232,7 @@ export const de: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD-Wert',
   acc_guru_spent_label: 'Ausgegeben für',
-  acc_guru_spent: 'KI-Agenten-Runden — Sage & The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: 'Turns der hauseigenen Gurus — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Keine automatische Verlängerung, keine automatische Abbuchung — jederzeit aufladen unter https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan-Zeit',
   acc_current_plan: 'Aktueller Plan',
@@ -834,16 +834,16 @@ export const de: typeof en = {
   concierge_pick_elder_a11y: 'The Elder wählen',
   concierge_pick_hazel_a11y: 'Hazel wählen',
   concierge_signin_note:
-    'Die KI-Gurus antworten hier — jeder Zug bucht deine GURU-Energie ab. Melde dich mit deiner Kontonummer an und wähle dann einen Guru.',
+    'Die hauseigenen Gurus antworten hier — jeder Zug bucht deine GURU-Energie ab. Melde dich mit deiner Kontonummer an und wähle dann einen Guru.',
   concierge_signin_btn: 'Mit Kontonummer anmelden',
   concierge_pick_hint: 'Wähle Sage oder The Elder für deine Antwort — deine Frage wird in diesem Chat gespeichert.',
-  concierge_unavailable: 'Die KI-Agenten sind gerade nicht verfügbar.',
+  concierge_unavailable: 'Die hauseigenen Gurus sind gerade nicht verfügbar.',
   concierge_zero_note:
     'Deine GURU-Energie ist leer — lade sie auf der Website auf und frage dann die Gurus hier. Deine Fragen werden bis dahin in diesem Chat gespeichert.',
   concierge_automated_note:
     'Dein Plan deckt die Agenten-Züge ab — Sage führt sie für dich aus, es wird keine GURU-Energie abgebucht.',
   concierge_went_to_team:
-    'Deine Frage wurde in diesem Chat gespeichert — ohne Berechnung. Frage unsere Resident Gurus jederzeit für sofortige Antworten.',
+    'Deine Frage wurde in diesem Chat gespeichert — ohne Berechnung. Frage unsere hauseigenen Gurus jederzeit für sofortige Antworten.',
   concierge_topup_line: 'Auf der Website aufladen: https://rootmyandroid.com/guru',
   concierge_scan_chip: 'Kostenlosen Scan starten',
   concierge_root_chip: 'Hilf mir beim Rooten',
@@ -890,7 +890,7 @@ export const de: typeof en = {
   concierge_retry_elder: 'The Elder erneut versuchen',
   concierge_retry_hazel: 'Hazel erneut versuchen',
   concierge_receipt: '{amount} USD von GURU-Energie abgebucht',
-  concierge_transparency: 'Sage ist ein KI-Guru — er erklärt und leitet an; er führt nie Gerätebefehle aus.',
+  concierge_transparency: 'Sage ist ein hauseigener Guru — er erklärt und leitet an; er führt nie Gerätebefehle aus.',
   concierge_thinking: '{name} denkt nach…',
   concierge_thinking_slow: ' — große Logs können ein paar Minuten dauern',
   concierge_web_title: 'Auf der Website öffnen',

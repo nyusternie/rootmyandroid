@@ -90,7 +90,7 @@ describe('the en dictionary (shape gate)', () => {
 
   it('carries the funnel keys the screens wire (spot-pins)', () => {
     expect(t('update_scanner_pre_warn')).toContain('Install anyway');
-    expect(t('acc_guru_spent')).toBe('AI agent turns — Sage & The Elder\n1.00 GURU = $1.00 USD'); // owner orders 2026-12-27/28: line-broken; peg never parenthesized, explicit USD
+    expect(t('acc_guru_spent')).toBe('Resident Guru turns — Sage & The Elder\n1.00 GURU = $1.00 USD'); // owner orders 2026-12-27/28: line-broken; peg never parenthesized, explicit USD
     expect(t('backups_meta_expiry')).toContain('keep it forever with Guardian PRO');
   });
 });
@@ -152,7 +152,7 @@ describe('the locale dictionaries (shape + parity gates, every registered locale
   it('carries the copy laws (spot-pins, Spanish arm)', () => {
     setI18nLocaleForTests('es');
     expect(t('update_scanner_pre_warn')).toContain('Instalar de todos modos');
-    expect(t('acc_guru_spent')).toBe('Turnos de agentes de IA — Sage y The Elder\n1.00 GURU = $1.00 USD');
+    expect(t('acc_guru_spent')).toBe('Turnos de Gurús Residentes — Sage y The Elder\n1.00 GURU = $1.00 USD');
     expect(t('backups_meta_expiry')).toContain('consérvala para siempre con Guardian PRO');
   });
 

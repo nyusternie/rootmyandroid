@@ -10,10 +10,10 @@ const guru: typeof en = {
   h1: 'GURU 토큰',
   heroImgAlt: '빨간 망토를 두른 Root My Android 로봇 마스코트가 노란 번개를 높이 들고 있습니다 — GURU 에너지.',
   lead:
-    'GURU는 Root My Android AI 에이전트를 작동시키는 사용량 기반 에너지입니다. 에이전트 요청이 실행되기 전에 예상 청구 금액이 견적으로 제시되며, 직접 승인한 후 이 에너지에서 항목별 영수증과 함께 정산됩니다.',
+    'GURU는 Root My Android 상주 구루를 작동시키는 사용량 기반 에너지입니다. 구루 턴이 실행되기 전에 예상 청구 금액이 견적으로 제시되며, 직접 승인한 후 이 에너지에서 항목별 영수증과 함께 정산됩니다.',
   pegNote:
     '환율은 고정: 1.00 GURU = $1.00 USD. GURU는 개방형 충전입니다 — 원하는 금액, 최소 1.00 GURU($1.00). 등급 없음, 할인 없음, 자동 갱신 없음. 추론은 요청당 한 번 청구됩니다.',
-  scopeNote: 'GURU는 AI 에이전트 요청에만 사용됩니다. 요금제 시간을 구매할 수 없으며 요금제 일수로 전환되지도 않습니다.',
+  scopeNote: 'GURU는 상주 구루 턴에만 사용됩니다. 요금제 시간을 구매할 수 없으며 요금제 일수로 전환되지도 않습니다.',
   nonRefundableNote: 'GURU 에너지 충전은 환불되지 않습니다. 견적은 예상 금액입니다 — 영수증에 실제 청구 금액이 표시됩니다.',
   topUpH2: '금액 선택',
   amountLabel: '충전 금액(USD)',
@@ -49,7 +49,7 @@ const guru: typeof en = {
   errCoin: '보내실 코인을 입력하세요, 예: ltc.',
   errPayment: '입금 요청을 생성할 수 없습니다. 코인 티커를 확인하고 잠시 후 다시 시도하세요.',
   errNetwork: '네트워크 오류입니다. API에 접근할 수 있나요?',
-  back: 'AI 에이전트로 돌아가기',
+  back: '상주 구루로 돌아가기',
 }
 
 export default guru

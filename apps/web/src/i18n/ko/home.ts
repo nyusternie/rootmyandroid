@@ -145,8 +145,8 @@ const home: typeof en = {
   // energy per turn; the free lanes (Hazel, human support, scan, guides)
   // stay named free; rooting covered $0.00 on any active plan. The
   // rewards line surfaces the referral credit (ruling: free GURU credit).
-  gurusH2: '막힐 때? 레지덴트 Guru에게 물어보세요',
-  gurusP1: 'Sage와 The Elder는 우리의 레지덴트 Guru입니다 — 실제 AI 어시스턴트가 채팅에서 안드로이드 질문에 단계별로 답합니다. 모든 응답은 GURU 에너지에서 차감되며, 보내기 전에 가격이 보입니다 — 사용한 만큼만, 선불, 자동 갱신 없음.',
+  gurusH2: '막힐 때? 상주 구루에게 물어보세요',
+  gurusP1: 'Sage와 The Elder는 우리의 상주 구루입니다 — 실제 안드로이드 루팅 전문가가 채팅에서 질문에 단계별로 답합니다. 모든 응답은 GURU 에너지에서 차감되며, 보내기 전에 가격이 보입니다 — 사용한 만큼만, 선불, 자동 갱신 없음.',
   gurusP2: '루팅 질문은 플랜에 포함됩니다: 활성 플랜이 있다면 Guru가 루팅과 언룠팅을 $0.00에 안내합니다. 무료 경로도 그대로 무료 — 고객 지원 어시스턴트 Hazel, 인간 지원, 스캔, 모든 가이드.',
   gurusMeet: 'Guru 만나보기',
   gurusEnergy: 'GURU 에너지 충전',

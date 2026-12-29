@@ -214,7 +214,7 @@ export const ko: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD 값',
   acc_guru_spent_label: '지출 항목',
-  acc_guru_spent: 'AI 에이전트 턴 — Sage & The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: '상주 구루 턴 — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: '자동 갱신 없음, 자동 결제 없음 — https://rootmyandroid.com/guru에서 언제든 충전',
   acc_plan_panel: '플랜 시간',
   acc_current_plan: '현재 플랜',
@@ -799,16 +799,16 @@ export const ko: typeof en = {
   concierge_pick_elder_a11y: 'The Elder 선택',
   concierge_pick_hazel_a11y: 'Hazel 선택',
   concierge_signin_note:
-    'AI Guru들이 여기서 답변합니다 — 매 턴마다 회원님의 GURU 에너지에서 결제됩니다. 계정 번호로 로그인한 후 Guru를 고르세요.',
+    '상주 구루가 여기서 답변합니다 — 매 턴마다 회원님의 GURU 에너지에서 결제됩니다. 계정 번호로 로그인한 후 Guru를 고르세요.',
   concierge_signin_btn: '계정 번호로 로그인',
   concierge_pick_hint: '답변을 받으려면 Sage 또는 The Elder를 고르세요 — 질문은 이 채팅에 저장됩니다.',
-  concierge_unavailable: 'AI 에이전트를 현재 사용할 수 없습니다.',
+  concierge_unavailable: '상주 구루를 현재 사용할 수 없습니다.',
   concierge_zero_note:
     'GURU 에너지가 비어 있습니다 — 웹에서 충전한 후 여기서 Guru들에게 물어보세요. 그동안 질문은 이 채팅에 저장됩니다.',
   concierge_automated_note:
     '플랜이 에이전트 턴을 커버합니다 — Sage가 대신 실행하고 GURU 에너지는 결제되지 않습니다.',
   concierge_went_to_team:
-    '질문이 이 채팅에 저장되었습니다 — 결제 없음. 즉시 답변이 필요하면 언제든 Resident Gurus에게 물어보세요.',
+    '질문이 이 채팅에 저장되었습니다 — 결제 없음. 즉시 답변이 필요하면 언제든 상주 구루에게 물어보세요.',
   concierge_topup_line: '웹에서 충전: https://rootmyandroid.com/guru',
   concierge_scan_chip: '무료 스캔 실행',
   concierge_root_chip: '루팅 도와주세요',
@@ -854,7 +854,7 @@ export const ko: typeof en = {
   concierge_retry_elder: 'The Elder 재시도',
   concierge_retry_hazel: 'Hazel 재시도',
   concierge_receipt: 'GURU 에너지에서 {amount} USD가 결제되었습니다',
-  concierge_transparency: 'Sage는 AI Guru입니다 — 설명하고 안내하지만, 기기 명령은 절대 실행하지 않습니다.',
+  concierge_transparency: 'Sage는 상주 구루입니다 — 설명하고 안내하지만, 기기 명령은 절대 실행하지 않습니다.',
   concierge_thinking: '{name}이(가) 생각 중…',
   concierge_thinking_slow: ' — 큰 로그는 몇 분 걸릴 수 있습니다',
   concierge_web_title: '웹사이트에서 열기',

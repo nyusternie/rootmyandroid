@@ -245,7 +245,7 @@ export const en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD Value',
   acc_guru_spent_label: 'Spent on',
-  acc_guru_spent: 'AI agent turns — Sage & The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: 'Resident Guru turns — Sage & The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru',
   acc_plan_panel: 'Plan Time',
   acc_current_plan: 'Current plan',
@@ -858,10 +858,10 @@ export const en = {
   concierge_pick_elder_a11y: 'Pick The Elder',
   concierge_pick_hazel_a11y: 'Pick Hazel',
   concierge_signin_note:
-    'AI Gurus answer here — every turn bills your GURU energy. Sign in with your account number, then pick a Guru.',
+    'Resident Gurus answer here — every turn bills your GURU energy. Sign in with your account number, then pick a Guru.',
   concierge_signin_btn: 'Sign in with your account number',
   concierge_pick_hint: 'Pick Sage or The Elder to get your answer — your question is saved to this chat.',
-  concierge_unavailable: 'The AI agents are unavailable right now.',
+  concierge_unavailable: 'The Resident Gurus are unavailable right now.',
   concierge_zero_note:
     'Your GURU energy is empty — top up on the web, then ask the Gurus here. Your questions are saved to this chat in the meantime.',
   concierge_automated_note:
@@ -915,7 +915,7 @@ export const en = {
   concierge_retry_hazel: 'Retry Hazel',
   concierge_receipt: 'Charged {amount} USD from GURU energy',
   concierge_transparency:
-    'Sage is an AI Guru — it explains and guides; it never runs device commands.',
+    'Sage is a Resident Guru — it explains and guides; it never runs device commands.',
   concierge_thinking: '{name} is thinking…',
   concierge_thinking_slow: ' — large logs can take a couple of minutes',
   concierge_web_title: 'Open on the Website',

@@ -20,11 +20,11 @@ const guru: typeof en = {
   h1: 'Tokens GURU',
   heroImgAlt: 'La mascota robot de Root My Android con capa roja, sosteniendo en alto un rayo amarillo crepitante — energía GURU.',
   lead:
-    'GURU es la energía de pago por uso que alimenta a los agentes de IA de Root My Android. Cada turno del agente se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde esta energía con un recibo detallado.',
+    'GURU es la energía de pago por uso que alimenta a los Gurús Residentes de Root My Android. Cada turno del Gurú se presupuesta antes de ejecutarse — un cargo estimado que tú apruebas — y se liquida desde esta energía con un recibo detallado.',
   pegNote:
     'La tasa es fija: 1.00 GURU = $1.00 USD. GURU es una recarga abierta — agrega cualquier monto, mínimo 1.00 GURU ($1.00). Sin niveles, sin descuentos, sin renovación automática. La inferencia se cobra una vez por turno.',
   scopeNote:
-    'GURU compra solo turnos de agentes de IA. Nunca compra tiempo de plan y nunca se convierte en días de plan.',
+    'GURU compra solo turnos de los Gurús Residentes. Nunca compra tiempo de plan y nunca se convierte en días de plan.',
   nonRefundableNote:
     'Las recargas de energía GURU no son reembolsables. Los cargos presupuestados son estimaciones — el recibo muestra el cargo real.',
   topUpH2: 'Elige tu monto',
@@ -63,7 +63,7 @@ const guru: typeof en = {
   errPayment:
     'No se pudo crear la solicitud de depósito. Revisa el ticker de la moneda e inténtalo de nuevo en un momento.',
   errNetwork: 'Error de red. ¿Se puede alcanzar la API?',
-  back: 'Volver a los agentes de IA',
+  back: 'Volver a los Gurús Residentes',
 }
 
 export default guru

@@ -244,7 +244,7 @@ export const ar: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'القيمة بالدولار',
   acc_guru_spent_label: 'أُنفِق على',
-  acc_guru_spent: 'جولات وكلاء الذكاء الاصطناعي — Sage وThe Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: 'جولات الغورو المقيمين — Sage وThe Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'لا تجديد تلقائي ولا خصم تلقائي — اشحن متى شئت عبر https://rootmyandroid.com/guru',
   acc_plan_panel: 'وقت الخطة',
   acc_current_plan: 'الخطة الحالية',
@@ -844,16 +844,16 @@ export const ar: typeof en = {
   concierge_pick_elder_a11y: 'اختيار The Elder',
   concierge_pick_hazel_a11y: 'اختيار Hazel',
   concierge_signin_note:
-    'يجيب هنا وكلاء الذكاء الاصطناعي — كل دور يُحاسب من طاقة GURU لديك. سجّل الدخول برقم حسابك ثم اختر Guru.',
+    'يجيب هنا الغورو المقيمون — كل دور يُحاسب من طاقة GURU لديك. سجّل الدخول برقم حسابك ثم اختر Guru.',
   concierge_signin_btn: 'تسجيل الدخول برقم حسابك',
   concierge_pick_hint: 'اختر Sage أو The Elder لتصلك الإجابة — سؤالك محفوظ في هذه المحادثة.',
-  concierge_unavailable: 'وكلاء الذكاء الاصطناعي غير متاحين الآن.',
+  concierge_unavailable: 'الغورو المقيمون غير متاحين الآن.',
   concierge_zero_note:
     'طاقة GURU لديك فارغة — اشحنها على الموقع ثم اسأل الـ Gurus هنا. تُحفظ أسئلتك في هذه المحادثة إلى أن ذلك.',
   concierge_automated_note:
     'خطتك تغطي أدوار الوكلاء — ينفّذها Sage نيابةً عنك، ولا تُخصم أي طاقة GURU.',
   concierge_went_to_team:
-    'حُفظ سؤالك في هذه المحادثة — دون أي حساب. اسأل الـ Resident Gurus متى شئت لإجابات فورية.',
+    'حُفظ سؤالك في هذه المحادثة — دون أي حساب. اسأل الغورو المقيمين متى شئت لإجابات فورية.',
   concierge_topup_line: 'اشحن على الويب: https://rootmyandroid.com/guru',
   concierge_scan_chip: 'شغّل الفحص المجاني',
   concierge_root_chip: 'ساعدني في الروت',
@@ -900,7 +900,7 @@ export const ar: typeof en = {
   concierge_retry_elder: 'إعادة المحاولة مع The Elder',
   concierge_retry_hazel: 'إعادة المحاولة مع Hazel',
   concierge_receipt: 'خُصم {amount} USD من طاقة GURU',
-  concierge_transparency: 'Sage هو Guru ذكاء اصطناعي — يشرح ويوجّه؛ ولا ينفّذ أوامر على جهازك أبدًا.',
+  concierge_transparency: 'Sage هو غورو مقيم — يشرح ويوجّه؛ ولا ينفّذ أوامر على جهازك أبدًا.',
   concierge_thinking: '{name} يفكر…',
   concierge_thinking_slow: ' — السجلات الكبيرة قد تستغرق دقيقتين',
   concierge_web_title: 'افتحه على الموقع',

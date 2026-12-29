@@ -150,8 +150,8 @@ const home: typeof en = {
   // energy per turn; the free lanes (Hazel, human support, scan, guides)
   // stay named free; rooting covered $0.00 on any active plan. The
   // rewards line surfaces the referral credit (ruling: free GURU credit).
-  gurusH2: '¿Atascado? Pregunta a un Resident Guru',
-  gurusP1: 'Sage y The Elder son nuestros Resident Gurus — asistentes de IA reales que responden tus preguntas de Android directamente en el chat, paso a paso. Cada respuesta se cobra desde tu energía GURU al precio que ves antes de enviar — pago por uso, prepagado, sin renovación automática.',
+  gurusH2: '¿Atascado? Pregunta a un Gurú Residente',
+  gurusP1: 'Sage y The Elder son nuestros Gurús Residentes — verdaderos expertos en rooteo de Android que responden tus preguntas directamente en el chat, paso a paso. Cada respuesta se cobra desde tu energía GURU al precio que ves antes de enviar — pago por uso, prepagado, sin renovación automática.',
   gurusP2: 'Las preguntas de rooteo están cubiertas: con cualquier plan activo, los Gurus te guían por el rooteo y el un-rooteo por $0.00. Y los carriles gratuitos siguen gratis: Hazel, nuestra atención al cliente, el soporte humano, el escaneo y cada guía.',
   gurusMeet: 'Conoce a los Gurus',
   gurusEnergy: 'Recarga energía GURU',

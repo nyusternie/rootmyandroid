@@ -670,7 +670,7 @@ agentSignInCard.appendChild(
   el(
     'p',
     'support-guru-text',
-    'AI Gurus answer here — every turn bills your GURU energy. Sign in with your account number at /account, then pick a Guru.',
+    'Resident Gurus answer here — every turn bills your GURU energy. Sign in with your account number at /account, then pick a Guru.',
   ),
 )
 const agentSignInLink = el('a', 'btn btn-primary btn-sm', 'Sign in at /account')
@@ -958,7 +958,7 @@ function renderMessage(msg: SupportMessage) {
       el(
         'div',
         'support-msg support-msg-system',
-        'Sage is an AI Guru — it explains and guides; it never runs device commands.',
+        'Sage is a Resident Guru — it explains and guides; it never runs device commands.',
       ),
     )
   }
@@ -1161,7 +1161,7 @@ function refreshAgentPick() {
   syncAgentInput()
   if (!signedIn) return
   if (!guruSupported) {
-    agentPickNote.textContent = 'The AI agents are unavailable right now.'
+    agentPickNote.textContent = 'The Resident Gurus are unavailable right now.'
     railBtns.sage.disabled = true
     railBtns.elder.disabled = true
     agentSendBtn.disabled = true

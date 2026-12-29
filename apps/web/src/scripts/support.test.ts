@@ -657,7 +657,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
       expect(document.querySelector('.support-receipt')).not.toBeNull()
     }, { timeout: 20000 })
     expect(document.querySelector('.support-receipt')!.textContent).toBe('Charged 0.005 USD from GURU energy')
-    expect(document.body.textContent).toContain('Sage is an AI Guru')
+    expect(document.body.textContent).toContain('Sage is a Resident Guru')
   })
 
   it('renders a failed Sage turn with the apology and the free retry (no new visitor message)', async () => {
@@ -717,7 +717,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     // humans anywhere — humans monitor silently. A signed-in visitor on a
     // degraded Guru lane sees the unavailable note and NO composer.
     expect([...document.querySelectorAll('.support-tab')].some((b) => b.textContent === 'Human support')).toBe(false)
-    expect(byClass('support-agent-card').textContent).toContain('The AI agents are unavailable right now.')
+    expect(byClass('support-agent-card').textContent).toContain('The Resident Gurus are unavailable right now.')
     // The composer CONTAINER is what hides (the shared class means the
     // textarea alone never carries the flag) — assert the container.
     expect(((q('textarea.support-composer-input') as HTMLElement).closest('div.support-composer') as HTMLElement)!.hidden).toBe(true)

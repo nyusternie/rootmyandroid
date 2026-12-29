@@ -241,7 +241,7 @@ export const es: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'Valor en USD',
   acc_guru_spent_label: 'Gastado en',
-  acc_guru_spent: 'Turnos de agentes de IA — Sage y The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: 'Turnos de Gurús Residentes — Sage y The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'Sin renovación automática ni cargos automáticos — recarga cuando quieras en https://rootmyandroid.com/guru',
   acc_plan_panel: 'Tiempo de plan',
   acc_current_plan: 'Plan actual',
@@ -841,16 +841,16 @@ export const es: typeof en = {
   concierge_pick_elder_a11y: 'Elegir a The Elder',
   concierge_pick_hazel_a11y: 'Elegir a Hazel',
   concierge_signin_note:
-    'Los Gurus de IA responden aquí — cada turno consume tu energía GURU. Inicia sesión con tu número de cuenta y elige un Guru.',
+    'Los Gurús Residentes responden aquí — cada turno consume tu energía GURU. Inicia sesión con tu número de cuenta y elige un Guru.',
   concierge_signin_btn: 'Iniciar sesión con tu número de cuenta',
   concierge_pick_hint: 'Elige a Sage o a The Elder para recibir tu respuesta — tu pregunta queda guardada en este chat.',
-  concierge_unavailable: 'Los agentes de IA no están disponibles ahora mismo.',
+  concierge_unavailable: 'Los Gurús Residentes no están disponibles ahora mismo.',
   concierge_zero_note:
     'Tu energía GURU está vacía — recárgala en la web y pregunta a los Gurus aquí. Tus preguntas se guardan en este chat mientras tanto.',
   concierge_automated_note:
     'Tu plan cubre los turnos de agente — Sage los ejecuta por ti y no se cobra energía GURU.',
   concierge_went_to_team:
-    'Tu pregunta quedó guardada en este chat — sin cargo. Pregunta a nuestros Resident Gurus cuando quieras respuestas al instante.',
+    'Tu pregunta quedó guardada en este chat — sin cargo. Pregunta a nuestros Gurús Residentes cuando quieras respuestas al instante.',
   concierge_topup_line: 'Recarga en la web: https://rootmyandroid.com/guru',
   concierge_scan_chip: 'Ejecutar el análisis gratuito',
   concierge_root_chip: 'Ayúdame con el root',
@@ -897,7 +897,7 @@ export const es: typeof en = {
   concierge_retry_elder: 'Reintentar con The Elder',
   concierge_retry_hazel: 'Reintentar con Hazel',
   concierge_receipt: 'Se cobraron {amount} USD de tu energía GURU',
-  concierge_transparency: 'Sage es un Guru de IA — explica y guía; nunca ejecuta comandos en tu dispositivo.',
+  concierge_transparency: 'Sage es un gurú residente — explica y guía; nunca ejecuta comandos en tu dispositivo.',
   concierge_thinking: '{name} está pensando…',
   concierge_thinking_slow: ' — los registros grandes pueden tardar un par de minutos',
   concierge_web_title: 'Abrir en el sitio web',

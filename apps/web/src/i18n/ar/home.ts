@@ -149,8 +149,8 @@ const home: typeof en = {
   // energy per turn; the free lanes (Hazel, human support, scan, guides)
   // stay named free; rooting covered $0.00 on any active plan. The
   // rewards line surfaces the referral credit (ruling: free GURU credit).
-  gurusH2: 'علقت؟ اسأل Resident Guru',
-  gurusP1: 'Sage وThe Elder هما الـ Resident Gurus لدينا — مساعدو ذكاء اصطناعي حقيقيون يجيبون عن أسئلتك حول أندرويد في المحادثة نفسها، خطوة بخطوة. كل رد يُحاسب من طاقة GURU لديك وبسعر تراه قبل الإرسال — دفع حسب الاستخدام، مسبقًا، دون تجديد تلقائي.',
+  gurusH2: 'علقت؟ اسأل الغورو المقيم',
+  gurusP1: 'Sage وThe Elder هما الغورو المقيمان لدينا — خبراء حقيقيون في روت أندرويد يجيبون عن أسئلتك في المحادثة نفسها، خطوة بخطوة. كل رد يُحاسب من طاقة GURU لديك وبسعر تراه قبل الإرسال — دفع حسب الاستخدام، مسبقًا، دون تجديد تلقائي.',
   gurusP2: 'أسئلة الروت مشمولة: مع أي خطة نشطة، يرشدك الـ Gurus عبر الروت وإلغائه مقابل $0.00. والمسارات المجانية تبقى مجانية — هازل مساعدة خدمة العملاء، والدعم البشري، والفحص، وكل دليل.',
   gurusMeet: 'تعرّف على الـ Gurus',
   gurusEnergy: 'اشحن طاقة GURU',

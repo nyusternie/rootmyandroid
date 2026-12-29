@@ -215,7 +215,7 @@ export const zh: typeof en = {
   acc_guru_units: '{balance} GURU',
   acc_guru_value: 'USD 价值',
   acc_guru_spent_label: '支出用途',
-  acc_guru_spent: 'AI 智能体回合 — Sage 与 The Elder\n1.00 GURU = $1.00 USD',
+  acc_guru_spent: '常驻导师回合 — Sage 与 The Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: '不自动续期、不自动扣款 — 随时在 https://rootmyandroid.com/guru 充值',
   acc_plan_panel: '套餐时间',
   acc_current_plan: '当前套餐',
@@ -800,16 +800,16 @@ export const zh: typeof en = {
   concierge_pick_elder_a11y: '选择 The Elder',
   concierge_pick_hazel_a11y: '选择 Hazel',
   concierge_signin_note:
-    'AI Guru 在这里回答 — 每一轮都从您的 GURU 能量扣费。请用您的账户号登录，然后选择 Guru。',
+    '常驻导师在这里回答 — 每一轮都从您的 GURU 能量扣费。请用您的账户号登录，然后选择 Guru。',
   concierge_signin_btn: '用账户号登录',
   concierge_pick_hint: '选择 Sage 或 The Elder 即可获得回答 — 您的问题已保存在此聊天中。',
-  concierge_unavailable: 'AI 助手目前不可用。',
+  concierge_unavailable: '常驻导师目前不可用。',
   concierge_zero_note:
     '您的 GURU 能量已用完 — 请先在网站上充值，然后在这里向 Guru 提问。在此期间，您的问题会保存在此聊天中。',
   concierge_automated_note:
     '您的套餐已包含助手回合 — Sage 会替您执行，不会扣除 GURU 能量。',
   concierge_went_to_team:
-    '您的问题已保存在此聊天中 — 未扣费。随时向我们的 Resident Gurus 提问，立即获得回答。',
+    '您的问题已保存在此聊天中 — 未扣费。随时向我们的常驻导师提问，立即获得回答。',
   concierge_topup_line: '在网站上充值：https://rootmyandroid.com/guru',
   concierge_scan_chip: '运行免费扫描',
   concierge_root_chip: '帮我获取 root',
@@ -855,7 +855,7 @@ export const zh: typeof en = {
   concierge_retry_elder: '重试 The Elder',
   concierge_retry_hazel: '重试 Hazel',
   concierge_receipt: '已从 GURU 能量扣除 {amount} USD',
-  concierge_transparency: 'Sage 是 AI Guru — 它负责讲解和引导，绝不执行设备命令。',
+  concierge_transparency: 'Sage 是常驻导师 — 它负责讲解和引导，绝不执行设备命令。',
   concierge_thinking: '{name} 正在思考…',
   concierge_thinking_slow: ' — 大日志可能需要几分钟',
   concierge_web_title: '在网站上打开',

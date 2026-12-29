@@ -140,8 +140,8 @@ const home: typeof en = {
   // energy per turn; the free lanes (Hazel, human support, scan, guides)
   // stay named free; rooting covered $0.00 on any active plan. The
   // rewards line surfaces the referral credit (ruling: free GURU credit).
-  gurusH2: '卡住了？问问常驻 Guru',
-  gurusP1: 'Sage 和 The Elder 是我们的常驻 Guru——真正的 AI 助手，在聊天中一步步解答你的 Android 问题。每一轮都从你的 GURU 能量中扣费，发送前就能看到价格——按次付费、预付充值、绝不自动续费。',
+  gurusH2: '卡住了？问问常驻导师',
+  gurusP1: 'Sage 和 The Elder 是我们的常驻导师——真正的安卓 root 专家，在聊天中一步步解答你的问题。每一轮都从你的 GURU 能量中扣费，发送前就能看到价格——按次付费、预付充值、绝不自动续费。',
   gurusP2: 'Rooting 问题由套餐承担：任何有效套餐下，Gurus 全程指导你 root 与 un-root，$0.00。免费通道依旧免费——Hazel 客服助手、真人支持、扫描和每一篇指南。',
   gurusMeet: '认识 Gurus',
   gurusEnergy: '充值 GURU 能量',

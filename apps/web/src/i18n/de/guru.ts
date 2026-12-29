@@ -22,11 +22,11 @@ const guru: typeof en = {
   heroImgAlt:
     'Das Root-My-Android-Roboter-Maskottchen mit rotem Umhang, das einen knisternden gelben Blitz emporhält — GURU-Energie.',
   lead:
-    'GURU ist die Pay-per-Use-Energie, die die Root-My-Android-KI-Agenten antreibt. Jeder Agenten-Turn wird vor der Ausführung geschätzt — eine geschätzte Gebühr, die du freigibst — und mit aufgeschlüsselter Quittung von diesem Guthaben abgerechnet.',
+    'GURU ist die Pay-per-Use-Energie, die die hauseigenen Gurus von Root My Android antreibt. Jeder Guru-Turn wird vor der Ausführung geschätzt — eine geschätzte Gebühr, die du freigibst — und mit aufgeschlüsselter Quittung von diesem Guthaben abgerechnet.',
   pegNote:
     'Der Kurs ist fix: 1.00 GURU = $1.00 USD. GURU ist eine offene Aufladung — jeder Betrag, mindestens 1.00 GURU ($1.00). Keine Stufen, keine Rabatte, keine automatische Verlängerung. Inferenz wird einmal pro Turn abgerechnet.',
   scopeNote:
-    'GURU zahlt ausschließlich KI-Agenten-Turns. Es kauft niemals Plan-Zeit und wandelt sich niemals in Plan-Tage um.',
+    'GURU zahlt ausschließlich Turns der hauseigenen Gurus. Es kauft niemals Plan-Zeit und wandelt sich niemals in Plan-Tage um.',
   nonRefundableNote:
     'GURU-Energie-Aufladungen sind nicht erstattungsfähig. Geschätzte Gebühren sind Schätzungen — die Quittung zeigt die tatsächliche Gebühr.',
   topUpH2: 'Wähle deinen Betrag',
@@ -70,7 +70,7 @@ const guru: typeof en = {
   errPayment:
     'Die Einzahlungsanfrage konnte nicht erstellt werden. Prüfe den Coin-Ticker und versuche es in einem Moment erneut.',
   errNetwork: 'Netzwerkfehler. Ist die API erreichbar?',
-  back: 'Zurück zu den KI-Agenten',
+  back: 'Zurück zu den hauseigenen Gurus',
 }
 
 export default guru

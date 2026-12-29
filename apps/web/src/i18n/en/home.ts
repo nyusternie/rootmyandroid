@@ -152,7 +152,7 @@ const home = {
   // stay named free; rooting covered $0.00 on any active plan. The
   // rewards line surfaces the referral credit (ruling: free GURU credit).
   gurusH2: 'Stuck? Ask a Resident Guru',
-  gurusP1: 'Sage and The Elder are our Resident Gurus — real AI assistants that answer your Android questions right in the chat, step by step. Every turn is billed from your GURU energy at a price you see before you send — pay-per-use, prepaid, never auto-renewed.',
+  gurusP1: 'Sage and The Elder are our Resident Gurus — real experts on Android rooting that answer your questions right in the chat, step by step. Every turn is billed from your GURU energy at a price you see before you send — pay-per-use, prepaid, never auto-renewed.',
   gurusP2: 'Rooting questions are covered: on any active plan, the Gurus walk you through rooting and un-rooting for $0.00. And the free lanes stay free — Hazel, our customer-care assistant, human support, the scan, and every guide.',
   gurusMeet: 'Meet the Gurus',
   gurusEnergy: 'Top up GURU energy',

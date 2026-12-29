@@ -17,11 +17,11 @@ const guru = {
   h1: 'GURU tokens',
   heroImgAlt: 'The Root My Android robot mascot in a red cape, holding a crackling yellow lightning bolt aloft — GURU energy.',
   lead:
-    'GURU is the pay-per-use energy that powers Root My Android AI agents. Every agent turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
+    'GURU is the pay-per-use energy that powers the Root My Android Resident Gurus. Every Guru turn is quoted before it runs — an estimated charge you approve — and settled from this balance with an itemized receipt.',
   pegNote:
     'The rate is fixed: 1.00 GURU = $1.00 USD. GURU is an open top-up — add any amount, minimum 1.00 GURU ($1.00). No tiers, no discounts, no auto-renewal. Inference is billed once per turn.',
   scopeNote:
-    'GURU buys AI agent turns only. It never buys plan time and never converts into plan days.',
+    'GURU buys Resident Guru turns only. It never buys plan time and never converts into plan days.',
   nonRefundableNote:
     'GURU energy top-ups are non-refundable. Quoted charges are estimates — the receipt shows the actual charge.',
   topUpH2: 'Choose your amount',
@@ -60,7 +60,7 @@ const guru = {
   errPayment:
     'Could not create the deposit request. Check the coin ticker and try again in a moment.',
   errNetwork: 'Network error. Is the API reachable?',
-  back: 'Back to the AI agents',
+  back: 'Back to the Resident Gurus',
 }
 
 export default guru

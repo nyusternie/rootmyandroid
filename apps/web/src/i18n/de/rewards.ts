@@ -40,7 +40,7 @@ export const rewards: typeof en = {
   howItems: [
     'Teile deinen Einladungslink — eine Freundin oder ein Freund verknüpft deinen Code mit dem eigenen Konto. Eine Einladung pro Konto, lebenslang.',
     'Wenn deren Meilensteine erreicht werden (erster Scan, Plan-Upgrades), werden Empfehlungsprämien BEIDEN Konten gutgeschrieben.',
-    'Prämien landen in deiner GURU-Energie — derselben Energie, die die Resident Gurus antreibt.',
+    'Prämien landen in deiner GURU-Energie — derselben Energie, die die hauseigenen Gurus antreibt.',
   ],
 }
 export type Rewards = typeof rewards
