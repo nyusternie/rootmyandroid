@@ -37,8 +37,9 @@ per 1200x630 card).
 
 ## Character canon (owner-set 2026-11-04; "Guru Daemon" renamed **The Guru** 2026-11-05, renamed **Colonel Rewt** 2026-11-07, renamed **Colonel Su** 2026-11-08, renamed **Colonel Soo** 2026-12-24 (owner order; "Colonel" = kernel, the original "Su" = superuser "kernel root" play lives on in the SU emblem letters)
 
-1. **SU superhero — the Root My Android DEFAULT robot** (OG card, landing hero,
-   favicons). Green body, red cape, yellow diamond chest shield with red "SU"
+1. **SU superhero — the Root My Android DEFAULT robot** (OG card, landing
+   hero; the ICON surfaces are the Modern Robot BUST — see rule 4). Green
+   body, red cape, yellow diamond chest shield with red "SU"
    (= superuser; also sidesteps DC's 'S' trademark). NO halo. Canon prompt:
    `references/su-mascot-prompt.txt`.
 1b. **Colonel Soo — the Rootz Pro tools robot** (Terminal Editor, Log

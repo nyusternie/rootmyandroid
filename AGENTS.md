@@ -280,8 +280,9 @@ in the dictionaries only). Banner copy SELLS — benefits-first,
 marketable, never a spec sheet. **The Modern Robot is a STYLE** (owner
 2026-12-28: "IT IS A STYLE! NOT LITERALLY!!!"): one character, a
 UNIQUE scene per banner page — never the one base cutout pasted
-everywhere; the SU superhero/favicon robot and the persona arts are
-icon/persona/page-art only, never banners.
+everywhere; the SU superhero render and the persona arts are
+hero/persona/page-art only, never banners (the icon surface carries the
+Modern Robot bust — next paragraph).
 
 **Icons (owner orders 2026-12-27 + 2026-12-29 — the circular masks
 clipped the right antenna, the right foot and the cape; then the owner
@@ -349,9 +350,10 @@ Colonel Soo (Rootz PRO; FINAL name since 2026-12-24 — never "Colonel Su").
 "Guru" belongs to the AI-assistant surface, never the mascot. Hard rules:
 - **THE WINGS ARE BANNED FOREVER (owner order 2026-12-27, asked twice):
   the winged robot icon is purged from every platform — web favicon,
-  header, footer + the app header. ONLY the Superman-cape render
-  (brand-mark.png / hero-su) is acceptable, ever; a winged glyph on any
-  surface is a regression.
+  header, footer + the app header. The cape render (hero-su) stays the
+  only acceptable HERO/banner character, ever; the icon surfaces carry
+  the Modern Robot BUST (next line), never a winged glyph — a winged
+  glyph on any surface is a regression.
 Android green #3DDC84; no root/plant motifs; the ICON surface is the
 Modern Robot BUST — head + chest, both arms down and hands empty, the
 cape over both shoulders, the SU chest shield in frame (owner order

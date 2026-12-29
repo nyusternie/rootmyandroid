@@ -480,7 +480,7 @@ builds the released APK).
 - name (`title.txt`): `Root My Android` — 15/50
 - summary (`short_description.txt`): `On-device Android root and upgrade scan — read-only, no account needed` — 70/80
 - description (`full_description.txt`): 2257/4000, sections: Device scan / Backup audit / QR scanner / Account sync, plus DESIGNED FOR SAFETY, MIT + no-billing note, and the NonFreeNet explanation
-- icon: 512x512 PNG (full-body SU robot, brand canon)
+- icon: 512x512 PNG (the Modern Robot BUST, brand canon — regenerated 2026-12-29; the silhouette max radius 0.80 of the half-canvas)
 - 7 phone screenshots (device-captured, 9:16)
 
 **Recipe field validity confirmed against fdroiddata's own config:**
