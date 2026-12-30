@@ -1501,6 +1501,23 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `whyArt`). Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
   §1.11.
 
+- **THE /how-to COPY + CARD-HEIGHT FIXES + OG POSTER REFRESH (2026-12-30,
+  live — commit `593af96`, Web CI `52801243312` green + deployed; media
+  `0163e43`):** owner orders: "/how-to" page title → "How-to Root
+  Android"; hero title → "How-to Root Android — Make It Fully Yours!"
+  (accent span on "Make It Fully Yours!"); "Pick your route" → "Pick
+  Your Route" (TITLE CASE); the two .howto-choice cards had uneven
+  heights (card 2's title wraps to 2 lines and its text to 3) → fixed
+  with .howto-choices items-stretch + .howto-choice h-full +
+  .howto-choice-title min-height 2.1em (2 lines at leading 1.05) +
+  .howto-choice-text min-height 4.8em (3 lines at line-height 1.6), so
+  the title baseline, description start and bottom-pinned CTA line up
+  across both cards (live-verified in the built CSS). OG posters
+  refreshed with the latest hero makeovers: howto.png (new title +
+  contextual-howto-hero), kernels.png (contextual-kernels-hero — the
+  cutout retired), generations.png (contextual-generations-hero), all
+  live-verified md5 == local.
+
 - **THE HERO ART WAVE (2026-12-30, live — commit `61ba6f9`, Web CI
   `52798010609` green + deployed):** owner order "update the HERO image on
   /how-to" + "MAKEOVER THE HERO SECTIONS FOR /kernels, /generations" +
