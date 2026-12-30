@@ -51,6 +51,9 @@ export const whyArt: Record<string, string> = {
   'disk-cleanup': 'https://media.rootmyandroid.com/img/why/disk-cleanup.webp',
   'maintained-kernels': 'https://media.rootmyandroid.com/img/why/maintained-kernels.webp',
   'parental-controls': 'https://media.rootmyandroid.com/img/why/parental-controls.webp',
+  'privacy-lockdown': 'https://media.rootmyandroid.com/img/why/privacy-lockdown.webp',
   'remove-bloatware': 'https://media.rootmyandroid.com/img/why/remove-bloatware-16x9.webp',
+  'root-management': 'https://media.rootmyandroid.com/img/why/root-management.webp',
+  'secure-device-sync': 'https://media.rootmyandroid.com/img/why/secure-device-sync.webp',
   'tracker-scanner': 'https://media.rootmyandroid.com/img/why/tracker-scanner.webp',
 }
