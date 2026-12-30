@@ -68,6 +68,13 @@ const home = {
     'Start with our free browser scan: read-only, device-side, it builds a rooting plan matched to your exact model — then the how-to guide walks you through it.',
   howRootCta: 'Read the how-to guide',
   howRootImgAlt: 'A rooted Android robot, cape streaming',
+  howRootWaysKicker: 'Two ways to root',
+  howRootDesktopTitle: 'Using a desktop or laptop',
+  howRootDesktopText: 'Connect your phone to a computer over USB — the free browser scan reads it, then fastboot and our guides walk you through unlocking and rooting.',
+  howRootDesktopCta: 'Root from a desktop',
+  howRootDeviceTitle: 'Using another Android device',
+  howRootDeviceText: 'Use a second Android phone as the USB host — the Root My Android app’s Root Another Device tab connects to the other phone and checks its identity and bootloader state.',
+  howRootDeviceCta: 'Root from another device',
   whyImgAlt:
     'Illustration of the modern green Android robot standing on a glowing smartphone, holding a golden key high overhead while padlocks burst open and app tiles rise — unlocking the full potential of your phone with root access',
   gaH2: 'Guardian Angel',

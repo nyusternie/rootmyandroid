@@ -62,6 +62,13 @@ const home: typeof en = {
     '从我们的免费浏览器扫描开始：只读、在设备本地进行，生成完全匹配你机型的 Root 方案——随后分步指南带你完成。',
   howRootCta: '阅读分步指南',
   howRootImgAlt: '斗篷飞扬的已 Root 安卓机器人',
+  howRootWaysKicker: '两种 Root 方式',
+  howRootDesktopTitle: '使用台式机或笔记本电脑',
+  howRootDesktopText: '通过 USB 将手机连接到电脑——免费浏览器扫描读取设备信息，随后 fastboot 和我们的指南带你完成解锁与 Root。',
+  howRootDesktopCta: '用电脑 Root',
+  howRootDeviceTitle: '使用另一台 Android 设备',
+  howRootDeviceText: '用第二台 Android 手机作为 USB 主机——Root My Android 应用的 Root Another Device 标签页会连接另一台手机，读取其身份与 bootloader 状态。',
+  howRootDeviceCta: '用另一台设备 Root',
   whyImgAlt: '现代绿色 Android 机器人站在发光的智能手机上高举金色钥匙，周围的挂锁纷纷打开、应用方块升起——用 root 权限释放手机的无限潜能',
   gaH2: 'Guardian Angel',
   gaP1:

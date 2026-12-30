@@ -1,0 +1,224 @@
+---
+// src/pages/how-to/rooting-by-device.astro — OPTION 02 of the two ways
+// to root (owner order 2026-12-30: "we need to OFFER TWO WAYS TO ROOT —
+// USING A DESKTOP OR LAPTOP / USING ANOTHER ANDROID DEVICE ... give me a
+// COMPLETE MAKEOVER ON THE EXISTING AND THE TWO NEW PAGES"): the
+// second-Android-device route — the Root My Android app's Device hub →
+// "Root Another Device" tab (the Two-Device Engine, v26.12.29 Phase A,
+// docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md §2.1). The
+// facts on this page come from the app's own screen copy
+// (apps/android/i18n/en.ts rootdevice_* keys) — the shipped phase is
+// READ-ONLY (identity + bootloader facts + a guided reboot into the
+// bootloader); the write surface ships as its own gated phase later.
+// English-only route (like /how-to — not in LOCALIZED_ROUTES). FAQPage
+// schema mirrors the visible FAQ below.
+import Base from '../../layouts/Base.astro'
+
+const faq = [
+  {
+    q: 'Can I root my Android phone using another Android phone?',
+    a: 'Yes — that is the second route. The Root My Android app\'s Device hub has a Root Another Device tab that uses this phone as the USB host for a second phone. Today the tab connects over a USB-C data cable, reads the other phone\'s identity and bootloader state, and guides it into its bootloader — read-only. The write flow (unlocking and flashing) ships as its own gated phase later.',
+  },
+  {
+    q: 'Does the second phone need to be rooted?',
+    a: 'No. Neither phone needs root for the read-only steps. Root on the host phone is only needed for the one-tap "Switch to host role" when the plug lands in the wrong USB role.',
+  },
+  {
+    q: 'Why does the app ask for USB debugging on the second phone?',
+    a: 'The app talks to the second phone over ADB while the phone is in normal mode. Enable USB debugging on the second phone, then tap Allow on the "Allow USB debugging" prompt it shows when you connect it.',
+  },
+]
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+---
+
+<Base
+  title="Root your Android using another Android device"
+  description="The second-phone route: the Root My Android app's Root Another Device tab uses this phone as the USB host for another Android phone — connect over USB-C, read its identity and check its bootloader state, no desktop needed."
+  ogImage="https://media.rootmyandroid.com/img/howto-device.webp"
+  ogImageAlt="The modern green Android robot holding one phone while a second phone connects to it by a USB-C cable"
+  ogImageWidth={1280}
+  ogImageHeight={720}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <p class="howto-kicker">How-to // option 02 — another Android device</p>
+        <h1>Root your Android from <span class="hl text-accent">another Android device</span></h1>
+        <p class="lede">
+          No desktop? Use a second Android phone as the USB host. The Root
+          My Android app's Root Another Device tab connects to the other
+          phone over USB-C, reads its identity, and checks its bootloader
+          state — no computer needed.
+        </p>
+        <div class="row mt-7">
+          <a class="btn btn-primary" href="/downloads">Download the app</a>
+          <a class="btn" href="/how-to">All how-to guides</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="howto-art">
+          <img
+            src="https://media.rootmyandroid.com/img/howto-device.webp"
+            alt="The modern green Android robot holding one phone while a second phone connects to it by a USB-C cable"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+          />
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <p class="howto-kicker">Before you start</p>
+    <h2 class="mt-0">What you need</h2>
+    <div class="panel mt-6">
+      <ul class="m-0 list-none p-0">
+        <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+          <strong>Two Android phones</strong> — the host phone runs the Root
+          My Android app; the other phone is the one you are guiding.
+        </li>
+        <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+          <strong>A USB-C data cable</strong> — charge-only cables carry no
+          data and cannot talk to the phone.
+        </li>
+        <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+          <strong>USB debugging enabled on the second phone</strong> — accept
+          the "Allow USB debugging" prompt that phone shows when you connect.
+        </li>
+        <li class="relative mt-[0.55rem] pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-accent before:content-['✓']">
+          <strong>The Root My Android app</strong> — Device hub → Root
+          Another Device. <a href="/downloads">Get the app</a>.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <p class="howto-kicker">The procedure</p>
+    <h2 class="mt-0">Four steps, no desktop</h2>
+    <div class="grid-2 mt-6">
+      <div class="panel">
+        <span class="howto-num">01</span>
+        <h3 class="mt-2">Connect the second phone</h3>
+        <p class="muted m-0">
+          Plug the other phone into this one with a data USB-C cable, then
+          tap <strong>Connect</strong>. Watch the OTHER phone: it shows an
+          "Allow USB debugging" prompt — tap <strong>Allow</strong> there.
+          The app shows the USB role: HOST, CLIENT or NOT AVAILABLE.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="howto-num">02</span>
+        <h3 class="mt-2">Read the device identity</h3>
+        <p class="muted m-0">
+          The app reads the second phone's facts over ADB: model, codename,
+          manufacturer, Android version and build. Read-only — nothing is
+          modified on either phone.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="howto-num">03</span>
+        <h3 class="mt-2">Check the bootloader state</h3>
+        <p class="muted m-0">
+          Tap <strong>Check bootloader state</strong>: the other phone
+          reboots into its bootloader (nothing is changed on it — the
+          bootloader exits with its power button). When its bootloader
+          screen appears, confirm and the app reads the bootloader's own
+          facts: product, unlocked state, secure state, bootloader version
+          and serial.
+        </p>
+      </div>
+      <div class="panel">
+        <span class="howto-num">04</span>
+        <h3 class="mt-2">What ships next</h3>
+        <p class="muted m-0">
+          The shipped phase is <strong>read-only</strong> — the app never
+          claims it can flash. The write flow (unlocking and flashing the
+          second phone from this one) ships as its own gated phase later.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <p class="howto-kicker">Tip</p>
+    <h2 class="mt-0">When the plug lands in the wrong USB role</h2>
+    <aside class="callout-info">
+      <p class="callout-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+          <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
+          <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+        </svg>
+        Good to know!
+      </p>
+      <p class="m-0 text-on-tertiary-container">
+        If the app reports <strong>CLIENT</strong>, the cable landed the wrong way. On a rooted host phone, tap <strong>Switch to host role</strong> — the phone asks once to grant root access. Without root, check
+        Android's USB notification on this phone: "Charging connected device
+        via USB" means this phone is the host; "Charging this device via USB"
+        means it is not — unplug and replug.
+      </p>
+    </aside>
+  </section>
+
+  <section class="container pb-8">
+    <p class="howto-kicker">Read first</p>
+    <h2 class="mt-0">Know the risks first</h2>
+    <aside class="callout-warn">
+      <p class="callout-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 L22 20 H2 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <line x1="12" y1="9" x2="12" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+          <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"></circle>
+        </svg>
+        Warning!
+      </p>
+      <p class="m-0 text-on-warn-container">
+        Unlocking a bootloader factory-resets the phone and erases everything
+        on it. Rooting can void your warranty, and some apps — banking and
+        payment apps in particular — may refuse to run on a rooted device. A
+        mistake during flashing can leave a device unbootable. Read the full <a href="/terms">rooting &amp; unlocking risk disclosure</a> before you begin.
+      </p>
+    </aside>
+  </section>
+
+  <section class="container pb-8">
+    <p class="howto-kicker">FAQ</p>
+    <h2 class="mt-0">Frequently asked questions</h2>
+    {faq.map((f) => (
+      <details class="panel faq-item mt-3">
+        <summary class="cursor-pointer font-semibold">{f.q}</summary>
+        <p class="mt-3 mb-1">{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="container pb-12">
+    <div class="panel">
+      <p class="howto-kicker">The other way</p>
+      <h2 class="mt-0 mb-2">Have a computer? Use a desktop or laptop</h2>
+      <p class="muted">
+        Connect the phone to a desktop or laptop over USB, run the free
+        read-only browser scan, then unlock and flash with fastboot — the
+        full desktop procedure.
+      </p>
+      <a class="btn mt-4" href="/how-to/rooting-by-desktop">Open the desktop guide</a>
+    </div>
+    <p class="mt-8">
+      <a class="btn btn-primary" href="/downloads">Download the app</a>
+    </p>
+  </section>
+
+</Base>

@@ -74,6 +74,13 @@ const home: typeof en = {
     'Starte mit unserem kostenlosen Browser-Scan: schreibgeschützt, direkt am Gerät — er erstellt einen Rooting-Plan für dein genaues Modell, und die Anleitung führt dich Schritt für Schritt.',
   howRootCta: 'Zur Anleitung',
   howRootImgAlt: 'Ein gerooteter Android-Roboter mit wehendem Umhang',
+  howRootWaysKicker: 'Zwei Wege zum Rooten',
+  howRootDesktopTitle: 'Mit Desktop oder Laptop',
+  howRootDesktopText: 'Verbinde dein Handy per USB mit einem Computer — der kostenlose Browser-Scan liest es aus, und fastboot sowie unsere Anleitungen führen dich durch Entsperren und Rooten.',
+  howRootDesktopCta: 'Vom Desktop rooten',
+  howRootDeviceTitle: 'Mit einem zweiten Android-Gerät',
+  howRootDeviceText: 'Nutze ein zweites Android-Handy als USB-Host — der Tab „Root Another Device“ in der Root-My-Android-App verbindet sich mit dem anderen Handy und prüft dessen Identität und Bootloader-Status.',
+  howRootDeviceCta: 'Von einem anderen Gerät rooten',
   whyImgAlt:
     'Illustration des modernen grünen Android-Roboters, der auf einem leuchtenden Smartphone steht und einen goldenen Schlüssel hochhält, während Schlösser aufspringen und App-Kacheln aufsteigen — mit Root-Zugriff das volle Potenzial deines Telefons entfesseln',
   gaH2: 'Guardian Angel',

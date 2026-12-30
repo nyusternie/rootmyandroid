@@ -149,6 +149,34 @@ const faqSchema = {
         />
       </div>
     </div>
+    {/* Owner order 2026-12-30: the TWO WAYS TO ROOT highlighted right in
+        the How-to section (which immediately follows Why Root?): the two
+        main choices — a desktop or laptop vs another Android device —
+        linking to /how-to/rooting-by-desktop and /how-to/rooting-by-device.
+        Copy ×7 via the home dict; the cards ride the cyber .panel console. */}
+    <p class="howto-kicker mt-10">{d.home.howRootWaysKicker}</p>
+    <div class="howto-choices mt-4">
+      <a class="panel howto-choice" href={lp(locale, '/how-to/rooting-by-desktop')}>
+        <span class="howto-choice-top">
+          <span class="howto-choice-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>
+          </span>
+        </span>
+        <h3 class="howto-choice-title">{d.home.howRootDesktopTitle}</h3>
+        <p class="howto-choice-text">{d.home.howRootDesktopText}</p>
+        <span class="howto-choice-cta">{d.home.howRootDesktopCta} <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="panel howto-choice" href={lp(locale, '/how-to/rooting-by-device')}>
+        <span class="howto-choice-top">
+          <span class="howto-choice-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+          </span>
+        </span>
+        <h3 class="howto-choice-title">{d.home.howRootDeviceTitle}</h3>
+        <p class="howto-choice-text">{d.home.howRootDeviceText}</p>
+        <span class="howto-choice-cta">{d.home.howRootDeviceCta} <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
   </section>
 
   <section class="container pt-10 pb-8">

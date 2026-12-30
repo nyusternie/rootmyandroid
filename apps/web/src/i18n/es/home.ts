@@ -69,6 +69,13 @@ const home: typeof en = {
     'Empieza con nuestro escaneo gratuito en el navegador: de solo lectura, en tu dispositivo, genera un plan de rooteo para tu modelo exacto — y la guía te lleva paso a paso.',
   howRootCta: 'Lee la guía',
   howRootImgAlt: 'Un androide rooteado con la capa al viento',
+  howRootWaysKicker: 'Dos formas de rotear',
+  howRootDesktopTitle: 'Usando una computadora o laptop',
+  howRootDesktopText: 'Conecta tu teléfono a una computadora por USB — el escaneo gratuito del navegador lo lee, y fastboot y nuestras guías te acompañan en el desbloqueo y el rooteo.',
+  howRootDesktopCta: 'Rotea desde una computadora',
+  howRootDeviceTitle: 'Usando otro dispositivo Android',
+  howRootDeviceText: 'Usa un segundo teléfono Android como anfitrión USB — la pestaña Root Another Device de la app Root My Android se conecta al otro teléfono y comprueba su identidad y el estado del bootloader.',
+  howRootDeviceCta: 'Rotea desde otro dispositivo',
   whyImgAlt:
     'Ilustración del robot androide verde moderno de pie sobre un smartphone brillante, sosteniendo una llave dorada en alto mientras los candados se abren y las fichas de apps suben — desbloqueando todo el potencial de tu teléfono con acceso root',
   gaH2: 'Guardian Angel',

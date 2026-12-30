@@ -1197,6 +1197,87 @@ html[data-theme='light'] {
     clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 0.3rem, 100% 100%, 0 100%);
   }
 
+  /* ---------- /how-to (the Cyberpunk 2077 rooting guide + its two route
+     pages: /how-to/rooting-by-desktop and /how-to/rooting-by-device) ---------- */
+  /* The two ways to root (owner order 2026-12-30: highlight the two main
+     choices — a desktop/laptop vs another Android device — directly after
+     the hero): the cards ride the .panel console + the cyan hover; the
+     title takes the Orbitron display face. */
+  .howto-choices {
+    @apply grid grid-cols-1 gap-5 min-[720px]:grid-cols-2;
+  }
+  .howto-choice {
+    @apply flex flex-col gap-3 text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
+  }
+  .howto-choice:hover {
+    border-color: var(--cyber-cyan);
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--cyber-cyan) 22%, transparent));
+  }
+  .howto-choice-art {
+    @apply relative block aspect-[16/9] overflow-hidden border border-line bg-inset;
+    border-radius: 0.2rem;
+  }
+  .howto-choice-art img {
+    @apply block h-full w-full object-cover;
+  }
+  .howto-choice-top {
+    @apply flex items-center gap-3;
+  }
+  .howto-choice-icon {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center;
+    color: var(--cyber-cyan);
+    background-color: color-mix(in srgb, var(--cyber-cyan) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.35rem) 0, 100% 0.35rem, 100% 100%, 0 100%);
+  }
+  .howto-choice-kicker {
+    @apply font-mono text-[0.7rem] font-bold uppercase tracking-[0.16em];
+    color: var(--cyber-yellow);
+  }
+  .howto-choice-kicker::before {
+    content: '// ';
+    color: var(--cyber-cyan);
+  }
+  .howto-choice-title {
+    @apply m-0 text-[1.5rem] font-black uppercase leading-[1.05] text-ink;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .howto-choice-text {
+    @apply m-0 text-[0.98rem] text-dim;
+  }
+  .howto-choice-cta {
+    @apply mt-auto inline-flex items-center gap-[0.4rem] pt-2 font-mono text-[0.8rem] font-bold uppercase tracking-[0.08em];
+    color: var(--cyber-cyan);
+  }
+  .howto-choice:hover .howto-choice-cta {
+    color: var(--cyber-yellow);
+  }
+  .howto-kicker {
+    @apply m-0 mb-[0.5rem] font-mono text-[0.72rem] font-bold uppercase tracking-[0.18em];
+    color: var(--cyber-yellow);
+  }
+  .howto-kicker::before {
+    content: '// ';
+    color: var(--cyber-cyan);
+  }
+  .howto-num {
+    @apply inline-block font-mono text-[0.8rem] font-black;
+    color: var(--cyber-yellow);
+  }
+  .howto-art {
+    @apply relative block aspect-[16/9] overflow-hidden border border-line bg-inset;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+  }
+  .howto-art--square {
+    @apply aspect-square;
+  }
+  .howto-art img {
+    @apply block h-full w-full object-cover;
+  }
+
   /* plan option buttons + the plan-card labels (UpgradeRails.astro +
      Account.astro): the same console card, the selected state riding the
      yellow 2077 accent. */

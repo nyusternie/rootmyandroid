@@ -64,6 +64,13 @@ const home: typeof en = {
     '무료 브라우저 스캔으로 시작하세요: 읽기 전용으로 기기에서 직접, 정확한 모델에 맞춘 루팅 계획을 세워줍니다 — 그다음 가이드가 단계별로 안내합니다.',
   howRootCta: '가이드 읽기',
   howRootImgAlt: '망토가 흩날리는 루팅된 안드로이드 로봇',
+  howRootWaysKicker: '루팅하는 두 가지 방법',
+  howRootDesktopTitle: '데스크톱 또는 노트북 사용',
+  howRootDesktopText: 'USB로 휴대폰을 컴퓨터에 연결하세요 — 무료 브라우저 스캔이 기기를 읽고, fastboot와 가이드가 잠금 해제와 루팅을 안내합니다.',
+  howRootDesktopCta: '컴퓨터로 루팅',
+  howRootDeviceTitle: '다른 Android 기기 사용',
+  howRootDeviceText: '두 번째 Android 휴대폰을 USB 호스트로 사용하세요 — Root My Android 앱의 Root Another Device 탭이 다른 휴대폰에 연결해 기기 정보와 부트로더 상태를 확인합니다.',
+  howRootDeviceCta: '다른 기기로 루팅',
   whyImgAlt:
     '빛나는 스마트폰 위에 서서 황금 열쇠를 높이 든 현대적인 초록색 Android 로봇이 자물쇠가 열리고 앱 타일이 솟아오르는 모습 — root 권한으로 휴대폰의 잠재력을 모두 열어젖힙니다',
   gaH2: 'Guardian Angel',
