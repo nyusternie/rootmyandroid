@@ -155,7 +155,7 @@ function verifiedBootTone(state: string): Tone {
 }
 
 function tile(tone: Tone, label: string, state: string, caption: string): string {
-  return `<div class="rounded-[0.65rem] border border-line border-t-[3px] ${TONE_TILE_BORDER[tone]} bg-inset px-[1rem] py-[0.9rem]">
+  return `<div class="cyber-box border-t-[3px] ${TONE_TILE_BORDER[tone]} px-[1rem] py-[0.9rem]">
     <div class="flex items-center gap-[0.45rem]"><span class="h-[8px] w-[8px] rounded-full ${TONE_DOT[tone]} animate-pulse-dot motion-reduce:animate-none"></span><span class="text-[0.72rem] uppercase tracking-[0.06em] text-faint">${escapeHtml(label)}</span></div>
     <div class="mt-[0.4rem] text-[1.35rem] font-bold capitalize ${TONE_TEXT[tone]}">${escapeHtml(state)}</div>
     <div class="mt-[0.3rem] text-[0.85rem] text-faint">${caption}</div>
@@ -441,13 +441,13 @@ function renderReport(report: ScanReport): void {
   $('report-build').innerHTML = `<div class="grid grid-cols-1 items-center gap-[1.25rem] min-[640px]:grid-cols-[240px_1fr]">
     ${renderGauge(report)}
     <div class="grid grid-cols-2 gap-[0.9rem]">
-      <div class="rounded-[0.65rem] border border-line bg-inset px-[1rem] py-[0.9rem] transition-colors hover:border-faint"><div class="text-[1.9rem] font-bold">${escapeHtml(report.androidRelease)}</div><div class="text-[0.72rem] uppercase tracking-[0.06em] text-faint">Android</div></div>
-      <div class="rounded-[0.65rem] border border-line bg-inset px-[1rem] py-[0.9rem] transition-colors hover:border-faint"><div class="text-[1.9rem] font-bold">${report.sdk === null ? '?' : report.sdk}</div><div class="text-[0.72rem] uppercase tracking-[0.06em] text-faint">SDK level</div></div>
+      <div class="cyber-box px-[1rem] py-[0.9rem]"><div class="text-[1.9rem] font-bold">${escapeHtml(report.androidRelease)}</div><div class="text-[0.72rem] uppercase tracking-[0.06em] text-faint">Android</div></div>
+      <div class="cyber-box px-[1rem] py-[0.9rem]"><div class="text-[1.9rem] font-bold">${report.sdk === null ? '?' : report.sdk}</div><div class="text-[0.72rem] uppercase tracking-[0.06em] text-faint">SDK level</div></div>
     </div>
   </div>
   <div class="mt-[1rem] flex flex-wrap items-baseline gap-[0.6rem] text-[0.9rem] text-dim"><span class="text-[0.75rem] uppercase tracking-[0.06em] text-faint">Build tags</span>${chip(report.buildTags)}</div>
   <div class="mt-[1rem] text-[0.75rem] uppercase tracking-[0.06em] text-faint">Build fingerprint</div>
-  <div class="mt-[0.35rem] overflow-x-auto break-all rounded-[0.5rem] border border-line bg-inset px-[0.8rem] py-[0.6rem] font-mono text-[0.8rem] text-dim">${escapeHtml(report.fingerprint)}</div>
+  <div class="cyber-box mt-[0.35rem] overflow-x-auto break-all px-[0.8rem] py-[0.6rem] font-mono text-[0.8rem] text-dim">${escapeHtml(report.fingerprint)}</div>
   <p class="mt-[1rem] text-[0.85rem] text-faint">Meter colors are a display heuristic (green &lt; 90 days, amber 90–180, red &gt; 180) — not a security audit.</p>`
 
   // --- Bootloader / verified boot: three status tiles --------------------------
@@ -473,7 +473,7 @@ function renderReport(report: ScanReport): void {
         : 'not allowed'
   const evidence =
     report.bootloader.evidence.length > 0
-      ? `<div class="mt-[0.9rem] overflow-x-auto break-all rounded-[0.5rem] border border-line bg-inset px-[0.8rem] py-[0.6rem] font-mono text-[0.8rem] text-faint">${escapeHtml(report.bootloader.evidence.join(' · '))}</div>`
+      ? `<div class="cyber-box mt-[0.9rem] overflow-x-auto break-all px-[0.8rem] py-[0.6rem] font-mono text-[0.8rem] text-faint">${escapeHtml(report.bootloader.evidence.join(' · '))}</div>`
       : ''
   $('report-boot').innerHTML = `<div class="grid grid-cols-1 gap-[0.9rem] min-[640px]:grid-cols-3">
     ${tile(bootTone, 'Bootloader', report.bootloader.state, bootCaption)}

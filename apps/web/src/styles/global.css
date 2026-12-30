@@ -36,6 +36,15 @@
   src: url('/fonts/orbitron-latin-var.woff2') format('woff2');
 }
 
+/* Cyberpunk 2077 neon trio — the site-wide graphics ink (owner orders
+   2026-12-29/30: footer, header, buttons and cards all ride the same
+   neon language; text stays on the r.14 readability ladder). */
+:root {
+  --cyber-yellow: #fcee0a;
+  --cyber-cyan: #00f0ff;
+  --cyber-magenta: #ff2a6d;
+}
+
 @theme {
   /* ── M3 roles, dark scheme (canonical names; light values flip in the
      html[data-theme='light'] block below) ─────────────────────────── */
@@ -464,6 +473,92 @@ html[data-theme='light'] {
     @apply mx-auto max-w-[44rem] px-[1.25rem];
   }
 
+  /* CYBERPUNK 2077 CONSOLE SURFACES (owner order 2026-12-30: "update the
+     button on the pages and the cards themselves to so the STYLE IS 100%
+     CONSISTENT ACROSS THE ENTIRE WEB PLATFORM"): every dark console
+     surface — the header, the footer, the buttons and the card family —
+     re-binds the complete M3 dark token ladder locally, so every token
+     utility inside follows the console in BOTH page themes. The light
+     theme page below is untouched. */
+  .site-header,
+  .site-footer,
+  .btn,
+  .theme-toggle,
+  .lang-switch,
+  .lang-menu,
+  .panel,
+  .callout-info,
+  .callout-warn,
+  .why-tile,
+  .why-highlight,
+  .why-detail-art,
+  .plan,
+  .plan-card,
+  .notice,
+  .balance,
+  .termlog,
+  .dl-step,
+  .dl-trust li,
+  .cyber-box,
+  .prose pre,
+  .audit .stat,
+  .audit .coverage,
+  .scan-alert {
+    --color-page: #05070a;
+    --color-raise: #0b1217;
+    --color-inset: #030506;
+    --color-line: #1e3038;
+    --color-ink: #eef6ef;
+    --color-body: #d9e6db;
+    --color-dim: #b6c7ba;
+    --color-faint: #8fa397;
+    --color-accent: #96d5a6;
+    --color-accent-dim: #12512e;
+    --color-accent-hover: #a4deb2;
+    --color-on-accent: #00391c;
+    --color-ok: #96d5a6;
+    --color-danger: #ffb4ab;
+    --color-info-ink: #b1f1c1;
+    --color-warn-ink: #eebf6d;
+    --color-ok-ink: #b1f1c1;
+    --color-danger-ink: #ffdad6;
+    --color-primary: #96d5a6;
+    --color-on-primary: #04140a;
+    --color-primary-container: #12512e;
+    --color-on-primary-container: #b1f1c1;
+    --color-secondary: #b6ccb8;
+    --color-on-secondary: #223527;
+    --color-secondary-container: #384b3c;
+    --color-on-secondary-container: #d2e8d4;
+    --color-tertiary: #00f0ff;
+    --color-on-tertiary: #023640;
+    --color-tertiary-container: #214c57;
+    --color-on-tertiary-container: #beeaf6;
+    --color-error: #ffb4ab;
+    --color-on-error: #690005;
+    --color-error-container: #93000a;
+    --color-on-error-container: #ffdad6;
+    --color-surface: #101510;
+    --color-on-surface: #dfe4dc;
+    --color-surface-dim: #101510;
+    --color-surface-bright: #353a35;
+    --color-surface-container-lowest: #030506;
+    --color-surface-container-low: #080d11;
+    --color-surface-container: #0d151a;
+    --color-surface-container-high: #121d23;
+    --color-surface-container-highest: #17252c;
+    --color-surface-variant: #414942;
+    --color-on-surface-variant: #c1c9bf;
+    --color-outline: #8b938a;
+    --color-outline-variant: #414942;
+    --color-warn: #fcee0a;
+    --color-warn-container: #524100;
+    --color-on-warn-container: #ffe08c;
+    --cyber-yellow: #fcee0a;
+    --cyber-cyan: #00f0ff;
+    --cyber-magenta: #ff2a6d;
+  }
+
   /* ---------- header / nav ---------- */
   /* CYBERPUNK 2077 HEADER (owner order 2026-12-30: "MATCH THE HEADER
      BUTTONS AND OBJECT WITH THE CYBERPUNK THEME. EVERYTHING REALLY
@@ -705,50 +800,118 @@ html[data-theme='light'] {
   }
 
   /* ---------- buttons ---------- */
-  /* M3 tonal button (component analog of the old outlined neutral
-     button): secondary-container fill, on-secondary-container label,
-     borderless, small shape (8px). Hover rides the tone-swap idiom at
-     M3 hues; focus-visible gets the M3 2px primary outline. */
+  /* CYBERPUNK 2077 BUTTONS (owner order 2026-12-30: "update the button on
+     the pages and the cards themselves to so the STYLE IS 100% CONSISTENT
+     ACROSS THE ENTIRE WEB PLATFORM"): the .btn family is the same HUD chip
+     family as the header buttons — mono uppercase labels, clipped corners,
+     cyan hairline border on the dark console; .btn-primary is the angular
+     yellow 2077 CTA (the header Scan / footer CTA twin). */
   .btn {
-    @apply inline-block cursor-pointer rounded-m3-sm bg-secondary-container px-[1.1rem] py-[0.6rem] font-semibold text-on-secondary-container transition-[filter,background] duration-150 hover:brightness-110 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary;
+    @apply inline-flex cursor-pointer items-center justify-center gap-[0.45rem] px-[1.1rem] py-[0.6rem] font-mono text-[0.85rem] font-bold uppercase tracking-[0.06em] no-underline transition-[border-color,color,background-color,filter] duration-150 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary;
+    color: var(--color-dim);
+    background-color: color-mix(in srgb, var(--color-inset) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.55rem) 0, 100% 0.55rem, 100% 100%, 0 100%);
   }
-  /* M3 filled button: primary fill, on-primary label; hover swaps one
-     tonal step (accent-hover = the computed lighter/darker primary). */
+  .btn:hover {
+    color: var(--color-ink);
+    background-color: var(--color-inset);
+    border-color: var(--cyber-cyan);
+  }
   .btn-primary {
-    @apply bg-primary text-on-primary hover:bg-accent-hover;
+    @apply font-black;
+    color: var(--color-page);
+    background-color: var(--cyber-yellow);
+    border-color: var(--cyber-yellow);
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0.6rem 100%, 0 calc(100% - 0.6rem));
+    filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--cyber-yellow) 25%, transparent));
+  }
+  .btn-primary:hover {
+    color: var(--color-page);
+    background-color: color-mix(in srgb, var(--cyber-yellow) 86%, white);
+    border-color: color-mix(in srgb, var(--cyber-yellow) 86%, white);
+    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--cyber-yellow) 45%, transparent));
   }
   .btn[disabled] {
     @apply cursor-not-allowed opacity-50;
   }
   .btn-sm {
-    @apply px-[0.8rem] py-[0.35rem] text-[0.9rem];
+    @apply px-[0.8rem] py-[0.35rem] text-[0.78rem];
   }
 
   /* ---------- panels / cards ---------- */
+  /* CYBERPUNK 2077 CARDS (owner order 2026-12-30: "update ... the cards
+     themselves to so the STYLE IS 100% CONSISTENT ACROSS THE ENTIRE WEB
+     PLATFORM"): every card — .panel and its family (.callout-*, .why-tile,
+     .why-highlight, .plan, .plan-card, .notice, .balance, .termlog,
+     .dl-step) — is the same self-contained dark neon console as the
+     header/footer: the 2077 neon top hairline (yellow -> cyan -> green),
+     faint scanlines, corner glows, clipped corners (top-right +
+     bottom-left) and the HUD corner brackets (yellow top-left, cyan
+     bottom-right). */
   .panel {
-    @apply rounded-[0.75rem] border border-line bg-raise p-[1.5rem];
+    @apply relative p-[1.5rem];
+    background:
+      linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 0 / 100% 2px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      radial-gradient(30rem 14rem at 100% 0%, color-mix(in srgb, var(--cyber-cyan) 9%, transparent), transparent 70%),
+      linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 55%),
+      linear-gradient(90deg, var(--color-page), var(--color-surface-container-lowest));
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
+  }
+  .panel::before,
+  .callout-info::before,
+  .callout-warn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    border-top: 2px solid var(--cyber-yellow);
+    border-left: 2px solid var(--cyber-yellow);
+  }
+  .panel::after,
+  .callout-info::after,
+  .callout-warn::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    border-right: 2px solid var(--cyber-cyan);
+    border-bottom: 2px solid var(--cyber-cyan);
   }
   /* "Good to know!" info callout (owner order 2026-12-23: the guide's
      cable panel highlighted light-blue/cyan with an info icon) — and
      the owner amendment same day: SOLID-GRADIENT fill, never a
      translucent tint (the page background must not show through).
-     The M3 tertiary (cyan) container is a SOLID color in both themes
-     (dark #214c57 / light #beeaf6) — the gradient runs container →
-     raise, fully opaque. */
+     The console re-bind turns the M3 tertiary container into the dark
+     cyan #214c57 — the gradient runs container → raise, fully opaque. */
   .callout-info {
-    @apply rounded-[0.75rem] border border-tertiary/45 bg-linear-to-br from-tertiary-container to-raise p-[1.5rem];
+    @apply relative border border-tertiary/45 bg-linear-to-br from-tertiary-container to-raise p-[1.5rem];
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
   }
   .callout-info .callout-kicker {
-    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-tertiary;
+    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] font-mono text-[0.78rem] font-bold uppercase tracking-[0.1em] text-tertiary;
   }
   /* The WARNING twin (owner order 2026-12-23: the "Match the build"
      panel — same shape, yellow, a warning): solid warn-container →
      raise gradient, the amber container pair carries the body text. */
   .callout-warn {
-    @apply rounded-[0.75rem] border border-warn/45 bg-linear-to-br from-warn-container to-raise p-[1.5rem];
+    @apply relative border border-warn/45 bg-linear-to-br from-warn-container to-raise p-[1.5rem];
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
   }
   .callout-warn .callout-kicker {
-    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] text-[0.78rem] font-bold uppercase tracking-[0.06em] text-warn;
+    @apply m-0 mb-[0.35rem] flex items-center gap-[0.45rem] font-mono text-[0.78rem] font-bold uppercase tracking-[0.1em] text-warn;
   }
   .panel + .panel {
     /* The inter-section spacing standard (owner order 2026-12-23: the
@@ -756,6 +919,27 @@ html[data-theme='light'] {
        documentation") — adjacent stacked panels breathe at the same
        1.5rem as the guide's section boundaries. Was 1.25rem. */
     @apply mt-6;
+  }
+  /* The compact console box (owner order 2026-12-30 — the small inline
+     cards across the pages: the trust strip, the plans box, the OEM
+     audit rows, the payment boxes, code blocks, chat logs): the same
+     dark console as .panel, minus the HUD corner brackets. */
+  .cyber-box {
+    @apply relative;
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 55%),
+      color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
+  }
+  .cyber-box-accent {
+    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+  }
+  a.cyber-box:hover {
+    border-color: var(--cyber-cyan);
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--cyber-cyan) 22%, transparent));
   }
 
   /* Pricing tier mark — the inline Guardian SVGs (shield + halos, drawn on
@@ -863,16 +1047,25 @@ html[data-theme='light'] {
 
   /* ---------- notices ---------- */
   .notice {
-    @apply rounded-[0.5rem] border px-[1rem] py-[0.85rem] text-[0.92rem];
+    @apply px-[1rem] py-[0.85rem] text-[0.92rem];
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      color-mix(in srgb, #05070a 94%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
   }
   .notice-info {
-    @apply border-accent-dim bg-accent/12 text-info-ink;
+    @apply text-info-ink;
+    border-color: color-mix(in srgb, var(--cyber-cyan) 55%, transparent);
   }
   .notice-warn {
-    @apply border-warn/45 bg-warn/12 text-warn-ink;
+    @apply text-warn-ink;
+    border-color: color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
   }
   .notice-ok {
-    @apply border-ok/45 bg-ok/12 text-ok-ink;
+    @apply text-ok-ink;
+    border-color: color-mix(in srgb, var(--color-ok) 55%, transparent);
   }
 
   /* ---------- misc ---------- */
@@ -916,10 +1109,15 @@ html[data-theme='light'] {
      directly under the page title). The .why-grid class carries the
      .panel + .panel margin reset so the card grid never staggers (GRID LAW). */
   .why-card {
-    @apply block text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+    @apply block text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
+  }
+  .why-card:hover {
+    border-color: var(--cyber-cyan);
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cyber-cyan) 22%, transparent));
   }
   .why-card-art {
-    @apply relative mb-4 block aspect-[16/9] overflow-hidden rounded-[0.6rem] border border-line bg-inset;
+    @apply relative mb-4 block aspect-[16/9] overflow-hidden border border-line bg-inset;
+    border-radius: 0.2rem;
   }
   .why-card-art-img,
   .why-tile-art-img,
@@ -929,45 +1127,100 @@ html[data-theme='light'] {
   .why-card-glyph,
   .why-tile-glyph,
   .why-detail-glyph {
-    @apply flex h-full w-full items-center justify-center bg-accent/10 text-accent;
+    @apply flex h-full w-full items-center justify-center;
+    color: var(--cyber-cyan);
+    background-color: color-mix(in srgb, var(--cyber-cyan) 8%, transparent);
   }
   .why-strip {
     @apply flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2;
   }
   .why-tile {
-    @apply flex w-[9.25rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[0.85rem] border border-line bg-raise p-2 text-center text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
+    @apply relative flex w-[9.25rem] shrink-0 snap-start flex-col items-center gap-2 p-2 text-center text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
+    background:
+      linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 0 / 100% 2px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem));
+  }
+  .why-tile:hover {
+    border-color: var(--cyber-cyan);
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--cyber-cyan) 25%, transparent));
   }
   .why-tile-art {
-    @apply relative block aspect-[16/9] w-full overflow-hidden rounded-[0.55rem] border border-line bg-inset;
+    @apply relative block aspect-[16/9] w-full overflow-hidden border border-line bg-inset;
+    border-radius: 0.2rem;
   }
   .why-tile-label {
     @apply px-1 pb-1 text-[0.86rem] font-semibold leading-tight;
   }
   .why-detail-art {
-    @apply block aspect-[16/9] overflow-hidden rounded-[1.25rem] border border-line bg-inset shadow-[0_12px_32px_rgba(0,0,0,0.45)];
+    @apply relative block aspect-[16/9] overflow-hidden border border-line bg-inset;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
   }
   .why-highlight {
-    @apply mb-5 rounded-[0.75rem] border border-accent/45 bg-linear-to-br from-accent-dim to-raise p-[1rem];
+    @apply relative mb-5 border p-[1rem];
+    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      linear-gradient(135deg, color-mix(in srgb, var(--cyber-cyan) 10%, transparent), transparent 60%),
+      color-mix(in srgb, #05070a 94%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem));
   }
   .why-highlight-row {
     @apply m-0 flex flex-col gap-[0.15rem] text-[0.98rem] text-ink;
   }
   .why-highlight-row--solution {
-    @apply mt-3 border-t border-accent/30 pt-3;
+    @apply mt-3 pt-3;
+    border-top: 1px solid color-mix(in srgb, var(--cyber-cyan) 30%, transparent);
   }
   .why-highlight-kicker {
-    @apply text-[0.72rem] font-bold uppercase tracking-[0.08em] text-accent;
+    @apply font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em];
+    color: var(--cyber-yellow);
+  }
+  .why-highlight-kicker::before {
+    content: '// ';
+    color: var(--cyber-cyan);
   }
   .why-point {
     @apply flex items-center gap-3 p-[1.25rem];
   }
   .why-point-check {
-    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/12 font-bold text-accent;
+    @apply flex h-7 w-7 shrink-0 items-center justify-center font-bold;
+    color: var(--cyber-cyan);
+    background-color: color-mix(in srgb, var(--cyber-cyan) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 0.3rem, 100% 100%, 0 100%);
   }
 
-  /* plan option buttons */
+  /* plan option buttons + the plan-card labels (UpgradeRails.astro +
+     Account.astro): the same console card, the selected state riding the
+     yellow 2077 accent. */
+  .plan-card {
+    @apply relative flex h-full cursor-pointer flex-col gap-2 p-4 transition-[border-color,filter] duration-150;
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem));
+  }
+  .plan-card:hover {
+    border-color: var(--cyber-cyan);
+  }
+  .plan-card:has(:checked) {
+    border-color: var(--cyber-yellow);
+  }
   .plan {
-    @apply w-full cursor-pointer rounded-[0.65rem] border border-line bg-inset p-[1rem] text-left font-[inherit] text-ink transition-[border-color] duration-150 hover:border-accent;
+    @apply w-full cursor-pointer p-[1rem] text-left font-[inherit] text-ink transition-[border-color,filter] duration-150;
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
+  }
+  .plan:hover {
+    border-color: var(--cyber-cyan);
   }
   .plan[disabled] {
     @apply cursor-not-allowed opacity-50;
@@ -995,7 +1248,11 @@ html[data-theme='light'] {
 
   /* balance readout */
   .balance {
-    @apply mt-[1rem] flex items-baseline justify-between rounded-[0.5rem] border border-line bg-inset px-[1rem] py-[0.9rem];
+    @apply mt-[1rem] flex items-baseline justify-between px-[1rem] py-[0.9rem];
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 35%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
   }
   .balance .days {
     @apply text-[1.8rem] font-bold;
@@ -1007,7 +1264,11 @@ html[data-theme='light'] {
   /* /terminal scrollback — fixed height so the log can't be squeezed away
      by sibling content (the Rootz app's measured layout lesson, 2026-11-09). */
   .termlog {
-    @apply h-[20rem] overflow-y-auto whitespace-pre-wrap break-words rounded-[0.5rem] border border-line bg-inset px-[0.75rem] py-[0.6rem] font-mono text-[1.0625rem];
+    @apply h-[20rem] overflow-y-auto whitespace-pre-wrap break-words px-[0.75rem] py-[0.6rem] font-mono text-[1.0625rem];
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 35%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
   }
 
   /* Keep Android Open banner (Base.astro `banner` prop pages) — persisted
@@ -1030,7 +1291,16 @@ html[data-theme='light'] {
     @apply fixed inset-0 z-[60] flex items-center justify-center bg-page/70 p-4 backdrop-blur-sm;
   }
   .scan-alert {
-    @apply w-full max-w-[28rem] rounded-2xl border border-line bg-raise p-6 shadow-xl;
+    @apply relative w-full max-w-[28rem] p-6;
+    background:
+      linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 0 / 100% 2px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 55%),
+      color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
   }
   .scan-alert h2 {
     @apply m-0 text-[1.25rem] font-semibold text-ink;
@@ -1076,7 +1346,11 @@ html[data-theme='light'] {
     @apply grid grid-cols-2 gap-[0.9rem] min-[560px]:grid-cols-4;
   }
   .audit .stat {
-    @apply rounded-[0.65rem] border border-line bg-inset px-[1rem] py-[0.9rem];
+    @apply px-[1rem] py-[0.9rem];
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
   }
   .audit .stat .num {
     @apply text-[1.6rem] font-bold;
@@ -1085,7 +1359,11 @@ html[data-theme='light'] {
     @apply text-[0.75rem] uppercase tracking-[0.06em] text-faint;
   }
   .audit .coverage {
-    @apply mt-[1rem] flex items-center gap-[0.6rem] rounded-[0.5rem] border border-line bg-inset px-[1rem] py-[0.9rem];
+    @apply mt-[1rem] flex items-center gap-[0.6rem] px-[1rem] py-[0.9rem];
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 35%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
   }
   .audit .coverage .meter-label {
     @apply text-[0.75rem] font-bold uppercase tracking-[0.06em] text-faint;
@@ -1280,6 +1558,7 @@ html[data-theme='light'] {
      green) — every btn-primary INSIDE the panel only. */
   .support-panel .btn-primary {
     @apply border border-on-accent/25 bg-page text-ink hover:bg-inset;
+    filter: none;
   }
   .support-panel-open {
     @apply translate-x-0;
@@ -1750,7 +2029,11 @@ html[data-theme='light'] {
     @apply mt-6 flex list-none flex-wrap gap-[0.5rem] p-0;
   }
   .dl-trust li {
-    @apply rounded-full border border-line bg-raise px-[0.75rem] py-[0.3rem] text-[0.85rem] text-dim;
+    @apply px-[0.75rem] py-[0.3rem] text-[0.85rem] text-dim;
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 40%, transparent);
+    background-color: color-mix(in srgb, #05070a 85%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.35rem) 0, 100% 0.35rem, 100% 100%, 0 100%);
   }
   .dl-trust li::before {
     content: '✓ ';
@@ -1766,6 +2049,9 @@ html[data-theme='light'] {
   .dl-card {
     @apply relative flex flex-col overflow-hidden p-0 transition-transform duration-200 hover:-translate-y-1;
   }
+  .dl-card:hover {
+    border-color: var(--cyber-cyan);
+  }
   .dl-card-art {
     @apply relative aspect-square overflow-hidden border-b border-line bg-inset;
   }
@@ -1776,10 +2062,16 @@ html[data-theme='light'] {
     @apply scale-[1.04];
   }
   .dl-card-featured {
-    @apply border-ok/45 shadow-[0_0_45px_rgba(63,185,107,0.14)];
+    border-color: color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--cyber-yellow) 22%, transparent));
   }
   .dl-badge {
-    @apply absolute left-3 top-3 z-[1] rounded-full border border-ok/45 bg-page/85 px-[0.6rem] py-[0.2rem] text-[0.72rem] font-bold uppercase tracking-[0.06em] text-ok backdrop-blur;
+    @apply absolute left-3 top-3 z-[1] px-[0.6rem] py-[0.2rem] font-mono text-[0.7rem] font-bold uppercase tracking-[0.08em] backdrop-blur;
+    color: var(--cyber-yellow);
+    border: 1px solid color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-page) 85%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.35rem) 0, 100% 0.35rem, 100% 100%, 0 100%);
   }
   .dl-card-body {
     @apply flex flex-1 flex-col p-5;
@@ -1804,10 +2096,18 @@ html[data-theme='light'] {
     @apply pointer-events-none absolute left-[16%] right-[16%] top-0 hidden h-px bg-line min-[720px]:block;
   }
   .dl-step {
-    @apply relative m-0 border-line bg-raise p-5 pt-0;
+    @apply relative m-0 p-5 pt-0;
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
   }
   .dl-step-num {
-    @apply mb-4 mt-[-1.4rem] grid h-[2.8rem] w-[2.8rem] place-items-center rounded-full border border-ok/45 bg-page text-[1.15rem] font-bold text-ok shadow-[0_0_20px_rgba(63,185,107,0.2)];
+    @apply mb-4 mt-[-1.4rem] grid h-[2.8rem] w-[2.8rem] place-items-center font-mono text-[1.15rem] font-bold;
+    color: var(--cyber-yellow);
+    background-color: #05070a;
+    border: 1px solid color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
+    clip-path: polygon(0 0, calc(100% - 0.45rem) 0, 100% 0.45rem, 100% 100%, 0 100%);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--cyber-yellow) 20%, transparent);
   }
   .dl-step p {
     @apply m-0 text-[0.98rem] text-body;
@@ -2169,7 +2469,12 @@ html[data-theme='light'] {
     @apply rounded-[0.3rem] border border-line bg-inset px-[0.35rem] py-[0.1rem] text-[0.9em];
   }
   .prose pre {
-    @apply overflow-x-auto rounded-[0.75rem] border border-line border-l-[3px] border-l-accent/60 bg-inset p-[1rem];
+    @apply overflow-x-auto p-[1rem];
+    background-color: color-mix(in srgb, #05070a 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 35%, transparent);
+    border-left: 3px solid color-mix(in srgb, var(--cyber-yellow) 70%, transparent);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0 100%);
   }
   .prose pre code {
     @apply border-none bg-none p-0;

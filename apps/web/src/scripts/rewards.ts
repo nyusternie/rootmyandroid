@@ -160,7 +160,7 @@ async function loadHistory(accountNumber: string): Promise<void> {
             return `<li class="small">✓ ${esc(label)} — ${esc(credited)} (${esc(at)})</li>`
           })
           .join('')
-        return `<div class="mt-3 rounded-[0.5rem] border border-line bg-inset p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0">${chips || '<li class="small">—</li>'}</ul></div>`
+        return `<div class="cyber-box mt-3 p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0">${chips || '<li class="small">—</li>'}</ul></div>`
       })
       .join('')
     historyBody.innerHTML = items

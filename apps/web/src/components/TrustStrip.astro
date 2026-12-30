@@ -33,7 +33,7 @@ const items = [
   <p class="small muted mb-3 text-center">{d.common.trustStripTitle}</p>
   <div class="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[960px]:grid-cols-4">
     {items.map((item) => (
-      <a class="flex items-center gap-3 rounded-[0.75rem] border border-line bg-raise p-3 transition-colors hover:border-accent" href={item.href}>
+      <a class="cyber-box flex items-center gap-3 p-3 transition-[border-color,filter] duration-150" href={item.href}>
         <span class="shrink-0 text-accent" set:html={item.icon} />
         <span class="flex flex-col">
           <span class="text-sm font-bold">{item.label}</span>
