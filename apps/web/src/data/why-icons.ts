@@ -52,4 +52,5 @@ export const whyArt: Record<string, string> = {
   'maintained-kernels': 'https://media.rootmyandroid.com/img/why/maintained-kernels.webp',
   'parental-controls': 'https://media.rootmyandroid.com/img/why/parental-controls.webp',
   'remove-bloatware': 'https://media.rootmyandroid.com/img/why/remove-bloatware-16x9.webp',
+  'tracker-scanner': 'https://media.rootmyandroid.com/img/why/tracker-scanner.webp',
 }
