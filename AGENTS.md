@@ -1364,12 +1364,15 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   CI `52674621168` green). THE RULED ORDER after the 2026-12-30 reorders:
   ai-harness, de-googled-os, parental-controls (#3), custom-roms,
   remove-bloatware, maintained-kernels (#6), block-ads-everywhere,
-  app-firewall, complete-backups, deep-customization, tracker-scanner,
-  privacy-lockdown, disk-cleanup, secure-device-sync, root-management.
+  app-firewall, disk-cleanup (#9), complete-backups, deep-customization,
+  tracker-scanner, privacy-lockdown, secure-device-sync, root-management.
   Sample 8/15 = App Firewall (media `c9d4fd4` — /img/why/app-firewall.webp,
   67,996 B, $0.054272, md5 5d0dced543ea18422429676f49b12e6d, commit
   `d6f92d3`, Web CI `52690187120` green after one known support.test.ts
-  flake rerun). The other 7 keep placeholder SVG glyphs until their samples
+  flake rerun), sample 9/15 = Disk Cleanup (media `d81782c` —
+  /img/why/disk-cleanup.webp, 98,414 B, $0.054262, md5
+  9615eec0c3e0c76555076a96b13ab6e6, commit `924bd3f`, Web CI `52691700230`
+  green). The other 6 keep placeholder SVG glyphs until their samples
   land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
