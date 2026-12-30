@@ -1849,7 +1849,8 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   docs/HANDOFF-2026-12-30-streaming-replies-client.md):** the streaming-
   replies client halves (api wire SHIPPED — pending_guru.partial, the 90s
   first-visible-content cap). The WEB widget half is code-complete on
-  branch `streaming-client-wip` @ `90ec415` (/tmp/rma-master sits on it;
+  branch `streaming-client-wip` @ `89ad67e` (the WIP commit `90ec415` +
+  master merged through `5b5e46a`; /tmp/rma-master sits on it;
   single STREAMING test green; full-file run + astro check + gates + master
   push owed; read the handoff §2.2 queue). The ANDROID Concierge half is
   NOT started (review-branch + build_only flow, owner device review — §3).
@@ -1858,11 +1859,11 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
 - **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
-  card art (4 samples left — tracker-scanner, privacy-lockdown,
-  secure-device-sync, root-management — one at a time on the owner's
-  word; the section hero is live — /img/why-root-hero.webp; their OG
-  posters are text-only until their card art lands, then regenerate with
-  the art); the
+  card art is COMPLETE 15/15 (samples 12–15 shipped 2026-12-30 —
+  tracker-scanner, privacy-lockdown, secure-device-sync, root-management;
+  all 15 whyArt entries wired, commit `0ba8637`; all 15 /why OG posters
+  ride their generated scenes — media `353e146` + `d1f3aaa`; the section
+  hero is live — /img/why-root-hero.webp); the
   fdroid-go.key ARM (the owner's hands — the 3-command recipe in the
   wrapper header; until armed the submission gate refuses everything
   by design); the closed-MR artifacts (the fork's shots-20261229

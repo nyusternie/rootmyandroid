@@ -37,7 +37,7 @@ Concierge half is NOT started.
   streams, the completion may run as long as it needs (90s idle guard).
 - No new endpoint; both clients already poll this route.
 
-## 2. Current state of the web half (WIP branch `streaming-client-wip` @ `90ec415`)
+## 2. Current state of the web half (WIP branch `streaming-client-wip` @ `89ad67e` — the WIP commit `90ec415` + master merged through `5b5e46a`)
 
 - **`/tmp/rma-master` is checked out on `streaming-client-wip`** — the code
   greets you in the working tree. `node_modules` IS installed there now
@@ -177,7 +177,7 @@ Concierge half is NOT started.
 - `ssh apecsdev uptime` before any non-docs master push (load > ~2 = wait).
 - Docs-only master pushes are CI-silent (web.yml paths-ignore) — the fresh
   session can push docs freely; code pushes gate.
-- Standing context (unchanged, owner-gated): 4 `/why` card samples remain
-  (tracker-scanner, privacy-lockdown, secure-device-sync, root-management —
-  fire ONLY on the owner's explicit "next card"); the F-Droid v26.12.29 bot
-  append watch continues (`node apps/android/tools/check-fdroid-public.mjs`).
+- Standing context: the `/why` Gallery of Solutions card art is COMPLETE
+  15/15 (samples 12–15 shipped 2026-12-30; master through `5b5e46a`); the
+  F-Droid v26.12.29 bot append watch continues
+  (`node apps/android/tools/check-fdroid-public.mjs`).

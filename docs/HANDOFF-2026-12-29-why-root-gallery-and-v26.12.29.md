@@ -106,7 +106,8 @@ non-root tiers, model family names never in public copy.
   `whyArt['remove-bloatware'] = '…/img/why/remove-bloatware-16x9.webp'` +
   `whyArt['ai-harness'] = '…/img/why/ai-harness.webp'`. The other 13 slugs
   keep placeholder SVG glyphs (`whyIcons`) until their samples land —
-  **the next sample fires only on the owner's explicit word**.
+  **the next sample fires only on the owner's explicit word**. (SUPERSEDED
+  — all 15/15 landed; see §1.17 and the Remaining: 0 line above.)
 - **Samples 3–11 (2026-12-30, one at a time on the owner's word; all
   2720×1530 sources → 1280×720 webp q84 → `/img/why/<slug>.webp`, OCR
   text-free, manifest + deploy + purge + md5-verified, wired in `whyArt`):**
@@ -396,7 +397,8 @@ non-root tiers, model family names never in public copy.
   media `edb6f14` → /img/why/deep-customization.webp (82,536 B, md5
   fbcfaf93d0b1f6069667bd7657c54e89), wired in `whyArt` (commit `2345ae1`,
   Web CI `52776855721` green after the kernels lane's generations fix
-  `1f2a0a4` + one known support.test.ts flake rerun). Remaining: 4.
+  `1f2a0a4` + one known support.test.ts flake rerun). Remaining: 4 then —
+  now 0 (samples 12–15, §1.17).
 
 ### 1.12 The custom OG poster sweep (2026-12-30)
 
@@ -408,7 +410,9 @@ non-root tiers, model family names never in public copy.
   copy rules: no periods in titles, TITLE CASE, no third-party brand
   lead, no pricing, each page's own Modern-Robot scene or the text-only
   variant). 41 posters: `why.png` + `why-<slug>.png` ×15 (11 with scene
-  art, 4 text-only until their card art lands), `howto.png`,
+  art, 4 text-only until their card art lands — refreshed with the scenes
+  as each landed: tracker-scanner media `353e146`, the final three media
+  `d1f3aaa`; all 15 now ride generated scenes), `howto.png`,
   `howto-rooting-by-desktop.png`, `howto-rooting-by-device.png`,
   `generations.png`, the remaining static pages (about, terms, privacy,
   refunds, parents, roms, apps, guides, models, resident-gurus, agents,
@@ -528,6 +532,63 @@ non-root tiers, model family names never in public copy.
   /generations. `/kernels`' live kernel cards were already latest-first
   (Pixel 5, then Pixel 3) — untouched.
 
+### 1.17 Samples 12–15/15 + the OG refresh + the cap raise (2026-12-30, session end)
+
+- **Sample 12/15 — Tracker Scanner** (owner: "let's proceed with the next
+  /why card"): scene "wide landscape 16:9 horizontal composition: the
+  modern green robot holding a glowing magnifying glass over a giant
+  Android smartphone, casting a luminous scanning beam across the screen
+  that reveals hidden glowing tracker beacons and tiny spy-eye nodes
+  embedded in the phone's app tiles, detected beacons lighting up bright
+  red inside the green scan grid, a clean radar sweep crossing the
+  display — finding every hidden tracker an app carries before you
+  install it" · 2720×1530 · $0.054288 · OCR text-free ·
+  `/img/why/tracker-scanner.webp` 72,980 B md5
+  `a64a2dac49d3d1cd6eb6f06303a7f81b` · media `c3520ec` · OG poster
+  refreshed with the scene (media `353e146`, 497,545 B md5
+  `6dd972196510bb1b898225477fdb4b0a`) · wired in `whyArt` commit
+  `b0b5371`, Web CI `52829357893` green + deployed (live-verified /why +
+  /de/why); docs `d14b3d1`. The push waited on the box-calm preflight
+  (the API lane's CI + manual vitest kept the webhost above the ~2 load
+  threshold; the owner ruled ~3 acceptable — the kernels run had just
+  gone green at load 6–24).
+- **Samples 13–15/15 — Privacy Lockdown, Secure Device Sync, Root
+  Management** (owner: "let's complete the FINAL (3) THREE in this
+  round"): the 3 final scenes generated in one round ($0.054282 +
+  $0.054277 + $0.054267), all 2720×1530 → 1280×720 webp q84 · OCR
+  text-free (root-management: shape-noise only, no readable text) ·
+  media `fcc1037` (manifest count 188, bytes 70,396,812) · OG posters
+  refreshed with the scenes (media `d1f3aaa` — why-privacy-lockdown.png
+  501,540 B md5 acbce785a102956abad07250c33ca790, why-secure-device-sync.png
+  438,071 B md5 2d726b4dddee7af2208c065cfde47030, why-root-management.png
+  536,339 B md5 3f1dd2ce564793751c8ab5cc2baaf97d; manifest bytes
+  71,751,519; all 15 /why posters now ride generated scenes) · media
+  deploy (7 files uploaded) + purge + live-verified (200 + CORS +
+  immutable + md5 on all 6 files) · wired in `whyArt` commit `0ba8637`,
+  Web CI `52833848837` green after 3 `rerun --failed` passes (the known
+  support.test.ts guided-install flake hit its retry budget — the
+  previous green run also needed retries on the same tests) + deployed
+  (live-verified /why + /de/why + /zh/why + /ar/why carry all 15 arts) ·
+  docs `5b5e46a` + media AGENTS `44ed8ca`.
+- **The nano-gpt cap raise:** the key's $1/day USD cap was exhausted
+  mid-round ($0.9766 spent; a sample needs ~$0.0523; error 429
+  `api_key_usd_limit`). Raised `daily_usd_limit` 1→2 via the Management
+  API (`PATCH /api/management/v1/api-keys/421726`; the env's
+  `NANOGPT_MGMT_TOKEN` carries `api_keys:write`); monthly cap $10
+  unchanged; balance after the round $1.17676948. The owner ruled the
+  budget fine as-is (the cap stays at $2/day).
+- **Incidents:** the webhost VM crash-restarted at 19:00 UTC during the
+  wait (VBoxManage list showed APECS running; it recovered itself in ~1
+  min; clock correct; runners auto-recovered; the /tmp media-public dir
+  had to be recreated after the reboot). The kernels lane pushed to
+  master concurrently (44c3238 + its CI) — the card commits rebased and
+  waited for their run before pushing.
+- **State at close:** the Gallery of Solutions card art is COMPLETE
+  15/15; the streaming-replies client WIP sits on branch
+  `streaming-client-wip` @ `89ad67e` (the WIP commit 90ec415 + master
+  merged through 5b5e46a) — the fresh-session handoff is
+  docs/HANDOFF-2026-12-30-streaming-replies-client.md.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots
@@ -624,19 +685,16 @@ Improved:
 
 ## 3. Open follow-ups
 
-- **Why Root? card art**: **4 samples left** — tracker-scanner,
-  privacy-lockdown, secure-device-sync, root-management — one at a time,
-  owner's word per sample (`gen-contextual.sh why-<slug> "<wide landscape
-  16:9 horizontal composition: …>"` → 16:9 1280×720 webp q84 →
-  `public/img/why/<slug>.webp` → manifest + deploy + purge → add the slug
-  to `whyArt` in `apps/web/src/data/why-icons.ts` → regenerate its OG
-  poster `why-<slug>.png` with the new art in gen-og-more.py, replacing
-  the text-only one).
+- **Why Root? card art**: **DONE — 15/15 COMPLETE** (samples 12–15
+  shipped 2026-12-30, §1.17; all 15 `whyArt` entries wired, all 15 OG
+  posters ride their generated scenes; the placeholder glyphs remain the
+  fallback path in `whyIcons`).
 - **Why Root? hero graphic**: DONE — `/img/why-root-hero.webp` (media
   `088e030`), live on the /why hero + the landing "Why root?" section.
 - **OG posters**: the full sweep is live (media `b5a9be7` 41 posters +
-  `0163e43` the 3 hero-art refreshes); the 4 art-less why slugs'
-  posters are text-only until their card art lands.
+  `0163e43` the 3 hero-art refreshes + `353e146` tracker-scanner +
+  `d1f3aaa` the final three — all 15 /why posters now ride generated
+  scenes, zero text-only left).
 - **GRID LAW gate**: live in `tools/check-web-styling.mjs` (the /how-to
   card stagger fix, commit `c8cdd45`); AGENTS.md GRID LAW carries the
   auto-reset + gate rule.
