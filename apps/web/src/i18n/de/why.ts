@@ -139,6 +139,21 @@ const why: typeof en = {
       ],
     },
     {
+      slug: 'disk-cleanup',
+      title: 'Festplattenbereinigung',
+      problem: 'Caches wachsen und fressen Speicher — und Aufräumen darf deine Daten nie berühren.',
+      solution: 'Die Festplattenbereinigung schafft Platz aus Caches, strikt auf der Cache-Seite — deine App-Daten werden nie berührt.',
+      blurb:
+        'Räume Caches auf und gib Speicher frei — strikt auf der Cache-Seite der Cache/Daten-Grenze, niemals deine Daten.',
+      body:
+        'Die Festplattenbereinigung schafft Platz durch Cache-Löschen und bleibt strikt auf der Cache-Seite der Cache/Daten-Grenze. Deine App-Daten werden nie berührt — pm clear niemals.',
+      points: [
+        'Schafft Platz aus Caches',
+        'Löscht niemals App-Daten',
+        'Eingebaut in die Haupt-App',
+      ],
+    },
+    {
       slug: 'complete-backups',
       title: 'Vollständige Backups',
       problem: 'Stock-Backups lassen App-Daten aus.',
@@ -196,21 +211,6 @@ const why: typeof en = {
         'Datenschutz-Kontrollen in der Haupt-App',
         'Verfügbar auf Root- und Nicht-Root-Ebenen',
         'Über das Relay erreichbar, genehmigungspflichtig',
-      ],
-    },
-    {
-      slug: 'disk-cleanup',
-      title: 'Festplattenbereinigung',
-      problem: 'Caches wachsen und fressen Speicher — und Aufräumen darf deine Daten nie berühren.',
-      solution: 'Die Festplattenbereinigung schafft Platz aus Caches, strikt auf der Cache-Seite — deine App-Daten werden nie berührt.',
-      blurb:
-        'Räume Caches auf und gib Speicher frei — strikt auf der Cache-Seite der Cache/Daten-Grenze, niemals deine Daten.',
-      body:
-        'Die Festplattenbereinigung schafft Platz durch Cache-Löschen und bleibt strikt auf der Cache-Seite der Cache/Daten-Grenze. Deine App-Daten werden nie berührt — pm clear niemals.',
-      points: [
-        'Schafft Platz aus Caches',
-        'Löscht niemals App-Daten',
-        'Eingebaut in die Haupt-App',
       ],
     },
     {

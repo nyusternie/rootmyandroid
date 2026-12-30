@@ -139,6 +139,21 @@ const why: typeof en = {
       ],
     },
     {
+      slug: 'disk-cleanup',
+      title: 'Limpieza de Disco',
+      problem: 'Las cachés se acumulan y comen almacenamiento — y limpiarlas nunca debe tocar tus datos.',
+      solution: 'La limpieza de disco libera espacio de las cachés, estrictamente del lado de la caché — tus datos nunca se tocan.',
+      blurb:
+        'Limpia cachés y libera almacenamiento — estrictamente del lado de la caché en la línea caché/datos, nunca tus datos.',
+      body:
+        'La limpieza de disco libera espacio borrando cachés, manteniéndose estrictamente del lado de la caché en la línea caché/datos. Tus datos de apps nunca se tocan — pm clear jamás.',
+      points: [
+        'Libera espacio de las cachés',
+        'Nunca borra datos de apps',
+        'Integrado en la app principal',
+      ],
+    },
+    {
       slug: 'complete-backups',
       title: 'Copias de Seguridad Completas',
       problem: 'Las copias de fábrica omiten los datos de las apps.',
@@ -196,21 +211,6 @@ const why: typeof en = {
         'Controles de privacidad integrados en la app principal',
         'Disponible en niveles root y sin root',
         'Accesible por el relay, con aprobación',
-      ],
-    },
-    {
-      slug: 'disk-cleanup',
-      title: 'Limpieza de Disco',
-      problem: 'Las cachés se acumulan y comen almacenamiento — y limpiarlas nunca debe tocar tus datos.',
-      solution: 'La limpieza de disco libera espacio de las cachés, estrictamente del lado de la caché — tus datos nunca se tocan.',
-      blurb:
-        'Limpia cachés y libera almacenamiento — estrictamente del lado de la caché en la línea caché/datos, nunca tus datos.',
-      body:
-        'La limpieza de disco libera espacio borrando cachés, manteniéndose estrictamente del lado de la caché en la línea caché/datos. Tus datos de apps nunca se tocan — pm clear jamás.',
-      points: [
-        'Libera espacio de las cachés',
-        'Nunca borra datos de apps',
-        'Integrado en la app principal',
       ],
     },
     {

@@ -25,11 +25,11 @@ describe('/why Gallery of Solutions', () => {
       'maintained-kernels',
       'block-ads-everywhere',
       'app-firewall',
+      'disk-cleanup',
       'complete-backups',
       'deep-customization',
       'tracker-scanner',
       'privacy-lockdown',
-      'disk-cleanup',
       'secure-device-sync',
       'root-management',
     ])

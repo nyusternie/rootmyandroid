@@ -143,6 +143,21 @@ const why = {
       ],
     },
     {
+      slug: 'disk-cleanup',
+      title: 'Disk Cleanup',
+      problem: 'Caches pile up and eat storage — and cleaning them must never touch your data.',
+      solution: 'Disk cleanup frees space from caches, strictly on the cache side — your app data is never touched.',
+      blurb:
+        'Clean up caches and free storage — strictly on the cache side of the cache/data line, never your data.',
+      body:
+        'Disk cleanup frees space by clearing caches, staying strictly on the cache side of the cache/data line. Your app data is never touched — pm clear never.',
+      points: [
+        'Frees space from caches',
+        'Never clears app data',
+        'Built into the main app',
+      ],
+    },
+    {
       slug: 'complete-backups',
       title: 'Complete Backups',
       problem: 'Stock backups skip app data.',
@@ -200,21 +215,6 @@ const why = {
         'Privacy controls built into the main app',
         'Available on root and non-root tiers',
         'Reachable over the relay, approval-gated',
-      ],
-    },
-    {
-      slug: 'disk-cleanup',
-      title: 'Disk Cleanup',
-      problem: 'Caches pile up and eat storage — and cleaning them must never touch your data.',
-      solution: 'Disk cleanup frees space from caches, strictly on the cache side — your app data is never touched.',
-      blurb:
-        'Clean up caches and free storage — strictly on the cache side of the cache/data line, never your data.',
-      body:
-        'Disk cleanup frees space by clearing caches, staying strictly on the cache side of the cache/data line. Your app data is never touched — pm clear never.',
-      points: [
-        'Frees space from caches',
-        'Never clears app data',
-        'Built into the main app',
       ],
     },
     {
