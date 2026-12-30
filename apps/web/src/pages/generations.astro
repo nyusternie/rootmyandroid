@@ -37,37 +37,32 @@ import { GENERATIONS, FLEET_WALKS } from '../data/android-generations.ts'
   </section>
 
   <section class="container pb-8">
-    <div class="panel mb-0 max-w-[52rem] overflow-x-auto">
-      <h2 class="mt-0 mb-1">The verified map</h2>
+    <div class="panel mb-0 max-w-[52rem]">
+      <h2 class="mt-0 mb-1">The verified map — two walks side by side</h2>
       <p class="muted mb-4 m-0 text-sm">
-        Google names every GKI kernel class after its pairing: <code>ANDROID_RELEASE-KERNEL_VERSION</code> — the
-        6.1 kernel for Android 14 is <code>android14-6.1</code>. Each version introduces one new class and carries the
-        previous one forward.
+        Left: the Android release itself — the API level and the codename, straight from
+        AOSP's official table. Right: the kernel generation that release pairs with.
+        Google names every GKI class after its pairing: <code>ANDROID_RELEASE-KERNEL_VERSION</code> — the 6.1 kernel for Android 14 is <code>android14-6.1</code>.
       </p>
-      <table class="w-full text-left text-sm">
-        <thead>
-          <tr class="border-b border-line text-xs uppercase tracking-wider text-faint">
-            <th class="py-2 pr-4">Android version</th>
-            <th class="py-2 pr-4">Year</th>
-            <th class="py-2 pr-4">Kernel class introduced</th>
-            <th class="py-2 pr-4">Also carried</th>
-          </tr>
-        </thead>
-        <tbody>
-          {GENERATIONS.map((g) => (
-            <tr class="border-b border-line last:border-b-0">
-              <td class="py-3 pr-4 font-semibold">{g.version}</td>
-              <td class="py-3 pr-4">{g.year}</td>
-              <td class="py-3 pr-4 font-semibold text-ok">{g.gkiClass}</td>
-              <td class="py-3 pr-4 muted">{g.alsoCarried}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {GENERATIONS.slice(0, 1).map((g) => (
-        <p class="muted mb-0 mt-3 m-0 text-sm">{g.note}</p>
+      <div class="grid gap-x-6 border-b border-line pb-2 text-xs font-semibold uppercase tracking-wider text-faint min-[720px]:grid-cols-2">
+        <div>The Android release</div>
+        <div>The kernel generation</div>
+      </div>
+      {GENERATIONS.map((g) => (
+        <div class="grid gap-x-6 gap-y-2 border-b border-line py-4 last:border-b-0 min-[720px]:grid-cols-2">
+          <div>
+            <p class="m-0 text-base font-bold">{g.version} <span class="muted font-normal">· {g.year}</span></p>
+            <p class="m-0 mb-1 text-sm">API level {g.apiLevel}</p>
+            <p class="m-0 text-sm text-accent">{g.codename}</p>
+          </div>
+          <div>
+            <p class="m-0 mb-1 text-sm font-semibold text-ok">{g.gkiClass}</p>
+            <p class="m-0 mb-2 text-sm">Also carried: {g.alsoCarried}</p>
+            <p class="muted m-0 text-sm">{g.note}</p>
+          </div>
+        </div>
       ))}
-      <p class="muted mb-0 mt-2 m-0 text-sm">
+      <p class="muted mb-0 mt-4 m-0 text-sm">
         The version number alone doesn't decide your phone's kernel — the maker's pairing
         does. The Pixel 6a held its launch 5.10 straight through Android 15, then jumped
         generations at 16 and 17. The walk below shows the real paths.
