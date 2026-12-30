@@ -345,13 +345,20 @@ keys ×6; the owner reviews every cut; updates re-render outside this repo
 
 **Downloads page:** the Play Protect panel (two real Pixel 5 screenshots on
 the media host, lazy, explicit dims, 2-col ≥720px) is trust surface.
-GRID LAW: any grid of .panel cards MUST carry steps-grid, tier-grid, or
-dl-grid (the global .panel + .panel margin otherwise staggers the grid).
+GRID LAW (auto-reset + CI gate, 2026-12-30): a .panel that is a cell of a
+grid/flex container MUST NEVER take the stacked-panel margin — the global
+.panel + .panel margin is auto-reset for any grid/flex container
+([class*='grid'] / [class*='flex'] / .row > .panel + .panel in global.css),
+and a grid/flex container class whose name lacks 'grid'/'flex' MUST carry
+an explicit .panel + .panel reset there (e.g. .howto-choices). Enforced by
+the GRID LAW gate in tools/check-web-styling.mjs (born from the /how-to
+choice cards staggering: the 2nd .panel sat 1.5rem lower than the first).
 
 **/kernels:** live EN surface; src/data/kernels.ts is the tracked index
 (codename-keyed, NEVER the TWRP frontmatter) — NEW-DEVICE ADD LAW: one row,
 zero layout edits. The release sha is the download trust surface — re-verify
-on every release-row change. No hero/og art yet (og-card queued, media lane).
+on every release-row change. Hero art: /img/kernels-hero.webp (cyber two-column
+hero, 2026-12-30); OG poster /img/og/kernels.png now rides the same scene.
 
 **Brand identity:** read .agents/skills/brand-image/ before ANY image task.
 Characters: SU superhero (default), Guardian Angel (golden halo, no cape),

@@ -955,7 +955,25 @@ html[data-theme='light'] {
   .steps-grid .panel + .panel,
   .tier-grid .panel + .panel,
   .dl-grid .panel + .panel,
-  .why-grid .panel + .panel {
+  .why-grid .panel + .panel,
+  .howto-choices .panel + .panel {
+    @apply mt-0;
+  }
+  /* GRID LAW — AUTOMATIC (2026-12-30: the /how-to choice cards staggered
+     — the 2nd .panel in the grid took the stacked-panel margin-top and
+     sat 1.5rem lower than the first). A .panel that is a cell of ANY
+     grid/flex layout never takes the stacked margin — the parent's gap
+     owns the spacing. [class*='grid'] covers Tailwind's `grid` + every
+     *-grid component class; [class*='flex'] + .row cover flex rows.
+     Specificity (0,3,0) beats .panel + .panel (0,2,0), so the reset
+     holds regardless of rule order — a NEW grid class can never
+     inherit the stagger again. A grid/flex container class whose name
+     lacks 'grid'/'flex' (e.g. .howto-choices) needs its own explicit
+     reset above — enforced by the GRID LAW gate in
+     tools/check-web-styling.mjs. */
+  [class*='grid'] > .panel + .panel,
+  [class*='flex'] > .panel + .panel,
+  .row > .panel + .panel {
     @apply mt-0;
   }
   .panel h2 {

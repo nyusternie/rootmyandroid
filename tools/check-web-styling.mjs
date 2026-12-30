@@ -161,6 +161,132 @@ for (const entry of walk(root)) {
   })
 }
 
+// ── GRID LAW gate (2026-12-30): the .panel + .panel stagger ──────────
+// A .panel that is a direct cell of a grid/flex container must never
+// take the stacked-panel margin — the 2026-12-30 /how-to choice cards
+// staggered: the 2nd .panel sat 1.5rem lower than the first because the
+// global `.panel + .panel { margin-top }` standard had no reset for the
+// new .howto-choices grid. This gate:
+//   1. requires the automatic reset in global.css
+//      ([class*='grid'] / [class*='flex'] > .panel + .panel);
+//   2. scans every .astro template: a grid/flex container holding two or
+//      more direct .panel children must be covered — its class contains
+//      'grid'/'flex' (auto reset) or global.css carries an explicit
+//      .<class> … .panel + .panel reset.
+{
+  const cssPath = join(root, 'styles/global.css')
+  const css = readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  if (/\.panel\s*\+\s*\.panel\s*\{/.test(css)) {
+    const autoGrid = /\[class\*='grid'\]\s*>\s*\.panel\s*\+\s*\.panel/.test(css)
+    const autoFlex = /\[class\*='flex'\]\s*>\s*\.panel\s*\+\s*\.panel/.test(css)
+    if (!autoGrid || !autoFlex) {
+      violations.push(
+        "styles/global.css: GRID LAW — the stacked .panel + .panel margin exists but the automatic grid/flex reset is missing (need [class*='grid'] > .panel + .panel and [class*='flex'] > .panel + .panel)"
+      )
+    }
+    // Container classes declared in global.css (subject of @apply grid/flex
+    // or display: grid/flex) + the explicit reset classes.
+    const containerClasses = new Set()
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const body = m[2]
+      if (!/(@apply[^;]*\b(grid|flex)\b)|(display:\s*(grid|flex))/.test(body)) continue
+      for (const part of m[1].split(',')) {
+        // Only a bare single-class selector (e.g. `.howto-choices { … }`)
+        // declares that class as a container — `.site-header > .container`
+        // is a scoped layout, not the .container class itself.
+        const cm = part.trim().match(/^\.([a-zA-Z][a-zA-Z0-9-]*)$/)
+        if (cm) containerClasses.add(cm[1])
+      }
+    }
+    const resetClasses = new Set()
+    for (const m of css.matchAll(/([^{}]+)\{[^{}]*@apply mt-0[^{}]*\}/g)) {
+      for (const part of m[1].split(',')) {
+        if (!/\.panel\s*\+\s*\.panel/.test(part)) continue
+        for (const c of part.matchAll(/\.([a-zA-Z][a-zA-Z0-9-]*)/g)) resetClasses.add(c[1])
+      }
+    }
+    const isLayout = (cls) =>
+      /(^|\s)(grid|flex)(\s|$)/.test(cls) || /\bgrid-cols-/.test(cls) || cls.split(/\s+/).some((t) => containerClasses.has(t))
+    const covered = (cls) => {
+      // [class*='grid'] / [class*='flex'] match any class attribute that
+      // contains the substring; explicit resets match a class token.
+      if (/grid|flex/.test(cls)) return true
+      return cls.split(/\s+/).some((t) => resetClasses.has(t))
+    }
+    const scanPanels = (src, rel) => {
+      let s = src
+      if (s.startsWith('---')) {
+        const e = s.indexOf('\n---', 3)
+        if (e > 0) s = s.slice(e + 4)
+      }
+      const stack = []
+      let i = 0
+      const n = s.length
+      while (i < n) {
+        const lt = s.indexOf('<', i)
+        if (lt < 0) break
+        if (s.startsWith('<!--', lt)) {
+          const e = s.indexOf('-->', lt)
+          i = e < 0 ? n : e + 3
+          continue
+        }
+        const nx = s[lt + 1]
+        if (!nx) break
+        if (nx === '/') {
+          const gt = s.indexOf('>', lt)
+          if (gt < 0) break
+          const name = s.slice(lt + 2, gt).trim().toLowerCase()
+          while (stack.length && stack[stack.length - 1].name !== name) stack.pop()
+          stack.pop()
+          i = gt + 1
+          continue
+        }
+        if (!/[A-Za-z]/.test(nx)) {
+          i = lt + 1
+          continue
+        }
+        let j = lt + 1
+        let q = null
+        let depth = 0
+        while (j < n) {
+          const c = s[j]
+          if (q) {
+            if (c === q) q = null
+          } else if (c === '"' || c === "'") q = c
+          else if (c === '{') depth++
+          else if (c === '}') depth = Math.max(0, depth - 1)
+          else if (c === '>' && depth === 0) break
+          j++
+        }
+        if (j >= n) break
+        const raw = s.slice(lt + 1, j)
+        const name = (raw.match(/^([A-Za-z][\w-]*)/) || [, ''])[1].toLowerCase()
+        const selfClose = raw.trimEnd().endsWith('/')
+        const cm = raw.match(/\bclass\s*=\s*"([^"]*)"/) || raw.match(/\bclass\s*=\s*'([^']*)'/) || raw.match(/\bclass:list=\{([^}]*)\}/)
+        const cls = cm ? cm[1] || cm[2] || cm[3] || '' : ''
+        if (!selfClose) stack.push({ name, cls, panels: 0 })
+        if (/(^|\s)panel(\s|$)/.test(cls)) {
+          const parent = stack[stack.length - 2]
+          if (parent && isLayout(parent.cls)) {
+            parent.panels++
+            if (parent.panels === 2 && !covered(parent.cls)) {
+              const line = s.slice(0, lt).split('\n').length
+              violations.push(
+                `${rel}:${line}: GRID LAW — a grid/flex container (class="${parent.cls.trim()}") holds sibling .panel cards but is not covered by the .panel + .panel reset (the stacked-panel margin staggers the cards; add its class to the reset selectors in global.css or name it *-grid/*-flex)`
+              )
+            }
+          }
+        }
+        i = j + 1
+      }
+    }
+    for (const entry of walk(root)) {
+      if (!entry.path.endsWith('.astro')) continue
+      scanPanels(readFileSync(entry.path, 'utf8'), relative(process.cwd(), entry.path))
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`check-web-styling: ${violations.length} violation(s) of AGENTS.md rules 7/14:\n`)
   for (const v of violations) console.error(`  ${v}`)
