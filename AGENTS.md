@@ -1372,8 +1372,12 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   flake rerun), sample 9/15 = Disk Cleanup (media `d81782c` —
   /img/why/disk-cleanup.webp, 98,414 B, $0.054262, md5
   9615eec0c3e0c76555076a96b13ab6e6, commit `924bd3f`, Web CI `52691700230`
-  green). The other 6 keep placeholder SVG glyphs until their samples
-  land. The galleryP count says Fifteen ×7
+  green), sample 10/15 = Complete Backups (media `1c91fc5` —
+  /img/why/complete-backups.webp, 49,442 B, $0.054255, md5
+  c83dd90e16ff3c2e21e7687c9f37122b, commit `ff219fb`, Web CI `52771876173`
+  green after the kernels lane's generations fix `1f2a0a4` + one known
+  support.test.ts flake rerun). The other 5 keep placeholder SVG glyphs
+  until their samples land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
