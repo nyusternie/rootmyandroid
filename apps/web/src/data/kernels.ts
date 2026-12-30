@@ -21,6 +21,11 @@ export interface KernelRelease {
   requirements: string // one technical line (release notes carry the detail)
   blurb: string // the per-device card paragraph
   live: boolean
+  experimental?: boolean // EXPERIMENTAL LABEL LAW (owner order 2026-12-30):
+  // true until the kernel is PHYSICALLY TESTED ON-DEVICE by the team —
+  // the /kernels card then shows the amber EXPERIMENTAL chip + the polite
+  // disclaimer (never red, never warnings — rootmyandroid-kernels
+  // docs/RELEASE-LABELS.md). Flip to false/omit the day the proof lands.
 }
 
 export const KERNELS: KernelRelease[] = [

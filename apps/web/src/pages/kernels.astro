@@ -4,8 +4,13 @@
 // release (rootmyandroid-redfin v0.1.0, 2026-12-25); refreshed
 // 2026-12-27 to BOTH device cards at v26.12.27 (redfin + the NEW
 // crosshatch) per the admin handoff
-// docs/HANDOFF-2026-12-27-web-kernels-cards.md (their repo).
-// English-only for now (NOT in LOCALIZED_ROUTES — joins the
+// docs/HANDOFF-2026-12-27-web-kernels-cards.md (their repo);
+// refreshed 2026-12-30 (admin lane now OWNS this page — owner order):
+// the EXPERIMENTAL LABEL LAW rides it (kernels.ts carries the flag;
+// amber chip + the polite disclaimer, never red, never warnings —
+// rootmyandroid-kernels docs/RELEASE-LABELS.md), the hero generalized
+// to the fleet frame, + the volunteer tester panel. English-only for
+// now (NOT in LOCALIZED_ROUTES — joins the
 // localization phases later; the typeof-en parity gate governs when it
 // does). JS-shipping page (the analytics beacon + the support widget
 // ride it — the Gurus CTAs are real, per the handoff §1.3); the KAO
@@ -40,11 +45,12 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
     <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">Kernels · free downloads</p>
     <h1 class="mb-3 max-w-[34rem] text-3xl font-bold">Android abandons kernels. We don't.</h1>
     <p class="muted max-w-[44rem] text-lg">
-      Google shipped the Pixel 5's last kernel in November 2023 — and upstream Linux ended that
-      kernel line in December 2024. Every Pixel 5 still runs a fully-orphaned kernel: no vendor
-      patches, no upstream patches, ever again. We shipped its next one — live today, KernelSU
-      root built in, free to download. This page is where our kernels live: real builds, real
-      hashes, maintained by us.
+      Google shipped the Pixel 5's last kernel in November 2023 and the Pixel 3's in 2022 — and
+      upstream Linux ended both of those kernel lines. Every one of those phones still runs a
+      fully-orphaned kernel: no vendor patches, no upstream patches, ever again. We build their
+      next ones — live today with KernelSU root built in, free to download, with more devices
+      joining the fleet. This page is where our kernels live: real builds, real hashes,
+      maintained by us.
     </p>
   </section>
 
@@ -53,9 +59,26 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
       <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
         <div class="mb-3 flex flex-wrap items-center gap-3">
           <h2 class="m-0">{k.device} ({k.codename}) — {k.version}</h2>
-          <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">LIVE</span>
+          {k.experimental ? (
+            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-warn-ink uppercase">Experimental</span>
+          ) : (
+            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">Live</span>
+          )}
         </div>
         <p class="muted mb-4 m-0">{k.blurb} Free download.</p>
+        {k.experimental && (
+          <div class="panel callout-info mb-4">
+            <p class="callout-kicker m-0">Good to know!</p>
+            <p class="m-0">
+              This kernel is <strong>experimental</strong> — fully built by our pipeline, but not
+              yet verified by our team on this exact device. Your data is never touched: the
+              kernel lives in the boot partition, and the previous kernel always remains
+              available on the other slot. If anything behaves unexpectedly, a power cycle
+              brings you right back. The experimental tag comes off the moment the kernel is
+              verified on real hardware.
+            </p>
+          </div>
+        )}
         <p class="mb-2 m-0 text-sm">
           <strong>Requirements:</strong> {k.requirements}
         </p>
@@ -147,6 +170,17 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
           agent-guided rooting burns zero GURU on an active plan.
         </p>
         <button class="btn" type="button" data-gurus-open>Ask a Resident Guru</button>
+      </div>
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Test the newest builds</h2>
+        <p class="muted mb-4 m-0">
+          New kernels wear the experimental label until they're verified on a real device — and
+          volunteers are how that happens. Testers get the same rescue guarantee as everyone
+          else (a power cycle, back on the previous kernel, data untouched) and work directly
+          with our builders through the Resident Gurus. Holding a phone we haven't proven yet?
+          Tell a Guru which one — that's how the fleet grows.
+        </p>
+        <button class="btn" type="button" data-gurus-open>Volunteer as a tester</button>
       </div>
     </div>
   </section>
