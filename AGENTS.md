@@ -1327,25 +1327,34 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
   labels ×7, each tile linking to its localized /why/<slug>); /why becomes
   the localized "Gallery of Solutions" (the Seven benefits grid extended
-  to 15 cards, each with a 4:3 graphic area that animates on mouseover —
-  the `why-bob` keyframe, `motion-safe:group-hover:animate-why-bob`); the
-  15 /why/<slug> pages ship ×7 (the problem/solution highlight directly
-  under the title, the 3-point panel grid, the art slot + og:image, the
-  cross-link strip of the other 14). The 15 solutions (owner order):
-  AI Harness, De-Googled OS, Custom ROMs, Remove Bloatware, Block Ads
-  Everywhere, App Firewall, Complete Backups, Deep Customization,
-  Maintained Kernels, Tracker Scanner, Privacy Lockdown, Disk Cleanup,
-  Parental Controls, Secure Device Sync, Root Management (the 15th,
-  completing the 3×5 grid). Card art = ONE SAMPLE AT A TIME (owner rule):
-  sample 1/15 = Remove Bloatware (media repo `cc881da` —
-  /img/why/remove-bloatware.webp, 800×600 webp q84, 55,816 B, $0.054187,
-  img2img from guru-hero-v1.png, OCR text-free), wired via the `whyArt`
-  map in apps/web/src/data/why-icons.ts; the other 14 keep placeholder SVG
-  glyphs until their samples land. README: the Products & pricing table
-  lists Rootz LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits
-  `948bb75` + `86def70`; CI `52627155355` + `52634020612` green +
-  deployed. Full record:
-  docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.
+  to 15 cards, each with a 16:9 graphic area — owner order 2026-12-29
+  "the posters, in the cards they should wider", the wider 16:9 rule —
+  that animates on mouseover — the `why-bob` keyframe,
+  `motion-safe:group-hover:animate-why-bob`); the 15 /why/<slug> pages
+  ship ×7 (the problem/solution highlight directly under the title, the
+  3-point panel grid, the art slot + og:image, the cross-link strip of
+  the other 14). The 15 solutions (owner order): AI Harness, De-Googled
+  OS, Custom ROMs, Remove Bloatware, Block Ads Everywhere, App Firewall,
+  Complete Backups, Deep Customization, Maintained Kernels, Tracker
+  Scanner, Privacy Lockdown, Disk Cleanup, Parental Controls, Secure
+  Device Sync, Root Management (the 15th, completing the 3×5 grid).
+  Card art = ONE SAMPLE AT A TIME (owner rule), the 16:9 1280×720 webp
+  q84 derivative (source 2720×1530, no crop; a CHANGED image takes a new
+  filename because the media host is immutable-cached; the wide-roll
+  prompt rule: "wide landscape 16:9 horizontal composition:" — the first
+  AI Harness roll came back portrait): sample 1/15 = Remove Bloatware
+  (media repo `cc881da`, re-derived 16:9 `5bc5d68` —
+  /img/why/remove-bloatware-16x9.webp, 75,314 B, $0.054187) and sample
+  2/15 = AI Harness (media `5bc5d68` — /img/why/ai-harness.webp,
+  90,490 B, $0.05428, the portrait first roll kept as
+  contextual-why-ai-harness-v1-portrait.png), both wired via the `whyArt`
+  map in apps/web/src/data/why-icons.ts; the other 13 keep placeholder
+  SVG glyphs until their samples land. The galleryP count says Fifteen ×7
+  (fixed 25b7e77). README: the Products & pricing table lists Rootz
+  LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
+  `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
+  `52627155355` + `52634020612` + `52646053842` green + deployed. Full
+  record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.
 
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
@@ -1581,7 +1590,7 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
 - **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
-  card art (14 samples left, one at a time on the owner's word; the
+  card art (13 samples left, one at a time on the owner's word; the
   section hero graphic scene brief; the per-page one-sample); the
   fdroid-go.key ARM (the owner's hands — the 3-command recipe in the
   wrapper header; until armed the submission gate refuses everything

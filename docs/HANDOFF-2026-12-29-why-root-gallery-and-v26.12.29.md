@@ -52,9 +52,12 @@ non-root tiers, model family names never in public copy.
   carries `hero-superman.webp` as the hero art placeholder; the custom Modern
   Robot hero graphic awaits its scene brief + one sample.
 - **`/why`** (`Why.astro`): the "Gallery of Solutions" — the Seven benefits
-  grid extended to the 15 cards, each card with a 4:3 graphic area (generated
-  sample when shipped via the `whyArt` map, placeholder glyph otherwise) that
-  animates on mouseover (`why-bob` keyframe, `motion-safe:group-hover:animate-why-bob`);
+  grid extended to the 15 cards, each card with a **16:9 graphic area** (owner
+  order 2026-12-29: "adjust the aspect ratio of the posters, in the cards they
+  should wider" — was 4:3; the card/tile/detail containers all ride
+  `aspect-[16/9]`, generated sample when shipped via the `whyArt` map,
+  placeholder glyph otherwise) that animates on mouseover (`why-bob` keyframe,
+  `motion-safe:group-hover:animate-why-bob`);
   localized ×7 (`LOCALIZED_ROUTES` gains `/why` + the 15 slugs; hreflang
   alternates verified live).
 - **The 15 `/why/<slug>` pages** (`WhySolution.astro` + route wrappers ×7):
@@ -78,10 +81,28 @@ non-root tiers, model family names never in public copy.
   md5 `9781294afb13402f6e660ab38f86125f`), manifest images ledger updated
   (count 128), media repo commit `cc881da`, deployed + zone-purged,
   live-verified (200, CORS `*`, immutable, md5 match).
+- **The 16:9 wider rule (owner order 2026-12-29):** the posters go wider —
+  the card/tile/detail containers are `aspect-[16/9]`, the derivative is
+  **1280×720 webp q84** (source 2720×1530, resize only, no crop), and a
+  CHANGED image takes a NEW filename (the media `_headers` is immutable —
+  the Remove Bloatware 16:9 swap lives at
+  `/img/why/remove-bloatware-16x9.webp`, 75,314 B, md5
+  `e6a27b7b8adbea9ba76524eda53b72a1`, media commit `5bc5d68`). The
+  4:3 800×600 derivative is retired.
+- **Sample 2/15 — AI Harness** (2026-12-30): source
+  `contextual-why-ai-harness-v1.png` 2720×1530 ($0.05428; the first roll
+  came back portrait 1752×2336 — kept as
+  `contextual-why-ai-harness-v1-portrait.png`; the re-roll with "wide
+  landscape 16:9 horizontal composition:" at the scene start returned
+  16:9) → `public/img/why/ai-harness.webp` 1280×720, 90,490 B, md5
+  `4df4f3219444b93e20a3e2e022831273`, media commit `5bc5d68`, deployed +
+  purge_everything'd (the by-URL purge left a stale HTML HIT on the new
+  image — the documented `purge_everything: true` recovery), live-verified.
 - Wired in the monorepo via `apps/web/src/data/why-icons.ts`:
-  `whyArt['remove-bloatware'] = 'https://media.rootmyandroid.com/img/why/remove-bloatware.webp'`.
-  The other 14 slugs keep placeholder SVG glyphs (`whyIcons`) until their
-  samples land — **the next sample fires only on the owner's explicit word**.
+  `whyArt['remove-bloatware'] = '…/img/why/remove-bloatware-16x9.webp'` +
+  `whyArt['ai-harness'] = '…/img/why/ai-harness.webp'`. The other 13 slugs
+  keep placeholder SVG glyphs (`whyIcons`) until their samples land —
+  **the next sample fires only on the owner's explicit word**.
 
 ### 1.4 Commits + CI
 
@@ -191,10 +212,11 @@ Improved:
 
 ## 3. Open follow-ups
 
-- **Why Root? card art**: 14 more samples, one at a time, owner's word per
-  sample (`gen-contextual.sh why-<slug> "<scene>"` → 4:3 800×600 webp q84 →
-  `public/img/why/<slug>.webp` → manifest + deploy + purge → add the slug to
-  `whyArt` in `apps/web/src/data/why-icons.ts`).
+- **Why Root? card art**: 13 more samples, one at a time, owner's word per
+  sample (`gen-contextual.sh why-<slug> "<wide landscape 16:9 horizontal
+  composition: …>"` → 16:9 1280×720 webp q84 → `public/img/why/<slug>.webp`
+  → manifest + deploy + purge → add the slug to `whyArt` in
+  `apps/web/src/data/why-icons.ts`).
 - **Why Root? hero graphic**: the custom Modern Robot hero scene for the
   section (scene brief pending; current art placeholder
   `hero-superman.webp`).
