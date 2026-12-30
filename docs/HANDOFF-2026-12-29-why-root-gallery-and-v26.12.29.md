@@ -116,6 +116,89 @@ non-root tiers, model family names never in public copy.
 
 ---
 
+### 1.5 The 16:9 wider posters + sample 2/15 (2026-12-30)
+
+- Owner order: "adjust the aspect ratio of the posters, in the cards they
+  should wider" — the card/tile/detail art containers went `aspect-[4/3]`
+  → **`aspect-[16/9]`** (img hints 1280×720); the derivative is **1280×720
+  webp q84** (source 2720×1530, resize only, no crop); a CHANGED image
+  takes a NEW filename (the media `_headers` is immutable): Remove
+  Bloatware re-derived 16:9 → `/img/why/remove-bloatware-16x9.webp`
+  (75,314 B, md5 `e6a27b7b8adbea9ba76524eda53b72a1`, media `5bc5d68`).
+- **Sample 2/15 — AI Harness** (owner: "show me the next poster"):
+  `contextual-why-ai-harness-v1.png` 2720×1530 ($0.05428; the first roll
+  came back portrait 1752×2336 — kept as `-v1-portrait.png`; the re-roll
+  with "wide landscape 16:9 horizontal composition:" at the scene start
+  returned 16:9) → `/img/why/ai-harness.webp` 1280×720, 90,490 B, md5
+  `4df4f3219444b93e20a3e2e022831273`, media `5bc5d68`, wired via `whyArt`.
+  The by-URL purge left a stale HTML HIT on the new image — the documented
+  `purge_everything: true` recovery cleared it. Web commit `4bc9b12`
+  (first push run `52650254150` was cancelled by the workflow concurrency
+  when the kernels lane re-ran its run on master; re-dispatched Web CI
+  `52651333024` green + deployed).
+
+### 1.6 The why-root.webp replacement (2026-12-30)
+
+- Owner order: "WHY DO WE STILL HAVE THIS
+  https://media.rootmyandroid.com/img/why-root.webp??? CAN WE PLEASE
+  CHANGE THIS IMMEDIATELY!!!"
+- New Modern Robot 16:9 hero: scene "wide landscape 16:9 horizontal
+  composition: the modern green robot standing triumphantly on a giant
+  glowing Android smartphone, holding a bright golden key high overhead,
+  while a ring of heavy padlocks bursts open around him and dozens of
+  glowing app tiles and bright sparks rise into the air — unlocking the
+  phone's full potential" → source `contextual-why-root-hero-v1.png`
+  2720×1530 ($0.054237, OCR text-free) → `public/img/why-root-hero.webp`
+  1280×720, 88,274 B, md5 `aaeb8f72196a543e564da89d02778ea5`, media
+  `088e030`; the old `/img/why-root.webp` retired from the media repo.
+- Swapped on the /why hero (`Why.astro`) + the landing "Why root?"
+  section (`Home.astro`), width/height hints 1280×720; the alt texts ×7
+  updated (`why.heroAlt` + `home.whyImgAlt`).
+
+### 1.7 The CONCIERGE rail wordmark (2026-12-30)
+
+- Owner order: "REMOVE 'RMA' AND JUST LEAVE 'CONCIERGE' ON THE NAVBAR BUT
+  MAKE THE FONT EXTRA BOLD AND LARGER — MAYBE GIVE IT A PULSE — IT NEEDS
+  TO DRAW ATTENTION".
+- `support.ts`: the `'RMA '` prefix is gone — just `Concierge` (wrapped in
+  `.support-rail-brand-word`); `.support-rail-brand` now rides the
+  Orbitron display face, `text-[0.95rem]` (mobile 0.62rem), font-black,
+  with the new `--animate-concierge-pulse` keyframes (2.2s ease-in-out,
+  opacity 1→0.6 + scale 1→1.07; `motion-reduce:animate-none`).
+
+### 1.8 The cyberpunk header + Orbitron wordmark (2026-12-30)
+
+- Owner orders: "I HATE THE 'ROOT MY ANDROID' FONT USED IN THE HEADER AND
+  FOOTER — CHANGE IT TO SOMETHING 'INTERESTING' AND CYBERPUNK" + "MATCH
+  THE HEADER BUTTONS AND OBJECT WITH THE CYBERPUNK THEME. EVERYTHING
+  REALLY NEEDS TO BE 100% CONSISTENT".
+- **Orbitron** (SIL OFL, variable 400-900, latin subset) self-hosted at
+  `apps/web/public/fonts/orbitron-latin-var.woff2` (11,800 B), `@font-face`
+  + `--font-display` token in `global.css`, preloaded in `Base.astro`.
+  Applied to `.site-brand-name` (1.8rem at ≥1024px), `.footer-brand-name`
+  (clamp(1.3rem,2vw,1.75rem)) and the CONCIERGE rail wordmark.
+- **The header console**: `.site-header` re-binds the M3 dark token ladder
+  locally (the footer's console recipe, both themes) + the `--cyber-*`
+  trio; `.site-header > .container` gets the 2077 neon bottom hairline
+  (yellow → cyan → green), scanlines, corner glows and a translucent deep
+  console background.
+- **Nav buttons**: `.site-header .nav > label.btn` / `a.btn` = HUD chips
+  (mono uppercase, clipped corners, cyan hairline border, dim → ink hover);
+  `a.btn-primary` = the angular yellow 2077 CTA (clipped corners, dark
+  ink, yellow drop-shadow glow).
+- **ThemeToggle / LangSwitcher** (shared header + footer components) take
+  the same HUD chip look via the new `.theme-toggle` / `.lang-switch` /
+  `.lang-menu` component classes.
+- **Megamenu**: `.site-mega` gets the footer's neon top hairline +
+  scanlines; `.mega-h` = mono uppercase yellow with a cyan `// ` prefix
+  (the footer column-header twin); `.mega-row` = footer-link look with a
+  cyan left bar + cyan icon on hover.
+- Commit `1e97ae0`; Web CI `52653473767` green + deployed; live-verified
+  (Orbitron woff2 200 + preload; `.site-brand-name` font-family
+  var(--font-display); `.site-header` token rebind; `.theme-toggle` /
+  `.lang-switch` / `.mega-h` rules; support JS carries `Concierge` and no
+  `RMA `; /why references `/img/why-root-hero.webp`).
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots

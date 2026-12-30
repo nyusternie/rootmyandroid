@@ -1356,6 +1356,38 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `52627155355` + `52634020612` + `52646053842` green + deployed. Full
   record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.
 
+- **THE CYBERPUNK CONSISTENCY WAVE (2026-12-30, all live — commit
+  `1e97ae0`, Web CI `52653473767` green + deployed):** (1) THE
+  WHY-ROOT.WEBP REPLACEMENT (owner order: "WHY DO WE STILL HAVE THIS
+  https://media.rootmyandroid.com/img/why-root.webp??? CAN WE PLEASE
+  CHANGE THIS IMMEDIATELY!!!"): the new Modern Robot 16:9 hero
+  /img/why-root-hero.webp (media `088e030` — 1280×720 webp q84, 88,274 B,
+  $0.054237) replaces the old SU firewall-shield illustration on the
+  /why hero + the landing "Why root?" section; the old file retired; the
+  alt texts ×7 updated (why.heroAlt + home.whyImgAlt). (2) THE CONCIERGE
+  RAIL WORDMARK (owner order: "REMOVE 'RMA' AND JUST LEAVE 'CONCIERGE' ON
+  THE NAVBAR BUT MAKE THE FONT EXTRA BOLD AND LARGER — MAYBE GIVE IT A
+  PULSE"): 'RMA' removed; just Concierge in the Orbitron display face,
+  0.95rem desktop / 0.62rem mobile, font-black, with the new
+  `concierge-pulse` animation (motion-reduce off). (3) THE CYBERPUNK
+  WORDMARK FONT (owner order: "I HATE THE 'ROOT MY ANDROID' FONT USED IN
+  THE HEADER AND FOOTER — CHANGE IT TO SOMETHING 'INTERESTING' AND
+  CYBERPUNK"): self-hosted Orbitron (variable 400-900 latin,
+  /fonts/orbitron-latin-var.woff2 11,800 B, preloaded, `--font-display`
+  token) on .site-brand-name (1.8rem at ≥1024px) + .footer-brand-name
+  (clamp(1.3rem,2vw,1.75rem)) + the CONCIERGE rail wordmark. (4) THE
+  HEADER CYBERPUNK CONSOLE (owner order: "MATCH THE HEADER BUTTONS AND
+  OBJECT WITH THE CYBERPUNK THEME. EVERYTHING REALLY NEEDS TO BE 100%
+  CONSISTENT"): .site-header re-binds the M3 dark token ladder locally
+  (same console as the footer, both themes), the bar gets the 2077 neon
+  bottom hairline + scanlines + corner glows, the nav buttons become HUD
+  chips (mono uppercase, clipped corners, cyan hairline) with the angular
+  yellow Scan CTA, ThemeToggle + LangSwitcher become the shared
+  `.theme-toggle`/`.lang-switch`/`.lang-menu` HUD chips, and the megamenu
+  panel matches the footer (neon hairline, scanlines, yellow `// ` mono
+  headers, cyan-accent rows). Full record:
+  docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md §1.5-1.8.
+
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
   the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp
