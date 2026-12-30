@@ -39,6 +39,17 @@ const why: typeof en = {
       points: ['不含 Google 服务的社区系统', 'GrapheneOS 与 LineageOS 版本', '在 ROM 目录中为你的设备查找'],
     },
     {
+      slug: 'parental-controls',
+      title: '家长管控',
+      problem: '照看孩子的手机，不应该意味着监视一切。',
+      solution: 'Guardian Angel 是隐私优先的家长设备管理——客户端加密，提供 LITE 与 PRO 套餐。',
+      blurb:
+        'Guardian Angel 是面向家庭的家长设备管理——使用统计、广告拦截以及消息/通话记录监控，客户端加密。',
+      body:
+        '在你孩子的设备上安装并配置 Guardian Angel；它会向你的私人账户回报。LITE（$5.00 / 30 天，2 台设备）和 PRO（$30.00 / 365 天，5 台设备）增加消息、应用、通话记录和媒体可见性。',
+      points: ['客户端加密', 'LITE 覆盖 2 台设备，PRO 覆盖 5 台', 'AI 活动摘要正在开发中'],
+    },
+    {
       slug: 'custom-roms',
       title: '自定义 ROM',
       problem: '厂商在硬件仍然完好的时候就停止推送更新。',
@@ -59,6 +70,17 @@ const why: typeof en = {
       body:
         '那些你从未要求的预装应用会占用存储空间和后台资源。Root 权限让你彻底卸载它们，而不是把它们藏起来——我们的应用管理器会列出每个应用及其真实大小，让你看清哪些值得移除。',
       points: ['彻底卸载预装应用，而不是停用', '回收存储空间与后台资源', '在应用管理器中查看应用真实大小'],
+    },
+    {
+      slug: 'maintained-kernels',
+      title: '持续维护的内核',
+      problem: '生命周期结束的手机两次失去安全修复：先是厂商放弃，然后上游内核分支也停止维护。',
+      solution: '我们亲自构建并发布持续维护的内核——内置 KernelSU root、品牌开机动画、免费下载和真实哈希值。',
+      blurb:
+        '生命周期结束的手机两次失去安全修复：先是厂商放弃，然后上游内核分支也停止维护。Root 打开了通往持续维护的自定义内核之路。',
+      body:
+        'Pixel 5 的最后一个内核发布于 2023 年 11 月，Linux 4.19 的最后一个补丁于 2024 年 12 月发布。我们亲自构建并发布持续维护的内核——内置 KernelSU root、品牌开机动画、免费下载和真实哈希值。',
+      points: ['为被遗弃手机提供持续维护的内核', '内置 KernelSU root', '免费下载，提供真实哈希值'],
     },
     {
       slug: 'block-ads-everywhere',
@@ -105,17 +127,6 @@ const why: typeof en = {
       points: ['系统级主题', '自定义内核与自动化', '由 Magisk、KernelSU 或 APatch 管理 root'],
     },
     {
-      slug: 'maintained-kernels',
-      title: '持续维护的内核',
-      problem: '生命周期结束的手机两次失去安全修复：先是厂商放弃，然后上游内核分支也停止维护。',
-      solution: '我们亲自构建并发布持续维护的内核——内置 KernelSU root、品牌开机动画、免费下载和真实哈希值。',
-      blurb:
-        '生命周期结束的手机两次失去安全修复：先是厂商放弃，然后上游内核分支也停止维护。Root 打开了通往持续维护的自定义内核之路。',
-      body:
-        'Pixel 5 的最后一个内核发布于 2023 年 11 月，Linux 4.19 的最后一个补丁于 2024 年 12 月发布。我们亲自构建并发布持续维护的内核——内置 KernelSU root、品牌开机动画、免费下载和真实哈希值。',
-      points: ['为被遗弃手机提供持续维护的内核', '内置 KernelSU root', '免费下载，提供真实哈希值'],
-    },
-    {
       slug: 'tracker-scanner',
       title: '追踪器扫描器',
       problem: '在决定保留一个应用之前，你无法知道它带了哪些追踪器。',
@@ -145,17 +156,6 @@ const why: typeof en = {
       body:
         '磁盘清理通过清除缓存来释放空间，严格停留在缓存/数据分界的缓存一侧。你的应用数据绝不会被触碰——绝不使用 pm clear。',
       points: ['从缓存释放空间', '绝不清理应用数据', '内置于主应用'],
-    },
-    {
-      slug: 'parental-controls',
-      title: '家长管控',
-      problem: '照看孩子的手机，不应该意味着监视一切。',
-      solution: 'Guardian Angel 是隐私优先的家长设备管理——客户端加密，提供 LITE 与 PRO 套餐。',
-      blurb:
-        'Guardian Angel 是面向家庭的家长设备管理——使用统计、广告拦截以及消息/通话记录监控，客户端加密。',
-      body:
-        '在你孩子的设备上安装并配置 Guardian Angel；它会向你的私人账户回报。LITE（$5.00 / 30 天，2 台设备）和 PRO（$30.00 / 365 天，5 台设备）增加消息、应用、通话记录和媒体可见性。',
-      points: ['客户端加密', 'LITE 覆盖 2 台设备，PRO 覆盖 5 台', 'AI 活动摘要正在开发中'],
     },
     {
       slug: 'secure-device-sync',

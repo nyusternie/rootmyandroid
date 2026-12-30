@@ -53,6 +53,21 @@ const why = {
       ],
     },
     {
+      slug: 'parental-controls',
+      title: 'Parental Controls',
+      problem: "Watching over a child's phone should not mean watching everything.",
+      solution: 'Guardian Angel is privacy-first parental device management — client-side encrypted, with LITE and PRO tiers.',
+      blurb:
+        'Guardian Angel is parental device management for your family — usage stats, ad blocking, and message/call-log monitoring, client-side encrypted.',
+      body:
+        "Install and configure Guardian Angel on your child's device; it reports back to your private account. LITE ($5.00 / 30 days, 2 devices) and PRO ($30.00 / 365 days, 5 devices) add message, app, call-log, and media visibility.",
+      points: [
+        'Client-side encrypted',
+        'LITE covers 2 devices, PRO covers 5',
+        'AI activity summaries in development',
+      ],
+    },
+    {
       slug: 'custom-roms',
       title: 'Custom ROMs',
       problem: 'Manufacturers stop shipping updates while the hardware is still fine.',
@@ -80,6 +95,21 @@ const why = {
         'Uninstall pre-installed apps instead of disabling them',
         'Reclaim storage and background capacity',
         'See real app sizes in App Manager',
+      ],
+    },
+    {
+      slug: 'maintained-kernels',
+      title: 'Maintained Kernels',
+      problem: 'End-of-life phones stop getting security fixes twice: the vendor quits first, then the upstream kernel line dies too.',
+      solution: 'We build and ship maintained kernels ourselves — KernelSU root built in, branded boot animation, free downloads, real hashes.',
+      blurb:
+        'End-of-life phones stop getting security fixes twice: the vendor quits first, then the upstream kernel line dies too. Rooting opens the path to a maintained custom kernel.',
+      body:
+        "The Pixel 5's last kernel shipped in November 2023, and Linux 4.19's final patch landed December 2024. We build and ship maintained kernels ourselves — with KernelSU root built in, a branded boot animation, free downloads, and real hashes.",
+      points: [
+        'Maintained kernels for orphaned phones',
+        'KernelSU root built in',
+        'Free downloads with real hashes',
       ],
     },
     {
@@ -143,21 +173,6 @@ const why = {
       ],
     },
     {
-      slug: 'maintained-kernels',
-      title: 'Maintained Kernels',
-      problem: 'End-of-life phones stop getting security fixes twice: the vendor quits first, then the upstream kernel line dies too.',
-      solution: 'We build and ship maintained kernels ourselves — KernelSU root built in, branded boot animation, free downloads, real hashes.',
-      blurb:
-        'End-of-life phones stop getting security fixes twice: the vendor quits first, then the upstream kernel line dies too. Rooting opens the path to a maintained custom kernel.',
-      body:
-        "The Pixel 5's last kernel shipped in November 2023, and Linux 4.19's final patch landed December 2024. We build and ship maintained kernels ourselves — with KernelSU root built in, a branded boot animation, free downloads, and real hashes.",
-      points: [
-        'Maintained kernels for orphaned phones',
-        'KernelSU root built in',
-        'Free downloads with real hashes',
-      ],
-    },
-    {
       slug: 'tracker-scanner',
       title: 'Tracker Scanner',
       problem: 'You cannot see which trackers an app carries before you decide to keep it.',
@@ -200,21 +215,6 @@ const why = {
         'Frees space from caches',
         'Never clears app data',
         'Built into the main app',
-      ],
-    },
-    {
-      slug: 'parental-controls',
-      title: 'Parental Controls',
-      problem: "Watching over a child's phone should not mean watching everything.",
-      solution: 'Guardian Angel is privacy-first parental device management — client-side encrypted, with LITE and PRO tiers.',
-      blurb:
-        'Guardian Angel is parental device management for your family — usage stats, ad blocking, and message/call-log monitoring, client-side encrypted.',
-      body:
-        "Install and configure Guardian Angel on your child's device; it reports back to your private account. LITE ($5.00 / 30 days, 2 devices) and PRO ($30.00 / 365 days, 5 devices) add message, app, call-log, and media visibility.",
-      points: [
-        'Client-side encrypted',
-        'LITE covers 2 devices, PRO covers 5',
-        'AI activity summaries in development',
       ],
     },
     {

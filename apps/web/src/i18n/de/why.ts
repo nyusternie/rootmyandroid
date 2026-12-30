@@ -49,6 +49,21 @@ const why: typeof en = {
       ],
     },
     {
+      slug: 'parental-controls',
+      title: 'Elternkontrolle',
+      problem: 'Auf das Telefon eines Kindes aufzupassen sollte nicht heißen, alles zu sehen.',
+      solution: 'Guardian Angel ist datenschutzorientierte elterliche Geräteverwaltung — clientseitig verschlüsselt, mit LITE- und PRO-Tarifen.',
+      blurb:
+        'Guardian Angel ist elterliche Geräteverwaltung für deine Familie — Nutzungsstatistiken, Werbeblocken und Nachrichten-/Anruflisten-Überwachung, clientseitig verschlüsselt.',
+      body:
+        'Installiere und konfiguriere Guardian Angel auf dem Gerät deines Kindes; es meldet an dein privates Konto. LITE ($5.00 / 30 Tage, 2 Geräte) und PRO ($30.00 / 365 Tage, 5 Geräte) ergänzen Nachrichten-, App-, Anruflisten- und Medien-Sichtbarkeit.',
+      points: [
+        'Clientseitig verschlüsselt',
+        'LITE deckt 2 Geräte ab, PRO 5',
+        'KI-Aktivitätszusammenfassungen in Entwicklung',
+      ],
+    },
+    {
       slug: 'custom-roms',
       title: 'Custom-ROMs',
       problem: 'Hersteller stellen Updates ein, während die Hardware noch völlig in Ordnung ist.',
@@ -76,6 +91,21 @@ const why: typeof en = {
         'Vorinstallierte Apps deinstallieren statt deaktivieren',
         'Speicher und Hintergrundressourcen zurückgewinnen',
         'Echte App-Größen im App-Manager sehen',
+      ],
+    },
+    {
+      slug: 'maintained-kernels',
+      title: 'Gepflegte Kernel',
+      problem: 'End-of-Life-Telefone verlieren Sicherheitsfixes zweimal: erst der Hersteller, dann die Kernel-Linie.',
+      solution: 'Wir bauen und liefern gepflegte Kernel — KernelSU-Root eingebaut, gebrandete Boot-Animation, kostenlose Downloads und echte Hashes.',
+      blurb:
+        'End-of-Life-Telefone verlieren Sicherheitsfixes zweimal: Erst gibt der Hersteller auf, dann stirbt auch die Upstream-Kernel-Linie. Rooten öffnet den Weg zu einem gepflegten Custom-Kernel.',
+      body:
+        'Der letzte Kernel des Pixel 5 erschien im November 2023, und der finale Patch von Linux 4.19 kam im Dezember 2024. Wir bauen und liefern gepflegte Kernel selbst — mit eingebautem KernelSU-Root, gebrandeter Boot-Animation, kostenlosen Downloads und echten Hashes.',
+      points: [
+        'Gepflegte Kernel für verwaiste Telefone',
+        'KernelSU-Root eingebaut',
+        'Kostenlose Downloads mit echten Hashes',
       ],
     },
     {
@@ -139,21 +169,6 @@ const why: typeof en = {
       ],
     },
     {
-      slug: 'maintained-kernels',
-      title: 'Gepflegte Kernel',
-      problem: 'End-of-Life-Telefone verlieren Sicherheitsfixes zweimal: erst der Hersteller, dann die Kernel-Linie.',
-      solution: 'Wir bauen und liefern gepflegte Kernel — KernelSU-Root eingebaut, gebrandete Boot-Animation, kostenlose Downloads und echte Hashes.',
-      blurb:
-        'End-of-Life-Telefone verlieren Sicherheitsfixes zweimal: Erst gibt der Hersteller auf, dann stirbt auch die Upstream-Kernel-Linie. Rooten öffnet den Weg zu einem gepflegten Custom-Kernel.',
-      body:
-        'Der letzte Kernel des Pixel 5 erschien im November 2023, und der finale Patch von Linux 4.19 kam im Dezember 2024. Wir bauen und liefern gepflegte Kernel selbst — mit eingebautem KernelSU-Root, gebrandeter Boot-Animation, kostenlosen Downloads und echten Hashes.',
-      points: [
-        'Gepflegte Kernel für verwaiste Telefone',
-        'KernelSU-Root eingebaut',
-        'Kostenlose Downloads mit echten Hashes',
-      ],
-    },
-    {
       slug: 'tracker-scanner',
       title: 'Tracker-Scanner',
       problem: 'Du siehst nicht, welche Tracker eine App trägt, bevor du entscheidest, sie zu behalten.',
@@ -196,21 +211,6 @@ const why: typeof en = {
         'Schafft Platz aus Caches',
         'Löscht niemals App-Daten',
         'Eingebaut in die Haupt-App',
-      ],
-    },
-    {
-      slug: 'parental-controls',
-      title: 'Elternkontrolle',
-      problem: 'Auf das Telefon eines Kindes aufzupassen sollte nicht heißen, alles zu sehen.',
-      solution: 'Guardian Angel ist datenschutzorientierte elterliche Geräteverwaltung — clientseitig verschlüsselt, mit LITE- und PRO-Tarifen.',
-      blurb:
-        'Guardian Angel ist elterliche Geräteverwaltung für deine Familie — Nutzungsstatistiken, Werbeblocken und Nachrichten-/Anruflisten-Überwachung, clientseitig verschlüsselt.',
-      body:
-        'Installiere und konfiguriere Guardian Angel auf dem Gerät deines Kindes; es meldet an dein privates Konto. LITE ($5.00 / 30 Tage, 2 Geräte) und PRO ($30.00 / 365 Tage, 5 Geräte) ergänzen Nachrichten-, App-, Anruflisten- und Medien-Sichtbarkeit.',
-      points: [
-        'Clientseitig verschlüsselt',
-        'LITE deckt 2 Geräte ab, PRO 5',
-        'KI-Aktivitätszusammenfassungen in Entwicklung',
       ],
     },
     {

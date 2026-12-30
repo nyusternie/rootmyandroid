@@ -49,6 +49,21 @@ const why: typeof en = {
       ],
     },
     {
+      slug: 'parental-controls',
+      title: 'Control Parental',
+      problem: 'Cuidar del teléfono de un hijo no debería significar verlo todo.',
+      solution: 'Guardian Angel es gestión parental de dispositivos con la privacidad primero — cifrado en el cliente, niveles LITE y PRO.',
+      blurb:
+        'Guardian Angel es gestión parental de dispositivos para tu familia — estadísticas de uso, bloqueo de anuncios y monitoreo de mensajes/registro de llamadas, cifrado en el cliente.',
+      body:
+        'Instala y configura Guardian Angel en el dispositivo de tu hijo; reporta a tu cuenta privada. LITE ($5.00 / 30 días, 2 dispositivos) y PRO ($30.00 / 365 días, 5 dispositivos) añaden visibilidad de mensajes, apps, registro de llamadas y medios.',
+      points: [
+        'Cifrado en el cliente',
+        'LITE cubre 2 dispositivos, PRO cubre 5',
+        'Resúmenes de actividad con IA en desarrollo',
+      ],
+    },
+    {
       slug: 'custom-roms',
       title: 'ROMs Personalizadas',
       problem: 'Los fabricantes dejan de enviar actualizaciones mientras el hardware sigue perfecto.',
@@ -76,6 +91,21 @@ const why: typeof en = {
         'Desinstala apps preinstaladas en vez de desactivarlas',
         'Recupera almacenamiento y recursos en segundo plano',
         'Mira tamaños reales de apps en el Gestor de apps',
+      ],
+    },
+    {
+      slug: 'maintained-kernels',
+      title: 'Kernels Mantenidos',
+      problem: 'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero el fabricante, luego la línea del kernel.',
+      solution: 'Construimos y publicamos kernels mantenidos — root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
+      blurb:
+        'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero se rinde el fabricante y luego muere la línea del kernel. Rootear abre el camino a un kernel personalizado mantenido.',
+      body:
+        'El último kernel del Pixel 5 salió en noviembre de 2023 y el parche final de Linux 4.19 llegó en diciembre de 2024. Nosotros construimos y publicamos kernels mantenidos — con root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
+      points: [
+        'Kernels mantenidos para teléfonos huérfanos',
+        'Root de KernelSU integrado',
+        'Descargas gratuitas con hashes reales',
       ],
     },
     {
@@ -139,21 +169,6 @@ const why: typeof en = {
       ],
     },
     {
-      slug: 'maintained-kernels',
-      title: 'Kernels Mantenidos',
-      problem: 'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero el fabricante, luego la línea del kernel.',
-      solution: 'Construimos y publicamos kernels mantenidos — root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
-      blurb:
-        'Los teléfonos al final de su vida pierden las correcciones de seguridad dos veces: primero se rinde el fabricante y luego muere la línea del kernel. Rootear abre el camino a un kernel personalizado mantenido.',
-      body:
-        'El último kernel del Pixel 5 salió en noviembre de 2023 y el parche final de Linux 4.19 llegó en diciembre de 2024. Nosotros construimos y publicamos kernels mantenidos — con root de KernelSU integrado, animación de arranque de marca, descargas gratuitas y hashes reales.',
-      points: [
-        'Kernels mantenidos para teléfonos huérfanos',
-        'Root de KernelSU integrado',
-        'Descargas gratuitas con hashes reales',
-      ],
-    },
-    {
       slug: 'tracker-scanner',
       title: 'Escáner de Rastreadores',
       problem: 'No puedes ver qué rastreadores lleva una app antes de decidir conservarla.',
@@ -196,21 +211,6 @@ const why: typeof en = {
         'Libera espacio de las cachés',
         'Nunca borra datos de apps',
         'Integrado en la app principal',
-      ],
-    },
-    {
-      slug: 'parental-controls',
-      title: 'Control Parental',
-      problem: 'Cuidar del teléfono de un hijo no debería significar verlo todo.',
-      solution: 'Guardian Angel es gestión parental de dispositivos con la privacidad primero — cifrado en el cliente, niveles LITE y PRO.',
-      blurb:
-        'Guardian Angel es gestión parental de dispositivos para tu familia — estadísticas de uso, bloqueo de anuncios y monitoreo de mensajes/registro de llamadas, cifrado en el cliente.',
-      body:
-        'Instala y configura Guardian Angel en el dispositivo de tu hijo; reporta a tu cuenta privada. LITE ($5.00 / 30 días, 2 dispositivos) y PRO ($30.00 / 365 días, 5 dispositivos) añaden visibilidad de mensajes, apps, registro de llamadas y medios.',
-      points: [
-        'Cifrado en el cliente',
-        'LITE cubre 2 dispositivos, PRO cubre 5',
-        'Resúmenes de actividad con IA en desarrollo',
       ],
     },
     {
