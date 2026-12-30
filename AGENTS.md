@@ -1501,6 +1501,13 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `whyArt`). Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
   §1.11.
 
+- **THE /generations ORDER REVERSAL (2026-12-30, live — commit `eb0ca20`,
+  Web CI `52802593534` green + deployed):** owner order "reverse the order
+  from latest to oldest on BOTH the Android versions and the Pixel
+  devices" — GENERATIONS now runs Android 17 → Android 11 and FLEET_WALKS
+  now runs Pixel 7 (panther) → Pixel 6a (bluejay) → Pixel 5 (redfin) →
+  Pixel 3 (crosshatch); live-verified on /generations.
+
 - **THE /how-to COPY + CARD-HEIGHT FIXES + OG POSTER REFRESH (2026-12-30,
   live — commit `593af96`, Web CI `52801243312` green + deployed; media
   `0163e43`):** owner orders: "/how-to" page title → "How-to Root
