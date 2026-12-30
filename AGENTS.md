@@ -1351,8 +1351,11 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   (media `d71f98e` — /img/why/de-googled-os.webp, 49,854 B, $0.054295,
   md5 2226f5f3b9e5df9190d7e7f10ba7c87d), all three wired via the `whyArt`
   map in apps/web/src/data/why-icons.ts (sample 3 commit `c1755eb`, Web CI
-  `52668141958` green); the other 12 keep placeholder SVG glyphs until
-  their samples land. The galleryP count says Fifteen ×7
+  `52668141958` green), sample 4/15 = Custom ROMs (media `8897ac8` —
+  /img/why/custom-roms.webp, 73,506 B, $0.054279, md5
+  ada217c05de89cf85d810504e2912722, commit `5fc80ef`, Web CI `52669713885`
+  green); the other 11 keep placeholder SVG glyphs until their samples
+  land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
