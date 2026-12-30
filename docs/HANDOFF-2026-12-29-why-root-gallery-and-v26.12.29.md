@@ -503,7 +503,9 @@ non-root tiers, model family names never in public copy.
 - Owner order: "reverse the order from latest to oldest on BOTH the Android
   versions and the Pixel devices".
 - `apps/web/src/data/android-generations.ts`: GENERATIONS now runs
-  **Android 17 → Android 11** (latest first); FLEET_WALKS now runs
+  **Android 17 → Android 10** (latest first; the kernels lane's `2ccbba9`
+  added the Android 10 foundation row after Android 11, the order
+  respected); FLEET_WALKS now runs
   **Pixel 7 (panther) → Pixel 6a (bluejay) → Pixel 5 (redfin) → Pixel 3
   (crosshatch)** (newest device first).
 - Commit `eb0ca20`, CI `52802593534` green + deployed; live-verified on
