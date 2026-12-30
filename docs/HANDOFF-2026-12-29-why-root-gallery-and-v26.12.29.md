@@ -16,26 +16,30 @@ custom graphic per card, animated on mouseover; one generated sample at a
 time; the problem/solution highlight directly under each page title; 15
 solutions to complete the 3×5 grid.
 
-### 1.1 The 15 solutions (owner-ruled order)
+### 1.1 The 15 solutions (owner-ruled order — after the 2026-12-30 reorders)
 
 1. AI Harness — `/why/ai-harness`
 2. De-Googled OS — `/why/de-googled-os`
-3. Custom ROMs — `/why/custom-roms`
-4. Remove Bloatware — `/why/remove-bloatware`
-5. Block Ads Everywhere — `/why/block-ads-everywhere`
-6. App Firewall — `/why/app-firewall`
-7. Complete Backups — `/why/complete-backups`
-8. Deep Customization — `/why/deep-customization`
-9. Maintained Kernels — `/why/maintained-kernels`
-10. Tracker Scanner — `/why/tracker-scanner`
-11. Privacy Lockdown — `/why/privacy-lockdown`
-12. Disk Cleanup — `/why/disk-cleanup`
-13. Parental Controls — `/why/parental-controls`
+3. **Parental Controls** — `/why/parental-controls` (moved to #3, owner order 2026-12-30)
+4. Custom ROMs — `/why/custom-roms`
+5. Remove Bloatware — `/why/remove-bloatware`
+6. **Maintained Kernels** — `/why/maintained-kernels` (moved to #6, owner order 2026-12-30)
+7. Block Ads Everywhere — `/why/block-ads-everywhere`
+8. App Firewall — `/why/app-firewall`
+9. **Disk Cleanup** — `/why/disk-cleanup` (moved to #9, owner order 2026-12-30)
+10. Complete Backups — `/why/complete-backups`
+11. Deep Customization — `/why/deep-customization`
+12. Tracker Scanner — `/why/tracker-scanner`
+13. Privacy Lockdown — `/why/privacy-lockdown`
 14. Secure Device Sync — `/why/secure-device-sync`
 15. Root Management — `/why/root-management` (the 15th, owner-confirmed to
     complete the 3×5 grid: Magisk / KernelSU / APatch manage root access
     itself — grounded in the `/why` page copy + the three tool pages +
     `kernels.astro`'s KernelSU root built in)
+
+The order is pinned in `src/i18n/why.test.ts` and identical in all seven
+locales (`why.ts` ×7); the live `/why` card order was verified after each
+reorder.
 
 Every solution carries `slug`, `title`, `blurb`, `body`, `points[3]`,
 `problem` and `solution` in all seven locales (`src/i18n/<locale>/why.ts`,
@@ -103,6 +107,36 @@ non-root tiers, model family names never in public copy.
   `whyArt['ai-harness'] = '…/img/why/ai-harness.webp'`. The other 13 slugs
   keep placeholder SVG glyphs (`whyIcons`) until their samples land —
   **the next sample fires only on the owner's explicit word**.
+- **Samples 3–11 (2026-12-30, one at a time on the owner's word; all
+  2720×1530 sources → 1280×720 webp q84 → `/img/why/<slug>.webp`, OCR
+  text-free, manifest + deploy + purge + md5-verified, wired in `whyArt`):**
+  - 3/15 De-Googled OS — media `d71f98e`, 49,854 B, md5
+    2226f5f3b9e5df9190d7e7f10ba7c87d ($0.054295), commit `c1755eb`
+  - 4/15 Custom ROMs — media `8897ac8`, 73,506 B, md5
+    ada217c05de89cf85d810504e2912722 ($0.054279), commit `5fc80ef`
+  - 5/15 Parental Controls — media `6f851be`, 66,700 B, md5
+    f0ce6a286164c76e1c5568339fe5654d ($0.054289)
+  - 6/15 Maintained Kernels — media `a6e3b1b`, 70,184 B, md5
+    b2f5981d7d8029ed9e075e90c36f51f7 ($0.054282)
+  - 7/15 Block Ads Everywhere — media `a6e3b1b`, 59,730 B, md5
+    b3035f6b175b967bcdbb985b299c03f4 ($0.054259) — 5–7 wired in commit
+    `59176c5` (CI `52674621168` green)
+  - 8/15 App Firewall — media `c9d4fd4`, 67,996 B, md5
+    5d0dced543ea18422429676f49b12e6d ($0.054272), commit `d6f92d3` (CI
+    `52690187120` green after one known support.test.ts flake rerun)
+  - 9/15 Disk Cleanup — media `d81782c`, 98,414 B, md5
+    9615eec0c3e0c76555076a96b13ab6e6 ($0.054262), commit `924bd3f` (CI
+    `52691700230` green)
+  - 10/15 Complete Backups — media `1c91fc5`, 49,442 B, md5
+    c83dd90e16ff3c2e21e7687c9f37122b ($0.054255), commit `ff219fb` (CI
+    `52771876173` green after the kernels lane's generations fix `1f2a0a4`
+    + one known support.test.ts flake rerun)
+  - 11/15 Deep Customization — media `edb6f14`, 82,536 B, md5
+    fbcfaf93d0b1f6069667bd7657c54e89 ($0.054262), commit `2345ae1` (CI
+    `52776855721` green)
+  - **Remaining: 4** — tracker-scanner, privacy-lockdown,
+    secure-device-sync, root-management (their OG posters are text-only
+    until the card art lands).
 
 ### 1.4 Commits + CI
 
@@ -410,6 +444,72 @@ non-root tiers, model family names never in public copy.
   `[class*=grid]>.panel+.panel` + `[class*=flex]>.panel+.panel` +
   `.row>.panel+.panel { margin-top: 0 }`.
 
+### 1.14 The hero art wave (2026-12-30)
+
+- Owner order: "update the HERO image on /how-to" + "MAKEOVER THE HERO
+  SECTIONS FOR /kernels, /generations" + "this
+  https://media.rootmyandroid.com/img/hero.webp GENERIC HERO needs an
+  update too — i'm not sure how many places it's currently linked to".
+- **hero.webp had exactly 2 links** — the /how-to hero
+  (`pages/how-to.astro`) and the homepage How-to section art
+  (`components/pages/Home.astro`); both now use the new Modern Robot 16:9
+  `/img/howto-hero.webp` (media `c8baf3e`, 69,072 B, md5
+  689636cc5d4660cccca6f7170e268c0d — robot between a laptop and a second
+  phone, both cabled to a glowing Android phone with an open padlock);
+  `home.howRootImgAlt` ×7 updated.
+- **/kernels hero makeover** — the cyber two-column hero (.howto-kicker,
+  `.cyber-title` Orbitron, .lede, CTA row "Get the kernels — free" → #fleet
+  + "The generations map", the new `/img/kernels-hero.webp` in
+  `.hero-frame`, the "New to the pairing?" line kept; `id="fleet"` on the
+  first live kernel section).
+- **/generations hero makeover** — same cyber hero with
+  `/img/generations-hero.webp` + CTAs "The kernels we maintain" → /kernels
+  and "Scan your device — free" → /scan.
+- **global.css:** `.cyber-title` aliases `.why-title` (the Orbitron display
+  face) and `.hero-frame` aliases `.howto-art` (the clipped 16:9 art frame).
+- Media: 3 new sources (`contextual-howto-hero-v1.png`,
+  `contextual-kernels-hero-v1.png`, `contextual-generations-hero-v1.png`;
+  2720×1530, OCR text-free; manifest count 184, bytes 68,419,678); commit
+  `c8baf3e`; deployed detached + purged + md5-verified (the first purge
+  raced the Pages propagation → two files cached the SPA fallback → a
+  by-URL purge cleared them). Web commit `61ba6f9`, CI `52798010609` green.
+
+### 1.15 The /how-to copy + card-height fixes + OG poster refresh (2026-12-30)
+
+- Owner orders: `/how-to` page title → "How-to Root Android"; hero title →
+  "How-to Root Android — Make It Fully Yours!" (accent span on "Make It
+  Fully Yours!"); "Pick your route" → "Pick Your Route" (TITLE CASE); the
+  two .howto-choice cards had uneven heights (card 2's title wraps to 2
+  lines and its text to 3) → fixed with `.howto-choices items-stretch` +
+  `.howto-choice h-full` + `.howto-choice-title min-height: 2.1em` (2 lines
+  at leading 1.05) + `.howto-choice-text min-height: 4.8em` (3 lines at
+  line-height 1.6) — title baseline, description start and bottom-pinned
+  CTA line up across both cards.
+- **OG posters refreshed with the latest hero makeovers** (owner: "I SEE AN
+  UPDATE HERO IMAGE ON /kernels BUT THE OG POSTER IS STILL OLD — I WOULD
+  LIKE THE OG POSTERS TO ALL BE UPDATED WITH THE LATEST HERO MEDIA
+  MAKEOVERS"): gen-og-more.py now builds howto.png (new title +
+  contextual-howto-hero), kernels.png (contextual-kernels-hero — the
+  cutout retired; gen-og-banners.py's kernels block updated too) and
+  generations.png (contextual-generations-hero, was text-only) — md5s:
+  howto a91d29029af682230717a7e8f8379184 (483,841 B), kernels
+  83455c964bf4952fdd1ed057e1786f6c (533,784 B), generations
+  7c024d6ccf0512c257c527ce5b784cda (499,015 B); media commit `0163e43`,
+  manifest count 184, bytes 69,578,768; deployed + purged + md5-verified.
+- Web commit `593af96`, CI `52801243312` green + deployed.
+
+### 1.16 The /generations order reversal (2026-12-30)
+
+- Owner order: "reverse the order from latest to oldest on BOTH the Android
+  versions and the Pixel devices".
+- `apps/web/src/data/android-generations.ts`: GENERATIONS now runs
+  **Android 17 → Android 11** (latest first); FLEET_WALKS now runs
+  **Pixel 7 (panther) → Pixel 6a (bluejay) → Pixel 5 (redfin) → Pixel 3
+  (crosshatch)** (newest device first).
+- Commit `eb0ca20`, CI `52802593534` green + deployed; live-verified on
+  /generations. `/kernels`' live kernel cards were already latest-first
+  (Pixel 5, then Pixel 3) — untouched.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots
@@ -506,15 +606,21 @@ Improved:
 
 ## 3. Open follow-ups
 
-- **Why Root? card art**: 13 more samples, one at a time, owner's word per
-  sample (`gen-contextual.sh why-<slug> "<wide landscape 16:9 horizontal
-  composition: …>"` → 16:9 1280×720 webp q84 → `public/img/why/<slug>.webp`
-  → manifest + deploy + purge → add the slug to `whyArt` in
-  `apps/web/src/data/why-icons.ts`).
-- **Why Root? hero graphic**: the custom Modern Robot hero scene for the
-  section (scene brief pending; current art placeholder
-  `hero-superman.webp`).
-- **Per-page art**: the owner ruled "one sample" for the `/why/<slug>` pages;
-  the art slot + `og:image` wiring already read `whyArt`.
+- **Why Root? card art**: **4 samples left** — tracker-scanner,
+  privacy-lockdown, secure-device-sync, root-management — one at a time,
+  owner's word per sample (`gen-contextual.sh why-<slug> "<wide landscape
+  16:9 horizontal composition: …>"` → 16:9 1280×720 webp q84 →
+  `public/img/why/<slug>.webp` → manifest + deploy + purge → add the slug
+  to `whyArt` in `apps/web/src/data/why-icons.ts` → regenerate its OG
+  poster `why-<slug>.png` with the new art in gen-og-more.py, replacing
+  the text-only one).
+- **Why Root? hero graphic**: DONE — `/img/why-root-hero.webp` (media
+  `088e030`), live on the /why hero + the landing "Why root?" section.
+- **OG posters**: the full sweep is live (media `b5a9be7` 41 posters +
+  `0163e43` the 3 hero-art refreshes); the 4 art-less why slugs'
+  posters are text-only until their card art lands.
+- **GRID LAW gate**: live in `tools/check-web-styling.mjs` (the /how-to
+  card stagger fix, commit `c8cdd45`); AGENTS.md GRID LAW carries the
+  auto-reset + gate rule.
 - **F-Droid watch**: `v26.12.29` bot append + repo-APK sha check + the
   old-frame re-check after the next build.

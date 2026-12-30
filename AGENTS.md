@@ -1383,8 +1383,13 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   /img/why/complete-backups.webp, 49,442 B, $0.054255, md5
   c83dd90e16ff3c2e21e7687c9f37122b, commit `ff219fb`, Web CI `52771876173`
   green after the kernels lane's generations fix `1f2a0a4` + one known
-  support.test.ts flake rerun). The other 5 keep placeholder SVG glyphs
-  until their samples land. The galleryP count says Fifteen ×7
+  support.test.ts flake rerun), sample 11/15 = Deep Customization (media
+  `edb6f14` — /img/why/deep-customization.webp, 82,536 B, $0.054262, md5
+  fbcfaf93d0b1f6069667bd7657c54e89, commit `2345ae1`, Web CI `52776855721`
+  green — see the labels/layouts entry below). The other 4
+  (tracker-scanner, privacy-lockdown, secure-device-sync, root-management)
+  keep placeholder SVG glyphs until their samples land; their OG posters
+  are text-only until then. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
@@ -1812,8 +1817,11 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
 - **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
-  card art (13 samples left, one at a time on the owner's word; the
-  section hero graphic scene brief; the per-page one-sample); the
+  card art (4 samples left — tracker-scanner, privacy-lockdown,
+  secure-device-sync, root-management — one at a time on the owner's
+  word; the section hero is live — /img/why-root-hero.webp; their OG
+  posters are text-only until their card art lands, then regenerate with
+  the art); the
   fdroid-go.key ARM (the owner's hands — the 3-command recipe in the
   wrapper header; until armed the submission gate refuses everything
   by design); the closed-MR artifacts (the fork's shots-20261229
