@@ -1834,6 +1834,16 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   is USD-pegged; a user-settable currency needs an FX source (the api
   lane serves rates, or a bundled offline table) + which currencies
   first. ASKED, unanswered.
+- **IN FLIGHT (fresh-session handoff
+  docs/HANDOFF-2026-12-30-streaming-replies-client.md):** the streaming-
+  replies client halves (api wire SHIPPED — pending_guru.partial, the 90s
+  first-visible-content cap). The WEB widget half is code-complete on
+  branch `streaming-client-wip` @ `90ec415` (/tmp/rma-master sits on it;
+  single STREAMING test green; full-file run + astro check + gates + master
+  push owed; read the handoff §2.2 queue). The ANDROID Concierge half is
+  NOT started (review-branch + build_only flow, owner device review — §3).
+  The 3 api asks are filed in
+  docs/HANDOFF-REPLY-2026-12-30-api-streaming-replies.md.
 - **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
