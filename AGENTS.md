@@ -1501,6 +1501,30 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `whyArt`). Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
   §1.11.
 
+- **THE HERO ART WAVE (2026-12-30, live — commit `61ba6f9`, Web CI
+  `52798010609` green + deployed):** owner order "update the HERO image on
+  /how-to" + "MAKEOVER THE HERO SECTIONS FOR /kernels, /generations" +
+  "this https://media.rootmyandroid.com/img/hero.webp GENERIC HERO needs
+  an update too — i'm not sure how many places it's currently linked to".
+  (1) The generic hero.webp was linked in EXACTLY 2 places — the /how-to
+  hero (pages/how-to.astro) + the homepage How-to section art
+  (components/pages/Home.astro); both now use the new Modern Robot 16:9
+  /img/howto-hero.webp (media `c8baf3e`, 69,072 B, md5
+  689636cc5d4660cccca6f7170e268c0d; the /how-to hero frame is now the
+  16:9 .howto-art, 1280×720; home.howRootImgAlt ×7 updated to the new
+  scene). (2) /kernels hero makeover — the cyber two-column hero
+  (.howto-kicker, .cyber-title Orbitron, .lede, CTA row "Get the kernels
+  — free" → #fleet + "The generations map", the new
+  /img/kernels-hero.webp in .hero-frame, the "New to the pairing?" line
+  kept). (3) /generations hero makeover — same cyber hero with
+  /img/generations-hero.webp + CTAs "The kernels we maintain" → /kernels
+  and "Scan your device — free" → /scan. (4) global.css: .cyber-title
+  aliases .why-title (the Orbitron display face) and .hero-frame aliases
+  .howto-art (the clipped 16:9 art frame). Live-verified: /how-to +
+  homepage use howto-hero.webp (alt en + de), /kernels carries
+  kernels-hero.webp + cyber-title + hero-frame + #fleet, /generations
+  carries generations-hero.webp + cyber-title + hero-frame.
+
 - **THE CUSTOM OG POSTER SWEEP (2026-12-30, live — commit `5d120cf`, Web
   CI `52794623430` green + deployed):** owner order "/kernels and ALL
   the NEW /why/... pages have their own CUSTOM OG POSTER. IDEALLY, EVERY
