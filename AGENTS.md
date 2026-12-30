@@ -1423,6 +1423,39 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
   §1.9.
 
+- **THE /how-to CYBERPUNK MAKEOVER + THE TWO WAYS TO ROOT WAVE (2026-12-30,
+  live — commit `8d46a8f`, Web CI `52672214712` green after ONE known
+  support.test.ts flake rerun, deployed):** owner order "give /how-to the
+  same Cyberpunk MAKEOVER ... OFFER TWO WAYS TO ROOT — USING A DESKTOP OR
+  LAPTOP / USING ANOTHER ANDROID DEVICE ... HIGHLIGHTED AS THE TWO MAIN
+  CHOICES, DIRECTLY AFTER THE HERO: /how-to/rooting-by-desktop /
+  /how-to/rooting-by-device ... COMPLETE MAKEOVER ON THE EXISTING AND THE
+  TWO NEW PAGES ... THIS HOW-TO SECTION WILL IMMEDIATELY FOLLOW WHY ROOT?
+  ON THE MAIN HOMEPAGE". (1) /how-to rebuilt: cyber console classes
+  (.howto-kicker/.howto-num/.howto-art), the TWO WAYS TO ROOT choice cards
+  (.howto-choices + .panel.howto-choice, each with its own 16:9 Modern
+  Robot art) DIRECTLY AFTER THE HERO, the content sections as panels /
+  callouts / FAQ panels, a 5th FAQ covering the two routes (schema
+  mirrors the visible FAQ). (2) The two NEW English-only pages (like
+  /how-to — not in LOCALIZED_ROUTES): /how-to/rooting-by-desktop (what you
+  need, the 4-step procedure: connect & scan → unlock bootloader → patch &
+  flash → verify; guides & tools; risk callout; FAQ + schema; cross-link
+  to the device route) and /how-to/rooting-by-device (the Root My Android
+  app's Device hub → Root Another Device tab — v26.12.29 Phase A,
+  READ-ONLY: connect over USB-C, read identity, check bootloader state;
+  the host-role tip; what ships next; risk callout; FAQ + schema;
+  cross-link to the desktop route). (3) The homepage How-to section
+  (which immediately follows Why Root?) gains the TWO WAYS TO ROOT cards,
+  copy ×7 via 7 new home keys (howRootWaysKicker, howRootDesktop{Title,
+  Text,Cta}, howRootDevice{Title,Text,Cta}). (4) Media: two new 16:9
+  Modern Robot scenes — /img/howto-desktop.webp (63,874 B, md5
+  a1c527d2e2c25edcf47b60f156e8d0c4) + /img/howto-device.webp (56,842 B,
+  md5 31b56862d84eb1ed55b2476975ed009e), media commit `63f812a`; manifest
+  count 133, bytes 58,561,347. (5) global.css: the .howto-* class block
+  (howto-choices, howto-choice + icon/kicker/title/text/cta/art,
+  howto-kicker, howto-num, howto-art + --square). Full record:
+  docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md §1.10.
+
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
   the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp

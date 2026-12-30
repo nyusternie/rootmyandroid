@@ -248,6 +248,73 @@ non-root tiers, model family names never in public copy.
   `.notice`, `.why-highlight`; /account + /rootz ship `cyber-box` +
   `plan-card`.
 
+### 1.10 The /how-to cyberpunk makeover + THE TWO WAYS TO ROOT (2026-12-30)
+
+- Owner order: "give /how-to the same Cyberpunk MAKEOVER — we need to
+  OFFER TWO WAYS TO ROOT: USING A DESKTOP OR LAPTOP / USING ANOTHER ANDROID
+  DEVICE. THESE NEED TO BE HIGHLIGHTED AS THE TWO MAIN CHOICES, DIRECTLY
+  AFTER THE HERO: /how-to/rooting-by-desktop / /how-to/rooting-by-device —
+  give me a COMPLETE MAKEOVER ON THE EXISTING AND THE TWO NEW PAGES. ALSO,
+  THIS 'HOW-TO' SECTION WILL IMMEDIATELY FOLLOW 'WHY ROOT?' ON THE MAIN
+  HOMEPAGE."
+- **Media (`63f812a`):** two new Modern Robot 16:9 scenes generated
+  (gen-contextual.sh, 2720×1530, OCR text-free): `howto-desktop` ($0.0543,
+  robot at a desk with a laptop + phone on USB) → `/img/howto-desktop.webp`
+  63,874 B md5 `a1c527d2e2c25edcf47b60f156e8d0c4`; `howto-device` ($0.0542,
+  robot holding one phone while a second phone connects by USB-C) →
+  `/img/howto-device.webp` 56,842 B md5
+  `31b56862d84eb1ed55b2476975ed009e`; manifest count 133, bytes 58,561,347;
+  live-verified (200 + CORS + immutable + md5; the by-URL purge left the
+  stale HTML HIT on howto-desktop → `purge_everything: true` cleared it,
+  the documented recovery re-proved).
+- **global.css:** the `.howto-*` class block — `.howto-choices` (2-col
+  grid), `.howto-choice` (+ hover cyan + glow, `.howto-choice-art`,
+  `.howto-choice-top`, `.howto-choice-icon`, `.howto-choice-kicker` with
+  the `// ` prefix, `.howto-choice-title` Orbitron, `.howto-choice-text`,
+  `.howto-choice-cta`), `.howto-kicker`, `.howto-num`, `.howto-art`
+  (clipped 16:9 frame) + `.howto-art--square`.
+- **/how-to (`pages/how-to.astro`):** rebuilt — hero (kicker + howto-art
+  square hero.webp), then THE TWO WAYS TO ROOT directly after the hero
+  (two `.panel.howto-choice` cards, each with its 16:9 art, linking
+  `/how-to/rooting-by-desktop` and `/how-to/rooting-by-device`), then the
+  existing content as cyber panels/callouts (What is rooting?, How the
+  scan works — 3 numbered panels, What you can do — 4 panels, Know the
+  risks — callout-warn, Our two apps — 2 panels, FAQ panels + CTA). A 5th
+  FAQ ("Do I need a computer to root my Android phone?") covers the two
+  routes; the FAQPage JSON-LD mirrors all 5 visible entries.
+- **/how-to/rooting-by-desktop (`pages/how-to/rooting-by-desktop.astro`,
+  NEW, English-only like /how-to):** hero (howto-desktop.webp, OG image
+  override 1280×720), What you need (checklist panel), The procedure
+  (4 step panels: 01 Connect & scan, 02 Unlock the bootloader, 03 Patch &
+  flash, 04 Verify & use it), Guides & tools panel (universal guide,
+  bootloader status, what-is-rooting, Magisk/KernelSU/APatch,
+  LineageOS/GrapheneOS/roms, kernels/devices/guides), risk callout, FAQ
+  (3 Qs + FAQPage schema), cross-link panel to the device route, CTA.
+- **/how-to/rooting-by-device (`pages/how-to/rooting-by-device.astro`,
+  NEW, English-only):** hero (howto-device.webp, OG image override), What
+  you need, The procedure (4 step panels: 01 Connect the second phone,
+  02 Read the device identity, 03 Check the bootloader state, 04 What
+  ships next), the host-role tip (callout-info: CLIENT → one-tap Switch
+  to host role on rooted host phones; non-root: Android's USB
+  notification tell), risk callout, FAQ (3 Qs + FAQPage schema),
+  cross-link panel to the desktop route, CTA. Honest scope: the shipped
+  Root Another Device tab (v26.12.29 Phase A) is READ-ONLY — identity +
+  bootloader facts + guided reboot into the bootloader; the write flow
+  ships as its own gated phase later. Facts sourced from the app's own
+  screen copy (`apps/android/i18n/en.ts` rootdevice_* keys).
+- **Homepage (`Home.astro` + `i18n/<locale>/home.ts` ×7):** the How-to
+  section (already immediately after Why Root?) gains the TWO WAYS TO
+  ROOT kicker + `.howto-choices` cards (desktop + device), copy ×7 via
+  the 7 new keys (howRootWaysKicker, howRootDesktopTitle,
+  howRootDesktopText, howRootDesktopCta, howRootDeviceTitle,
+  howRootDeviceText, howRootDeviceCta) — typed `typeof en` parity holds.
+- Commit `8d46a8f`; Web CI `52672214712` green after ONE rerun of the
+  known support.test.ts guided-install flake; live-verified: /how-to 200
+  (the choice cards precede "What is rooting?", FAQPage 5 entries),
+  /how-to/rooting-by-desktop + /how-to/rooting-by-device 200 with their
+  art, the homepage + /de/ carry the two /how-to/rooting-by-* links and
+  the localized card titles.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots
