@@ -107,7 +107,16 @@ export const GENERATIONS: AndroidGeneration[] = [
     codename: 'Q · Quince Tart',
     gkiClass: '— no GKI yet',
     alsoCarried: '4.9 / 4.14 (fused)',
-    note: 'The foundation row — the pre-pandemic baseline: the last release before the GKI era begins. Still fully fused; flagships like the Pixel 4 family launched on per-device 4.9 kernels.',
+    note: 'The pre-pandemic baseline: the last release before the GKI era begins. Still fully fused; flagships like the Pixel 4 family launched on per-device 4.9 kernels.',
+  },
+  {
+    version: 'Android 9',
+    year: '2018',
+    apiLevel: '28',
+    codename: 'P · Pie',
+    gkiClass: '— no GKI yet',
+    alsoCarried: '4.9 (fused)',
+    note: 'Our official foundation: the launch release of the Pixel 3 — the oldest device we build kernels for. The last publicly-named dessert release; the fused era at its purest.',
   },
 ]
 
