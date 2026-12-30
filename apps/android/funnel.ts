@@ -1,0 +1,187 @@
+/**
+ * apps/android/funnel.ts — the scan-report sales funnel's pure core: the
+ * plan-id map (app catalog ids → the api's PLANS ids), the PayPal
+ * checkout / order-status response parsers, the pending-order pref
+ * codec, the account-creation parser, and the install-source gate.
+ *
+ * The funnel rulings (owner, 2026-12-30): F-Droid + direct APK get the
+ * tappable scan → upgrade funnel; Google Play / Apple Store builds keep
+ * the plain-text direction (the plain-text path stays in code — the
+ * store builds need it later). The gate is INSTALL SOURCE, not flavor
+ * (the direct APK is the appstore flavor — same binary as the Play
+ * build — apps/android/App.tsx updater precedent: installerIsPlay()).
+ *
+ * Wire contracts verified against rootmyandroid-api/src/index.js:
+ *   • POST /v1/billing/paypal/checkout { account_number, plan } →
+ *     { ok, order_id, approve_url, plan, price_amount, price_currency,
+ *       days, account_number } (index.js:2271-2311)
+ *   • GET  /v1/billing/paypal/order/{id} → { ok, order_id, order_status,
+ *       credited, duplicate, account_number, credit_days } (index.js:2315-2387)
+ *   • POST /v1/billing/paypal/order/{id}/capture → same shape (index.js:2389-2455)
+ *   • POST /v1/accounts {} → { account_number } (the app's existing
+ *       CreateTopUpBlock wire, AccountScreens.tsx:524-532)
+ *   • GET /v1/billing/plans → { ok, plans: [{ id, label, price_amount,
+ *       price_currency, days }] } — the api ids: monthly (Guardian LITE),
+ *       guardian_pro, rootz_lite, rootz_pro (verified live 2026-12-30).
+ *
+ * PURE by design — NO react-native import (the telemetry.ts doctrine):
+ * every branch is fixture-testable in jest.
+ *
+ * @format
+ */
+
+import { installerIsPlay } from './apps';
+
+/** The app's planCatalog() ids (shared.tsx) → the api's PLANS ids
+ *  (rootmyandroid-api PLANS). Rootz leads (ROOTZ-FIRST law). */
+export const API_PLAN_IDS: Readonly<Record<string, string>> = {
+  'rootz-lite': 'rootz_lite',
+  'rootz-pro': 'rootz_pro',
+  'guardian-lite': 'monthly',
+  'guardian-pro': 'guardian_pro',
+};
+
+/** Map an app catalog plan id to the api's plan id; null on an unknown id
+ *  (never guess — the caller shows the honest failure). */
+export function apiPlanIdOf(planId: string): string | null {
+  return Object.prototype.hasOwnProperty.call(API_PLAN_IDS, planId) ? API_PLAN_IDS[planId] : null;
+}
+
+/** The install-source gate: non-Play installs (F-Droid + direct APK +
+ *  sideload) get the tappable funnel; Play-installed builds keep the
+ *  plain-text direction (as-is today — the store path stays in code). */
+export function funnelEnabledFor(installerSource: string | null | undefined): boolean {
+  return !installerIsPlay(installerSource ?? null);
+}
+
+/** Parsed PayPal order-creation response (POST /v1/billing/paypal/checkout). */
+export interface PaypalCheckout {
+  orderId: string;
+  approveUrl: string;
+  plan: string;
+  priceAmount: number;
+  priceCurrency: string;
+  days: number;
+}
+
+/** Parse the checkout response; null unless ok + order_id + approve_url
+ *  are all present (a malformed/error body never reaches the browser). */
+export function parsePaypalCheckout(body: unknown): PaypalCheckout | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  const orderId = typeof b.order_id === 'string' ? b.order_id.trim() : '';
+  const approveUrl = typeof b.approve_url === 'string' ? b.approve_url.trim() : '';
+  if (orderId === '' || !/^https:\/\//i.test(approveUrl)) return null;
+  const plan = typeof b.plan === 'string' ? b.plan : '';
+  const priceAmount = typeof b.price_amount === 'number' ? b.price_amount : Number(b.price_amount);
+  const priceCurrency = typeof b.price_currency === 'string' ? b.price_currency : 'usd';
+  const days = typeof b.days === 'number' ? b.days : Number(b.days);
+  return {
+    orderId,
+    approveUrl,
+    plan,
+    priceAmount: Number.isFinite(priceAmount) ? priceAmount : 0,
+    priceCurrency,
+    days: Number.isFinite(days) ? days : 0,
+  };
+}
+
+/** Parsed PayPal order status / capture response. */
+export interface PaypalOrderStatus {
+  orderId: string;
+  orderStatus: string | null;
+  credited: boolean;
+  duplicate: boolean;
+  accountNumber: string | null;
+  creditDays: number | null;
+  /** The api's error slug when ok is false (e.g. 'capture_incomplete'). */
+  error: string | null;
+}
+
+/** Parse the order-status / capture response. Returns null only for a
+ *  body that is not an object; error bodies come back with ok=false so
+ *  the caller can read `error` (capture_incomplete = not approved yet). */
+export function parsePaypalOrderStatus(body: unknown): PaypalOrderStatus | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) {
+    return {
+      orderId: typeof b.order_id === 'string' ? b.order_id : '',
+      orderStatus: typeof b.order_status === 'string' ? b.order_status : null,
+      credited: false,
+      duplicate: false,
+      accountNumber: null,
+      creditDays: null,
+      error: typeof b.error === 'string' ? b.error : 'unknown',
+    };
+  }
+  return {
+    orderId: typeof b.order_id === 'string' ? b.order_id : '',
+    orderStatus: typeof b.order_status === 'string' ? b.order_status : null,
+    credited: b.credited === true,
+    duplicate: b.duplicate === true,
+    accountNumber: typeof b.account_number === 'string' ? b.account_number : null,
+    creditDays: typeof b.credit_days === 'number' ? b.credit_days : null,
+    error: null,
+  };
+}
+
+/** The locally-stored pending PayPal order (prefs key PREF_PENDING_ORDER).
+ *  Stored at checkout start; cleared once the order is credited/terminal. */
+export interface PendingOrder {
+  orderId: string;
+  approveUrl: string;
+  plan: string;
+  label: string;
+  /** Unix ms when checkout started. */
+  ts: number;
+}
+
+/** Pending orders older than this are dropped (never poll a stale order
+ *  forever). 7 days — PayPal orders expire well before that. */
+export const PENDING_ORDER_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function serializePendingOrder(o: PendingOrder): string {
+  return JSON.stringify(o);
+}
+
+/** Parse the stored pending order; null on absent/corrupt/stale. */
+export function parsePendingOrder(
+  raw: string | null | undefined,
+  now: number = Date.now(),
+): PendingOrder | null {
+  if (typeof raw !== 'string' || raw.trim() === '') return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const orderId = typeof o.orderId === 'string' ? o.orderId.trim() : '';
+  const approveUrl = typeof o.approveUrl === 'string' ? o.approveUrl.trim() : '';
+  const plan = typeof o.plan === 'string' ? o.plan : '';
+  const label = typeof o.label === 'string' ? o.label : '';
+  const ts = typeof o.ts === 'number' && Number.isFinite(o.ts) ? o.ts : 0;
+  if (orderId === '' || plan === '' || ts <= 0) return null;
+  if (now - ts > PENDING_ORDER_MAX_AGE_MS) return null;
+  return { orderId, approveUrl, plan, label, ts };
+}
+
+/** Parse the account-creation response (POST /v1/accounts) → bare 16
+ *  digits, or null when the body carries no usable number. */
+export function parseCreatedAccount(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  const raw = typeof b.account_number === 'string' ? b.account_number : '';
+  const digits = raw.replace(/\D/g, '');
+  return /^\d{16}$/.test(digits) ? digits : null;
+}
+
+/** The terminal check for a PayPal order status: COMPLETED (the order
+ *  status from PayPal) — the api's status route credits it idempotently. */
+export function isOrderComplete(s: PaypalOrderStatus | null): boolean {
+  return !!s && s.orderStatus === 'COMPLETED';
+}

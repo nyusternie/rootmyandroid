@@ -126,6 +126,8 @@ export function AccountPanels({
   planDays,
   onUsageConsentChange,
   onBeacon,
+  funnelEnabled,
+  onOpenPricing,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
@@ -142,6 +144,11 @@ export function AccountPanels({
    *  open) + account_created (creation success) — consent-gated inside
    *  the app-wide sink, fires nothing while usage consent is off. */
   onBeacon?: (name: string, detail?: string) => void;
+  /** The install-source funnel gate (funnel.ts): non-Play installs open
+   *  the Pricing screen from the plan rows; Play-installed builds keep
+   *  the PlanSheet + plain-text direction (as-is today). */
+  funnelEnabled?: boolean;
+  onOpenPricing?: () => void;
 }) {
   const m3 = useM3(); // M3 scheme role values (tone colors)
   // Device storage is NOT read here anymore (owner order 2026-12-20:
@@ -352,7 +359,10 @@ export function AccountPanels({
           {PLAN_CATALOG.map((plan) => (
             <TouchableOpacity
               key={plan.id}
-              onPress={() => setDetailPlan(plan)}
+              onPress={() => {
+                if (funnelEnabled && onOpenPricing) onOpenPricing();
+                else setDetailPlan(plan);
+              }}
               accessibilityLabel={t('plan_a11y_details', { label: plan.label })}
               className="flex-row items-center"
             >

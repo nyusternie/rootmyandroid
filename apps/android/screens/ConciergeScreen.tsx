@@ -441,12 +441,18 @@ export function ConciergeScreen({
   accountNumber,
   openTab,
   onBeacon,
+  openPricing,
+  funnelEnabled,
 }: {
   accountNumber: string;
   /** In-app routing for nav choices + the sign-in card: 'scan' opens the
    *  Scan tab, 'account' opens the account modal (App.tsx openTab). */
   openTab: (tab: 'scan' | 'account') => void;
   onBeacon: (name: string, detail?: string) => void;
+  /** Opens the in-app Pricing screen (the scan-report funnel — non-Play
+   *  installs only; the nav-choice routing table uses funnelEnabled). */
+  openPricing: () => void;
+  funnelEnabled: boolean;
 }) {
   const m3 = useM3();
   const signedIn = useMemo(() => /^\d{16}$/.test(accountNumber), [accountNumber]);
@@ -1017,12 +1023,19 @@ export function ConciergeScreen({
 
   const onChoice = useCallback(
     (msg: ConciergeMessage, choice: ConciergeChoice) => {
+      // Every choice-button tap fires the choice_click beacon (hazel-
+      // funneling §4: per-label CTR — renders → clicks → arrivals →
+      // attempts → payments; detail = the choice label).
+      onBeacon('choice_click', choice.label);
       if (choice.kind === 'nav') {
-        // Owner-confirmed in-app mapping: /scan → the app's own Scan tab;
-        // any other route → the website guidance sheet (NO links).
-        const target = navTargetOf(choice.route);
+        // Owner ruling 2026-12-30: non-Play installs route the pricing/
+        // upgrade choices to the in-app Pricing screen; /scan → the app's
+        // own Scan tab; Play-installed builds keep the website guidance
+        // sheet (the plain-text direction stays in code).
+        const target = navTargetOf(choice.route, { allowPricing: funnelEnabled });
         if (!target) return;
         if (target.kind === 'scan') openTab('scan');
+        else if (target.kind === 'pricing') openPricing();
         else setWebSheet(target.path);
         return;
       }
@@ -1045,7 +1058,7 @@ export function ConciergeScreen({
         void sendFree(choice.label);
       }
     },
-    [agentPicked, askAgent, onBeacon, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
+    [agentPicked, askAgent, funnelEnabled, onBeacon, openPricing, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
   );
 
   // ---- email nudge + A1 verify (web saveEmail/confirmEmailCode) ------------
@@ -1642,6 +1655,18 @@ export function ConciergeScreen({
         >
           <Text className="text-labelLarge font-medium text-primary">{t('concierge_scan_chip')}</Text>
         </TouchableOpacity>
+        {funnelEnabled ? (
+          <TouchableOpacity
+            className="items-center rounded-full border border-outline px-4 py-1.5"
+            onPress={() => {
+              onBeacon('concierge_upgrade_offer_click', 'app_pricing');
+              openPricing();
+            }}
+            accessibilityLabel={t('concierge_upgrade_chip')}
+          >
+            <Text className="text-labelLarge font-medium text-primary">{t('concierge_upgrade_chip')}</Text>
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           className="items-center rounded-full border border-outline px-4 py-1.5"
           onPress={() => {

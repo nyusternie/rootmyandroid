@@ -8,7 +8,7 @@
  * @format
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import {
   analyzeScan,
@@ -36,16 +36,29 @@ import {
 } from '../shared';
 import { ScanModule } from '../shared';
 import scanSweep from '../assets/scan-sweep.json';
+import { parseCreatedAccount } from '../funnel';
 
 export function ScanScreen({
   accountNumber,
   onAccountChange,
   onScanComplete,
   onScanFailedRead,
+  funnelEnabled,
+  onOpenPricing,
+  onBeacon,
 }: {
   accountNumber: string;
   onAccountChange: (raw: string) => void;
   onScanComplete?: () => void;
+  /** The install-source gate (funnel.ts): F-Droid + direct APK get the
+   *  report payment block; Play-installed builds keep the plain-text
+   *  direction (as-is today — no block). */
+  funnelEnabled: boolean;
+  /** Opens the new Pricing screen (the report block's CTA). */
+  onOpenPricing: () => void;
+  /** Funnel beacons (admin handoff 2026-12-30 §3): report_plan_view +
+   *  account_created ride the app-wide sink. */
+  onBeacon: (name: string, detail?: string) => void;
   /** Fired with the NATIVE failure reason (getpropError, or the pre-fix
    *  no-error-field marker) when the failed-read honesty contract trips —
    *  App.tsx wires it to the consent-gated telemetry sink (scan_error)
@@ -72,6 +85,49 @@ export function ScanScreen({
   // value).
   const [propQuery, setPropQuery] = useState('');
   const auditSnapshot = useRef<AuditSnapshot | null>(null);
+  // Auto-created account state (owner order 2026-12-30: auto-create a new
+  // account after the free device scan — the same as web, where the save
+  // panel auto-mints; no Create button).
+  const [autoCreating, setAutoCreating] = useState(false);
+  const [autoCreated, setAutoCreated] = useState(false);
+
+  // The report block was seen with a completed report (admin handoff
+  // 2026-12-30 §3): report_plan_view keyed on the lead plan id
+  // ('rootz-lite' — the app catalog id, the plan_view keying precedent).
+  useEffect(() => {
+    if (result && funnelEnabled) onBeacon('report_plan_view', 'rootz-lite');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, funnelEnabled]);
+
+  // Auto-create the account after a completed scan (owner order
+  // 2026-12-30: "PLEASE AUTO-CREATE A NEW ACCOUNT AFTER THE FREE DEVICE
+  // SCAN — NOTE: THIS IS THE SAME AS WEB"; the web auto-mints at the save
+  // panel, apps/web/src/scripts/scan.ts ensureSaveAccountNumber). The
+  // number is stored via onAccountChange and shows in the audit sync
+  // field below; account_created fires through the app-wide sink.
+  const ensureAccount = async () => {
+    if (autoCreating) return;
+    if (/^\d{16}$/.test(accountNumber)) return;
+    setAutoCreating(true);
+    try {
+      const res = await fetch(`${API_BASE}/accounts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const body = await res.json().catch(() => null);
+      const digits = parseCreatedAccount(body);
+      if (res.ok && digits) {
+        onAccountChange(digits);
+        setAutoCreated(true);
+        onBeacon('account_created');
+      }
+    } catch {
+      // Silent: the scan result stays; the Account screen still creates.
+    } finally {
+      setAutoCreating(false);
+    }
+  };
 
   // Real scan: raw device facts from the native ScanModule, mapped through
   // the scan.ts rules engine (same rules as the web /scan; absent values
@@ -109,6 +165,9 @@ export function ScanScreen({
       // Success moment for the one-shot share prompt (App.tsx owns the
       // anti-annoyance gate; repeated calls are harmless there).
       onScanComplete?.();
+      // Auto-create the account after the scan (same as web) — no
+      // account yet → mint one now, never gate the report on it.
+      void ensureAccount();
     } catch (e: any) {
       setScanError(e?.message || t('scan_failed'));
     } finally {
@@ -204,7 +263,7 @@ export function ScanScreen({
   return (
     <View>
       <ScreenTitle title={t('scan_title')} animation={scanSweep} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+      <Text className="mb-4 text-bodyMedium text-pBody">
         {t('scan_intro')}
       </Text>
       <Panel title={t('scan_device_panel')}>
@@ -247,6 +306,29 @@ export function ScanScreen({
           </Text>
         ) : null}
       </Panel>
+      {/* THE SCAN-REPORT FUNNEL BLOCK (owner orders 2026-12-30: "from the
+          mobile app FREE REPORT, WE MUST FUNNEL DIRECTLY TO PAYMENT" +
+          "FOR THE DEVICE SCAN FUNNEL, LET'S FOCUS ON ROOTZ LITE/PRO NOT SO
+          MUCH THE GUARDIAN ANGEL" + "THIS PAGE SHOULD BE LINKED TO DIRECTLY
+          FROM THE FREE SCAN REPORT"): directly under the Root panel — the
+          two Rootz plans + the CTA opening the Pricing screen (all 4 plans,
+          direct PayPal buttons). F-Droid + direct APK only (funnelEnabled);
+          Play-installed builds keep the plain-text direction (as-is). */}
+      {result && funnelEnabled ? (
+        <Panel title={t('scan_upgrade_panel')}>
+          <Row
+            label={t('plan_rootz_lite_label')}
+            value={t('plan_price_term', { price: t('plan_rootz_lite_price'), period: t('plan_rootz_lite_period') })}
+            tone="good"
+          />
+          <Row
+            label={t('plan_rootz_pro_label')}
+            value={t('plan_price_term', { price: t('plan_rootz_pro_price'), period: t('plan_rootz_pro_period') })}
+          />
+          <Text className="mt-1.5 text-bodySmall text-consoleDim">{t('scan_upgrade_auto')}</Text>
+          <PrimaryButton label={t('scan_upgrade_cta')} onPress={onOpenPricing} />
+        </Panel>
+      ) : null}
       {result ? (
         <Panel title={t('scan_details_panel')}>
           <Row label={t('scan_manufacturer')} value={result.manufacturer} />
@@ -267,10 +349,15 @@ export function ScanScreen({
         </Panel>
       ) : null}
       <PrimaryButton label={scanning ? t('scan_scanning') : t('scan_run')} onPress={runScan} />
-      <Text className="mt-2 mb-4 text-bodySmall text-outline">
+      <Text className="mt-2 mb-4 text-bodySmall text-pFaint">
         {t('scan_runs_note')}
       </Text>
-      {scanError ? <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>{scanError}</Text> : null}
+      {autoCreating ? (
+        <Text className="mb-2 text-bodySmall text-pDim">{t('scan_account_creating')}</Text>
+      ) : autoCreated ? (
+        <Text className="mb-2 text-bodySmall text-pDim">{t('scan_account_auto')}</Text>
+      ) : null}
+      {scanError ? <Text className="mt-2 text-bodySmall text-pWarn">{scanError}</Text> : null}
       {result ? (
         <Panel
           title={

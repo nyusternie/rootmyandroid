@@ -7,20 +7,26 @@
  * RootzInstaller/Scan module casts, useHealth/useStorage/useRootzInstaller/
  * useFirewallLane, and the small pure helpers).
  *
- * Styled with NativeWind — FULL MATERIAL 3 MAKEOVER (owner ruling
- * 2026-12-01: m3.material.io, hand-rolled tokens, fixed scheme seeded
- * from the Android green #3DDC84, light + dark). The className side
- * resolves through CSS custom properties in global.css; the JS side
- * (icon strokes, tone colors) rides useM3() below — hex sets live in
- * packages/shared/src/theme.ts (m3Light / m3Dark).
+ * Styled with NativeWind — THE CYBERPUNK 2077 CONSOLE MAKE-OVER (owner
+ * order 2026-12-30: the NEW web theme in the mobile app; the OLD themes
+ * retired). Every component surface is the web's dark neon console
+ * (global.css console block) in BOTH OS themes — panels carry the
+ * yellow→cyan→green top hairline, HUD corner brackets, cyan hairlines,
+ * the angular yellow CTA and the Orbitron display face; the page
+ * background + page-level text follow the OS light/dark setting through
+ * the --page-* tokens. The className side resolves through the CSS custom
+ * properties in global.css; the JS side (icon strokes, tone colors) rides
+ * useM3() below — hex sets live in apps/android/cyber-theme.ts (the web
+ * console ladder verbatim).
  *
  * @format
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { m3Dark, m3Light, type M3Colors } from 'rootmyandroid-shared';
+import type { M3Colors } from 'rootmyandroid-shared';
+import { cyberColors, consoleInk } from './cyber-theme';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
 // The app's string lookup (localization scaffold, owner order 2026-12-21):
@@ -75,24 +81,31 @@ export type DeviceScreen =
   | 'rootdevice';
 
 /**
- * The active Material 3 scheme's role values — the JS side of the token
- * system (icon strokes, tone colors, placeholder colors; every className
- * resolves through the CSS custom properties in global.css instead).
- * Flips live with the OS dark-mode setting; the hex sets live in
- * packages/shared/src/theme.ts (m3Light / m3Dark).
+ * The active console role values — the JS side of the token system (icon
+ * strokes, tone colors, placeholder colors; every className resolves
+ * through the CSS custom properties in global.css instead). The console
+ * ladder is FIXED in both OS themes (the web rule); the hex set lives in
+ * apps/android/cyber-theme.ts (the web console block verbatim).
  */
 export function useM3(): M3Colors {
-  const scheme = useColorScheme();
-  return scheme === 'dark' ? m3Dark : m3Light;
+  return cyberColors;
 }
 
 /** Screen title with its subtle companion animation. The JSON import's
  * inferred object type matches Lottie's AnimationObject shape; the cast
  * keeps tsc happy without pulling the lib's internal types. */
 export function ScreenTitle({ title, animation }: { title: string; animation: object }) {
+  // Cyberpunk display face (Orbitron, the web --font-display face) + the
+  // cyan glitch shadow (the web .why-title / .cyber-title language; RN
+  // carries one shadow — the cyan arm).
   return (
     <View className="mb-1.5 flex-row items-center gap-2">
-      <Text className="text-headlineSmall text-onSurface">{title}</Text>
+      <Text
+        className="font-display text-headlineSmall uppercase text-consoleInk"
+        style={{ textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 }}
+      >
+        {title}
+      </Text>
       <LottieView source={animation as never} autoPlay loop speed={0.6} style={{ width: 20, height: 20 }} />
     </View>
   );
@@ -196,11 +209,11 @@ export function BillingChip({
     // the QR/profile icon buttons off the right edge (owner report
     // 2026-12-01, pre-existing; measured: profile button clipped at the
     // screen edge). Spacing comes from the container's gap-2 + mx-1.
-    <TouchableOpacity className="mx-1 h-8 flex-row items-center justify-center rounded-m3sm bg-secondaryContainer px-2" onPress={onPress}>
-      <Text className="mr-2 text-[10px] font-bold tracking-[1px] text-onSecondaryContainer">GURU ⚡</Text>
+    <TouchableOpacity className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-2" onPress={onPress}>
+      <Text className="mr-2 font-mono text-[10px] font-bold tracking-[1px] text-cyberYellow">GURU ⚡</Text>
       <View className="flex-row items-start">
-        <Text className="text-[13px] font-bold text-onSecondaryContainer">{main}</Text>
-        <Text className="mt-[1px] text-[8px] font-bold text-onSecondaryContainer">{sup}</Text>
+        <Text className="text-[13px] font-bold text-consoleInk">{main}</Text>
+        <Text className="mt-[1px] text-[8px] font-bold text-consoleInk">{sup}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -225,16 +238,16 @@ export function HelpSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('confirm_a11y_dismiss')} />
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{title}</Text>
-          <Text className="mt-3 text-bodyMedium text-onSurfaceVariant">{body}</Text>
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{title}</Text>
+          <Text className="mt-3 text-bodyMedium text-consoleBody">{body}</Text>
           <TouchableOpacity
-            className="mt-5 items-center rounded-full border border-outline py-2.5"
+            className="mt-5 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
             onPress={onClose}
             accessibilityLabel={t('confirm_a11y_cancel')}
           >
-            <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('confirm_cancel')}</Text>
           </TouchableOpacity>
         </SafeAreaView>
       </View>
@@ -250,11 +263,11 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
   return (
     <>
       <TouchableOpacity
-        className="mt-2 mb-4 flex-row items-center gap-2 self-start rounded-full border border-outline px-3 py-1.5"
+        className="mt-2 mb-4 flex-row items-center gap-2 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5"
         onPress={() => setOpen(true)}
         accessibilityLabel={t('a11y_learn_more', { label: title })}
       >
-        <Text className="text-labelLarge font-medium text-primary">{t('learn_more')}</Text>
+        <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('learn_more')}</Text>
       </TouchableOpacity>
       {open ? <HelpSheet title={title} body={body} onClose={() => setOpen(false)} /> : null}
     </>
@@ -311,13 +324,13 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
             <View
               style={[
                 tabStyles.pill,
-                { backgroundColor: m3.primaryContainer },
+                { backgroundColor: '#fcee0a' },
                 { opacity: active ? 1 : pressed ? 0.4 : 0 },
               ]}
             />
-            <NavIcon name={icon} color={active ? m3.onPrimaryContainer : m3.onSurfaceVariant} size={22} />
+            <NavIcon name={icon} color={active ? '#05070a' : m3.onSurfaceVariant} size={22} />
           </View>
-          <Text className={`mt-1 text-labelMedium ${active ? 'text-onSurface' : 'text-onSurfaceVariant'}`}>{label}</Text>
+          <Text className={`mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -340,11 +353,21 @@ const tabStyles = StyleSheet.create({
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
-  // M3 elevated card: surfaceContainerLow container, 12dp (medium)
-  // corners, elevation 1 — no border (M3 separates by tone, not lines).
+  // CYBERPUNK 2077 console card (the web .panel): dark console surface,
+  // 1px console line border, the yellow→cyan→green top hairline (three
+  // native segments — the RN approximation of the web gradient), HUD
+  // corner brackets (yellow TL, cyan BR), sharp corners. The console
+  // tokens are fixed in BOTH OS themes (the web rule).
   return (
-    <View className="mb-4 rounded-m3lg bg-surfaceContainerLow p-4" style={styles.card}>
-      {title ? <Text className="mb-2.5 text-titleSmall font-medium text-onSurface">{title}</Text> : null}
+    <View className="relative mb-4 border border-consoleLine bg-surfaceContainerLow p-4" style={styles.card}>
+      <View className="absolute left-0 right-0 top-0 h-[2px] flex-row">
+        <View className="flex-1 bg-cyberYellow" />
+        <View className="flex-1 bg-cyberCyan" />
+        <View className="flex-1 bg-primary" />
+      </View>
+      <View className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+      <View className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-cyberCyan" pointerEvents="none" />
+      {title ? <Text className="mb-2.5 font-display text-titleSmall uppercase tracking-[0.8px] text-consoleInk">{title}</Text> : null}
       {children}
     </View>
   );
@@ -352,13 +375,13 @@ export function Panel({ title, children }: { title?: string; children: React.Rea
 
 export function Row({ label, value, tone, wide }: { label: string; value: string; tone?: 'good' | 'warn'; wide?: boolean }) {
   const m3 = useM3();
-  const valueColor = tone === 'good' ? m3.primary : tone === 'warn' ? m3.warn : m3.onSurface;
+  const valueColor = tone === 'good' ? m3.primary : tone === 'warn' ? m3.warn : consoleInk.ink;
   // wide: full-width stacked label + value — for long values (fingerprints)
   // that would wrap into a squeezed flex-row sliver.
   if (wide) {
     return (
       <View className="py-1.5">
-        <Text className="text-bodyMedium text-onSurfaceVariant">{label}</Text>
+        <Text className="text-bodyMedium text-consoleBody">{label}</Text>
         <Text className="mt-0.5 text-bodyMedium font-medium" style={{ color: valueColor }} selectable>
           {value.replace(/([:/])/g, '$1\u200b')}
         </Text>
@@ -367,7 +390,7 @@ export function Row({ label, value, tone, wide }: { label: string; value: string
   }
   return (
     <View className="flex-row justify-between py-1.5">
-      <Text className="text-bodyMedium text-onSurfaceVariant">{label}</Text>
+      <Text className="text-bodyMedium text-consoleBody">{label}</Text>
       <Text className="text-bodyMedium font-medium" style={{ color: valueColor }}>{value}</Text>
     </View>
   );
@@ -432,10 +455,10 @@ export function TelemetryConsentSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel={t('consent_a11y_dismiss')} />
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{t('consent_title')}</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('consent_body')}</Text>
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('consent_title')}</Text>
+          <Text className="mt-2 text-bodyMedium text-consoleBody">{t('consent_body')}</Text>
           {line(t('consent_crash'), crash, setCrash)}
           {line(t('consent_usage'), usage, setUsage)}
           <TouchableOpacity
@@ -456,15 +479,14 @@ export function TelemetryConsentSheet({
           ) : null}
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
               onPress={onCancel}
               accessibilityLabel={t('consent_a11y_not_now')}
             >
-              <Text className="text-labelLarge font-medium text-onSurface">{t('consent_not_now')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('consent_not_now')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-full py-2.5"
-              style={{ backgroundColor: m3.primary }}
+              className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
               onPress={() => {
                 if (!crash && !usage) {
                   setNeed(true);
@@ -474,7 +496,7 @@ export function TelemetryConsentSheet({
               }}
               accessibilityLabel={t('consent_a11y_enable')}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>{t('consent_enable')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: consoleInk.page }}>{t('consent_enable')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -505,7 +527,6 @@ export function ShareSheet({
   onShare: () => void;
   onDone: () => void;
 }) {
-  const m3 = useM3();
   const shareNow = () => {
     // Consent-gated beacon event FIRST (App.tsx), then the system
     // chooser — the OS sheet, user's pick of destination. The message
@@ -526,25 +547,24 @@ export function ShareSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onDone}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onDone} accessibilityLabel={t('share_a11y_dismiss')} />
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{t('share_title')}</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('share_body')}</Text>
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('share_title')}</Text>
+          <Text className="mt-2 text-bodyMedium text-consoleBody">{t('share_body')}</Text>
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
               onPress={onDone}
               accessibilityLabel={t('share_a11y_no_thanks')}
             >
-              <Text className="text-labelLarge font-medium text-onSurface">{t('share_no_thanks')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('share_no_thanks')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-full py-2.5"
-              style={{ backgroundColor: m3.primary }}
+              className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
               onPress={shareNow}
               accessibilityLabel={t('share_a11y_share')}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>{t('share_share')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: consoleInk.page }}>{t('share_share')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -581,29 +601,37 @@ export function ConfirmSheet({
         <TouchableOpacity className="flex-1" onPress={onCancel} accessibilityLabel={t('confirm_a11y_dismiss')} />
         {/* M3 modal bottom sheet: surfaceContainerLow container, 28dp
             (extraLarge) top corners, 32x4dp drag handle. */}
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{title}</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{message}</Text>
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{title}</Text>
+          <Text className="mt-2 text-bodyMedium text-consoleBody">{message}</Text>
           <View className="mt-4 flex-row gap-3">
-            {/* M3 button pair on the house layout: outlined Cancel +
-                filled confirm (filled error when destructive). */}
+            {/* Cyberpunk button pair on the house layout: HUD-chip Cancel +
+                the angular yellow CTA confirm (error red when destructive). */}
             <TouchableOpacity
-              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
               onPress={onCancel}
               accessibilityLabel={t('confirm_a11y_cancel')}
             >
-              <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('confirm_cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-full py-2.5"
-              style={[{ backgroundColor: tone }, busy ? { opacity: 0.5 } : null]}
+              className="flex-1 items-center rounded-m3xs border py-2.5"
+              style={[
+                destructive
+                  ? { backgroundColor: tone, borderColor: tone }
+                  : { backgroundColor: '#fcee0a', borderColor: '#fcee0a' },
+                busy ? { opacity: 0.5 } : null,
+              ]}
               onPress={() => {
                 if (!busy) onConfirm();
               }}
               accessibilityLabel={confirmLabel}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: toneOn }}>
+              <Text
+                className="font-displayBold text-labelLarge uppercase"
+                style={{ color: destructive ? toneOn : consoleInk.page }}
+              >
                 {confirmLabel}
               </Text>
             </TouchableOpacity>
@@ -624,18 +652,18 @@ export function PrimaryButton({ label, onPress, note }: { label: string; onPress
   const inert = typeof onPress !== 'function';
   return (
     <View>
-      {/* M3 filled button: primary container, fully rounded (pill),
-          labelLarge onPrimary label. Inert renders the M3 disabled look
-          (surfaceContainerHighest container, outline label). */}
+      {/* The angular yellow 2077 CTA (web .btn-primary): yellow fill, dark
+          page ink, Orbitron bold uppercase, sharp corners. Inert renders
+          the disabled look (console-highest container, outline label). */}
       <TouchableOpacity
-        className={`mt-1 items-center rounded-full py-2.5 ${inert ? 'border border-outlineVariant bg-surfaceContainerHighest' : 'bg-primary'}`}
+        className={`mt-1 items-center rounded-m3xs border py-3 ${inert ? 'border-outlineVariant bg-surfaceContainerHighest' : 'border-cyberYellow bg-cyberYellow'}`}
         onPress={onPress}
         disabled={inert}
         accessibilityState={{ disabled: inert }}
       >
-        <Text className={`text-labelLarge font-medium ${inert ? 'text-outline' : 'text-onPrimary'}`}>{label}</Text>
+        <Text className={`font-displayBold text-labelLarge uppercase tracking-[0.5px] ${inert ? 'text-outline' : 'text-consolePage'}`}>{label}</Text>
       </TouchableOpacity>
-      {note ? <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{note}</Text> : null}
+      {note ? <Text className="mt-2 text-bodySmall text-consoleDim">{note}</Text> : null}
     </View>
   );
 }
@@ -645,29 +673,29 @@ export function GhostButton({ label, onPress, note }: { label: string; onPress?:
   const inert = typeof onPress !== 'function';
   return (
     <View>
-      {/* M3 outlined button: outline stroke, fully rounded, labelLarge
-          primary label. Inert renders the M3 disabled look. */}
+      {/* The HUD-chip secondary (web .btn): dark console inset, cyan
+          hairline border, mono uppercase cyan label. Inert renders the
+          disabled look. */}
       <TouchableOpacity
-        className="mt-3 items-center rounded-full border border-outline py-2.5"
+        className={`mt-3 items-center rounded-m3xs border py-2.5 ${inert ? 'border-outlineVariant bg-surfaceContainerHighest' : 'border-cyberCyan bg-consoleInset'}`}
         onPress={onPress}
         disabled={inert}
         accessibilityState={{ disabled: inert }}
       >
-        <Text className={`text-labelLarge font-medium ${inert ? 'text-outline' : 'text-primary'}`}>{label}</Text>
+        <Text className={`font-mono text-labelLarge font-bold uppercase ${inert ? 'text-outline' : 'text-cyberCyan'}`}>{label}</Text>
       </TouchableOpacity>
-      {note ? <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{note}</Text> : null}
+      {note ? <Text className="mt-2 text-bodySmall text-consoleDim">{note}</Text> : null}
     </View>
   );
 }
 
 export function Badge({ label, pro }: { label: string; pro?: boolean }) {
-  // M3 chip: 8dp (small) corners, labelSmall label. Default renders the
-  // assist-chip look (outline stroke, onSurfaceVariant label); `pro`
-  // renders the selected/tonal filter-chip look (secondaryContainer).
+  // Cyberpunk HUD tag: `pro` = the yellow mono tag (web .dl-badge); default
+  // = the cyan hairline tag. Sharp corners, mono uppercase.
   return (
     <Text
-      className={`overflow-hidden rounded-m3sm px-2 py-0.5 text-labelSmall font-medium ${
-        pro ? 'bg-secondaryContainer text-onSecondaryContainer' : 'border border-outline text-onSurfaceVariant'
+      className={`overflow-hidden rounded-m3xs px-2 py-0.5 font-mono text-labelSmall font-bold uppercase ${
+        pro ? 'bg-cyberYellow text-consolePage' : 'border border-cyberCyan text-cyberCyan'
       }`}
     >
       {label}
@@ -690,13 +718,13 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
     >
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
-          <Text className={`text-bodyLarge font-medium ${enabled ? 'text-onSurface' : 'text-outline'}`}>{name}</Text>
+          <Text className={`text-bodyLarge font-medium ${enabled ? 'text-consoleInk' : 'text-outline'}`}>{name}</Text>
           {pro ? <Badge label={t('badge_pro')} pro /> : null}
         </View>
-        <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{desc}</Text>
-        {note ? <Text className="mt-0.5 text-labelSmall text-outline">{note}</Text> : null}
+        <Text className="mt-0.5 text-bodySmall text-consoleDim">{desc}</Text>
+        {note ? <Text className="mt-0.5 text-labelSmall text-consoleFaint">{note}</Text> : null}
       </View>
-      {enabled ? <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 12 }}>{chevronFor(I18nManager.isRTL)}</Text> : null}
+      {enabled ? <Text className="text-[22px] text-cyberCyan" style={{ marginStart: 12 }}>{chevronFor(I18nManager.isRTL)}</Text> : null}
     </TouchableOpacity>
   );
 }
@@ -709,8 +737,8 @@ export function BackRow({ label, onBack }: { label: string; onBack: () => void }
       onPress={onBack}
       accessibilityLabel={t('back_a11y', { label })}
     >
-      <Text className="text-labelLarge font-medium text-primary">{backMarkFor(I18nManager.isRTL)}</Text>
-      <Text className="text-labelLarge font-medium text-primary">{label}</Text>
+      <Text className="text-labelLarge font-medium text-cyberCyan">{backMarkFor(I18nManager.isRTL)}</Text>
+      <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -777,6 +805,9 @@ export const PREF_DEVICES = 'paired_devices';
 // automatic check (24h throttle; manual checks bypass it).
 export const PREF_UPDATE_SKIPPED = 'update_skipped';
 export const PREF_UPDATE_LAST = 'update_last_check';
+/** The scan-report funnel's pending PayPal order (JSON — funnel.ts
+ *  PendingOrder); written at checkout start, cleared once credited. */
+export const PREF_PENDING_ORDER = 'pending_paypal_order';
 
 export type PairedDevice = { id: string; label: string; paired_at: string };
 

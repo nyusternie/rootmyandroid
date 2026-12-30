@@ -65,7 +65,15 @@ class UpdateModule(reactContext: ReactApplicationContext) :
         i.initiatingPackageName ?: i.installingPackageName
       }.getOrNull()
     } else {
-      null
+      // API 24-29 fallback (the 2026-12-30 funnel ruling: Play-installed
+      // builds keep the plain-text direction — the install-source gate
+      // must read the Play installer on Android 7-10 too, not only on
+      // API 30+; minSdk is 24). getInstallerPackageName is deprecated on
+      // newer APIs but is the documented source below API 30.
+      @Suppress("DEPRECATION")
+      runCatching {
+        context.packageManager.getInstallerPackageName(context.packageName)
+      }.getOrNull()
     }
     result.putString("installerSource", source)
     result.putBoolean(

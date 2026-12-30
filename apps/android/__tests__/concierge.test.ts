@@ -286,6 +286,21 @@ describe('the nav-choice routing table (owner-confirmed 2026-12-28)', () => {
     expect(navTargetOf(undefined)).toBeNull();
     expect(navTargetOf('')).toBeNull();
   });
+  it('non-Play installs route the pricing/upgrade choices to the in-app Pricing screen (owner ruling 2026-12-30)', () => {
+    expect(navTargetOf('/pricing', { allowPricing: true })).toEqual({ kind: 'pricing', path: '/pricing' });
+    expect(navTargetOf('/rootz/', { allowPricing: true })).toEqual({ kind: 'pricing', path: '/rootz/' });
+    expect(navTargetOf('/guardian-angel', { allowPricing: true })).toEqual({ kind: 'pricing', path: '/guardian-angel' });
+    expect(navTargetOf('/scan', { allowPricing: true })).toEqual({ kind: 'scan' });
+  });
+  it('Play-installed builds keep the website guidance sheet even for pricing routes', () => {
+    expect(navTargetOf('/pricing', { allowPricing: false })).toEqual({ kind: 'web', path: '/pricing' });
+    expect(navTargetOf('/rootz')).toEqual({ kind: 'web', path: '/rootz' });
+  });
+  it('the non-pricing routes stay on the website guidance sheet even with the funnel on', () => {
+    expect(navTargetOf('/guru', { allowPricing: true })).toEqual({ kind: 'web', path: '/guru' });
+    expect(navTargetOf('/account', { allowPricing: true })).toEqual({ kind: 'web', path: '/account' });
+    expect(navTargetOf('/guides', { allowPricing: true })).toEqual({ kind: 'web', path: '/guides' });
+  });
 });
 
 describe('the render-rows model (buildRows)', () => {
