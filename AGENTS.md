@@ -1366,7 +1366,11 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   remove-bloatware, maintained-kernels (#6), block-ads-everywhere,
   app-firewall, complete-backups, deep-customization, tracker-scanner,
   privacy-lockdown, disk-cleanup, secure-device-sync, root-management.
-  The other 8 keep placeholder SVG glyphs until their samples land. The galleryP count says Fifteen ×7
+  Sample 8/15 = App Firewall (media `c9d4fd4` — /img/why/app-firewall.webp,
+  67,996 B, $0.054272, md5 5d0dced543ea18422429676f49b12e6d, commit
+  `d6f92d3`, Web CI `52690187120` green after one known support.test.ts
+  flake rerun). The other 7 keep placeholder SVG glyphs until their samples
+  land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
