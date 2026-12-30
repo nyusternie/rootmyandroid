@@ -107,10 +107,17 @@ interface SupportMessage {
 }
 
 // Pending Guru turns ride the poll payload, not message rows (§4.1-D).
+// STREAMING (api handoff 2026-12-29): partial carries the visible
+// answer-so-far while the turn runs — null until the first content chunk;
+// the terminal thread row replaces it. guru can be 'hazel' on the free
+// lane (the api serializes her pending turns identically) — the widget
+// renders her pending row with her own avatar/lane styling. Optional on
+// the wire: an older deployed api may omit the key.
 interface PendingGuru {
-  guru: 'sage' | 'elder'
-  name: 'Sage' | 'The Elder'
+  guru: 'sage' | 'elder' | 'hazel'
+  name: 'Sage' | 'The Elder' | 'Hazel'
   submitted_ts: number
+  partial?: string | null
 }
 
 // `author` wins; legacy rows map sender 'admin' -> 'team' (§4.1-F1); the
@@ -139,6 +146,11 @@ const STORAGE_KEY = 'rma-support'
 const LS_ACCOUNT = 'rma.guardian.account'
 const POLL_OPEN_MS = 4000 // handoff-suggested cadence, panel open
 const POLL_CLOSED_MS = 30000 // slow heartbeat while closed — powers the unread badge
+// STREAMING (api handoff 2026-12-29): while a Guru turn is pending the poll
+// carries partial — the growing answer, flushed at most once per second
+// server-side — so the open-panel cadence tightens to 1s while a turn
+// runs (the 4s open cadence would render the stream in 4s chunks).
+const POLL_PENDING_MS = 1000
 const NUDGE_AFTER_MS = 60000 // no admin reply within a minute ⇒ team is likely away
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // mirrors src/lib/support.js
 const EMAIL_MAX_CHARS = 254
@@ -1326,6 +1338,13 @@ async function poll(after?: number) {
         lastMessageId = msg.id
       }
     }
+    // Keep the pending row pinned LAST: incremental polls append new
+    // messages below it (it was appended before they existed) — e.g. the
+    // terminal answer renders under the row it replaces for one frame.
+    // Re-pin without rebuilding (the in-place streaming law).
+    if (pendingRowEl && pendingRowEl.isConnected && pendingRowEl !== messagesEl.lastElementChild) {
+      messagesEl.appendChild(pendingRowEl)
+    }
     renderPendingGuru((data.pending_guru ?? null) as PendingGuru | null)
     if (panelOpen) {
       session.seen = lastMessageId
@@ -1361,7 +1380,9 @@ function nextPollDelay(): number | null {
   // green, run still red). In a real browser document always exists —
   // zero production behavior change.
   if (!session || typeof document === 'undefined' || document.visibilityState !== 'visible') return null
-  return !panelOpen ? POLL_CLOSED_MS : POLL_OPEN_MS
+  if (!panelOpen) return POLL_CLOSED_MS
+  // Streaming: a pending turn polls at the partial-flush cadence.
+  return pendingGuru !== null ? POLL_PENDING_MS : POLL_OPEN_MS
 }
 
 function schedulePoll() {
@@ -1372,7 +1393,13 @@ function schedulePoll() {
     return
   }
   pollTimer = setTimeout(() => {
-    void poll(lastMessageId || undefined).then(schedulePoll)
+    // `|| 0`, never `|| undefined`: an undefined after is the FULL
+    // re-render trigger — while the thread has no rendered messages yet
+    // (lastMessageId 0) that would tear the pending row down + rebuild it
+    // on EVERY scheduled poll, a per-second flicker under the streaming
+    // cadence. after=0 sends the identical wire request (no suffix) and
+    // renders incrementally — the pending row (and its ticker) survive.
+    void poll(lastMessageId || 0).then(schedulePoll)
   }, delay)
 }
 
@@ -1763,17 +1790,72 @@ async function resumeFromLink(token: string) {
 // (§4.1-D) — render/replace a thinking row pinned to the end of the thread.
 // Typical waits: Sage ~4-5 s, The Elder ~5-9 s; large logcat payloads up to
 // ~2 min on Sage (§3.1) — the hint appears once the wait gets long.
+// STREAMING (api handoff 2026-12-29): while the turn is pending, partial
+// carries the visible answer-so-far. Null → the thinking line only;
+// non-null → the growing answer renders in the agent's own bubble styling
+// ABOVE the §3.1 timer line (the wait stays visible mid-answer). The
+// growth update is IN PLACE — the row, its head, and the ticker survive
+// every poll (a remove/recreate per poll would flicker mid-stream and
+// scroll-jack), and the panel auto-scrolls only while the visitor is
+// pinned to the bottom. Terminal: pending clears + the thread row lands
+// (the poll renders messages before the pending row is removed).
+let pendingBodyEl: HTMLElement | null = null
+let pendingThinkingEl: HTMLElement | null = null
+let pendingPartialLast: string | null = null
 function renderPendingGuru(pg: PendingGuru | null) {
+  const partial = pg && typeof pg.partial === 'string' && pg.partial ? pg.partial : null
+  const sameRow =
+    pg !== null &&
+    pendingRowEl !== null &&
+    pendingRowEl.isConnected &&
+    pendingGuru !== null &&
+    pendingGuru.guru === pg.guru
   pendingGuru = pg
+  refreshAgentPick()
+  if (!pg) {
+    stopPendingTick()
+    if (pendingRowEl) {
+      pendingRowEl.remove()
+      pendingRowEl = null
+    }
+    pendingBodyEl = null
+    pendingThinkingEl = null
+    pendingPartialLast = null
+    return
+  }
+  if (sameRow) {
+    // In-place growth: swap only the body text; the row + the §3.1 timer
+    // line + the 1s ticker survive untouched.
+    if (partial !== pendingPartialLast) {
+      const pinned = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80
+      pendingPartialLast = partial
+      if (partial === null) {
+        pendingBodyEl?.remove()
+        pendingBodyEl = null
+      } else if (pendingBodyEl) {
+        pendingBodyEl.textContent = partial
+      } else if (pendingThinkingEl) {
+        pendingBodyEl = el('div', 'support-msg-body', partial)
+        pendingRowEl!.insertBefore(pendingBodyEl, pendingThinkingEl)
+      }
+      if (pinned) messagesEl.scrollTop = messagesEl.scrollHeight
+    }
+    return
+  }
   stopPendingTick()
   if (pendingRowEl) {
     pendingRowEl.remove()
     pendingRowEl = null
   }
-  refreshAgentPick()
-  if (!pg) return
+  pendingBodyEl = null
+  pendingThinkingEl = null
+  pendingPartialLast = partial
   const row = el('div', `support-msg support-msg-${pg.guru}`)
   row.appendChild(guruHead(pg.guru, pg.name))
+  if (partial !== null) {
+    pendingBodyEl = el('div', 'support-msg-body', partial)
+    row.appendChild(pendingBodyEl)
+  }
   // §3.1: the wait is VISIBLE — a per-second count off submitted_ts
   // (locale-neutral digits ride a bare span inside .support-thinking,
   // inheriting its token pair — zero new CSS; the 90s api-side cap +
@@ -1786,6 +1868,7 @@ function renderPendingGuru(pg: PendingGuru | null) {
   thinking.appendChild(tickEl)
   if (hint) thinking.appendChild(el('span', '', hint))
   row.appendChild(thinking)
+  pendingThinkingEl = thinking
   messagesEl.appendChild(row)
   pendingRowEl = row
   messagesEl.scrollTop = messagesEl.scrollHeight

@@ -689,6 +689,81 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     expect(document.querySelector('.support-thinking')).toBeNull()
   })
 
+  it('STREAMING (api 2026-12-29): pending_guru.partial renders as the live answer — thinking-only while null, in-place growth, terminal row replaces it', async () => {
+    // The wire (api handoff 2026-12-29): while a turn is pending the poll
+    // carries partial — null until the first content chunk, then the
+    // growing answer. The poll cadence tightens to 1s while pending, so
+    // the phases advance on real 1s timers — each stage waits within the
+    // 5s network-guard window.
+    const submitted = Math.floor(Date.now() / 1000) - 10
+    let polls = 0
+    const terminal = [
+      {
+        id: 3, sender: 'sage', author: 'sage',
+        guru: { name: 'Sage', status: 'complete', chargeUsd: '0.005', cachedShare: 0 },
+        body: 'Hello streamed… Here is the rest of the answer.', ts: 5,
+      },
+    ]
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith(`${BASE}/support/conversations/`) && url.includes('/messages')) {
+        polls += 1
+        if (polls <= 2) {
+          return pollResponse([], 'open', { guru: 'sage', name: 'Sage', submitted_ts: submitted, partial: null })
+        }
+        if (polls === 3) {
+          return pollResponse([], 'open', { guru: 'sage', name: 'Sage', submitted_ts: submitted, partial: 'Hello streamed…' })
+        }
+        if (polls === 4) {
+          return pollResponse([], 'open', { guru: 'sage', name: 'Sage', submitted_ts: submitted, partial: 'Hello streamed… Here is the rest of the answer.' })
+        }
+        return pollResponse(terminal, 'open')
+      }
+      return pollResponse()
+    })
+    await mountSignedIn(fetchMock)
+    openPanel()
+
+    // Phase 1 — partial null: the thinking indicator ONLY (no body).
+    // Evaluated at ~0ms — atomically before the +1s poll can land.
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-thinking')!.textContent).toContain('Sage is thinking')
+      expect(document.querySelector('.support-msg-sage .support-msg-body')).toBeNull()
+    }, { timeout: 5000 })
+
+    // Phase 2 — first content: the growing answer renders in Sage's own
+    // bubble styling, and the §3.1 timer line stays visible below it.
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-msg-sage .support-msg-body')?.textContent).toBe('Hello streamed…')
+    }, { timeout: 5000 })
+    expect(document.querySelector('.support-thinking')).not.toBeNull()
+    const bodyEl = document.querySelector('.support-msg-sage .support-msg-body') as HTMLElement
+
+    // Phase 3 — growth: the SAME node updates in place (never a
+    // remove/recreate per poll — that would flicker mid-stream).
+    await vi.waitFor(() => {
+      expect(bodyEl.textContent).toContain('Here is the rest of the answer.')
+    }, { timeout: 5000 })
+    expect(document.querySelector('.support-msg-sage .support-msg-body')).toBe(bodyEl)
+
+    // Phase 4 — terminal: the pending row clears and the final thread row
+    // (receipt + all) replaces the streamed partial.
+    await vi.waitFor(() => {
+      expect(document.querySelector('.support-thinking')).toBeNull()
+      expect(document.querySelector('.support-msg-sage .support-msg-body')?.textContent).toContain('Here is the rest of the answer.')
+    }, { timeout: 5000 })
+    expect(document.querySelector('.support-msg-sage .support-msg-body')).not.toBe(bodyEl)
+    expect(bodyEl.isConnected).toBe(false)
+
+    // Hygiene (the timer-outlives-DOM law): kill through startNewChat so
+    // the 1s pending-poll chain + the ticker die with the window.
+    const newChat = [...document.querySelectorAll('button.support-link')].find(
+      (b) => b.textContent === 'Start a new chat',
+    ) as HTMLButtonElement
+    newChat.click()
+    expect(document.querySelector('.support-thinking')).toBeNull()
+  })
+
   it('renders a failed Sage turn with the apology and the free retry (no new visitor message)', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
