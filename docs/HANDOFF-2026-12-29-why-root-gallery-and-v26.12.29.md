@@ -315,6 +315,71 @@ non-root tiers, model family names never in public copy.
   art, the homepage + /de/ carry the two /how-to/rooting-by-* links and
   the localized card titles.
 
+### 1.11 The /why labels + layouts refactor + cyber title font + sample 11/15 (2026-12-30)
+
+- Owner order: "please change 'The problem' to 'The User's Problem' and
+  then change 'The solution' to 'Our RMA Solution'. i'm assuming this an
+  Astro LAYOUTS that can be easily customized — if not, please refactor
+  our WHY pages into a standard /layouts template — then proceed with the
+  next card" + "update the TITLE FONT, e.g. 'Complete Backups' so that we
+  stick with our Cyberpunk theme (NOTE: could be same as 'Root My Android'
+  title)".
+- **Labels ×7:** problemLabel = 'The User's Problem' (zh 用户的问题, ru
+  Проблема пользователя, ko 사용자의 문제, es El problema del usuario, ar
+  مشكلة المستخدم, de Das Problem des Nutzers); solutionLabel = 'Our RMA
+  Solution' (zh 我们的 RMA 解决方案, ru Наше решение RMA, ko RMA 솔루션, es
+  Nuestra solución RMA, ar حل RMA الخاص بنا, de Unsere RMA-Lösung).
+- **Layouts refactor:** new `src/layouts/Why.astro` (layered on
+  Base.astro, the Device/Profile/AppDetail pattern) owns the section
+  chrome — the hero shell (copy + art columns), the problem/solution
+  highlight (kickers read from the why dict — one customization point),
+  and the named slots (back, title, lede, body, actions, art).
+  components/pages/Why.astro and WhySolution.astro render through it.
+- **Title font:** `.why-title` (the layout h1: Orbitron, uppercase, the
+  wordmark's cyan/magenta glitch shadow), `.why-card h3`, and
+  `.why-tile-label` all ride `--font-display`.
+- **Sample 11/15 — Deep Customization:** scene "the modern green robot
+  as a master craftsperson painting and reshaping a giant glowing Android
+  smartphone with a luminous brush, swirling ribbons of vibrant color and
+  modular widgets wrapping around the phone's screen, custom gears,
+  sliders and glowing theme layers orbiting it like a creative workshop";
+  media `edb6f14` → /img/why/deep-customization.webp (82,536 B, md5
+  fbcfaf93d0b1f6069667bd7657c54e89), wired in `whyArt` (commit `2345ae1`,
+  Web CI `52776855721` green after the kernels lane's generations fix
+  `1f2a0a4` + one known support.test.ts flake rerun). Remaining: 4.
+
+### 1.12 The custom OG poster sweep (2026-12-30)
+
+- Owner order: "/kernels and ALL the NEW /why/... pages have their own
+  CUSTOM OG POSTER. IDEALLY, EVERY PAGE/LAYOUT WOULD OFFER IT'S OWN CUSTOM
+  OG POSTER, THAT WILL GREATLY HELP WITH OUR SOCIALS".
+- **Media (`b5a9be7`):** new `tools/assets/gen-og-more.py` (the
+  gen-og-banners.py designed-composite pipeline, 1200×630, zero AI;
+  copy rules: no periods in titles, TITLE CASE, no third-party brand
+  lead, no pricing, each page's own Modern-Robot scene or the text-only
+  variant). 41 posters: `why.png` + `why-<slug>.png` ×15 (11 with scene
+  art, 4 text-only until their card art lands), `howto.png`,
+  `howto-rooting-by-desktop.png`, `howto-rooting-by-device.png`,
+  `generations.png`, the remaining static pages (about, terms, privacy,
+  refunds, parents, roms, apps, guides, models, resident-gurus, agents,
+  rootzd, command-guard, guardian-angel, guru, rewards), and the 5
+  manufacturer hubs (`manufacturer-<slug>.png`). Manifest count 181,
+  bytes 68,208,248. Deploy: the docker wrangler upload took >8 min (192
+  files) — the ssh call timed out client-side, the remote docker kept
+  running and completed; alias md5 verified, then `purge_everything`.
+- **Wired:** Why.astro (gallery) → `og:image` why.png; WhySolution.astro
+  → `why-<slug>.png`; /how-to → howto.png; /how-to/rooting-by-desktop +
+  -by-device → their posters (replacing the raw 1280×720 art override);
+  /generations → generations.png (was sharing kernels.png; /kernels
+  keeps its approved kernels.png poster — verified live);
+  about/terms/privacy/refunds/parents/roms/apps/guides/models/
+  resident-gurus/agents/rootzd/command-guard/guardian-angel/guru/rewards
+  → their posters; manufacturers → `manufacturer-<slug>.png`; AppDetail
+  layout → apps.png; model pages → models.png.
+- Commit `5d120cf`; Web CI `52794623430` green + deployed; live-verified
+  every route's og:image = its own poster (incl. the localized /de/why,
+  /de/why/complete-backups, /zh/why/tracker-scanner), dims 1200×630.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots

@@ -1478,6 +1478,51 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   howto-kicker, howto-num, howto-art + --square). Full record:
   docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md §1.10.
 
+- **THE /why LABELS + LAYOUTS REFACTOR + CYBER TITLE FONT + SAMPLE 11/15
+  (2026-12-30, live — commit `2345ae1`, Web CI `52776855721` green after
+  the kernels lane's generations fix `1f2a0a4` + one known support.test.ts
+  flake rerun):** owner order "change 'The problem' to 'The User's
+  Problem' and then change 'The solution' to 'Our RMA Solution' ... if
+  not, please refactor our WHY pages into a standard /layouts template
+  ... then proceed with the next card" + "update the TITLE FONT, e.g.
+  'Complete Backups' so that we stick with our Cyberpunk theme (could be
+  same as 'Root My Android' title)". (1) problemLabel/solutionLabel ×7
+  ('The User's Problem' / 'Our RMA Solution' + localized). (2) NEW
+  `src/layouts/Why.astro` — the shared /why-section layout layered on
+  Base.astro (the Device/Profile/AppDetail pattern): the hero shell
+  (copy + art columns), the problem/solution highlight (kickers read
+  from the why dict), named slots (back, title, lede, body, actions,
+  art); components/pages/Why.astro + WhySolution.astro now render
+  through it. (3) The Orbitron display face (the wordmark font) on the
+  section titles: `.why-title` (layout h1, uppercase + cyan/magenta
+  glitch shadow), `.why-card h3`, `.why-tile-label`. (4) Sample 11/15 =
+  Deep Customization (media `edb6f14` — /img/why/deep-customization.webp,
+  82,536 B, $0.054262, md5 fbcfaf93d0b1f6069667bd7657c54e89, wired in
+  `whyArt`). Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
+  §1.11.
+
+- **THE CUSTOM OG POSTER SWEEP (2026-12-30, live — commit `5d120cf`, Web
+  CI `52794623430` green + deployed):** owner order "/kernels and ALL
+  the NEW /why/... pages have their own CUSTOM OG POSTER. IDEALLY, EVERY
+  PAGE/LAYOUT WOULD OFFER IT'S OWN CUSTOM OG POSTER". Media `b5a9be7`
+  (new `tools/assets/gen-og-more.py`, 41 designed 1200×630 posters, zero
+  AI, the gen-og-banners.py pipeline; manifest count 181, bytes
+  68,208,248): /img/og/why.png + why-<slug>.png ×15 (the 11 with a
+  generated scene ride it, the 4 without one yet are text-only) +
+  howto.png + howto-rooting-by-desktop.png + howto-rooting-by-device.png
+  + generations.png + the remaining static pages (about, terms, privacy,
+  refunds, parents, roms, apps, guides, models, resident-gurus, agents,
+  rootzd, command-guard, guardian-angel, guru, rewards) + the 5
+  manufacturer hubs (manufacturer-<slug>.png). Wired: Why.astro (gallery)
+  → why.png, WhySolution.astro → why-<slug>.png, /how-to + the two route
+  pages → howto*.png (dims 1200×630 default), /generations →
+  generations.png (/kernels keeps its approved kernels.png poster —
+  verified live), every listed page → its own poster, manufacturers →
+  manufacturer-<slug>.png, AppDetail layout → apps.png, model pages →
+  models.png. Live-verified: every route's og:image = its own poster
+  (incl. the localized /de/why, /de/why/complete-backups, /zh/why/...),
+  og:image:width/height 1200/630.
+
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
   the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp
