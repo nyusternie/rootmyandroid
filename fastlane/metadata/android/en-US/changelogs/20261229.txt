@@ -3,6 +3,9 @@ Added:
 - Read model, Android version, build, bootloader facts
 - Reboot the second phone into its bootloader from here
 - No desktop and no root needed on either phone
+- Force host role with one tap on rooted phones
+- No replugging when the cable lands the wrong way
+- No root? The screen shows how to check your USB role
 
 Improved:
 - New Root My Android robot across every app icon

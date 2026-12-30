@@ -931,10 +931,15 @@ export const de: typeof en = {
   rootdevice_working: 'Läuft…',
   rootdevice_error_notarget:
     'Kein Android-Gerät am USB-Kabel gefunden. Prüfe, ob das Kabel ein Datenkabel ist und ob USB-Debugging auf dem anderen Telefon aktiviert ist.',
-  rootdevice_role_host: 'Kabel verbunden — dieses Telefon ist der Host. Bereit zu verbinden.',
-  rootdevice_role_device: 'Kabel verbunden, aber dieses Telefon ist im GERÄT-Modus gelandet. Stecke beide Enden ab und wieder an — die Host-Rolle wird je nach Anschließen verhandelt.',
-  rootdevice_role_nolink: 'Keine USB-Verbindung. Wenn das Kabel angeschlossen ist, stecke beide Enden ab und wieder an.',
+  rootdevice_role_host: 'HOST',
+  rootdevice_role_device: 'CLIENT',
+  rootdevice_role_nolink: 'NICHT VERFÜGBAR',
   rootdevice_error_role: 'Die Host-Rolle ist bei diesem Anschließen falsch gelandet. Stecke beide Enden ab und wieder an und tippe dann erneut auf Verbinden.',
+  rootdevice_force_host: 'Zur Host-Rolle wechseln',
+  rootdevice_force_working: 'Wechsle zu Host…',
+  rootdevice_force_root_needed: 'Erfordert Root. Tippe, um Root-Zugriff zu erteilen — das Telefon fragt einmal.',
+  rootdevice_force_failed: 'USB-Rolle konnte nicht gewechselt werden. Stecke beide Enden ab und wieder an.',
+  rootdevice_nonroot_tell: 'Prüfe Androids USB-Benachrichtigung auf diesem Telefon: „Verbundenes Gerät über USB laden" = dieses Telefon ist der Host; „Dieses Gerät über USB laden" = nicht der Host — ab- und wieder anstecken.',
   rootdevice_error_permission:
     'Die USB-Berechtigung wurde nicht erteilt. Der Systemdialog muss bestätigt werden, um mit dem anderen Telefon zu sprechen.',
   rootdevice_error_detached:

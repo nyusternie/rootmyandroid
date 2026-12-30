@@ -58,6 +58,7 @@ export type UsbDeviceInfo = {
 export type UsbHostModuleShape = {
   listDevices(): Promise<string[]>;
   getPortStatus?(): Promise<string | null>;
+  runAsRoot?(cmd: string): Promise<boolean>;
   hasPermission(deviceId: number): Promise<boolean>;
   requestPermission(deviceId: number): Promise<boolean>;
   claimInterface(deviceId: number, ifaceId: number): Promise<boolean>;
@@ -202,6 +203,67 @@ export function describePortRole(status: PortStatus): 'host' | 'device' | 'nolin
   if (!status) return 'unknown';
   if (!status.connected) return 'nolink';
   return status.hostConnected ? 'host' : 'device';
+}
+
+// ---------- the root-driven host-role force (2026-12-29, handoff §2-3) ----
+// The stock QCOM USB-PD policy engine implements the role force: the
+// port_type sysfs file is root-writable and forcing `source` tears down
+// the live CC connection and re-negotiates with the attached partner
+// (the QCOM port_type_set semantics). `dual` restores the factory DRP
+// default — the screen-scoped revert (owner ruling: the force lives ONLY
+// while the Root Device screen is open; never a global default change).
+export const TYPEC_PORT_TYPE_PATH = '/sys/class/typec/port0/port_type';
+export const FORCE_HOST_CMD = `echo source > ${TYPEC_PORT_TYPE_PATH}`;
+export const REVERT_PORT_CMD = `echo dual > ${TYPEC_PORT_TYPE_PATH}`;
+
+/** Probe root via `su -c true` — no state change. The first su exec fires
+ *  the KernelSU manager prompt (allow once, the grant persists); non-rooted
+ *  phones fail fast (false). */
+export async function probeRoot(): Promise<boolean> {
+  const mod = UsbHostModule();
+  if (typeof mod?.runAsRoot !== 'function') return false;
+  try {
+    return (await mod.runAsRoot('true')) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Force the host role on the LIVE USB-C connection (root required). The
+ *  link tears down and re-negotiates by design (any live ADB session to
+ *  the target dies with it). */
+export async function forceHostRole(): Promise<boolean> {
+  const mod = UsbHostModule();
+  if (typeof mod?.runAsRoot !== 'function') return false;
+  try {
+    return (await mod.runAsRoot(FORCE_HOST_CMD)) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Restore the port's factory DRP default (screen-scoped revert, best-
+ *  effort — a failed write breaks nothing; reboot resets to DRP anyway). */
+export async function revertPortRole(): Promise<boolean> {
+  const mod = UsbHostModule();
+  if (typeof mod?.runAsRoot !== 'function') return false;
+  try {
+    return (await mod.runAsRoot(REVERT_PORT_CMD)) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Wait for the sticky USB_STATE broadcast (via readPortStatus, the same
+ *  mechanism the role line polls) to settle on 'host' after a force write.
+ *  Resolves true on host, false on timeout. */
+export async function waitForHostRole(timeoutMs = 6_000, intervalMs = 300): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (describePortRole(await readPortStatus()) === 'host') return true;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  return false;
 }
 
 /** Find the first attached device exposing the requested interface class. */

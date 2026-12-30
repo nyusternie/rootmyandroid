@@ -939,10 +939,15 @@ export const es: typeof en = {
   rootdevice_working: 'Trabajando…',
   rootdevice_error_notarget:
     'No se encontró ningún teléfono Android en el cable USB. Verifica que el cable sea de datos y que la depuración USB esté activada en el otro teléfono.',
-  rootdevice_role_host: 'Cable conectado — este teléfono actúa como anfitrión. Listo para conectar.',
-  rootdevice_role_device: 'Cable conectado, pero este teléfono quedó en modo DISPOSITIVO. Desconecta y vuelve a conectar ambos extremos — el rol de anfitrión se negocia en cada conexión.',
-  rootdevice_role_nolink: 'Sin enlace USB. Si el cable está conectado, desconecta y vuelve a conectar ambos extremos.',
+  rootdevice_role_host: 'ANFITRIÓN',
+  rootdevice_role_device: 'CLIENTE',
+  rootdevice_role_nolink: 'NO DISPONIBLE',
   rootdevice_error_role: 'El rol de anfitrión quedó mal en esta conexión. Desconecta y vuelve a conectar ambos extremos y toca Conectar de nuevo.',
+  rootdevice_force_host: 'Cambiar al rol de anfitrión',
+  rootdevice_force_working: 'Cambiando a anfitrión…',
+  rootdevice_force_root_needed: 'Requiere root. Toca para conceder acceso root — el teléfono pregunta una vez.',
+  rootdevice_force_failed: 'No se pudo cambiar el rol USB. Desconecta y vuelve a conectar ambos extremos.',
+  rootdevice_nonroot_tell: 'Revisa la notificación USB de Android en este teléfono: «Cargando dispositivo conectado por USB» = este teléfono es el anfitrión; «Cargando este dispositivo por USB» = no es el anfitrión — desconecta y vuelve a conectar.',
   rootdevice_error_permission:
     'No se concedió el permiso USB. Hay que aceptar el diálogo del sistema para comunicarse con el otro teléfono.',
   rootdevice_error_detached:

@@ -960,10 +960,15 @@ export const en = {
   rootdevice_working: 'Working…',
   rootdevice_error_notarget:
     'No Android device found on the USB cable. Check the cable is a data cable and that USB debugging is enabled on the other phone.',
-  rootdevice_role_host: 'Cable connected — this phone is hosting. Ready to Connect.',
-  rootdevice_role_device: 'Cable connected, but this phone landed in DEVICE mode. Unplug and replug both ends — the host role is negotiated per plug.',
-  rootdevice_role_nolink: 'No USB link. If the cable is plugged in, unplug and replug both ends.',
+  rootdevice_role_host: 'HOST',
+  rootdevice_role_device: 'CLIENT',
+  rootdevice_role_nolink: 'NOT AVAILABLE',
   rootdevice_error_role: 'The host role landed wrong on this plug. Unplug and replug both ends, then tap Connect again.',
+  rootdevice_force_host: 'Switch to host role',
+  rootdevice_force_working: 'Switching to host…',
+  rootdevice_force_root_needed: 'Requires root. Tap to grant root access — the phone asks once.',
+  rootdevice_force_failed: 'Could not switch the USB role. Unplug and replug both ends.',
+  rootdevice_nonroot_tell: "Check Android's USB notification on this phone: \"Charging connected device via USB\" = this phone is the host; \"Charging this device via USB\" = not the host — unplug and replug.",
   rootdevice_error_permission:
     'USB permission was not granted. The system dialog must be accepted to talk to the other phone.',
   rootdevice_error_detached:

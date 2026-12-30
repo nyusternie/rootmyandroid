@@ -135,6 +135,35 @@ class UsbHostModule(private val ctx: ReactApplicationContext) :
     }
   }
 
+  // ---------- root capability + the USB role force (2026-12-29) ----------
+
+  /** Dedicated single thread for su execs — never shares the USB executor
+   *  (a blocking su wait must not queue USB transfers, and a blocking USB
+   *  read must not delay the role write). */
+  private val rootExecutor = Executors.newSingleThreadExecutor()
+
+  /**
+   * Run one shell command as root via `su -c`. Resolves true when the
+   * command exits 0. The FIRST su exec from the app fires the KernelSU
+   * manager prompt for com.rootmyandroid (allow once, the grant persists);
+   * on non-rooted phones the exec fails fast (resolves false). The probe
+   * must not change state (`su -c true`); the force/revert writes use the
+   * QCOM USB-PD port_type vehicle (root-writable sysfs — handoff
+   * 2026-12-29-app-force-host §2-3).
+   */
+  @ReactMethod
+  fun runAsRoot(cmd: String, promise: Promise) {
+    rootExecutor.execute {
+      try {
+        val p = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+        val ok = p.waitFor() == 0
+        promise.resolve(ok)
+      } catch (e: Exception) {
+        promise.resolve(false)
+      }
+    }
+  }
+
   /**
    * List every attached USB device with its interface map. The JS layer
    * matches interfaces by class/subclass/protocol; this returns the raw

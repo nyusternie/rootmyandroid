@@ -88,6 +88,19 @@ describe('the en dictionary (shape gate)', () => {
     }
   });
 
+  it('the USB role labels read exactly HOST / CLIENT / NOT AVAILABLE (owner ruling 2026-12-29)', () => {
+    expect(t('rootdevice_role_host')).toBe('HOST');
+    expect(t('rootdevice_role_device')).toBe('CLIENT');
+    expect(t('rootdevice_role_nolink')).toBe('NOT AVAILABLE');
+  });
+
+  it('carries the force-host keys (handoff 2026-12-29-app-force-host)', () => {
+    expect(t('rootdevice_force_host')).toBe('Switch to host role');
+    expect(t('rootdevice_force_root_needed')).toContain('Requires root');
+    expect(t('rootdevice_nonroot_tell')).toContain('Charging connected device via USB');
+    expect(t('rootdevice_nonroot_tell')).toContain('Charging this device via USB');
+  });
+
   it('carries the funnel keys the screens wire (spot-pins)', () => {
     expect(t('update_scanner_pre_warn')).toContain('Install anyway');
     expect(t('acc_guru_spent')).toBe('Resident Guru turns — Sage & The Elder\n1.00 GURU = $1.00 USD'); // owner orders 2026-12-27/28: line-broken; peg never parenthesized, explicit USD

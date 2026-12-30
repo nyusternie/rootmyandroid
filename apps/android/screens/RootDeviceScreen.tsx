@@ -27,7 +27,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import {
   BackRow,
   ConfirmSheet,
@@ -48,9 +48,13 @@ import {
   describePortRole,
   ensurePermission,
   findUsbTarget,
+  forceHostRole,
+  probeRoot,
   readPortStatus,
   readTargetIdentity,
+  revertPortRole,
   usbHostAvailable,
+  waitForHostRole,
   watchUsbEvents,
   type FastbootVars,
   type TargetIdentity,
@@ -82,6 +86,14 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
   const [rebootAsk, setRebootAsk] = useState(false);
   const [fbVars, setFbVars] = useState<FastbootVars | null>(null);
   const [roleVerdict, setRoleVerdict] = useState<'host' | 'device' | 'nolink' | 'unknown'>('unknown');
+  /** Root capability (2026-12-29 force-host handoff §3.1): probed once on
+   *  screen open via `su -c true` (the first su exec fires the KernelSU
+   *  prompt). Granted = the one-tap "Switch to host role" is offered when
+   *  the plug lands CLIENT; not granted = the requires-root explainer + the
+   *  Android charging-notification tell (KB #49). */
+  const [rootGranted, setRootGranted] = useState(false);
+  const rootGrantedRef = useRef(false);
+  const [forcing, setForcing] = useState(false);
   const stageRef = useRef(stage);
   stageRef.current = stage;
 
@@ -122,6 +134,68 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
       clearInterval(iv);
     };
   }, [available, stage]);
+
+  // Root capability probe (2026-12-29): one su -c true on screen open. The
+  // first exec fires the KernelSU manager prompt once; the grant persists.
+  // Never a state-changing probe.
+  useEffect(() => {
+    if (!available) return undefined;
+    let alive = true;
+    void probeRoot().then((ok) => {
+      if (!alive) return;
+      rootGrantedRef.current = ok;
+      setRootGranted(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [available]);
+
+  // The screen-scoped revert (owner ruling, handoff §3.3): the host-role
+  // force lives ONLY while this screen is open. On unmount and on app
+  // background, best-effort restore the factory DRP default (`dual`) —
+  // never a retry loop, never a failure path (a reboot resets to DRP too).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background' && rootGrantedRef.current) void revertPortRole();
+    });
+    return () => {
+      sub.remove();
+      if (rootGrantedRef.current) void revertPortRole();
+    };
+  }, []);
+
+  // The one-tap force (handoff §3.2): only offered when the plug landed
+  // CLIENT (a partner is attached — roleVerdict 'device'). Rooted: write
+  // `echo source > port_type`, wait for the USB_STATE flip to HOST, then
+  // the normal Connect flow. Not granted: the tap re-probes (fires the
+  // KernelSU prompt once) — it explains the grant, not the coin toss.
+  const forceHost = useCallback(async () => {
+    if (forcing) return;
+    if (!rootGranted) {
+      const ok = await probeRoot();
+      rootGrantedRef.current = ok;
+      setRootGranted(ok);
+      return;
+    }
+    setForcing(true);
+    setError(null);
+    try {
+      const wrote = await forceHostRole();
+      if (!wrote) {
+        setError(t('rootdevice_force_failed'));
+        return;
+      }
+      const flipped = await waitForHostRole();
+      if (flipped) {
+        setRoleVerdict('host');
+      } else {
+        setError(t('rootdevice_force_failed'));
+      }
+    } finally {
+      setForcing(false);
+    }
+  }, [forcing, rootGranted]);
 
   const connectAndIdentify = useCallback(async () => {
     setBusy(true);
@@ -269,6 +343,20 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
                     : 'rootdevice_role_nolink'
               )}
             </Text>
+          ) : null}
+          {roleVerdict === 'device' ? (
+            <View className="mb-2" testID="rootdevice-force">
+              <GhostButton
+                label={forcing ? t('rootdevice_force_working') : t('rootdevice_force_host')}
+                onPress={forceHost}
+              />
+              {!rootGranted ? (
+                <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{t('rootdevice_force_root_needed')}</Text>
+              ) : null}
+              {!rootGranted ? (
+                <Text className="mt-1 text-bodySmall text-onSurfaceVariant">{t('rootdevice_nonroot_tell')}</Text>
+              ) : null}
+            </View>
           ) : null}
           <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connect_body')}</Text>
           <View className="mt-3">

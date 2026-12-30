@@ -22,11 +22,18 @@ import {
   base64Decode,
   base64Encode,
   connectFastboot,
+  FORCE_HOST_CMD,
+  REVERT_PORT_CMD,
+  TYPEC_PORT_TYPE_PATH,
   describePortRole,
   ensurePermission,
   findUsbTarget,
+  forceHostRole,
   parseGetprop,
+  probeRoot,
+  revertPortRole,
   usbHostAvailable,
+  waitForHostRole,
   type FastbootVars,
   type PortStatus,
   type UsbDeviceInfo,
@@ -56,11 +63,25 @@ function makeDevice(id: number, protocol: number): UsbDeviceInfo {
   };
 }
 
-function installNative(devices: UsbDeviceInfo[], script: BulkScript = {}, opts: { permission?: boolean } = {}) {
+function installNative(
+  devices: UsbDeviceInfo[],
+  script: BulkScript = {},
+  opts: {
+    permission?: boolean;
+    root?: (cmd: string) => boolean | Promise<boolean>;
+    portStatus?: () => string | null;
+  } = {}
+) {
   const sent: string[] = [];
+  const rootCalls: string[] = [];
   let inIndex = 0;
   NativeModules.UsbHostModule = {
     listDevices: async () => devices.map((d) => JSON.stringify(d)),
+    getPortStatus: async () => (opts.portStatus ? opts.portStatus() : null),
+    runAsRoot: async (cmd: string) => {
+      rootCalls.push(cmd);
+      return opts.root ? await opts.root(cmd) : false;
+    },
     hasPermission: async () => opts.permission ?? true,
     requestPermission: async () => opts.permission ?? true,
     claimInterface: async () => true,
@@ -75,7 +96,7 @@ function installNative(devices: UsbDeviceInfo[], script: BulkScript = {}, opts: 
     adbSignToken: async (tokenB64: string) => tokenB64,
     startWatching: async () => true,
   } as never;
-  return { sent };
+  return { sent, rootCalls };
 }
 
 beforeEach(() => {
@@ -338,5 +359,67 @@ describe('describePortRole (the per-plug host-role verdict)', () => {
   it('connected and hosting => host (ready to Connect)', () => {
     const s: PortStatus = { connected: true, hostConnected: true, powerRole: 'source' };
     expect(describePortRole(s)).toBe('host');
+  });
+});
+
+// ---------- the root-driven host-role force (2026-12-29 handoff) ----------
+// The stock QCOM USB-PD policy engine implements the force via the
+// root-writable port_type sysfs file; the JS half probes root with a
+// state-free `su -c true`, writes `source` on the one-tap force, restores
+// `dual` on screen exit (best-effort), and waits on the sticky USB_STATE
+// read for the flip to HOST.
+
+describe('the force-host helpers (root probe + the port_type writes)', () => {
+  it('probes root with a state-free `su -c true`', async () => {
+    const { rootCalls } = installNative([], {}, { root: () => true });
+    await expect(probeRoot()).resolves.toBe(true);
+    expect(rootCalls).toEqual(['true']);
+  });
+
+  it('probe denied / missing native module => false', async () => {
+    installNative([], {}, { root: () => false });
+    await expect(probeRoot()).resolves.toBe(false);
+    NativeModules.UsbHostModule = {} as never;
+    await expect(probeRoot()).resolves.toBe(false);
+  });
+
+  it('force writes `echo source` to the typec port_type file', async () => {
+    const { rootCalls } = installNative([], {}, { root: () => true });
+    await expect(forceHostRole()).resolves.toBe(true);
+    expect(TYPEC_PORT_TYPE_PATH).toBe('/sys/class/typec/port0/port_type');
+    expect(FORCE_HOST_CMD).toBe('echo source > /sys/class/typec/port0/port_type');
+    expect(rootCalls).toEqual([FORCE_HOST_CMD]);
+  });
+
+  it('revert writes `echo dual` (the screen-scoped factory default)', async () => {
+    const { rootCalls } = installNative([], {}, { root: () => true });
+    await expect(revertPortRole()).resolves.toBe(true);
+    expect(REVERT_PORT_CMD).toBe('echo dual > /sys/class/typec/port0/port_type');
+    expect(rootCalls).toEqual([REVERT_PORT_CMD]);
+  });
+
+  it('a failed write resolves false (never throws)', async () => {
+    installNative([], {}, { root: () => false });
+    await expect(forceHostRole()).resolves.toBe(false);
+    await expect(revertPortRole()).resolves.toBe(false);
+  });
+
+  it('waitForHostRole resolves true once the USB_STATE read flips to host', async () => {
+    let n = 0;
+    const statuses = [
+      JSON.stringify({ connected: true, hostConnected: false, powerRole: 'sink' }),
+      JSON.stringify({ connected: true, hostConnected: true, powerRole: 'source' }),
+    ];
+    installNative([], {}, { portStatus: () => statuses[Math.min(n++, statuses.length - 1)] });
+    await expect(waitForHostRole(1000, 5)).resolves.toBe(true);
+  });
+
+  it('waitForHostRole resolves false on timeout (stays CLIENT)', async () => {
+    installNative(
+      [],
+      {},
+      { portStatus: () => JSON.stringify({ connected: true, hostConnected: false, powerRole: 'sink' }) }
+    );
+    await expect(waitForHostRole(60, 10)).resolves.toBe(false);
   });
 });

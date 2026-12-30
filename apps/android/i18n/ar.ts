@@ -942,10 +942,15 @@ export const ar: typeof en = {
   rootdevice_working: 'جارٍ العمل…',
   rootdevice_error_notarget:
     'لم يُعثر على أي هاتف Android على كابل USB. تأكد أن الكابل للبيانات وأن تصحيح USB مفعّل في الهاتف الآخر.',
-  rootdevice_role_host: 'الكابل متصل — هذا الهاتف يعمل كمضيف. جاهز للاتصال.',
-  rootdevice_role_device: 'الكابل متصل، لكن هذا الهاتف أصبح في وضع الجهاز. افصل وأعد توصيل الطرفين — يتم تحديد دور المضيف عند كل توصيل.',
-  rootdevice_role_nolink: 'لا يوجد اتصال USB. إذا كان الكابل موصلاً، افصل وأعد توصيل الطرفين.',
+  rootdevice_role_host: 'المضيف',
+  rootdevice_role_device: 'العميل',
+  rootdevice_role_nolink: 'غير متاح',
   rootdevice_error_role: 'تم تحديد دور المضيف بشكل خاطئ في هذا التوصيل. افصل وأعد توصيل الطرفين، ثم اضغط على اتصال مرة أخرى.',
+  rootdevice_force_host: 'التبديل إلى دور المضيف',
+  rootdevice_force_working: 'جارٍ التبديل إلى المضيف…',
+  rootdevice_force_root_needed: 'يتطلب روت. اضغط لمنح وصول الروت — يسأل الهاتف مرة واحدة.',
+  rootdevice_force_failed: 'تعذّر تبديل دور USB. افصل وأعد توصيل الطرفين.',
+  rootdevice_nonroot_tell: 'تحقق من إشعار USB في Android على هذا الهاتف: «شحن جهاز موصول عبر USB» = هذا الهاتف هو المضيف؛ «شحن هذا الجهاز عبر USB» = ليس المضيف — افصل وأعد التوصيل.',
   rootdevice_error_permission:
     'لم يُمنح إذن USB. يجب قبول نافذة النظام للتواصل مع الهاتف الآخر.',
   rootdevice_error_detached:

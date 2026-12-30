@@ -3,6 +3,9 @@ Hinzugefügt:
 - Modell, Android-Version, Build, Bootloader lesen
 - Das zweite Telefon von hier in den Bootloader starten
 - Kein PC und kein Root auf einem der beiden Telefone
+- Host-Rolle per Tipp erzwingen (mit Root)
+- Kein Umstecken, wenn das Kabel falsch landet
+- Ohne Root? Der Screen zeigt deine USB-Rolle
 
 Verbessert:
 - Neuer Root My Android Roboter auf allen App-Icons

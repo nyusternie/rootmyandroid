@@ -4,6 +4,9 @@
 - 读取 bootloader 解锁状态、版本、序列号
 - 从这里将第二部手机重启到 bootloader
 - 两部手机都无需电脑，也无需 root
+- 已 root 的手机一键强制主机角色
+- 线缆插反也不用重新插拔
+- 无 root？屏幕会显示如何检查 USB 角色
 
 改进：
 - 全新 Root My Android 机器人覆盖所有图标

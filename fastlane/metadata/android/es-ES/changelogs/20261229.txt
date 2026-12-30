@@ -3,6 +3,9 @@ Novedades:
 - Lee modelo, versión de Android, build y bootloader
 - Reinicia el segundo teléfono al bootloader desde aquí
 - Sin ordenador y sin root en ningún teléfono
+- Fuerza el rol de anfitrión con un toque
+- Sin reconectar si el cable cae al revés
+- ¿Sin root? La pantalla muestra tu rol USB
 
 Mejorado:
 - Nuevo robot de Root My Android en todos los iconos
