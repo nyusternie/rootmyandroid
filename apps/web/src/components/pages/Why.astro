@@ -1,10 +1,13 @@
 ---
 // src/components/pages/Why.astro — the localized /why page (the Gallery of
 // Solutions) shared by every locale (route wrappers in src/pages/why.astro
-// and src/pages/<locale>/why.astro). Copy comes from src/i18n/<locale>/why.ts
-// via Astro.currentLocale. CONTENT page: zero JavaScript (AGENTS.md rule 4);
-// the sitewide OG card stays. Hero art: the new Modern Robot Why Root?
-// hero https://media.rootmyandroid.com/img/why-root-hero.webp (owner order
+// and src/pages/<locale>/why.astro). Copy comes from
+// src/i18n/<locale>/why.ts via Astro.currentLocale. Page chrome (the hero
+// shell + the Orbitron title face) lives in the shared
+// src/layouts/Why.astro layout (owner order 2026-12-30). CONTENT page:
+// zero JavaScript (AGENTS.md rule 4); the sitewide OG card stays. Hero
+// art: the new Modern Robot Why Root? hero
+// https://media.rootmyandroid.com/img/why-root-hero.webp (owner order
 // 2026-12-30: the old /img/why-root.webp SU firewall-shield illustration
 // is retired; the same hero rides the landing "Why root?" section).
 // Owner order 2026-12-29: the Seven benefits grid EXTENDS to the 15-card
@@ -12,7 +15,7 @@
 // carrying its own graphic (generated sample when shipped — whyArt — else
 // the placeholder glyph) that animates on mouseover; all seven locales
 // ship complete (LOCKSTEP).
-import Base from '../../layouts/Base.astro'
+import WhyLayout from '../../layouts/Why.astro'
 import { dictFor, localeOf, lp } from '../../i18n/i18n'
 import { whyArt, whyIcons } from '../../data/why-icons'
 
@@ -34,32 +37,25 @@ const faqSchema = {
 }
 ---
 
-<Base title={w.metaTitle} description={w.metaDescription}>
+<WhyLayout title={w.metaTitle} description={w.metaDescription}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-
-  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
-    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
-      <div>
-        <h1>{w.h1Before}<span class="hl text-accent">{w.h1Highlight}</span>{w.h1After}</h1>
-        <p class="lede">
-          {w.lede}
-        </p>
-        <div class="row mt-7">
-          <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.ctaScan}</a>
-          <a class="btn" href={lp(locale, '/why')}>{w.ctaWhy}</a>
-        </div>
-      </div>
-      <div class="hero-art">
-        <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
-          src="https://media.rootmyandroid.com/img/why-root-hero.webp"
-          alt={w.heroAlt}
-          width="1280"
-          height="720"
-          fetchpriority="high"
-        />
-      </div>
-    </div>
-  </section>
+  <Fragment slot="title">{w.h1Before}<span class="hl text-accent">{w.h1Highlight}</span>{w.h1After}</Fragment>
+  <p slot="lede" class="lede">
+    {w.lede}
+  </p>
+  <Fragment slot="actions">
+    <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.ctaScan}</a>
+    <a class="btn" href={lp(locale, '/why')}>{w.ctaWhy}</a>
+  </Fragment>
+  <Fragment slot="art">
+    <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+      src="https://media.rootmyandroid.com/img/why-root-hero.webp"
+      alt={w.heroAlt}
+      width="1280"
+      height="720"
+      fetchpriority="high"
+    />
+  </Fragment>
 
   <section class="container pt-10 pb-8">
     <h2>{w.galleryH2}</h2>
@@ -116,4 +112,4 @@ const faqSchema = {
       <a class="btn btn-primary" href={lp(locale, '/scan')}>{w.bottomCta}</a>
     </p>
   </section>
-</Base>
+</WhyLayout>

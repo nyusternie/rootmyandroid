@@ -244,8 +244,8 @@ const why: typeof en = {
       ],
     },
   ],
-  problemLabel: 'El problema',
-  solutionLabel: 'La solución',
+  problemLabel: 'El problema del usuario',
+  solutionLabel: 'Nuestra solución RMA',
   backToGallery: 'Todas las soluciones',
   aliveH2: 'Mantén vivo un buen teléfono años más',
   aliveP1:

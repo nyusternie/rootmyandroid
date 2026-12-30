@@ -248,8 +248,8 @@ const why = {
       ],
     },
   ],
-  problemLabel: 'The problem',
-  solutionLabel: 'The solution',
+  problemLabel: 'The User\'s Problem',
+  solutionLabel: 'Our RMA Solution',
   backToGallery: 'All solutions',
   aliveH2: 'Keep a good phone alive for years longer',
   aliveP1:

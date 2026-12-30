@@ -241,8 +241,8 @@ const why: typeof en = {
       ],
     },
   ],
-  problemLabel: 'المشكلة',
-  solutionLabel: 'الحل',
+  problemLabel: 'مشكلة المستخدم',
+  solutionLabel: 'حل RMA الخاص بنا',
   backToGallery: 'كل الحلول',
   aliveH2: 'أبقِ هاتفًا جيدًا حيًا لسنوات أطول',
   aliveP1:

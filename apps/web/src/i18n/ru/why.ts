@@ -244,8 +244,8 @@ const why: typeof en = {
       ],
     },
   ],
-  problemLabel: 'Проблема',
-  solutionLabel: 'Решение',
+  problemLabel: 'Проблема пользователя',
+  solutionLabel: 'Наше решение RMA',
   backToGallery: 'Все решения',
   aliveH2: 'Сохраните хороший телефон живым на годы дольше',
   aliveP1:

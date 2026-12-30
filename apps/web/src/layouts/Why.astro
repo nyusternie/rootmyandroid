@@ -1,0 +1,67 @@
+---
+// src/layouts/Why.astro — the shared layout for the /why section (the
+// Gallery of Solutions at /why and the 15 /why/<slug> solution pages),
+// layered on Base.astro (the same pattern as layouts/Device.astro,
+// layouts/Profile.astro, layouts/AppDetail.astro). ONE single point for
+// the section chrome: the hero shell (copy column + art column), the
+// problem/solution highlight — its kickers come from the why dict
+// (problemLabel / solutionLabel), so the labels live in
+// i18n/<locale>/why.ts and render here — and the Orbitron display face
+// on the section titles (.why-title, the same display face as the
+// "Root My Android" wordmark).
+// Owner order 2026-12-30: "change 'The problem' to 'The User's Problem'
+// and then change 'The solution' to 'Our RMA Solution' ... refactor our
+// WHY pages into a standard /layouts template" + "update the TITLE FONT,
+// e.g. 'Complete Backups' so that we stick with our Cyberpunk theme
+// (could be same as 'Root My Android' title)".
+// CONTENT page: zero JavaScript (AGENTS.md rule 4).
+import Base from './Base.astro'
+import { dictFor } from '../i18n/i18n'
+
+interface Props {
+  title: string
+  description: string
+  ogImage?: string
+  ogImageAlt?: string
+  // Both passed → the layout renders the problem/solution highlight block
+  // under the page title (the /why/<slug> pages). The kickers come from
+  // the locale's why dict (problemLabel / solutionLabel).
+  problem?: string
+  solution?: string
+}
+
+const { title, description, ogImage, ogImageAlt, problem, solution } = Astro.props
+const w = dictFor(Astro.currentLocale).why
+---
+
+<Base title={title} description={description} ogImage={ogImage} ogImageAlt={ogImageAlt}>
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <slot name="back" />
+        <h1 class="why-title"><slot name="title" /></h1>
+        {problem && solution && (
+          <div class="why-highlight">
+            <p class="why-highlight-row">
+              <span class="why-highlight-kicker">{w.problemLabel}</span>
+              <span>{problem}</span>
+            </p>
+            <p class="why-highlight-row why-highlight-row--solution">
+              <span class="why-highlight-kicker">{w.solutionLabel}</span>
+              <span>{solution}</span>
+            </p>
+          </div>
+        )}
+        <slot name="lede" />
+        <slot name="body" />
+        <div class="row mt-7">
+          <slot name="actions" />
+        </div>
+      </div>
+      <div class="hero-art">
+        <slot name="art" />
+      </div>
+    </div>
+  </section>
+  <slot />
+</Base>

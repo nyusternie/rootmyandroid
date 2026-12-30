@@ -47,6 +47,7 @@ export const whyArt: Record<string, string> = {
   'complete-backups': 'https://media.rootmyandroid.com/img/why/complete-backups.webp',
   'custom-roms': 'https://media.rootmyandroid.com/img/why/custom-roms.webp',
   'de-googled-os': 'https://media.rootmyandroid.com/img/why/de-googled-os.webp',
+  'deep-customization': 'https://media.rootmyandroid.com/img/why/deep-customization.webp',
   'disk-cleanup': 'https://media.rootmyandroid.com/img/why/disk-cleanup.webp',
   'maintained-kernels': 'https://media.rootmyandroid.com/img/why/maintained-kernels.webp',
   'parental-controls': 'https://media.rootmyandroid.com/img/why/parental-controls.webp',

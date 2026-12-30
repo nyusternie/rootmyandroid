@@ -1108,8 +1108,28 @@ html[data-theme='light'] {
      solution, animated on mouseover; the problem/solution highlight sits
      directly under the page title). The .why-grid class carries the
      .panel + .panel margin reset so the card grid never staggers (GRID LAW). */
+  /* THE WHY TITLES TAKE THE DISPLAY FACE (owner order 2026-12-30:
+     "update the TITLE FONT, e.g. 'Complete Backups' so that we stick
+     with our Cyberpunk theme (could be same as 'Root My Android'
+     title)") — Orbitron, uppercase, the wordmark's cyan/magenta
+     glitch shadow. The layout applies .why-title to the section h1
+     (the /why gallery + every /why/<slug> page); the card h3 and the
+     tile labels ride the same face. */
+  .why-title {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-shadow:
+      0.02em 0 color-mix(in srgb, var(--cyber-cyan) 45%, transparent),
+      -0.02em 0 color-mix(in srgb, var(--cyber-magenta) 40%, transparent);
+  }
   .why-card {
     @apply block text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
+  }
+  .why-card h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
   .why-card:hover {
     border-color: var(--cyber-cyan);
@@ -1154,6 +1174,9 @@ html[data-theme='light'] {
   }
   .why-tile-label {
     @apply px-1 pb-1 text-[0.86rem] font-semibold leading-tight;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
   .why-detail-art {
     @apply relative block aspect-[16/9] overflow-hidden border border-line bg-inset;
