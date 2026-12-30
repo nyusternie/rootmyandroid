@@ -1513,6 +1513,24 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `whyArt`). Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
   §1.11.
 
+- **THE /how-to CARD MIS-ALIGNMENT FIX + THE GRID LAW GATE (2026-12-30,
+  live — commit `c8cdd45`, Web CI `52804967345` green + deployed):** owner
+  report "the how-to cards are the same height now, but they are NOT
+  aligned vertically — the left one is higher up than the 2nd. THIS IS A
+  VERY CONSISTENT BUG ON OUR PLATFORM". ROOT CAUSE: the global stacked-panel
+  standard `.panel + .panel { margin-top: 1.5rem }` applied to the second
+  `.howto-choice` card inside the `.howto-choices` grid (the reset list only
+  named steps-grid/tier-grid/dl-grid/why-grid). FIX: `.howto-choices .panel
+  + .panel` added to the explicit resets + the automatic reset
+  `[class*='grid'] > .panel + .panel, [class*='flex'] > .panel + .panel,
+  .row > .panel + .panel { @apply mt-0 }` (specificity 0,3,0 beats 0,2,0).
+  PREVENTION: the GRID LAW gate in tools/check-web-styling.mjs (requires the
+  automatic reset; scans every .astro template — any grid/flex container
+  with two or more direct .panel children must be covered: class contains
+  grid/flex or an explicit reset exists; verified it flags the /how-to +
+  homepage howto-choices grids when the reset is removed). AGENTS.md GRID
+  LAW rewritten (see the Web standing rules section); handoff §1.13.
+
 - **THE /generations ORDER REVERSAL (2026-12-30, live — commit `eb0ca20`,
   Web CI `52802593534` green + deployed):** owner order "reverse the order
   from latest to oldest on BOTH the Android versions and the Pixel
