@@ -1354,8 +1354,19 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   `52668141958` green), sample 4/15 = Custom ROMs (media `8897ac8` —
   /img/why/custom-roms.webp, 73,506 B, $0.054279, md5
   ada217c05de89cf85d810504e2912722, commit `5fc80ef`, Web CI `52669713885`
-  green); the other 11 keep placeholder SVG glyphs until their samples
-  land. The galleryP count says Fifteen ×7
+  green), sample 5/15 = Parental Controls (media `6f851be` —
+  /img/why/parental-controls.webp, 66,700 B, $0.054289, md5
+  f0ce6a286164c76e1c5568339fe5654d), sample 6/15 = Maintained Kernels
+  (media `a6e3b1b` — 70,184 B, $0.054282, md5
+  b2f5981d7d8029ed9e075e90c36f51f7), sample 7/15 = Block Ads Everywhere
+  (media `a6e3b1b` — 59,730 B, $0.054259, md5
+  b3035f6b175b967bcdbb985b299c03f4), all wired in commit `59176c5` (Web
+  CI `52674621168` green). THE RULED ORDER after the 2026-12-30 reorders:
+  ai-harness, de-googled-os, parental-controls (#3), custom-roms,
+  remove-bloatware, maintained-kernels (#6), block-ads-everywhere,
+  app-firewall, complete-backups, deep-customization, tracker-scanner,
+  privacy-lockdown, disk-cleanup, secure-device-sync, root-management.
+  The other 8 keep placeholder SVG glyphs until their samples land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
