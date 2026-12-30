@@ -42,6 +42,7 @@ export const whyIcons: Record<string, string> = {
 // ships; slugs not yet present fall back to the placeholder glyph.
 export const whyArt: Record<string, string> = {
   'ai-harness': 'https://media.rootmyandroid.com/img/why/ai-harness.webp',
+  'app-firewall': 'https://media.rootmyandroid.com/img/why/app-firewall.webp',
   'block-ads-everywhere': 'https://media.rootmyandroid.com/img/why/block-ads-everywhere.webp',
   'custom-roms': 'https://media.rootmyandroid.com/img/why/custom-roms.webp',
   'de-googled-os': 'https://media.rootmyandroid.com/img/why/de-googled-os.webp',
