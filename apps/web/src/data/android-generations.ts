@@ -100,6 +100,15 @@ export const GENERATIONS: AndroidGeneration[] = [
     alsoCarried: '4.14 / 4.19 / 5.4 (fused)',
     note: 'The pre-GKI era: kernel and hardware drivers fused in one image, built per device. The Pixel 5 launched here on a 4.19 kernel it would keep for life.',
   },
+  {
+    version: 'Android 10',
+    year: '2019',
+    apiLevel: '29',
+    codename: 'Q · Quince Tart',
+    gkiClass: '— no GKI yet',
+    alsoCarried: '4.9 / 4.14 (fused)',
+    note: 'The foundation row — the pre-pandemic baseline: the last release before the GKI era begins. Still fully fused; flagships like the Pixel 4 family launched on per-device 4.9 kernels.',
+  },
 ]
 
 export interface FleetWalk {
