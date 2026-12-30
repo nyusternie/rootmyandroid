@@ -380,6 +380,36 @@ non-root tiers, model family names never in public copy.
   every route's og:image = its own poster (incl. the localized /de/why,
   /de/why/complete-backups, /zh/why/tracker-scanner), dims 1200×630.
 
+### 1.13 The /how-to card mis-alignment + the GRID LAW gate (2026-12-30)
+
+- Owner report: "the how-to cards are the same height now, but they are
+  NOT aligned vertically — the left one is higher up than the 2nd. THIS IS
+  A VERY CONSISTENT BUG ON OUR PLATFORM — identify the cause and make
+  sure we have a rule to prevent it."
+- **Root cause:** the global stacked-panel standard
+  `.panel + .panel { margin-top: 1.5rem }` applied to the second
+  `.howto-choice` card inside the `.howto-choices` grid — the grid reset
+  list only named `.steps-grid/.tier-grid/.dl-grid/.why-grid`, so card 2
+  got a 1.5rem top margin and sat lower than card 1.
+- **Fix (global.css):** `.howto-choices .panel + .panel` added to the
+  explicit resets AND a new automatic reset
+  `[class*='grid'] > .panel + .panel, [class*='flex'] > .panel + .panel,
+  .row > .panel + .panel { @apply mt-0 }` (specificity 0,3,0 beats
+  `.panel + .panel` 0,2,0) — any grid/flex container whose class contains
+  'grid'/'flex' can never inherit the stagger again.
+- **Prevention gate (tools/check-web-styling.mjs):** the GRID LAW gate —
+  requires the automatic reset in global.css and scans every .astro
+  template: any grid/flex container holding two or more direct `.panel`
+  children must be covered (class contains grid/flex, or an explicit
+  `.<class> … .panel + .panel` reset exists in global.css). Verified it
+  flags the /how-to + homepage howto-choices grids when the reset is
+  removed, and passes with the fix.
+- **Rule (AGENTS.md):** GRID LAW rewritten to the auto-reset + gate rule.
+- Commit `c8cdd45`; Web CI `52804967345` green + deployed; live-verified:
+  the built CSS carries `.howto-choices .panel+.panel` +
+  `[class*=grid]>.panel+.panel` + `[class*=flex]>.panel+.panel` +
+  `.row>.panel+.panel { margin-top: 0 }`.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots
