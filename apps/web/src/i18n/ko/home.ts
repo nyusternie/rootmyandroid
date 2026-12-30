@@ -63,7 +63,7 @@ const home: typeof en = {
   howRootP:
     '무료 브라우저 스캔으로 시작하세요: 읽기 전용으로 기기에서 직접, 정확한 모델에 맞춘 루팅 계획을 세워줍니다 — 그다음 가이드가 단계별로 안내합니다.',
   howRootCta: '가이드 읽기',
-  howRootImgAlt: '망토가 흩날리는 루팅된 안드로이드 로봇',
+  howRootImgAlt: '노트북과 두 번째 휴대폰 사이에 선 현대적인 초록색 Android 로봇, 둘 다 열린 자물쇠가 있는 빛나는 Android 휴대폰에 연결 — 루팅하는 두 가지 방법',
   howRootWaysKicker: '루팅하는 두 가지 방법',
   howRootDesktopTitle: '데스크톱 또는 노트북 사용',
   howRootDesktopText: 'USB로 휴대폰을 컴퓨터에 연결하세요 — 무료 브라우저 스캔이 기기를 읽고, fastboot와 가이드가 잠금 해제와 루팅을 안내합니다.',

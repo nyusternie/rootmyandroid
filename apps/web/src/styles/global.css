@@ -1115,7 +1115,8 @@ html[data-theme='light'] {
      glitch shadow. The layout applies .why-title to the section h1
      (the /why gallery + every /why/<slug> page); the card h3 and the
      tile labels ride the same face. */
-  .why-title {
+  .why-title,
+  .cyber-title {
     font-family: var(--font-display);
     text-transform: uppercase;
     letter-spacing: 0.01em;
@@ -1288,7 +1289,8 @@ html[data-theme='light'] {
     @apply inline-block font-mono text-[0.8rem] font-black;
     color: var(--cyber-yellow);
   }
-  .howto-art {
+  .howto-art,
+  .hero-frame {
     @apply relative block aspect-[16/9] overflow-hidden border border-line bg-inset;
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 0.85rem) 0, 100% 0.85rem, 100% 100%, 0.85rem 100%, 0 calc(100% - 0.85rem));
@@ -1297,7 +1299,8 @@ html[data-theme='light'] {
   .howto-art--square {
     @apply aspect-square;
   }
-  .howto-art img {
+  .howto-art img,
+  .hero-frame img {
     @apply block h-full w-full object-cover;
   }
 

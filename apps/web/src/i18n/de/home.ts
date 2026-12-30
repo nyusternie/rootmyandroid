@@ -73,7 +73,7 @@ const home: typeof en = {
   howRootP:
     'Starte mit unserem kostenlosen Browser-Scan: schreibgeschützt, direkt am Gerät — er erstellt einen Rooting-Plan für dein genaues Modell, und die Anleitung führt dich Schritt für Schritt.',
   howRootCta: 'Zur Anleitung',
-  howRootImgAlt: 'Ein gerooteter Android-Roboter mit wehendem Umhang',
+  howRootImgAlt: 'Illustration des modernen grünen Android-Roboters zwischen einem Laptop und einem zweiten Handy, beide mit einem leuchtenden Android-Handy mit geöffnetem Schloss verbunden — zwei Wege zum Rooten',
   howRootWaysKicker: 'Zwei Wege zum Rooten',
   howRootDesktopTitle: 'Mit Desktop oder Laptop',
   howRootDesktopText: 'Verbinde dein Handy per USB mit einem Computer — der kostenlose Browser-Scan liest es aus, und fastboot sowie unsere Anleitungen führen dich durch Entsperren und Rooten.',

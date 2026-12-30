@@ -24,16 +24,35 @@ import { GENERATIONS, FLEET_WALKS } from '../data/android-generations.ts'
   ogImageAlt="Android kernel generations — the verified Android-version to kernel-class reference from Root My Android"
   banner
 >
-  <section class="container pt-8 pb-6">
-    <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">Reference · every phone, every OTA</p>
-    <h1 class="mb-3 max-w-[36rem] text-3xl font-bold">Every Android version pairs with a kernel generation.</h1>
-    <p class="muted max-w-[44rem] text-lg">
-      Android and the kernel underneath it ship as a matched pair — the OS, the kernel,
-      and the hardware drivers all move together in one update. When Google ships a major
-      Android release, they re-cut that pairing for every phone over the air. This page
-      is the reference: which kernel generation belongs to which Android version, how the
-      OTA walk works, and which kernel your Pixel actually runs today.
-    </p>
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <p class="howto-kicker">Reference · every phone, every OTA</p>
+        <h1 class="cyber-title mb-3 max-w-[36rem] text-3xl font-bold">Every Android version pairs with a kernel generation.</h1>
+        <p class="lede">
+          Android and the kernel underneath it ship as a matched pair — the OS, the kernel,
+          and the hardware drivers all move together in one update. When Google ships a major
+          Android release, they re-cut that pairing for every phone over the air. This page
+          is the reference: which kernel generation belongs to which Android version, how the
+          OTA walk works, and which kernel your Pixel actually runs today.
+        </p>
+        <div class="row mt-7">
+          <a class="btn btn-primary" href="/kernels">The kernels we maintain</a>
+          <a class="btn" href="/scan">Scan your device — free</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="hero-frame">
+          <img
+            src="https://media.rootmyandroid.com/img/generations-hero.webp"
+            alt="Illustration of the modern green Android robot climbing a glowing staircase of platforms, each paired with a spinning kernel gear"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+          />
+        </span>
+      </div>
+    </div>
   </section>
 
   <section class="container pb-8">

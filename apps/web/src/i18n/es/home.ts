@@ -68,7 +68,7 @@ const home: typeof en = {
   howRootP:
     'Empieza con nuestro escaneo gratuito en el navegador: de solo lectura, en tu dispositivo, genera un plan de rooteo para tu modelo exacto — y la guía te lleva paso a paso.',
   howRootCta: 'Lee la guía',
-  howRootImgAlt: 'Un androide rooteado con la capa al viento',
+  howRootImgAlt: 'Ilustración del robot androide verde moderno entre una laptop y un segundo teléfono, ambos conectados a un teléfono Android brillante con un candado abierto — dos formas de rotear',
   howRootWaysKicker: 'Dos formas de rotear',
   howRootDesktopTitle: 'Usando una computadora o laptop',
   howRootDesktopText: 'Conecta tu teléfono a una computadora por USB — el escaneo gratuito del navegador lo lee, y fastboot y nuestras guías te acompañan en el desbloqueo y el rooteo.',

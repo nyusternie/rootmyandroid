@@ -67,7 +67,7 @@ const home = {
   howRootP:
     'Start with our free browser scan: read-only, device-side, it builds a rooting plan matched to your exact model — then the how-to guide walks you through it.',
   howRootCta: 'Read the how-to guide',
-  howRootImgAlt: 'A rooted Android robot, cape streaming',
+  howRootImgAlt: 'Illustration of the modern green Android robot between a laptop and a second phone, both connected to a glowing Android phone with an open padlock — two ways to root',
   howRootWaysKicker: 'Two ways to root',
   howRootDesktopTitle: 'Using a desktop or laptop',
   howRootDesktopText: 'Connect your phone to a computer over USB — the free browser scan reads it, then fastboot and our guides walk you through unlocking and rooting.',

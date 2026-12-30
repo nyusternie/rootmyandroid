@@ -61,7 +61,7 @@ const home: typeof en = {
   howRootP:
     '从我们的免费浏览器扫描开始：只读、在设备本地进行，生成完全匹配你机型的 Root 方案——随后分步指南带你完成。',
   howRootCta: '阅读分步指南',
-  howRootImgAlt: '斗篷飞扬的已 Root 安卓机器人',
+  howRootImgAlt: '现代绿色 Android 机器人站在笔记本电脑与第二台手机之间，两者都连接到一台带打开挂锁的发光 Android 手机——两种 Root 方式',
   howRootWaysKicker: '两种 Root 方式',
   howRootDesktopTitle: '使用台式机或笔记本电脑',
   howRootDesktopText: '通过 USB 将手机连接到电脑——免费浏览器扫描读取设备信息，随后 fastboot 和我们的指南带你完成解锁与 Root。',

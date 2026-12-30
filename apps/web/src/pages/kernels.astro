@@ -41,25 +41,44 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
   ogImageAlt="Root My Android kernels — maintained kernels for orphaned phones: free downloads, branded boot animation, root built in via KernelSU"
   banner
 >
-  <section class="container pt-8 pb-6">
-    <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">Kernels · free downloads</p>
-    <h1 class="mb-3 max-w-[34rem] text-3xl font-bold">Android abandons kernels. We don't.</h1>
-    <p class="muted max-w-[44rem] text-lg">
-      Google shipped the Pixel 5's last kernel in November 2023 and the Pixel 3's in 2022 — and
-      upstream Linux ended both of those kernel lines. Every one of those phones still runs a
-      fully-orphaned kernel: no vendor patches, no upstream patches, ever again. We build their
-      next ones — live today with KernelSU root built in, free to download, with more devices
-      joining the fleet. This page is where our kernels live: real builds, real hashes,
-      maintained by us.
-    </p>
-    <p class="muted mb-0 mt-3 m-0 text-sm">
-      New to the pairing? Read the reference first: which kernel generation belongs to which
-      Android version — <a href="/generations">the generations map</a>.
-    </p>
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <p class="howto-kicker">Kernels · free downloads</p>
+        <h1 class="cyber-title mb-3 max-w-[34rem] text-3xl font-bold">Android abandons kernels. We don't.</h1>
+        <p class="lede">
+          Google shipped the Pixel 5's last kernel in November 2023 and the Pixel 3's in 2022 — and
+          upstream Linux ended both of those kernel lines. Every one of those phones still runs a
+          fully-orphaned kernel: no vendor patches, no upstream patches, ever again. We build their
+          next ones — live today with KernelSU root built in, free to download, with more devices
+          joining the fleet. This page is where our kernels live: real builds, real hashes,
+          maintained by us.
+        </p>
+        <div class="row mt-7">
+          <a class="btn btn-primary" href="#fleet">Get the kernels — free</a>
+          <a class="btn" href="/generations">The generations map</a>
+        </div>
+        <p class="muted mb-0 mt-4 text-sm">
+          New to the pairing? Read the reference first: which kernel generation belongs to which
+          Android version — <a href="/generations">the generations map</a>.
+        </p>
+      </div>
+      <div class="hero-art">
+        <span class="hero-frame">
+          <img
+            src="https://media.rootmyandroid.com/img/kernels-hero.webp"
+            alt="Illustration of the modern green Android robot engineer installing a new glowing kernel chip into an open Android phone"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+          />
+        </span>
+      </div>
+    </div>
   </section>
 
-  {live.map((k) => (
-    <section class="container pb-8">
+  {live.map((k, i) => (
+    <section class="container pb-8" id={i === 0 ? 'fleet' : undefined}>
       <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
         <div class="mb-3 flex flex-wrap items-center gap-3">
           <h2 class="m-0">{k.device} ({k.codename}) — {k.version}</h2>
