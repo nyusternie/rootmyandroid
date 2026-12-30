@@ -1391,10 +1391,16 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   $0.054288, md5 a64a2dac49d3d1cd6eb6f06303a7f81b, live-verified 200 +
   CORS + immutable + md5; its OG poster refreshed with the scene, media
   `353e146` — why-tracker-scanner.png 497,545 B md5
-  6dd972196510bb1b898225477fdb4b0a; commit `b0b5371`, Web CI `52829357893` green). The other 3
-  (privacy-lockdown, secure-device-sync, root-management) keep placeholder
-  SVG glyphs until their samples land; their OG posters are text-only until
-  then. The galleryP count says Fifteen ×7
+  6dd972196510bb1b898225477fdb4b0a; commit `b0b5371`, Web CI `52829357893`
+  green), samples 13-15/15 = Privacy Lockdown, Secure Device Sync, Root
+  Management (media `fcc1037` — /img/why/{privacy-lockdown,secure-device-sync,
+  root-management}.webp, 92,682 B md5 9d15632ff204917b369237ecd982a07d,
+  72,136 B md5 840c72a85a2e3e4865b4930c37283b94, 121,566 B md5
+  4ed3c3fe20c46d70f6827b7dd4dbc2eb, $0.054282 + $0.054277 + $0.054267;
+  OG posters refreshed with the scenes, media `d1f3aaa` — all 15 /why
+  posters now ride generated scenes, zero text-only left; commit `0ba8637`,
+  Web CI `52833848837`). ALL 15/15 now have generated art (the placeholder
+  glyphs stay as the fallback path in whyIcons). The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
