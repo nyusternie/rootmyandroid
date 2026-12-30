@@ -155,13 +155,16 @@ export function ScanScreen({
         );
         return;
       }
-      setResult(
-        analyzeScan({
-          getprop: parseGetprop(raw.getpropText ?? ''),
-          suPath: raw.suPath ?? null,
-          rootPackages: raw.rootPackages ?? [],
-        }),
-      );
+      const scanResult = analyzeScan({
+        getprop: parseGetprop(raw.getpropText ?? ''),
+        suPath: raw.suPath ?? null,
+        rootPackages: raw.rootPackages ?? [],
+      });
+      setResult(scanResult);
+      // The funnel's first step (the web's scan_ready_root twin): the
+      // completed scan with a coarse device-state verdict only — no
+      // identifiers (privacy policy §3). Consent-gated inside the sink.
+      onBeacon('scan_complete', `${scanResult.rooted ? 'rooted' : 'unrooted'}|${scanResult.bootloader}`);
       // Success moment for the one-shot share prompt (App.tsx owns the
       // anti-annoyance gate; repeated calls are harmless there).
       onScanComplete?.();

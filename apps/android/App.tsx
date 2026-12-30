@@ -219,7 +219,7 @@ import { GuruStatementScreen } from './screens/GuruStatementScreen';
 import brandMark from './assets/brand-mark.png';
 import patternDark from './assets/pattern-dark.png';
 import patternLight from './assets/pattern-light.png';
-import { AuditModule, Panel, PREF_PENDING_ORDER, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
+import { AuditModule, Panel, PREF_PENDING_ORDER, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule, planCatalog } from './shared';
 import {
   formatGuruBalance,
   formatPlanDays,
@@ -532,6 +532,7 @@ function App() {
           await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
         } catch {}
         refetchAccountState();
+        sink.record('payment_confirmed', pending.plan);
         setPaySheet({ kind: 'confirmed', planLabel: pending.label, days: st.creditDays ?? undefined });
         return;
       }
@@ -549,6 +550,7 @@ function App() {
             await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
           } catch {}
           refetchAccountState();
+          sink.record('payment_confirmed', pending.plan);
           setPaySheet({ kind: 'confirmed', planLabel: pending.label, days: cap.creditDays ?? undefined });
           return;
         }
@@ -560,7 +562,10 @@ function App() {
         st.orderStatus === 'SAVED' ||
         st.orderStatus === null
       ) {
-        if (!pendingDismissedRef.current) setPaySheet({ kind: 'pending', order: pending });
+        if (!pendingDismissedRef.current) {
+          sink.record('payment_pending', pending.plan);
+          setPaySheet({ kind: 'pending', order: pending });
+        }
         return;
       }
       // Terminal non-completed (VOIDED / EXPIRED) — drop the stale pref.
@@ -572,7 +577,7 @@ function App() {
     } finally {
       pendingCheckBusy.current = false;
     }
-  }, [refetchAccountState]);
+  }, [refetchAccountState, sink]);
   useEffect(() => {
     refetchAccountState();
     // Refetch on account-modal transitions (the Done close is the
@@ -789,9 +794,15 @@ function App() {
   // all land here. Close the account modal first — RN stacks modals
   // cleanly only when one is open at a time.
   const openPricing = useCallback(() => {
+    // The funnel's plan-views step (the admin handoff's funnel card:
+    // report views → plan views → checkout_started → payment_completed):
+    // the Pricing screen shows all four plans at once, so each plan card
+    // is a plan_view keyed on its plan id (the PlanSheet precedent —
+    // consent-gated inside the sink, no identifiers in the detail).
+    for (const plan of planCatalog()) sink.record('plan_view', plan.id);
     setAccountOpen(false);
     setPricingOpen(true);
-  }, []);
+  }, [sink]);
 
   // The PayPal result sheet dismiss: a pending order keeps its stored
   // pref (the resume link), the session flag stops re-prompting until the
