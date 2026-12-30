@@ -1386,10 +1386,15 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   support.test.ts flake rerun), sample 11/15 = Deep Customization (media
   `edb6f14` — /img/why/deep-customization.webp, 82,536 B, $0.054262, md5
   fbcfaf93d0b1f6069667bd7657c54e89, commit `2345ae1`, Web CI `52776855721`
-  green — see the labels/layouts entry below). The other 4
-  (tracker-scanner, privacy-lockdown, secure-device-sync, root-management)
-  keep placeholder SVG glyphs until their samples land; their OG posters
-  are text-only until then. The galleryP count says Fifteen ×7
+  green — see the labels/layouts entry below), sample 12/15 = Tracker
+  Scanner (media `c3520ec` — /img/why/tracker-scanner.webp, 72,980 B,
+  $0.054288, md5 a64a2dac49d3d1cd6eb6f06303a7f81b, live-verified 200 +
+  CORS + immutable + md5; its OG poster refreshed with the scene, media
+  `353e146` — why-tracker-scanner.png 497,545 B md5
+  6dd972196510bb1b898225477fdb4b0a; commit `b0b5371`, Web CI `52829357893` green). The other 3
+  (privacy-lockdown, secure-device-sync, root-management) keep placeholder
+  SVG glyphs until their samples land; their OG posters are text-only until
+  then. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI

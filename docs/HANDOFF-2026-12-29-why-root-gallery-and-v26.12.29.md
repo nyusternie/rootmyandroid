@@ -134,9 +134,13 @@ non-root tiers, model family names never in public copy.
   - 11/15 Deep Customization — media `edb6f14`, 82,536 B, md5
     fbcfaf93d0b1f6069667bd7657c54e89 ($0.054262), commit `2345ae1` (CI
     `52776855721` green)
-  - **Remaining: 4** — tracker-scanner, privacy-lockdown,
-    secure-device-sync, root-management (their OG posters are text-only
-    until the card art lands).
+  - 12/15 Tracker Scanner — media `c3520ec`, 72,980 B, md5
+    a64a2dac49d3d1cd6eb6f06303a7f81b ($0.054288), commit `b0b5371`, Web CI `52829357893` green; OG
+    poster refreshed with the scene (media `353e146`, why-tracker-scanner.png
+    497,545 B md5 6dd972196510bb1b898225477fdb4b0a)
+  - **Remaining: 3** — privacy-lockdown, secure-device-sync,
+    root-management (their OG posters are text-only until the card art
+    lands).
 
 ### 1.4 Commits + CI
 
