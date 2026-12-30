@@ -1903,9 +1903,32 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   tracker database, the own-scanner check clean); build_only run
   `52815079469` green + the apksigner cert gate green, the APK staged
   as the rolling prerelease 2026-12-30 18:44Z; the full apps/android
-  suite 248/248 local + gate-10 142/0 dead. AWAITS the owner's device
-  review (the redfin install path: adb push + pm install -r) + the
-  master word — it rides a release cut. The api's server half shipped
+  suite 248/248 local + gate-10 142/0 dead. THE DEVICE REVIEW IS DONE
+  (2026-12-30, redfin — the E2E push VERIFIED LIVE: installed via the
+  transfer law (sha256 both hops), the POST_NOTIFICATIONS dialog fired as
+  designed, Pushy token registered, the admin test push DELIVERED with the
+  exact localized copy + channel pushy + HIGH importance + the bust icon,
+  tap → the app foregrounded on the Concierge tab; full record handoff §6).
+  TWO OPEN ITEMS gate the master merge: (1) THE REPLY-ROW MYSTERY — the
+  test reply's MESSAGE ROW never reached production's conversation (the
+  thread still ends at Hazel's id 295, verified twice via the production
+  messages GET; the push firing proves production registration + the hook
+  targeted THIS conversation, and the admin lane fires the hook only
+  AFTER its row commits — so the row went somewhere else; the
+  preview-admin-deployment split is the theory: the notify hook is
+  hard-coded to production, both checked-in configs bind the same D1 id) —
+  awaiting the owner's which-URL answer (admin.rootmyandroid.com vs a
+  preview URL) + whether their dashboard still shows the reply row; if it
+  WAS production, the deployed admin worker's SUPPORT_DB binding has
+  drifted from the checked-in wrangler.jsonc (an admin-lane handoff);
+  (2) THE DOZE DEGRADATION, measured — NO foreground service (zero
+  services for the package), the Pushy socket = plain app-process threads,
+  DIES every ~28 s under screen-off Doze + reconnects via the SDK's
+  JobService (logcat cycles); pushes in dead windows queue at the broker;
+  Pushy's documented fix = the REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+  exemption flow — OFFERED, not wired (the heavier foreground-service
+  option = a persistent notification). THEN the master word — it rides
+  a release cut. The api's server half shipped
   2026-12-30: the per-conversation push-devices registration (visitor
   bearer, platform android|ios) + the A2 admin-reply fan-out
   (data.type 'support_reply', generic lock-screen copy, client-localized
