@@ -1302,6 +1302,51 @@ tag @ d185b09 — full record
 docs/HANDOFF-2026-12-27-UI-ITERATION-SESSION.md §6 (the mount-
 frozen pill + the measure-first lesson).**
 
+**v26.12.29 IS CUT + LIVE (2026-12-29/30, owner GO + changelog sign-off in
+the same session): tag `v26.12.29` @ `1653cc2` (moved from 2d61355 when the
+force-host feature landed), both APKs on the release (store 15,181,590 B,
+fdroid 15,181,622 B), android full CI green (`52643244164` — full tests,
+both APKs, cert gate verified), F-Droid recipe gate green (`52643244142`),
+web CI green (`52643237416`). THE RELEASE CARRIES: the Two-Device Engine
+Phase A — the "Root Another Device" tab (read-only: connect a second phone
+via USB-C, read identity, guided reboot into the bootloader, read
+bootloader facts; no desktop and no root needed on either phone), the
+force-host feature (`runAsRoot`, one-tap "Switch to host role" when the
+plug landed CLIENT, the screen-scoped `dual` revert on exit/background,
+role labels HOST / CLIENT / NOT AVAILABLE ×7, the KB #49
+charging-notification tell for non-root), the new Modern Robot BUST app
+icon, the Device hub reorder + 48px header robot, and the approved
+SET-21311 8-frame screenshots (already in the fastlane tree since 268e331).
+F-Droid = THE BOT PROCESS, NEVER AN MR: the tag is the trigger; the bot
+appends v26.12.29 on its cycle (watch check-fdroid-public.mjs + the
+repo-APK sha; re-check the old screenshot frames after the next build).
+Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
+
+- **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
+  homepage Why Root? section (just below the main hero) gains the
+  horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
+  labels ×7, each tile linking to its localized /why/<slug>); /why becomes
+  the localized "Gallery of Solutions" (the Seven benefits grid extended
+  to 15 cards, each with a 4:3 graphic area that animates on mouseover —
+  the `why-bob` keyframe, `motion-safe:group-hover:animate-why-bob`); the
+  15 /why/<slug> pages ship ×7 (the problem/solution highlight directly
+  under the title, the 3-point panel grid, the art slot + og:image, the
+  cross-link strip of the other 14). The 15 solutions (owner order):
+  AI Harness, De-Googled OS, Custom ROMs, Remove Bloatware, Block Ads
+  Everywhere, App Firewall, Complete Backups, Deep Customization,
+  Maintained Kernels, Tracker Scanner, Privacy Lockdown, Disk Cleanup,
+  Parental Controls, Secure Device Sync, Root Management (the 15th,
+  completing the 3×5 grid). Card art = ONE SAMPLE AT A TIME (owner rule):
+  sample 1/15 = Remove Bloatware (media repo `cc881da` —
+  /img/why/remove-bloatware.webp, 800×600 webp q84, 55,816 B, $0.054187,
+  img2img from guru-hero-v1.png, OCR text-free), wired via the `whyArt`
+  map in apps/web/src/data/why-icons.ts; the other 14 keep placeholder SVG
+  glyphs until their samples land. README: the Products & pricing table
+  lists Rootz LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits
+  `948bb75` + `86def70`; CI `52627155355` + `52634020612` green +
+  deployed. Full record:
+  docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.
+
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
   the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp
@@ -1533,19 +1578,15 @@ frozen pill + the measure-first lesson).**
   is USD-pegged; a user-settable currency needs an FX source (the api
   lane serves rates, or a bundled offline table) + which currencies
   first. ASKED, unanswered.
-- **Standing queue:** THE RELEASE CUT (awaits the admin team + the
-  owner's GO — the graphics are DONE: the 10 screenshots accepted, the
-  bust icons in-tree, the Play 8-of-10 pick at the manual upload;
-  fdroiddata MR !64791 is CLOSED by the maintainer — never merged, no
-  reopen; the changelogs ×7 + the sign-off package at cut); the
+- **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
+  the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
+  check; the old-frame re-check after the next build); the Why Root?
+  card art (14 samples left, one at a time on the owner's word; the
+  section hero graphic scene brief; the per-page one-sample); the
   fdroid-go.key ARM (the owner's hands — the 3-command recipe in the
   wrapper header; until armed the submission gate refuses everything
-  by design); the fastlane-tree screenshot delivery (the new 10 are in
-  the Play tree only — the import tree still serves the old 8; the
-  owner GOs the copy); the closed-MR artifacts (the fork's
-  shots-20261229 branch + the local evidence ref — owner-ruled only);
-  F-Droid index watch (the 26.12.25/26/27/28 tags all await the bot's
-  appends — tripwire check-fdroid-public.mjs); the api-lane peg
+  by design); the closed-MR artifacts (the fork's shots-20261229
+  branch + the local evidence ref — owner-ruled only); the api-lane peg
   handoff (flip the web nudge fixture in the same window they ship);
   the Sage-turn NanoGPT failure handoff (the api lane's logs hold the
   why — evidence in the bar-wave handoff §6.3); the app AUTO-START
@@ -1574,6 +1615,4 @@ frozen pill + the measure-first lesson).**
   tree (six de-named frames may persist on their page, incl. the
   banned QR one); the media repo's capture-wave handoff correction
   (its fdroiddata "verified live" + "owner-ruled exception class"
-  claims are pre-incident FALSE — owner-ruled delivery); the
-  release cut (awaits the ADMIN team + the owner's GO — the
-  screenshots piece is DONE on our side).
+  claims are pre-incident FALSE — owner-ruled delivery).

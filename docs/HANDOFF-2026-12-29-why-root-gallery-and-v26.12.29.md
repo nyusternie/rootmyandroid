@@ -1,0 +1,204 @@
+# HANDOFF — 2026-12-29/30: the Why Root? Gallery of Solutions wave + the v26.12.29 release cut (with the force-host feature)
+
+**Lane:** web + android + media (this repo + the media repo) · **Date:**
+2026-12-29 late → 2026-12-30 UTC · **Master at close:** `1653cc2` ·
+**Tag:** `v26.12.29` @ `1653cc2`.
+
+---
+
+## 1. THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (web, all live)
+
+Owner orders that shaped it: move the Why Root? section just below the main
+hero; a horizontal scrolling bar below it with a beautiful icon per solution;
+each icon links to `/why/<page-title>`; each has a featured card on `/why`
+("Gallery of Solutions"); extend the existing cards; 100% localization;
+custom graphic per card, animated on mouseover; one generated sample at a
+time; the problem/solution highlight directly under each page title; 15
+solutions to complete the 3×5 grid.
+
+### 1.1 The 15 solutions (owner-ruled order)
+
+1. AI Harness — `/why/ai-harness`
+2. De-Googled OS — `/why/de-googled-os`
+3. Custom ROMs — `/why/custom-roms`
+4. Remove Bloatware — `/why/remove-bloatware`
+5. Block Ads Everywhere — `/why/block-ads-everywhere`
+6. App Firewall — `/why/app-firewall`
+7. Complete Backups — `/why/complete-backups`
+8. Deep Customization — `/why/deep-customization`
+9. Maintained Kernels — `/why/maintained-kernels`
+10. Tracker Scanner — `/why/tracker-scanner`
+11. Privacy Lockdown — `/why/privacy-lockdown`
+12. Disk Cleanup — `/why/disk-cleanup`
+13. Parental Controls — `/why/parental-controls`
+14. Secure Device Sync — `/why/secure-device-sync`
+15. Root Management — `/why/root-management` (the 15th, owner-confirmed to
+    complete the 3×5 grid: Magisk / KernelSU / APatch manage root access
+    itself — grounded in the `/why` page copy + the three tool pages +
+    `kernels.astro`'s KernelSU root built in)
+
+Every solution carries `slug`, `title`, `blurb`, `body`, `points[3]`,
+`problem` and `solution` in all seven locales (`src/i18n/<locale>/why.ts`,
+typed `typeof en`). Copy constraints respected: the AI Harness has no free
+tier (Rootz LITE/PRO only), Disk Cleanup + Privacy Lockdown are both root and
+non-root tiers, model family names never in public copy.
+
+### 1.2 What shipped
+
+- **Homepage** (`Home.astro`): the Why Root? section (just below the main
+  hero) gains the horizontal **15-tile solutions strip** below it — native
+  horizontal scroll + snap (zero JS), touch-friendly, HTML labels ×7, each
+  tile linking to its localized `/why/<slug>`. The `whyRoot` section still
+  carries `hero-superman.webp` as the hero art placeholder; the custom Modern
+  Robot hero graphic awaits its scene brief + one sample.
+- **`/why`** (`Why.astro`): the "Gallery of Solutions" — the Seven benefits
+  grid extended to the 15 cards, each card with a 4:3 graphic area (generated
+  sample when shipped via the `whyArt` map, placeholder glyph otherwise) that
+  animates on mouseover (`why-bob` keyframe, `motion-safe:group-hover:animate-why-bob`);
+  localized ×7 (`LOCALIZED_ROUTES` gains `/why` + the 15 slugs; hreflang
+  alternates verified live).
+- **The 15 `/why/<slug>` pages** (`WhySolution.astro` + route wrappers ×7):
+  the **problem/solution highlight directly under the H1** (`why-highlight`),
+  the 3-point panel grid, the 4:3 art slot (the generated sample rides
+  `og:image` when present), the cross-linking strip of the other 14
+  solutions, CTA row. 105 localized pages (15 × 7).
+- **Slug-parity test** (`src/i18n/why.test.ts`): the 15 slugs stay identical
+  and in order across all seven locales.
+- **README**: the Products & pricing table now lists **Rootz LITE/PRO before
+  Guardian Angel** (ROOTZ-FIRST standing law).
+
+### 1.3 The card art — one sample at a time
+
+- **Sample 1/15 — Remove Bloatware**: generated via the media team's
+  `gen-contextual.sh` (img2img from `guru-hero-v1.png`, nano-banana-3 2k,
+  **$0.054187**, OCR text-free). Source:
+  `rootmyandroid-media/tools/assets/contextual-why-remove-bloatware-v1.png`
+  (2720×1530). Web derivative: 4:3 center-crop → 800×600 webp q84,
+  `rootmyandroid-media/public/img/why/remove-bloatware.webp` (55,816 B,
+  md5 `9781294afb13402f6e660ab38f86125f`), manifest images ledger updated
+  (count 128), media repo commit `cc881da`, deployed + zone-purged,
+  live-verified (200, CORS `*`, immutable, md5 match).
+- Wired in the monorepo via `apps/web/src/data/why-icons.ts`:
+  `whyArt['remove-bloatware'] = 'https://media.rootmyandroid.com/img/why/remove-bloatware.webp'`.
+  The other 14 slugs keep placeholder SVG glyphs (`whyIcons`) until their
+  samples land — **the next sample fires only on the owner's explicit word**.
+
+### 1.4 Commits + CI
+
+- `948bb75` — wave 1: the 14-card Gallery + `/why/<slug>` ×7 + homepage
+  strip + README Rootz-first (CI run `52627155355` green + deployed).
+- `86def70` — wave 2: 15th solution Root Management + owner reorder + custom
+  card graphics with hover animation + problem/solution highlight + first
+  sample wired + redesigned detail pages (CI run `52634020612` green +
+  deployed).
+- Media repo `cc881da` — solution-card art sample 1/15.
+
+---
+
+## 2. THE v26.12.29 RELEASE CUT (android)
+
+**Owner GO given in the same session after the EN changelog + screenshots
+were shown; the cut-moment package presented the EN changelog IN FULL with
+measurements; the other six locales listed by measurement.**
+
+### 2.1 What the release carries
+
+1. **The Two-Device Engine, Phase A — the "Root Another Device" tab**
+   (`usb-host-engine` merged `4b27cb2`): connect a second Android phone via
+   USB-C and read its identity (model, codename, manufacturer, Android
+   version, build), a guided reboot into its bootloader, and the bootloader's
+   own facts (product, unlocked state, secure state, bootloader version,
+   serial). **No desktop and no root needed on either phone. READ-ONLY** —
+   no flashing/unlocking/writes.
+2. **The force-host feature** (`1653cc2`, admin handoff
+   `2026-12-29-app-force-host`, owner order "i want this added to the UI
+   IMMEDIATELY!!"):
+   - `UsbHostModule.runAsRoot` (`su -c`, exit 0 = granted, dedicated root
+     executor);
+   - JS helpers: `probeRoot` (`su -c true`), `forceHostRole`
+     (`echo source > /sys/class/typec/port0/port_type`), `revertPortRole`
+     (`echo dual > /sys/class/typec/port0/port_type`), `waitForHostRole`
+     (sticky `USB_STATE` read);
+   - Screen: root probe on open; one-tap **"Switch to host role"** only when
+     the plug landed CLIENT (partner attached) → wait for flip to HOST → the
+     normal Connect flow; the requires-root explainer + the KB #49
+     charging-notification tell for non-root; the screen-scoped revert on
+     unmount + app background (best-effort, factory DRP default);
+   - Role labels ×7 now read exactly **HOST / CLIENT / NOT AVAILABLE**
+     (existing keys kept);
+   - Tests: 7 new force-host cases in `__tests__/usb-host.test.ts` + the
+     role-label/force-key pins in `__tests__/i18n.test.ts` (the full
+     workspace suite ran green in CI run `52643244164`).
+3. **The new Modern Robot BUST app icon** across every surface (merge-base
+   `7b57155`) + the Device hub reorder + the 48px header robot.
+4. **The approved SET-21311 store screenshots** (8 frames, 2-1-3-1-1) are in
+   the fastlane tree since `268e331` (md5-verified against the handoff table).
+
+### 2.2 The cut mechanics
+
+- Merge `usb-host-engine` → master (`4b27cb2`, zero conflicts).
+- Release-cut prep (`2d61355`): `versionCode 20261229` / `versionName
+  "26.12.29"` in `apps/android/android/app/build.gradle` + the changelogs ×7
+  (`fastlane/metadata/android/<locale>/changelogs/20261229.txt`, ruled
+  labeled-bullet format, headers translated per locale).
+- Tag `v26.12.29` pushed → Android full CI (`52641538314` green) + F-Droid
+  recipe gate (`52641538447` green) + Web CI (`52640943580` green).
+- After the force-host feature: master pushed (`1653cc2`), the tag **moved**
+  to `1653cc2` (force-update) → Android full CI `52643244164` green (tests,
+  both APKs, cert gate verified against the pinned upload key, release
+  assets updated), F-Droid recipe gate `52643244142` green, Web CI
+  `52643237416` green.
+- **Release assets (v26.12.29):** `app-appstore-release.apk` 15,181,590 B ·
+  `app-fdroid-release.apk` 15,181,622 B.
+- **F-Droid: NO MR — the bot process.** The tag is the trigger; the bot
+  appends `v26.12.29` on its cycle → buildserver → index. Watch with
+  `node apps/android/tools/check-fdroid-public.mjs` + the repo-APK sha check
+  (the 26.12.19 lag lesson). Old-screenshot persistence caveat: the six
+  de-named old frames (incl. the banned QR one) may persist on the
+  f-droid.org page until their next build imports the tree — re-check after
+  the next build.
+
+### 2.3 Changelogs ×7 — final measurements (20261229.txt)
+
+| locale | max line | file chars | cap |
+|---|---|---|---|
+| en-US | 55 | 483 | ≤61 (CJK ≤30), total ≤500 |
+| es-ES | 55 | 463 | ✓ |
+| ar | 55 | 456 | ✓ |
+| de-DE | 55 | 478 | ✓ |
+| ko-KR | 32 | 259 | ✓ |
+| ru-RU | 55 | 465 | ✓ |
+| zh-CN | 30 | 250 | ✓ |
+
+The approved EN changelog:
+
+```
+Added:
+- Root Another Device: connect a second phone via USB-C
+- Read model, Android version, build, bootloader facts
+- Reboot the second phone into its bootloader from here
+- No desktop and no root needed on either phone
+- Force host role with one tap on rooted phones
+- No replugging when the cable lands the wrong way
+- No root? The screen shows how to check your USB role
+
+Improved:
+- New Root My Android robot across every app icon
+- Device hub reorder and the 48px header robot
+```
+
+---
+
+## 3. Open follow-ups
+
+- **Why Root? card art**: 14 more samples, one at a time, owner's word per
+  sample (`gen-contextual.sh why-<slug> "<scene>"` → 4:3 800×600 webp q84 →
+  `public/img/why/<slug>.webp` → manifest + deploy + purge → add the slug to
+  `whyArt` in `apps/web/src/data/why-icons.ts`).
+- **Why Root? hero graphic**: the custom Modern Robot hero scene for the
+  section (scene brief pending; current art placeholder
+  `hero-superman.webp`).
+- **Per-page art**: the owner ruled "one sample" for the `/why/<slug>` pages;
+  the art slot + `og:image` wiring already read `whyArt`.
+- **F-Droid watch**: `v26.12.29` bot append + repo-APK sha check + the
+  old-frame re-check after the next build.
