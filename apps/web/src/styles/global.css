@@ -1228,10 +1228,17 @@ html[data-theme='light'] {
      the hero): the cards ride the .panel console + the cyan hover; the
      title takes the Orbitron display face. */
   .howto-choices {
-    @apply grid grid-cols-1 gap-5 min-[720px]:grid-cols-2;
+    @apply grid grid-cols-1 items-stretch gap-5 min-[720px]:grid-cols-2;
   }
+  /* Owner order 2026-12-30: the two choice cards must share ONE height
+     and align their blocks — card 2's title wraps to 2 lines and its
+     text to 3, card 1's does not. h-full + items-stretch keep both card
+     boxes identical; the title min-height (2 lines at leading 1.05) and
+     the text min-height (3 lines at line-height 1.6) make the title
+     baseline, the description start and the bottom-pinned CTA line up
+     across both cards. */
   .howto-choice {
-    @apply flex flex-col gap-3 text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
+    @apply flex h-full flex-col gap-3 text-ink no-underline transition-[border-color,filter] duration-150 hover:no-underline;
   }
   .howto-choice:hover {
     border-color: var(--cyber-cyan);
@@ -1266,9 +1273,11 @@ html[data-theme='light'] {
     @apply m-0 text-[1.5rem] font-black uppercase leading-[1.05] text-ink;
     font-family: var(--font-display);
     letter-spacing: 0.01em;
+    min-height: 2.1em;
   }
   .howto-choice-text {
     @apply m-0 text-[0.98rem] text-dim;
+    min-height: 4.8em;
   }
   .howto-choice-cta {
     @apply mt-auto inline-flex items-center gap-[0.4rem] pt-2 font-mono text-[0.8rem] font-bold uppercase tracking-[0.08em];
