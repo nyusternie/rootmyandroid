@@ -145,3 +145,11 @@
 /gurus/  /resident-gurus  301
 /the-gurus  /resident-gurus  301
 /the-gurus/  /resident-gurus  301
+
+# /eras -> /generations (owner order 2026-12-30, "at least alias /eras for
+# now"): the endpoint shortlist weighed both names; /generations won (the
+# reference is literally the kernel-generation map), /eras stays a one-way
+# alias (direct target, both slash forms, never the reverse rule — the
+# /rooted -> /rootz pattern).
+/eras  /generations  301
+/eras/  /generations/  301
