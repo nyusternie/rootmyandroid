@@ -1347,9 +1347,12 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   /img/why/remove-bloatware-16x9.webp, 75,314 B, $0.054187) and sample
   2/15 = AI Harness (media `5bc5d68` — /img/why/ai-harness.webp,
   90,490 B, $0.05428, the portrait first roll kept as
-  contextual-why-ai-harness-v1-portrait.png), both wired via the `whyArt`
-  map in apps/web/src/data/why-icons.ts; the other 13 keep placeholder
-  SVG glyphs until their samples land. The galleryP count says Fifteen ×7
+  contextual-why-ai-harness-v1-portrait.png), sample 3/15 = De-Googled OS
+  (media `d71f98e` — /img/why/de-googled-os.webp, 49,854 B, $0.054295,
+  md5 2226f5f3b9e5df9190d7e7f10ba7c87d), all three wired via the `whyArt`
+  map in apps/web/src/data/why-icons.ts (sample 3 commit `c1755eb`, Web CI
+  `52668141958` green); the other 12 keep placeholder SVG glyphs until
+  their samples land. The galleryP count says Fifteen ×7
   (fixed 25b7e77). README: the Products & pricing table lists Rootz
   LITE/PRO before Guardian Angel (ROOTZ-FIRST law). Commits `948bb75` +
   `86def70` (+ `25b7e77` count fix + `4bc9b12` 16:9/sample 2); CI
