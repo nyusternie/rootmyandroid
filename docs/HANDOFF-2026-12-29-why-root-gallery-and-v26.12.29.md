@@ -138,9 +138,21 @@ non-root tiers, model family names never in public copy.
     a64a2dac49d3d1cd6eb6f06303a7f81b ($0.054288), commit `b0b5371`, Web CI `52829357893` green; OG
     poster refreshed with the scene (media `353e146`, why-tracker-scanner.png
     497,545 B md5 6dd972196510bb1b898225477fdb4b0a)
-  - **Remaining: 3** — privacy-lockdown, secure-device-sync,
-    root-management (their OG posters are text-only until the card art
-    lands).
+  - 13/15 Privacy Lockdown — media `fcc1037`, 92,682 B, md5
+    9d15632ff204917b369237ecd982a07d ($0.054282); OG poster refreshed
+    (media `d1f3aaa`, why-privacy-lockdown.png 501,540 B md5
+    acbce785a102956abad07250c33ca790)
+  - 14/15 Secure Device Sync — media `fcc1037`, 72,136 B, md5
+    840c72a85a2e3e4865b4930c37283b94 ($0.054277); OG poster refreshed
+    (media `d1f3aaa`, why-secure-device-sync.png 438,071 B md5
+    2d726b4dddee7af2208c065cfde47030)
+  - 15/15 Root Management — media `fcc1037`, 121,566 B, md5
+    4ed3c3fe20c46d70f6827b7dd4dbc2eb ($0.054267); OG poster refreshed
+    (media `d1f3aaa`, why-root-management.png 536,339 B md5
+    3f1dd2ce564793751c8ab5cc2baaf97d)
+  - **Remaining: 0** — the 15/15 Gallery of Solutions card art is COMPLETE;
+    samples 13-15 wired in commit `0ba8637` (Web CI `52833848837`), all 15
+    /why OG posters now ride generated scenes.
 
 ### 1.4 Commits + CI
 
