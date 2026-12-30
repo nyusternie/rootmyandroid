@@ -16,7 +16,7 @@ const why: typeof en = {
     'Ilustración del robot Android superhéroe SU verde proyectando un escudo de energía brillante que bloquea chispas de una pared de ladrillos — protección con firewall y bloqueo de anuncios con acceso root',
   galleryH2: 'Galería de Soluciones',
   galleryP:
-    'Catorce cosas que desbloquea el acceso root — toca cualquier tarjeta para ver qué hace y cómo lo ofrecemos.',
+    'Quince cosas que desbloquea el acceso root — toca cualquier tarjeta para ver qué hace y cómo lo ofrecemos.',
   solutions: [
     {
       slug: 'ai-harness',

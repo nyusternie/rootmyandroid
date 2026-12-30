@@ -1,6 +1,6 @@
 // The /why Gallery of Solutions — slug parity across all seven locales.
 // The dictionaries are typed `typeof en` (compiler-enforced shape), and
-// this test pins the one thing types cannot: the 14 slugs stay identical
+// this test pins the one thing types cannot: the 15 slugs stay identical
 // and in the same order in every locale, so every localized homepage tile
 // links to a page that exists in its own locale (LOCKSTEP).
 import { describe, expect, it } from 'vitest'

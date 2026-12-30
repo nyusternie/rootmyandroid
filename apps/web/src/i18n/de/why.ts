@@ -16,7 +16,7 @@ const why: typeof en = {
     'Illustration des grünen SU-Superhelden-Android-Roboters, der einen leuchtenden Energieschild vor Funken von einer Ziegelwand aufspannt — Firewall-Schutz und Werbeblocken mit Root-Zugriff',
   galleryH2: 'Galerie der Lösungen',
   galleryP:
-    'Vierzehn Dinge, die Root-Zugriff freischaltet — tippe auf eine Karte, um zu sehen, was sie tut und wie wir sie liefern.',
+    'Fünfzehn Dinge, die Root-Zugriff freischaltet — tippe auf eine Karte, um zu sehen, was sie tut und wie wir sie liefern.',
   solutions: [
     {
       slug: 'ai-harness',

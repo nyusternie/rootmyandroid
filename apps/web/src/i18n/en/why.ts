@@ -20,7 +20,7 @@ const why = {
     'Illustration of the green SU superhero Android robot projecting a glowing energy shield that blocks sparks from a brick wall — firewall protection and ad blocking with root access',
   galleryH2: 'Gallery of Solutions',
   galleryP:
-    'Fourteen things root access unlocks — tap any card to see what it does and how we ship it.',
+    'Fifteen things root access unlocks — tap any card to see what it does and how we ship it.',
   solutions: [
     {
       slug: 'ai-harness',

@@ -15,7 +15,7 @@ const why: typeof en = {
   heroAlt:
     '绿色 SU 超级英雄 Android 机器人张开发光能量护盾挡住砖墙火花的插画——root 权限带来的防火墙保护与广告拦截',
   galleryH2: '解决方案图库',
-  galleryP: 'Root 权限解锁的十四项能力——点击任意卡片，查看它的作用以及我们如何实现它。',
+  galleryP: 'Root 权限解锁的十五项能力——点击任意卡片，查看它的作用以及我们如何实现它。',
   solutions: [
     {
       slug: 'ai-harness',
