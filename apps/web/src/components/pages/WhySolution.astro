@@ -52,7 +52,7 @@ const others = w.solutions.filter((x) => x.slug !== s.slug)
       <div class="hero-art">
         <span class="why-detail-art group">
           {art ? (
-            <img class="why-detail-img motion-safe:group-hover:animate-why-bob" src={art} alt={s.title} width="800" height="600" fetchpriority="high" />
+            <img class="why-detail-img motion-safe:group-hover:animate-why-bob" src={art} alt={s.title} width="1280" height="720" fetchpriority="high" />
           ) : (
             <span class="why-detail-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
               <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
@@ -81,7 +81,7 @@ const others = w.solutions.filter((x) => x.slug !== s.slug)
         <a class="why-tile group" href={lp(locale, `/why/${x.slug}`)}>
           <span class="why-tile-art">
             {whyArt[x.slug] ? (
-              <img class="why-tile-art-img motion-safe:group-hover:animate-why-bob" src={whyArt[x.slug]} alt="" width="800" height="600" loading="lazy" />
+              <img class="why-tile-art-img motion-safe:group-hover:animate-why-bob" src={whyArt[x.slug]} alt="" width="1280" height="720" loading="lazy" />
             ) : (
               <span class="why-tile-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[x.slug]} />

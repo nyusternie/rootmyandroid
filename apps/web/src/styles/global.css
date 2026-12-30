@@ -773,7 +773,7 @@ html[data-theme='light'] {
     @apply block text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
   }
   .why-card-art {
-    @apply relative mb-4 block aspect-[4/3] overflow-hidden rounded-[0.6rem] border border-line bg-inset;
+    @apply relative mb-4 block aspect-[16/9] overflow-hidden rounded-[0.6rem] border border-line bg-inset;
   }
   .why-card-art-img,
   .why-tile-art-img,
@@ -792,13 +792,13 @@ html[data-theme='light'] {
     @apply flex w-[9.25rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[0.85rem] border border-line bg-raise p-2 text-center text-ink no-underline transition-[border-color] duration-150 hover:border-accent;
   }
   .why-tile-art {
-    @apply relative block aspect-[4/3] w-full overflow-hidden rounded-[0.55rem] border border-line bg-inset;
+    @apply relative block aspect-[16/9] w-full overflow-hidden rounded-[0.55rem] border border-line bg-inset;
   }
   .why-tile-label {
     @apply px-1 pb-1 text-[0.86rem] font-semibold leading-tight;
   }
   .why-detail-art {
-    @apply block aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-line bg-inset shadow-[0_12px_32px_rgba(0,0,0,0.45)];
+    @apply block aspect-[16/9] overflow-hidden rounded-[1.25rem] border border-line bg-inset shadow-[0_12px_32px_rgba(0,0,0,0.45)];
   }
   .why-highlight {
     @apply mb-5 rounded-[0.75rem] border border-accent/45 bg-linear-to-br from-accent-dim to-raise p-[1rem];

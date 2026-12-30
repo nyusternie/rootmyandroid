@@ -41,5 +41,6 @@ export const whyIcons: Record<string, string> = {
 // owner order 2026-12-29). A slug is added here the moment its sample
 // ships; slugs not yet present fall back to the placeholder glyph.
 export const whyArt: Record<string, string> = {
-  'remove-bloatware': 'https://media.rootmyandroid.com/img/why/remove-bloatware.webp',
+  'ai-harness': 'https://media.rootmyandroid.com/img/why/ai-harness.webp',
+  'remove-bloatware': 'https://media.rootmyandroid.com/img/why/remove-bloatware-16x9.webp',
 }
