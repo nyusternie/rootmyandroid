@@ -92,6 +92,25 @@ Concierge half is NOT started.
 
 ### 2.2 What is NOT done (the fresh session's queue, in order)
 
+> **SHIPPED 2026-12-30 — the whole §2.2 queue is DONE.** Master commit
+> `bb46ab5` (Web CI `52840510550` green first-try on the calm box +
+> deployed). Queue outcomes: (1) the full-file run went red on the
+> STREAMING test itself — NOT the known trio — diagnosed from the log:
+> the code was correct, the call-count mock coalesced lifecycle phases
+> inside one waitFor DOM sample under full-suite contention; the mock is
+> now STAGE-GATED (payload freezes per phase until observed) + the
+> strict toBe asserts restored — the remaining reds were EXACTLY the
+> documented known-flake set (the guided-install trio + the clickable-
+> choices one-shot). (2) astro check `- 0 errors`; (3) both tools gates
+> OK; (4) rebased through the concurrent why-gallery master pushes
+> (`44c3238` → `b0b5371` → `3e1dce7` — zero overlap, clean); (5) the
+> webhost storm was waited out (~50 min: the generations CI + a
+> concurrent session's vitest on the VM; 15-min load 0.86 at the push);
+> (6) shipped + watched; (7) live-verified: the deployed
+> support.DlPpMVW2.js carries the new-only markers (lastElementChild,
+> partial); (8) this registration + AGENTS.md. The Android half (§3)
+> remains owed.
+
 1. **Full-file test run** — `cd /tmp/rma-master/apps/web && npx vitest run
    src/scripts/support.test.ts` (was ABORTED mid-run by the owner when the
    handoff was requested; only the single STREAMING test is proven green).

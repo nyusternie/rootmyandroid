@@ -1845,17 +1845,25 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   is USD-pegged; a user-settable currency needs an FX source (the api
   lane serves rates, or a bundled offline table) + which currencies
   first. ASKED, unanswered.
-- **IN FLIGHT (fresh-session handoff
-  docs/HANDOFF-2026-12-30-streaming-replies-client.md):** the streaming-
-  replies client halves (api wire SHIPPED — pending_guru.partial, the 90s
-  first-visible-content cap). The WEB widget half is code-complete on
-  branch `streaming-client-wip` @ `89ad67e` (the WIP commit `90ec415` +
-  master merged through `5b5e46a`; /tmp/rma-master sits on it;
-  single STREAMING test green; full-file run + astro check + gates + master
-  push owed; read the handoff §2.2 queue). The ANDROID Concierge half is
-  NOT started (review-branch + build_only flow, owner device review — §3).
-  The 3 api asks are filed in
-  docs/HANDOFF-REPLY-2026-12-30-api-streaming-replies.md.
+- **STREAMING REPLIES — THE WEB HALF SHIPPED (2026-12-30, commit `bb46ab5`,
+  Web CI `52840510550` green first-try on the calm box + deployed;
+  live-verified: the deployed support.DlPpMVW2.js bundle carries the new
+  lastElementChild re-pin + the partial reads):** pending_guru.partial
+  renders as the live answer — 1s pending poll (POLL_PENDING_MS),
+  in-place body growth (the SAME node, pinned-only auto-scroll, the §3.1
+  timer line kept), the `|| 0` scheduled-poll flicker fix (an undefined
+  after = the FULL re-render trigger — every scheduled poll tore the
+  pending row down while a thread had no rendered messages), the pending
+  row re-pinned LAST on new messages. The STREAMING test's mock is
+  STAGE-GATED, never call-count-gated (under full-suite contention the
+  1s poll chain coalesces whole lifecycle phases inside one waitFor DOM
+  sample — the test's own full-file red, diagnosed from the log pre-ship
+  — the code was correct; the payload now freezes at each stage until
+  the test observed it, restoring the strict toBe phase asserts). The
+  ANDROID Concierge half (pending-row partial rendering + the 1s pending
+  cadence) is NOT started — review-branch + build_only flow, owner
+  device review; handoff §3 holds the touchpoints. The 3 api asks stay
+  filed in docs/HANDOFF-REPLY-2026-12-30-api-streaming-replies.md.
 - **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
@@ -1889,7 +1897,25 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   52631981406 (×2) — all rode the same create-never-observed class;
   every one cleared by rerun on the calm box; the fresh-Window
   refactor stays THE queued real fix); the
-  Concierge Pushy push lane (owner note — no design ruled yet); the
+  Concierge Pushy push lane (the MOBILE half is CODE-COMPLETE on branch
+  `pushy-concierge` @ `f2c96b5` — pushy-react-native 1.0.63 pinned
+  (Apache-2.0; me.pushy:sdk 1.0.126 from Maven — NOT in the Exodus
+  tracker database, the own-scanner check clean); build_only run
+  `52815079469` green + the apksigner cert gate green, the APK staged
+  as the rolling prerelease 2026-12-30 18:44Z; the full apps/android
+  suite 248/248 local + gate-10 142/0 dead. AWAITS the owner's device
+  review (the redfin install path: adb push + pm install -r) + the
+  master word — it rides a release cut. The api's server half shipped
+  2026-12-30: the per-conversation push-devices registration (visitor
+  bearer, platform android|ios) + the A2 admin-reply fan-out
+  (data.type 'support_reply', generic lock-screen copy, client-localized
+  — i18n keys concierge_push_title/body ×7). The WEB half is N/A by the
+  api's platform enum — mobile only. The wiring laws live in
+  apps/android/pushy.ts's header: the entry-scope headless listener is
+  REQUIRED for killed-app delivery; Pushy.listen() NEVER runs at entry
+  (PushyModule.listen() NPEs in the headless context — mounted-app
+  contexts only); the Concierge registry drives LAZY registration —
+  users who never open the Concierge never touch Pushy); the
   API LANE's never-fail halves (§1 CTA row, §2 injection, §3.2 cap +
   fallback, §4 catalog/KB — the owner following up); the F-Droid
   old-frame re-check after the NEXT BUILD imports the SET-21311
