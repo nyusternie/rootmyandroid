@@ -98,12 +98,29 @@ import {
 import { t } from '../i18n';
 import { AuditModule, useM3 } from '../shared';
 import { SendIcon } from '../icons';
+import {
+  ensurePushyToken,
+  setConciergeVisible,
+  setSupportPushScreenHandler,
+  takePendingSupportClick,
+} from '../pushy';
+import {
+  parsePushRegs,
+  pushRegsAfter,
+  pushRegsPending,
+  registerSupportPushDevice,
+  serializePushRegs,
+} from '../support-push';
 
 // App-private prefs (the same AuditModule store the account number uses).
 // The stored value is the per-conversation bearer — NEVER the account
 // credential (the web's rma-support / rma-support-threads pair).
 const PREF_CONCIERGE_SESSION = 'concierge_session';
 const PREF_CONCIERGE_THREADS = 'concierge_threads';
+// The Pushy registration bookkeeping (owner order 2026-12-30): the Pushy
+// token of record + the conversation ids that already POSTed — see
+// support-push.ts (pure) + pushy.ts (the native bridge).
+const PREF_CONCIERGE_PUSH_REGS = 'concierge_push_regs';
 
 // The persona avatars (the media repo's brand set — GURU_AVATARS in
 // support.ts; the monogram tile is the on-error fallback, exactly like the
@@ -590,6 +607,76 @@ export function ConciergeScreen({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ---- the Pushy push lane (owner order 2026-12-30) -----------------------
+  // The Concierge is the only surface where this device's Pushy token
+  // ever registers (per conversation — the api's A2 admin-reply hook
+  // alerts this device when the HUMAN team replies with the app closed).
+  // ensurePushyToken is lazy, so users who never open the Concierge never
+  // touch Pushy; GURU turns never push — the open-only 4s poll above
+  // stays the in-app surface.
+  useEffect(() => {
+    setConciergeVisible(true);
+    return () => setConciergeVisible(false);
+  }, []);
+
+  // Register this device on every conversation we hold: idempotent upsert
+  // server-side; the regs pref tracks what already POSTed so a mount is
+  // O(new). A Pushy token change (fresh install, rotation) re-registers
+  // every thread. Best-effort — a failed POST is simply not recorded and
+  // the next mount retries.
+  useEffect(() => {
+    if (threads.length === 0) return;
+    let alive = true;
+    (async () => {
+      const pushyToken = await ensurePushyToken();
+      if (!alive || !pushyToken) return;
+      // Dedupe the registry + the live session (the session always rides
+      // the registry after create/resume; the union covers a restored
+      // session against a lost registry pref).
+      const targets: { id: string; token: string }[] = [];
+      for (const meta of threadsRef.current) {
+        if (!targets.some(x => x.id === meta.id)) targets.push({ id: meta.id, token: meta.token });
+      }
+      const live = sessionRef.current;
+      if (live && !targets.some(x => x.id === live.id)) {
+        targets.push({ id: live.id, token: live.token });
+      }
+      let raw: string | null = null;
+      try {
+        raw = (await AuditModule?.getPref?.(PREF_CONCIERGE_PUSH_REGS)) ?? null;
+      } catch {
+        // unreadable — a null regs record re-registers everything (idempotent)
+      }
+      let regs = parsePushRegs(raw);
+      const pendingIds = new Set(pushRegsPending(regs, pushyToken, targets.map(x => x.id)));
+      if (pendingIds.size === 0) return;
+      for (const target of targets) {
+        if (!pendingIds.has(target.id)) continue;
+        const res = await registerSupportPushDevice({
+          conversationId: target.id,
+          token: target.token,
+          deviceToken: pushyToken,
+        });
+        if (!alive) return;
+        if (res.ok) {
+          regs = pushRegsAfter(regs, pushyToken, target.id);
+          onBeacon('support_push_reg');
+          try {
+            await AuditModule?.setPref?.(PREF_CONCIERGE_PUSH_REGS, serializePushRegs(regs));
+          } catch {
+            // storage unavailable — the next mount re-POSTs (idempotent)
+          }
+        }
+        // !res.ok: network death or a stale bearer (401) — the poll's
+        // stale path drops dead threads; nothing to record here.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads]);
 
   // ---- the quote wire (balance + r.85 mode; never charges) ---------------
 
@@ -1277,6 +1364,26 @@ export function ConciergeScreen({
     onBeacon('support_thread_switch');
     // the session?.id effect re-polls the full history
   };
+
+  // A support_reply push tap routes here (the screen's half of the push
+  // lane): the live handler covers the mounted case; the drain covers a
+  // tap that arrived before this screen mounted (cold start, another
+  // tab) — consumed once, only after the registry has loaded. Unknown
+  // conversations honestly stay put (the Concierge tab opens; the pushed
+  // thread may live on another device).
+  useEffect(() => {
+    setSupportPushScreenHandler((conversationId: string) => {
+      if (threadsRef.current.some(x => x.id === conversationId)) switchThread(conversationId);
+    });
+    if (threads.length > 0) {
+      const pending = takePendingSupportClick();
+      if (pending && threadsRef.current.some(x => x.id === pending)) switchThread(pending);
+    }
+    return () => {
+      setSupportPushScreenHandler(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threads]);
 
   // ---- render ----------------------------------------------------------------
 
