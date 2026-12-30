@@ -1,0 +1,170 @@
+---
+// src/pages/generations.astro — /generations: the Android-version →
+// kernel-generation reference. Born from the owner's own question
+// ("what does the kernel have to do with Android version?") and the
+// December OTA discovery: Google re-pairs every phone's kernel through
+// the air with each major Android release, and the pairing defines what
+// a custom kernel must build against. English-only for now (NOT in
+// LOCALIZED_ROUTES — joins the localization phases later; the typeof-en
+// parity gate governs when it does). JS-shipping page (the analytics
+// beacon + the support widget ride it — the Gurus CTAs are real).
+// Copy laws: shipped facts only, every table row verified against
+// authoritative sources (the data file carries the receipts); NO
+// future-tense teases; the fleet-status lines carry only what is
+// LIVE today or building now, honestly labeled.
+import Base from '../layouts/Base.astro'
+import RootzUpsell from '../components/RootzUpsell.astro'
+import { GENERATIONS, FLEET_WALKS } from '../data/android-generations.ts'
+---
+
+<Base
+  title="Android kernel generations — the reference | Root My Android"
+  description="Every Android version pairs with a kernel generation: Android 12 = 5.10, 13 = 5.15, 14 = 6.1, 15 = 6.6, 16 = 6.12, 17 = 6.18. The full verified reference — plus how the OTA walk re-pairs your phone, and which kernel your Pixel actually runs."
+  ogImage="https://media.rootmyandroid.com/img/og/kernels.png"
+  ogImageAlt="Android kernel generations — the verified Android-version to kernel-class reference from Root My Android"
+  banner
+>
+  <section class="container pt-8 pb-6">
+    <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">Reference · every phone, every OTA</p>
+    <h1 class="mb-3 max-w-[36rem] text-3xl font-bold">Every Android version pairs with a kernel generation.</h1>
+    <p class="muted max-w-[44rem] text-lg">
+      Android and the kernel underneath it ship as a matched pair — the OS, the kernel,
+      and the hardware drivers all move together in one update. When Google ships a major
+      Android release, they re-cut that pairing for every phone over the air. This page
+      is the reference: which kernel generation belongs to which Android version, how the
+      OTA walk works, and which kernel your Pixel actually runs today.
+    </p>
+  </section>
+
+  <section class="container pb-8">
+    <div class="panel mb-0 max-w-[52rem] overflow-x-auto">
+      <h2 class="mt-0 mb-1">The verified map</h2>
+      <p class="muted mb-4 m-0 text-sm">
+        Google names every GKI kernel class after its pairing:
+        <code>ANDROID_RELEASE-KERNEL_VERSION</code> — the 6.1 kernel for Android 14 is
+        <code>android14-6.1</code>. Each version introduces one new class and carries the
+        previous one forward.
+      </p>
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-line text-xs uppercase tracking-wider text-faint">
+            <th class="py-2 pr-4">Android version</th>
+            <th class="py-2 pr-4">Year</th>
+            <th class="py-2 pr-4">Kernel class introduced</th>
+            <th class="py-2 pr-4">Also carried</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GENERATIONS.map((g) => (
+            <tr class="border-b border-line last:border-b-0">
+              <td class="py-3 pr-4 font-semibold">{g.version}</td>
+              <td class="py-3 pr-4">{g.year}</td>
+              <td class="py-3 pr-4 font-semibold text-ok">{g.gkiClass}</td>
+              <td class="py-3 pr-4 muted">{g.alsoCarried}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {GENERATIONS.slice(0, 1).map((g) => (
+        <p class="muted mb-0 mt-3 m-0 text-sm">{g.note}</p>
+      ))}
+      <p class="muted mb-0 mt-2 m-0 text-sm">
+        The version number alone doesn't decide your phone's kernel — the maker's pairing
+        does. The Pixel 6a held its launch 5.10 straight through Android 15, then jumped
+        generations at 16 and 17. The walk below shows the real paths.
+      </p>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <div class="grid gap-5 min-[1025px]:grid-cols-2">
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">What an OTA actually changes</h2>
+        <p class="muted mb-3 m-0">
+          An OTA — over-the-air update — is Google replacing the entire matched set on
+          your phone through the air: the Android version, the kernel, and the compiled
+          hardware drivers, all together. The phone downloads it, reboots, and comes
+          back on a new generation of everything. Nobody touches the phone; nobody
+          tells you the kernel moved.
+        </p>
+        <p class="muted m-0">
+          Monthly security patches keep the <em>same</em> kernel generation and patch it.
+          The generation jumps happen with the major Android versions — that's when the
+          pairing gets re-cut and custom kernels built for the old pairing stop matching.
+        </p>
+      </div>
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Why the pairing is hard</h2>
+        <p class="muted mb-3 m-0">
+          On GKI phones, half the hardware drivers (Wi-Fi, touchscreen, camera) ship as
+          add-on kernel modules compiled against <em>that exact kernel class</em>. Boot a
+          kernel from the wrong generation against your firmware and the drivers simply
+          refuse to load — a clean kernel of the wrong thing.
+        </p>
+        <p class="muted m-0">
+          The kernel promises a fixed set of internal symbols — the KMI, the kernel-module
+          interface — that the rest of the system builds against. Each generation re-cuts
+          that contract. This is why we pin every kernel we build to the exact firmware
+          generation your phone runs, and why we keep every generation we build: your
+          firmware era decides which kernel you need.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <div class="panel mb-0 max-w-[52rem]">
+      <h2 class="mt-0 mb-1">The real walks — our own fleet receipts</h2>
+      <p class="muted mb-4 m-0 text-sm">
+        Verified from the public source branches and the factory images themselves —
+        not the generic table, the actual paths real Pixels took.
+      </p>
+      {FLEET_WALKS.map((f) => (
+        <div class="mb-4 border-b border-line pb-4 last:border-b-0 last:pb-0 last:mb-0">
+          <h3 class="m-0 mb-1 text-base font-bold">{f.device}</h3>
+          <p class="m-0 mb-1 text-sm"><strong>The walk:</strong> {f.walk}</p>
+          <p class="muted m-0 text-sm">{f.status}</p>
+        </div>
+      ))}
+      <p class="muted mb-0 mt-4 m-0 text-sm">
+        We keep every kernel generation we build — an OTA that moves the fleet forward
+        never retires the kernel that pairs with the firmware your phone still runs.
+        <a href="/kernels">See them all on the kernels page.</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <RootzUpsell mode="device" />
+  </section>
+
+  <section class="container pb-10">
+    <div class="grid gap-5 min-[1025px]:grid-cols-2">
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Not sure which firmware your phone runs?</h2>
+        <p class="muted mb-4 m-0">
+          The free browser-based scan reports your exact device, firmware build, and
+          bootloader state over USB — the same facts that decide which kernel pairs.
+        </p>
+        <a class="btn" href="/scan">Scan your device now — free</a>
+      </div>
+      <div class="panel mb-0">
+        <h2 class="mt-0 mb-2">Ask the source</h2>
+        <p class="muted mb-4 m-0">
+          The Resident Gurus know this map cold — which generation your phone runs and
+          what it means for rooting.
+        </p>
+        <button class="btn" type="button" data-gurus-open>Ask a Resident Guru</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/analytics.ts'
+    import '../scripts/support.ts'
+    document.addEventListener('click', function (e) {
+      const t = e.target instanceof Element ? e.target.closest('[data-gurus-open]') : null
+      if (t && typeof window.rmaOpenGurus === 'function') window.rmaOpenGurus()
+    })
+  </script>
+</Base>

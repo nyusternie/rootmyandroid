@@ -21,6 +21,12 @@ export interface KernelRelease {
   requirements: string // one technical line (release notes carry the detail)
   blurb: string // the per-device card paragraph
   live: boolean
+  // The KEEP-ALL-GENERATIONS policy (owner order 2026-12-30): every kernel
+  // generation we build stays published — an OTA that moves the fleet never
+  // retires the kernel that pairs with the firmware a phone still runs. A
+  // device CAN carry multiple rows (one per generation); this field names the
+  // firmware era the kernel pairs with, rendered on the card.
+  firmwareEra?: string // e.g. "Pairs with the Android 17 firmware (kernel 6.18 class)"
   experimental?: boolean // EXPERIMENTAL LABEL LAW (owner order 2026-12-30):
   // true until the kernel is PHYSICALLY TESTED ON-DEVICE by the team —
   // the /kernels card then shows the amber EXPERIMENTAL chip + the polite
