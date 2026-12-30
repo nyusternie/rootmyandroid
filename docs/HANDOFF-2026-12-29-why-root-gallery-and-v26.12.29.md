@@ -199,6 +199,55 @@ non-root tiers, model family names never in public copy.
   `.lang-switch` / `.mega-h` rules; support JS carries `Concierge` and no
   `RMA `; /why references `/img/why-root-hero.webp`).
 
+### 1.9 The full cyberpunk makeover — buttons + cards platform-wide (2026-12-30)
+
+- Owner order: "update the button on the pages and the cards themselves
+  to so the STYLE IS 100% CONSISTENT ACROSS THE ENTIRE WEB PLATFORM".
+- **One console token block** (global.css, components layer): the
+  header, footer, `.btn`, `.theme-toggle`/`.lang-switch`/`.lang-menu`,
+  `.panel`, `.callout-info`/`.callout-warn`, `.why-tile`,
+  `.why-highlight`, `.why-detail-art`, `.plan`, `.plan-card`, `.notice`,
+  `.balance`, `.termlog`, `.dl-step`, `.dl-trust li`, `.cyber-box`,
+  `.prose pre`, `.audit .stat`/`.audit .coverage`, `.scan-alert` all
+  re-bind the complete M3 dark token ladder locally (the light-theme page
+  background is untouched). The neon trio is now global in `:root`.
+- **Buttons**: `.btn` = HUD chip (mono uppercase 0.85rem bold, clipped
+  top-right corner, cyan hairline border on the dark console, dim → ink
+  hover); `.btn-primary` = the angular yellow 2077 CTA (both clipped
+  corners, dark page ink, yellow drop-shadow glow, `font-black`);
+  `.btn-sm` = 0.78rem. The support drawer's `.support-panel .btn-primary`
+  keeps its dark well (+ `filter: none`).
+- **Cards**: `.panel` = dark neon console — 2px top hairline
+  yellow→cyan→green, 3% scanlines, cyan + green corner glows, 1px
+  console line border, clipped top-right + bottom-left corners (0.85rem),
+  HUD corner brackets (yellow top-left, cyan bottom-right, 1.5rem).
+  `.callout-info`/`.callout-warn` keep the owner's solid-gradient law
+  (container → raise, now over the dark console) + the same clipped shape
+  + brackets + mono kickers. `.why-tile`, `.why-highlight`,
+  `.why-detail-art`, `.why-card` (cyan hover + glow), `.why-point-check`
+  (cyan HUD check chip), `.notice` (dark console + colored hairline),
+  `.balance`, `.termlog`, `.plan`, `.plan-card` (`:has(:checked)` → yellow
+  border), `.dl-step`/`.dl-step-num` (yellow mono number chip),
+  `.dl-card-featured` (yellow hairline + glow), `.dl-badge` (yellow mono
+  HUD tag), `.dl-trust li` (cyan HUD pills), `.scan-alert`,
+  `.audit .stat`/`.coverage`, `.prose pre` (cyan hairline + yellow left
+  rule) all follow the same language.
+- **Compact inline cards** take the new `.cyber-box` (dark console,
+  clipped top-right corner, cyan-on-hover for links) /
+  `.cyber-box-accent` (cyan hairline): TrustStrip, PlansBox, the OEM hub
+  audit rows, the payment boxes in UpgradeRails + Account (the
+  plan-rails.test.ts fixture mirrors them byte-for-byte), the harness
+  chat log, the models sample-JSON + AppDetail code blocks, the rewards
+  box, and the scan.ts report tiles. The four ad-hoc FAQ details
+  (rootzd, how-to, models, Why.astro) become `panel faq-item mt-3`.
+- Commit `23827da`; Web CI `52656198566` green after ONE rerun of the
+  known support.test.ts guided-install flake (same class as the queued
+  fresh-Window refactor); live-verified: built CSS carries the `.btn`
+  HUD chip + yellow `.btn-primary`, `.panel` console background +
+  brackets + clip-path, `.cyber-box`, `.plan-card:has(:checked)`,
+  `.notice`, `.why-highlight`; /account + /rootz ship `cyber-box` +
+  `plan-card`.
+
 ## 2. THE v26.12.29 RELEASE CUT (android)
 
 **Owner GO given in the same session after the EN changelog + screenshots

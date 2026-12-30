@@ -1388,6 +1388,35 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   headers, cyan-accent rows). Full record:
   docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md §1.5-1.8.
 
+- **THE FULL CYBERPUNK MAKEOVER WAVE (2026-12-30, live — commit `23827da`,
+  Web CI `52656198566` green after ONE known support.test.ts flake rerun,
+  deployed):** owner order "update the button on the pages and the cards
+  themselves to so the STYLE IS 100% CONSISTENT ACROSS THE ENTIRE WEB
+  PLATFORM". (1) ONE shared console token block (`.site-header`,
+  `.site-footer`, `.btn`, `.theme-toggle`/`.lang-switch`/`.lang-menu`,
+  `.panel`, `.callout-info`/`.callout-warn`, `.why-tile`,
+  `.why-highlight`, `.why-detail-art`, `.plan`, `.plan-card`, `.notice`,
+  `.balance`, `.termlog`, `.dl-step`, `.dl-trust li`, `.cyber-box`,
+  `.prose pre`, `.audit .stat`/`.coverage`, `.scan-alert`) re-binds the
+  COMPLETE M3 dark token ladder locally (both page themes); the neon trio
+  lives globally in `:root` (`--cyber-yellow/#fcee0a`,
+  `--cyber-cyan/#00f0ff`, `--cyber-magenta/#ff2a6d`). (2) `.btn` = the
+  HUD chip (mono uppercase, clipped corner, cyan hairline on the dark
+  console), `.btn-primary` = the angular yellow 2077 CTA (header Scan /
+  footer CTA twin); the green support drawer keeps its dark well
+  (`filter: none`). (3) The card family = the same dark neon console:
+  2077 top hairline (yellow→cyan→green), scanlines, corner glows, clipped
+  corners, HUD corner brackets (yellow TL / cyan BR), cyan hover; the
+  owner's solid-gradient callouts preserved (cyan/amber container → raise
+  over the console). (4) The compact inline cards take `.cyber-box`
+  (TrustStrip, PlansBox, OEM audit rows, the pay boxes in UpgradeRails +
+  Account + the mirrored plan-rails fixture, harness chat log, models/
+  AppDetail code blocks, rewards box, scan.ts tiles); plan cards
+  (UpgradeRails + Account) become `.plan-card` with the yellow selected
+  state; the four ad-hoc FAQ details become `panel faq-item mt-3`.
+  Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md
+  §1.9.
+
 - **The icon safe-zone wave (2026-12-27, done):** every launcher/favicon
   PNG regenerated — the antenna/cape/foot inside the masks (verified:
   the legacy 0.883 of the round radius, the adaptive 0.599 of the 66dp
