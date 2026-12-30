@@ -102,7 +102,7 @@ if (hub.slug === 'motorola') {
 }
 ---
 
-<Base title={hub.title} description={hub.description} banner>
+<Base title={hub.title} description={hub.description} ogImage={`https://media.rootmyandroid.com/img/og/manufacturer-${hub.slug}.png`} ogImageAlt={hub.title} banner>
   <script type="application/ld+json" set:html={JSON.stringify(listSchema)} />
   <section class="container pt-8 pb-6">
     <p class="m-0 mb-2 text-xs font-semibold tracking-[0.2em] text-accent uppercase">{hub.eyebrow}</p>

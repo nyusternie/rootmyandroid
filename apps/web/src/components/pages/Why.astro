@@ -37,7 +37,7 @@ const faqSchema = {
 }
 ---
 
-<WhyLayout title={w.metaTitle} description={w.metaDescription}>
+<WhyLayout title={w.metaTitle} description={w.metaDescription} ogImage="https://media.rootmyandroid.com/img/og/why.png" ogImageAlt="Why Root? — fifteen things root access unlocks">
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <Fragment slot="title">{w.h1Before}<span class="hl text-accent">{w.h1Highlight}</span>{w.h1After}</Fragment>
   <p slot="lede" class="lede">

@@ -25,7 +25,7 @@ const art = whyArt[s.slug]
 const others = w.solutions.filter((x) => x.slug !== s.slug)
 ---
 
-<WhyLayout title={s.title} description={s.blurb} ogImage={art} ogImageAlt={art ? s.title : undefined} problem={s.problem} solution={s.solution}>
+<WhyLayout title={s.title} description={s.blurb} ogImage={`https://media.rootmyandroid.com/img/og/why-${s.slug}.png`} ogImageAlt={s.title} problem={s.problem} solution={s.solution}>
   <Fragment slot="back">
     <p class="mb-5">
       <a class="btn btn-sm" href={lp(locale, '/why')}>{w.backToGallery}</a>
