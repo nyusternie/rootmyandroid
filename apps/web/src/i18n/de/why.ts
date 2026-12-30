@@ -13,7 +13,7 @@ const why: typeof en = {
   ctaScan: 'Scanne dein Gerät — GRATIS!',
   ctaWhy: 'Warum rooten? — Lerne die Vorteile kennen!',
   heroAlt:
-    'Illustration des grünen SU-Superhelden-Android-Roboters, der einen leuchtenden Energieschild vor Funken von einer Ziegelwand aufspannt — Firewall-Schutz und Werbeblocken mit Root-Zugriff',
+    'Illustration des modernen grünen Android-Roboters, der auf einem leuchtenden Smartphone steht und einen goldenen Schlüssel hochhält, während Schlösser aufspringen und App-Kacheln aufsteigen — mit Root-Zugriff das volle Potenzial deines Telefons entfesseln',
   galleryH2: 'Galerie der Lösungen',
   galleryP:
     'Fünfzehn Dinge, die Root-Zugriff freischaltet — tippe auf eine Karte, um zu sehen, was sie tut und wie wir sie liefern.',

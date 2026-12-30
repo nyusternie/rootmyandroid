@@ -37,7 +37,7 @@ const target = (l: (typeof LOCALES)[number]) => (LOCALIZED_ROUTES.includes(bare)
 <details class="group relative">
   <summary
     class:list={[
-      'flex cursor-pointer list-none items-center gap-[0.45rem] rounded-[0.5rem] border border-line bg-raise py-[0.32rem] text-[0.85rem] font-semibold text-dim transition-[border-color,color] duration-150 hover:border-faint hover:text-ink [&::-webkit-details-marker]:hidden',
+      'lang-switch',
       compact ? 'px-[0.5rem]' : 'px-[0.65rem]',
     ]}
     aria-label={d.common.langLabel}
@@ -48,7 +48,7 @@ const target = (l: (typeof LOCALES)[number]) => (LOCALIZED_ROUTES.includes(bare)
   </summary>
   <ul
     class:list={[
-      'absolute right-0 z-50 w-[10.5rem] list-none rounded-[0.6rem] border border-line bg-raise p-[0.35rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]',
+      'lang-menu absolute right-0 z-50 w-[10.5rem] list-none p-[0.35rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]',
       dropup ? 'bottom-full mb-[0.45rem]' : 'mt-[0.45rem]',
     ]}
   >

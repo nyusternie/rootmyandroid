@@ -265,21 +265,23 @@ rail.setAttribute('aria-label', 'Chat with us')
 const railBadge = el('span', 'support-badge')
 railBadge.hidden = true
 rail.appendChild(railBadge)
-// The CONCIERGE wordmark (owner order 2026-12-28, final form: "RMA
-// CONCIERGE", the letters UPRIGHT, starting at the top and coming down —
-// never rotated): a stacked brand column riding the bar's lower half
-// under the top-aligned agents. Owner order 2026-12-29: the banner gets
-// full contrast (font-black, full on-accent ink) + a subtle hairline
-// divider rides between the agents and the wordmark.
+// The CONCIERGE wordmark (owner order 2026-12-28, the letters UPRIGHT,
+// starting at the top and coming down — never rotated): a stacked brand
+// column riding the bar's lower half under the top-aligned agents.
+// Owner order 2026-12-29: the banner gets full contrast (font-black,
+// full on-accent ink) + a subtle hairline divider rides between the
+// agents and the wordmark. Owner order 2026-12-30: "REMOVE 'RMA' AND
+// JUST LEAVE 'CONCIERGE' ON THE NAVBAR BUT MAKE THE FONT EXTRA BOLD AND
+// LARGER — MAYBE GIVE IT A PULSE — IT NEEDS TO DRAW ATTENTION".
 const railDivider = el('div', 'support-rail-divider')
 rail.appendChild(railDivider)
-// Owner order 2026-12-29 (final form, after the pill revert): the banner
-// stays TEXT-ONLY — no background — with ONE WORD standing out: "RMA"
-// keeps the on-accent ink, "Concierge" rides .support-rail-brand-word in
-// the contrasting page token (near-black on the dark-mode green bar;
-// the light theme keeps on-accent white per its confirmed-good ruling).
+// Owner order 2026-12-30: the wordmark is now just "Concierge" — the
+// RMA prefix is GONE — and the .support-rail-brand CSS carries the
+// Orbitron display face, the larger black size and the pulse. The word
+// rides .support-rail-brand-word in the contrasting page token
+// (near-black on the dark-mode green bar; the light theme keeps
+// on-accent white per its confirmed-good ruling).
 const railBrand = el('span', 'support-rail-brand')
-railBrand.append('RMA ')
 railBrand.appendChild(el('span', 'support-rail-brand-word', 'Concierge'))
 rail.appendChild(railBrand)
 type RailAgent = 'hazel' | 'sage' | 'elder'

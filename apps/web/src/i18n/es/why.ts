@@ -13,7 +13,7 @@ const why: typeof en = {
   ctaScan: 'Escanea tu dispositivo — ¡GRATIS!',
   ctaWhy: '¿Por qué root? — ¡Descubre los beneficios!',
   heroAlt:
-    'Ilustración del robot Android superhéroe SU verde proyectando un escudo de energía brillante que bloquea chispas de una pared de ladrillos — protección con firewall y bloqueo de anuncios con acceso root',
+    'Ilustración del robot androide verde moderno de pie sobre un smartphone brillante, sosteniendo una llave dorada en alto mientras los candados se abren y las fichas de apps suben — desbloqueando todo el potencial de tu teléfono con acceso root',
   galleryH2: 'Galería de Soluciones',
   galleryP:
     'Quince cosas que desbloquea el acceso root — toca cualquier tarjeta para ver qué hace y cómo lo ofrecemos.',

@@ -75,7 +75,7 @@ const home: typeof en = {
   howRootCta: 'Zur Anleitung',
   howRootImgAlt: 'Ein gerooteter Android-Roboter mit wehendem Umhang',
   whyImgAlt:
-    'Illustration des grünen SU-Superhelden, der ein leuchtendes Energieschild projiziert, das Funken von einer Mauer abwehrt — Firewall-Schutz und Werbeblocker durch Root-Zugriff',
+    'Illustration des modernen grünen Android-Roboters, der auf einem leuchtenden Smartphone steht und einen goldenen Schlüssel hochhält, während Schlösser aufspringen und App-Kacheln aufsteigen — mit Root-Zugriff das volle Potenzial deines Telefons entfesseln',
   gaH2: 'Guardian Angel',
   gaP1:
     'Elterliche Geräteverwaltung für deine Familie. Du installierst Guardian Angel selbst auf dem Gerät deines Kindes und konfigurierst es — es läuft leise im Hintergrund und meldet sich bei dir zurück. Starte kostenlos und rüste auf, wenn du mehr brauchst.',

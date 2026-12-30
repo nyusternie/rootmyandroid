@@ -70,7 +70,7 @@ const home: typeof en = {
   howRootCta: 'Lee la guía',
   howRootImgAlt: 'Un androide rooteado con la capa al viento',
   whyImgAlt:
-    'Ilustración del súper héroe android verde SU proyectando un escudo de energía brillante que bloquea chispas de un muro de ladrillo — protección firewall y bloqueo de anuncios con acceso root',
+    'Ilustración del robot androide verde moderno de pie sobre un smartphone brillante, sosteniendo una llave dorada en alto mientras los candados se abren y las fichas de apps suben — desbloqueando todo el potencial de tu teléfono con acceso root',
   gaH2: 'Guardian Angel',
   gaP1:
     'Gestión parental de dispositivos para tu familia. Tú instalas Guardian Angel en el dispositivo de tu hijo y lo configuras tú mismo — corre en silencio en segundo plano y te reporta. Empieza gratis y mejora cuando necesites más.',

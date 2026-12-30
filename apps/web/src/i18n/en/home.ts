@@ -69,7 +69,7 @@ const home = {
   howRootCta: 'Read the how-to guide',
   howRootImgAlt: 'A rooted Android robot, cape streaming',
   whyImgAlt:
-    'Illustration of the green SU superhero Android robot projecting a glowing energy shield that blocks sparks from a brick wall — firewall protection and ad blocking with root access',
+    'Illustration of the modern green Android robot standing on a glowing smartphone, holding a golden key high overhead while padlocks burst open and app tiles rise — unlocking the full potential of your phone with root access',
   gaH2: 'Guardian Angel',
   gaP1:
     "Parental device management for your family. You install Guardian Angel on your child's device and configure it yourself — it runs quietly in the background and reports back to you. Start free and upgrade when you need more.",

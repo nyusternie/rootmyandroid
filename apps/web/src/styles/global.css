@@ -1,8 +1,10 @@
 /* src/styles/global.css — Root My Android design system, Tailwind v4 entry.
    ALL styling flows through Tailwind: the @theme tokens below are the single
    source of truth, markup uses utilities, and the legacy component classes
-   are composed here with @apply inside Tailwind layers. System fonts only —
-   no webfont payload.
+   are composed here with @apply inside Tailwind layers. System fonts + the
+   self-hosted Orbitron display face (header/footer wordmark + the
+   CONCIERGE rail wordmark — owner order 2026-12-30); no third-party font
+   requests.
    MATERIAL 3 (m3.material.io) — owner order 2026-12-20 (handoff
    docs/HANDOFF-2026-12-20-web-m3-tailwind.md): the site rides the SAME M3
    system as the mobile app (owner ruling 2026-12-01) — hex sources of truth
@@ -21,6 +23,18 @@
    scale (spec values, px == dp; source apps/android/tailwind.config.js)
    are exposed as tokens for M3-true component styling. */
 @import 'tailwindcss';
+
+/* Orbitron (SIL Open Font License, variable 400-900, latin subset) —
+   self-hosted display face for the brand wordmarks (owner order
+   2026-12-30: "I HATE THE 'ROOT MY ANDROID' FONT USED IN THE HEADER AND
+   FOOTER — CHANGE IT TO SOMETHING 'INTERESTING' AND CYBERPUNK"). */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/orbitron-latin-var.woff2') format('woff2');
+}
 
 @theme {
   /* ── M3 roles, dark scheme (canonical names; light values flip in the
@@ -152,6 +166,8 @@
     monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;
+  --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
 
   /* landing-page section-art scroll reveal (used on .reveal with
      motion-safe:supports-[animation-timeline:view()] variants; the timeline
@@ -217,6 +233,21 @@
     }
     50% {
       transform: scale(1.35);
+    }
+  }
+
+  /* CONCIERGE rail wordmark pulse (owner order 2026-12-30: "MAYBE GIVE IT
+     A PULSE — IT NEEDS TO DRAW ATTENTION"; used with motion-reduce:animate-none) */
+  --animate-concierge-pulse: concierge-pulse 2.2s ease-in-out infinite;
+  @keyframes concierge-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.07);
     }
   }
 
@@ -434,27 +465,54 @@ html[data-theme='light'] {
   }
 
   /* ---------- header / nav ---------- */
+  /* CYBERPUNK 2077 HEADER (owner order 2026-12-30: "MATCH THE HEADER
+     BUTTONS AND OBJECT WITH THE CYBERPUNK THEME. EVERYTHING REALLY
+     NEEDS TO BE 100% CONSISTENT"): the same self-contained dark neon
+     console as the footer — the header re-binds the M3 dark token
+     ladder locally (so every token utility inside follows the console,
+     even in light mode) and adds the 2077 neon trio as graphics ink
+     (yellow / cyan / magenta). Text stays on the ink > body > dim >
+     faint ladder; the light-theme page below is untouched. */
   .site-header {
+    --color-page: #05070a;
+    --color-raise: #0b1217;
+    --color-inset: #030506;
+    --color-line: #1e3038;
+    --color-ink: #eef6ef;
+    --color-body: #d9e6db;
+    --color-dim: #b6c7ba;
+    --color-faint: #8fa397;
+    --color-primary: #96d5a6;
+    --color-on-primary: #04140a;
+    --color-tertiary: #00f0ff;
+    --color-warn: #fcee0a;
+    --color-surface-container-lowest: #030506;
+    --color-surface-container-low: #080d11;
+    --color-surface-container: #0d151a;
+    --color-surface-container-high: #121d23;
+    --color-surface-container-highest: #17252c;
+    --cyber-yellow: #fcee0a;
+    --cyber-cyan: #00f0ff;
+    --cyber-magenta: #ff2a6d;
     @apply sticky top-0 z-10 border-b border-line;
     /* Background moved DOWN to the bar container (owner order
        2026-12-27, the megamenu): the menu panel must slide down from
-       BEHIND the header bar — the bar therefore owns the page-tint +
+       BEHIND the header bar — the bar therefore owns the console tint +
        backdrop-blur (z-20) and masks the panel (z-10) in transit; the
-       panel reads as emerging from under the bar. Same visual bar as
-       before (bg-page/88 + blur), now scoped to the bar itself. */
+       panel reads as emerging from under the bar. */
   }
   .site-header > .container {
-    @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between bg-linear-to-b from-inset/92 to-page/88 backdrop-blur min-[1024px]:h-[5rem];
-    /* Owner orders 2026-12-29: the header bar rides a VERTICAL gradient
-     — the BOTTOM matches the existing page background exactly
-     (page/88, the old bar), the top simply DARKENED one surface step
-     (inset — the deepest token in the dark theme; in the LIGHT theme
-     the deeper step is `raise`, inset is a white well there — hence
-     the scoped stop override below). Translucency keeps the sticky
-     backdrop-blur + the megamenu slide-from-behind intact. */
-  }
-  [data-theme='light'] .site-header > .container {
-    @apply from-raise/92;
+    @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between backdrop-blur min-[1024px]:h-[5rem];
+    /* the neon console bar: scanlines + corner glows + the 2077 neon
+       bottom hairline (yellow -> cyan -> green — the footer's top
+       hairline mirrored) over a translucent deep console so the sticky
+       bar still lets a hint of the page through. */
+    background:
+      linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 100% / 100% 2px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      radial-gradient(40rem 12rem at 12% -30%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 65%),
+      radial-gradient(36rem 12rem at 88% -30%, color-mix(in srgb, var(--cyber-cyan) 12%, transparent), transparent 66%),
+      color-mix(in srgb, #05070a 93%, transparent);
   }
   .brand {
     @apply flex items-center gap-[0.6rem] text-[1.35rem] font-bold tracking-[-0.01em] text-ink hover:no-underline;
@@ -505,14 +563,16 @@ html[data-theme='light'] {
     filter: drop-shadow(0 0 0.7rem color-mix(in srgb, var(--cyber-yellow) 45%, transparent)) drop-shadow(0 0 1.5rem color-mix(in srgb, var(--cyber-cyan) 25%, transparent));
   }
   .site-brand-name {
-    @apply text-[1.15rem] font-black uppercase leading-none tracking-[-0.03em] text-ink;
+    @apply text-[1.15rem] font-black uppercase leading-none text-ink;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
     text-shadow:
       0.02em 0 color-mix(in srgb, var(--cyber-cyan) 45%, transparent),
       -0.02em 0 color-mix(in srgb, var(--cyber-magenta) 40%, transparent);
   }
   @media (min-width: 1024px) {
     .site-brand-name {
-      font-size: 2.2rem;
+      font-size: 1.8rem;
     }
   }
   .site-header .brand:hover .site-brand-name {
@@ -535,6 +595,39 @@ html[data-theme='light'] {
   .nav a.btn-primary:hover {
     @apply text-on-accent;
   }
+  /* Header buttons (owner order 2026-12-30): the Cyberpunk 2077 HUD chip
+     family — mono uppercase labels, clipped corners, cyan hairline
+     borders; the primary Scan CTA rides the angular yellow 2077 button
+     (the footer CTA's twin). */
+  .site-header .nav > label.btn,
+  .site-header .nav > a.btn {
+    @apply inline-flex items-center gap-[0.45rem] border-0 px-[0.85rem] py-[0.42rem] font-mono text-[0.8rem] font-bold uppercase tracking-[0.06em] no-underline transition-[border-color,color,background-color] duration-150 hover:no-underline;
+    color: var(--color-dim);
+    background-color: color-mix(in srgb, var(--color-inset) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+  }
+  .site-header .nav > label.btn:hover,
+  .site-header .nav > a.btn:hover {
+    color: var(--color-ink);
+    background-color: var(--color-inset);
+    border-color: var(--cyber-cyan);
+  }
+  .site-header .nav > a.btn-primary {
+    color: var(--color-page);
+    background-color: var(--cyber-yellow);
+    border-color: var(--cyber-yellow);
+    font-weight: 900;
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0.6rem 100%, 0 calc(100% - 0.6rem));
+    filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--cyber-yellow) 25%, transparent));
+  }
+  .site-header .nav > a.btn-primary:hover {
+    color: var(--color-page);
+    background-color: color-mix(in srgb, var(--cyber-yellow) 86%, white);
+    border-color: color-mix(in srgb, var(--cyber-yellow) 86%, white);
+    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--cyber-yellow) 45%, transparent));
+  }
 
   /* ---------- site megamenu (owner order 2026-12-27: "a header that
      drops down a full width panel", customized for desktop / tablet /
@@ -548,7 +641,13 @@ html[data-theme='light'] {
      + blur) masks it in transit, so it reads as emerging from behind
      the header. ---------- */
   .site-mega {
-    @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line bg-surface-container-lowest text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[translate,visibility] duration-300 ease-out;
+    @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[translate,visibility] duration-300 ease-out;
+    /* the 2077 console panel: the footer's neon top hairline + scanlines
+       over the dark console (tokens rebound on .site-header). */
+    background:
+      linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 0 / 100% 2px no-repeat,
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 3%, transparent) 0 1px, transparent 1px 4px),
+      color-mix(in srgb, #05070a 96%, transparent);
   }
   .site-mega:has(input:checked) {
     @apply visible translate-y-0;
@@ -579,10 +678,24 @@ html[data-theme='light'] {
   /* Column headers + link rows reuse the footer taxonomy's look, scaled
      up to menu touch targets (the 2026-11-24 dropdown row metrics). */
   .mega-h {
-    @apply m-0 mb-[0.6rem] text-[0.72rem] uppercase tracking-[0.08em] text-dim;
+    @apply mb-[0.85rem] mt-0 font-mono text-[0.7rem] font-bold uppercase tracking-[0.16em] text-warn;
+  }
+  .mega-h::before {
+    content: '// ';
+    color: var(--cyber-cyan);
   }
   .mega-row {
-    @apply flex items-center gap-[0.5rem] rounded-[0.4rem] px-[0.6rem] py-[0.5rem] text-[0.95rem] text-dim no-underline transition-[background-color,color] duration-150 hover:bg-inset hover:text-ink;
+    @apply flex items-center gap-[0.5rem] rounded-[0.4rem] px-[0.6rem] py-[0.5rem] text-[0.95rem] text-dim no-underline transition-[background-color,color,border-color] duration-150 hover:bg-inset hover:text-ink;
+    border-left: 2px solid transparent;
+  }
+  .mega-row:hover {
+    border-left-color: var(--cyber-cyan);
+  }
+  .mega-row svg {
+    @apply shrink-0 text-faint transition-colors duration-150;
+  }
+  .mega-row:hover svg {
+    color: var(--cyber-cyan);
   }
   /* The media-hosted robot card (owner order: "utilize our custom
      media from media.rootmyandroid.com"): the app-icon render,
@@ -690,6 +803,39 @@ html[data-theme='light'] {
     @apply w-full cursor-pointer rounded-m3-xs border border-line bg-inset px-[0.9rem] py-[0.7rem] text-ink focus:border-accent focus:outline-none;
   }
 
+  /* Theme toggle + language switcher HUD chips (owner order 2026-12-30:
+     the header buttons/objects ride the Cyberpunk 2077 theme; the shared
+     components take the same chip in the footer's console — 100%
+     consistent). */
+  .theme-toggle {
+    @apply transition-[border-color,color,background-color] duration-150;
+    color: var(--color-dim);
+    background-color: color-mix(in srgb, var(--color-inset) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 0.4rem, 100% 100%, 0 100%);
+  }
+  .theme-toggle:hover {
+    color: var(--color-ink);
+    border-color: var(--cyber-cyan);
+  }
+  .lang-switch {
+    @apply flex cursor-pointer list-none items-center gap-[0.45rem] py-[0.32rem] text-[0.85rem] font-semibold transition-[border-color,color] duration-150 [&::-webkit-details-marker]:hidden;
+    color: var(--color-dim);
+    background-color: color-mix(in srgb, var(--color-inset) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    border-radius: 0.2rem;
+    clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 0.4rem, 100% 100%, 0 100%);
+  }
+  .lang-switch:hover {
+    color: var(--color-ink);
+    border-color: var(--cyber-cyan);
+  }
+  .lang-menu {
+    border: 1px solid color-mix(in srgb, var(--cyber-cyan) 35%, transparent);
+    border-radius: 0.2rem;
+    background-color: var(--color-raise);
+  }
   /* Theme toggle icons: moon in dark mode (click → light), sun in light
      mode. Visibility is pure CSS — the inline script only flips
      data-theme (Base.astro, owner order 2026-11-24). */
@@ -1020,7 +1166,8 @@ html[data-theme='light'] {
     @apply mt-[0.55rem] self-stretch border-t border-on-accent/25;
   }
   .support-rail-brand {
-    @apply mt-auto mb-[1.25rem] text-[0.72rem] font-black tracking-[0.2em] text-on-accent uppercase [writing-mode:vertical-rl] [text-orientation:upright];
+    @apply mt-auto mb-[1.25rem] animate-concierge-pulse text-[0.95rem] font-black tracking-[0.18em] text-on-accent uppercase [writing-mode:vertical-rl] [text-orientation:upright] motion-reduce:animate-none;
+    font-family: var(--font-display);
   }
   /* The one-word contrast (owner order 2026-12-29): "Concierge" in the
      near-black page token — crisper than the green-black "RMA" on the
@@ -1065,7 +1212,7 @@ html[data-theme='light'] {
       @apply mt-[0.45rem];
     }
     .support-rail-brand {
-      @apply mt-[0.35rem] mb-0 text-[0.55rem] font-black;
+      @apply mt-[0.35rem] mb-0 text-[0.62rem] font-black;
     }
     .support-rail-label {
       @apply leading-[1.05];
@@ -1930,7 +2077,9 @@ html[data-theme='light'] {
     filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--cyber-yellow) 45%, transparent)) drop-shadow(0 0 2rem color-mix(in srgb, var(--cyber-cyan) 28%, transparent));
   }
   .footer-brand-name {
-    @apply text-[clamp(1.55rem,2.4vw,2.1rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-ink;
+    @apply text-[clamp(1.3rem,2vw,1.75rem)] font-black uppercase leading-[0.92] text-ink;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
     text-wrap: balance;
     text-shadow:
       0.02em 0 color-mix(in srgb, var(--cyber-cyan) 45%, transparent),

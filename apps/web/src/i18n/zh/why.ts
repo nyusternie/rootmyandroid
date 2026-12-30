@@ -13,7 +13,7 @@ const why: typeof en = {
   ctaScan: '扫描您的设备 — 免费！',
   ctaWhy: '为什么 Root？— 了解好处！',
   heroAlt:
-    '绿色 SU 超级英雄 Android 机器人张开发光能量护盾挡住砖墙火花的插画——root 权限带来的防火墙保护与广告拦截',
+    '现代绿色 Android 机器人站在发光的智能手机上高举金色钥匙，周围的挂锁纷纷打开、应用方块升起——用 root 权限释放手机的无限潜能',
   galleryH2: '解决方案图库',
   galleryP: 'Root 权限解锁的十五项能力——点击任意卡片，查看它的作用以及我们如何实现它。',
   solutions: [

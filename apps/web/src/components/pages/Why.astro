@@ -3,9 +3,10 @@
 // Solutions) shared by every locale (route wrappers in src/pages/why.astro
 // and src/pages/<locale>/why.astro). Copy comes from src/i18n/<locale>/why.ts
 // via Astro.currentLocale. CONTENT page: zero JavaScript (AGENTS.md rule 4);
-// the sitewide OG card stays. Hero art reuses
-// https://media.rootmyandroid.com/img/why-root.webp (the SU firewall-shield
-// illustration, also on the landing "Why root?" section).
+// the sitewide OG card stays. Hero art: the new Modern Robot Why Root?
+// hero https://media.rootmyandroid.com/img/why-root-hero.webp (owner order
+// 2026-12-30: the old /img/why-root.webp SU firewall-shield illustration
+// is retired; the same hero rides the landing "Why root?" section).
 // Owner order 2026-12-29: the Seven benefits grid EXTENDS to the 15-card
 // Gallery of Solutions, each card linking to its /why/<slug> page and
 // carrying its own graphic (generated sample when shipped — whyArt — else
@@ -50,10 +51,10 @@ const faqSchema = {
       </div>
       <div class="hero-art">
         <img class="block h-auto w-full rounded-[1.25rem] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
-          src="https://media.rootmyandroid.com/img/why-root.webp"
+          src="https://media.rootmyandroid.com/img/why-root-hero.webp"
           alt={w.heroAlt}
-          width="880"
-          height="880"
+          width="1280"
+          height="720"
           fetchpriority="high"
         />
       </div>

@@ -62,7 +62,7 @@ const home: typeof en = {
     '从我们的免费浏览器扫描开始：只读、在设备本地进行，生成完全匹配你机型的 Root 方案——随后分步指南带你完成。',
   howRootCta: '阅读分步指南',
   howRootImgAlt: '斗篷飞扬的已 Root 安卓机器人',
-  whyImgAlt: '绿色 SU 超级英雄 Android 机器人投射能量护盾、挡住砖墙火花的插画——root 权限下的防火墙保护与广告拦截',
+  whyImgAlt: '现代绿色 Android 机器人站在发光的智能手机上高举金色钥匙，周围的挂锁纷纷打开、应用方块升起——用 root 权限释放手机的无限潜能',
   gaH2: 'Guardian Angel',
   gaP1:
     '为你的家庭提供家长设备管理。你在孩子的设备上自行安装并配置 Guardian Angel——它在后台安静运行并向你汇报。从免费版开始，需要更多功能时再升级。',

@@ -17,7 +17,7 @@ const why = {
   ctaScan: 'Scan Your Device — FREE!',
   ctaWhy: 'Why Root? — Learn the BENEFITS!',
   heroAlt:
-    'Illustration of the green SU superhero Android robot projecting a glowing energy shield that blocks sparks from a brick wall — firewall protection and ad blocking with root access',
+    'Illustration of the modern green Android robot standing on a glowing smartphone, holding a golden key high overhead while padlocks burst open and app tiles rise — unlocking the full potential of your phone with root access',
   galleryH2: 'Gallery of Solutions',
   galleryP:
     'Fifteen things root access unlocks — tap any card to see what it does and how we ship it.',
