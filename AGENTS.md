@@ -1915,11 +1915,18 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   REQUIRED for killed-app delivery; Pushy.listen() NEVER runs at entry
   (PushyModule.listen() NPEs in the headless context — mounted-app
   contexts only); the Concierge registry drives LAZY registration —
-  users who never open the Concierge never touch Pushy); the
+  users who never open the Concierge never touch Pushy — FULL handoff:
+  docs/HANDOFF-2026-12-30-pushy-concierge-mobile.md (the wire, the build,
+  the owner's device-review + E2E steps, the rebase-before-merge note,
+  the F-Droid ride); the
   API LANE's never-fail halves (§1 CTA row, §2 injection, §3.2 cap +
   fallback, §4 catalog/KB — the owner following up); the F-Droid
   old-frame re-check after the NEXT BUILD imports the SET-21311
   tree (six de-named frames may persist on their page, incl. the
   banned QR one); the media repo's capture-wave handoff correction
   (its fdroiddata "verified live" + "owner-ruled exception class"
-  claims are pre-incident FALSE — owner-ruled delivery).
+  claims are pre-incident FALSE — owner-ruled delivery); the PRE-EXISTING
+  master-side tsc error at apps/android/usb-host.ts:264 (verified
+  byte-identical on `d752af5` through `8a1274e` — never gated because
+  android CI runs jest +
+  assemble only, never tsc; the usb-host lane owns the fix).

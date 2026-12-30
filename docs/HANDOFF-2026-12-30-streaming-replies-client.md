@@ -6,9 +6,10 @@
 (owner orders, verbatim, 2026-12-29: "YES! THIS MUST BE IMPLEMENTED
 IMMEDIATELY!! WE MUST OFFER STREAMING REPLIES, USERS MUST NEVER HAVE TO WAIT
 FOR THE COMPLETE RESPONSE" + "YES! time to first VISIBLE content"). The api
-half is SHIPPED + DEPLOYED (gate run `52798832669` @ `0e7b86c`). The web
-widget half is CODE-COMPLETE but NOT gated/pushed (WIP branch). The Android
-Concierge half is NOT started.
+half is SHIPPED + DEPLOYED (gate run `52798832669` @ `0e7b86c`). **The web
+widget half is SHIPPED + DEPLOYED (2026-12-30, master `bb46ab5`, Web CI
+`52840510550` green first-try — §2.2 carries the full ship record).** The
+Android Concierge half is NOT started (§3).
 
 ## 0. Read order (fresh session)
 
@@ -185,18 +186,33 @@ Concierge half is NOT started.
   `/Workspace/hos/rootmyandroid/docs/` (their repo is READ-ONLY to us —
   rule 9).
 
-## 5. Environment + standing facts (fresh-session orientation)
+## 5. Environment + standing facts (fresh-session orientation — synced
+2026-12-30 session end, AFTER the web-half ship)
 
-- Working checkouts: **`/tmp/rma-master` = the web worktree (ON
-  `streaming-client-wip` right now — see §2)**; `/Workspace/hos/rootmyandroid`
-  = main checkout, currently on `generations-foundation` (the KERNELS lane's
-  branch — do NOT touch); media repo `/Workspace/hos/rootmyandroid-media`.
+- Working checkouts at session end: **`/Workspace/hos/rootmyandroid` = main
+  checkout on the kernels/why lane's branch — do NOT touch**; **`/tmp/rma-master`
+  = ON `streaming-client-wip` @ `29d7f29`** (the why-gallery team's session-end
+  merges — the branch now = master + the WIP commits; the WEB half is SHIPPED,
+  so this branch is archive/reference only); **`/tmp/rma-web` = ON
+  `docs-2026-12-30-session-sync` @ `8a1274e` = master** (this session's web
+  + docs worktree); **`/tmp/rma-mobile` = ON `pushy-concierge` @ `f2c96b5`**
+  (the Pushy mobile lane — see
+  docs/HANDOFF-2026-12-30-pushy-concierge-mobile.md); media repo
+  `/Workspace/hos/rootmyandroid-media`.
 - Never build on the host; web CI runs the build on the webhost VM. Bash
   tool timeouts ≤ 180 s; longer work runs detached + polled.
-- `ssh apecsdev uptime` before any non-docs master push (load > ~2 = wait).
-- Docs-only master pushes are CI-silent (web.yml paths-ignore) — the fresh
-  session can push docs freely; code pushes gate.
+- `ssh apecsdev uptime` before any non-docs master push (15-min load > ~2 =
+  WAIT — the 2026-12-30 storm window was waited out ~50 min: the generations
+  CI + a concurrent session's vitest on the VM raced; web.yml's master
+  concurrency group CANCELS in progress — never push master while another
+  team's run is in flight).
+- Docs-only master pushes are CI-silent (web.yml paths-ignore — confirmed
+  silent twice this session: `8a1274e` + the why-gallery docs pushes).
 - Standing context: the `/why` Gallery of Solutions card art is COMPLETE
-  15/15 (samples 12–15 shipped 2026-12-30; master through `5b5e46a`); the
+  15/15 (samples 12–15 shipped 2026-12-30; master through `8a1274e`); the
   F-Droid v26.12.29 bot append watch continues
   (`node apps/android/tools/check-fdroid-public.mjs`).
+- The ANDROID half (§3) remains the owed work: review-branch + build_only
+  flow, owner device review; it merges with/after the Pushy mobile branch
+  (§3's touchpoints do not overlap the Pushy files — concierge.ts:130/154 +
+  ConciergeScreen.tsx:314-327/671 vs the Pushy lane's registration effects).
