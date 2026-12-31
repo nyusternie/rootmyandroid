@@ -511,7 +511,34 @@ describe('harness page — model chat through the relay', () => {
     const payload = JSON.parse(String(arg.command).slice('__harness_model__'.length))
     expect(payload.temperature).toBe(0.6)
     expect(payload.n_predict).toBe(256)
-    expect(payload.messages).toEqual([{ role: 'user', content: 'how do I flash?' }])
+    // The device-evidence block is prepended (never stored in chatHistory).
+    expect(payload.messages).toHaveLength(2)
+    expect(payload.messages[0].role).toBe('user')
+    expect(payload.messages[0].content).toContain('Device snapshot from this phone')
+    expect(payload.messages[0].content).toContain('RAM: 7.29 GiB total, 3.71 GiB free')
+    expect(payload.messages[0].content).toContain('never invent app names')
+    expect(payload.messages[1]).toEqual({ role: 'user', content: 'how do I flash?' })
+  })
+
+  it('renders light markdown in assistant bubbles (bold + bullets) and keeps raw text in history', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    runRelayCommand.mockResolvedValueOnce({
+      ok: true, stdout: '**Storage**: free up space\n- item one\n- item two', stderr: '', code: 0,
+      name: null, tier: 'root', version: '27.1.4',
+    } as RelayResult)
+    byId<HTMLTextAreaElement>('chat-input').value = 'disk?'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toBe('Reply received.')
+    })
+    const bubbles = [...document.querySelectorAll('#chat-log > div')]
+    const reply = bubbles[bubbles.length - 1] as HTMLElement
+    expect(reply.querySelector('strong')?.textContent).toBe('Storage')
+    expect(reply.textContent).toContain('• item one')
+    expect(reply.textContent).not.toContain('**')
+    const saved = JSON.parse(localStorage.getItem(`rma.harness.chat.${DEVICE}`) ?? '[]')
+    expect(saved[1].content).toBe('**Storage**: free up space\n- item one\n- item two')
   })
 
   it('an empty model reply is called out honestly, not rendered as a success', async () => {

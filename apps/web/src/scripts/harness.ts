@@ -122,6 +122,36 @@ document.addEventListener('DOMContentLoaded', () => {
   let autoLoadTimer = 0
   /** Set when the synced device's daemon is too old to approve a browser. */
   let daemonGate: string | null = null
+  /** The last SYNCED device snapshot (never the labeled sample) — the
+   *  chat's device-evidence block is built from it. */
+  let currentSnapshot: HarnessSnapshot | null = null
+
+  /** The device-evidence block prepended to each model request (web-only,
+   *  works for both daemons): the real numbers from the synced snapshot +
+   *  the no-invention guardrail (the model previously invented app names
+   *  and measurements — conversation review 2026-12-31). */
+  function evidenceText(snapshot: HarnessSnapshot): string {
+    const d = snapshot.device
+    const r = snapshot.runtime
+    const agents =
+      snapshot.agents
+        .map(
+          (a) =>
+            `${a.name} (${a.model}, ${a.quantization}, ${a.status}, resident ${
+              a.resident_gib > 0 ? formatGiB(a.resident_gib) : 'not resident'
+            })`,
+        )
+        .join('; ') || 'none'
+    return [
+      'Device snapshot from this phone. Use ONLY this evidence; never invent app names, measurements, or evidence — if it is not here, say unknown.',
+      `Device: ${d.name} — ${d.model} — ${d.android}`,
+      `RAM: ${formatGiB(d.total_ram_gib)} total, ${formatGiB(d.free_ram_gib)} free`,
+      `Thermal: ${d.thermal} — Battery: ${d.battery_pct}%`,
+      `Runtime: ${r.name} ${r.version} (${r.backend}, ${r.threads} threads)`,
+      `Agents: ${agents}`,
+      `Snapshot collected: ${formatStamp(snapshot.collected_at)}`,
+    ].join('\n')
+  }
 
   /** Dotted numeric version compare (YY.M.D). True when a < b. */
   function versionOlderThan(a: string, b: string): boolean {
@@ -246,6 +276,42 @@ document.addEventListener('DOMContentLoaded', () => {
           : 'text-[1.05rem] text-body'
   }
 
+  /** Light markdown for model replies: **bold**, '- ' bullets, '#' headings —
+   *  built as DOM nodes (no innerHTML). The raw markdown stays in
+   *  chatHistory, so Copy Chat copies the original text. */
+  function appendMarkdown(container: HTMLElement, text: string): void {
+    const lines = text.replace(/\r\n/g, '\n').split('\n')
+    lines.forEach((line, i) => {
+      if (i > 0) container.appendChild(document.createTextNode('\n'))
+      let rest = line
+      let heading = false
+      if (/^#{1,6}\s+/.test(rest)) {
+        rest = rest.replace(/^#{1,6}\s+/, '')
+        heading = true
+      } else if (/^\s*[-*]\s+/.test(rest)) {
+        rest = rest.replace(/^\s*[-*]\s+/, '')
+        container.appendChild(document.createTextNode('• '))
+      }
+      if (heading) {
+        const strong = document.createElement('strong')
+        strong.textContent = rest
+        container.appendChild(strong)
+        return
+      }
+      const parts = rest.split(/\*\*(.+?)\*\*/g)
+      parts.forEach((part, idx) => {
+        if (!part) return
+        if (idx % 2 === 1) {
+          const strong = document.createElement('strong')
+          strong.textContent = part
+          container.appendChild(strong)
+        } else {
+          container.appendChild(document.createTextNode(part))
+        }
+      })
+    })
+  }
+
   function appendChat(
     role: 'user' | 'assistant' | 'system',
     text: string,
@@ -258,7 +324,11 @@ document.addEventListener('DOMContentLoaded', () => {
         : role === 'assistant'
           ? 'max-w-[85%] self-start whitespace-pre-wrap break-words rounded-[0.65rem] border border-line bg-raise px-[0.8rem] py-[0.55rem] text-[0.95rem] text-body'
           : 'max-w-[85%] self-start whitespace-pre-wrap break-words rounded-[0.65rem] border border-warn/45 bg-warn/12 px-[0.8rem] py-[0.55rem] text-[0.9rem] text-warn-ink'
-    bubble.textContent = text
+    if (role === 'assistant') {
+      appendMarkdown(bubble, text)
+    } else {
+      bubble.textContent = text
+    }
     if (detail) {
       const details = document.createElement('details')
       details.className = 'mt-2'
@@ -447,7 +517,11 @@ document.addEventListener('DOMContentLoaded', () => {
     appendChat('user', text)
     chatHistory.push({ role: 'user', content: text })
     saveChat()
-    const messages = chatHistory.slice(-8)
+    const history = chatHistory.slice(-8)
+    const evidence = currentSnapshot ? evidenceText(currentSnapshot) : ''
+    const messages = evidence
+      ? [{ role: 'user' as const, content: evidence }, ...history]
+      : history
     chatSend.disabled = true
     chatInput.disabled = true
     chatStartedAt = Date.now()
@@ -618,6 +692,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fields.budgetFill.style.setProperty('--bar-w', `${budget.usedPct}%`)
 
     daemonGate = null
+    currentSnapshot = source === 'device' ? snapshot : null
     const daemon = snapshot.daemon
     setField(
       fields.daemonVersion,
@@ -645,6 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderEmpty(): void {
     daemonGate = null
+    currentSnapshot = null
     setField(fields.daemonVersion, '—')
     setField(fields.deviceName, 'Not synced yet')
     setField(fields.deviceModel, 'Pair a phone in the Rootz app, then sync above.')
