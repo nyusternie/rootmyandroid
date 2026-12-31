@@ -1,10 +1,14 @@
 /**
  * apps/android/screens/DeviceHubScreen.tsx — the Device tab hub (owner
- * order 2026-11-29: the fixed 4-tab shell — Scan · Device · Files ·
- * Account). Top: one-glance status (root tier via one rootzd probe,
- * app count, storage, battery, VPN enforcement). Below: the feature
- * grid — a new feature lands here as a tile, NEVER as a new tab. The
- * full screens behind the tiles are the Device sub-screens.
+ * order 2026-11-29: the fixed shell — Scan · Device · Files · Account).
+ * Owner order 2026-12-31: "DEVICE should report on the DEVICE DETAILS at
+ * the top/HERO then list the various 'TOOLKIT' items" — the hero panel
+ * reports this device (model, Android, RAM, storage, battery, root, app
+ * count, VPN firewall); the Toolkit panel carries the device-level
+ * screens (Privacy Lockdown, Root & ROM, Integrity Auditor, Root Another
+ * Device); the Relay Lanes panel (root tier) carries the rootzd marriage
+ * + account switch + Sync Clients. The app-level tools moved to the
+ * APPS tab (screens/AppsHubScreen.tsx).
  *
  * @format
  */
@@ -23,7 +27,6 @@ import {
 } from '../apps';
 import {
   AppsModule,
-  Badge,
   ConfirmSheet,
   GhostButton,
   Panel,
@@ -39,6 +42,8 @@ import {
   type DeviceScreen,
   InfoRow,
 } from '../shared';
+import { AuditModule } from '../shared';
+import { formatGiB, type HarnessDeviceInfo } from '../harness';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 
@@ -52,7 +57,7 @@ export function DeviceHubScreen({
   accountNumber: string;
 }) {
   // Inventory (read-only PackageManager listing — no su needed): the app
-  // count chip. Reload is not exposed here; the sub-screens own their data.
+  // count row. Reload is not exposed here; the sub-screens own their data.
   const [apps, setApps] = useState<AppEntry[] | null>(null);
   useEffect(() => {
     Promise.resolve(AppsModule?.listApps?.())
@@ -62,6 +67,17 @@ export function DeviceHubScreen({
       .catch(() => {});
   }, []);
   const summary = apps ? summarizeApps(apps) : null;
+
+  // The device-details hero snapshot (Build/MemoryInfo/Battery/thermal) —
+  // the same native read the AI Harness screen uses.
+  const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
+  useEffect(() => {
+    Promise.resolve(AuditModule?.getHarnessDevice?.())
+      .then((info) => {
+        if (info) setDevice(info);
+      })
+      .catch(() => {});
+  }, []);
 
   // Root-tier probe: ONE rootzd read on mount (the same first-su-call
   // Magisk-prompt cadence the old Apps tab had). Parse success = rootzd
@@ -146,15 +162,44 @@ export function DeviceHubScreen({
     <View>
       <ScreenTitle title={t('hub_title')} animation={toolsTitle} />
       <InfoRow title={t('hub_title')} body={t('hub_intro')} />
-      {/* One-glance status chips (absorbs the old Tools "Device health"
-          role; the full health rows stay on the Root & ROM screen). */}
-      <View className="mb-4 flex-row flex-wrap gap-2">
-        {summary ? <Badge label={t('hub_badge_apps', { n: summary.total })} /> : null}
-        <Badge label={rootOk ? t('hub_badge_root') : t('hub_badge_no_rootzd')} pro={rootOk} />
-        {vpnRunning ? <Badge label={t('hub_badge_vpn')} pro /> : null}
-        {storage ? <Badge label={t('hub_badge_free', { size: fmtBytes(storage.free_bytes) })} /> : null}
-        {health ? <Badge label={t('hub_badge_battery', { n: health.level_percent })} /> : null}
-      </View>
+      {/* THE DEVICE-DETAILS HERO (owner order 2026-12-31): this phone's
+          facts at the top of the tab, before the toolkit. */}
+      <Panel title={t('hub_hero_title')}>
+        <Row label={t('hub_hero_device')} value={device ? device.model : '—'} />
+        <Row label={t('hub_hero_android')} value={device ? device.android : '—'} />
+        <Row
+          label={t('hub_hero_ram')}
+          value={
+            device
+              ? `${formatGiB(device.free_ram_gib)} / ${formatGiB(device.total_ram_gib)}`
+              : '—'
+          }
+        />
+        <Row
+          label={t('hub_hero_storage')}
+          value={storage ? t('hub_badge_free', { size: fmtBytes(storage.free_bytes) }) : '—'}
+        />
+        <Row
+          label={t('hub_hero_battery')}
+          value={
+            health
+              ? `${health.level_percent}%${device ? ` · ${device.thermal}` : ''}`
+              : device
+                ? `${device.battery_pct}% · ${device.thermal}`
+                : '—'
+          }
+        />
+        <Row
+          label={t('hub_hero_root')}
+          value={rootOk ? t('hub_badge_root') : t('hub_badge_no_rootzd')}
+          tone={rootOk ? 'good' : undefined}
+        />
+        <Row label={t('hub_hero_apps')} value={summary ? String(summary.total) : '—'} />
+        <Row
+          label={t('hub_hero_vpn')}
+          value={vpnRunning ? t('hub_hero_vpn_on') : t('hub_hero_vpn_off')}
+        />
+      </Panel>
       {/* Relay lanes (owner order 2026-12-20): the marriage is VISIBLE —
           the stale-account incident class (rootzd quietly married to one
           number while plans land on another; the 2026-12-20 outage) dies
@@ -211,54 +256,9 @@ export function DeviceHubScreen({
           </View>
         </Panel>
       ) : null}
-      {/* The on-device AI harness (the mobile /harness twin): the model
-          status + the chat with the local Rootz Agent. */}
-      <Panel title={t('hub_panel_harness')}>
-        <ToolRow
-          name={t('hub_harness_name')}
-          desc={t('hub_harness_desc')}
-          onPress={() => onOpen('harness')}
-        />
-      </Panel>
-      <Panel title={t('hub_panel_apps')}>
-        <ToolRow
-          name={t('hub_apps_name')}
-          desc={
-            summary
-              ? t('hub_apps_desc_ready', { user: summary.user, system: summary.system })
-              : t('hub_apps_desc')
-          }
-          onPress={() => onOpen('apps')}
-        />
-        <ToolRow
-          name={t('hub_comps_name')}
-          desc={t('hub_comps_desc')}
-          onPress={() => onOpen('components')}
-        />
-        <ToolRow
-          name={t('hub_fw_name')}
-          desc={t('hub_fw_desc')}
-          onPress={() => onOpen('firewall')}
-        />
-        <ToolRow
-          name={t('hub_trackers_name')}
-          desc={t('hub_trackers_desc')}
-          onPress={() => onOpen('trackers')}
-        />
-      </Panel>
-      <Panel title={t('hub_panel_storage')}>
-        <ToolRow
-          name={t('hub_cleanup_name')}
-          desc={t('hub_cleanup_desc')}
-          onPress={() => onOpen('cleanup')}
-        />
-        <ToolRow
-          name={t('hub_corpses_name')}
-          desc={t('hub_corpses_desc')}
-          onPress={() => onOpen('corpses')}
-        />
-      </Panel>
-      <Panel title={t('hub_panel_device')}>
+      {/* THE DEVICE TOOLKIT (owner order 2026-12-31): the device-level
+          screens — app-level tools live in the APPS tab. */}
+      <Panel title={t('hub_panel_toolkit')}>
         <ToolRow
           name={t('hub_privacy_name')}
           desc={t('hub_privacy_desc')}

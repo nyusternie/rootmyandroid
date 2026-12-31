@@ -98,6 +98,7 @@ import {
 import { t } from '../i18n';
 import { AuditModule, useM3 } from '../shared';
 import { SendIcon } from '../icons';
+import { LocalHarnessChat } from './LocalHarnessChat';
 
 // App-private prefs (the same AuditModule store the account number uses).
 // The stored value is the per-conversation bearer — NEVER the account
@@ -470,6 +471,7 @@ export function ConciergeScreen({
 
   // composer + picker
   const [input, setInput] = useState('');
+  const [localMode, setLocalMode] = useState(false); // the Local AI Harness lane (owner order 2026-12-31)
   const [agentPicked, setAgentPicked] = useState<Pick | null>(null); // sticky across switches/new chats (web fix 2026-12-23)
   const [hintVisible, setHintVisible] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
@@ -1336,6 +1338,13 @@ export function ConciergeScreen({
     return `p${index}`;
   };
 
+  // The Local AI Harness lane (owner order 2026-12-31): the on-device
+  // model chat (Qwen) — a full chat surface inside the Concierge tab;
+  // the back button returns to the cloud Gurus.
+  if (localMode) {
+    return <LocalHarnessChat onExit={() => setLocalMode(false)} onBeacon={onBeacon} />;
+  }
+
   return (
     <View className="flex-1 pb-3">
       {/* the chat header: the surface name + the status line (web
@@ -1535,6 +1544,24 @@ export function ConciergeScreen({
           </View>
         </View>
       ) : null}
+
+      {/* The Local AI Harness lane entry (owner order 2026-12-31: "i want
+          CONCIERGE TO SUPPORT 'LOCAL AI HARNESS' ... the default model
+          'Qwen'"): full on-device chat — no account, no cloud. */}
+      <TouchableOpacity
+        className="mb-2 flex-row items-center justify-between rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-3"
+        onPress={() => {
+          onBeacon('concierge_local_harness', 'open');
+          setLocalMode(true);
+        }}
+        accessibilityLabel={t('concierge_local_title')}
+      >
+        <View className="flex-1 pr-2">
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_local_title')}</Text>
+          <Text className="mt-0.5 text-labelSmall text-consoleDim">{t('concierge_local_hint')}</Text>
+        </View>
+        <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">›</Text>
+      </TouchableOpacity>
 
       {/* the picker (web agentCard): signed-in → the persona cards
           (AUTOMATED collapses The Elder — r.85); unsigned → the honest

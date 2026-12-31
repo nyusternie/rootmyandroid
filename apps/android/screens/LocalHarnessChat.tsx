@@ -1,0 +1,361 @@
+/**
+ * apps/android/screens/LocalHarnessChat.tsx — the Concierge's Local AI
+ * Harness lane (owner order 2026-12-31: "i want CONCIERGE TO SUPPORT
+ * 'LOCAL AI HARNESS', WE CAN CALL THE DEFAULT MODEL 'Qwen' and the user
+ * should be able to interact FULLY from the Concierge interface"): full
+ * local chat with the on-device model — POST 127.0.0.1:8399/completion
+ * with the device-evidence block + ChatML prompt (daemon parity), light
+ * markdown replies, per-second thinking ticker, Start llama-server
+ * (rooted su → the Rootz app's wireless-ADB broadcast → honest error),
+ * Clear Chat. Messages persist in app prefs (concierge_local_chat, cap
+ * 40) — the local twin of the cloud thread.
+ *
+ * @format
+ */
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { AuditModule, useM3 } from '../shared';
+import {
+  buildChatMlPrompt,
+  elapsedSeconds,
+  evidenceBlock,
+  markdownLines,
+  parseLocalChat,
+  promptWithinCap,
+  serializeLocalChat,
+  type HarnessDeviceInfo,
+  type HarnessMessage,
+  type HarnessProps,
+} from '../harness';
+import {
+  probeLlama,
+  requestCompletion,
+  requestStartLlama,
+  waitForLlamaHealthy,
+} from '../harness-client';
+import { t } from '../i18n';
+import { SendIcon } from '../icons';
+
+const PREF_LOCAL_CHAT = 'concierge_local_chat';
+
+/** Light markdown for model bubbles (the web appendMarkdown twin). */
+function MarkdownReply({ text, color }: { text: string; color: string }) {
+  const lines = markdownLines(text);
+  return (
+    <Text selectable className="text-bodyMedium" style={{ color }}>
+      {lines.map((line, i) => (
+        <Text key={i}>
+          {i > 0 ? '\n' : ''}
+          {line.kind === 'bullet' ? '• ' : ''}
+          {line.parts.map((part, j) =>
+            part.bold || line.kind === 'heading' ? (
+              <Text key={j} style={{ fontWeight: '700' }}>
+                {part.text}
+              </Text>
+            ) : (
+              <Text key={j}>{part.text}</Text>
+            ),
+          )}
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
+export function LocalHarnessChat({
+  onExit,
+  onBeacon,
+}: {
+  onExit: () => void;
+  onBeacon?: (name: string, detail?: string) => void;
+}) {
+  const m3 = useM3();
+  const alive = useRef(true);
+  const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
+  const [status, setStatus] = useState<'checking' | 'running' | 'stopped'>('checking');
+  const [props, setProps] = useState<HarnessProps | null>(null);
+  const [startBusy, setStartBusy] = useState(false);
+  const [startStartedAt, setStartStartedAt] = useState<number | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<HarnessMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [busyStartedAt, setBusyStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [chatError, setChatError] = useState<string | null>(null);
+  const listRef = useRef<FlatList<HarnessMessage> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  // One-second ticker while a wait is visible (the NEVER-FAIL timer
+  // pattern): the start progress + the thinking row count up.
+  useEffect(() => {
+    if (!busy && !startBusy) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [busy, startBusy]);
+
+  useEffect(() => {
+    Promise.resolve(AuditModule?.getHarnessDevice?.())
+      .then((info) => {
+        if (info && alive.current) setDevice(info);
+      })
+      .catch(() => {});
+    Promise.resolve(AuditModule?.getPref?.(PREF_LOCAL_CHAT))
+      .then((raw) => {
+        if (alive.current) setMessages(parseLocalChat(String(raw ?? '')));
+      })
+      .catch(() => {});
+  }, []);
+
+  const persist = useCallback((next: HarnessMessage[]) => {
+    try {
+      void AuditModule?.setPref?.(PREF_LOCAL_CHAT, serializeLocalChat(next));
+    } catch {
+      // storage unavailable — the thread stays in memory for this session
+    }
+  }, []);
+
+  const probe = useCallback(async () => {
+    setStatus('checking');
+    const result = await probeLlama();
+    if (!alive.current) return;
+    if (result.running) {
+      setStatus('running');
+      setProps(result.props);
+      return;
+    }
+    setStatus('stopped');
+    setProps(null);
+  }, []);
+
+  useEffect(() => {
+    void probe();
+  }, [probe]);
+
+  const startServer = () => {
+    if (startBusy) return;
+    setStartError(null);
+    setStartBusy(true);
+    setStartStartedAt(Date.now());
+    const fail = () => {
+      if (!alive.current) return;
+      setStartBusy(false);
+      setStartStartedAt(null);
+      setStartError(t('harness_start_no_root'));
+    };
+    requestStartLlama()
+      .then(async () => {
+        const healthy = await waitForLlamaHealthy(undefined, () => alive.current);
+        if (!alive.current) return;
+        setStartBusy(false);
+        setStartStartedAt(null);
+        if (healthy) {
+          await probe();
+        } else {
+          setStartError(t('harness_start_timeout'));
+        }
+      })
+      .catch(fail);
+  };
+
+  const send = async () => {
+    const text = input.trim();
+    if (!text || busy) return;
+    setChatError(null);
+    if (status !== 'running') {
+      setChatError(t('harness_not_running'));
+      return;
+    }
+    setInput('');
+    const next: HarnessMessage[] = [...messages, { role: 'user', content: text }];
+    setMessages(next);
+    persist(next);
+    setBusy(true);
+    setBusyStartedAt(Date.now());
+    try {
+      const history = next.slice(-8);
+      const evidence = device ? evidenceBlock(device, props, true) : '';
+      const wire: HarnessMessage[] = evidence
+        ? [{ role: 'user', content: evidence }, ...history]
+        : history;
+      const prompt = buildChatMlPrompt(wire);
+      if (!promptWithinCap(prompt)) {
+        setChatError(t('harness_too_long'));
+        return;
+      }
+      const content = await requestCompletion(prompt);
+      if (!content) {
+        setChatError(t('harness_empty_reply'));
+        return;
+      }
+      if (!alive.current) return;
+      const done: HarnessMessage[] = [...next, { role: 'assistant', content }];
+      setMessages(done);
+      persist(done);
+      onBeacon?.('concierge_local_harness', 'reply');
+    } catch {
+      if (alive.current) setChatError(t('harness_chat_error'));
+    } finally {
+      if (alive.current) {
+        setBusy(false);
+        setBusyStartedAt(null);
+      }
+    }
+  };
+
+  const clearChat = () => {
+    setMessages([]);
+    setChatError(null);
+    persist([]);
+  };
+
+  const statusLabel =
+    status === 'checking'
+      ? t('harness_status_checking')
+      : status === 'running'
+        ? t('harness_status_running')
+        : t('harness_status_stopped');
+  const startSeconds = elapsedSeconds(startStartedAt, now);
+  const thinkSeconds = elapsedSeconds(busyStartedAt, now);
+  const sendDisabled = busy || input.trim() === '';
+
+  return (
+    <View className="flex-1 pb-3">
+      <View className="flex-row items-center justify-between px-1">
+        <View className="flex-1">
+          <Text className="font-display text-titleLarge uppercase text-pInk">{t('concierge_local_title')}</Text>
+          <Text className="text-bodySmall text-pBody">{`${t('concierge_local_model')} · ${statusLabel}`}</Text>
+        </View>
+        <TouchableOpacity
+          className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-2.5"
+          onPress={onExit}
+          accessibilityLabel={t('tab_concierge')}
+        >
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{`‹ ${t('tab_concierge')}`}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {messages.length === 0 && !busy ? (
+        <View className="flex-1 items-center justify-center px-4">
+          <Text className="text-center text-bodyMedium text-pBody">{t('harness_chat_empty')}</Text>
+          <Text className="mt-2 text-center text-bodySmall text-pDim">{t('concierge_local_hint')}</Text>
+        </View>
+      ) : (
+        <FlatList
+          ref={listRef}
+          className="mt-2 flex-1"
+          contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 8, paddingBottom: 8 }}
+          data={messages}
+          keyExtractor={(_, i) => `m${i}`}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => {
+            requestAnimationFrame(() => {
+              try {
+                listRef.current?.scrollToEnd?.({ animated: false });
+              } catch {
+                // not laid out yet — the next render retries
+              }
+            });
+          }}
+          renderItem={({ item }) =>
+            item.role === 'user' ? (
+              <View className="my-1 max-w-[85%] self-end px-1">
+                <View
+                  className="rounded-m3xs border border-consoleLine px-4 py-2.5"
+                  style={{ backgroundColor: m3.primaryContainer }}
+                >
+                  <Text
+                    selectable
+                    style={{ color: m3.onPrimaryContainer }}
+                    className="text-bodyMedium"
+                  >
+                    {item.content}
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <View className="my-1 max-w-[85%] self-start px-1">
+                <Text className="mb-1 text-labelLarge font-medium text-consoleInk">{t('concierge_local_model')}</Text>
+                <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
+                  <MarkdownReply text={item.content} color={m3.onSurface} />
+                </View>
+              </View>
+            )
+          }
+          ListFooterComponent={
+            busy ? (
+              <View className="my-1 max-w-[85%] self-start px-1">
+                <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
+                  <Text className="text-bodyMedium text-consoleDim">
+                    {t('concierge_local_thinking', { s: thinkSeconds })}
+                  </Text>
+                </View>
+              </View>
+            ) : undefined
+          }
+        />
+      )}
+
+      {startError ? <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text> : null}
+      {chatError ? <Text className="mt-2 text-bodySmall text-pDanger">{chatError}</Text> : null}
+
+      {status !== 'running' ? (
+        <View className="mb-2">
+          <TouchableOpacity
+            className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
+            style={startBusy ? { opacity: 0.5 } : null}
+            disabled={startBusy}
+            onPress={startServer}
+            accessibilityLabel={t('harness_start')}
+          >
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+              {startBusy ? t('harness_starting', { s: startSeconds }) : t('harness_start')}
+            </Text>
+          </TouchableOpacity>
+          <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
+        </View>
+      ) : null}
+
+      <View className="flex-row gap-2">
+        <TextInput
+          className="flex-1 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 text-bodyMedium text-consoleInk"
+          placeholder={t('harness_chat_ph')}
+          placeholderTextColor={m3.onSurfaceVariant}
+          multiline
+          maxLength={4000}
+          value={input}
+          onChangeText={setInput}
+          accessibilityLabel={t('harness_chat_ph')}
+        />
+        <TouchableOpacity
+          className="items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4"
+          style={sendDisabled ? { opacity: 0.5 } : null}
+          disabled={sendDisabled}
+          onPress={() => void send()}
+          accessibilityLabel={t('harness_send')}
+        >
+          <SendIcon color={m3.onPrimary} size={20} />
+        </TouchableOpacity>
+      </View>
+
+      <View className="mt-2 flex-row items-center justify-between">
+        <Text className="flex-shrink text-bodySmall text-pDim">{t('harness_chat_note')}</Text>
+        {messages.length > 0 ? (
+          <TouchableOpacity
+            className="ml-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5"
+            onPress={clearChat}
+            accessibilityLabel={t('harness_clear')}
+          >
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('harness_clear')}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}

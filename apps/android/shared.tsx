@@ -62,11 +62,15 @@ import {
  * by the GURU chip and the profile icon. New features land as Device-hub
  * tiles, never as new tabs. AMENDED 2026-12-28 — the owner explicitly
  * ordered the 4th Concierge tab (the web right-side panel's chat
- * client); a fresh owner order supersedes the never-new-tabs line). */
-export type Tab = 'scan' | 'device' | 'files' | 'concierge';
+ * client); a fresh owner order supersedes the never-new-tabs line).
+ * AMENDED 2026-12-31 (owner order): 5 tabs — Scan · Device · Apps ·
+ * Explore (renamed from Files) · Concierge; the app-level tools moved to
+ * the APPS tab (screens/AppsHubScreen.tsx), the device details + toolkit
+ * stay on the DEVICE tab (screens/DeviceHubScreen.tsx). */
+export type Tab = 'scan' | 'device' | 'apps' | 'explore' | 'concierge';
 
-/** Device-tab sub-screens: the hub grid opens any of these full screens;
- * each carries its own "‹ Device" back row. */
+/** Hub sub-screens: the Device/Apps hubs open any of these full screens;
+ * each carries its own back row (to the active tab's hub). */
 export type DeviceScreen =
   | 'hub'
   | 'apps'

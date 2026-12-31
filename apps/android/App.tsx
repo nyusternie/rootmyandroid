@@ -102,9 +102,12 @@ function UpdateSheet({
  * API at rootmyandroid.com/v1. Backups are encrypted client-side with a
  * user-held key before upload; the API only ever sees ciphertext.
  *
- * HUB SHELL (owner order 2026-11-29): the fixed 4-tab layout — Scan ·
+ * HUB SHELL (owner order 2026-11-29): the fixed tab layout — Scan ·
  * Device · Files · Account. New features land as tiles of the Device hub
- * (screens/DeviceHubScreen.tsx), never as new tabs. The Account modal
+ * (screens/DeviceHubScreen.tsx), never as new tabs. AMENDED 2026-12-31
+ * (owner order): 5 tabs — Scan · Device · Apps · Explore (renamed from
+ * Files) · Concierge; the app-level tools moved to the APPS tab
+ * (screens/AppsHubScreen.tsx). The Account modal
  * behind the top-right header button reuses the AccountPanels from the
  * Account tab. The header carries the Guru⚡ balance chip (mock value
  * until billing is wired to the API — owner ruling 2026-11-13: billing is
@@ -197,6 +200,7 @@ import {
 import { ScanScreen } from './screens/ScanScreen';
 import { PricingScreen, PaymentSheet } from './screens/PricingScreen';
 import { DeviceHubScreen } from './screens/DeviceHubScreen';
+import { AppsHubScreen } from './screens/AppsHubScreen';
 import { AppManagerScreen } from './screens/AppManagerScreen';
 import { ComponentsScreen } from './screens/ComponentsScreen';
 import { FirewallScreen } from './screens/FirewallScreen';
@@ -432,7 +436,7 @@ function App() {
   useEffect(() => {
     // Screen-view telemetry on every tab / device sub-screen transition.
     if (tab !== 'scan') sink.record('screen_view', tab);
-    if (tab === 'device' && deviceScreen !== 'hub') sink.record('tool_launch', deviceScreen);
+    if ((tab === 'device' || tab === 'apps') && deviceScreen !== 'hub') sink.record('tool_launch', deviceScreen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, deviceScreen]);
 
@@ -921,40 +925,43 @@ function App() {
               accountNumber={accountNumber}
             />
           )}
-          {tab === 'device' && deviceScreen === 'apps' && (
-            <AppManagerScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'components' && (
-            <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
-          )}
           {tab === 'device' && deviceScreen === 'privacy' && (
             <PrivacyLockdownScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'firewall' && (
-            <FirewallScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'trackers' && (
-            <TrackersScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
           )}
-          {tab === 'device' && deviceScreen === 'harness' && (
-            <HarnessScreen onBack={() => setDeviceScreen('hub')} />
-          )}
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'cleanup' && (
-            <CleanupScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'corpses' && (
-            <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
-          {tab === 'files' && <FilesScreen />}
+          {tab === 'apps' && deviceScreen === 'hub' && (
+            <AppsHubScreen onOpen={(s) => setDeviceScreen(s)} />
+          )}
+          {tab === 'apps' && deviceScreen === 'apps' && (
+            <AppManagerScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'components' && (
+            <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'firewall' && (
+            <FirewallScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'trackers' && (
+            <TrackersScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'harness' && (
+            <HarnessScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'cleanup' && (
+            <CleanupScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'corpses' && (
+            <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'explore' && <FilesScreen />}
           </ScrollView>
           )}
         </View>
@@ -973,8 +980,9 @@ function App() {
           className="flex-row mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
-          <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
-          <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
+          <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
+          <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
+          <TabButton label={t('tab_files')} icon="files" active={tab === 'explore'} onPress={() => setTab('explore')} />
           <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} />
         </View>
 

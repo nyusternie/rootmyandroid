@@ -16,11 +16,14 @@ import {
   evidenceBlock,
   formatGiB,
   formatStamp,
+  HARNESS_LOCAL_CHAT_MAX,
   HARNESS_MAX_PROMPT_CHARS,
   HARNESS_SYSTEM_PROMPT,
   markdownLines,
   parseLlamaProps,
+  parseLocalChat,
   promptWithinCap,
+  serializeLocalChat,
 } from '../harness';
 
 const DEVICE = {
@@ -200,5 +203,43 @@ describe('format helpers', () => {
     expect(elapsedSeconds(null, 1000)).toBe(0);
     expect(elapsedSeconds(1000, 4500)).toBe(3);
     expect(elapsedSeconds(5000, 1000)).toBe(0);
+  });
+});
+
+describe('parseLocalChat / serializeLocalChat (the Concierge local thread)', () => {
+  it('round-trips a message list', () => {
+    const list = [
+      { role: 'user' as const, content: 'hello' },
+      { role: 'assistant' as const, content: '**hi** there' },
+    ];
+    expect(parseLocalChat(serializeLocalChat(list))).toEqual(list);
+  });
+
+  it('returns [] for null/empty/malformed input', () => {
+    expect(parseLocalChat(null)).toEqual([]);
+    expect(parseLocalChat('')).toEqual([]);
+    expect(parseLocalChat('not json')).toEqual([]);
+    expect(parseLocalChat('{"role":"user"}')).toEqual([]);
+  });
+
+  it('drops malformed rows and keeps only valid user/assistant entries', () => {
+    const raw = JSON.stringify([
+      { role: 'system', content: 'x' },
+      { role: 'user', content: '' },
+      { role: 'user', content: 'ok' },
+      { role: 'assistant', content: 42 },
+    ]);
+    expect(parseLocalChat(raw)).toEqual([{ role: 'user', content: 'ok' }]);
+  });
+
+  it('caps the persisted thread at HARNESS_LOCAL_CHAT_MAX messages', () => {
+    const many = Array.from({ length: HARNESS_LOCAL_CHAT_MAX + 10 }, (_, i) => ({
+      role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `m${i}`,
+    }));
+    const out = parseLocalChat(serializeLocalChat(many));
+    expect(out).toHaveLength(HARNESS_LOCAL_CHAT_MAX);
+    expect(out[0].content).toBe('m10');
+    expect(out[out.length - 1].content).toBe(`m${HARNESS_LOCAL_CHAT_MAX + 9}`);
   });
 });

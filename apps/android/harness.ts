@@ -193,3 +193,33 @@ export function elapsedSeconds(startedAtMs: number | null, nowMs: number): numbe
   if (startedAtMs === null) return 0;
   return Math.max(0, Math.floor((nowMs - startedAtMs) / 1000));
 }
+
+/** The Concierge's Local AI Harness thread cap (the persisted local chat). */
+export const HARNESS_LOCAL_CHAT_MAX = 40;
+
+/** Parse the persisted local chat (concierge_local_chat pref) — a JSON
+ *  array of {role, content}; malformed rows are dropped, the tail is
+ *  capped at HARNESS_LOCAL_CHAT_MAX. Never throws. */
+export function parseLocalChat(raw: string | null | undefined): HarnessMessage[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (m) =>
+          m &&
+          (m.role === 'user' || m.role === 'assistant') &&
+          typeof m.content === 'string' &&
+          m.content.length > 0,
+      )
+      .slice(-HARNESS_LOCAL_CHAT_MAX)
+      .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content as string }));
+  } catch {
+    return [];
+  }
+}
+
+export function serializeLocalChat(messages: HarnessMessage[]): string {
+  return JSON.stringify(messages.slice(-HARNESS_LOCAL_CHAT_MAX));
+}

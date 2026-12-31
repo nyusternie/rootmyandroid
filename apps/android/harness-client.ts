@@ -1,0 +1,128 @@
+/**
+ * apps/android/harness-client.ts — the llama-server runtime client shared
+ * by the AI Harness screen and the Concierge's Local AI Harness lane:
+ * health/props probes, the on-demand start (rooted su → the Rootz app's
+ * wireless-ADB broadcast → honest failure), the /health poll loop, and
+ * the /completion request. No React — the screens own their state; the
+ * pure prompt/markdown/evidence core stays in ./harness.ts.
+ *
+ * @format
+ */
+
+import { RootzdLaneModule } from './shared';
+import {
+  completionBody,
+  HARNESS_LLAMA_URL,
+  parseLlamaProps,
+  type HarnessProps,
+} from './harness';
+
+export const LLAMA_FETCH_TIMEOUT_MS = 4000;
+export const LLAMA_START_TIMEOUT_MS = 180_000;
+export const LLAMA_COMPLETION_TIMEOUT_MS = 180_000;
+
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** GET /health → true only on HTTP 200 (the server is up and the model
+ *  finished loading — llama-server answers 503 while loading). */
+export async function fetchLlamaHealth(): Promise<boolean> {
+  try {
+    const res = await fetchWithTimeout(
+      `${HARNESS_LLAMA_URL}/health`,
+      { method: 'GET' },
+      LLAMA_FETCH_TIMEOUT_MS,
+    );
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+}
+
+/** GET /props → the parsed generation settings, or null when the server
+ *  is unreachable / the body is unreadable. */
+export async function fetchLlamaProps(): Promise<HarnessProps | null> {
+  try {
+    const res = await fetchWithTimeout(
+      `${HARNESS_LLAMA_URL}/props`,
+      { method: 'GET' },
+      LLAMA_FETCH_TIMEOUT_MS,
+    );
+    if (res.status !== 200) return null;
+    return parseLlamaProps(await res.text());
+  } catch {
+    return null;
+  }
+}
+
+export async function probeLlama(): Promise<{ running: boolean; props: HarnessProps | null }> {
+  const running = await fetchLlamaHealth();
+  if (!running) return { running: false, props: null };
+  return { running: true, props: await fetchLlamaProps() };
+}
+
+/** Fire the on-demand start: the rooted su spawn first; a non-zero su
+ *  exit (KernelSU denial / timeout) or a missing module falls through to
+ *  the Rootz app's wireless-ADB broadcast. Rejects when neither path is
+ *  available — the caller renders the honest no-root line. */
+export async function requestStartLlama(): Promise<void> {
+  try {
+    if (RootzdLaneModule?.startLlamaServer) {
+      await Promise.resolve(RootzdLaneModule.startLlamaServer());
+      return;
+    }
+  } catch {
+    // su denied / timed out — fall through to the Rootz app path
+  }
+  if (RootzdLaneModule?.requestRootzStartLlama) {
+    await Promise.resolve(RootzdLaneModule.requestRootzStartLlama());
+    return;
+  }
+  throw new Error('NO_ROOT_PATH');
+}
+
+/** Poll /health until healthy or the deadline; resolves true when the
+ *  server answered 200. `alive()` lets the screen stop the loop on
+ *  unmount (never a timer zombie). */
+export async function waitForLlamaHealthy(
+  timeoutMs: number = LLAMA_START_TIMEOUT_MS,
+  alive: () => boolean = () => true,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline && alive()) {
+    await sleep(1000);
+    if (!alive()) return false;
+    if (await fetchLlamaHealth()) return true;
+  }
+  return false;
+}
+
+/** POST /completion (daemon-parity body) → the trimmed reply content. */
+export async function requestCompletion(prompt: string): Promise<string> {
+  const res = await fetchWithTimeout(
+    `${HARNESS_LLAMA_URL}/completion`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(completionBody(prompt)),
+    },
+    LLAMA_COMPLETION_TIMEOUT_MS,
+  );
+  const json = (await res.json()) as { content?: string };
+  return String(json?.content ?? '').trim();
+}
