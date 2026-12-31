@@ -181,6 +181,11 @@ import Base from '../layouts/Base.astro'
           Place <code>llama-server</code> and a GGUF model in <code>/data/local/tmp/llama/</code>, then start it: <code class="break-all">taskset ff ./llama-server -m &lt;model.gguf&gt; -t 8 -c 4096 --host 127.0.0.1 --port 8399</code>.
           The agent status reads RUNNING once it answers.
         </li>
+        <li class="mb-2">
+          <strong class="text-ink">Approve this browser on the phone.</strong> The
+          first time a browser connects, the phone asks: the Rootz app shows an
+          Approve / Deny prompt, and a rooted device gets a <code>rootzd-clients</code> notification. If no prompt appears on a rooted device, run <code>rootzd clients list</code> then <code>rootzd clients approve &lt;id&gt;</code> in a root shell on the phone (rootzd v26.12.22 or newer — older modules cannot approve browsers). Known browsers reconnect without asking again.
+        </li>
         <li>
           <strong class="text-ink">Wait for “ready”, then sync above.</strong> The
           Rootz card shows <code class="text-ink">wireless adb: ready — ip:port</code> and the relay card shows <code class="text-ink">relay: up</code>. Come back here and press Sync.
@@ -250,6 +255,10 @@ import Base from '../layouts/Base.astro'
           <div>
             <dt class="text-faint">Snapshot</dt>
             <dd class="m-0">v1</dd>
+          </div>
+          <div>
+            <dt class="text-faint">Daemon</dt>
+            <dd class="m-0" id="daemon-version">—</dd>
           </div>
         </dl>
       </details>

@@ -137,12 +137,19 @@ internal class HarnessHeartbeat(
                 JSONArray().put("read-only audit").put("shell plan"),
             )
 
+        // The app's own version (versionName, YY.M.D): the /harness page
+        // shows the daemon and gates the browser connect on it.
+        val appVersion = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty().ifEmpty { "unknown" }
+
         val snapshot = JSONObject()
             .put("schema", 1)
             .put("collected_at", now)
             .put("device", device)
             .put("runtime", runtime)
             .put("agents", JSONArray().put(agent))
+            .put("daemon", JSONObject().put("name", "rootz-app").put("version", appVersion))
 
         val payload = JSONObject()
             .put("account_number", account)

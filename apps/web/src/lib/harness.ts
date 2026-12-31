@@ -56,12 +56,21 @@ export interface HarnessRuntime {
   overhead_gib: number
 }
 
+export interface HarnessDaemon {
+  /** 'rootzd' (rooted module) or 'rootz-app' (the Rootz app daemon). */
+  name: string
+  /** Dotted numeric YY.M.D version of the daemon that wrote the snapshot. */
+  version: string
+}
+
 export interface HarnessSnapshot {
   schema: 1
   collected_at: string
   device: HarnessDevice
   runtime: HarnessRuntime
   agents: HarnessAgent[]
+  /** Optional: older daemons do not send it. */
+  daemon?: HarnessDaemon
 }
 
 export interface HarnessBudget {
@@ -105,6 +114,7 @@ export const HARNESS_SAMPLE: HarnessSnapshot = {
     threads: 4,
     overhead_gib: 0.12,
   },
+  daemon: { name: 'rootzd', version: '26.12.31' },
   agents: [
     {
       id: 'rootz-agent',
@@ -240,6 +250,10 @@ export function parseHarnessSnapshot(value: unknown): HarnessSnapshot | null {
     })
   }
 
+  const rawDaemon = isRecord(value.daemon) ? value.daemon : null
+  const daemonName = rawDaemon ? text(rawDaemon.name) : null
+  const daemonVersion = rawDaemon ? text(rawDaemon.version) : null
+
   return {
     schema: 1,
     collected_at: collectedAt,
@@ -262,6 +276,9 @@ export function parseHarnessSnapshot(value: unknown): HarnessSnapshot | null {
       overhead_gib: overhead,
     },
     agents,
+    ...(daemonName && daemonVersion
+      ? { daemon: { name: daemonName, version: daemonVersion } }
+      : {}),
   }
 }
 

@@ -453,6 +453,28 @@ describe('runRelayCommand', () => {
     expect(res.stdout).toBe('')
   })
 
+  it('maps a 4408 approval timeout close to approval_timeout (B)', async () => {
+    const p = runRelayCommand({ account: '1234567890123456', device: 'ab'.repeat(32), command: 'id' })
+    const ws = await dialSocket()
+    ws.dispatch('close', { code: 4408, reason: 'approval_timeout' })
+    const res = await p
+    expect(res.ok).toBe(false)
+    expect(res.error).toBe('approval_timeout')
+    expect(res.stderr).toBe('No one approved this browser on the device (60 s).')
+  })
+
+  it('maps a 4401 challenge close to challenge_failed with its own detail (B)', async () => {
+    const p = runRelayCommand({ account: '1234567890123456', device: 'ab'.repeat(32), command: 'id' })
+    const ws = await dialSocket()
+    ws.dispatch('close', { code: 4401, reason: 'invalid_signature' })
+    const res = await p
+    expect(res.ok).toBe(false)
+    expect(res.error).toBe('challenge_failed')
+    expect(res.stderr).toBe(
+      'The connect challenge was rejected (expired or invalid signature) — retry.',
+    )
+  })
+
   it('times out with the partial stdout when nothing settles in time', async () => {
     const daemonSeed = randomBytes(32)
     const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)

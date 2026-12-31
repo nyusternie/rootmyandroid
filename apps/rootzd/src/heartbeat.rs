@@ -224,6 +224,14 @@ fn snapshot(device_id: &str) -> Value {
             "threads": threads,
             "overhead_gib": 0.12,
         },
+        // The daemon's own version (YY.M.D): the /harness page gates the
+        // browser connect on it — rootzd < 26.12.22 cannot approve browsers
+        // (no approve_request ceremony), so those users are told to update
+        // instead of waiting 60 s for the approval timeout.
+        "daemon": {
+            "name": "rootzd",
+            "version": env!("CARGO_PKG_VERSION"),
+        },
         "agents": [
             {
                 "id": "rootz-agent",

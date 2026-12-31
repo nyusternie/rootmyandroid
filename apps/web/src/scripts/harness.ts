@@ -109,11 +109,32 @@ document.addEventListener('DOMContentLoaded', () => {
     budgetPct: el<HTMLElement>('budget-pct'),
     budgetHeadroom: el<HTMLElement>('budget-headroom'),
     budgetFill: el<HTMLElement>('budget-fill'),
+    daemonVersion: el<HTMLElement>('daemon-version'),
   }
 
   let loadedAccount = ''
   let loadingAccount = ''
   let autoLoadTimer = 0
+  /** Set when the synced device's daemon is too old to approve a browser. */
+  let daemonGate: string | null = null
+
+  /** Dotted numeric version compare (YY.M.D). True when a < b. */
+  function versionOlderThan(a: string, b: string): boolean {
+    const pa = a.split('.').map((n) => Number(n))
+    const pb = b.split('.').map((n) => Number(n))
+    if (
+      pa.length !== 3 ||
+      pb.length !== 3 ||
+      pa.some((n) => !Number.isFinite(n)) ||
+      pb.some((n) => !Number.isFinite(n))
+    ) {
+      return false
+    }
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pa[i] < pb[i]
+    }
+    return false
+  }
 
   function setStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
     statusEl.textContent = text
@@ -241,6 +262,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
       return 'Wireless debugging is not ready on the phone — follow the steps below.'
     }
+    if (result.error === 'approval_timeout') {
+      return 'No one approved this browser on the phone within 60 s — approve the prompt on the phone (Rootz app), or on a rooted device run rootzd clients approve <id> in a root shell, then retry.'
+    }
+    if (result.error === 'challenge_failed') {
+      return 'The browser’s connect challenge was rejected — retry the relay check.'
+    }
     if (result.error === 'timeout') {
       return 'The device did not answer in time. Wake the phone, check Wireless debugging, and retry.'
     }
@@ -271,6 +298,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function sendChat(): Promise<void> {
     const target = chatTarget()
     if (!target) return
+    if (daemonGate) {
+      setChatStatus(daemonGate, 'warn')
+      return
+    }
     const text = chatInput.value.trim()
     if (!text) return
     chatInput.value = ''
@@ -321,6 +352,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function testRelay(): Promise<void> {
     const target = chatTarget()
     if (!target) return
+    if (daemonGate) {
+      setRelayTestStatus(daemonGate, 'warn')
+      return
+    }
     relayTestBtn.disabled = true
     relayTestDetail.classList.add('hidden')
     setRelayTestStatus('Testing the relay…', 'muted')
@@ -433,6 +468,20 @@ document.addEventListener('DOMContentLoaded', () => {
     setField(fields.budgetHeadroom, formatGiB(budget.headroomGiB))
     fields.budgetFill.style.setProperty('--bar-w', `${budget.usedPct}%`)
 
+    daemonGate = null
+    const daemon = snapshot.daemon
+    setField(
+      fields.daemonVersion,
+      daemon ? `${daemon.name} ${daemon.version}` : '—',
+    )
+    if (
+      source === 'device' &&
+      daemon &&
+      daemon.name === 'rootzd' &&
+      versionOlderThan(daemon.version, '26.12.22')
+    ) {
+      daemonGate = `rootzd v${daemon.version} is older than v26.12.22 and cannot approve browsers — update rootzd (rootzd-preview), then retry.`
+    }
     if (source === 'sample') {
       setBadge('SAMPLE', 'sample')
       noteEl.textContent =
@@ -446,6 +495,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderEmpty(): void {
+    daemonGate = null
+    setField(fields.daemonVersion, '—')
     setField(fields.deviceName, 'Not synced yet')
     setField(fields.deviceModel, 'Pair a phone in the Rootz app, then sync above.')
     setField(fields.deviceTotalRam, '—')
@@ -628,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const when = receivedAt ?? snapshot.collected_at
           localStorage.setItem(LS_DEVICE, deviceId)
           renderSnapshot(snapshot, 'device')
-          setStatus('Snapshot synced.', 'ok')
+          setStatus(daemonGate ?? 'Snapshot synced.', daemonGate ? 'warn' : 'ok')
           setSource(
             `Synced · updated ${formatStamp(when)} (${formatAge(when)})`,
           )
@@ -707,7 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       localStorage.setItem(LS_DEVICE, deviceId)
       renderSnapshot(snapshot, 'device')
-      setStatus('Snapshot synced.', 'ok')
+      setStatus(daemonGate ?? 'Snapshot synced.', daemonGate ? 'warn' : 'ok')
       setSource(
         `Synced · updated ${formatStamp(snapshot.collected_at)} (${formatAge(snapshot.collected_at)})`,
       )

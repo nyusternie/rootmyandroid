@@ -131,6 +131,7 @@ const PAGE = `
 <p id="stat-free" data-field="stat-free"></p><p id="budget-used" data-field="budget-used"></p>
 <p id="budget-free" data-field="budget-free"></p><p id="budget-pct" data-field="budget-pct"></p>
 <p id="budget-headroom" data-field="budget-headroom"></p><div id="budget-fill" data-field="budget-fill"></div>
+<p id="daemon-version"></p>
 `
 
 // A FRESH Window per test: harness.ts registers its DOMContentLoaded
@@ -443,6 +444,26 @@ describe('harness page — snapshot sync (r.102 gating)', () => {
     expect(byId<HTMLParagraphElement>('sync-source').textContent).toContain('no account request was made')
     expect(callsOf(fetchMock).length).toBe(callsBefore)
   })
+
+  it('gates the relay when the synced rootzd is older than 26.12.22 (C)', async () => {
+    const oldSnapshot = { ...SNAPSHOT, daemon: { name: 'rootzd', version: '26.12.20' } }
+    const fetchMock = happyFetch({
+      harness: () => jsonResponse(200, { ok: true, snapshot: oldSnapshot, received_at: '2026-12-21T10:05:00Z' }),
+    })
+    await freshStart(fetchMock, () => {
+      localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
+    })
+    await vi.waitFor(() => {
+      expect(status()).toContain('older than v26.12.22')
+    })
+    expect(byId<HTMLElement>('daemon-version').textContent).toBe('rootzd 26.12.20')
+    const { runRelayCommand } = await relay()
+    byId<HTMLButtonElement>('relay-test-btn').click()
+    expect(byId<HTMLParagraphElement>('relay-test-status').textContent).toContain(
+      'cannot approve browsers',
+    )
+    expect(runRelayCommand).not.toHaveBeenCalled()
+  })
 })
 
 describe('harness page — model chat through the relay', () => {
@@ -558,5 +579,21 @@ describe('harness page — model chat through the relay', () => {
     byId<HTMLButtonElement>('chat-clear-btn').click()
     expect(document.querySelectorAll('#chat-log > div').length).toBe(0)
     expect(byId<HTMLParagraphElement>('chat-status').textContent).toContain('Chat cleared.')
+  })
+
+  it('approval_timeout: the chat says to approve on the phone (B)', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    runRelayCommand.mockResolvedValueOnce({
+      ok: false, stdout: '', stderr: 'No one approved this browser on the device (60 s).', code: null,
+      name: null, tier: '', version: '', error: 'approval_timeout',
+    } as RelayResult)
+    byId<HTMLTextAreaElement>('chat-input').value = 'hi'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toContain(
+        'No one approved this browser on the phone within 60 s',
+      )
+    })
   })
 })

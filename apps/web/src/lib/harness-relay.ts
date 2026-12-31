@@ -33,6 +33,8 @@ export type RelayError =
   | 'relay_error'
   | 'relay_closed'
   | 'timeout'
+  | 'approval_timeout'
+  | 'challenge_failed'
   | 'wireless_adb_not_ready'
   | 'device_error'
   | 'approval_denied'
@@ -46,7 +48,13 @@ function dialRelayError(error: DialError): RelayError {
     case 'revoked_client':
       return 'client_revoked'
     case 'timeout':
-      return 'timeout'
+      // 4408 approval_timeout (or the 70 s safety net): the ceremony was
+      // not approved on the phone. Distinct from the command timeout below.
+      return 'approval_timeout'
+    case 'challenge_failed':
+      // 4401: the connect challenge was rejected (expired / consumed /
+      // invalid signature) — its own line instead of the generic relay copy.
+      return 'challenge_failed'
     case 'offline':
       return 'relay_closed'
     default:
@@ -63,6 +71,8 @@ function dialStderr(error: DialError): string {
       return "This browser's access was revoked on the account — clear this site's stored data to register a fresh client."
     case 'timeout':
       return 'No one approved this browser on the device (60 s).'
+    case 'challenge_failed':
+      return 'The connect challenge was rejected (expired or invalid signature) — retry.'
     case 'offline':
       return 'Device is offline — start rootzd on the device, then retry.'
     case 'plan_required':

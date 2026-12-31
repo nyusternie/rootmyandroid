@@ -72,6 +72,18 @@ describe('parseHarnessSnapshot', () => {
     expect(parseHarnessSnapshot({ ...HARNESS_SAMPLE, agents: 'nope' })).toBeNull()
   })
 
+  it('carries the optional daemon name/version and drops malformed ones (C)', () => {
+    const parsed = parseHarnessSnapshot({
+      ...HARNESS_SAMPLE,
+      daemon: { name: 'rootzd', version: '26.12.20' },
+    })
+    expect(parsed?.daemon).toEqual({ name: 'rootzd', version: '26.12.20' })
+    const noDaemon = parseHarnessSnapshot({ ...HARNESS_SAMPLE, daemon: { name: 7 } })
+    expect(noDaemon?.daemon).toBeUndefined()
+    const absent = parseHarnessSnapshot({ ...HARNESS_SAMPLE, daemon: undefined })
+    expect(absent?.daemon).toBeUndefined()
+  })
+
   it('drops malformed agent rows instead of failing the whole snapshot', () => {
     const parsed = parseHarnessSnapshot({
       ...HARNESS_SAMPLE,
