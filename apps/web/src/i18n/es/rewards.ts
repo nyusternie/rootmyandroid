@@ -45,6 +45,7 @@ export const rewards: Rewards = {
   badgeFollowErrInvalid: 'Escribe un usuario de X válido.',
   badgeFollowErrGeneric: 'La verificación falló. Inténtalo de nuevo.',
   badgeFollowComingSoon: 'Próximamente — la verificación en X aún no está activada.',
+  badgeSheetClose: 'Cerrar',
   howH2: 'Cómo funciona',
   howItems: [
     'Comparte tu enlace de invitación — un amigo vincula tu código a su cuenta. Una invitación por cuenta, para siempre.',

@@ -167,3 +167,28 @@ exist remotely today; the other 12 return the media host's SPA fallback
 until each badge's art lands (zero code change when it does). The
 Android card layout: the 96×96 art centered on top, name + star pips +
 ladder below (web keeps the 96 px art side-by-side with the name/pips).
+
+## §5 — The badge grid slims down + the badge bottom sheet (owner order 2026-12-31)
+
+**The Follow badge art is live** (media repo `eff4439`, deploy
+`d0f5833a`): `https://media.rootmyandroid.com/img/badges/follow.png` —
+200, image/png, 346,664 B, md5
+`b5428b3c608351604055772736ac547d` — zero client code change needed (the
+URL pattern is unchanged; the Follow card swaps to the real art on next
+load). 11 badges remain (`first_steps`, `scholar`, `guru_student`,
+`hands_free`, `backup_believer`, `bridge`, `evangelist`, `collector`,
+`path_finder`, `patron`, `under_hood`) — each shows the bundled
+missing-badge graphic until its art lands.
+
+**Owner order:** remove ALL details from ALL badge cards — the grid card
+carries ONLY the stars (centered ABOVE the badge image) + the art; the
+name, unlocked note, ladder and the Follow form are gone from the card.
+**Tap a badge → a bottom sheet with the full UI/UX per badge** (some
+badges have different requirements): the M3 modal bottom sheet on
+Android (same chrome as ConfirmSheet / HelpSheet; `BadgeSheet` in
+RewardsScreen.tsx — title, stars + label, unlocked note, the objective
+ladder, and an `extra` slot for badge-specific UI — the Follow badge's
+verification form today) and the a11y-dialog bottom sheet on web
+(`#badge-sheet` in rewards.ts — same content; the `followHtml()` gate
+renders inside it; the sheet re-renders after a refetch/verify).
+New i18n key: `badges_sheet_close` / `badgeSheetClose` ('Close' ×7).

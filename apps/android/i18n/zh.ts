@@ -1017,6 +1017,7 @@ export const zh: typeof en = {
   badges_follow_err_invalid: '请输入有效的 X 用户名。',
   badges_follow_err_generic: '验证失败。请重试。',
   badges_follow_coming_soon: '即将推出——X 验证尚未启用。',
+  badges_sheet_close: '关闭',
   // ── 奖励屏幕——推荐跟踪（网页 /rewards 的孪生版：相同版块、相同文案；
   //    2026-12-31）──
   rewards_history_title: '你的推荐',

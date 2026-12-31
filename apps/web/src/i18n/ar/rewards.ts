@@ -45,6 +45,7 @@ export const rewards: Rewards = {
   badgeFollowErrInvalid: 'أدخل اسم مستخدم صالحًا في X.',
   badgeFollowErrGeneric: 'فشل التحقق. حاول مجددًا.',
   badgeFollowComingSoon: 'قريبًا — التحقق عبر X غير مفعَّل بعد.',
+  badgeSheetClose: 'إغلاق',
   howH2: 'كيف يعمل',
   howItems: [
     'شارك رابط الدعوة — يربط صديقك الرمز بحسابه. دعوة واحدة لكل حساب، مدى الحياة.',

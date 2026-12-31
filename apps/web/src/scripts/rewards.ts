@@ -16,6 +16,7 @@
 // progress, ever). The Follow badge's handle-paste verification posts
 // to /v1/badges/follow/verify (server-side, feature-flagged — a 503
 // shows the honest "coming soon" note, never a faked state).
+import A11yDialog from 'a11y-dialog'
 import { getAccount, getBadges, getReferralHistory, verifyFollowBadge } from '../lib/api.js'
 import {
   BADGE_FALLBACK_SRC,
@@ -226,24 +227,50 @@ function fmt(template: string, params: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? params[k] : m))
 }
 
-// One badge card: the fixed art slot (the HYBRID badge PNG loaded
-// remotely from media.rootmyandroid.com; any load error swaps once to the
-// locally bundled missing-badge graphic — no retry loop), the name + star
-// pips (UI, not art), and the objective ladder from the catalog with the
-// NEXT objective highlighted. Locked cards are greyed (programmatic
-// filter); at MAX the card un-greys + the unlock animation + the toast.
-function badgeCardHtml(b: BadgeView, pop: boolean): string {
-  const unlocked = b.unlocked || (b.id === 'follow' && followVerified)
-  const stars = unlocked && b.id === 'follow' && followVerified ? b.maxStars : b.stars
-  const pips = Array.from({ length: b.maxStars }, (_, i) =>
+// The star pips (UI, not art): filled up to the server-derived star
+// count, hollow to the catalog's max_stars.
+function pipsHtml(stars: number, maxStars: number): string {
+  return Array.from({ length: maxStars }, (_, i) =>
     i < stars
       ? '<span class="badge-pip badge-pip-on" aria-hidden="true">★</span>'
       : '<span class="badge-pip" aria-hidden="true">☆</span>',
   ).join('')
-  const starsLabel = fmt(msg('badge-stars-label', '{n} of {max} stars'), {
+}
+
+function starsLabelOf(stars: number, maxStars: number): string {
+  return fmt(msg('badge-stars-label', '{n} of {max} stars'), {
     n: String(stars),
-    max: String(b.maxStars),
+    max: String(maxStars),
   })
+}
+
+// One badge card (owner order 2026-12-31: the grid cards carry ONLY the
+// stars (centered ABOVE the art) + the HYBRID badge PNG loaded remotely
+// from media.rootmyandroid.com; any load error swaps once to the locally
+// bundled missing-badge graphic — no retry loop). Every detail lives in
+// the badge's bottom sheet — tapping the card opens it. Locked cards are
+// greyed (programmatic filter); at MAX the card un-greys + the unlock
+// animation + the toast.
+function badgeCardHtml(b: BadgeView, pop: boolean): string {
+  const unlocked = b.unlocked || (b.id === 'follow' && followVerified)
+  const stars = unlocked && b.id === 'follow' && followVerified ? b.maxStars : b.stars
+  const starsLabel = starsLabelOf(stars, b.maxStars)
+  return `<article class="panel badge-card ${unlocked ? 'badge-card-unlocked' : 'badge-card-locked'}${pop ? ' badge-card-pop' : ''}" data-badge-id="${esc(b.id)}">
+    <button type="button" class="badge-card-btn" data-badge-open="${esc(b.id)}" aria-label="${esc(b.name)}">
+      <div class="badge-pips" role="img" aria-label="${esc(starsLabel)}">${pipsHtml(stars, b.maxStars)}</div>
+      <img class="badge-art" src="${esc(badgeArtUrl(b.id))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${BADGE_FALLBACK_SRC}'" />
+    </button>
+  </article>`
+}
+
+// The badge detail bottom sheet (owner order 2026-12-31): the full UI/UX
+// per badge — name, stars + label, the unlocked note, the objective
+// ladder from the catalog (done / next / todo), and any badge-specific
+// requirement block (the Follow badge's verification form today).
+function badgeSheetHtml(b: BadgeView): string {
+  const unlocked = b.unlocked || (b.id === 'follow' && followVerified)
+  const stars = unlocked && b.id === 'follow' && followVerified ? b.maxStars : b.stars
+  const starsLabel = starsLabelOf(stars, b.maxStars)
   const ladder = b.ladder
     .map((step, i) => {
       const state = i < stars ? 'done' : i === stars ? 'next' : 'todo'
@@ -251,22 +278,65 @@ function badgeCardHtml(b: BadgeView, pop: boolean): string {
       return `<li class="badge-step badge-step-${state}"><span aria-hidden="true">${mark}</span> ${esc(step)}</li>`
     })
     .join('')
-  const follow = b.id === 'follow' && !unlocked ? followHtml() : ''
   const unlockedNote = unlocked
     ? `<p class="badge-unlocked-note">${esc(msg('badge-unlocked', 'Unlocked'))}</p>`
     : ''
-  return `<article class="panel badge-card ${unlocked ? 'badge-card-unlocked' : 'badge-card-locked'}${pop ? ' badge-card-pop' : ''}" data-badge-id="${esc(b.id)}">
-    <div class="flex items-start gap-3">
-      <img class="badge-art" src="${esc(badgeArtUrl(b.id))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${BADGE_FALLBACK_SRC}'" />
-      <div class="min-w-0">
-        <h3 class="badge-name">${esc(b.name)}</h3>
-        <div class="badge-pips" role="img" aria-label="${esc(starsLabel)}">${pips}</div>
-        ${unlockedNote}
+  const extra = b.id === 'follow' && !unlocked ? followHtml() : ''
+  return `<h2 id="badge-sheet-title" class="badge-name">${esc(b.name)}</h2>
+    <div class="badge-pips mt-2" role="img" aria-label="${esc(starsLabel)}">${pipsHtml(stars, b.maxStars)}</div>
+    ${unlockedNote}
+    <ul class="badge-ladder mt-3">${ladder}</ul>
+    ${extra}`
+}
+
+// The badge sheet's dialog (a11y-dialog — the site's dialog engine, same
+// as the attention modal) + the last rendered badge views (the sheet
+// re-renders from them after a refetch / follow verify).
+let badgeViews: BadgeView[] = []
+let sheetDialog: A11yDialog | null = null
+let sheetRoot: HTMLElement | null = null
+let sheetBodyEl: HTMLElement | null = null
+let sheetOpenId: string | null = null
+
+function buildSheet(): A11yDialog {
+  sheetRoot = document.createElement('div')
+  sheetRoot.id = 'badge-sheet'
+  sheetRoot.className = 'fixed inset-0 z-[100] flex items-end justify-center bg-black/60 animate-modal-fade'
+  sheetRoot.setAttribute('aria-labelledby', 'badge-sheet-title')
+  sheetRoot.innerHTML = `
+    <div data-a11y-dialog-hide class="absolute inset-0 cursor-pointer"></div>
+    <div role="document" class="panel relative max-h-[85vh] w-full max-w-[30rem] overflow-y-auto p-[1.4rem] shadow-[0_24px_64px_rgba(0,0,0,0.55)] animate-modal-rise">
+      <div class="mx-auto mb-3 h-1 w-8 rounded-full bg-line"></div>
+      <div id="badge-sheet-body"></div>
+      <div class="row mt-4 justify-end">
+        <button type="button" class="btn" data-a11y-dialog-hide id="badge-sheet-close">${esc(msg('badge-sheet-close', 'Close'))}</button>
       </div>
-    </div>
-    <ul class="badge-ladder">${ladder}</ul>
-    ${follow}
-  </article>`
+    </div>`
+  document.body.appendChild(sheetRoot)
+  sheetBodyEl = document.getElementById('badge-sheet-body')
+  const dialog = new A11yDialog(sheetRoot)
+  dialog.on('hide', () => {
+    sheetOpenId = null
+  })
+  sheetRoot.addEventListener('click', handleBadgeClick)
+  return dialog
+}
+
+function openBadgeSheet(id: string): void {
+  const view = badgeViews.find((b) => b.id === id)
+  if (view === undefined) return
+  if (sheetDialog === null || sheetRoot === null || !sheetRoot.isConnected) sheetDialog = buildSheet()
+  if (sheetBodyEl === null) return
+  sheetOpenId = id
+  sheetBodyEl.innerHTML = badgeSheetHtml(view)
+  sheetDialog.show()
+}
+
+function refreshSheet(): void {
+  if (sheetOpenId === null || sheetBodyEl === null) return
+  const view = badgeViews.find((b) => b.id === sheetOpenId)
+  if (view === undefined) return
+  sheetBodyEl.innerHTML = badgeSheetHtml(view)
 }
 
 // The Follow badge's gate UI (api handoff §4): the lock note + the
@@ -307,7 +377,9 @@ function renderBadges(views: BadgeView[]): void {
     showToast('+1 GURU')
   }
   const freshIds = new Set(fresh.map((b) => b.id))
+  badgeViews = views
   badgesBody.innerHTML = `<div class="badge-grid">${views.map((b) => badgeCardHtml(b, freshIds.has(b.id))).join('')}</div>`
+  refreshSheet()
 }
 
 async function loadBadges(accountNumber: string): Promise<void> {
@@ -407,11 +479,18 @@ async function verifyFollow(): Promise<void> {
   }
 }
 
-// Event delegation for the re-rendered grid: the Follow card's share
-// action (the existing invite-link copy) and the Verify button.
-badgesBody.addEventListener('click', (ev) => {
+// Event delegation for the re-rendered grid AND the badge sheet: the
+// card tap (opens the badge's bottom sheet), the Follow gate's share
+// action (the existing invite-link copy), and the Verify button.
+function handleBadgeClick(ev: Event): void {
   const target = ev.target as HTMLElement | null
   if (target === null) return
+  const opener = target.closest('[data-badge-open]')
+  if (opener !== null) {
+    const id = opener.getAttribute('data-badge-open')
+    if (id !== null) openBadgeSheet(id)
+    return
+  }
   if (target.closest('[data-badge-action="share"]') !== null) {
     void copyInviteLink()
     return
@@ -419,7 +498,8 @@ badgesBody.addEventListener('click', (ev) => {
   if (target.closest('#follow-verify') !== null) {
     void verifyFollow()
   }
-})
+}
+badgesBody.addEventListener('click', handleBadgeClick)
 
 async function load(): Promise<void> {
   const account = storedAccount()

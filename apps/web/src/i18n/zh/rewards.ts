@@ -45,6 +45,7 @@ export const rewards: Rewards = {
   badgeFollowErrInvalid: '请输入有效的 X 用户名。',
   badgeFollowErrGeneric: '验证失败。请重试。',
   badgeFollowComingSoon: '即将推出——X 验证尚未启用。',
+  badgeSheetClose: '关闭',
   howH2: '运作方式',
   howItems: [
     '分享你的邀请链接——好友将其绑定到自己的账号。每个账号终身限绑一次。',

@@ -1018,6 +1018,7 @@ export const ru: typeof en = {
   badges_follow_err_invalid: 'Введите корректный ник в X.',
   badges_follow_err_generic: 'Проверка не удалась. Попробуйте снова.',
   badges_follow_coming_soon: 'Скоро — проверка в X ещё не включена.',
+  badges_sheet_close: 'Закрыть',
   // ── Экран наград — отслеживание рефералов (близнец веб-страницы
   //    /rewards: те же разделы, тот же текст; 2026-12-31) ──
   rewards_history_title: 'Ваши рефералы',

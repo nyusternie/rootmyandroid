@@ -45,6 +45,7 @@ export const rewards: Rewards = {
   badgeFollowErrInvalid: 'Введите корректный ник в X.',
   badgeFollowErrGeneric: 'Проверка не удалась. Попробуйте снова.',
   badgeFollowComingSoon: 'Скоро — проверка в X ещё не включена.',
+  badgeSheetClose: 'Закрыть',
   howH2: 'Как это работает',
   howItems: [
     'Поделитесь ссылкой-приглашением — друг привязывает ваш код к своему аккаунту. Один код на аккаунт, бессрочно.',

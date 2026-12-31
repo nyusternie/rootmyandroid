@@ -52,6 +52,7 @@ export const rewards: typeof en = {
   badgeFollowErrInvalid: 'Gib einen gültigen X-Namen ein.',
   badgeFollowErrGeneric: 'Prüfung fehlgeschlagen. Versuche es erneut.',
   badgeFollowComingSoon: 'Demnächst — die X-Prüfung ist noch nicht aktiviert.',
+  badgeSheetClose: 'Schließen',
   howH2: 'So funktioniert es',
   howItems: [
     'Teile deinen Einladungslink — eine Freundin oder ein Freund verknüpft deinen Code mit dem eigenen Konto. Eine Einladung pro Konto, lebenslang.',

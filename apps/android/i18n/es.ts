@@ -1060,6 +1060,7 @@ export const es: typeof en = {
   badges_follow_err_invalid: 'Escribe un usuario de X válido.',
   badges_follow_err_generic: 'La verificación falló. Inténtalo de nuevo.',
   badges_follow_coming_soon: 'Próximamente — la verificación en X aún no está activada.',
+  badges_sheet_close: 'Cerrar',
   // ── La pantalla de Recompensas — el seguimiento de referidos (el gemelo
   //    de /rewards en la web: mismas secciones, mismo texto; 2026-12-31) ──
   rewards_history_title: 'Tus referidos',

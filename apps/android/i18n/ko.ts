@@ -1016,6 +1016,7 @@ export const ko: typeof en = {
   badges_follow_err_invalid: '올바른 X 핸들을 입력하세요.',
   badges_follow_err_generic: '확인에 실패했습니다. 다시 시도하세요.',
   badges_follow_coming_soon: '곧 제공 — X 확인이 아직 활성화되지 않았습니다.',
+  badges_sheet_close: '닫기',
   // ── 보상 화면 — 추천 추적 (웹 /rewards의 쌍둥이: 같은 섹션, 같은 문구;
   //    2026-12-31) ──
   rewards_history_title: '내 추천',

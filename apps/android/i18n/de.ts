@@ -1052,6 +1052,7 @@ export const de: typeof en = {
   badges_follow_err_invalid: 'Gib einen gültigen X-Namen ein.',
   badges_follow_err_generic: 'Prüfung fehlgeschlagen. Versuche es erneut.',
   badges_follow_coming_soon: 'Demnächst — die X-Prüfung ist noch nicht aktiviert.',
+  badges_sheet_close: 'Schließen',
   // ── Der Prämien-Bildschirm — die Empfehlungs-Übersicht (der Zwilling
   //    der Web-Seite /rewards: gleiche Abschnitte, gleicher Text; 2026-12-31) ──
   rewards_history_title: 'Deine Empfehlungen',

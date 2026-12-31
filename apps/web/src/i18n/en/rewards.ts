@@ -45,6 +45,7 @@ export const rewards = {
   badgeFollowErrInvalid: 'Enter a valid X handle.',
   badgeFollowErrGeneric: 'Verification failed. Try again.',
   badgeFollowComingSoon: 'Coming soon — X verification is not enabled yet.',
+  badgeSheetClose: 'Close',
   howH2: 'How it works',
   howItems: [
     'Share your invite link — a friend links your code to their account. One invite per account, lifetime.',

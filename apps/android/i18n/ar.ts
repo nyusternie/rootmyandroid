@@ -1063,6 +1063,7 @@ export const ar: typeof en = {
   badges_follow_err_invalid: 'أدخل اسم مستخدم صالحًا في X.',
   badges_follow_err_generic: 'فشل التحقق. حاول مجددًا.',
   badges_follow_coming_soon: 'قريبًا — التحقق عبر X غير مفعَّل بعد.',
+  badges_sheet_close: 'إغلاق',
   // ── شاشة المكافآت — تتبّع الإحالات (توأم صفحة الويب /rewards: الأقسام
   //    نفسها والنص نفسه؛ 2026-12-31) ──
   rewards_history_title: 'إحالاتك',

@@ -323,7 +323,7 @@ describe('rewards page', () => {
     })
   }
 
-  it('renders the badge grid from POST /v1/badges: locked cards greyed, pips + ladders from the catalog, unlocked card pops with the +1 GURU toast', async () => {
+  it('renders the badge grid from POST /v1/badges: cards carry ONLY the stars (above the art) + the art; tapping a card opens the bottom sheet with the full badge UI', async () => {
     const fetchMock = badgeFetch()
     await freshStart(fetchMock)
     await settle()
@@ -335,14 +335,26 @@ describe('rewards page', () => {
     const cards = node('badges-body').querySelectorAll('.badge-card')
     const scanner = cards[0] as HTMLElement
     expect(scanner.classList.contains('badge-card-locked')).toBe(true)
-    expect(scanner.querySelector('.badge-name')!.textContent).toBe('The Scanner')
+    // The card: stars + art ONLY (owner order 2026-12-31: ALL details removed).
+    expect(scanner.querySelector('.badge-name')).toBeNull()
+    expect(scanner.querySelector('.badge-ladder')).toBeNull()
+    expect(scanner.querySelector('.badge-art')).not.toBeNull()
     // pips are UI: 2 filled of 5.
     expect(scanner.querySelectorAll('.badge-pip-on').length).toBe(2)
     expect(scanner.querySelectorAll('.badge-pip').length).toBe(5)
-    // the ladder renders from the catalog; the NEXT objective is highlighted.
-    expect(scanner.textContent).toContain('1st scan')
-    expect(scanner.textContent).toContain('10 scans')
-    expect(scanner.querySelector('.badge-step-next')!.textContent).toContain('2nd device')
+
+    // Tap → the bottom sheet: the full badge UI (name, pips, ladder with the NEXT objective highlighted).
+    ;(scanner.querySelector('[data-badge-open="scanner"]') as unknown as HTMLButtonElement).click()
+    const sheet = win.document.getElementById('badge-sheet') as unknown as HTMLElement
+    expect(sheet).not.toBeNull()
+    const sheetBody = win.document.getElementById('badge-sheet-body') as unknown as HTMLElement
+    expect(sheetBody.querySelector('.badge-name')!.textContent).toBe('The Scanner')
+    expect(sheetBody.querySelectorAll('.badge-pip').length).toBe(5)
+    expect(sheetBody.textContent).toContain('1st scan')
+    expect(sheetBody.textContent).toContain('10 scans')
+    expect(sheetBody.querySelector('.badge-step-next')!.textContent).toContain('2nd device')
+    // Dismiss the sheet.
+    ;(win.document.getElementById('badge-sheet-close') as unknown as HTMLButtonElement).click()
 
     // The unlocked badge: full color + the pop animation + the toast.
     const rooted = cards[1] as HTMLElement
@@ -352,12 +364,14 @@ describe('rewards page', () => {
     expect(toast).not.toBeNull()
     expect(toast!.textContent).toBe('+1 GURU')
 
-    // The Follow card renders its locked gate + the share action + the handle form.
+    // The Follow card opens the sheet carrying its locked gate + the share action + the handle form.
     const follow = cards[2] as HTMLElement
-    expect(follow.textContent).toContain('Post your referral link to X to unlock this badge')
-    expect(follow.querySelector('[data-badge-action="share"]')).not.toBeNull()
-    expect(follow.querySelector('#follow-handle')).not.toBeNull()
-    expect(follow.querySelector('#follow-verify')).not.toBeNull()
+    ;(follow.querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    const followSheet = win.document.getElementById('badge-sheet') as unknown as HTMLElement
+    expect(followSheet.textContent).toContain('Post your referral link to X to unlock this badge')
+    expect(followSheet.querySelector('[data-badge-action="share"]')).not.toBeNull()
+    expect(followSheet.querySelector('#follow-handle')).not.toBeNull()
+    expect(followSheet.querySelector('#follow-verify')).not.toBeNull()
 
     // The badge_view beacon fired once.
     const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
@@ -416,6 +430,7 @@ describe('rewards page', () => {
       expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
     })
 
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
     const input = win.document.getElementById('follow-handle') as unknown as HTMLInputElement
     input.value = '@RootMyAndroid_'
     ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
@@ -448,6 +463,7 @@ describe('rewards page', () => {
     await vi.waitFor(() => {
       expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
     })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
     ;(win.document.getElementById('follow-handle') as unknown as HTMLInputElement).value = 'someone'
     ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -471,6 +487,7 @@ describe('rewards page', () => {
     await vi.waitFor(() => {
       expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
     })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
     ;(win.document.getElementById('follow-handle') as unknown as HTMLInputElement).value = 'someone'
     ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
     await vi.waitFor(() => {
@@ -489,6 +506,7 @@ describe('rewards page', () => {
     })
     const clip = vi.fn(async (_text: string) => {})
     vi.stubGlobal('navigator', { clipboard: { writeText: clip } })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
     ;(win.document.querySelector('[data-badge-action="share"]') as unknown as HTMLButtonElement).click()
     await settle()
     expect(clip).toHaveBeenCalledTimes(1)

@@ -45,6 +45,7 @@ export const rewards: Rewards = {
   badgeFollowErrInvalid: '올바른 X 핸들을 입력하세요.',
   badgeFollowErrGeneric: '확인에 실패했습니다. 다시 시도하세요.',
   badgeFollowComingSoon: '곧 제공 — X 확인이 아직 활성화되지 않았습니다.',
+  badgeSheetClose: '닫기',
   howH2: '작동 방식',
   howItems: [
     '초대 링크를 공유하세요 — 친구가 자신의 계정에 내 코드를 연결합니다. 계정당 평생 한 번만 연결할 수 있습니다.',

@@ -18,9 +18,15 @@
  * Badge art: the HYBRID badge PNGs load REMOTELY from
  * media.rootmyandroid.com (badges.ts badgeArtUrl, one fixed 96px slot);
  * any load error swaps once to the locally bundled badge-missing.png
- * (media handoff HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md). Beacons
- * ride the consent-gated telemetry (onBeacon): badge_view on open,
- * follow_verify_attempt on Verify, follow_verify_pass on success.
+ * (media handoff HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md). The
+ * grid cards carry ONLY the stars (centered ABOVE the art) + the art —
+ * every detail lives in the badge's bottom sheet (owner order
+ * 2026-12-31: tap a badge → the M3 bottom sheet with the full UI/UX —
+ * name, stars, unlocked note, the objective ladder, and any
+ * badge-specific requirements; the Follow badge's verification form is
+ * its extra block). Beacons ride the consent-gated telemetry (onBeacon):
+ * badge_view on open, follow_verify_attempt on Verify, follow_verify_pass
+ * on success.
  *
  * @format
  */
@@ -30,6 +36,7 @@ import {
   Animated,
   AppState,
   Image,
+  Modal,
   ScrollView,
   Share,
   StyleSheet,
@@ -107,46 +114,43 @@ const styles = StyleSheet.create({
   toast: { position: 'absolute', left: 16, right: 16, bottom: 24 },
 });
 
-/** One badge card: the fixed 96px art slot (the remote HYBRID badge
- *  PNG, missing-badge fallback on any load error), the name + star pips
- *  (UI, not art), the objective ladder from the catalog (done / next /
- *  todo), and the Follow gate block when the Follow badge is locked. */
+/** One badge card: ONLY the stars (centered ABOVE the art) + the art
+ *  (the fixed 96px HYBRID badge PNG, missing-badge fallback on any load
+ *  error). Every detail lives in the badge's bottom sheet — tapping the
+ *  card opens it (owner order 2026-12-31: remove ALL details from the
+ *  grid cards, keep the stars above the image, and the full UI/UX per
+ *  badge lives in the sheet). */
 function BadgeCard({
   badge,
   unlocked,
   stars,
   pop,
   pulse,
-  followSlot,
+  onPress,
 }: {
   badge: BadgeView;
   unlocked: boolean;
   stars: number;
   pop: boolean;
   pulse: Animated.Value;
-  followSlot?: React.ReactNode;
+  onPress: () => void;
 }) {
   const [artFailed, setArtFailed] = useState(false);
   useEffect(() => {
     setArtFailed(false);
   }, [badge.id]);
-  const wide = badge.id === 'follow' && !unlocked;
   return (
     <Animated.View
-      className={`mb-3 border p-3 ${wide ? 'w-full' : 'w-[48%]'} ${unlocked ? 'border-cyberYellow bg-surfaceContainerLow' : 'border-consoleLine bg-surfaceContainerLow'}`}
+      className={`mb-3 w-[48%] border p-3 ${unlocked ? 'border-cyberYellow bg-surfaceContainerLow' : 'border-consoleLine bg-surfaceContainerLow'}`}
       style={pop ? { transform: [{ scale: pulse }] } : null}
     >
-      <View className="items-center">
-        <Image
-          source={artFailed ? badgeMissing : { uri: badgeArtUrl(badge.id) }}
-          onError={() => setArtFailed(true)}
-          style={[styles.badgeArt, unlocked ? null : styles.lockedArt]}
-          accessibilityLabel={badge.name}
-        />
-      </View>
-      <View className="mt-2">
-        <Text className="font-display text-titleSmall uppercase text-consoleInk">{badge.name}</Text>
-        <View className="mt-1 flex-row">
+      <TouchableOpacity
+        className="items-center"
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={badge.name}
+      >
+        <View className="mb-2 flex-row justify-center">
           {Array.from({ length: badge.maxStars }, (_, i) => (
             <Text
               key={i}
@@ -157,32 +161,93 @@ function BadgeCard({
             </Text>
           ))}
         </View>
-        {unlocked ? (
-          <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
-            {t('badges_unlocked')}
-          </Text>
-        ) : null}
-      </View>
-      <View className="mt-2">
-        {badge.ladder.map((step, i) => {
-          const state = i < stars ? 'done' : i === stars ? 'next' : 'todo';
-          const mark = state === 'done' ? '✓' : state === 'next' ? '▸' : '·';
-          const tone =
-            state === 'done'
-              ? 'text-consoleBody'
-              : state === 'next'
-                ? 'font-semibold text-cyberYellow'
-                : 'text-consoleDim';
-          return (
-            <View key={i} className="flex-row">
-              <Text className={`w-4 text-bodySmall ${tone}`}>{mark}</Text>
-              <Text className={`flex-1 text-bodySmall ${tone}`}>{step}</Text>
-            </View>
-          );
-        })}
-      </View>
-      {followSlot}
+        <Image
+          source={artFailed ? badgeMissing : { uri: badgeArtUrl(badge.id) }}
+          onError={() => setArtFailed(true)}
+          style={[styles.badgeArt, unlocked ? null : styles.lockedArt]}
+          accessibilityLabel={badge.name}
+        />
+      </TouchableOpacity>
     </Animated.View>
+  );
+}
+
+/** The badge detail bottom sheet (owner order 2026-12-31): the M3 modal
+ *  bottom sheet (same chrome as ConfirmSheet / HelpSheet) carrying the
+ *  badge's FULL UI/UX — name, stars + label, the unlocked note, the
+ *  objective ladder from the catalog (done / next / todo), and any
+ *  badge-specific requirement block (`extra` — the Follow badge's
+ *  verification form today; future badges slot their own UI in here). */
+function BadgeSheet({
+  badge,
+  unlocked,
+  stars,
+  onClose,
+  extra,
+}: {
+  badge: BadgeView;
+  unlocked: boolean;
+  stars: number;
+  onClose: () => void;
+  extra?: React.ReactNode;
+}) {
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/60">
+        <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('confirm_a11y_dismiss')} />
+        <SafeAreaView className="max-h-[85%] rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <Text className="font-display text-titleLarge uppercase text-consoleInk">{badge.name}</Text>
+            <View className="mt-2 flex-row items-center">
+              {Array.from({ length: badge.maxStars }, (_, i) => (
+                <Text
+                  key={i}
+                  className={`font-mono text-[16px] ${i < stars ? 'text-cyberYellow' : 'text-consoleFaint'}`}
+                  accessibilityLabel={t('badges_stars_label', { n: stars, max: badge.maxStars })}
+                >
+                  {i < stars ? '★' : '☆'}
+                </Text>
+              ))}
+              <Text className="ml-2 text-bodySmall text-consoleDim">
+                {t('badges_stars_label', { n: stars, max: badge.maxStars })}
+              </Text>
+            </View>
+            {unlocked ? (
+              <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
+                {t('badges_unlocked')}
+              </Text>
+            ) : null}
+            <View className="mt-3">
+              {badge.ladder.map((step, i) => {
+                const state = i < stars ? 'done' : i === stars ? 'next' : 'todo';
+                const mark = state === 'done' ? '✓' : state === 'next' ? '▸' : '·';
+                const tone =
+                  state === 'done'
+                    ? 'text-consoleBody'
+                    : state === 'next'
+                      ? 'font-semibold text-cyberYellow'
+                      : 'text-consoleDim';
+                return (
+                  <View key={i} className="flex-row">
+                    <Text className={`w-4 text-bodySmall ${tone}`}>{mark}</Text>
+                    <Text className={`flex-1 text-bodySmall ${tone}`}>{step}</Text>
+                  </View>
+                );
+              })}
+            </View>
+            {extra}
+          </ScrollView>
+          <TouchableOpacity
+            className="mt-4 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+            onPress={onClose}
+            accessibilityLabel={t('badges_sheet_close')}
+          >
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('badges_sheet_close')}</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      </View>
+    </Modal>
   );
 }
 
@@ -215,6 +280,8 @@ export function RewardsScreen({
   const [invite, setInvite] = useState<{ code: string; earned: string } | null>(null);
   const [history, setHistory] = useState<ReferralHistoryRow[] | null>(null);
   const [historyState, setHistoryState] = useState<'loading' | 'pending' | 'empty' | 'rows'>('loading');
+  // The badge detail bottom sheet's open badge id (null = closed).
+  const [openBadgeId, setOpenBadgeId] = useState<string | null>(null);
 
   const celebratedRef = useRef<string[]>([]);
   const busyRef = useRef(false);
@@ -442,6 +509,13 @@ export function RewardsScreen({
     </View>
   );
 
+  const openBadge = badges?.find((b) => b.id === openBadgeId) ?? null;
+  const openUnlocked = openBadge !== null ? openBadge.unlocked || (openBadge.id === 'follow' && followVerified) : false;
+  const openStars =
+    openBadge !== null && openUnlocked && openBadge.id === 'follow' && followVerified
+      ? openBadge.maxStars
+      : openBadge?.stars ?? 0;
+
   return (
     <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
       {/* flat base + pattern (NO body gradient — owner order); the same
@@ -513,7 +587,7 @@ export function RewardsScreen({
                   stars={stars}
                   pop={popIds.includes(b.id)}
                   pulse={pulse}
-                  followSlot={b.id === 'follow' && !unlocked ? followSlot : undefined}
+                  onPress={() => setOpenBadgeId(b.id)}
                 />
               );
             })}
@@ -591,6 +665,15 @@ export function RewardsScreen({
             {toast}
           </Text>
         </View>
+      ) : null}
+      {openBadge !== null ? (
+        <BadgeSheet
+          badge={openBadge}
+          unlocked={openUnlocked}
+          stars={openStars}
+          onClose={() => setOpenBadgeId(null)}
+          extra={openBadge.id === 'follow' && !openUnlocked ? followSlot : undefined}
+        />
       ) : null}
     </SafeAreaView>
   );

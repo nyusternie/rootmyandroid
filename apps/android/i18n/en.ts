@@ -1081,6 +1081,7 @@ export const en = {
   badges_follow_err_invalid: 'Enter a valid X handle.',
   badges_follow_err_generic: 'Verification failed. Try again.',
   badges_follow_coming_soon: 'Coming soon — X verification is not enabled yet.',
+  badges_sheet_close: 'Close',
   // ── The Rewards screen — the referral tracking (the web /rewards
   //    twin: same sections, same copy; owner order 2026-12-31) ──
   rewards_history_title: 'Your referrals',
