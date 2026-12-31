@@ -231,6 +231,8 @@ class RootzdLaneModule(reactContext: ReactApplicationContext) :
         )
         if (out.timedOut) {
           promise.reject("LLAMA_START", "su timed out")
+        } else if (out.exit != 0) {
+          promise.reject("LLAMA_START", "su denied (exit ${out.exit})")
         } else {
           promise.resolve("OK")
         }

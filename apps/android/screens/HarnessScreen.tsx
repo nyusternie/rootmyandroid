@@ -413,6 +413,9 @@ export default function HarnessScreen({ onBack }: { onBack: () => void }) {
         ) : null}
         <Text className="mt-2 text-bodySmall text-pDim">{t('harness_chat_note')}</Text>
       </Panel>
+      {/* The floating dock overlays the ScrollView's bottom edge (~170 px);
+          the spacer lets the chat composer scroll clear of it. */}
+      <View className="h-40" />
     </View>
   );
 }
