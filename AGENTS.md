@@ -291,6 +291,23 @@ UNIQUE scene per banner page — never the one base cutout pasted
 everywhere; the SU superhero render and the persona arts are
 hero/persona/page-art only, never banners (the icon surface carries the
 Modern Robot bust — next paragraph).
+**HOMEPAGE OG VERBIAGE (2026-12-31, media handoff
+`docs/HANDOFF-2026-12-31-home-og-verbiage.md` — commit `0501acd`, Web CI
+`53052903426` green + deployed):** the homepage title is **"Unlock the
+FULL Power of Your Android Phone"** (`en/home.ts` metaTitle; renders as
+`<title>` + `og:title` with the Base suffix = 62 chars rendered — 2 over
+opengraph.xyz's 60-char target); `metaDescription` shortened 195 → 124
+chars (opengraph.xyz: og:description truncates ~125) to "Unlock the FULL
+power of your Android phone — on-device AI, a de-Googled OS, and
+privacy-first parental controls. Free scan."; `schemaAppDescription`
+verb aligned; `Home.astro` ogImageAlt updated; all six locales'
+metaTitle/metaDescription/schemaAppDescription translated. Media image
+`media.rootmyandroid.com/img/og/home.png` verified live (md5
+`ff10295c69cd03f5493e4ec57982521d`, 1200×630, OCR: new title + lede + CTA
+"Scan Your Device — FREE!" — opengraph.xyz's missing-CTA flag is its own
+detection miss; its "description 20 characters" reading contradicts the
+live tag). why.ts order confirms the TOP 3 benefits = AI Harness,
+De-Googled OS, Parental Controls.
 
 **Icons (owner orders 2026-12-27 + 2026-12-29 — the circular masks
 clipped the right antenna, the right foot and the cape; then the owner
@@ -714,6 +731,32 @@ order, footer column, downloads cards. New surfaces obey the same law.
   CONVERGENCE. gate-10 dead-control checker after ANY UI change:
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
   screens/*.tsx` (run from apps/android).
+- **THE AI HARNESS SCREEN (owner order 2026-12-31, branch `harness-mobile`
+  @ `2fcdc2d`, NOT merged):** Device hub → AI Harness tile (new
+  DeviceScreen `'harness'`) → `screens/HarnessScreen.tsx` + pure
+  `harness.ts` (jest-pinned in `__tests__/harness.test.ts`): the
+  on-device model status panel (GET `127.0.0.1:8399/health` + `/props`:
+  RUNNING/STOPPED, model/quant, runtime build_info, context, threads,
+  device, RAM, battery·thermal), REFRESH, START LLAMA-SERVER
+  (`RootzdLaneModule.startLlamaServer()` → `su -c` nohup spawn; non-zero
+  su exit rejects → `requestRootzStartLlama()` → explicit broadcast to
+  the Rootz app → else the honest no-root message; polls /health up to
+  180 s), and CHAT WITH THE ROOTZ AGENT — POST `127.0.0.1:8399/completion`
+  with the daemon-parity ChatML prompt (1–20 msgs, 4000 chars/msg,
+  12000-char cap), the evidence block + guardrail, light markdown render,
+  per-second thinking ticker, Clear Chat. Native: `AuditModule.
+  getHarnessDevice()` (Build/MemoryInfo/Battery/thermal/threads) +
+  `RootzdLaneModule.startLlamaServer()/requestRootzStartLlama()`;
+  `res/xml/network_security_config.xml` allows cleartext ONLY to
+  127.0.0.1/localhost (llama-server); 34 i18n keys ×7. Gates: tsc clean
+  except pre-existing usb-host.ts:264, jest 12 suites / 269, eslint 0 new
+  errors (pre-existing RootDeviceScreen hook error), gate-10 pass;
+  build_only 53051580161 + 53054580130 green; APK sha256 e93950eb…
+  installed on the Pixel 5 (AI Harness screen open for review).
+  **Pixel 5 caveat:** KernelSU Next's allowlist carries only
+  com.android.shell — com.rootmyandroid is NOT granted, so START via su
+  answers the no-root line until the owner grants it in KernelSU Next.
+  Full record: docs/HANDOFF-2026-12-31-mobile-harness-og.md.
 - **CYBERPUNK 2077 CONSOLE MAKE-OVER (owner orders 2026-12-30):** the
   mobile app adopts the web's NEW theme verbatim — page tokens
   (`--page-*`, apps/android/global.css) follow the OS light/dark
@@ -1099,10 +1142,19 @@ prerelease on master).
   snapshot from Build/MemoryInfo/BatteryManager + llama-server /health
   /props). The snapshot carries `daemon: {name: "rootz-app", version:
   <versionName>}` (2026-12-31 — the /harness page shows it and gates
-  rootzd < 26.12.22 on the same field). The app's execModel only POSTs to
-  http://127.0.0.1:8399/completion — it NEVER starts llama-server (rootzd
-  does, on demand) — the non-rooted device needs llama-server already
-  running (the Pixel 3 item).
+  rootzd < 26.12.22 on the same field). **On-demand llama-server start
+  (2026-12-31, branch `harness-mobile` @ `2fcdc2d`, NOT merged):**
+  `RelayDaemon.ensureLlamaRunning()` spawns the server over the app's
+  shell-tier wireless-ADB lane when `/health` fails (rootzd
+  `harness.rs` parity — the same `nohup taskset ff /data/local/tmp/llama/
+  llama-server -m … -t 8 -c 4096 --host 127.0.0.1 --port 8399` command,
+  uid 2000, log `/data/local/tmp/llama/llama-server-rootz.log`), polls
+  `/health` up to 180 s, then POSTs `/completion`. `StartLlamaReceiver`
+  (exported, action `com.rootmyandroid.rootz.START_LLAMA`) lets the
+  sibling Root My Android app request the same start (explicit broadcast,
+  setPackage) — the non-rooted path from the main app's AI Harness
+  screen. Without wireless ADB ready the daemon answers the honest
+  stderr line.
 - Setup UI: STEP #1–#4 cards hide when `wireless adb: ready` + `relay: up`
   (reappear on drop); completed cards show success/failure states; STEP #3
   shows the formatted account number. Log card = FIXED 320dp height in a
@@ -2334,9 +2386,30 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   53034840334 / 53036582829 / 53038925264 / 53040801540 / 53042740075 /
   53045872647 / 53047869219. Full record:
   docs/HANDOFF-2026-12-31-harness-ux-session.md.
-- **Standing queue:** the Pixel 3 test (unrooted — Rootz app daemon; the
-  app never starts llama-server — must address before/during the test);
-  the relay DO keyClients fix (handoff
+- **THE MOBILE AI HARNESS + HOMEPAGE OG VERBIAGE WAVE (2026-12-31):**
+  (1) the Rootz app now starts llama-server on demand over its
+  wireless-ADB lane (`RelayDaemon.ensureLlamaRunning`, rootzd parity) +
+  `StartLlamaReceiver` (explicit broadcast from the sibling app) — the
+  unrooted path; (2) the Root My Android app gets the AI Harness screen
+  (Device hub tile → HarnessScreen: status panel, rooted start via su,
+  Rootz-app broadcast fallback, local chat with the on-device Rootz Agent
+  — POST 127.0.0.1:8399/completion, evidence block + guardrail, markdown
+  render, thinking ticker, Clear Chat; loopback-only cleartext config;
+  i18n ×7); (3) the homepage OG verbiage wave: "Unlock the FULL Power of
+  Your Android Phone" + 124-char description + alt + six locales
+  (commit 0501acd, live). Branch `harness-mobile` @ `2fcdc2d` (NOT
+  merged — review branch; android build_only 53051580161 + 53054580130
+  green, Rootz build 53051587320 green; APK sha256 e93950eb… installed on
+  the Pixel 5, AI Harness screen open for review). Full record:
+  docs/HANDOFF-2026-12-31-mobile-harness-og.md.
+- **Standing queue:** the harness-mobile branch review (owner verdict on
+  `harness-mobile` @ `2fcdc2d` — the AI Harness screen on the Pixel 5 +
+  the Rootz-app on-demand llama-server start; then the release-gated
+  merge + next cut); the Pixel 5 KernelSU grant (com.rootmyandroid is
+  not in the KernelSU Next allowlist — the rooted START shows the no-root
+  line until granted); the Pixel 3 test (unrooted — Rootz app daemon
+  with the wireless-ADB on-demand start; the Rootz APK is on the rolling
+  rootz-preview-apk prerelease); the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
   the badges-rewards branch review (owner verdict on
   `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards

@@ -43,6 +43,23 @@ localhost directly.
 Release build signed with the public debug key (preview only, never
 publish); published as a rolling prerelease asset `rootz-preview-apk`.
 
+## On-device AI harness (branch `harness-mobile`, 2026-12-31)
+
+- `__harness_model__` stdin lines (`RelayDaemon.execModel`) → POST
+  `http://127.0.0.1:8399/completion` with a ChatML prompt (1–20 messages,
+  4000 chars/msg, 12000-char cap).
+- On-demand llama-server start: when `/health` fails,
+  `ensureLlamaRunning()` spawns the server over the app's wireless-ADB
+  shell lane (uid 2000) — rootzd `harness.rs` parity (the model is NOT
+  loaded at boot; the first model request starts it, it stays resident).
+  No wireless ADB endpoint → honest stderr line.
+- `StartLlamaReceiver` (exported, action
+  `com.rootmyandroid.rootz.START_LLAMA`) lets the sibling Root My Android
+  app's AI Harness screen request the same start (explicit broadcast,
+  setPackage).
+- `HarnessHeartbeat` posts `POST /v1/harness/heartbeat` every 60 s with
+  the device/runtime/agent snapshot + `daemon {name: "rootz-app", version}`.
+
 ## Roadmap (approved direction)
 
 - **pairing milestone (slice 1 shipped 26.11.8; self-start pending)** —
