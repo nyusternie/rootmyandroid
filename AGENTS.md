@@ -2066,7 +2066,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
 - **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
-  `badges-rewards` @ `aa29d08`, NOT merged; review-branch flow, no CI
+  `badges-rewards` @ `f696ea7`, NOT merged; review-branch flow, no CI
   burned):** the admin lane's badge program's client half, built against
   the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
   name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
@@ -2079,18 +2079,40 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   RewardsScreen (screens/RewardsScreen.tsx + badges.ts) with the same
   grid + the referral tracking (the same screen as web /rewards) +
   App.tsx wiring (rewardsOpen, the Account-modal row, the modal). THE
-  OWNER FOLLOW-UPS executed same session: the Follow badge pinned into
-  the TOP5 (orderBadges → index 4, both surfaces) + the mobile Rewards
-  screen made the SAME SCREEN as web /rewards (invite summary +
-  per-friend history + how-it-works). Gates: web astro check 0 errors,
-  40 files / 495 tests, build Complete (apecsdev VM); android jest
-  12 suites / 269 tests on the branch worktree, gate-10 160/0, tsc clean
-  except usb-host.ts:264, eslint 0 errors; build_only 52976022208 +
-  52978654882 green; installed + verified LIVE on the Pixel 5. Open: the
-  media team's real SVGs swap into the fixed art slot per badge; the
-  Follow X wiring stays feature-flagged off (the cost probe); the branch
-  awaits the owner review → merge → release cut. Full record:
-  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
+  OWNER FOLLOW-UPS: the mobile Rewards screen made the SAME SCREEN as
+  web /rewards (invite summary + per-friend history + how-it-works);
+  then the UI review (f696ea7): orderBadges pins The Rooted to the 2nd
+  spot (index 1) and The Follow to the 2nd row (index 2 — under The
+  Scanner and The Rooted) on BOTH surfaces, ALL list items indented
+  (.badge-step pl-3, android ladder + referral rows + how-it-works,
+  web referral list + how-it-works ul list-disc pl-5); then the media
+  team's HYBRID badge art (media handoff
+  docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md, media repo
+  8edf2c4): the PNGs load REMOTELY from
+  https://media.rootmyandroid.com/img/badges/<id>.png (badgeArtUrl +
+  BADGE_MEDIA_BASE / BADGE_FALLBACK_SRC; the placeholder glyph/tint map
+  retired) in one fixed 96×96 slot (boxed frame + tint classes gone;
+  android: 96×96 art centered on top, name + pips + ladder below), any
+  load error swaps ONCE to the locally bundled badge-missing.png (web
+  /img/badge-missing.png, android assets/badge-missing.png, md5
+  31d1caa0…; no retry loop), mobile locked art = the RN 0.88 filter
+  style grayscale(1) opacity(0.45) (web keeps the CSS filter). Only
+  rooted + scanner exist remotely today; the other 12 return the media
+  host's SPA fallback (content-length 2626) → the img decode fails →
+  the missing graphic shows until each badge's art lands (zero code
+  change when it does; the 12 remaining are produced one at a time on
+  the owner's word). Gates: web astro check 0 errors, 40 files / 496
+  tests, build Complete (apecsdev VM); android jest 12 suites / 272
+  tests on the branch worktree, gate-10 161/0, tsc clean except
+  usb-host.ts:264, eslint 0 errors; build_only 52976022208 + 52978654882
+  + 53011095320 (f696ea7) green; installed + verified LIVE on the Pixel
+  5 (f696ea7, sha256 72a49dc0…): order Scanner → Rooted → Follow, 96 dp
+  art slot, remote loads with the one-attempt missing fallback (logcat),
+  greyscale filter pixel-sampled. Open: the Follow X wiring stays
+  feature-flagged off (the cost probe); the branch awaits the owner
+  review → merge → release cut. Full record:
+  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md (branch copy carries
+  §4 — the UI review + HYBRID art).
 - **THE /kernels CARD-GRID + PER-KERNEL PAGES WAVE (2026-12-31, one
   branch `kernels-ui-rework`, VM-gated + one CI):** the admin handoffs
   HANDOFF-2026-12-31-web-kernels-ui.md + HANDOFF-2026-12-31-web-bluejay-card.md
