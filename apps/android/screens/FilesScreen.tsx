@@ -28,10 +28,12 @@ import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
   I18nManager,
+  Image,
   Modal,
   ScrollView,
   Text,
   TouchableOpacity,
+  useColorScheme,
   View,
 } from 'react-native';
 import { SafeAreaView as SafeAreaRoot } from 'react-native-safe-area-context';
@@ -54,6 +56,8 @@ import {
   InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import patternDark from '../assets/pattern-dark.png';
+import patternLight from '../assets/pattern-light.png';
 import { chevronFor, dirMarkFor, t } from '../i18n';
 
 type FsLane = 'root' | 'saf';
@@ -85,6 +89,7 @@ function fmtMtime(ms: number | null): string {
 
 export function FilesScreen() {
   const m3 = useM3(); // M3 scheme role values (tone colors)
+  const scheme = useColorScheme();
   const [lane, setLane] = useState<FsLane>('saf');
   const [rootTierOk, setRootTierOk] = useState(false);
   const [rootTierTried, setRootTierTried] = useState(false);
@@ -260,10 +265,10 @@ export function FilesScreen() {
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an
           M3 segmented-button pair (one pill outline, the selected segment
           fills secondaryContainer). */}
-      <View className="mb-4 flex-row overflow-hidden rounded-full border border-outline">
+      <View className="mb-4 flex-row overflow-hidden rounded-m3xs border border-consoleLine bg-consoleInset">
         <TouchableOpacity
           className={`flex-1 items-center py-2.5 ${
-            lane === 'root' ? 'bg-secondaryContainer' : ''
+            lane === 'root' ? 'bg-surfaceContainerHigh' : ''
           }`}
           onPress={() => switchLane('root')}
           disabled={!rootTierOk || listBusy}
@@ -271,23 +276,23 @@ export function FilesScreen() {
           accessibilityLabel={t('files_lane_root_a11y')}
         >
           <Text
-            className="text-labelLarge font-medium"
-            style={{ color: lane === 'root' && rootTierOk ? m3.onSecondaryContainer : m3.onSurfaceVariant }}
+            className="font-mono text-labelLarge font-bold uppercase"
+            style={{ color: lane === 'root' && rootTierOk ? m3.warn : m3.onSurfaceVariant }}
           >
             {rootTierOk ? t('files_lane_root_label') : t('files_lane_root_off')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className={`flex-1 items-center border-l border-outline py-2.5 ${
-            lane === 'saf' ? 'bg-secondaryContainer' : ''
+          className={`flex-1 items-center border-l border-consoleLine py-2.5 ${
+            lane === 'saf' ? 'bg-surfaceContainerHigh' : ''
           }`}
           onPress={() => switchLane('saf')}
           disabled={listBusy}
           accessibilityLabel={t('files_lane_saf_a11y')}
         >
           <Text
-            className="text-labelLarge font-medium"
-            style={{ color: lane === 'saf' ? m3.onSecondaryContainer : m3.onSurfaceVariant }}
+            className="font-mono text-labelLarge font-bold uppercase"
+            style={{ color: lane === 'saf' ? m3.warn : m3.onSurfaceVariant }}
           >
             {t('files_lane_saf_label')}
           </Text>
@@ -295,7 +300,7 @@ export function FilesScreen() {
       </View>
       {lane === 'root' && !rootTierOk && rootTierTried ? (
         <Panel>
-          <Text className="text-bodyMedium text-onSurfaceVariant">
+          <Text className="text-bodyMedium text-consoleDim">
             {t('files_root_needed')}
           </Text>
         </Panel>
@@ -304,23 +309,23 @@ export function FilesScreen() {
         <Panel>
           {safHasTree === false ? (
             <>
-              <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+              <Text className="mb-4 text-bodyMedium text-consoleDim">
                 {t('files_saf_pick_intro')}
               </Text>
               <TouchableOpacity
-                className="items-center rounded-full bg-primary py-2.5"
+                className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
                 onPress={pickTree}
                 disabled={pickBusy}
                 style={pickBusy ? { opacity: 0.5 } : undefined}
                 accessibilityLabel={t('files_saf_choose_a11y')}
               >
-                <Text className="text-labelLarge font-medium text-onPrimary">
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
                   {pickBusy ? t('files_saf_picking') : t('files_saf_choose')}
                 </Text>
               </TouchableOpacity>
             </>
           ) : (
-            <Text className="text-bodySmall text-outline">
+            <Text className="text-bodySmall text-consoleFaint">
               {t('files_saf_browsing')}
             </Text>
           )}
@@ -331,8 +336,8 @@ export function FilesScreen() {
           {ROOT_QUICK.map((q) => (
             <TouchableOpacity
               key={q.path}
-              className={`rounded-m3sm border px-2 py-1 ${
-                rootPath === q.path ? 'border-secondaryContainer bg-secondaryContainer' : 'border-outline'
+              className={`rounded-m3xs border px-2 py-1 ${
+                rootPath === q.path ? 'border-cyberYellow bg-surfaceContainerHigh' : 'border-consoleLine bg-consoleInset'
               }`}
               onPress={() => {
                 setSelected(null);
@@ -344,7 +349,7 @@ export function FilesScreen() {
             >
               <Text
                 className="font-mono text-[11px]"
-                style={{ color: rootPath === q.path ? m3.onSecondaryContainer : m3.onSurfaceVariant }}
+                style={{ color: rootPath === q.path ? m3.warn : m3.onSurfaceVariant }}
               >
                 {q.label}
               </Text>
@@ -356,16 +361,16 @@ export function FilesScreen() {
       {(lane === 'saf' ? safHasTree === true : rootTierOk) ? (
         <View className="mb-4 flex-row items-center gap-3">
           <TouchableOpacity
-            className="rounded-full border border-outline px-4 py-2"
+            className="rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2"
             onPress={goUp}
             disabled={!canGoUp || listBusy}
             style={!canGoUp || listBusy ? { opacity: 0.5 } : undefined}
             accessibilityLabel={t('files_up_a11y')}
           >
-            <Text className="text-labelLarge font-medium text-primary">{t('files_up')}</Text>
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('files_up')}</Text>
           </TouchableOpacity>
           <View className="flex-1">
-            <Text className="font-mono text-bodySmall text-onSurfaceVariant" numberOfLines={2} selectable>
+            <Text className="font-mono text-bodySmall text-pBody" numberOfLines={2} selectable>
               {currentPath || '/'}
             </Text>
           </View>
@@ -373,22 +378,22 @@ export function FilesScreen() {
       ) : null}
       {listError ? (
         <TouchableOpacity
-          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
+          className="mb-3 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
           onPress={() => loadList(currentPath || '/')}
           disabled={listBusy}
           style={listBusy ? { opacity: 0.5 } : undefined}
           accessibilityLabel={t('files_retry_a11y')}
         >
-          <Text className="text-labelLarge font-medium text-onSecondaryContainer">{t('files_list_error', { error: listError })}</Text>
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('files_list_error', { error: listError })}</Text>
         </TouchableOpacity>
       ) : null}
       <Panel>
         {listBusy && entries === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('files_reading_path', { path: currentPath || '/' })}</Text>
+          <Text className="py-2 text-bodyMedium text-consoleDim">{t('files_reading_path', { path: currentPath || '/' })}</Text>
         ) : entries === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('files_nothing')}</Text>
+          <Text className="py-2 text-bodyMedium text-consoleDim">{t('files_nothing')}</Text>
         ) : entries.length === 0 ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-2 text-bodyMedium text-consoleDim">
             {listError ? '' : t('files_empty')}
           </Text>
         ) : (
@@ -397,10 +402,10 @@ export function FilesScreen() {
               // Symlinks never navigate and never read in v1 (the target is
               // shown) — a plain row, not a dead control (gate 10).
               <View key={e.path} className="py-2">
-                <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                   {e.name} →
                 </Text>
-                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                   {e.symlink_target ?? t('files_unknown_target')}
                 </Text>
               </View>
@@ -414,28 +419,33 @@ export function FilesScreen() {
                 accessibilityLabel={e.dir ? t('files_open_folder_a11y', { name: e.name }) : t('files_details_a11y', { name: e.name })}
               >
                 <View className="flex-1">
-                  <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                  <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                     {e.dir ? `${dirMarkFor(I18nManager.isRTL)} ${e.name}` : e.name}
                   </Text>
-                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                  <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                     {fmtLine(e)}
                   </Text>
                 </View>
-                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 12 }}>{e.dir ? '' : chevronFor(I18nManager.isRTL)}</Text>
+                <Text className="text-[22px] text-cyberCyan" style={{ marginStart: 12 }}>{e.dir ? '' : chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ),
           )
         )}
       </Panel>
-      <Text className="mt-2 text-bodySmall text-outline">
+      <Text className="mt-2 text-bodySmall text-pFaint">
         {t('files_footer')}
       </Text>
 
       {/* File detail sheet. */}
       <Modal visible={selected !== null} animationType="slide" onRequestClose={() => { setSelected(null); setPreview(null); }}>
-        <SafeAreaRoot className="flex-1 bg-surface" edges={['top', 'bottom']}>
-          <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-            <Text className="flex-1 pr-3 text-titleLarge text-onSurface" numberOfLines={1}>
+        <SafeAreaRoot className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+          <Image
+            source={scheme === 'dark' ? patternDark : patternLight}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            resizeMode="repeat"
+          />
+          <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+            <Text className="flex-1 pr-3 font-display text-titleLarge uppercase text-consoleInk" numberOfLines={1}>
               {selected?.name ?? ''}
             </Text>
             <TouchableOpacity
@@ -445,10 +455,15 @@ export function FilesScreen() {
                 setPreview(null);
               }}
             >
-              <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('common_done')}</Text>
             </TouchableOpacity>
+            <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+              <View className="flex-1 bg-cyberYellow" />
+              <View className="flex-1 bg-cyberCyan" />
+              <View className="flex-1 bg-primary" />
+            </View>
           </View>
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
             {(() => {
               const e = selected;
               if (!e) return null;
@@ -481,39 +496,39 @@ export function FilesScreen() {
                   {!e.dir && !e.symlink ? (
                     <>
                       <TouchableOpacity
-                        className="items-center rounded-full border py-2.5"
-                        style={[{ borderColor: m3.primary }, readBusy ? { opacity: 0.5 } : undefined]}
+                        className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                        style={readBusy ? { opacity: 0.5 } : undefined}
                         onPress={() => runPreview(e)}
                         disabled={readBusy}
                         accessibilityLabel={t('files_preview_a11y', { name: e.name })}
                       >
-                        <Text className="text-labelLarge font-medium text-primary">
+                        <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
                           {readBusy ? t('files_reading') : t('files_preview_btn')}
                         </Text>
                       </TouchableOpacity>
                       {e.size > 262144 ? (
-                        <Text className="mt-2 text-bodySmall text-outline">
+                        <Text className="mt-2 text-bodySmall text-consoleFaint">
                           {t('files_large_note', { size: fmtBytes(e.size) })}
                         </Text>
                       ) : null}
                       {preview?.kind === 'text' ? (
                         <View className="mt-3">
                           <ScrollView
-                            className="rounded-m3xs border border-outlineVariant bg-surfaceContainerLowest"
+                            className="rounded-m3xs border border-consoleLine bg-consoleInset"
                             nestedScrollEnabled
                             style={{ height: 320 }}
                           >
-                            <Text className="p-2 font-mono text-[11px] leading-[16px] text-onSurface" selectable>
+                            <Text className="p-2 font-mono text-[11px] leading-[16px] text-consoleInk" selectable>
                               {preview.text}
                             </Text>
                           </ScrollView>
-                          <Text className="mt-2 text-bodySmall text-outline">
+                          <Text className="mt-2 text-bodySmall text-consoleFaint">
                             {t('files_preview_meta')}
                           </Text>
                         </View>
                       ) : null}
                       {preview?.kind === 'binary' ? (
-                        <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+                        <Text className="mt-2 text-bodyMedium text-consoleDim">
                           {t('files_binary')}
                         </Text>
                       ) : null}
@@ -525,7 +540,7 @@ export function FilesScreen() {
                     </>
                   ) : null}
                   {e.symlink ? (
-                    <Text className="mt-2 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-consoleFaint">
                       {t('files_symlink_note')}
                     </Text>
                   ) : null}

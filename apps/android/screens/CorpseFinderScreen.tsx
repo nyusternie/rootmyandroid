@@ -56,12 +56,12 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
       <InfoRow title={t('corpses_title')} body={t('corpses_intro')} />
       {!corpseOk && corpsesTried ? (
         <TouchableOpacity
-          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
+          className="mb-3 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
           onPress={() => {
             loadCorpses();
           }}
         >
-          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
             {t('corpses_retry')}
           </Text>
         </TouchableOpacity>
@@ -81,16 +81,16 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
               <View key={c.path} className="py-2">
                 <View className="flex-row items-center">
                   <View className="flex-1">
-                    <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                    <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                       {c.package}
                     </Text>
-                    <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                    <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                       {c.path}
                     </Text>
                   </View>
-                  <Text className="ml-3 text-bodySmall text-onSurfaceVariant">{fmtBytes(c.bytes)}</Text>
+                  <Text className="ml-3 text-bodySmall text-consoleDim">{fmtBytes(c.bytes)}</Text>
                 </View>
-                <Text className="mt-0.5 text-labelSmall text-outline">
+                <Text className="mt-0.5 font-mono text-labelSmall text-consoleFaint">
                   {c.scope === 'data'
                     ? t('corpses_scope_data')
                     : c.scope === 'de'
@@ -104,12 +104,12 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
               </View>
             ))}
             {(corpseList ?? []).length === 0 ? (
-              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">{t('corpses_none')}</Text>
+              <Text className="py-1 text-bodyMedium text-consoleDim">{t('corpses_none')}</Text>
             ) : null}
             <InfoRow title={t('corpses_panel')} body={t('corpses_note')} />
           </>
         ) : (
-          <Text className="py-1 text-bodySmall text-outline">
+          <Text className="py-1 text-bodySmall text-consoleFaint">
             {t('corpses_need_root')}
           </Text>
         )}

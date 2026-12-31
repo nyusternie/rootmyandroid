@@ -123,12 +123,12 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
       <InfoRow title={t('cleanup_title')} body={t('cleanup_intro')} />
       {!cleanupOk && cleanupTried ? (
         <TouchableOpacity
-          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
+          className="mb-3 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
           onPress={() => {
             loadCleanup();
           }}
         >
-          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
             {t('cleanup_retry')}
           </Text>
         </TouchableOpacity>
@@ -155,17 +155,17 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
                 accessibilityLabel={t('cleanup_a11y', { label: c.label })}
               >
                 <View className="flex-1">
-                  <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                  <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                     {c.label}
                   </Text>
-                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                  <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                     {c.package}
                   </Text>
                 </View>
-                <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
+                <Text className="ml-3 text-bodySmall text-consoleDim">
                   {clearBusy === c.package ? t('cleanup_clearing') : fmtBytes(c.bytes)}
                 </Text>
-                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
+                <Text className="text-[22px] text-cyberCyan" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ))}
             {cleanupNote ? (
@@ -174,7 +174,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
             <InfoRow title={t('cleanup_panel')} body={t('cleanup_note')} />
           </>
         ) : (
-          <Text className="py-1 text-bodySmall text-outline">
+          <Text className="py-1 text-bodySmall text-consoleFaint">
             {t('cleanup_need_root')}
           </Text>
         )}

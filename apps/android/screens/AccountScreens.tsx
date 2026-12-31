@@ -74,7 +74,6 @@ function PlanSheet({
    *  sheet OPENS — the app's #1 sales moment was invisible (0 rows). */
   onBeacon?: (name: string, detail?: string) => void;
 }) {
-  const m3 = useM3();
   // plan_view on OPEN (not mount — the sheet renders null between opens;
   // keyed on the plan id so re-opening the same plan still counts).
   useEffect(() => {
@@ -86,32 +85,32 @@ function PlanSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onClose} accessibilityLabel={t('plan_sheet_a11y_dismiss')} />
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{plan.label}</Text>
-          <Text className="mt-1 text-bodyMedium font-medium" style={{ color: m3.primary }}>
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{plan.label}</Text>
+          <Text className="mt-1 font-display text-titleMedium text-cyberYellow">
             {t('plan_price_term', { price: plan.price, period: plan.period })}
           </Text>
           <View className="mt-3">
             {plan.features.map((f) => (
               <View key={f} className="flex-row items-start gap-2 py-0.5">
-                <Text className="text-bodyMedium" style={{ color: m3.primary }}>•</Text>
-                <Text className="flex-1 text-bodyMedium text-onSurfaceVariant">{f}</Text>
+                <Text className="text-bodyMedium text-cyberCyan">▸</Text>
+                <Text className="flex-1 text-bodyMedium text-consoleDim">{f}</Text>
               </View>
             ))}
           </View>
-          <Text className="mt-3 text-bodySmall text-outline">
+          <Text className="mt-3 text-bodySmall text-consoleFaint">
             {t('plan_sheet_no_renew')}
           </Text>
-          <Text className="mt-2 mb-4 text-bodySmall text-outline">
+          <Text className="mt-2 mb-4 text-bodySmall text-consoleFaint">
             {t('plan_sheet_buy')}
           </Text>
           <TouchableOpacity
-            className="mt-4 items-center rounded-full border border-outline py-2.5"
+            className="mt-4 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
             onPress={onClose}
             accessibilityLabel={t('plan_sheet_a11y_close')}
           >
-            <Text className="text-labelLarge font-medium text-primary">{t('plan_sheet_close')}</Text>
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('plan_sheet_close')}</Text>
           </TouchableOpacity>
         </SafeAreaView>
       </View>
@@ -251,7 +250,7 @@ export function AccountPanels({
           no-account state, where the framing actually onboards (with an
           account registered the screen leads with the number itself). */}
       {!accountNumber ? (
-        <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+        <Text className="mb-4 text-bodyMedium text-pBody">
           {t('acc_intro')}
         </Text>
       ) : null}
@@ -276,7 +275,7 @@ export function AccountPanels({
         ) : (
           <>
             <TextInput
-              className="mt-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+              className="mt-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
               placeholder={t('acc_entry_ph')}
               placeholderTextColor={m3.onSurfaceVariant}
               keyboardType="number-pad"
@@ -289,11 +288,11 @@ export function AccountPanels({
           </>
         )}
       </Panel>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-pFaint">
         {accountNumber ? t('acc_note_saved') : t('acc_note_none')}
       </Text>
       {msg ? (
-        <Text className="mb-4 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className={'mb-4 text-bodySmall ' + (ok ? 'text-pOk' : 'text-pWarn')}>
           {msg}
         </Text>
       ) : null}
@@ -324,10 +323,10 @@ export function AccountPanels({
           parenthesized, explicit USD), the same class as the
           no-auto-renewal note below it (kept for transparency: GURU buys
           agent turns at the peg, never plan time). */}
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-pFaint">
         {t('acc_guru_spent_label')}: {t('acc_guru_spent')}
       </Text>
-      <Text className="mb-4 text-bodySmall text-outline">
+      <Text className="mb-4 text-bodySmall text-pFaint">
         {t('acc_guru_note')}
       </Text>
       {/* Active plans + time remaining, one labeled line per plan
@@ -343,7 +342,7 @@ export function AccountPanels({
             ])
           : <Row label={t('acc_active_plans')} value={planDays ? t('acc_none_yet') : '—'} />}
       </Panel>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-pFaint">
         {t('acc_plan_time_note')}
       </Text>
       {/* FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md
@@ -374,7 +373,7 @@ export function AccountPanels({
                   EXPLICIT flex-row (regression fix 2026-12-20: the
                   bare-touchable column layout let the chevron swallow
                   the row on-device — labels vanished, chevrons only). */}
-              <Text className="text-titleMedium text-outline" style={{ paddingStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
+              <Text className="text-titleMedium text-cyberCyan" style={{ paddingStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
             </TouchableOpacity>
           ))}
         </Panel>
@@ -394,8 +393,8 @@ export function AccountPanels({
           accessibilityRole="switch"
           accessibilityState={{ checked: crashOn }}
         >
-          <Text className="flex-1 text-bodyMedium text-onSurface">{t('diag_crash')}</Text>
-          <Text className="text-labelLarge font-medium" style={{ color: crashOn ? m3.primary : m3.outline }}>
+          <Text className="flex-1 text-bodyMedium text-consoleInk">{t('diag_crash')}</Text>
+          <Text className="font-mono text-labelLarge font-bold uppercase" style={{ color: crashOn ? m3.primary : m3.outline }}>
             {diagBusy === 'crash' ? '…' : crashOn ? t('diag_on') : t('diag_off')}
           </Text>
         </TouchableOpacity>
@@ -407,15 +406,15 @@ export function AccountPanels({
           accessibilityRole="switch"
           accessibilityState={{ checked: usageOn }}
         >
-          <Text className="flex-1 text-bodyMedium text-onSurface">{t('diag_usage')}</Text>
-          <Text className="text-labelLarge font-medium" style={{ color: usageOn ? m3.primary : m3.outline }}>
+          <Text className="flex-1 text-bodyMedium text-consoleInk">{t('diag_usage')}</Text>
+          <Text className="font-mono text-labelLarge font-bold uppercase" style={{ color: usageOn ? m3.primary : m3.outline }}>
             {diagBusy === 'usage' ? '…' : usageOn ? t('diag_on') : t('diag_off')}
           </Text>
         </TouchableOpacity>
-        <Text className="mb-1 mt-1 text-bodySmall text-onSurfaceVariant">
+        <Text className="mb-1 mt-1 text-bodySmall text-consoleDim">
           {t('diag_note_a')}
           <Text
-            className="text-bodySmall font-medium text-primary"
+            className="text-bodySmall font-medium text-cyberCyan"
             onPress={() => { try { Linking.openURL('https://rootmyandroid.com/privacy'); } catch {} }}
           >
             {t('diag_privacy_link')}
@@ -442,12 +441,12 @@ export function AccountPanels({
               onPress={() => setSwitchSheetOpen(false)}
               accessibilityLabel={t('confirm_a11y_dismiss')}
             />
-            <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-              <Text className="text-titleLarge text-onSurface">{t('acc_switch_title')}</Text>
-              <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('acc_note_saved')}</Text>
+            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('acc_switch_title')}</Text>
+              <Text className="mt-2 text-bodyMedium text-consoleBody">{t('acc_note_saved')}</Text>
               <TextInput
-                className="mt-4 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodyMedium text-onSurface"
+                className="mt-4 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
                 placeholder={t('acc_entry_ph_saved')}
                 placeholderTextColor={m3.onSurfaceVariant}
                 keyboardType="number-pad"
@@ -458,18 +457,18 @@ export function AccountPanels({
               />
               <View className="mt-4 flex-row gap-3">
                 <TouchableOpacity
-                  className="flex-1 items-center rounded-full border border-outline py-2.5"
+                  className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
                   onPress={() => setSwitchSheetOpen(false)}
                   accessibilityLabel={t('confirm_a11y_cancel')}
                 >
-                  <Text className="text-labelLarge font-medium text-primary">{t('confirm_cancel')}</Text>
+                  <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('confirm_cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  className="flex-1 items-center rounded-full bg-primary py-2.5"
+                  className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
                   onPress={useExistingAccount}
                   accessibilityLabel={t('confirm_a11y_cancel')}
                 >
-                  <Text className="text-labelLarge font-medium text-onPrimary">{t('acc_switch_btn')}</Text>
+                  <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('acc_switch_btn')}</Text>
                 </TouchableOpacity>
               </View>
             </SafeAreaView>
@@ -521,7 +520,6 @@ export function CreateTopUpBlock({
   onAccountChange: (digits: string) => void;
   onBeacon?: (name: string) => void;
 }) {
-  const m3 = useM3();
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [msg, setMsg] = useState('');
@@ -560,16 +558,16 @@ export function CreateTopUpBlock({
 
   return (
     <View>
-      <Text className="mb-4 mt-2 text-bodySmall text-outline">
+      <Text className="mb-4 mt-2 text-bodySmall text-pFaint">
         {t('acc_pricing_note')}
       </Text>
       <GhostButton label={busy ? t('acc_creating') : t('acc_create_new')} onPress={() => setConfirmOpen(true)} />
-      <Text className="mt-2 mb-4 text-bodySmall text-outline">
+      <Text className="mt-2 mb-4 text-bodySmall text-pFaint">
         {t('acc_topup_short')}
       </Text>
       <InfoRow title={t('acc_topup_title')} body={t('acc_topup_note')} />
       {msg ? (
-        <Text className="mt-1 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className={'mt-1 text-bodySmall ' + (ok ? 'text-pOk' : 'text-pWarn')}>
           {msg}
         </Text>
       ) : null}
@@ -601,7 +599,6 @@ export function CreateTopUpBlock({
  * POST /v1/backups/list.
  */
 export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
-  const m3 = useM3(); // M3 scheme role values (tone colors)
   const storage = useStorage();
   const [backups, setBackups] = useState<BackupRow[]>([]);
   const [used, setUsed] = useState<number | null>(null);
@@ -689,7 +686,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
           />
         ) : null}
         {backups.length === 0 ? (
-          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-1 text-bodyMedium text-consoleDim">
             {t('backups_empty')}
           </Text>
         ) : (
@@ -698,10 +695,10 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
             return (
               <View key={b.r2_key || String(i)} className="flex-row items-center py-2">
                 <View className="flex-1">
-                  <Text className="text-bodyLarge font-medium text-onSurface">
+                  <Text className="text-bodyLarge font-medium text-consoleInk">
                     {b.device_label || t('backups_this_device')}
                   </Text>
-                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
+                  <Text className="mt-0.5 text-bodySmall text-consoleDim">
                     {`${t('backups_meta_size', { size: fmtBytes(b.size_bytes) })}${b.created_at ? t('backups_meta_date', { date: new Date(b.created_at).toLocaleDateString() }) : ''}${expiry !== null ? t('backups_meta_expiry', { h: expiry }) : ''}`}
                   </Text>
                 </View>
@@ -712,7 +709,7 @@ export function BackupsPanels({ accountNumber }: { accountNumber: string }) {
       </Panel>
       <PrimaryButton label={busy ? t('backups_encrypting') : t('backups_new')} onPress={runBackup} />
       {msg ? (
-        <Text className="mt-2 mb-4 text-bodySmall" style={{ color: ok ? m3.primary : m3.warn }}>
+        <Text className={'mt-2 mb-4 text-bodySmall ' + (ok ? 'text-pOk' : 'text-pWarn')}>
           {msg}
         </Text>
       ) : null}
@@ -767,20 +764,20 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
       <InfoRow title={t('devices_panel', { n: devices.length })} body={t('devices_intro')} />
       <Panel title={t('devices_panel', { n: devices.length })}>
         {devices.length === 0 ? (
-          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-1 text-bodyMedium text-consoleDim">
             {t('devices_empty')}
           </Text>
         ) : (
           devices.map((d) => (
             <View key={d.id} className="flex-row items-center py-2">
               <View className="flex-1">
-                <Text className="text-bodyLarge font-medium text-onSurface">{d.label}</Text>
-                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
+                <Text className="text-bodyLarge font-medium text-consoleInk">{d.label}</Text>
+                <Text className="mt-0.5 text-bodySmall text-consoleDim">
                   {t('devices_paired_at', { date: new Date(d.paired_at).toLocaleDateString() })}
                 </Text>
               </View>
               <TouchableOpacity className="px-2 py-1" onPress={() => onRemove(d.id)}>
-                <Text className="text-labelLarge font-medium" style={{ color: m3.warn }}>
+                <Text className="font-mono text-labelLarge font-bold uppercase" style={{ color: m3.warn }}>
                   {t('devices_remove')}
                 </Text>
               </TouchableOpacity>
@@ -789,7 +786,7 @@ export function DevicesPanels({ devices, onPair, onRemove }: { devices: PairedDe
         )}
       </Panel>
       <PrimaryButton label={t('devices_pair_new')} onPress={onPair} />
-      <Text className="mt-2 mb-4 text-bodySmall text-outline">
+      <Text className="mt-2 mb-4 text-bodySmall text-pFaint">
         {t('devices_note')}
       </Text>
     </View>

@@ -24,11 +24,13 @@ import { t } from '../i18n';
 import {
   API_BASE,
   AuditModule,
+  GhostButton,
   Panel,
   PrimaryButton,
   Row,
   ScreenTitle,
   formatAccount,
+  openSite,
   useM3,
   type AuditSnapshot,
   type AuditSummary,
@@ -279,7 +281,7 @@ export function ScanScreen({
           tone={result ? bootloaderTone(result.bootloader) : undefined}
         />
         {result ? (
-          <Text className="mt-1.5 text-bodySmall text-outline">
+          <Text className="mt-1.5 text-bodySmall text-consoleFaint">
             verifiedbootstate={result.verifiedBootState}
             {result.oemUnlockAllowed === null
               ? ''
@@ -301,10 +303,10 @@ export function ScanScreen({
           tone={result ? integrityTone(result.integrity) : undefined}
         />
         {result && result.rootedEvidence.length > 0 ? (
-          <Text className="mt-1.5 text-bodySmall text-outline">{result.rootedEvidence.join('\n')}</Text>
+          <Text className="mt-1.5 text-bodySmall text-consoleFaint">{result.rootedEvidence.join('\n')}</Text>
         ) : null}
         {result ? (
-          <Text className="mt-1.5 text-bodySmall text-outline">
+          <Text className="mt-1.5 text-bodySmall text-consoleFaint">
             {t('scan_integrity_note')}
           </Text>
         ) : null}
@@ -330,6 +332,9 @@ export function ScanScreen({
           />
           <Text className="mt-1.5 text-bodySmall text-consoleDim">{t('scan_upgrade_auto')}</Text>
           <PrimaryButton label={t('scan_upgrade_cta')} onPress={onOpenPricing} />
+          {/* Owner order 2026-12-31: the /why gallery of solutions linked
+              from the free scan report — just below the plan-upgrade CTA. */}
+          <GhostButton label={t('scan_why_cta')} onPress={openSite('/why')} />
         </Panel>
       ) : null}
       {result ? (
@@ -373,7 +378,7 @@ export function ScanScreen({
               search + a formatting facelift — key left, value right-aligned,
               alternating row backgrounds. */}
           <TextInput
-            className="mb-2 rounded-m3xs border border-outline px-3.5 py-2.5 font-mono text-bodySmall text-onSurface"
+            className="mb-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodySmall text-consoleInk"
             placeholder={t('scan_filter_ph')}
             placeholderTextColor={m3.onSurfaceVariant}
             autoCapitalize="none"
@@ -387,25 +392,25 @@ export function ScanScreen({
               outer ScrollView — without it Android swallows the scroll
               gestures. */}
           <ScrollView
-            className="rounded-m3xs border border-outlineVariant bg-surfaceContainerLowest"
+            className="rounded-m3xs border border-consoleLine bg-consoleInset"
             nestedScrollEnabled
             style={{ height: 280 }}
           >
             {propKeys.map((k, i) => (
-              <View key={k} className={`flex-row items-start px-2 py-[4px] ${i % 2 === 1 ? 'bg-surfaceContainer' : ''}`}>
-                <Text className="w-[45%] font-mono text-[10px] leading-[14px] text-outline" numberOfLines={1} selectable>
+              <View key={k} className={`flex-row items-start px-2 py-[4px] ${i % 2 === 1 ? 'bg-surfaceContainerHigh' : ''}`}>
+                <Text className="w-[45%] font-mono text-[10px] leading-[14px] text-consoleFaint" numberOfLines={1} selectable>
                   {k}
                 </Text>
-                <Text className="flex-1 text-right font-mono text-[10px] leading-[14px] text-onSurfaceVariant" selectable>
+                <Text className="flex-1 text-right font-mono text-[10px] leading-[14px] text-consoleDim" selectable>
                   {result.props[k]}
                 </Text>
               </View>
             ))}
             {propKeys.length === 0 ? (
-              <Text className="px-2 py-2 font-mono text-[10px] text-outline">{t('scan_no_props')}</Text>
+              <Text className="px-2 py-2 font-mono text-[10px] text-consoleFaint">{t('scan_no_props')}</Text>
             ) : null}
           </ScrollView>
-          <Text className="mt-2 mb-4 text-bodySmall text-outline">
+          <Text className="mt-2 mb-4 text-bodySmall text-consoleFaint">
             {t('scan_props_note')}
           </Text>
         </Panel>
@@ -420,15 +425,15 @@ export function ScanScreen({
             <Row label={t('scan_not_covered')} value={String(audit.excluded)} tone="warn" />
             <Row label={t('scan_user_apps')} value={String(audit.userApps)} />
             {audit.excludedLabels.length > 0 ? (
-              <Text className="mt-2 mb-4 text-bodySmall text-outline">
+              <Text className="mt-2 mb-4 text-bodySmall text-consoleFaint">
                 {`${t('scan_opted_out', { labels: audit.excludedLabels.slice(0, 12).join(', ') })}${audit.excludedLabels.length > 12 ? t('scan_opted_more', { n: audit.excludedLabels.length - 12 }) : ''}`}
               </Text>
             ) : null}
-            <Text className="mt-2 mb-4 text-bodySmall text-outline">
+            <Text className="mt-2 mb-4 text-bodySmall text-consoleFaint">
               {t('scan_sync_intro')}
             </Text>
             <TextInput
-              className="mb-1 mt-2 rounded-m3xs border border-outline px-3.5 py-3 text-bodyLarge text-onSurface"
+              className="mb-1 mt-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-3 font-mono text-bodyLarge text-consoleInk"
               placeholder={t('scan_account_ph')}
               placeholderTextColor={m3.onSurfaceVariant}
               keyboardType="number-pad"

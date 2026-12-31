@@ -175,23 +175,23 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
       ) : null}
       <Panel title={t('privacy_panel_now')}>
         {!tried ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('privacy_reading')}</Text>
+          <Text className="py-2 text-bodyMedium text-consoleDim">{t('privacy_reading')}</Text>
         ) : (
           PRIVACY_TOGGLES.map((t) => (
             <View key={t.id} className="flex-row items-center justify-between py-2">
-              <Text className="flex-1 text-bodyMedium text-onSurface">{t.label}</Text>
+              <Text className="flex-1 text-bodyMedium text-consoleInk">{t.label}</Text>
               <Badge label={statusOf(t.id)} />
             </View>
           ))
         )}
         {status && status.saver === false && status.saver_charging === true ? (
-          <Text className="mt-1 text-bodySmall text-onSurfaceVariant">
+          <Text className="mt-1 text-bodySmall text-consoleDim">
             {t('privacy_saver_charging_note')}
           </Text>
         ) : null}
       </Panel>
       <Panel title={t('privacy_panel_manual')}>
-        <Text className="mb-1 text-bodySmall text-onSurfaceVariant">
+        <Text className="mb-1 text-bodySmall text-consoleDim">
           {t('privacy_manual_note')}
         </Text>
         {PRIVACY_TOGGLES.map((t2) => (
@@ -202,10 +202,10 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
             accessibilityLabel={t('privacy_toggle_a11y', { label: t2.label })}
           >
             <View className="flex-1 pr-3">
-              <Text className="text-bodyMedium text-onSurface">{t2.label}</Text>
-              <Text className="text-bodySmall text-onSurfaceVariant">{t2.desc}</Text>
+              <Text className="text-bodyMedium text-consoleInk">{t2.label}</Text>
+              <Text className="text-bodySmall text-consoleDim">{t2.desc}</Text>
               {!t2.automation ? (
-                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">
+                <Text className="mt-0.5 text-bodySmall text-consoleDim">
                   {t('privacy_manual_standing')}
                 </Text>
               ) : null}
@@ -227,36 +227,36 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
               accessibilityLabel={t('privacy_automation_a11y', { label: tg.label })}
             >
               <View className="flex-1 pr-3">
-                <Text className="text-bodyMedium text-onSurface">{tg.label}</Text>
-                <Text className="text-bodySmall text-onSurfaceVariant">{tg.desc}</Text>
+                <Text className="text-bodyMedium text-consoleInk">{tg.label}</Text>
+                <Text className="text-bodySmall text-consoleDim">{tg.desc}</Text>
               </View>
               <Badge label={on ? t('privacy_at_lock') : t('privacy_off')} pro={on} />
             </TouchableOpacity>
           );
         })}
         {profile && killsRelay(profile) ? (
-          <View className="mt-2 rounded-m3s bg-surfaceContainerHigh p-3">
-            <Text className="text-bodySmall text-onSurface">{RELAY_CUT_WARNING}</Text>
+          <View className="mt-2 border border-cyberYellow bg-surfaceContainerHigh p-3">
+            <Text className="text-bodySmall text-consoleInk">{RELAY_CUT_WARNING}</Text>
             {profile.override ? (
-              <Text className="mt-1 text-bodySmall text-onSurfaceVariant">
+              <Text className="mt-1 text-bodySmall text-consoleDim">
                 {t('privacy_override_confirmed')}
               </Text>
             ) : null}
           </View>
         ) : null}
         <TouchableOpacity
-          className="mt-2 rounded-m3s bg-primary px-4 py-2.5 disabled:opacity-50"
+          className="mt-2 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4 py-2.5 disabled:opacity-50"
           onPress={saveProfile}
           disabled={!profile || busy}
           accessibilityState={{ disabled: !profile || busy }}
           accessibilityLabel={t('privacy_save_a11y')}
         >
-          <Text className="text-labelLarge text-onPrimary">
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
             {busy ? t('common_working') : t('privacy_save')}
           </Text>
         </TouchableOpacity>
         {lastRun ? (
-          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+          <Text className="mt-2 text-bodySmall text-consoleDim">
             {t('privacy_last_run', {
               mode: lastRun.mode === 'lock' ? t('privacy_mode_locked') : t('privacy_mode_unlocked'),
               applied: lastRun.applied.length > 0 ? lastRun.applied.join(', ') : t('privacy_nothing'),

@@ -31,14 +31,12 @@ import {
   RootzdLaneModule,
   Row,
   ScreenTitle,
-  useM3,
   InfoRow,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 
 export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
-  const m3 = useM3();
   const [summary, setSummary] = useState<RootzdClientsSummary | null>(null);
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -139,8 +137,7 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
       <InfoRow title={t('clients_title')} body={t('clients_intro')} />
       {outcome ? (
         <Text
-          className="mb-2 text-bodySmall"
-          style={{ color: outcome.ok ? m3.primary : m3.error }}
+          className={'mb-2 text-bodySmall ' + (outcome.ok ? 'text-pOk' : 'text-pDanger')}
         >
           {outcome.ok ? `✓ ${outcome.message}` : `✗ ${outcome.message}`}
         </Text>
@@ -156,7 +153,7 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
               the client can re-ask after the node's cooldown. */}
           <Panel title={t('clients_pending_title')}>
             {summary.pending.length === 0 ? (
-              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+              <Text className="py-1 text-bodyMedium text-consoleDim">
                 {t('clients_pending_empty')}
               </Text>
             ) : (
@@ -172,22 +169,22 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
                   />
                   <View className="mt-2 flex-row gap-2">
                     <TouchableOpacity
-                      className={`items-center rounded-full px-4 py-2 ${busyId === c.id ? 'opacity-40' : 'bg-primary'}`}
+                      className={`items-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4 py-2 ${busyId === c.id ? 'opacity-40' : ''}`}
                       onPress={() => setApproveAsk(c.id)}
                       disabled={busyId === c.id}
                     >
-                      <Text className="text-labelLarge text-onPrimary">
+                      <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
                         {busyId === c.id
                           ? t('clients_working')
                           : t('clients_approve')}
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      className={`items-center rounded-full border px-4 py-2 ${busyId === c.id ? 'opacity-40' : 'border-error'}`}
+                      className={`items-center rounded-m3xs border border-error bg-consoleInset px-4 py-2 ${busyId === c.id ? 'opacity-40' : ''}`}
                       onPress={() => decide(c.id, false)}
                       disabled={busyId === c.id}
                     >
-                      <Text className="text-labelLarge text-error">
+                      <Text className="font-mono text-labelLarge font-bold uppercase text-error">
                         {busyId === c.id
                           ? t('clients_working')
                           : t('clients_deny')}
@@ -201,7 +198,7 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
           {/* Approved clients — the on-device trust anchor, visible. */}
           <Panel title={t('clients_known_title')}>
             {summary.known.length === 0 ? (
-              <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+              <Text className="py-1 text-bodyMedium text-consoleDim">
                 {t('clients_known_empty')}
               </Text>
             ) : (
@@ -219,15 +216,15 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
               value={summary.everyPrompt ? t('clients_on') : t('clients_off')}
               tone={summary.everyPrompt ? 'good' : undefined}
             />
-            <Text className="mt-1 text-bodySmall text-onSurfaceVariant">
+            <Text className="mt-1 text-bodySmall text-consoleDim">
               {t('clients_prompt_every_desc')}
             </Text>
             <TouchableOpacity
-              className={`mt-2 items-center rounded-full border px-4 py-2 ${busyMode ? 'opacity-40' : 'border-primary'}`}
+              className={`mt-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2 ${busyMode ? 'opacity-40' : ''}`}
               onPress={toggleMode}
               disabled={busyMode}
             >
-              <Text className="text-labelLarge text-primary">
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
                 {busyMode
                   ? t('clients_working')
                   : summary.everyPrompt
@@ -236,11 +233,11 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`mt-2 items-center rounded-full border px-4 py-2 ${busyForget || summary.known.length + summary.pending.length === 0 ? 'opacity-40' : 'border-error'}`}
+              className={`mt-2 items-center rounded-m3xs border border-error bg-consoleInset px-4 py-2 ${busyForget || summary.known.length + summary.pending.length === 0 ? 'opacity-40' : ''}`}
               onPress={() => setForgetOpen(true)}
               disabled={busyForget || summary.known.length + summary.pending.length === 0}
             >
-              <Text className="text-labelLarge text-error">
+              <Text className="font-mono text-labelLarge font-bold uppercase text-error">
                 {busyForget ? t('clients_working') : t('clients_forget')}
               </Text>
             </TouchableOpacity>
@@ -248,7 +245,7 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
         </View>
       ) : (
         <Panel title={t('clients_unavailable_title')}>
-          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-1 text-bodyMedium text-consoleDim">
             {t('clients_loading')}
           </Text>
         </Panel>

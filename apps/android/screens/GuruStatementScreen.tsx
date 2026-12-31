@@ -45,8 +45,6 @@ import {
   statementWhen,
 } from '../apps';
 import { t } from '../i18n';
-import headerDark from '../assets/header-dark.png';
-import headerLight from '../assets/header-light.png';
 import patternDark from '../assets/pattern-dark.png';
 import patternLight from '../assets/pattern-light.png';
 
@@ -117,25 +115,25 @@ export function GuruStatementScreen({
   }, [accountNumber]);
 
   return (
-    <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
       {/* flat base + pattern (NO body gradient — owner order); the same
-          modal chrome as the Account modal: the ONE sanctioned gradient in
-          the header band, fading horizontally. */}
+          modal chrome as the Account modal: the console header band + the
+          neon bottom hairline. */}
       <Image
         source={scheme === 'dark' ? patternDark : patternLight}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         resizeMode="repeat"
       />
-      <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-        <Image
-          source={scheme === 'dark' ? headerDark : headerLight}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-          resizeMode="stretch"
-        />
-        <Text className="text-titleLarge text-onSurface">{t('statement_title')}</Text>
+      <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+        <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('statement_title')}</Text>
         <TouchableOpacity className="px-3 py-2" onPress={onClose} accessibilityLabel={t('statement_a11y_close')}>
-          <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('account_done')}</Text>
         </TouchableOpacity>
+        <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+          <View className="flex-1 bg-cyberYellow" />
+          <View className="flex-1 bg-cyberCyan" />
+          <View className="flex-1 bg-primary" />
+        </View>
       </View>
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
         {/* the balance block — the /account GURU panel's own rows, verbatim */}
@@ -145,27 +143,27 @@ export function GuruStatementScreen({
             value={balance ? t('acc_guru_units', { balance }) : '—'}
           />
           <Row label={t('acc_guru_value')} value={balance ? formatGuruUsd(balance) : '—'} />
-          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{t('acc_guru_spent')}</Text>
+          <Text className="mt-2 text-bodySmall text-consoleDim">{t('acc_guru_spent')}</Text>
         </Panel>
 
         <Panel title={t('statement_recent')}>
           {failed && rows === null ? (
             <>
-              <Text className="text-bodyMedium text-onSurfaceVariant">{t('statement_load_failed')}</Text>
+              <Text className="text-bodyMedium text-consoleDim">{t('statement_load_failed')}</Text>
               <TouchableOpacity
-                className="mt-3 items-center rounded-full border border-outline px-4 py-2"
+                className="mt-3 items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2"
                 style={busy ? { opacity: 0.5 } : null}
                 disabled={busy}
                 onPress={load}
                 accessibilityLabel={t('statement_retry')}
               >
-                <Text className="text-labelLarge font-medium text-primary">{t('statement_retry')}</Text>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('statement_retry')}</Text>
               </TouchableOpacity>
             </>
           ) : rows === null ? (
-            <Text className="text-bodyMedium text-onSurfaceVariant">{busy ? '…' : '—'}</Text>
+            <Text className="text-bodyMedium text-consoleDim">{busy ? '…' : '—'}</Text>
           ) : rows.length === 0 ? (
-            <Text className="text-bodyMedium text-onSurfaceVariant">{t('statement_empty')}</Text>
+            <Text className="text-bodyMedium text-consoleDim">{t('statement_empty')}</Text>
           ) : (
             <>
               {rows.map((row, i) => {
@@ -174,7 +172,7 @@ export function GuruStatementScreen({
                 return (
                   <View key={i} className="py-2">
                     <View className="flex-row items-center justify-between">
-                      <Text className="flex-1 pr-2 text-bodyMedium font-medium text-onSurface">
+                      <Text className="flex-1 pr-2 text-bodyMedium font-medium text-consoleInk">
                         {classLabel(cls)}
                       </Text>
                       <Text
@@ -185,21 +183,21 @@ export function GuruStatementScreen({
                       </Text>
                     </View>
                     <View className="mt-0.5 flex-row items-center justify-between">
-                      <Text className="text-labelSmall text-outline">{statementWhen(row.createdAtIso)}</Text>
-                      <Text className="text-labelSmall text-onSurfaceVariant">
+                      <Text className="font-mono text-labelSmall text-consoleFaint">{statementWhen(row.createdAtIso)}</Text>
+                      <Text className="text-labelSmall text-consoleDim">
                         {t('statement_balance_after', { balance: formatGuruBalance(row.balanceAfterMicro) })}
                       </Text>
                     </View>
                   </View>
                 );
               })}
-              <Text className="mt-2 text-bodySmall text-outline">{t('statement_cap_note')}</Text>
+              <Text className="mt-2 text-bodySmall text-consoleFaint">{t('statement_cap_note')}</Text>
             </>
           )}
         </Panel>
 
         {/* the standing GURU note — plain text, the web-only top-up law */}
-        <Text className="mb-4 mt-2 text-bodySmall text-outline" selectable>
+        <Text className="mb-4 mt-2 text-bodySmall text-pFaint" selectable>
           {t('acc_guru_note')}
         </Text>
       </ScrollView>

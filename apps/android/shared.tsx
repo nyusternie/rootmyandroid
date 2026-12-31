@@ -101,7 +101,7 @@ export function ScreenTitle({ title, animation }: { title: string; animation: ob
   return (
     <View className="mb-1.5 flex-row items-center gap-2">
       <Text
-        className="font-display text-headlineSmall uppercase text-consoleInk"
+        className="font-display text-headlineSmall uppercase text-pInk"
         style={{ textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 }}
       >
         {title}
@@ -448,7 +448,7 @@ export function TelemetryConsentSheet({
       accessibilityState={{ checked: v }}
     >
       {tick(v)}
-      <Text className="flex-1 text-bodyMedium text-onSurface">{label}</Text>
+      <Text className="flex-1 text-bodyMedium text-consoleInk">{label}</Text>
     </TouchableOpacity>
   );
   return (
@@ -470,7 +470,7 @@ export function TelemetryConsentSheet({
             }}
             accessibilityLabel={t('consent_a11y_privacy')}
           >
-            <Text className="text-labelLarge font-medium text-primary">{t('consent_privacy')}</Text>
+            <Text className="text-labelLarge font-medium text-cyberCyan">{t('consent_privacy')}</Text>
           </TouchableOpacity>
           {need ? (
             <Text className="mt-3 text-labelMedium" style={{ color: m3.error }}>
@@ -695,7 +695,7 @@ export function Badge({ label, pro }: { label: string; pro?: boolean }) {
   return (
     <Text
       className={`overflow-hidden rounded-m3xs px-2 py-0.5 font-mono text-labelSmall font-bold uppercase ${
-        pro ? 'bg-cyberYellow text-consolePage' : 'border border-cyberCyan text-cyberCyan'
+        pro ? 'bg-cyberYellow text-consolePage' : 'border border-cyberCyan bg-consoleInset text-cyberCyan'
       }`}
     >
       {label}
@@ -733,7 +733,7 @@ export function ToolRow({ name, desc, pro, onPress, note }: { name: string; desc
 export function BackRow({ label, onBack }: { label: string; onBack: () => void }) {
   return (
     <TouchableOpacity
-      className="mb-1.5 flex-row items-center gap-1 self-start"
+      className="mb-1.5 flex-row items-center gap-1 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-2.5 py-1"
       onPress={onBack}
       accessibilityLabel={t('back_a11y', { label })}
     >

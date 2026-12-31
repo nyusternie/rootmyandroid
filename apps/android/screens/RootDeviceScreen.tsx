@@ -36,7 +36,6 @@ import {
   Panel,
   Row,
   ScreenTitle,
-  useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -64,7 +63,6 @@ import {
 type Stage = 'idle' | 'connecting' | 'adb' | 'boot-wait' | 'fastboot';
 
 export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
-  const m3 = useM3();
   const [available] = useState(usbHostAvailable());
   const [stage, setStage] = useState<Stage>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -315,12 +313,12 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
 
       {!available ? (
         <Panel title={t('rootdevice_unavailable_title')}>
-          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_unavailable_body')}</Text>
+          <Text className="text-bodySmall text-consoleDim">{t('rootdevice_unavailable_body')}</Text>
         </Panel>
       ) : null}
 
       {error ? (
-        <Text className="mb-2 text-bodySmall" style={{ color: m3.error }}>
+        <Text className="mb-2 text-bodySmall text-pDanger">
           ✗ {error}
         </Text>
       ) : null}
@@ -331,7 +329,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
             <Text
               className={
                 'mb-2 text-bodySmall ' +
-                (roleVerdict === 'host' ? 'text-primary ' : roleVerdict === 'device' ? 'text-error ' : 'text-onSurfaceVariant ')
+                (roleVerdict === 'host' ? 'text-primary ' : roleVerdict === 'device' ? 'text-error ' : 'text-consoleDim ')
               }
               testID="rootdevice-role-line"
             >
@@ -351,14 +349,14 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
                 onPress={forceHost}
               />
               {!rootGranted ? (
-                <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{t('rootdevice_force_root_needed')}</Text>
+                <Text className="mt-2 text-bodySmall text-consoleDim">{t('rootdevice_force_root_needed')}</Text>
               ) : null}
               {!rootGranted ? (
-                <Text className="mt-1 text-bodySmall text-onSurfaceVariant">{t('rootdevice_nonroot_tell')}</Text>
+                <Text className="mt-1 text-bodySmall text-consoleDim">{t('rootdevice_nonroot_tell')}</Text>
               ) : null}
             </View>
           ) : null}
-          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connect_body')}</Text>
+          <Text className="text-bodySmall text-consoleDim">{t('rootdevice_connect_body')}</Text>
           <View className="mt-3">
             <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_connect_button')} onPress={connectAndIdentify} />
           </View>
@@ -367,7 +365,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
 
       {stage === 'connecting' ? (
         <Panel title={t('rootdevice_connecting_title')}>
-          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_connecting_body')}</Text>
+          <Text className="text-bodySmall text-consoleDim">{t('rootdevice_connecting_body')}</Text>
         </Panel>
       ) : null}
 
@@ -386,7 +384,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
 
       {stage === 'boot-wait' ? (
         <Panel title={t('rootdevice_bootwait_title')}>
-          <Text className="text-bodySmall text-onSurfaceVariant">{t('rootdevice_bootwait_body')}</Text>
+          <Text className="text-bodySmall text-consoleDim">{t('rootdevice_bootwait_body')}</Text>
           <View className="mt-3">
             <GhostButton label={busy ? t('rootdevice_working') : t('rootdevice_bootwait_button')} onPress={connectBootloader} />
           </View>
@@ -403,7 +401,7 @@ export function RootDeviceScreen({ onBack }: { onBack: () => void }) {
           <Row label={t('rootdevice_fb_secure')} value={fbVars.secure ?? 'unknown'} />
           <Row label={t('rootdevice_fb_bootloader')} value={fbVars.bootloaderVersion ?? 'unknown'} wide />
           <Row label={t('rootdevice_fb_serial')} value={fbVars.serialno ?? 'unknown'} wide />
-          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{t('rootdevice_preflight_note')}</Text>
+          <Text className="mt-2 text-bodySmall text-consoleDim">{t('rootdevice_preflight_note')}</Text>
           <View className="mt-3">
             <GhostButton label={t('rootdevice_start_over')} onPress={startOver} />
           </View>

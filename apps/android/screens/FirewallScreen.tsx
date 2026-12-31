@@ -111,19 +111,19 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
           <>
             <InfoRow title={t('firewall_tier')} body={t('firewall_vpn_note')} />
             {vpnStats?.running ? (
-              <Text className="mt-1 text-bodySmall text-outline">
+              <Text className="mt-1 text-bodySmall text-consoleFaint">
                 {vpnStats.dropped_packets === 1
                   ? t('firewall_vpn_active_one', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })
                   : t('firewall_vpn_active', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })}
               </Text>
             ) : blocked.length > 0 ? (
-              <Text className="mt-1 text-bodySmall text-outline">
+              <Text className="mt-1 text-bodySmall text-consoleFaint">
                 {t('firewall_vpn_armed')}
               </Text>
             ) : null}
             {!fwOk &&
             (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
-              <Text className="mt-1 text-bodySmall text-outline">
+              <Text className="mt-1 text-bodySmall text-consoleFaint">
                 {t('firewall_scoped_note')}
               </Text>
             ) : null}
@@ -132,13 +132,13 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
         )}
         {!fwOk && fwTried ? (
           <TouchableOpacity
-            className="mt-2 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
+            className="mt-2 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
             onPress={() => {
               loadFw();
               loadVpn();
             }}
           >
-            <Text className="text-labelLarge font-medium text-onSecondaryContainer">
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
               {t('firewall_retry')}
             </Text>
           </TouchableOpacity>
@@ -146,7 +146,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
       </Panel>
       <Panel title={t('firewall_blocked_panel', { n: blocked.length })}>
         {blocked.length === 0 ? (
-          <Text className="py-1 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-1 text-bodyMedium text-consoleDim">
             {t('firewall_blocked_empty')}
           </Text>
         ) : (
@@ -162,14 +162,14 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
               accessibilityLabel={t('firewall_a11y_remove', { label: labelOf(pkg) })}
             >
               <View className="flex-1">
-                <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                   {labelOf(pkg)}
                 </Text>
-                <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                   {pkg} · {scopeLabel(scope)}
                 </Text>
               </View>
-              <Text className="ml-3 text-labelLarge font-medium text-primary">
+              <Text className="ml-3 font-mono text-labelLarge font-bold uppercase text-cyberCyan">
                 {netBusy ? t('common_working') : t('firewall_unblock')}
               </Text>
             </TouchableOpacity>

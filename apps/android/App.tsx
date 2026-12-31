@@ -1055,6 +1055,14 @@ function App() {
                   desc="rootmyandroid.com"
                   onPress={() => { try { Linking.openURL('https://rootmyandroid.com'); } catch {} }}
                 />
+                {/* Owner order 2026-12-31: the /why gallery of solutions
+                    (the web's Why Root? resource) linked from the About
+                    section, beside the social links. */}
+                <ToolRow
+                  name={t('about_why')}
+                  desc="rootmyandroid.com/why"
+                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com/why'); } catch {} }}
+                />
                 <ToolRow
                   name={t('about_community')}
                   desc="Discord · discord.gg/deMmHtTJ8t"
@@ -1194,28 +1202,28 @@ function App() {
             <View className="flex-1">
               <RQrScanView style={{ flex: 1 }} />
             </View>
-            <View className="bg-surfaceContainer p-5">
+            <View className="border-t border-consoleLine bg-surfaceContainer p-5">
               {qrResult ? (
                 <>
-                  <Text className="text-labelSmall text-onSurfaceVariant">{t('qr_scanned')}</Text>
-                  <Text className="mt-1 font-mono text-bodySmall text-onSurface" selectable>
+                  <Text className="font-mono text-labelSmall uppercase text-consoleDim">{t('qr_scanned')}</Text>
+                  <Text className="mt-1 font-mono text-bodySmall text-consoleInk" selectable>
                     {qrResult}
                   </Text>
                   {qrPairing ? (
                     <>
                       <PrimaryButton label={t('qr_save')} onPress={pairDevice} />
-                      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+                      <Text className="mt-2 text-bodySmall text-consoleDim">
                         {t('qr_saved_note')}
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+                    <Text className="mt-2 text-bodySmall text-consoleDim">
                       {t('qr_decode_note')}
                     </Text>
                   )}
                 </>
               ) : (
-                <Text className="text-bodyMedium text-onSurfaceVariant">
+                <Text className="text-bodyMedium text-consoleDim">
                   {t('qr_hint')}
                 </Text>
               )}
