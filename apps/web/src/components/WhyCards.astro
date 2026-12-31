@@ -1,0 +1,61 @@
+---
+// src/components/WhyCards.astro — a 3-across grid of /why solution cards
+// (the guide-page gallery sections: "Benefits of Rooting" /
+// "More Benefits of Rooting", owner order 2026-12-31: the /why cards are
+// scattered through the guide content, not one block). Same markup +
+// classes as the /why gallery (why-grid/why-card); the free-scan CTA
+// rides the section — desktop: Scan Your Device — FREE!, phone: the app
+// download (the web scanner needs a desktop browser — the sitewide
+// mobile ruling) — with the guide_scan_cta / guide_app_cta beacons.
+import { whyArt, whyIcons } from '../data/why-icons'
+import enWhy from '../i18n/en/why'
+
+interface Props {
+  title: string
+  items: typeof enWhy.solutions
+  guideId: string
+}
+const { title, items, guideId } = Astro.props
+---
+<section class="panel mb-6" aria-label={title}>
+  <h2 class="mt-0 mb-2">{title}</h2>
+  <div class="grid-3 why-grid">
+    {items.map((s) => (
+      <a class="panel why-card group" href={`/why/${s.slug}`}>
+        <span class="why-card-art">
+          {whyArt[s.slug] ? (
+            <img
+              class="why-card-art-img motion-safe:group-hover:animate-why-bob"
+              src={whyArt[s.slug]}
+              alt=""
+              width="1280"
+              height="720"
+              loading="lazy"
+            />
+          ) : (
+            <span class="why-card-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+            </span>
+          )}
+        </span>
+        <h3 class="mt-0 mb-2 text-[1.1rem]">{s.title}</h3>
+        <p class="muted m-0">{s.blurb}</p>
+      </a>
+    ))}
+  </div>
+  <div class="row mt-6">
+    <a
+      class="btn btn-primary [@media(hover:none)_and_(pointer:coarse)]:hidden"
+      href="/scan"
+      data-rma-event="guide_scan_cta"
+      data-rma-event-detail={guideId}>{enWhy.ctaScan}</a
+    >
+    <a
+      class="btn btn-primary hidden [@media(hover:none)_and_(pointer:coarse)]:block"
+      href="/downloads"
+      data-rma-event="guide_app_cta"
+      data-rma-event-detail={guideId}>Download the app</a
+    >
+    <a class="btn" href="/why">{enWhy.ctaWhy}</a>
+  </div>
+</section>

@@ -3,8 +3,9 @@
 import { getCollection, render } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import RootzUpsell from '../../components/RootzUpsell.astro'
-import { whyArt, whyIcons } from '../../data/why-icons'
+import WhyCards from '../../components/WhyCards.astro'
 import enWhy from '../../i18n/en/why'
+import { compiledContent as whatIsRootingCompiled } from '../../content/guides/what-is-rooting.md'
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', ({ data }) => !data.draft)
@@ -16,6 +17,26 @@ export async function getStaticPaths() {
 
 const { guide } = Astro.props
 const { Content, headings } = await render(guide)
+
+// The what-is-rooting guide: the /why cards are scattered inside the
+// content (owner order 2026-12-31) — the compiled markdown HTML is split
+// at its section headings and the two 3-across card sections render
+// between the parts ("Benefits of Rooting" after What You Gain, "More
+// Benefits of Rooting" after What Changed in Modern Android).
+const splitGuideHtml = (html: string, marker: string): [string, string] => {
+  const i = html.indexOf(marker)
+  return i < 0 ? [html, ''] : [html.slice(0, i), html.slice(i)]
+}
+let rootGuideParts: [string, string, string, string] | null = null
+if (guide.id === 'what-is-rooting') {
+  const html = await whatIsRootingCompiled()
+  const [gain, rest1] = splitGuideHtml(html, '<h2 id="what-you-risk">')
+  const [risk, rest2] = splitGuideHtml(rest1, '<h2 id="what-changed-in-modern-android">')
+  const [changed, next] = splitGuideHtml(rest2, '<h2 id="next-step">')
+  rootGuideParts = [gain, risk, changed, next]
+}
+const whyBenefits = enWhy.solutions.slice(0, 6)
+const whyMore = enWhy.solutions.slice(6)
 
 // The whole collection for the Recommended-guides picks below
 // (getStaticPaths loads its own copy inside its function scope — the
@@ -178,13 +199,21 @@ const breadcrumbSchema = {
     <div class="row mb-6">
       <a
         class="btn btn-primary [@media(hover:none)_and_(pointer:coarse)]:hidden"
-        href="/scan">{enWhy.ctaScan}</a
+        href="/scan"
+        data-rma-event="guide_scan_cta"
+        data-rma-event-detail={guide.id}>{enWhy.ctaScan}</a
       >
       <a
         class="btn btn-primary hidden [@media(hover:none)_and_(pointer:coarse)]:block"
-        href="/downloads">Download the app</a
+        href="/downloads"
+        data-rma-event="guide_app_cta"
+        data-rma-event-detail={guide.id}>Download the app</a
       >
-      <a class="btn [@media(hover:none)_and_(pointer:coarse)]:hidden" href="/downloads">Download the app</a>
+      <a
+        class="btn [@media(hover:none)_and_(pointer:coarse)]:hidden"
+        href="/downloads"
+        data-rma-event="guide_app_cta"
+        data-rma-event-detail={guide.id}>Download the app</a>
     </div>
     <p class="muted mb-6 hidden text-sm [@media(hover:none)_and_(pointer:coarse)]:block">
       On a desktop with a USB cable? <a href="/scan">Run the free scan in your browser</a> — no install, no account.
@@ -306,51 +335,44 @@ const breadcrumbSchema = {
       </nav>
     ) : null}
 
-    <Content />
-
-    {/* The /why solution cards on the what-is-rooting guide (owner order
-        2026-12-31: the site's #1 most visited page carries the 15-card
-        Gallery of Solutions — the benefit cards link to each /why/<slug>
-        page; zero JS, the same markup/CSS as the /why gallery). */}
-    {guide.id === 'what-is-rooting' && (
-      <section class="panel mb-6" aria-label="Why root? The benefits">
-        <h2 class="mt-0 mb-2">{enWhy.h1Before}{enWhy.h1Highlight}{enWhy.h1After}</h2>
-        <p class="muted mb-4">
-          Fifteen things root access unlocks — tap any card to see what it does and how we ship it.
-        </p>
-        <div class="row mb-4">
-          <a class="btn btn-primary" href="/scan">{enWhy.ctaScan}</a>
-        </div>
-        <div class="grid-3 why-grid">
-          {enWhy.solutions.map((s) => (
-            <a class="panel why-card group" href={`/why/${s.slug}`}>
-              <span class="why-card-art">
-                {whyArt[s.slug] ? (
-                  <img
-                    class="why-card-art-img motion-safe:group-hover:animate-why-bob"
-                    src={whyArt[s.slug]}
-                    alt=""
-                    width="1280"
-                    height="720"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span class="why-card-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
-                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
-                  </span>
-                )}
-              </span>
-              <h3 class="mt-0 mb-2 text-[1.1rem]">{s.title}</h3>
-              <p class="muted m-0">{s.blurb}</p>
-            </a>
-          ))}
-        </div>
-        <div class="row mt-6">
-          <a class="btn btn-primary" href="/scan">{enWhy.ctaScan}</a>
-          <a class="btn" href="/why">{enWhy.ctaWhy}</a>
-        </div>
-      </section>
+    {rootGuideParts !== null ? (
+      <>
+        <Fragment set:html={rootGuideParts[0]} />
+        <WhyCards title="Benefits of Rooting" items={whyBenefits} guideId={guide.id} />
+        <Fragment set:html={rootGuideParts[1]} />
+        <Fragment set:html={rootGuideParts[2]} />
+        <WhyCards title="More Benefits of Rooting" items={whyMore} guideId={guide.id} />
+        <Fragment set:html={rootGuideParts[3]} />
+      </>
+    ) : (
+      <Content />
     )}
+
+    {/* End-of-body CTA panel (owner order 2026-12-31): the styled free-scan
+        panel right after the article — catches readers who finish the body
+        (the top CTA covers the fold). Phone → the app download (the web
+        scanner needs a desktop browser). */}
+    <aside class="panel mb-6" aria-label="Run the free scan">
+      <h2 class="mt-0 mb-2">Ready? Run The Free Scan</h2>
+      <p class="muted mb-4">
+        It reads your exact device — model, firmware, bootloader state, root status — and tells you which path applies to you. Free, read-only, in your browser.
+      </p>
+      <div class="row">
+        <a
+          class="btn btn-primary [@media(hover:none)_and_(pointer:coarse)]:hidden"
+          href="/scan"
+          data-rma-event="guide_scan_cta"
+          data-rma-event-detail={guide.id}>{enWhy.ctaScan}</a
+        >
+        <a
+          class="btn btn-primary hidden [@media(hover:none)_and_(pointer:coarse)]:block"
+          href="/downloads"
+          data-rma-event="guide_app_cta"
+          data-rma-event-detail={guide.id}>Download the app</a
+        >
+        <a class="btn [@media(hover:none)_and_(pointer:coarse)]:hidden" href="/downloads">Download the app</a>
+      </div>
+    </aside>
 
     {/* The payoff frame on procedure guides — pairs with the RootzUpsell
         close (admin handoff §3: success-state "rooted" graphic). */}
