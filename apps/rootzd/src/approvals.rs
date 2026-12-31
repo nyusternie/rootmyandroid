@@ -184,7 +184,7 @@ fn post_notice() {
     // Idle = a BASIC notice (owner order 2026-12-31): no verbiage when
     // there is no activity — the same-tag re-post still clears the queue
     // text after a decision.
-    let mut text = String::from("Rootz Daemon is waiting...");
+    let mut text = String::from("Rootz Daemon is idle...");
     {
         let p = pending().lock().unwrap();
         if !p.is_empty() {

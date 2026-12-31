@@ -1,7 +1,7 @@
 # apps/rootzd/Cargo.toml — Rootz daemon crate (scaffold; daemon team owns v1).
 [package]
 name = "rootzd"
-version = "27.1.3" # date-format: YY.M.D — bumped at each release; idle notice "Rootz Daemon is waiting..." (matches module.prop v27.1.3/16)
+version = "27.1.4" # date-format: YY.M.D — bumped at each release; idle notice "Rootz Daemon is idle..." (matches module.prop v27.1.4/17)
 edition = "2021"
 
 # v26.11.9 (owner ruling 2026-11-10): std-only is NO LONGER required — the
