@@ -62,6 +62,27 @@ handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
 - `apps/android/tailwind.config.js`: `./badges.ts` added to `content`
   (the tint classes live there).
 
+## §1-bis — THE OWNER FOLLOW-UP (same session)
+
+1. **The Follow badge is pinned into the TOP5 badges** (owner order
+   2026-12-31: the gated Follow card's lock note / share button /
+   handle input / Verify live in the top five). Both surfaces' pure
+   modules gained `orderBadges` — `mergeBadges` returns the catalog
+   order with `follow` moved to index 4 when the wire carries it later
+   (already in the top five → order stands; absent → no-op). Tests pin
+   it on both surfaces.
+2. **The mobile Rewards screen is now the SAME SCREEN as the web
+   /rewards page** (owner order: the referral rewards tracking on the
+   same screen on both platforms): `RewardsScreen.tsx` gained the
+   referral summary (invite code + rewards earned off
+   `GET /v1/accounts/{n}` via `parseReferralFields`, Share button), the
+   per-friend history off `GET /v1/referrals/{n}` (the new pure
+   `parseReferralHistory` in `apps.ts` — masked rows only, the web's
+   exact milestone null semantics, unknown keys verbatim, non-200 →
+   the honest pending line), and the "How it works" panel. 15 new i18n
+   keys ×7 (same copy as the web dicts). The web /rewards page already
+   carried these sections (summary → badges → history → how).
+
 ## §2 — GATES (receipts)
 
 - **Web (apecsdev VM, runner checkout 51073b4 + the changed files,

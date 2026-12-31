@@ -1081,4 +1081,21 @@ export const en = {
   badges_follow_err_invalid: 'Enter a valid X handle.',
   badges_follow_err_generic: 'Verification failed. Try again.',
   badges_follow_coming_soon: 'Coming soon — X verification is not enabled yet.',
+  // ── The Rewards screen — the referral tracking (the web /rewards
+  //    twin: same sections, same copy; owner order 2026-12-31) ──
+  rewards_history_title: 'Your referrals',
+  rewards_history_note: 'Friends who linked your invite code — and the milestones that credited rewards.',
+  rewards_history_pending: 'Per-friend tracking is on its way — your total above is live.',
+  rewards_history_empty: 'No referrals yet — share your invite link.',
+  rewards_history_bound: 'linked',
+  rewards_history_credit_pending: 'credit pending',
+  rewards_m_scan: 'First scan',
+  rewards_m_monthly: 'Monthly plan',
+  rewards_m_guardian_pro: 'Guardian Pro plan',
+  rewards_m_rootz_pro: 'Rootz Pro plan',
+  rewards_m_rootz_lite: 'Rootz Lite plan',
+  rewards_how_title: 'How it works',
+  rewards_how_1: 'Share your invite link — a friend links your code to their account. One invite per account, lifetime.',
+  rewards_how_2: 'As their milestones complete (first scan, plan upgrades), referral rewards credit BOTH accounts.',
+  rewards_how_3: 'Rewards land in your GURU energy — the same energy that powers the Resident Gurus.',
 };

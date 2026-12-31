@@ -1016,4 +1016,21 @@ export const ko: typeof en = {
   badges_follow_err_invalid: '올바른 X 핸들을 입력하세요.',
   badges_follow_err_generic: '확인에 실패했습니다. 다시 시도하세요.',
   badges_follow_coming_soon: '곧 제공 — X 확인이 아직 활성화되지 않았습니다.',
+  // ── 보상 화면 — 추천 추적 (웹 /rewards의 쌍둥이: 같은 섹션, 같은 문구;
+  //    2026-12-31) ──
+  rewards_history_title: '내 추천',
+  rewards_history_note: '내 초대 코드를 연결한 친구들 — 그리고 보상이 쌓인 마일스톤.',
+  rewards_history_pending: '친구별 추적이 곧 제공됩니다 — 위의 총액은 실시간입니다.',
+  rewards_history_empty: '아직 추천이 없습니다 — 초대 링크를 공유해 보세요.',
+  rewards_history_bound: '연결일',
+  rewards_history_credit_pending: '지급 대기 중',
+  rewards_m_scan: '첫 검사',
+  rewards_m_monthly: '월간 플랜',
+  rewards_m_guardian_pro: 'Guardian Pro 플랜',
+  rewards_m_rootz_pro: 'Rootz Pro 플랜',
+  rewards_m_rootz_lite: 'Rootz Lite 플랜',
+  rewards_how_title: '작동 방식',
+  rewards_how_1: '초대 링크를 공유하세요 — 친구가 자신의 계정에 내 코드를 연결합니다. 계정당 평생 한 번만 연결할 수 있습니다.',
+  rewards_how_2: '친구의 마일스톤이 완료되면(첫 검사, 플랜 업그레이드) 추천 보상이 두 계정 모두에 쌓입니다.',
+  rewards_how_3: '보상은 GURU 에너지에 들어갑니다 — 상주 구루를 사용하는 바로 그 에너지입니다.',
 };

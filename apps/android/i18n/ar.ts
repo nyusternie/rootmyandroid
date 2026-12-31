@@ -1063,4 +1063,21 @@ export const ar: typeof en = {
   badges_follow_err_invalid: 'أدخل اسم مستخدم صالحًا في X.',
   badges_follow_err_generic: 'فشل التحقق. حاول مجددًا.',
   badges_follow_coming_soon: 'قريبًا — التحقق عبر X غير مفعَّل بعد.',
+  // ── شاشة المكافآت — تتبّع الإحالات (توأم صفحة الويب /rewards: الأقسام
+  //    نفسها والنص نفسه؛ 2026-12-31) ──
+  rewards_history_title: 'إحالاتك',
+  rewards_history_note: 'الأصدقاء الذين ربطوا رمز دعوتك — والإنجازات التي أضافت المكافآت.',
+  rewards_history_pending: 'التتبع لكل صديق في الطريق — الإجمالي أعلاه مباشر ومحدَّث.',
+  rewards_history_empty: 'لا إحالات بعد — شارك رابط الدعوة.',
+  rewards_history_bound: 'ربط',
+  rewards_history_credit_pending: 'الإضافة قيد الانتظار',
+  rewards_m_scan: 'أول فحص',
+  rewards_m_monthly: 'الخطة الشهرية',
+  rewards_m_guardian_pro: 'خطة Guardian Pro',
+  rewards_m_rootz_pro: 'خطة Rootz Pro',
+  rewards_m_rootz_lite: 'خطة Rootz Lite',
+  rewards_how_title: 'كيف يعمل',
+  rewards_how_1: 'شارك رابط الدعوة — يربط صديقك الرمز بحسابه. دعوة واحدة لكل حساب، مدى الحياة.',
+  rewards_how_2: 'عند اكتمال إنجازاته (أول فحص، ترقيات الخطة) تُضاف مكافآت الإحالة إلى الحسابَين معًا.',
+  rewards_how_3: 'تصل المكافآت إلى طاقتك من GURU — وهي الطاقة نفسها التي تشغِّل المعلمين المقيمين.',
 };

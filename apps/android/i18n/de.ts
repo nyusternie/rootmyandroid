@@ -1052,4 +1052,21 @@ export const de: typeof en = {
   badges_follow_err_invalid: 'Gib einen gültigen X-Namen ein.',
   badges_follow_err_generic: 'Prüfung fehlgeschlagen. Versuche es erneut.',
   badges_follow_coming_soon: 'Demnächst — die X-Prüfung ist noch nicht aktiviert.',
+  // ── Der Prämien-Bildschirm — die Empfehlungs-Übersicht (der Zwilling
+  //    der Web-Seite /rewards: gleiche Abschnitte, gleicher Text; 2026-12-31) ──
+  rewards_history_title: 'Deine Empfehlungen',
+  rewards_history_note: 'Freunde, die deinen Einladungscode verknüpft haben — und die Meilensteine, die Prämien gutgeschrieben haben.',
+  rewards_history_pending: 'Die Verfolgung je Freund ist auf dem Weg — dein Gesamtbetrag oben ist live.',
+  rewards_history_empty: 'Noch keine Empfehlungen — teile deinen Einladungslink.',
+  rewards_history_bound: 'verknüpft',
+  rewards_history_credit_pending: 'Gutschrift ausstehend',
+  rewards_m_scan: 'Erster Scan',
+  rewards_m_monthly: 'Monatlicher Plan',
+  rewards_m_guardian_pro: 'Guardian Pro Plan',
+  rewards_m_rootz_pro: 'Rootz Pro Plan',
+  rewards_m_rootz_lite: 'Rootz Lite Plan',
+  rewards_how_title: 'So funktioniert es',
+  rewards_how_1: 'Teile deinen Einladungslink — eine Freundin oder ein Freund verknüpft deinen Code mit dem eigenen Konto. Eine Einladung pro Konto, lebenslang.',
+  rewards_how_2: 'Wenn deren Meilensteine erreicht werden (erster Scan, Plan-Upgrades), werden Empfehlungsprämien BEIDEN Konten gutgeschrieben.',
+  rewards_how_3: 'Prämien landen in deiner GURU-Energie — derselben Energie, die die hauseigenen Gurus antreibt.',
 };

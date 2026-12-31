@@ -117,12 +117,27 @@ export function parseBadges(body: unknown): BadgeWire | null {
  *  clamp to [0, maxStars]; unlocked is the server flag OR MAX stars. */
 export function mergeBadges(wire: BadgeWire): BadgeView[] {
   const byId = new Map(wire.progress.map((p) => [p.badgeId, p]));
-  return wire.catalog.map((c) => {
-    const p = byId.get(c.id);
-    const stars = Math.min(c.maxStars, Math.max(0, p?.stars ?? 0));
-    const unlocked = p?.unlocked === true || stars >= c.maxStars;
-    return { ...c, stars, unlocked, unlockTs: p?.unlockTs ?? null };
-  });
+  return orderBadges(
+    wire.catalog.map((c) => {
+      const p = byId.get(c.id);
+      const stars = Math.min(c.maxStars, Math.max(0, p?.stars ?? 0));
+      const unlocked = p?.unlocked === true || stars >= c.maxStars;
+      return { ...c, stars, unlocked, unlockTs: p?.unlockTs ?? null };
+    }),
+  );
+}
+
+/** The grid order: the catalog order with The Follow pinned into the
+ *  TOP5 badges (owner order 2026-12-31 — the gated Follow card lives at
+ *  index 4; when the wire already carries it in the top five the
+ *  catalog order stands). */
+export function orderBadges(views: BadgeView[]): BadgeView[] {
+  const idx = views.findIndex((b) => b.id === 'follow');
+  if (idx < 5) return views;
+  const out = [...views];
+  const [follow] = out.splice(idx, 1);
+  out.splice(4, 0, follow);
+  return out;
 }
 
 /** The next objective for a badge (the ladder step after the earned

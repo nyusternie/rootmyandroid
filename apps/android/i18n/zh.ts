@@ -1017,4 +1017,21 @@ export const zh: typeof en = {
   badges_follow_err_invalid: '请输入有效的 X 用户名。',
   badges_follow_err_generic: '验证失败。请重试。',
   badges_follow_coming_soon: '即将推出——X 验证尚未启用。',
+  // ── 奖励屏幕——推荐跟踪（网页 /rewards 的孪生版：相同版块、相同文案；
+  //    2026-12-31）──
+  rewards_history_title: '你的推荐',
+  rewards_history_note: '绑定了你邀请码的好友——以及为他们计入奖励的里程碑。',
+  rewards_history_pending: '按好友跟踪即将上线——上方的累计奖励是实时数据。',
+  rewards_history_empty: '还没有推荐记录——把你的邀请链接分享出去吧。',
+  rewards_history_bound: '绑定于',
+  rewards_history_credit_pending: '积分待发放',
+  rewards_m_scan: '首次扫描',
+  rewards_m_monthly: '月度套餐',
+  rewards_m_guardian_pro: 'Guardian Pro 套餐',
+  rewards_m_rootz_pro: 'Rootz Pro 套餐',
+  rewards_m_rootz_lite: 'Rootz Lite 套餐',
+  rewards_how_title: '运作方式',
+  rewards_how_1: '分享你的邀请链接——好友将其绑定到自己的账号。每个账号终身限绑一次。',
+  rewards_how_2: '他们的里程碑完成时（首次扫描、套餐升级），推荐奖励同时计入双方的账号。',
+  rewards_how_3: '奖励计入你的 GURU 能量——即驱动常驻导师的同一能量。',
 };

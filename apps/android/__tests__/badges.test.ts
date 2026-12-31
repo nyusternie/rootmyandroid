@@ -15,6 +15,7 @@ import {
   mergeCelebrated,
   newlyUnlocked,
   nextObjective,
+  orderBadges,
   parseBadges,
   parseCelebrated,
 } from '../badges';
@@ -123,6 +124,32 @@ describe('mergeBadges + nextObjective', () => {
   });
 });
 
+describe('orderBadges (The Follow pinned into the TOP5 — owner order 2026-12-31)', () => {
+  const ids = [
+    'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
+    'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
+    'patron', 'under_hood', 'follow',
+  ];
+  const views = mergeBadges({
+    catalog: ids.map((id) => ({ id, name: id, maxStars: 1, ladder: ['x'] })),
+    progress: [],
+  });
+
+  it('moves The Follow to the 5th slot when the catalog carries it later', () => {
+    expect(views.findIndex((b) => b.id === 'follow')).toBe(4);
+    expect(views.map((b) => b.id)).toEqual([
+      'scanner', 'first_steps', 'rooted', 'scholar', 'follow', 'guru_student',
+      'hands_free', 'backup_believer', 'bridge', 'evangelist', 'collector',
+      'path_finder', 'patron', 'under_hood',
+    ]);
+  });
+
+  it('is a no-op when The Follow is absent', () => {
+    const noFollow = views.filter((b) => b.id !== 'follow');
+    expect(orderBadges(noFollow).map((b) => b.id)).toEqual(noFollow.map((b) => b.id));
+  });
+});
+
 describe('newlyUnlocked + the celebration list', () => {
   const unlockedViews = mergeBadges(
     parseBadges({
@@ -197,6 +224,11 @@ describe('the Rewards screen i18n keys', () => {
       'badges_follow_verify', 'badges_follow_verified', 'badges_follow_err_no_post',
       'badges_follow_err_not_following', 'badges_follow_err_invalid',
       'badges_follow_err_generic', 'badges_follow_coming_soon',
+      'rewards_history_title', 'rewards_history_note', 'rewards_history_pending',
+      'rewards_history_empty', 'rewards_history_bound', 'rewards_history_credit_pending',
+      'rewards_m_scan', 'rewards_m_monthly', 'rewards_m_guardian_pro',
+      'rewards_m_rootz_pro', 'rewards_m_rootz_lite', 'rewards_how_title',
+      'rewards_how_1', 'rewards_how_2', 'rewards_how_3',
     ];
     for (const k of keys) {
       expect(typeof en[k as keyof typeof en]).toBe('string');

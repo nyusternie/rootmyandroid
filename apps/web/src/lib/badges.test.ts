@@ -8,6 +8,7 @@ import {
   mergeBadges,
   newlyUnlocked,
   nextObjective,
+  orderBadges,
   parseBadges,
 } from './badges'
 
@@ -113,6 +114,32 @@ describe('mergeBadges + nextObjective', () => {
     expect(nextObjective(views[0])).toBe('2nd device')
     expect(nextObjective({ ...views[0], stars: 5, unlocked: true })).toBeNull()
     expect(nextObjective({ ...views[0], ladder: [], stars: 0 })).toBeNull()
+  })
+})
+
+describe('orderBadges (The Follow pinned into the TOP5 — owner order 2026-12-31)', () => {
+  const ids = [
+    'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
+    'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
+    'patron', 'under_hood', 'follow',
+  ]
+  const views = mergeBadges({
+    catalog: ids.map((id) => ({ id, name: id, maxStars: 1, ladder: ['x'] })),
+    progress: [],
+  })
+
+  it('moves The Follow to the 5th slot when the catalog carries it later', () => {
+    expect(views.findIndex((b) => b.id === 'follow')).toBe(4)
+    expect(views.map((b) => b.id)).toEqual([
+      'scanner', 'first_steps', 'rooted', 'scholar', 'follow', 'guru_student',
+      'hands_free', 'backup_believer', 'bridge', 'evangelist', 'collector',
+      'path_finder', 'patron', 'under_hood',
+    ])
+  })
+
+  it('is a no-op when The Follow is absent', () => {
+    const noFollow = views.filter((b) => b.id !== 'follow')
+    expect(orderBadges(noFollow).map((b) => b.id)).toEqual(noFollow.map((b) => b.id))
   })
 })
 

@@ -42,6 +42,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
   AuditModule,
+  GhostButton,
+  Panel,
+  Row,
   useM3,
 } from '../shared';
 import {
@@ -53,6 +56,12 @@ import {
   parseCelebrated,
   type BadgeView,
 } from '../badges';
+import {
+  formatGuruBalance,
+  parseReferralFields,
+  parseReferralHistory,
+  type ReferralHistoryRow,
+} from '../apps';
 import { t } from '../i18n';
 import patternDark from '../assets/pattern-dark.png';
 import patternLight from '../assets/pattern-light.png';
@@ -62,6 +71,25 @@ import patternLight from '../assets/pattern-light.png';
 export const PREF_BADGES_CELEBRATED = 'badges_celebrated';
 
 const TOAST_MS = 2500;
+
+/** The r.79 milestone slate's localized labels (the web /rewards map's
+ *  twin); unknown keys render VERBATIM — honest, never guessed. */
+function milestoneLabel(key: string): string {
+  switch (key) {
+    case 'scan':
+      return t('rewards_m_scan');
+    case 'monthly':
+      return t('rewards_m_monthly');
+    case 'guardian_pro':
+      return t('rewards_m_guardian_pro');
+    case 'rootz_pro':
+      return t('rewards_m_rootz_pro');
+    case 'rootz_lite':
+      return t('rewards_m_rootz_lite');
+    default:
+      return key;
+  }
+}
 
 const styles = StyleSheet.create({
   /** The greyed art state (the programmatic twin of the web's grayscale
@@ -168,6 +196,13 @@ export function RewardsScreen({
   const [followBusy, setFollowBusy] = useState(false);
   const [handle, setHandle] = useState('');
   const [followOutcome, setFollowOutcome] = useState<{ text: string; tone: 'ok' | 'err' } | null>(null);
+  // The referral tracking (the web /rewards page's own sections — owner
+  // order 2026-12-31: the SAME SCREEN on web and mobile): the invite
+  // summary off the account wire + the per-friend history off
+  // GET /v1/referrals/{n} (the honest pending line while it 404s).
+  const [invite, setInvite] = useState<{ code: string; earned: string } | null>(null);
+  const [history, setHistory] = useState<ReferralHistoryRow[] | null>(null);
+  const [historyState, setHistoryState] = useState<'loading' | 'pending' | 'empty' | 'rows'>('loading');
 
   const celebratedRef = useRef<string[]>([]);
   const busyRef = useRef(false);
@@ -227,6 +262,34 @@ export function RewardsScreen({
       });
   }, [accountNumber, celebrate]);
 
+  const loadReferral = useCallback(() => {
+    if (!/^\d{16}$/.test(accountNumber)) return;
+    fetch(`${API_BASE}/accounts/${accountNumber}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        const fields = parseReferralFields(body);
+        if (fields !== null) setInvite(fields);
+      })
+      .catch(() => {
+        // offline: the invite card stays hidden (the Account modal's own
+        // InvitePanel posture — never a placeholder code)
+      });
+    fetch(`${API_BASE}/referrals/${accountNumber}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        const rows = parseReferralHistory(body);
+        if (rows === null) {
+          // 404 while the route is not live yet (or any non-200): the
+          // honest pending line — never mock rows.
+          setHistoryState('pending');
+          return;
+        }
+        setHistory(rows);
+        setHistoryState(rows.length === 0 ? 'empty' : 'rows');
+      })
+      .catch(() => setHistoryState('pending'));
+  }, [accountNumber]);
+
   // Load on open; the foreground AppState refetch heals a failed one-shot
   // (the account-chip / GURU History pattern).
   useEffect(() => {
@@ -239,11 +302,17 @@ export function RewardsScreen({
         // prefs unavailable — the celebration list stays empty (the
         // toast simply re-fires next visit; nothing else depends on it).
       }
-      if (alive) load();
+      if (alive) {
+        load();
+        loadReferral();
+      }
     })();
     onBeacon('badge_view');
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') load();
+      if (s === 'active') {
+        load();
+        loadReferral();
+      }
     });
     return () => {
       alive = false;
@@ -254,9 +323,10 @@ export function RewardsScreen({
   }, [accountNumber]);
 
   const shareReferral = () => {
-    if (referralCode === null) return;
-    const link = `https://rootmyandroid.com/r/${referralCode}`;
-    Share.share({ message: t('invite_share_msg', { code: referralCode, link }) }).catch(() => {});
+    const code = invite?.code ?? referralCode;
+    if (code === null) return;
+    const link = `https://rootmyandroid.com/r/${code}`;
+    Share.share({ message: t('invite_share_msg', { code, link }) }).catch(() => {});
   };
 
   const verifyFollow = async () => {
@@ -382,6 +452,24 @@ export function RewardsScreen({
         </View>
       </View>
       <ScrollView className="flex-1" contentContainerStyle={styles.scroll}>
+        {/* The referral tracking — the web /rewards page's own sections
+            (owner order 2026-12-31: the SAME SCREEN on web and mobile):
+            the invite summary, the per-friend history, how it works. */}
+        {invite !== null ? (
+          <Panel title={t('invite_panel')}>
+            <Row label={t('invite_code')} value={invite.code} />
+            <Row
+              label={t('invite_earned')}
+              value={t('invite_earned_units', { earned: invite.earned })}
+            />
+            <View className="mt-2">
+              <GhostButton label={t('invite_share')} onPress={shareReferral} />
+            </View>
+          </Panel>
+        ) : null}
+        <Text className="mb-2 font-display text-titleSmall uppercase text-consoleInk">
+          {t('badges_row_label')}
+        </Text>
         <Text className="mb-4 text-bodyMedium text-pBody">{t('badges_intro')}</Text>
         {failed && badges === null ? (
           <>
@@ -419,6 +507,55 @@ export function RewardsScreen({
             })}
           </View>
         )}
+        <Panel title={t('rewards_history_title')}>
+          <Text className="mb-2 text-bodySmall text-consoleDim">{t('rewards_history_note')}</Text>
+          {historyState === 'rows' && history !== null ? (
+            history.map((row, i) => (
+              <View key={i} className="mt-2 border border-consoleLine bg-consoleInset p-2">
+                <Text className="text-bodySmall text-consoleDim">
+                  {row.maskedAccount} · {t('rewards_history_bound')} {row.boundAt}
+                </Text>
+                {row.milestones.length === 0 ? (
+                  <Text className="mt-1 text-bodySmall text-consoleDim">—</Text>
+                ) : (
+                  row.milestones.map((m, j) => {
+                    const label = milestoneLabel(m.key);
+                    if (m.at === null) {
+                      return (
+                        <Text key={j} className="mt-1 text-bodySmall text-consoleDim">
+                          {label} — —
+                        </Text>
+                      );
+                    }
+                    if (m.creditedMicro === null) {
+                      return (
+                        <Text key={j} className="mt-1 text-bodySmall text-consoleDim">
+                          ✓ {label} — {t('rewards_history_credit_pending')} ({m.at})
+                        </Text>
+                      );
+                    }
+                    return (
+                      <Text key={j} className="mt-1 text-bodySmall text-consoleBody">
+                        ✓ {label} — {formatGuruBalance(m.creditedMicro)} GURU ({m.at})
+                      </Text>
+                    );
+                  })
+                )}
+              </View>
+            ))
+          ) : historyState === 'empty' ? (
+            <Text className="text-bodyMedium text-consoleDim">{t('rewards_history_empty')}</Text>
+          ) : historyState === 'pending' ? (
+            <Text className="text-bodyMedium text-consoleDim">{t('rewards_history_pending')}</Text>
+          ) : (
+            <Text className="text-bodyMedium text-consoleDim">…</Text>
+          )}
+        </Panel>
+        <Panel title={t('rewards_how_title')}>
+          <Text className="text-bodySmall text-consoleDim">• {t('rewards_how_1')}</Text>
+          <Text className="mt-1 text-bodySmall text-consoleDim">• {t('rewards_how_2')}</Text>
+          <Text className="mt-1 text-bodySmall text-consoleDim">• {t('rewards_how_3')}</Text>
+        </Panel>
       </ScrollView>
       {toast !== null ? (
         <View className="rounded-full border border-cyberYellow bg-consoleInset px-4 py-2" style={styles.toast}>

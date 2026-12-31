@@ -1060,4 +1060,21 @@ export const es: typeof en = {
   badges_follow_err_invalid: 'Escribe un usuario de X válido.',
   badges_follow_err_generic: 'La verificación falló. Inténtalo de nuevo.',
   badges_follow_coming_soon: 'Próximamente — la verificación en X aún no está activada.',
+  // ── La pantalla de Recompensas — el seguimiento de referidos (el gemelo
+  //    de /rewards en la web: mismas secciones, mismo texto; 2026-12-31) ──
+  rewards_history_title: 'Tus referidos',
+  rewards_history_note: 'Amigos que vincularon tu código de invitación — y los hitos que abonaron recompensas.',
+  rewards_history_pending: 'El seguimiento por amigo está en camino — el total de arriba es real y está al día.',
+  rewards_history_empty: 'Aún no hay referidos — comparte tu enlace de invitación.',
+  rewards_history_bound: 'vinculado',
+  rewards_history_credit_pending: 'abono pendiente',
+  rewards_m_scan: 'Primer análisis',
+  rewards_m_monthly: 'Plan mensual',
+  rewards_m_guardian_pro: 'Plan Guardian Pro',
+  rewards_m_rootz_pro: 'Plan Rootz Pro',
+  rewards_m_rootz_lite: 'Plan Rootz Lite',
+  rewards_how_title: 'Cómo funciona',
+  rewards_how_1: 'Comparte tu enlace de invitación — un amigo vincula tu código a su cuenta. Una invitación por cuenta, para siempre.',
+  rewards_how_2: 'Cuando sus hitos se completan (primer análisis, mejoras de plan), las recompensas se abonan a AMBAS cuentas.',
+  rewards_how_3: 'Las recompensas llegan a tu energía de GURU — la misma que usan los Gurus residentes.',
 };
