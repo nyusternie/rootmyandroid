@@ -1,33 +1,36 @@
 Todo Android merece una capa: aprende a liberar todo su poder.
 
-La mayoría de las apps "comprobadoras de root" adivinan. Esta te muestra las pruebas, te enseña qué significan y enlaza las guías que te llevan el resto del camino.
+La mayoría de las apps "comprobadoras de root" adivinan. Esta te muestra las pruebas, te enseña qué significan y enlaza las guías para seguir.
 
-Root My Android lee el estado real de tu dispositivo (bootloader, verificación, datos de root) directamente del sistema, califica lo que encuentra y muestra las propiedades en bruto tras cada línea. No se envía nada a ningún sitio salvo que elijas sincronizar. El escaneo es gratuito y no necesita cuenta.
+Lee el estado real de tu dispositivo directamente del sistema, califica lo que encuentra y muestra las propiedades en bruto tras cada línea. Gratis, sin cuenta.
 
 QUÉ HACE
 
 ■ Escaneo del dispositivo
-Con un toque recoge las propiedades reales de tu dispositivo (huella de compilación, estado del bootloader y de la verificación, modo de SELinux y más) y los datos de root que importan: dónde existe <b>su</b> y qué paquetes de gestión de root hay instalados. El motor de reglas califica lo que encuentra (bootloader, presencia de root, integridad) y muestra las pruebas en bruto de cada línea. Lo que tu dispositivo no informa se muestra como "desconocido": la app nunca adivina. Todas las propiedades leídas se pueden explorar en una lista con buscador.
+Con un toque recoge las propiedades reales de tu dispositivo (huella de compilación, bootloader, verificación, SELinux y más) y los datos de root: dónde existe <b>su</b> y qué paquetes de gestión de root hay instalados. El motor de reglas califica el bootloader, la presencia de root y la integridad, y muestra las pruebas en bruto. Lo que tu dispositivo no informa se muestra como "desconocido": la app nunca adivina. Todas se pueden explorar en una lista con buscador.
 
 ■ Auditoría de copias de seguridad
-Una segunda auditoría, también de solo lectura, comprueba en el sistema si cada app instalada permite incluir sus datos en la copia automática de Android y resume cuánto de tu conjunto de copias participa realmente, con las apps excluidas a la vista. Que la nube omita en silencio tu mensajería o tu autenticador es la clásica sorpresa de pérdida de datos; así lo ves a tiempo.
+Una segunda auditoría de solo lectura comprueba en el sistema si cada app permite incluir sus datos en la copia automática de Android y muestra cuánto de tu conjunto participa, con las apps excluidas. Que la nube omita en silencio tu mensajería o tu autenticador es la clásica sorpresa de pérdida de datos; así lo ves a tiempo.
 
 ■ Copias de seguridad cifradas
-Guarda una instantánea en tu cuenta, cifrada antes en el dispositivo con una clave AES-256-GCM que vive en el Android Keystore y nunca sale de él. El servidor solo recibe datos cifrados. Si pierdes la clave, la copia se pierde: no podemos leerla ni recuperarla.
+Guarda una instantánea en tu cuenta, cifrada en el dispositivo con una clave AES-256-GCM que vive en el Android Keystore y nunca sale de él: el servidor solo recibe datos cifrados. Si pierdes la clave, la copia se pierde: no podemos leerla ni recuperarla.
+
+■ Control del dispositivo
+Un centro completo más allá del escaneo: todas las apps instaladas con sus tamaños reales (root); control de red por app (firewall que sobrevive a los reinicios con root, o VPN local sin root); análisis de rastreadores contra la base pública de Exodus Privacy; limpieza de caché; datos residuales de apps desinstaladas; automatización de privacidad según el bloqueo (radios apagadas al bloquear, encendidas al desbloquear); explorador de componentes y de archivos, de solo lectura (con root, datos completos).
 
 ■ Vinculación de dispositivos por QR
-Escanea un código de vinculación con la cámara; se guarda en este teléfono y aparece en Dispositivos, donde puedes eliminarlo. La decodificación es local, con la biblioteca ZXing (licencia Apache): la imagen de la cámara nunca sale del dispositivo.
+Escanea un código de vinculación con la cámara; se guarda en este teléfono, aparece en Dispositivos y puedes quitarlo cuando quieras. Se decodifica en local con ZXing (licencia Apache): la imagen de la cámara nunca sale del dispositivo.
 
 ■ Herramientas
-Consultas rápidas sin terminal: nivel, temperatura y estado de la batería; almacenamiento real usado, libre y total; y enlaces directos a las guías de rooteo, bootloader y logcat.
+Consultas rápidas sin terminal: batería, almacenamiento y enlaces directos a las guías de rooteo, bootloader y logcat.
 
 ■ Tu cuenta, tus reglas
-Las cuentas son un número y nada más: sin correo, sin nombre, sin identidad de seguimiento. Crea una en rootmyandroid.com e introduce su número de 16 dígitos para sincronizar un informe o guardar una copia. Todo lo demás funciona sin conexión.
+Las cuentas son un número y nada más: sin correo, sin nombre, sin identidad de seguimiento. Crea una en la app para sincronizar una auditoría o guardar una copia. Todo lo demás funciona sin conexión.
 
 DISEÑADA PARA LA SEGURIDAD
 
-El escáner es estrictamente de solo lectura: nunca flashea, nunca escribe, nunca pide root para sí mismo (la comprobación de <b>su</b> es una búsqueda en PATH, no una ejecución) y nunca toca los datos de otras apps. No hay publicidad ni SDK de seguimiento. Los informes de fallos y las estadísticas anónimas son estrictamente opcionales y están DESACTIVADOS por defecto: no se recopila ni envía nada hasta que los actives (tras un fallo o en los ajustes de Diagnóstico), nunca incluyen números de cuenta, identificadores del dispositivo ni datos personales, y puedes desactivarlos cuando quieras. El único destino de red es rootmyandroid.com, y solo al pulsar sincronizar o copiar, o, con la telemetría activada, para los informes anónimos.
+El escáner es estrictamente de solo lectura: nunca flashea, nunca escribe, nunca pide root para sí mismo (la comprobación de <b>su</b> es una búsqueda en PATH, no una ejecución) y nunca toca los datos de otras apps. No hay publicidad ni SDK de seguimiento. Los informes de fallos y las estadísticas anónimas son opcionales y están DESACTIVADOS por defecto, nunca incluyen números de cuenta, identificadores del dispositivo ni datos personales, y se pueden desactivar cuando quieras. El único destino de red es rootmyandroid.com, y solo al pulsar sincronizar o copiar o, con la telemetría activada, para los informes anónimos.
 
-Gratuita y de código abierto (MIT). Todas las compilaciones son la misma app: crea una cuenta en la app y tu saldo real de GURU y el tiempo de tus planes se muestran ahí. Las compras se hacen en la web (https://rootmyandroid.com/account): sin pagos en la app, sin pagos por la tienda, sin tarjeta guardada.
+Gratuita y de código abierto (MIT). Todas las compilaciones son la misma app: crea una cuenta y ahí verás tu saldo real de GURU y el tiempo de tus planes. Las compras se hacen en la web (https://rootmyandroid.com/account): sin pagos en la app, sin pagos por la tienda, sin tarjeta guardada.
 
-Antifunción (NonFreeNet): la app se comunica con https://rootmyandroid.com/v1 para servicios opcionales en la nube: sincronización de cuenta y almacenamiento de copias. Esos servicios NO SON software libre (FOSS) ni pueden autoalojarse desde la app; el escaneo, la auditoría, la vinculación y las herramientas funcionan sin ellos.
+Antifunción (NonFreeNet): la app se comunica con https://rootmyandroid.com/v1 para servicios opcionales en la nube: sincronización de cuenta y almacenamiento de copias. Esos servicios NO SON software libre (FOSS) ni se pueden autoalojar desde la app; el escaneo, la auditoría, la vinculación y las herramientas funcionan sin ellos.
