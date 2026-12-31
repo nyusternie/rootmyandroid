@@ -116,6 +116,7 @@ const PAGE = `
 <div id="chat-log"></div>
 <form id="chat-form"><textarea id="chat-input"></textarea>
   <button id="chat-send-btn">Send</button></form>
+<button id="chat-copy-btn">Copy Chat</button>
 <button id="chat-clear-btn">Clear</button>
 <p id="chat-status"></p>
 <button id="relay-test-btn">Test relay</button>
@@ -667,5 +668,25 @@ describe('harness page — model chat through the relay', () => {
     expect(localStorage.getItem(`rma.harness.chat.${DEVICE}`)).not.toBeNull()
     byId<HTMLButtonElement>('chat-clear-btn').click()
     expect(localStorage.getItem(`rma.harness.chat.${DEVICE}`)).toBeNull()
+  })
+
+  it('Copy Chat copies the role-prefixed transcript and toasts (E)', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    runRelayCommand.mockResolvedValueOnce({
+      ok: true, stdout: 'hi there', stderr: '', code: 0, name: null, tier: 'root', version: '27.1.3',
+    } as RelayResult)
+    byId<HTMLTextAreaElement>('chat-input').value = 'hello'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toBe('Reply received.')
+    })
+    const writeText = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    byId<HTMLButtonElement>('chat-copy-btn').click()
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('You: hello\n\nRootz Agent: hi there')
+    })
+    expect(document.querySelector('.toast')?.textContent).toBe('Chat copied.')
   })
 })

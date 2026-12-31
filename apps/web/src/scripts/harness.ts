@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatForm = el<HTMLFormElement>('chat-form')
   const chatInput = el<HTMLTextAreaElement>('chat-input')
   const chatSend = el<HTMLButtonElement>('chat-send-btn')
+  const chatCopy = el<HTMLButtonElement>('chat-copy-btn')
   const chatClear = el<HTMLButtonElement>('chat-clear-btn')
   const chatStatus = el<HTMLParagraphElement>('chat-status')
   const relayTestBtn = el<HTMLButtonElement>('relay-test-btn')
@@ -323,6 +324,36 @@ document.addEventListener('DOMContentLoaded', () => {
       chatHistory.push({ role: entry.role, content: entry.content })
       appendChat(entry.role, entry.content)
     }
+  }
+
+  // The toast (rewards.ts pattern): unmissable feedback after the copy
+  // click — one reused element, auto-dismiss after 2.5 s.
+  const TOAST_MS = 2500
+  let toastEl: HTMLElement | null = null
+  let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+  function showToast(text: string): void {
+    if (toastEl === null) {
+      toastEl = document.createElement('p')
+      toastEl.className = 'toast'
+      toastEl.setAttribute('role', 'status')
+      toastEl.setAttribute('aria-live', 'polite')
+      document.body.appendChild(toastEl)
+    }
+    toastEl.textContent = text
+    toastEl.classList.remove('toast-open')
+    const raf =
+      window.requestAnimationFrame?.bind(window) ??
+      ((cb: () => void) => setTimeout(cb, 16))
+    raf(() => toastEl?.classList.add('toast-open'))
+    if (toastTimer !== undefined) clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => toastEl?.classList.remove('toast-open'), TOAST_MS)
+  }
+
+  function chatTranscript(): string {
+    return chatHistory
+      .map((m) => `${m.role === 'user' ? 'You' : 'Rootz Agent'}: ${m.content}`)
+      .join('\n\n')
   }
 
   function resetChat(): void {
@@ -923,6 +954,22 @@ document.addEventListener('DOMContentLoaded', () => {
   chatForm.addEventListener('submit', (event) => {
     event.preventDefault()
     void sendChat()
+  })
+
+  chatCopy.addEventListener('click', () => {
+    const text = chatTranscript()
+    if (!text) {
+      showToast('Nothing to copy yet.')
+      return
+    }
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        showToast('Chat copied.')
+      })
+      .catch(() => {
+        showToast('Clipboard unavailable — select the chat text to copy.')
+      })
   })
 
   chatClear.addEventListener('click', resetChat)
