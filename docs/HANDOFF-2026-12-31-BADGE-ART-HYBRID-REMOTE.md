@@ -28,11 +28,12 @@ Base URL: `https://media.rootmyandroid.com/img/badges/`
 | --- | --- | --- | --- | --- |
 | `rooted` | `https://media.rootmyandroid.com/img/badges/rooted.png` | 363,683 | `7312120e26198707e0b8175f106a7d38` | 512×512 RGBA |
 | `scanner` | `https://media.rootmyandroid.com/img/badges/scanner.png` | 368,502 | `9d4046e4a8c0ecc7e41f1f4e53460dfb` | 512×512 RGBA |
+| `follow` | `https://media.rootmyandroid.com/img/badges/follow.png` | 346,664 | `b5428b3c608351604055772736ac547d` | 512×512 RGBA |
 | `missing` (fallback) | `https://media.rootmyandroid.com/img/badges/missing.png` | 130,402 | `31d1caa04eb5f370bb00553735a3ffdf` | 512×512 RGBA |
 
 Live checks: HTTP 200, `content-type: image/png`,
 `access-control-allow-origin: *`, `cache-control: public,
-max-age=31536000, immutable`. Manifest: count 198, bytes 74,170,902
+max-age=31536000, immutable`. Manifest: count 201, bytes 74,987,712
 (`rootmyandroid-media/public/manifest.json`).
 
 **Asset spec:** baked hybrid PNG, 512×512 RGBA, transparent corners;
@@ -42,10 +43,12 @@ squircle medallion (`rect x=6 y=6 w=500 h=500 rx=112`), dark tile
 One asset per badge; the greyed state is programmatic (never a second
 asset); no text, no stars, no baked locked/unlocked variants.
 
-**Only `rooted.png` + `scanner.png` exist today.** The remaining 12 ids
-(`first_steps`, `scholar`, `guru_student`, `hands_free`,
-`backup_believer`, `bridge`, `evangelist`, `collector`, `path_finder`,
-`patron`, `under_hood`, `follow`) land one at a time on the owner's
+**`rooted.png`, `scanner.png` + `follow.png` exist today** (The Follow
+landed 2026-12-31 after the mobile REWARDS update; media record
+`rootmyandroid-media/docs/HANDOFF-2026-12-31-BADGE-FOLLOW.md`). The
+remaining 11 ids (`first_steps`, `scholar`, `guru_student`,
+`hands_free`, `backup_believer`, `bridge`, `evangelist`, `collector`,
+`path_finder`, `patron`, `under_hood`) land one at a time on the owner's
 word, at the same URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`.
 Until a badge lands, its URL returns 404 → the fallback below. No client
 code change is needed when each badge lands.
@@ -86,7 +89,7 @@ code change is needed when each badge lands.
   — that URL is convenience only, never the fallback path.
 - **Fallback triggers:** any image load error (offline, timeout, non-200,
   unknown id, 404). One error → the local missing graphic for that
-  render; no retry loop. The 12 not-yet-published badges 404 today, so
+  render; no retry loop. The 11 not-yet-published badges 404 today, so
   they show the missing graphic until their art lands.
 - **Fixed slot:** the fallback renders at the same slot size as the real
   art → zero layout shift.
