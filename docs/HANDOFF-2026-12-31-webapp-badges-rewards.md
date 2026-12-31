@@ -233,3 +233,32 @@ After the cache clear + relaunch, opening REWARDS:
   bundled missing fallback was 16.09).
 - Tapping The Follow still opens the BadgeSheet with the gate; the app
   is left on the Rewards grid.
+
+## §7 — The bottom sheet shows the FULL-COLOR badge art, top-right (2026-12-31, ef6f9f0)
+
+**Owner order (verbatim):** "please show the FULL COLOR BADGE in the
+BOTTOM SHEET UI ... proably placed/aligned in the TOP-RIGHT".
+
+- **Android** (`BadgeSheet` in `apps/android/screens/RewardsScreen.tsx`):
+  the sheet header is now a `flex-row items-start gap-3` — the
+  name/stars/unlocked note in the left `flex-1` column, the 96px remote
+  `Image` (`badgeArtUrl(badge.id)`, bundled `badge-missing.png` fallback
+  once on error, **never** `styles.lockedArt`) at the TOP-RIGHT.
+- **Web** (`badgeSheetHtml` in `apps/web/src/scripts/rewards.ts`):
+  the title/pips/unlocked note sit in a `flex items-start
+  justify-between gap-3` row with the `<img class="badge-art">` (same
+  remote URL + `onerror` fallback, no locked class) at the right.
+- Tests: `rewards.test.ts` asserts the sheet `.badge-art` src
+  (`.../scanner.png`, `.../follow.png`), the flex-row head with the art
+  as its last child, and no `.badge-card-locked` ancestor in the sheet.
+- Gates: VM check 0 errors, build 1071 pages, 40 files / 496 tests;
+  android jest 12 suites / 272, gate-10 164/0, tsc only the pre-existing
+  `usb-host.ts(264,47)`, eslint 1 pre-existing error; build_only
+  `53027548165` @ `ef6f9f0` green; Pixel 5 APK sha256
+  `61e5927c4d0f9f7907bfee003b42a49d849b7b7df2055041a322507c44a34418`
+  (15,401,987 B) verified both hops → Success.
+- Pixel 5 live (0C151FDD400648): tapping The Rooted opened the sheet
+  with the full-color art at `[768,1556][1032,1820]` (264 px @ 2.75 =
+  96 dp) — crop MAD vs rooted.png full-color 4.91 (locked simulation
+  32.12); The Follow sheet art at `[768,1229][1032,1493]` — MAD vs
+  follow v2 5.17 (v1 48.6). Sheet closed → app left on the Rewards grid.
