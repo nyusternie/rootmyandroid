@@ -71,6 +71,25 @@ export const KERNELS: KernelRelease[] = [
       'The Pixel 3\u2019s kernel line ended with Android 12 — the 4.9 family, and upstream 4.9 went end-of-life in January 2023. Built from the bit-exact public source of the running firmware, KernelSU-Next integrated, the stock wlan vendor module loading unmodified (the vermagic-matched build).',
     live: true,
   },
+  {
+    device: 'Pixel 7',
+    codename: 'panther',
+    version: 'v26.12.31',
+    releaseUrl:
+      'https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-panther-v26.12.31',
+    repoUrl: 'https://github.com/nyusternie/rootmyandroid-kernels',
+    plainDocUrl:
+      'https://github.com/nyusternie/rootmyandroid-kernels/blob/main/docs/flashing-plain-english.md',
+    sha256: 'ab8d13bc52aac46fe6a7bce4b0a3221fdd76e06d29e6ea65daf5da98c064d387',
+    sizeBytes: 67108864,
+    requirements: 'Unlocked bootloader · the KernelSU Next manager app (v3.4.2+)',
+    blurb:
+      'Google deleted the Pixel 7\u2019s kernel sources at end-of-life; this build resurrects them from the GrapheneOS archive — the full 5.10 GKI base compiled from source with KernelSU-Next integrated, the 243 device modules rebuilt against it, composed into the current Android 17 GrapheneOS boot image with the stock AVB footer kept byte-identical.',
+    firmwareEra:
+      'Pairs with the current GrapheneOS release (Android 17 userspace, December 2026 patch) riding the same 5.10 GKI kernel.',
+    experimental: true,
+    live: true,
+  },
 ]
 
 export function kernelFor(codename: string): KernelRelease | undefined {
