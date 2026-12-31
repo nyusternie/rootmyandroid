@@ -51,8 +51,20 @@ async function mount(fetchMock: FetchMock, url = '/', seed?: () => void): Promis
   vi.stubGlobal('document', win.document)
   vi.stubGlobal('window', win)
   vi.stubGlobal('localStorage', win.localStorage)
+  vi.stubGlobal('sessionStorage', win.sessionStorage)
   vi.stubGlobal('location', win.location)
   vi.stubGlobal('history', win.history)
+  // The fresh-Window refactor's timer half (2026-12-31): bind the timer
+  // globals to the fresh window so happyDOM.close() cancels every armed
+  // timer at the test boundary. Without this, poll chains armed by an
+  // earlier test survive on the shared environment setTimeout, fire into
+  // the NEXT test and write their saved session into that test's
+  // localStorage (the create-never-observed flake — measured live:
+  // the guided-install create waits timed out on a pre-seeded session).
+  vi.stubGlobal('setTimeout', win.setTimeout.bind(win))
+  vi.stubGlobal('clearTimeout', win.clearTimeout.bind(win))
+  vi.stubGlobal('setInterval', win.setInterval.bind(win))
+  vi.stubGlobal('clearInterval', win.clearInterval.bind(win))
   win.location.href = `https://rootmyandroid.com${url}`
   seed?.()
   vi.stubGlobal('fetch', fetchMock)
