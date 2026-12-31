@@ -279,10 +279,10 @@ const breadcrumbSchema = {
         }
         const picks = (RELEVANCE[guide.id] || [])
           .concat(POPULARITY)
-          .filter((id, i, a) => a.indexOf(id) === i && id !== guide.id)
+          .filter((id: string, i: number, a: string[]) => a.indexOf(id) === i && id !== guide.id)
           .slice(0, 3)
-          .map((id) => guides.find((g) => g.id === id))
-          .filter(Boolean)
+          .map((id: string) => guides.find((g: (typeof guides)[number]) => g.id === id))
+          .filter((g): g is (typeof guides)[number] => Boolean(g))
         if (!picks.length) return null
         return (
           <aside class="panel mb-6" aria-label="Recommended guides">
