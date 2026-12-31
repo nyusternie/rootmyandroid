@@ -9,18 +9,19 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   analyzeScan,
   bootloaderLabel,
   bootloaderTone,
   integrityTone,
   parseGetprop,
+  rootReadiness,
   scanReadFailure,
   type ScanResult,
 } from '../scan';
 // The app's string lookup (localization scaffold, owner order 2026-12-21).
-import { t } from '../i18n';
+import { t, type I18nKey } from '../i18n';
 import {
   API_BASE,
   AuditModule,
@@ -255,6 +256,32 @@ export function ScanScreen({
     }
   };
 
+  // The certificate verdict (owner order 2026-12-31: the definitive READY
+  // TO ROOT! badge — the web rootReadiness() twin; an unknown bootloader
+  // never gets a root promise).
+  const readiness = result ? rootReadiness(result) : null;
+  const certStrong = readiness === 'ready' || readiness === 'rooted';
+  const certTitleKey: I18nKey =
+    readiness === 'rooted'
+      ? 'scan_cert_rooted_title'
+      : readiness === 'ready'
+        ? 'scan_cert_ready_title'
+        : readiness === 'toggle_off'
+          ? 'scan_cert_switch_title'
+          : readiness === 'unverified'
+            ? 'scan_cert_unverified_title'
+            : 'scan_cert_step_title';
+  const certBodyKey: I18nKey =
+    readiness === 'rooted'
+      ? 'scan_cert_rooted_body'
+      : readiness === 'ready'
+        ? 'scan_cert_ready_body'
+        : readiness === 'toggle_off'
+          ? 'scan_cert_switch_body'
+          : readiness === 'unverified'
+            ? 'scan_cert_unverified_body'
+            : 'scan_cert_step_body';
+
   const propKeys = result
     ? Object.keys(result.props)
         .filter((k) => {
@@ -311,6 +338,35 @@ export function ScanScreen({
           </Text>
         ) : null}
       </Panel>
+      {/* THE DEVICE READINESS CERTIFICATE (owner order 2026-12-31: "A
+          DEFINITIVE BADGE, WHEN THE SCAN COMPLETES, THAT THE DEVICE IS
+          READY TO ROOT! — SIMILAR TO A CERTIFICATE"): the web
+          rootReadiness() verdict as a certificate card — the definitive
+          READY TO ROOT! for an unlocked bootloader; an unknown bootloader
+          never gets a root promise. */}
+      {result && readiness ? (
+        <View
+          className={`relative mb-4 border-2 bg-surfaceContainerLow p-4 ${certStrong ? 'border-cyberYellow' : 'border-consoleLine'}`}
+        >
+          <View className="absolute bottom-1 left-1 right-1 top-1 border border-consoleLine" pointerEvents="none" />
+          <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+          <View className="absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-cyberCyan" pointerEvents="none" />
+          <View className="absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-cyberCyan" pointerEvents="none" />
+          <View className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-cyberYellow" pointerEvents="none" />
+          <Text className="font-mono text-labelSmall font-bold uppercase tracking-[1px] text-cyberCyan">{t('scan_cert_kicker')}</Text>
+          <Text
+            className={`mt-2 font-display text-headlineSmall uppercase ${certStrong ? 'text-cyberYellow' : 'text-consoleInk'}`}
+            style={{ textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 }}
+          >
+            {t(certTitleKey)}
+          </Text>
+          <Text className="mt-1 text-bodyMedium text-consoleBody">{t(certBodyKey)}</Text>
+          <View className="mt-3 flex-row items-center justify-between border-t border-consoleLine pt-2">
+            <Text className="font-mono text-labelSmall uppercase text-consoleDim">{result.model}</Text>
+            <Text className="font-mono text-labelSmall font-bold uppercase text-cyberCyan">{t('scan_cert_stamp')}</Text>
+          </View>
+        </View>
+      ) : null}
       {/* THE SCAN-REPORT FUNNEL BLOCK (owner orders 2026-12-30: "from the
           mobile app FREE REPORT, WE MUST FUNNEL DIRECTLY TO PAYMENT" +
           "FOR THE DEVICE SCAN FUNNEL, LET'S FOCUS ON ROOTZ LITE/PRO NOT SO
@@ -336,6 +392,38 @@ export function ScanScreen({
               from the free scan report — just below the plan-upgrade CTA. */}
           <GhostButton label={t('scan_why_cta')} onPress={openSite('/why')} />
         </Panel>
+      ) : null}
+      {/* THE TWO ROOT-PATH CARDS (owner order 2026-12-31: "TWO CARDS ON THE
+          REPORT FOR CTA: MANUAL ROOT → our guide/what-is-rooting; ASSISTED
+          ROOT → our pricing page"): the manual path opens the web guide,
+          the assisted path opens the in-app Upgrades (Pricing) screen.
+          F-Droid + direct APK only (the funnelEnabled gate — the Play
+          builds keep the plain-text direction, so no pricing link there). */}
+      {result && funnelEnabled ? (
+        <View className="mb-4 flex-row gap-3">
+          <TouchableOpacity
+            className="relative flex-1 border border-consoleLine bg-surfaceContainerLow p-3"
+            onPress={openSite('/guide/what-is-rooting')}
+            accessibilityLabel={t('scan_manual_title')}
+          >
+            <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberCyan" pointerEvents="none" />
+            <Text className="font-mono text-labelSmall font-bold uppercase text-cyberCyan">{t('scan_manual_kicker')}</Text>
+            <Text className="mt-1 font-display text-titleSmall uppercase text-consoleInk">{t('scan_manual_title')}</Text>
+            <Text className="mt-1 text-bodySmall text-consoleDim">{t('scan_manual_desc')}</Text>
+            <Text className="mt-2 font-mono text-labelSmall font-bold uppercase text-cyberYellow">{`${t('scan_manual_cta')} ›`}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="relative flex-1 border border-consoleLine bg-surfaceContainerLow p-3"
+            onPress={onOpenPricing}
+            accessibilityLabel={t('scan_assisted_title')}
+          >
+            <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+            <Text className="font-mono text-labelSmall font-bold uppercase text-cyberYellow">{t('scan_assisted_kicker')}</Text>
+            <Text className="mt-1 font-display text-titleSmall uppercase text-consoleInk">{t('scan_assisted_title')}</Text>
+            <Text className="mt-1 text-bodySmall text-consoleDim">{t('scan_assisted_desc')}</Text>
+            <Text className="mt-2 font-mono text-labelSmall font-bold uppercase text-cyberYellow">{`${t('scan_upgrade_cta')} ›`}</Text>
+          </TouchableOpacity>
+        </View>
       ) : null}
       {result ? (
         <Panel title={t('scan_details_panel')}>
