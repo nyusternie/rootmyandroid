@@ -480,19 +480,23 @@ hazel}.webp.
 - /rewards: referral page live (GET /v1/referrals/{n}: masked rows only —
   the number IS the credential; µGURU strings; unknown milestone keys
   render verbatim; three-state null semantics) + THE BADGE & STARS GRID
-  (2026-12-31, branch `badges-rewards` @ `aa29d08`, NOT merged): 14 badge
+  (2026-12-31, branch `badges-rewards` @ `b489661`, NOT merged): 14 badge
   cards rendered from POST /v1/badges (the catalog owns names/rungs/
   max_stars; progress is server-derived — never client-attested; non-200
-  → the honest pending line, never mock progress); greyed cards until
-  unlocked, star pips = UI, the objective ladder with the next objective
-  highlighted, the fixed `.badge-art` placeholder slot (the media team's
-  SVGs swap per badge with zero layout change), the unlock animation +
-  the "+1 GURU" toast once per badge per device (`localStorage`
-  `rma.badges.celebrated`), the Follow gate (lock note + share-referral
-  action + handle-paste Verify → honest per-step outcomes; 503 =
-  "coming soon"); beacons badge_view / follow_verify_attempt /
-  follow_verify_pass; the Follow badge pinned into the TOP5
-  (`orderBadges` — index 4).
+  → the honest pending line, never mock progress); the cards carry ONLY
+  the stars (centered ABOVE the art) + the art — every detail lives in
+  the badge's bottom sheet (a11y-dialog `#badge-sheet`: name, stars +
+  label, unlocked note, the objective ladder with the next objective
+  highlighted, and any badge-specific UI — the Follow gate: lock note +
+  share-referral action + handle-paste Verify → honest per-step
+  outcomes; 503 = "coming soon"); the HYBRID art loads REMOTELY from
+  media.rootmyandroid.com/img/badges/<id>.png in one 96px slot (missing
+  → locally bundled /img/badge-missing.png, swap once); greyed cards
+  until unlocked (CSS filter), the unlock animation + the "+1 GURU"
+  toast once per badge per device (`localStorage` `rma.badges.celebrated`);
+  beacons badge_view / follow_verify_attempt / follow_verify_pass;
+  `orderBadges` pins The Rooted to index 1 and The Follow to index 2;
+  list items use a hanging indent.
 
 ## Payments (standing law)
 
@@ -730,28 +734,35 @@ order, footer column, downloads cards. New surfaces obey the same law.
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
 - **THE REWARDS SCREEN (owner orders 2026-12-31, branch `badges-rewards`
-  @ `aa29d08`, NOT merged):** the full-screen modal reached from the
+  @ `b489661`, NOT merged):** the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
   signed-in account) — the web /rewards page's twin on the SAME SCREEN:
   the Invite panel (code + rewards earned off GET /v1/accounts/{n} +
-  Share), the 14-badge grid from POST /v1/badges (greyed art until
-  unlocked, star pips, the catalog ladder with the next objective, the
-  placeholder art slot, the Animated pop + the "+1 GURU" toast once per
-  badge per device via the AuditModule pref `badges_celebrated`), the
-  Follow gate (Share.share + handle TextInput + Verify → honest
+  Share), the 14-badge grid from POST /v1/badges (cards carry ONLY the
+  stars centered ABOVE the 96×96 HYBRID art — remote from
+  media.rootmyandroid.com/img/badges/<id>.png via badgeArtUrl, bundled
+  assets/badge-missing.png fallback once on load error; greyed via the
+  RN 0.88 filter style grayscale(1) opacity(0.45) until unlocked; the
+  Animated pop + the "+1 GURU" toast once per badge per device via the
+  AuditModule pref `badges_celebrated`), tapping a badge opens the
+  `BadgeSheet` bottom sheet (M3 modal sheet, same chrome as ConfirmSheet
+  / HelpSheet: name, stars + label, unlocked note, the catalog ladder
+  with the next objective, and the `extra` slot for badge-specific UI —
+  the Follow gate: Share.share + handle TextInput + Verify → honest
   outcomes; 503 = coming soon), the per-friend referral history (GET
   /v1/referrals/{n} via the pure `parseReferralHistory` in apps.ts —
   masked rows, the web's milestone null semantics, unknown keys
-  verbatim, non-200 = the pending line), and How it works. Pure module:
-  apps/android/badges.ts (parseBadges/mergeBadges/orderBadges/
-  newlyUnlocked/parseCelebrated/badgeArt). Beacons (consent-gated):
-  badge_view / follow_verify_attempt / follow_verify_pass. 21 + 15 i18n
-  keys ×7. Receipts: build_only runs 52976022208 + 52978654882 green
-  (cert gate passed), installed + verified LIVE on the Pixel 5 (redfin
-  0C151FDD400648; APK sha256 4fd7edc9…), jest 269/269 on the branch
-  worktree, gate-10 160/0, tsc clean except the pre-existing
-  usb-host.ts:264 flag, eslint 0 errors. Full record:
-  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
+  verbatim, non-200 = the pending line), and How it works (hanging
+  indent). Pure module: apps/android/badges.ts (parseBadges/mergeBadges/
+  orderBadges/newlyUnlocked/parseCelebrated/badgeArtUrl/
+  BADGE_MEDIA_BASE). Beacons (consent-gated): badge_view /
+  follow_verify_attempt / follow_verify_pass. 22 + 15 i18n keys ×7.
+  Receipts: build_only runs 52976022208 + 52978654882 + 53011095320 +
+  53015013838 + 53018025305 green (cert gate passed), installed +
+  verified LIVE on the Pixel 5 (redfin 0C151FDD400648; final APK sha256
+  b6735210…), jest 272/272 on the branch worktree, gate-10 164/0, tsc
+  clean except the pre-existing usb-host.ts:264 flag, eslint 0 errors.
+  Full record: docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
 - **THE SCAN-REPORT FUNNEL (owner orders 2026-12-30, same branch):**
   non-Play installs: auto-create the account after a completed scan
   (POST /v1/accounts, same as web) → the UPGRADE TO ROOTZ block under
@@ -1952,13 +1963,18 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   `docs/HANDOFF-2026-12-26-MEDIA-FILM-RERECORD-IDEAS.md` (the owner
   reviews every cut; the final runtime per film comes to this lane at
   publish).
-- **The support.test.ts flake:** the guided-install create under the
-  full parallel suite + coverage (the file passes 42/42 on a calm box;
-  the 20s waits + `retry: 2` are the interim) — the queued real fix is
-  the fresh-Window refactor; it cost the 2026-12-27 icon wave's CI
-  three reruns and the 2026-12-29 footer wave's CI three more
-  (52625697377 + 52631981406 ×2, each cleared by rerun-failed-job on
-  the calm box).
+- **The support.test.ts flake — FIXED 2026-12-31 (5f0e975):** the
+  guided-install create under the full parallel suite + coverage was
+  root-caused: poll chains armed by an earlier test survived on the
+  shared environment timer (happyDOM.close() cancels nothing) and fired
+  into the NEXT test, writing their saved session into that test's
+  localStorage (a pre-seeded session → the guided-install test posted a
+  message instead of a create → the create-never-observed 20s waitFor
+  timeouts). The fix: mount() binds the timer globals (setTimeout/
+  clearTimeout/setInterval/clearInterval) + sessionStorage to the fresh
+  Window, so every armed timer dies at the test boundary. VM full suite
+  476/476 green (was 474/476); Web CI 52995620810 green + deployed. No
+  more rerun-the-flake interim — the 20s waits + retry stay as defense.
 
 - **THE LAWS THIS SESSION (all standing, all registered):** (1) CI
   DISCIPLINE — UI iterations run on NO CI (review branch, silent; the
@@ -2142,6 +2158,42 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   Full record: docs/HANDOFF-2026-12-31-webapp-badges-rewards.md (branch
   copy carries §4 — the UI review + HYBRID art, §5 — the slim cards +
   the badge bottom sheet).
+- **THE GUIDE TITLE + WHY-CARDS + CTA WAVE (2026-12-31, master —
+  commits 268cacd + e8d56d6 + c91a454, each VM-gated + Web CI green):
+  (1) TITLE-CASE sweep of the guide titles + every guide H2/H3 heading
+  (owner order — title case, marketable, no periods): what-is-rooting →
+  "Root Your Android — What You Gain, What You Risk",
+  check-bootloader-status → "Check Your Bootloader Status",
+  root-any-android-universal → "How To Root Any Android Phone — The
+  Universal Procedure", root-motorola-edge-60-fusion → "How To Root The
+  Motorola Edge 60 Fusion", what-is-logcat → "What Is Logcat? Reading
+  Android's System Log"; cross-link labels + the guides-index fixture
+  updated; anchors stable. (2) The 15 /why cards scattered through the
+  what-is-rooting guide (new src/components/WhyCards.astro; the guide's
+  compiled markdown HTML split at its h2 ids — "Benefits of Rooting"
+  (6 cards) after What You Gain, "More Benefits of Rooting" (9) after
+  What Changed in Modern Android; the same why-grid/why-card markup +
+  whyArt + the scan CTA with the phone app swap). (3) Every guide gains
+  the end-of-body "Ready? Run The Free Scan" panel after the article;
+  every guide scan/app CTA carries data-rma-event guide_scan_cta /
+  guide_app_cta + data-rma-event-detail = the guide id (the
+  analytics.ts declarative binding); the above-the-fold CTA row on every
+  guide (desktop: Scan Your Device — FREE! + Download the app; phone:
+  Download the app primary + the scan note). (4) GUIDE_OG_POSTERS in
+  guide/[...id].astro: what-is-rooting, check-bootloader-status,
+  root-any-android-universal (e8d56d6) → media
+  /img/og/guide-<id>.png; the last two (what-is-logcat,
+  root-motorola-edge-60-fusion) remain queued (media live, handoff
+  docs/HANDOFF-2026-12-31-GUIDE-REMAINING-TWO-ART.md). Gates per commit:
+  check 0 errors, build 1071 pages, tests 476/476; Web CI 53003887787
+  (268cacd), 53004632035 (e8d56d6), 53008198129 (c91a454) green +
+  deployed; live-verified order: What You Gain → Benefits of Rooting →
+  What You Risk → What Changed in Modern Android → More Benefits of
+  Rooting → Next Step → Ready? Run The Free Scan → Recommended guides →
+  Root with Rootz behind you; 15 panel why-card + 4 scan + 5 app
+  beacons on what-is-rooting. The support.test.ts flake fix (5f0e975)
+  unblocked the deploys (CI 52995620810 green first-try). Full record:
+  docs/HANDOFF-2026-12-31-guide-waves.md.
 - **THE /kernels CARD-GRID + PER-KERNEL PAGES WAVE (2026-12-31, one
   branch `kernels-ui-rework`, VM-gated + one CI):** the admin handoffs
   HANDOFF-2026-12-31-web-kernels-ui.md + HANDOFF-2026-12-31-web-bluejay-card.md
@@ -2198,11 +2250,12 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   concierge_root_guide, concierge_harness_guide, the Concierge
   screen_view); the EOL/media/device-page blocked
   items; Rootz pass 2 (owner review); the web support.test.ts
-  dead-air flake (the reds of 2026-12-29 — storm AND calm, incl. the
-  homepage-wave run 52617422196 + the footer wave's 52625697377 and
-  52631981406 (×2) — all rode the same create-never-observed class;
-  every one cleared by rerun on the calm box; the fresh-Window
-  refactor stays THE queued real fix); the
+  dead-air flake — FIXED 5f0e975 (timer + sessionStorage bound to the
+  fresh Window in mount(); VM 476/476; CI 52995620810 green; the
+  fresh-Window refactor is done); the two remaining GUIDE_OG_POSTERS
+  wiring entries (what-is-logcat + root-motorola-edge-60-fusion — media
+  live per docs/HANDOFF-2026-12-31-GUIDE-REMAINING-TWO-ART.md; two lines
+  in guide/[...id].astro, rides the next code push); the
   Concierge Pushy push lane (the MOBILE half is CODE-COMPLETE on branch
   `pushy-concierge` @ `f2c96b5` — pushy-react-native 1.0.63 pinned
   (Apache-2.0; me.pushy:sdk 1.0.126 from Maven — NOT in the Exodus
