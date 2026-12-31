@@ -2306,20 +2306,35 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   the Pixel 5 chat verified end-to-end (rootzd on-demand llama-server,
   reply received — the conversation review flagged FABRICATED evidence:
   the model invents app names/measurements because no device evidence is
-  sent; the evidence-block + markdown-render change is GO'd and next).
+  sent; fixed in the same wave, below).
+  (14) THE DEVICE-EVIDENCE BLOCK + MARKDOWN RENDER (commit 07b9bfd,
+  Web CI 53047869219 green + deployed): `evidenceText(snapshot)` builds
+  the block from the last SYNCED snapshot ONLY (never the labeled sample
+  — currentSnapshot = source === 'device' ? snapshot : null): device
+  name/model/Android, total + free RAM, thermal, battery, runtime name +
+  version + backend + threads, agents (name/model/quant/status/resident),
+  snapshot collected, + the guardrail line "Device snapshot from this
+  phone. Use ONLY this evidence; never invent app names, measurements, or
+  evidence — if it is not here, say unknown."; it is prepended as a user
+  message to the SENT messages array (chatHistory.slice(-8) stays the
+  history; the evidence is never displayed or saved). `appendMarkdown`
+  renders assistant bubbles: **bold** -> <strong>, '- ' bullets -> '• ',
+  '#' headings -> bold line — DOM nodes, no innerHTML; the raw markdown
+  stays in chatHistory so Copy Chat copies the original text. VM gate:
+  check 0 errors, 39 files / 488 tests, build 1071 pages; live-verified
+  the deployed harness bundle carries the guardrail + fields.
   Commits: 2bb6c8e (P1–P6), c6e0625 (uid 2000), 88afa68 (B+C + daemon
   version), 36e5cf8 (basic notice), ef783f5 (keepalive + title case +
   handoff), eb9a03c (chat feedback + is waiting...), 51b9e92 (persistent
-  chat), ce69ef8 (Copy Chat), dd7c966 (is idle...). Receipts: VM gates
-  check 0 errors, 39 files / 487 tests, 1071 pages; rootzd cargo 122
-  passed; rootzd builds 53036599592 / 53038942377 / 53040823574 /
-  53045895007; Web CI 53026356567 / 53034840334 / 53036582829 /
-  53038925264 / 53040801540 / 53042740075 / 53045872647. Full record:
+  chat), ce69ef8 (Copy Chat), dd7c966 (is idle...), a450f57 (AGENTS +
+  handoff + rootzd README docs push — silent), 07b9bfd (evidence +
+  markdown). Receipts: VM gates check 0 errors, 39 files / 487→488 tests,
+  1071 pages; rootzd cargo 122 passed; rootzd builds 53036599592 /
+  53038942377 / 53040823574 / 53045895007; Web CI 53026356567 /
+  53034840334 / 53036582829 / 53038925264 / 53040801540 / 53042740075 /
+  53045872647 / 53047869219. Full record:
   docs/HANDOFF-2026-12-31-harness-ux-session.md.
-- **Standing queue:** the /harness evidence block + markdown rendering
-  (owner GO 2026-12-31 — prepend a device-evidence message built from the
-  synced snapshot + guardrail line, and light markdown render in the
-  assistant bubble); the Pixel 3 test (unrooted — Rootz app daemon; the
+- **Standing queue:** the Pixel 3 test (unrooted — Rootz app daemon; the
   app never starts llama-server — must address before/during the test);
   the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);

@@ -123,20 +123,25 @@ and rootzd builds the prompt from SYSTEM_PROMPT + messages only
 real-time RAM metrics … without root") ignored the snapshot the page
 already has (total/free RAM) and the fact the phone is rooted.
 
-**GO'd fix (next):** prepend a device-evidence message built from the
-rendered snapshot (device name/model/Android, total + free RAM, thermal,
-battery, runtime/threads, agents model/status/resident, collected_at) with
-the guardrail "Use only this evidence; never invent app names,
-measurements, or evidence." — web-only, works for both daemons (the
-messages array, not stored in chatHistory). Plus a light markdown render
-in the assistant bubble (`**bold**`, `- ` bullets, `#` headings — built as
-DOM nodes, no innerHTML; the raw markdown stays in chatHistory so Copy
-Chat copies the original text).
+**SHIPPED (commit `07b9bfd`, Web CI `53047869219` green + deployed):**
+`evidenceText(snapshot)` prepends a device-evidence message to the SENT
+messages array — device name/model/Android, total + free RAM, thermal,
+battery, runtime name/version/backend/threads, agents
+(name/model/quant/status/resident), snapshot collected + the guardrail
+"Device snapshot from this phone. Use ONLY this evidence; never invent app
+names, measurements, or evidence — if it is not here, say unknown." —
+web-only, works for both daemons; built from the last SYNCED snapshot only
+(never the labeled sample); never displayed, never stored in chatHistory
+(which still feeds `chatHistory.slice(-8)`). Plus `appendMarkdown` for the
+assistant bubble (`**bold**` → `<strong>`, `- ` bullets → `• `, `#`
+headings → bold line — DOM nodes, no innerHTML; the raw markdown stays in
+chatHistory so Copy Chat copies the original text). VM gate: check 0
+errors, 39 files / 488 tests, build 1071 pages; live-verified the
+deployed harness bundle carries the guardrail + fields.
 
 ## 4. Open items
 
-1. **Evidence block + markdown rendering** — GO'd, not yet implemented.
-2. **The Pixel 3 (unrooted) test** — the Rootz app is the daemon there;
+1. **The Pixel 3 (unrooted) test** — the Rootz app is the daemon there;
    its execModel only POSTs to `http://127.0.0.1:8399/completion` and
    NEVER starts llama-server (rootzd does, on demand) — the non-rooted
    path needs llama-server already running; address before/during the
@@ -151,11 +156,13 @@ Chat copies the original text).
   (B+C + daemon version), `36e5cf8` (basic notice), `ef783f5` (keepalive +
   title case + relay handoff), `eb9a03c` (chat feedback + is waiting...),
   `51b9e92` (persistent chat), `ce69ef8` (Copy Chat), `dd7c966` (is
-  idle...).
+  idle...), `a450f57` (AGENTS + handoff + rootzd README docs push —
+  silent, no CI), `07b9bfd` (evidence block + markdown render).
 - VM gates (apecsdev webhost): check `- 0 errors`; tests 39 files / 487
-  passed; build 1071 pages.
+  passed (488 after the markdown test); build 1071 pages.
 - rootzd: `cargo test --locked` 122 passed on blackhost (apecsdev-namecheap);
   build runs `53036599592` (v27.1.1), `53038942377` (v27.1.2),
   `53040823574` (v27.1.3), `53045895007` (v27.1.4).
 - Web CI: `53026356567`, `53034840334`, `53036582829`, `53038925264`,
-  `53040801540`, `53042740075`, `53045872647` — all green + deployed.
+  `53040801540`, `53042740075`, `53045872647`, `53047869219` — all green
+  + deployed.
