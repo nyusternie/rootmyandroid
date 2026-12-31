@@ -596,4 +596,30 @@ describe('harness page — model chat through the relay', () => {
       )
     })
   })
+
+  it('shows a thinking bubble + live progress while the model runs (elapsed ticker)', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    let resolveRun: (r: RelayResult) => void = () => {}
+    runRelayCommand.mockReturnValueOnce(
+      new Promise<RelayResult>((res) => {
+        resolveRun = res
+      }),
+    )
+    byId<HTMLTextAreaElement>('chat-input').value = 'disk space?'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(document.querySelector('#chat-log .support-thinking')).not.toBeNull()
+    })
+    const call = runRelayCommand.mock.calls[0][0] as { onStatus?: (s: string) => void }
+    call.onStatus?.('Phone: llama-server: starting on demand (cold model load — up to 180 s)')
+    expect(byId<HTMLParagraphElement>('chat-status').textContent).toContain(
+      'Phone: llama-server: starting on demand (cold model load — up to 180 s)',
+    )
+    resolveRun({ ok: true, stdout: 'ok', stderr: '', code: 0, name: null, tier: 'root', version: '27.1.2' } as RelayResult)
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toBe('Reply received.')
+    })
+    expect(document.querySelector('#chat-log .support-thinking')).toBeNull()
+  })
 })

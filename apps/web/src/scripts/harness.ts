@@ -171,6 +171,52 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let chatHistory: Array<{ role: 'user' | 'assistant'; content: string }> = []
+  let chatThinkingEl: HTMLElement | null = null
+  let chatTickTimer: ReturnType<typeof setInterval> | null = null
+  let chatStage = ''
+  let chatStartedAt = 0
+
+  /** NEVER-FAIL TIMER pattern (support.ts): the wait is VISIBLE — the
+   *  current stage plus a per-second elapsed count, and the thinking
+   *  bubble's ticker. */
+  function renderChatWaiting(): void {
+    const elapsed = Math.max(0, Math.floor((Date.now() - chatStartedAt) / 1000))
+    setChatStatus(
+      `${chatStage || 'Waiting for the model on the phone…'} · ${elapsed}s`,
+      'muted',
+    )
+    if (chatThinkingEl) {
+      const tick = chatThinkingEl.querySelector('[data-tick]')
+      if (tick) tick.textContent = `${elapsed}s`
+    }
+  }
+
+  function stopChatWaiting(): void {
+    if (chatTickTimer) {
+      clearInterval(chatTickTimer)
+      chatTickTimer = null
+    }
+    if (chatThinkingEl) {
+      chatThinkingEl.remove()
+      chatThinkingEl = null
+    }
+    chatStage = ''
+  }
+
+  function appendThinking(): void {
+    const bubble = document.createElement('div')
+    bubble.className = 'support-thinking max-w-[85%] self-start'
+    const label = document.createElement('span')
+    label.textContent = 'Rootz Agent is thinking… '
+    const tick = document.createElement('span')
+    tick.setAttribute('data-tick', '')
+    tick.textContent = '0s'
+    bubble.appendChild(label)
+    bubble.appendChild(tick)
+    chatLog.appendChild(bubble)
+    chatLog.scrollTop = chatLog.scrollHeight
+    chatThinkingEl = bubble
+  }
 
   function setChatStatus(text: string, tone: 'ok' | 'warn' | 'muted'): void {
     chatStatus.textContent = text
@@ -227,6 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function resetChat(): void {
+    stopChatWaiting()
     chatHistory = []
     chatLog.replaceChildren()
     setChatStatus(
@@ -310,7 +357,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const messages = chatHistory.slice(-8)
     chatSend.disabled = true
     chatInput.disabled = true
-    setChatStatus('Connecting through the relay…', 'muted')
+    chatStartedAt = Date.now()
+    chatStage = 'Connecting through the relay…'
+    appendThinking()
+    renderChatWaiting()
+    chatTickTimer = setInterval(renderChatWaiting, 1000)
     const command = `__harness_model__${JSON.stringify({
       messages,
       temperature: 0.6,
@@ -321,8 +372,12 @@ document.addEventListener('DOMContentLoaded', () => {
       device: target.device,
       command,
       timeoutMs: 180_000,
-      onStatus: (status) => setChatStatus(status, 'muted'),
+      onStatus: (status) => {
+        chatStage = status
+        renderChatWaiting()
+      },
     })
+    stopChatWaiting()
     if (result.ok) {
       const reply = result.stdout.trim()
       if (reply) {
@@ -813,6 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   deviceSelect.addEventListener('change', () => {
     if (chatHistory.length) {
+      stopChatWaiting()
       chatHistory = []
       chatLog.replaceChildren()
       setChatStatus('Device changed — conversation cleared.', 'muted')

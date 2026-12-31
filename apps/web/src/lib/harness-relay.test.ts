@@ -514,4 +514,28 @@ describe('runRelayCommand', () => {
       vi.useRealTimers()
     }
   })
+
+  it('surfaces the daemon progress stderr lines through onStatus (live model-load notice)', async () => {
+    const daemonSeed = randomBytes(32)
+    const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
+    const statuses: string[] = []
+    const p = runRelayCommand({
+      account: '1234567890123456',
+      device,
+      command: 'id',
+      onStatus: (s) => statuses.push(s),
+    })
+    const ws = await dialSocket()
+    const { key, sid } = await driveHandshake(ws, daemonSeed)
+    ws.dispatch('message', {
+      data: daemonSeal(key, sid, {
+        kind: 'stderr',
+        d: new TextEncoder().encode('llama-server: starting on demand (cold model load — up to 180 s)\n'),
+      }),
+    })
+    ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'exit', code: 0 }) })
+    const res = await p
+    expect(res.ok).toBe(true)
+    expect(statuses).toContain('Phone: llama-server: starting on demand (cold model load — up to 180 s)')
+  })
 })

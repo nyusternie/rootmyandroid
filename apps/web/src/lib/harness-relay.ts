@@ -153,6 +153,7 @@ export async function runRelayCommand(opts: RelayOptions): Promise<RelayResult> 
     let settled = false
     let stdout = ''
     let stderr = ''
+    let progressBuffer = ''
     let name: string | null = null
     let tier = ''
     let version = ''
@@ -298,7 +299,19 @@ export async function runRelayCommand(opts: RelayOptions): Promise<RelayResult> 
           return
         }
         if (inner.kind === 'stderr') {
-          stderr += errDecoder.decode(inner.d, { stream: true })
+          const chunk = errDecoder.decode(inner.d, { stream: true })
+          stderr += chunk
+          // Surface the daemon's own progress lines LIVE (rootzd's
+          // "llama-server: starting on demand (cold model load — up to
+          // 180 s)"); the full stderr still rides the error Details.
+          progressBuffer += chunk
+          let nl = progressBuffer.indexOf('\n')
+          while (nl >= 0) {
+            const line = progressBuffer.slice(0, nl).trim()
+            progressBuffer = progressBuffer.slice(nl + 1)
+            if (line) onStatus?.(`Phone: ${line}`)
+            nl = progressBuffer.indexOf('\n')
+          }
           if (/wireless adb not ready/i.test(stderr)) {
             finish({
               ok: false,
