@@ -45,15 +45,15 @@ errors (warnings only), gate-10 **158 controls, 0 dead**.
   carries the upcoming Rosé slot).
 - `DEFAULT_THEME_ID = 'cyberpunk'`; `PREF_THEME = 'app_theme'`
   (AuditModule prefs).
-- `THEME_LIST` (selector order): `Cyberpunk` (available), `Classic
-  Droid` (available), `Rosé` (coming soon — `available: false`, not
-  selectable). Theme names are product names — never translated.
+- `THEME_LIST` (selector order): `Cyberpunk` (default), `Classic
+  Droid`, `Rosé` — all selectable. Theme names are product names —
+  never translated.
 - `ThemeMeta`: `id`, `name`, `descKey` (dictionary key), `pattern`
-  (the hex-dump background tile — Cyberpunk true / Classic false),
-  `decor` (neon hairlines, HUD brackets, glitch shadow — Cyberpunk
-  true / Classic false), `consoleHeader` (dark console header in both
-  OS schemes — Cyberpunk true / Classic false), `fonts` (`orbitron` vs
-  `system`).
+  (the hex-dump background tile — Cyberpunk true / Classic + Rosé
+  false), `decor` (neon hairlines, HUD brackets, glitch shadow —
+  Cyberpunk true / Classic + Rosé false), `consoleHeader` (dark
+  console header in both OS schemes — Cyberpunk true / Classic + Rosé
+  false), `fonts` (`orbitron` / `system` / `serif`).
 - `themeTokens(id, scheme)` — the full token set: `m3` (the M3 role
   ladder), `page` (`--page-*`), `console` (`--console-*`), `neon`
   (`--cyber-*`), `extra` (warnContainer / infoInk / warnInk / okInk /
@@ -85,8 +85,9 @@ errors (warnings only), gate-10 **158 controls, 0 dead**.
 - Each available theme = a tappable card (swatch + name + localized
   description + Active badge/✓ on the active one) → `selectTheme()`
   applies live (the modal itself re-themes instantly).
-- Rosé = a plain informational card (opacity-60, "Coming soon" badge,
-  never a TouchableOpacity — no dead control for gate 10).
+- The unavailable-slot branch (opacity-60, "Coming soon" badge, never a
+  TouchableOpacity — no dead control for gate 10) stays in place for
+  any future announced-but-unshipped theme; Rosé is now selectable.
 
 ### The Account/Profile entry — App.tsx
 - New Appearance panel (`theme_panel_title` = Appearance) with a
@@ -162,6 +163,19 @@ Cyberpunk console look on every screen"). `git grep 2077` = 0 hits.
 Cyberpunk keeps the web console block fixed dark in both OS schemes;
 only its `page` tokens follow the OS scheme (as before).
 
+**Rosé (shipped 2026-12-31 — "inspired by florals and rose gold"):**
+follows the OS scheme (light blush/ivory + dark deep-plum).
+- Light: surface `#fff8f7`, onSurface `#3a1d22`, primary `#9c4a5b`
+  (deep rose gold), primaryContainer `#ffd9dd` (petal blush),
+  secondary `#7c5260` (mauve), tertiary `#8a6a4f` (antique gold),
+  outline `#9a757b`, outlineVariant `#e0bfc4`, sage ok `#3f6b4a`.
+- Dark: surface `#1c1215`, onSurface `#f6e4e6`, primary `#f2b3bf`
+  (light rose gold), primaryContainer `#6b2c3c`, secondary `#dbbcc4`,
+  tertiary `#d9b892`, outline `#a38a8e`, sage ok `#9fc9a6`.
+- neon trio = primary (rose gold CTA) / tertiary (gold link accent) /
+  error; page + console ladders derive from the same M3 roles; fonts =
+  the platform `serif` face (display + displayBold + mono).
+
 ---
 
 ## §4 — FILES
@@ -198,7 +212,7 @@ only its `page` tokens follow the OS scheme (as before).
    switching back to Cyberpunk restores the console; the Rosé card is
    inert with the Coming soon badge.
 2. **Release cut** — owner GO + changelog sign-off (the release-cut law).
-3. **The Rosé theme** — the next theme (inspired by florals and rose
-   gold): add its token set in `themes.ts`, flip `available: true` in
-   THEME_LIST, add `isThemeId('rose')` + the ThemeId union, and the
-   selector card becomes tappable with no layout change.
+3. **Rosé shipped** (owner order 2026-12-31, while the CI wait ran):
+   the full token set in `themes.ts`, `available: true`, the ThemeId
+   union + `isThemeId('rose')`, the selector card now tappable; the
+   light/dark + serif palette is pinned in `__tests__/themes.test.ts`.

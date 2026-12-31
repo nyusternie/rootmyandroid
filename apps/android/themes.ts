@@ -7,6 +7,10 @@
  *
  * PURE by design (no react-native import) — jest covers it whole.
  *
+ * The three shipped themes: Cyberpunk (default), Classic Droid (the
+ * previous M3 theme) and Rosé (inspired by florals and rose gold). More
+ * themes slot in by adding a token set + a THEME_LIST entry.
+ *
  * Every theme defines the COMPLETE token set the app speaks:
  *   • m3      — the M3 role ladder (--m3-*, the JS-side useM3() values);
  *   • page    — the page-level tokens (--page-*: page background + the
@@ -37,12 +41,13 @@ import { m3Dark, m3Light } from 'rootmyandroid-shared';
 import { cyberColors, cyberNeon, consoleInk } from './cyber-theme';
 import type { I18nKey } from './i18n';
 
-/** The selectable (implemented) theme ids. The DEFAULT is Cyberpunk. */
-export type ThemeId = 'cyberpunk' | 'classic';
+/** The selectable (implemented) theme ids. The DEFAULT is Cyberpunk;
+ *  Rosé (inspired by florals and rose gold) is the third theme. */
+export type ThemeId = 'cyberpunk' | 'classic' | 'rose';
 
-/** The registry listing also carries the UPCOMING theme slots (Rosé) —
- *  listed in the selector as coming soon, not selectable until shipped. */
-export type ThemeListId = ThemeId | 'rose';
+/** The registry listing id — kept as its own alias so a future
+ *  coming-soon slot can be announced before it is selectable. */
+export type ThemeListId = ThemeId;
 
 export type ThemeScheme = 'light' | 'dark';
 
@@ -120,8 +125,9 @@ export type ThemeMeta = {
    *  OS scheme (classic M3 surface; status bar follows the scheme). */
   consoleHeader: boolean;
   /** Display faces: 'orbitron' = the bundled Orbitron instances (the web
-   *  --font-display face); 'system' = the platform face (Classic Droid). */
-  fonts: 'orbitron' | 'system';
+   *  --font-display face); 'system' = the platform face (Classic Droid);
+   *  'serif' = the platform serif face (Rosé). */
+  fonts: 'orbitron' | 'system' | 'serif';
 };
 
 export type ThemeListEntry = {
@@ -145,13 +151,13 @@ export const DEFAULT_THEME_ID: ThemeId = 'cyberpunk';
 export const THEME_LIST: readonly ThemeListEntry[] = [
   { id: 'cyberpunk', name: 'Cyberpunk', descKey: 'theme_desc_cyberpunk', available: true },
   { id: 'classic', name: 'Classic Droid', descKey: 'theme_desc_classic', available: true },
-  { id: 'rose', name: 'Rosé', descKey: 'theme_desc_rose', available: false },
+  { id: 'rose', name: 'Rosé', descKey: 'theme_desc_rose', available: true },
 ];
 
 /** Guard for persisted values (a pref written by an older/newer build is
  *  validated before it becomes the live theme). */
 export function isThemeId(v: unknown): v is ThemeId {
-  return v === 'cyberpunk' || v === 'classic';
+  return v === 'cyberpunk' || v === 'classic' || v === 'rose';
 }
 
 export function themeMeta(id: ThemeId): ThemeMeta {
@@ -163,7 +169,7 @@ export function themeMeta(id: ThemeId): ThemeMeta {
     pattern: id === 'cyberpunk',
     decor: id === 'cyberpunk',
     consoleHeader: id === 'cyberpunk',
-    fonts: id === 'cyberpunk' ? 'orbitron' : 'system',
+    fonts: id === 'cyberpunk' ? 'orbitron' : id === 'rose' ? 'serif' : 'system',
   };
 }
 
@@ -362,6 +368,195 @@ export const classicExtraDark: ExtraTokens = {
   dangerInk: m3Dark.onErrorContainer,
 };
 
+// ── The Rosé token set (owner order 2026-12-31 — the third theme,
+// "inspired by florals and rose gold"): a blush/ivory floral palette with
+// a deep rose-gold primary, an antique-gold tertiary, a sage success
+// green and a deep-plum dark scheme. Follows the OS light/dark setting
+// (page + M3 roles flip per scheme), no cyberpunk pattern or ornaments,
+// the platform serif display face.
+
+export const roseM3Light: M3Colors = {
+  primary: '#9c4a5b',
+  onPrimary: '#ffffff',
+  primaryContainer: '#ffd9dd',
+  onPrimaryContainer: '#5c1b2a',
+  secondary: '#7c5260',
+  onSecondary: '#ffffff',
+  secondaryContainer: '#f9d9e3',
+  onSecondaryContainer: '#4b2634',
+  tertiary: '#8a6a4f',
+  onTertiary: '#ffffff',
+  tertiaryContainer: '#f7e2d0',
+  onTertiaryContainer: '#4a3320',
+  error: '#ba1a1a',
+  onError: '#ffffff',
+  errorContainer: '#ffdad6',
+  onErrorContainer: '#93000a',
+  background: '#fff8f7',
+  onBackground: '#3a1d22',
+  surface: '#fff8f7',
+  onSurface: '#3a1d22',
+  surfaceDim: '#f0d5d9',
+  surfaceBright: '#fff8f7',
+  surfaceContainerLowest: '#ffffff',
+  surfaceContainerLow: '#fff0f1',
+  surfaceContainer: '#fce7ea',
+  surfaceContainerHigh: '#f7dfe2',
+  surfaceContainerHighest: '#f2d7db',
+  surfaceVariant: '#f5d9dd',
+  onSurfaceVariant: '#6f4a50',
+  inverseSurface: '#3a1d22',
+  onInverseSurface: '#ffedee',
+  inversePrimary: '#f2b3bf',
+  outline: '#9a757b',
+  outlineVariant: '#e0bfc4',
+  scrim: '#000000',
+  shadow: '#000000',
+  warn: '#7b580d',
+};
+
+export const roseM3Dark: M3Colors = {
+  primary: '#f2b3bf',
+  onPrimary: '#4a1a25',
+  primaryContainer: '#6b2c3c',
+  onPrimaryContainer: '#ffd9dd',
+  secondary: '#dbbcc4',
+  onSecondary: '#3f2a30',
+  secondaryContainer: '#574046',
+  onSecondaryContainer: '#f9d9e3',
+  tertiary: '#d9b892',
+  onTertiary: '#3f2c18',
+  tertiaryContainer: '#5a432b',
+  onTertiaryContainer: '#f7e2d0',
+  error: '#ffb4ab',
+  onError: '#690005',
+  errorContainer: '#93000a',
+  onErrorContainer: '#ffdad6',
+  background: '#1c1215',
+  onBackground: '#f6e4e6',
+  surface: '#1c1215',
+  onSurface: '#f6e4e6',
+  surfaceDim: '#1c1215',
+  surfaceBright: '#463539',
+  surfaceContainerLowest: '#140c0e',
+  surfaceContainerLow: '#261a1d',
+  surfaceContainer: '#2d2023',
+  surfaceContainerHigh: '#38292d',
+  surfaceContainerHighest: '#433338',
+  surfaceVariant: '#524045',
+  onSurfaceVariant: '#d9c0c4',
+  inverseSurface: '#f6e4e6',
+  onInverseSurface: '#3a1d22',
+  inversePrimary: '#9c4a5b',
+  outline: '#a38a8e',
+  outlineVariant: '#524045',
+  scrim: '#000000',
+  shadow: '#000000',
+  warn: '#eebf6d',
+};
+
+export const rosePageLight: PageTokens = {
+  page: '#fff8f7',
+  raise: '#fff0f1',
+  inset: '#ffffff',
+  line: '#e0bfc4',
+  ink: '#3a1d22',
+  body: '#4a2a30',
+  dim: '#6f4a50',
+  faint: '#9a757b',
+  accent: '#9c4a5b',
+  accentDim: '#ffd9dd',
+  accentHover: '#8a3f4f',
+  onAccent: '#ffffff',
+  ok: '#3f6b4a',
+  danger: '#ba1a1a',
+  warn: '#7b580d',
+  warnContainer: '#ffe08c',
+  onWarnContainer: '#524100',
+  infoInk: '#5c1b2a',
+  warnInk: '#7b580d',
+  okInk: '#1f4a2a',
+  dangerInk: '#93000a',
+};
+
+export const rosePageDark: PageTokens = {
+  page: '#1c1215',
+  raise: '#261a1d',
+  inset: '#140c0e',
+  line: '#524045',
+  ink: '#f6e4e6',
+  body: '#ecd6d9',
+  dim: '#d9c0c4',
+  faint: '#a38a8e',
+  accent: '#f2b3bf',
+  accentDim: '#6b2c3c',
+  accentHover: '#f7c5cf',
+  onAccent: '#4a1a25',
+  ok: '#9fc9a6',
+  danger: '#ffb4ab',
+  warn: '#eebf6d',
+  warnContainer: '#524100',
+  onWarnContainer: '#ffe08c',
+  infoInk: '#ffd9dd',
+  warnInk: '#eebf6d',
+  okInk: '#b7e3bd',
+  dangerInk: '#ffdad6',
+};
+
+export const roseConsoleLight: ConsoleTokens = {
+  page: '#fff8f7',
+  raise: '#fff0f1',
+  inset: '#ffffff',
+  line: '#e0bfc4',
+  ink: '#3a1d22',
+  body: '#4a2a30',
+  dim: '#6f4a50',
+  faint: '#9a757b',
+  accentHover: '#9c4a5b',
+};
+
+export const roseConsoleDark: ConsoleTokens = {
+  page: '#1c1215',
+  raise: '#261a1d',
+  inset: '#140c0e',
+  line: '#524045',
+  ink: '#f6e4e6',
+  body: '#ecd6d9',
+  dim: '#d9c0c4',
+  faint: '#a38a8e',
+  accentHover: '#f2b3bf',
+};
+
+export const roseNeonLight: NeonTokens = {
+  yellow: '#9c4a5b',
+  cyan: '#8a6a4f',
+  magenta: '#ba1a1a',
+};
+
+export const roseNeonDark: NeonTokens = {
+  yellow: '#f2b3bf',
+  cyan: '#d9b892',
+  magenta: '#ffb4ab',
+};
+
+export const roseExtraLight: ExtraTokens = {
+  warnContainer: '#ffe08c',
+  onWarnContainer: '#524100',
+  infoInk: '#5c1b2a',
+  warnInk: '#7b580d',
+  okInk: '#1f4a2a',
+  dangerInk: '#93000a',
+};
+
+export const roseExtraDark: ExtraTokens = {
+  warnContainer: '#524100',
+  onWarnContainer: '#ffe08c',
+  infoInk: '#ffd9dd',
+  warnInk: '#eebf6d',
+  okInk: '#b7e3bd',
+  dangerInk: '#ffdad6',
+};
+
 const ORBITRON_FONTS: ThemeFonts = {
   display: 'Orbitron-Black',
   displayBold: 'Orbitron-Bold',
@@ -374,6 +569,12 @@ const SYSTEM_FONTS: ThemeFonts = {
   mono: 'sans-serif',
 };
 
+const SERIF_FONTS: ThemeFonts = {
+  display: 'serif',
+  displayBold: 'serif',
+  mono: 'serif',
+};
+
 /** The full token set for a theme in an OS color scheme. */
 export function themeTokens(id: ThemeId, scheme: ThemeScheme): ThemeTokens {
   if (id === 'classic') {
@@ -384,6 +585,16 @@ export function themeTokens(id: ThemeId, scheme: ThemeScheme): ThemeTokens {
       neon: scheme === 'dark' ? classicNeonDark : classicNeonLight,
       extra: scheme === 'dark' ? classicExtraDark : classicExtraLight,
       fonts: SYSTEM_FONTS,
+    };
+  }
+  if (id === 'rose') {
+    return {
+      m3: scheme === 'dark' ? roseM3Dark : roseM3Light,
+      page: scheme === 'dark' ? rosePageDark : rosePageLight,
+      console: scheme === 'dark' ? roseConsoleDark : roseConsoleLight,
+      neon: scheme === 'dark' ? roseNeonDark : roseNeonLight,
+      extra: scheme === 'dark' ? roseExtraDark : roseExtraLight,
+      fonts: SERIF_FONTS,
     };
   }
   // Cyberpunk (default): the console ladder is fixed dark neon in BOTH
@@ -497,9 +708,6 @@ export function themeVars(id: ThemeId, scheme: ThemeScheme): Record<string, stri
  *  from their own tokens (so the card previews the real palette); the
  *  upcoming Rosé slot carries its announced rose-gold/floral palette. */
 export function themeSwatch(id: ThemeListId, scheme: ThemeScheme): Swatch {
-  if (id === 'rose') {
-    return { bg: '#fdf1f3', panel: '#f8dfe4', accent: '#b76e79', accent2: '#e8b4bc' };
-  }
   const t = themeTokens(id, scheme);
   if (id === 'cyberpunk') {
     return {

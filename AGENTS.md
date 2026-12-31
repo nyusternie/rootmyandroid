@@ -702,9 +702,11 @@ order, footer column, downloads cards. New surfaces obey the same law.
   theme name is NEVER "Cyberpunk 2077"; the repo-wide scrub landed
   2026-12-31); users can switch back to the previous theme "Classic
   Droid" (the m3Light/m3Dark M3 scheme — no pattern, no neon
-  ornaments, system display face); prepared for more themes — the next
-  will be "Rosé" (inspired by florals and rose gold), listed in the
-  selector as Coming soon (not selectable until shipped). The registry
+  ornaments, system display face) AND "Rosé" (inspired by florals and
+  rose gold — a blush/ivory + deep rose-gold + antique-gold + sage
+  palette, deep-plum dark scheme, platform serif display face, no
+  pattern/ornaments); more themes slot in by adding a token set + a
+  THEME_LIST entry. The registry
   is apps/android/themes.ts (pure: THEME_LIST, DEFAULT_THEME_ID,
   PREF_THEME = 'app_theme', themeTokens(id, scheme), themeVars(id,
   scheme), themeSwatch); the live switch is apps/android/
