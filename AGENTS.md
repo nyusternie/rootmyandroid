@@ -1097,7 +1097,12 @@ prerelease on master).
   evicted_device_id — JSONObject.optString turns JSON null into "null").
 - Harness heartbeat automatic every 60s (POST /v1/harness/heartbeat; free;
   snapshot from Build/MemoryInfo/BatteryManager + llama-server /health
-  /props).
+  /props). The snapshot carries `daemon: {name: "rootz-app", version:
+  <versionName>}` (2026-12-31 — the /harness page shows it and gates
+  rootzd < 26.12.22 on the same field). The app's execModel only POSTs to
+  http://127.0.0.1:8399/completion — it NEVER starts llama-server (rootzd
+  does, on demand) — the non-rooted device needs llama-server already
+  running (the Pixel 3 item).
 - Setup UI: STEP #1–#4 cards hide when `wireless adb: ready` + `relay: up`
   (reappear on drop); completed cards show success/failure states; STEP #3
   shows the formatted account number. Log card = FIXED 320dp height in a
@@ -1168,6 +1173,21 @@ a stale head).
   `rootzd clients mode [new|every]` = the re-ask policy (persisted +
   audited); replies ride a dedicated plain-frame channel re-armed per
   dial.
+- Notices (2026-12-31): `cmd notification post` run as root (uid 0) is
+  DROPPED by the notification service (measured on the Pixel 5: shell
+  post -> dumpsys count 1, root post -> count 0) — both notices
+  (clients.rs post_notice + approvals.rs post_notice) now spawn the
+  command as uid 2000/gid 2000 (CommandExt), the way adb shell runs it.
+  Notice text: idle `Rootz Daemon is idle...`, pending `Rootz Daemon: N
+  client(s) asking to sync:` / `Rootz Daemon: N gated command(s) awaiting
+  YOUR approval:` (TITLE CASE — owner order 2026-12-31).
+- Heartbeat snapshot carries `daemon: {name: "rootzd", version:
+  env!("CARGO_PKG_VERSION")}` (v27.1.1+) — the /harness page shows it in
+  Operator Details and gates the relay/chat when rootzd < 26.12.22
+  (cannot approve browsers — told to update instead of waiting 60 s).
+  Versions: v26.12.31 (uid-2000 notices) → v27.1.1 (daemon version in
+  heartbeat) → v27.1.2 (title case Rootz Daemon) → v27.1.3 (is waiting...)
+  → v27.1.4 (is idle...).
 - Ops: `account <16 digits>` (pair-first-then-commit, DESTRUCTIVE, never
   relay-approvable, archive-never-delete) · `fs list/read` (lstat
   semantics; symlinks listed never followed; '..' rejected; 256 KiB read
@@ -1225,6 +1245,19 @@ a stale head).
 - Live-test lessons: cross-account client attach answers the SAME 404 as
   an unknown device (anti-enumeration; browsers see 1006) — drive
   /terminal with the account the device is ACTUALLY paired to.
+- RELAY DO EVICTION DROPS THE APPROVED KEY-CLIENT SET (2026-12-31, live
+  failure on the Pixel 5 /harness chat): `keyClients` is an in-memory Set
+  (rootmyandroid-relay/src/tunnel.js:63); `restoreHibernatedState()`
+  rebuilds only the daemon from attachments (590-650) and the approval is
+  never written to the client socket attachment — after a DO eviction
+  during a long wait (the model cold load) the daemon's stdout/exit
+  frames are dropped (forward gate keyClients.has, 193-196) and a client
+  frame is treated as a fresh client_auth (198-203). Web guard shipped:
+  harness-relay.ts sends a sealed inner `{type:keepalive}` every 5 s
+  while a command runs (both daemons ignore unknown inner types) — full
+  round-trip verified with the key-mode probe. Relay-team handoff:
+  docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md (persist
+  keyApproved in the socket attachment + restore keyClients on wake).
 
 ## Product rulings (standing)
 
@@ -2238,7 +2271,59 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   VM gate: check 0 errors, build 1071 pages Complete, tests 476/476. Full
   record: docs/HANDOFF-2026-12-31-web-kernels-ui.md. The next experimental
   kernel = one kernels.ts row + its deployed banner, zero layout edits.
-- **Standing queue:** the badges-rewards branch review (owner verdict on
+- **THE /harness UX + CHAT WAVE (2026-12-31, all live):** the owner
+  review of the AI-harness setup ("too complicated") → P1–P6 + B + C +
+  chat UX, all deployed: (1) /harness is one state machine (no account →
+  /account, no device → setup steps, no snapshot → retry, synced →
+  refresh, 402 → /pricing — `#setup-action`, `SetupState`/`setSetupAction`
+  in scripts/harness.ts); (2) the phone setup block lives ON the page
+  (the four pairing steps + the llama-server start command — /rootzd is
+  informational only, owner ruling); (3) operator vocabulary behind
+  Operator Details (routes/schema/quant/params/context/resident/endpoint,
+  runtime/backend/collected/last sync/daemon); (4) the default registry is
+  the empty NOT SYNCED state — the sample loads only from Load sample
+  snapshot; (5) relay errors: one plain line + raw stderr behind Details
+  (4408 → `approval_timeout` → "No one approved this browser on the phone
+  within 60 s…"; 4401 → `challenge_failed`; 4402/4401 mappings in
+  harness-relay.ts + relayErrorMessage); (6) status truth: Rootz AI badge
+  LIVE + aiP1/FAQ + home Rootz PRO list/FAQ now say the harness is
+  included (×7 locales, i18n/*/rootz.ts + home.ts); (7) chat feedback: a
+  `.support-thinking` bubble + per-second elapsed ticker on the status +
+  live `Phone: <stderr line>` progress (the daemon's llama-server
+  cold-load notice); (8) persistent chat: per-device localStorage
+  `rma.harness.chat.<device_id>` (last 40 messages, saved on every
+  user/assistant message, restored on load + device switch; Clear Chat
+  removes it; the copy says "saved in this browser only"); (9) Copy Chat
+  button (role-prefixed transcript + .toast) + Clear Chat (title case);
+  (10) TITLE-CASE owner order: "Rootz Daemon" notices + /harness headings
+  (Sync With a Device, First Time? Set Up the Phone (Once), Agent
+  Registry, Relay Check, Operator Details, The 8 GB Reality: 4-Bit, One
+  Big Model at a Time, Resident Budget, If the Relay Says “Wireless ADB
+  Not Ready”); (11) rootzd v26.12.31 → v27.1.4 rolled to the Pixel 5
+  (uid-2000 notices, daemon version in heartbeat, idle notice `Rootz
+  Daemon is idle...`); (12) the relay DO eviction fix (web keepalive 5 s +
+  handoff docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md); (13)
+  the Pixel 5 chat verified end-to-end (rootzd on-demand llama-server,
+  reply received — the conversation review flagged FABRICATED evidence:
+  the model invents app names/measurements because no device evidence is
+  sent; the evidence-block + markdown-render change is GO'd and next).
+  Commits: 2bb6c8e (P1–P6), c6e0625 (uid 2000), 88afa68 (B+C + daemon
+  version), 36e5cf8 (basic notice), ef783f5 (keepalive + title case +
+  handoff), eb9a03c (chat feedback + is waiting...), 51b9e92 (persistent
+  chat), ce69ef8 (Copy Chat), dd7c966 (is idle...). Receipts: VM gates
+  check 0 errors, 39 files / 487 tests, 1071 pages; rootzd cargo 122
+  passed; rootzd builds 53036599592 / 53038942377 / 53040823574 /
+  53045895007; Web CI 53026356567 / 53034840334 / 53036582829 /
+  53038925264 / 53040801540 / 53042740075 / 53045872647. Full record:
+  docs/HANDOFF-2026-12-31-harness-ux-session.md.
+- **Standing queue:** the /harness evidence block + markdown rendering
+  (owner GO 2026-12-31 — prepend a device-evidence message built from the
+  synced snapshot + guardrail line, and light markdown render in the
+  assistant bubble); the Pixel 3 test (unrooted — Rootz app daemon; the
+  app never starts llama-server — must address before/during the test);
+  the relay DO keyClients fix (handoff
+  docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
+  the badges-rewards branch review (owner verdict on
   `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards
   grid: the web /rewards grid + the Android Rewards screen made the same
   screen as web /rewards; slim cards (stars above art) + the badge

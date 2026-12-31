@@ -85,6 +85,31 @@ commands are never approvable — app parity (CommandGuard.kt decide()
 ignores the approval stores for that class). See
 https://rootmyandroid.com/command-guard.
 
+## Secure-sync clients (approve browsers — v26.12.22+)
+
+The relay node holds a key-mode browser connect PENDING and asks this
+daemon (`{"type":"approve_request"}`); KNOWN clients reconnect silently,
+NEW clients wait for the device holder:
+
+    rootzd clients list
+    rootzd clients approve <id-or-prefix>
+    rootzd clients deny <id-or-prefix>
+    rootzd clients forget           # mass revoke — every client re-asks
+    rootzd clients mode [new|every]
+
+Pending clients expire (refused) after 60 s (the node's fail-close
+deadline). Known clients persist in `$STATE_DIR/clients` (0600).
+
+## Notices
+
+Both notices (gated-command approvals + pending sync clients) post via
+`cmd notification post` spawned as **uid 2000 (shell)** — a root (uid 0)
+post is dropped by the notification service (measured 2026-12-31 on the
+Pixel 5). Idle text: `Rootz Daemon is idle...`; pending text lists the
+queue + the decision command. The heartbeat snapshot carries
+`daemon: {name: "rootzd", version}` (the /harness page gates rootzd <
+26.12.22 — those builds cannot approve browsers).
+
 ## Usage (dev, shell tier — no root needed)
 
     adb push apps/rootzd/dist/rootzd-aarch64-linux-android /data/local/tmp/rootzd
