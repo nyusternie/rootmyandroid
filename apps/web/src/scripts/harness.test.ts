@@ -622,4 +622,50 @@ describe('harness page — model chat through the relay', () => {
     })
     expect(document.querySelector('#chat-log .support-thinking')).toBeNull()
   })
+
+  it('persists the conversation in localStorage per device and restores it on reload (D)', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    runRelayCommand.mockResolvedValueOnce({
+      ok: true, stdout: '2.8 GB free', stderr: '', code: 0, name: 'Pixel 5', tier: 'root', version: '27.1.3',
+    } as RelayResult)
+    byId<HTMLTextAreaElement>('chat-input').value = 'how much ram?'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toBe('Reply received.')
+    })
+    const saved = JSON.parse(localStorage.getItem(`rma.harness.chat.${DEVICE}`) ?? '[]')
+    expect(saved).toEqual([
+      { role: 'user', content: 'how much ram?' },
+      { role: 'assistant', content: '2.8 GB free' },
+    ])
+    // Reload: a fresh window seeded with the same account + saved chat restores the bubbles.
+    await freshStart(happyFetch(), () => {
+      localStorage.setItem('rma.guardian.account', ACCOUNT_SPACED)
+      localStorage.setItem(`rma.harness.chat.${DEVICE}`, JSON.stringify(saved))
+    })
+    await vi.waitFor(() => {
+      expect(status()).toBe('Snapshot synced.')
+    })
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('#chat-log > div').length).toBe(2)
+    })
+    expect(document.querySelectorAll('#chat-log > div')[1].textContent).toBe('2.8 GB free')
+  })
+
+  it('Clear chat removes the stored conversation (D)', async () => {
+    await bootWithDevice()
+    const { runRelayCommand } = await relay()
+    runRelayCommand.mockResolvedValueOnce({
+      ok: true, stdout: 'ok', stderr: '', code: 0, name: null, tier: 'root', version: '27.1.3',
+    } as RelayResult)
+    byId<HTMLTextAreaElement>('chat-input').value = 'hi'
+    byId<HTMLButtonElement>('chat-send-btn').click()
+    await vi.waitFor(() => {
+      expect(byId<HTMLParagraphElement>('chat-status').textContent).toBe('Reply received.')
+    })
+    expect(localStorage.getItem(`rma.harness.chat.${DEVICE}`)).not.toBeNull()
+    byId<HTMLButtonElement>('chat-clear-btn').click()
+    expect(localStorage.getItem(`rma.harness.chat.${DEVICE}`)).toBeNull()
+  })
 })

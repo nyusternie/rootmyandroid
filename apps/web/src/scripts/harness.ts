@@ -39,6 +39,10 @@ const LS_ACCOUNT = 'rma.harness.account'
 // for visitors who loaded before the ruling.
 const ACCOUNT_STORE = 'rma.guardian.account'
 const LS_DEVICE = 'rma.harness.device'
+// The chat conversation is saved in THIS browser only (per device) so a
+// refresh keeps it — never sent to our API (the relay carries it E2E).
+const CHAT_STORE_PREFIX = 'rma.harness.chat.'
+const CHAT_STORE_MAX = 40
 const AUDIT_TYPE = 'harness-agents'
 
 /** Same display format as the API: digits grouped in 4s. */
@@ -272,10 +276,67 @@ document.addEventListener('DOMContentLoaded', () => {
     chatLog.scrollTop = chatLog.scrollHeight
   }
 
+  function chatStoreKey(deviceId: string): string {
+    return `${CHAT_STORE_PREFIX}${deviceId.trim().toLowerCase()}`
+  }
+
+  /** Persist the conversation in THIS browser only (per device). */
+  function saveChat(): void {
+    const device = deviceSelect.value.trim().toLowerCase()
+    if (!/^[0-9a-f]{64}$/.test(device)) return
+    try {
+      localStorage.setItem(
+        chatStoreKey(device),
+        JSON.stringify(chatHistory.slice(-CHAT_STORE_MAX)),
+      )
+    } catch {
+      /* storage full or disabled — the chat still works in memory */
+    }
+  }
+
+  /** Restore a device's saved conversation (refresh-proof). */
+  function restoreChat(deviceId: string): void {
+    stopChatWaiting()
+    chatHistory = []
+    chatLog.replaceChildren()
+    const id = deviceId.trim().toLowerCase()
+    if (!/^[0-9a-f]{64}$/.test(id)) return
+    let parsed: unknown
+    try {
+      const raw = localStorage.getItem(chatStoreKey(id))
+      if (!raw) return
+      parsed = JSON.parse(raw)
+    } catch {
+      return
+    }
+    if (!Array.isArray(parsed)) return
+    for (const item of parsed.slice(-CHAT_STORE_MAX)) {
+      if (typeof item !== 'object' || item === null) continue
+      const entry = item as { role?: unknown; content?: unknown }
+      if (
+        (entry.role !== 'user' && entry.role !== 'assistant') ||
+        typeof entry.content !== 'string' ||
+        !entry.content
+      ) {
+        continue
+      }
+      chatHistory.push({ role: entry.role, content: entry.content })
+      appendChat(entry.role, entry.content)
+    }
+  }
+
   function resetChat(): void {
     stopChatWaiting()
     chatHistory = []
     chatLog.replaceChildren()
+    const device = deviceSelect.value.trim().toLowerCase()
+    if (/^[0-9a-f]{64}$/.test(device)) {
+      try {
+        localStorage.removeItem(chatStoreKey(device))
+      } catch {
+        /* storage disabled */
+      }
+    }
     setChatStatus(
       'Chat cleared. Load a device above, then send a message.',
       'muted',
@@ -354,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatInput.value = ''
     appendChat('user', text)
     chatHistory.push({ role: 'user', content: text })
+    saveChat()
     const messages = chatHistory.slice(-8)
     chatSend.disabled = true
     chatInput.disabled = true
@@ -383,6 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (reply) {
         appendChat('assistant', reply)
         chatHistory.push({ role: 'assistant', content: reply })
+        saveChat()
         setChatStatus('Reply received.', 'ok')
       } else {
         appendChat('system', 'The model returned an empty reply.')
@@ -648,6 +711,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const stored = localStorage.getItem(LS_DEVICE) ?? ''
     deviceSelect.value = seen.has(stored) ? stored : deviceSelect.options[0].value
+    // Refresh-proof: bring back this device's saved conversation.
+    restoreChat(deviceSelect.value)
   }
 
   async function loadDevices(): Promise<void> {
@@ -867,11 +932,14 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   deviceSelect.addEventListener('change', () => {
+    restoreChat(deviceSelect.value)
     if (chatHistory.length) {
-      stopChatWaiting()
-      chatHistory = []
-      chatLog.replaceChildren()
-      setChatStatus('Device changed — conversation cleared.', 'muted')
+      setChatStatus(
+        `Restored ${chatHistory.length} saved message${chatHistory.length === 1 ? '' : 's'}.`,
+        'muted',
+      )
+    } else {
+      setChatStatus('Device changed — no saved conversation for this device.', 'muted')
     }
     // Owner order 2026-11-27: switching devices re-reads that device's
     // latest harness snapshot without a second click.

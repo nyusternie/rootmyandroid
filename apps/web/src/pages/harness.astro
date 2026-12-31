@@ -281,8 +281,9 @@ import Base from '../layouts/Base.astro'
       relay and the device&apos;s local llama-server; the registry above works
       without it, but the chat needs Wireless debugging ready and the
       llama-server running (the agent status above reads RUNNING). Prompts
-      and replies travel E2E through the relay; this page does not store
-      them.
+      and replies travel E2E through the relay; the conversation is saved in
+      this browser only (localStorage) so it survives a refresh — it is never
+      stored on our servers.
     </p>
     <p class="small faint">
       Model chat needs the Rootz app build with the model extension; the <a href="/downloads">downloads page</a> has the APK.
