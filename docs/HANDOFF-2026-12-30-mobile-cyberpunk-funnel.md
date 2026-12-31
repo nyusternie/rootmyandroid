@@ -281,3 +281,57 @@ server derives the daily-rotating hash; details are coarse):
    left untouched (not committed by this lane).
 8. **No version bump / no changelog yet** — the release cut is a separate
    gated act (CHANGELOG LAW + RELEASE-CUT SIGN-OFF in AGENTS.md).
+
+---
+
+## §5 — THE v26.12.31 RELEASE CUT (2026-12-31, owner GO + changelog sign-off)
+
+**Tag:** `v26.12.31` @ `73b30e9` — the merge of `mobile-cyberpunk-funnel`
+(`c658ca5`) + the release-cut prep commit (`73b30e9`: versionCode
+`20261231` / versionName `"26.12.31"` + the changelogs ×7 in
+`fastlane/metadata/android/<locale>/changelogs/20261231.txt`).
+**Android tag CI:** run `52878151326` GREEN — full workspace tests, both
+release APKs (appstore + fdroid), the apksigner cert gate verified, the
+v-tag release assets published.
+**Release:** `v26.12.31` — "Root My Android (Android edition) v26.12.31"
+(not prerelease), assets:
+- `app-appstore-release.apk` 15,252,319 B sha256 `287d3e7caa5d7339d0092836f85051e215936eca3a7a0ce26a0f34bcf1b43960`
+- `app-fdroid-release.apk` 15,252,307 B sha256 `28a6fb735e6328db67b4653bc60baff9ab3770c4641677acd9b19a179e0bac40`
+
+**What the release carries (app delta since v26.12.29):** the Cyberpunk
+2077 console make-over (complete screen rollout), the scan-report upgrade
+funnel (F-Droid + direct APK; Play keeps the plain-text path), the Device
+Readiness Certificate + Manual/Assisted Root cards, the `/why` links
+(About + scan report), the Concierge upgrade chip + native pricing
+intents, the Plans copy (the 2026-12-30 Plans→Upgrades sweep REVERTED
+2026-12-31 by owner order — still PLANS; "subscription" stays banned;
+the upgrade-action CTAs and the payment sheet titles stay), the
+consent-gated funnel beacons, UpdateModule installer source on API 24-29.
+
+**The certificate rule (owner confirmation 2026-12-31):** "READY TO
+ROOT!" renders ONLY for a NOT-rooted device with an unlocked bootloader
+(`rootReadiness()` checks `rooted` FIRST, `apps/android/scan.ts:246-257`;
+pinned in `__tests__/scan.test.ts:135-136`); a rooted device (the Pixel 5
+redfin fixture: `suPath` + Magisk) gets "ALREADY ROOTED!". A locked
+bootloader renders "READY TO ROOT — ONE STEP FIRST" / "READY TO ROOT —
+AFTER ONE SWITCH" (no "READY TO UNLOCK?" copy — owner ruled fine
+2026-12-31). An unknown bootloader renders "READINESS NOT CONFIRMED".
+
+**Changelogs ×7 (char counts / max line):** en-US 440 / 52 · es-ES 426 /
+49 · de-DE 440 / 48 · ru-RU 421 / 46 · ko-KR 227 / 29 · zh-CN 194 / 28 ·
+ar 366 / 47 — all under the 500-char file budget, max line under the
+61-char cap.
+
+**F-Droid:** the bot appends `v26.12.31` on its cycle (UpdateCheckMode:
+Tags + AutoUpdateMode: Version — the tag is the trigger; no MR). Watch
+with `node apps/android/tools/check-fdroid-public.mjs` + the repo-APK
+sha.
+
+**Pixel 3 (`blueline`, Android 12) review device:** the scan ran on the
+unrooted unlocked device and the report rendered the certificate
+(READY TO ROOT! / Bootloader unlocked — this device is ready to proceed.
+/ PIXEL 3 (BLUELINE) / SCAN VERIFIED), the UPGRADE TO ROOTZ block
+(Rootz LITE $2.00 / 30 days, Rootz PRO $15.00 / 365 days, SEE PLANS &
+UPGRADE, WHY ROOT? — LEARN THE BENEFITS!) and the two cards (FREE GUIDE /
+MANUAL ROOT / READ THE GUIDE › ; OUR GURUS / ASSISTED ROOT / SEE PLANS &
+UPGRADE ›). The owner disconnected the Pixel 3 after the review.
