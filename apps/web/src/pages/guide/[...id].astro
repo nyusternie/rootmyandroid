@@ -59,10 +59,20 @@ const recommendedGuides = (RECOMMENDED_RELEVANCE[guide.id] ?? [])
 // every card OCR-verified "rootmyandroid.com"; the first success render
 // OCR-FLAGGED and a re-render cleared it). Hero card below + og:image
 // into Base + the success frame before the upsell.
+// HERO / OG SPLIT (owner order 2026-12-31): the visible guide hero and
+// the social OG poster are separate images sharing the same general
+// message + graphic representation (the Modern Robot scene). The hero
+// stays /img/guides/<id>.png; a guide with a designed OG poster gets an
+// override at /img/og/guide-<id>.png (what-is-rooting first); guides
+// without an override keep using their hero card as og:image.
 // URL RULING same day: guides serve from /guide/<id> (singular —
 // the /device pattern) with /guides as the searchable index; old
 // /guides/<id> URLs 301 via _redirects.
-const ogImage = `https://media.rootmyandroid.com/img/guides/${guide.id}.png`
+const GUIDE_OG_POSTERS: Record<string, string> = {
+  'what-is-rooting': 'https://media.rootmyandroid.com/img/og/guide-what-is-rooting.png',
+}
+const heroImage = `https://media.rootmyandroid.com/img/guides/${guide.id}.png`
+const ogImage = GUIDE_OG_POSTERS[guide.id] ?? heroImage
 const ogImageAlt = `Root My Android guide — ${guide.data.title}`
 //
 // Step timeline vs plain TOC (their §3 suggestions — derived, not
@@ -156,11 +166,12 @@ const breadcrumbSchema = {
         <a href={`/guide/${guide.id}.md`}>View as Markdown</a>
       </p>
     )}
-    {/* Visible hero art — the same card og:image points at (the
+    {/* Visible hero art — the guide's own Modern Robot hero (separate from
+        the OG poster when a GUIDE_OG_POSTERS override exists; the
         Device.astro pattern: art on the page, not only in the meta). */}
     <img
       class="m-0 mb-6 block h-auto w-full rounded-xl"
-      src={ogImage}
+      src={heroImage}
       alt={ogImageAlt}
       width="1200"
       height="630"
