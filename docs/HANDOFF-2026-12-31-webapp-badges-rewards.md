@@ -90,22 +90,47 @@ handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
   `node tools/check-web-styling.mjs` OK; `node tools/check-pinned-versions.mjs`
   OK; `pnpm test:coverage` → 40 files / 493 tests passed, coverage
   91.87% lines / 95.33% functions (exit 0); `pnpm build` → 1067 pages,
-  Complete (exit 0).
-- **Android (this host, `/tmp/rma-badges` worktree):** jest 12 suites /
-  269 tests passed (incl. the new `__tests__/badges.test.ts`); tsc clean
-  except the pre-existing `usb-host.ts:264` flag; eslint 0 errors;
-  gate-10 160 controls / 0 dead.
-- **Android (main checkout = mobile-theme-selector + the same badge
-  edits):** jest 13 suites / 282 tests passed; gate-10 163 / 0.
+  Complete (exit 0). **Follow-up (450e763):** `astro check` `- 0 errors`;
+  styling + pinned gates OK; `pnpm test` → 40 files / 495 tests passed.
+- **Android (`/tmp/rma-badges` worktree, branch `badges-rewards`):**
+  jest 12 suites / 269 tests passed (incl. `__tests__/badges.test.ts`);
+  tsc clean except the pre-existing `usb-host.ts:264` flag; eslint 0
+  errors; gate-10 160 controls / 0 dead. **Follow-up (450e763):** tsc
+  clean except `usb-host.ts:264`; eslint 0 errors; gate-10 161 / 0;
+  jest 132 tests in the 3 touched suites (`badges`, `apps`, `i18n`).
+- **Android build_only dispatches (both GREEN, cert gate passed):**
+  `52976022208` @ `f89a3ef` → rolling prerelease `android-apk`
+  `rootmyandroid.apk` 15,277,167 B sha256 `eade71f2…`;
+  `52978654882` @ `450e763` → 15,289,167 B sha256 `4fd7edc9…`.
+- **Pixel 5 (redfin `0C151FDD400648`) — installed + verified LIVE:**
+  transfer law (adb push → sha256 both hops → `pm install -r` →
+  `Success`); app → Account icon → Account modal → **REWARDS / Badges &
+  Stars** row → the Rewards screen rendered the production
+  `POST /v1/badges` data (14 badges with the account's real progress:
+  FIRST STEPS 2/5, THE ROOTED 1/5, BACKUP BELIEVER/THE BRIDGE/THE
+  EVANGELIST 1/5, THE PATRON 2/5; THE FOLLOW 5th in the grid with its
+  lock note + SHARE YOUR REFERRAL LINK + handle input + VERIFY), then
+  the INVITE A FRIEND panel (code `MMJKE7`, rewards earned), YOUR
+  REFERRALS (the empty state) and HOW IT WORKS — the web /rewards
+  sections in the same order.
+- **Production wire probe (2026-12-31):** `POST
+  https://rootmyandroid.com/v1/badges {"account_number":"123"}` → 400
+  `invalid_account_number`; an unknown 16-digit number → 404
+  `account_not_found`; `POST /v1/badges/follow/verify` → 400 (the api
+  lane's badge engine is deployed — their gate 52906475670).
 
 ## §3 — OPEN (the riders)
 
-- The api lane's endpoint is not yet merged/deployed (their WIP runs on
-  the apecsdev VM) — until it ships, both surfaces show the honest
-  pending line (never mock progress).
 - The media team's real SVGs swap into the fixed `.badge-art` slot per
   badge with zero layout change (placeholders ship now).
-- Android `build_only` dispatch + Pixel review for the Rewards screen
-  (the branch is pushed, no CI).
+- The Follow X wiring stays feature-flagged OFF (the api returns 503
+  `follow_verification_disabled` / `follow_verification_not_ready` until
+  the marketing cost probe clears — the UI shows the honest coming-soon
+  note).
+- The badges-rewards branch awaits the owner's review → merge → release
+  cut (master pushes are release events; the branch is pushed, no CI).
 - The Concierge KB badge-system entry is the admin lane's mint
   (tracked in their handoff).
+- The client-lane fact rails named by the api lane (guide reads, flow
+  progress, kernel facts) unlock their badge rungs as one-line wire-ups
+  — the api lane's reply doc.
