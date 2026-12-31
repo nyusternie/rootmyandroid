@@ -2117,12 +2117,13 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   load error swaps ONCE to the locally bundled badge-missing.png (web
   /img/badge-missing.png, android assets/badge-missing.png, md5
   31d1caa0…; no retry loop), mobile locked art = the RN 0.88 filter
-  style grayscale(1) opacity(0.45) (web keeps the CSS filter). Only
-  rooted + scanner exist remotely today; the other 12 return the media
-  host's SPA fallback (content-length 2626) → the img decode fails →
-  the missing graphic shows until each badge's art lands (zero code
-  change when it does; the 12 remaining are produced one at a time on
-  the owner's word). Gates: web astro check 0 errors, 40 files / 496
+  style grayscale(1) opacity(0.45) (web keeps the CSS filter). At the
+  f696ea7 capture only rooted + scanner existed remotely; the other 12
+  returned the media host's SPA fallback (content-length 2626) → the img
+  decode fails → the missing graphic shows until each badge's art lands
+  (zero code change when it does; the remaining badges are produced one
+  at a time on the owner's word — 4 live now: rooted, scanner, follow
+  v2, first-steps; 10 remain). Gates: web astro check 0 errors, 40 files / 496
   tests, build Complete (apecsdev VM); android jest 12 suites / 272
   tests on the branch worktree, gate-10 161/0, tsc clean except
   usb-host.ts:264, eslint 0 errors; build_only 52976022208 + 52978654882
@@ -2143,12 +2144,15 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   in the unlayered block — the same cascade law as #rma-modal); new i18n
   key `badges_sheet_close` / `badgeSheetClose` ('Close' ×7). The Follow
   badge art is LIVE (media repo eff4439, deploy d0f5833a —
-  https://media.rootmyandroid.com/img/badges/follow.png, 346,664 B, md5
-  b5428b3c608351604055772736ac547d; zero client change — same URL
-  pattern); 11 badges remain (first_steps, scholar, guru_student,
-  hands_free, backup_believer, bridge, evangelist, collector,
-  path_finder, patron, under_hood) → bundled missing fallback until each
-  art lands. Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
+  https://media.rootmyandroid.com/img/badges/follow.png; v2 border-fix
+  re-bake 2026-12-31: 367,746 B, md5 999a53bff134464ca556562af3ce7565,
+  media repo f25fde8, deploy 3d20b40f — the v1 scene baked a light
+  silver single frame vs the first two's dark double-frame medallion;
+  First Steps also LIVE: first-steps.png, 352,472 B, md5
+  16567a159415500efa4576b557ea7b5f; zero client change — same URL
+  pattern); 10 badges remain (scholar, guru_student, hands_free,
+  backup_believer, bridge, evangelist, collector, path_finder, patron,
+  under_hood) → bundled missing fallback until each art lands. Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
   android jest 12 suites / 272, gate-10 164/0; build_only 53018025305
   (b489661) green; Pixel 5 verified (sha256 b6735210…): cards = stars
   above art only, follow.png loads real art (no decode error), tapping
@@ -2215,9 +2219,9 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   `badges-rewards` @ `b489661` — the Web + app badge & stars rewards
   grid: the web /rewards grid + the Android Rewards screen made the same
   screen as web /rewards; slim cards (stars above art) + the badge
-  bottom sheet; the Follow art live, 11 badges remain; already
-  live-verified on the Pixel 5; then the release-gated merge + next
-  cut); the v26.12.31 F-Droid bot append
+  bottom sheet; the Follow v2 + First Steps art live, 10 badges remain;
+  already live-verified on the Pixel 5; then the release-gated merge +
+  next cut); the v26.12.31 F-Droid bot append
   watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the bot appends v26.12.31 on its cycle); the crypto rail on the
