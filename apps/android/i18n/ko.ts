@@ -999,7 +999,7 @@ export const ko: typeof en = {
   theme_panel_title: '화면 설정',
   theme_row_label: '테마',
   theme_screen_title: '테마',
-  theme_screen_intro: 'Root My Android의 화면 스타일을 선택하세요.',
+  theme_screen_intro: 'Root My Android의 모양을 사용자 지정하세요.',
   theme_active_badge: '사용 중',
   theme_coming_soon: '출시 예정',
   theme_a11y_select: '{name} 테마 선택',

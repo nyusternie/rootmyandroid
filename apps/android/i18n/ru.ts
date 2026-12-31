@@ -1001,7 +1001,7 @@ export const ru: typeof en = {
   theme_panel_title: 'Оформление',
   theme_row_label: 'Тема',
   theme_screen_title: 'Тема',
-  theme_screen_intro: 'Выберите, как выглядит Root My Android.',
+  theme_screen_intro: 'Настройте внешний вид Root My Android.',
   theme_active_badge: 'Активна',
   theme_coming_soon: 'Скоро',
   theme_a11y_select: 'Выбрать тему {name}',

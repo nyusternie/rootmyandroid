@@ -1043,7 +1043,7 @@ export const es: typeof en = {
   theme_panel_title: 'Apariencia',
   theme_row_label: 'Tema',
   theme_screen_title: 'Tema',
-  theme_screen_intro: 'Elige cómo se ve Root My Android.',
+  theme_screen_intro: 'Personaliza la apariencia de Root My Android.',
   theme_active_badge: 'Activo',
   theme_coming_soon: 'Próximamente',
   theme_a11y_select: 'Seleccionar el tema {name}',

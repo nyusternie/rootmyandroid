@@ -1046,7 +1046,7 @@ export const ar: typeof en = {
   theme_panel_title: 'المظهر',
   theme_row_label: 'السمة',
   theme_screen_title: 'السمة',
-  theme_screen_intro: 'اختر كيف يبدو Root My Android.',
+  theme_screen_intro: 'خصّص مظهر Root My Android.',
   theme_active_badge: 'مفعّل',
   theme_coming_soon: 'قريبًا',
   theme_a11y_select: 'اختيار سمة {name}',

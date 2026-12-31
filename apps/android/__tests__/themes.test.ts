@@ -230,6 +230,7 @@ describe('the theme selector dictionary keys (×7 locales)', () => {
     expect(t('theme_panel_title')).toBe('Appearance');
     expect(t('theme_row_label')).toBe('Theme');
     expect(t('theme_screen_title')).toBe('Theme');
+    expect(t('theme_screen_intro')).toBe('Customize the appearance of Root My Android.');
     expect(t('theme_active_badge')).toBe('Active');
     expect(t('theme_coming_soon')).toBe('Coming soon');
     expect(t('theme_a11y_select', { name: 'Classic Droid' })).toBe('Select Classic Droid theme');

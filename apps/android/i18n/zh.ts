@@ -1000,7 +1000,7 @@ export const zh: typeof en = {
   theme_panel_title: '外观',
   theme_row_label: '主题',
   theme_screen_title: '主题',
-  theme_screen_intro: '选择 Root My Android 的外观。',
+  theme_screen_intro: '自定义 Root My Android 的外观。',
   theme_active_badge: '使用中',
   theme_coming_soon: '即将推出',
   theme_a11y_select: '选择 {name} 主题',

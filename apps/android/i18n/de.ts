@@ -1035,7 +1035,7 @@ export const de: typeof en = {
   theme_panel_title: 'Darstellung',
   theme_row_label: 'Design',
   theme_screen_title: 'Design',
-  theme_screen_intro: 'Wähle, wie Root My Android aussieht.',
+  theme_screen_intro: 'Passe das Erscheinungsbild von Root My Android an.',
   theme_active_badge: 'Aktiv',
   theme_coming_soon: 'Demnächst',
   theme_a11y_select: 'Design {name} auswählen',

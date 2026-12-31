@@ -1064,7 +1064,7 @@ export const en = {
   theme_panel_title: 'Appearance',
   theme_row_label: 'Theme',
   theme_screen_title: 'Theme',
-  theme_screen_intro: 'Choose how Root My Android looks.',
+  theme_screen_intro: 'Customize the appearance of Root My Android.',
   theme_active_badge: 'Active',
   theme_coming_soon: 'Coming soon',
   theme_a11y_select: 'Select {name} theme',
