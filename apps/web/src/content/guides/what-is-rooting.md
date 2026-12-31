@@ -1,5 +1,5 @@
 ---
-title: What rooting actually does (and doesn't)
+title: Root Your Android — What You Gain, What You Risk
 description: Root access explained plainly — what you gain, what you risk, and what has changed in modern Android.
 published: 2026-10-16
 updated: 2026-12-31
@@ -11,7 +11,7 @@ equivalent of Administrator on Windows or `sudo` on Linux. Android runs on the
 Linux kernel; rooting just removes the restriction that keeps you out of the
 deepest level of your own hardware.
 
-## What you gain
+## What You Gain
 
 - **[Complete backups](/why/complete-backups)** of apps and their data — not the partial cloud kind.
 - **[Remove bloatware](/why/remove-bloatware)** properly, not just "disable" it.
@@ -23,7 +23,7 @@ deepest level of your own hardware.
 
 That's the short list. Every benefit has its own page on **[the why series](/why)** — including [privacy lockdown](/why/privacy-lockdown), [secure device sync](/why/secure-device-sync), and [root management](/why/root-management).
 
-## What you risk
+## What You Risk
 
 - **Warranty**: unlocking the bootloader may void it, depending on
   manufacturer and jurisdiction.
@@ -34,7 +34,7 @@ That's the short list. Every benefit has its own page on **[the why series](/why
 - **Bricks**: flashing the wrong image for your exact model/firmware can
   soft-brick the phone. This is why device-matched instructions matter.
 
-## What changed in modern Android
+## What Changed in Modern Android
 
 Old one-click root exploits are dead — and that's a good thing, because they
 were security holes. The modern, legitimate path is:
@@ -49,7 +49,7 @@ No exploits, no sketchy APKs. The hard part is that steps 2–3 differ by
 device, firmware version, and even region — which is exactly what our device
 scan figures out for you.
 
-## Next step
+## Next Step
 
 **[Run the free scan](/scan).** It reads your exact device — model, firmware,
 bootloader state, root status — and tells you which path applies to you.

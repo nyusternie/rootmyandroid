@@ -3,6 +3,8 @@
 import { getCollection, render } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import RootzUpsell from '../../components/RootzUpsell.astro'
+import { whyArt, whyIcons } from '../../data/why-icons'
+import enWhy from '../../i18n/en/why'
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides', ({ data }) => !data.draft)
@@ -167,6 +169,25 @@ const breadcrumbSchema = {
         <a href={`/guide/${guide.id}.md`}>View as Markdown</a>
       </p>
     )}
+    {/* THE FREE-SCAN CTA (owner order 2026-12-31: the funnel goal is the
+        free device scan — highlight the CTA where appropriate). Above the
+        fold on every guide; on a phone the primary button becomes the app
+        download (the web scanner needs a desktop browser — the sitewide
+        mobile ruling), with the scan link kept in the note. */}
+    <div class="row mb-6">
+      <a
+        class="btn btn-primary [@media(hover:none)_and_(pointer:coarse)]:hidden"
+        href="/scan">{enWhy.ctaScan}</a
+      >
+      <a
+        class="btn btn-primary hidden [@media(hover:none)_and_(pointer:coarse)]:block"
+        href="/downloads">Download the app</a
+      >
+      <a class="btn [@media(hover:none)_and_(pointer:coarse)]:hidden" href="/downloads">Download the app</a>
+    </div>
+    <p class="muted mb-6 hidden text-sm [@media(hover:none)_and_(pointer:coarse)]:block">
+      On a desktop with a USB cable? <a href="/scan">Run the free scan in your browser</a> — no install, no account.
+    </p>
     {/* Visible hero art — the guide's own Modern Robot hero (separate from
         the OG poster when a GUIDE_OG_POSTERS override exists; the
         Device.astro pattern: art on the page, not only in the meta). */}
@@ -285,6 +306,50 @@ const breadcrumbSchema = {
     ) : null}
 
     <Content />
+
+    {/* The /why solution cards on the what-is-rooting guide (owner order
+        2026-12-31: the site's #1 most visited page carries the 15-card
+        Gallery of Solutions — the benefit cards link to each /why/<slug>
+        page; zero JS, the same markup/CSS as the /why gallery). */}
+    {guide.id === 'what-is-rooting' && (
+      <section class="panel mb-6" aria-label="Why root? The benefits">
+        <h2 class="mt-0 mb-2">{enWhy.h1Before}{enWhy.h1Highlight}{enWhy.h1After}</h2>
+        <p class="muted mb-4">
+          Fifteen things root access unlocks — tap any card to see what it does and how we ship it.
+        </p>
+        <div class="row mb-4">
+          <a class="btn btn-primary" href="/scan">{enWhy.ctaScan}</a>
+        </div>
+        <div class="grid-3 why-grid">
+          {enWhy.solutions.map((s) => (
+            <a class="panel why-card group" href={`/why/${s.slug}`}>
+              <span class="why-card-art">
+                {whyArt[s.slug] ? (
+                  <img
+                    class="why-card-art-img motion-safe:group-hover:animate-why-bob"
+                    src={whyArt[s.slug]}
+                    alt=""
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="why-card-glyph motion-safe:group-hover:animate-why-bob" aria-hidden="true">
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={whyIcons[s.slug]} />
+                  </span>
+                )}
+              </span>
+              <h3 class="mt-0 mb-2 text-[1.1rem]">{s.title}</h3>
+              <p class="muted m-0">{s.blurb}</p>
+            </a>
+          ))}
+        </div>
+        <div class="row mt-6">
+          <a class="btn btn-primary" href="/scan">{enWhy.ctaScan}</a>
+          <a class="btn" href="/why">{enWhy.ctaWhy}</a>
+        </div>
+      </section>
+    )}
 
     {/* The payoff frame on procedure guides — pairs with the RootzUpsell
         close (admin handoff §3: success-state "rooted" graphic). */}

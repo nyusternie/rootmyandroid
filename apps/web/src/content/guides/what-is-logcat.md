@@ -1,8 +1,8 @@
 ---
-title: What is logcat? Reading Android's system log
+title: What Is Logcat? Reading Android's System Log
 description: logcat is Android's built-in diagnostic log. What it records, what the columns mean, and how to read it on your phone or over ADB.
 published: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-31
 order: 3
 ---
 
@@ -11,7 +11,7 @@ system components and apps write short, timestamped messages into it, and
 reading those messages is the fastest way to understand why something on
 your phone is misbehaving.
 
-## What a logcat line tells you
+## What a Logcat Line Tells You
 
 A typical line looks like this (illustrative example):
 
@@ -25,7 +25,7 @@ A typical line looks like this (illustrative example):
 - **Tag** — who is speaking; conventionally the component or app name.
 - **Message** — what happened.
 
-## Priority levels, from quietest to loudest
+## Priority Levels, From Quietest to Loudest
 
 - **V — Verbose**: chatty detail, usually only useful to developers.
 - **D — Debug**: diagnostic detail.
@@ -37,7 +37,7 @@ A typical line looks like this (illustrative example):
 When you are hunting a problem, filtering to **W** and above cuts almost
 all of the noise.
 
-## How to read it
+## How to Read It
 
 - **On the phone:** the free Rootz toolbox includes a logcat reader — no
   computer needed.
@@ -47,7 +47,7 @@ all of the noise.
   - `adb logcat *:E` — only error-level (and above) messages.
   - `adb logcat -b crash` — the crash buffer: just the crash records.
 
-## What it is good for
+## What It Is Good For
 
 - Finding out **why an app crashes** or refuses to start.
 - Diagnosing **boot loops** and system errors.
@@ -56,7 +56,7 @@ all of the noise.
   as our AI assistance rolls out, explaining what it found in plain
   language.
 
-## One caution before sharing logs
+## One Caution Before Sharing Logs
 
 Logcat can contain whatever an app's developer chose to write into it —
 including things like account names or network addresses. Skim a log before

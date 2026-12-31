@@ -10,14 +10,14 @@ import { matchesCard, initGuidesIndex } from './guides-index'
 const PAGE = `
 <input id="guide-search" type="search" placeholder="Search guides…" aria-label="Search guides">
 <div id="guide-grid">
-  <a class="panel block text-inherit" href="/guide/what-is-rooting" data-search="what rooting actually does (and doesn't) — the honest primer on android superuser access">
-    <h2>What rooting actually does (and doesn't)</h2>
+  <a class="panel block text-inherit" href="/guide/what-is-rooting" data-search="root your android — what you gain, what you risk — the honest primer on android superuser access">
+    <h2>Root Your Android — What You Gain, What You Risk</h2>
   </a>
   <a class="panel block text-inherit" href="/guide/check-bootloader-status" data-search="check your bootloader status — locked or unlocked, the fact that decides everything">
-    <h2>Check your bootloader status</h2>
+    <h2>Check Your Bootloader Status</h2>
   </a>
   <a class="panel block text-inherit" href="/guide/root-motorola-edge-60-fusion" data-search="how to root the motorola edge 60 fusion — the full step-by-step walkthrough">
-    <h2>How to root the Motorola Edge 60 Fusion</h2>
+    <h2>How To Root The Motorola Edge 60 Fusion</h2>
   </a>
 </div>
 <p id="guide-empty" hidden>No guides match that search.</p>

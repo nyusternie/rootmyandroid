@@ -1,8 +1,8 @@
 ---
-title: How to root any Android phone — the universal procedure
+title: How To Root Any Android Phone — The Universal Procedure
 description: The complete decision tree for every Android device — the three unlock routes, which partition to patch, where the image comes from, flashing, verification, and living with root. Honest about every dead end.
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-31
 ---
 
 Rooting is one procedure wearing three different coats. The steps are
@@ -14,7 +14,7 @@ how to check your own phone instead of guessing. For your specific
 model, pair this with our [device pages](/devices/) — every device has
 one, with its unlock route and partition facts on record.
 
-## What is always true — the three invariants
+## What Is Always True — The Three Invariants
 
 1. **The bootloader unlocks first, and the unlock wipes the phone.**
    There is no legitimate route to root past a locked bootloader. The
@@ -39,7 +39,7 @@ page](/kernels), or ask [the Resident Gurus](/resident-gurus) whether
 we ship a kernel for your phone — every device that reaches us gets
 built.
 
-## Step 1 — Know exactly what you are holding
+## Step 1 — Know Exactly What You Are Holding
 
 Three facts decide every branch that follows:
 
@@ -55,11 +55,11 @@ Three facts decide every branch that follows:
 Then check our [device page](/devices/) for your phone — if it lists an
 unlock route and a partition map, you have your answers up front.
 
-## Step 2 — Unlock the bootloader (the three routes)
+## Step 2 — Unlock the Bootloader (The Three Routes)
 
 There are exactly three routes, and no device gets a fourth:
 
-### Route A — Direct fastboot unlock (Pixels, OnePlus, most Xiaomi, most Sony, most others)
+### Route A — Direct Fastboot Unlock (Pixels, OnePlus, Most Xiaomi, Most Sony, Most Others)
 
 Reboot to the bootloader (`adb reboot bootloader`, or hold
 Power + Volume-Down while the phone restarts). The screen shows the
@@ -74,7 +74,7 @@ physical prompt and waits for you to confirm with the volume keys and
 the power button. That on-device prompt is the real gate: the wipe
 happens only when you confirm it, on the phone, with your hands.
 
-### Route B — Manufacturer portal unlock (Motorola, Xiaomi account-bound)
+### Route B — Manufacturer Portal Unlock (Motorola, Xiaomi Account-Bound)
 
 Some manufacturers require a key or a wait before the same fastboot
 command works:
@@ -88,7 +88,7 @@ command works:
 The portal step exists so the manufacturer can say yes; the fastboot
 step is still the unlock, and the wipe is still the same.
 
-### Route C — Samsung (no fastboot at all)
+### Route C — Samsung (No Fastboot at All)
 
 Samsung devices do not speak fastboot. The flow is: toggle **OEM
 unlocking** in Developer options (required, and only possible on a
@@ -102,7 +102,7 @@ Knox eFuse** — irreversible, on record inside the phone forever. Some
 Samsung features (Samsung Pay, secure folder) refuse to run on a
 tripped Knox for good.
 
-### The honest dead ends
+### The Honest Dead Ends
 
 - **Huawei** stopped issuing unlock codes in 2018 — post-2018 Huawei
   cannot be legitimately rooted.
@@ -113,7 +113,7 @@ tripped Knox for good.
   root" app claiming otherwise is a scam, an exploit, or malware — see
   the warning below.
 
-## Step 3 — Get the image to patch (and which partition it is)
+## Step 3 — Get the Image to Patch (And Which Partition It Is)
 
 This is the fork that bricks careless phones, so check it rather than
 guess it. On your computer with the phone connected and USB debugging
@@ -148,7 +148,7 @@ patch a different build's image "because it was close." If a guide for
 your phone names a partition your partition map doesn't have, that
 guide is for a different device generation — stop and re-check.
 
-## Step 4 — Patch the image on the phone
+## Step 4 — Patch the Image on the Phone
 
 Push the stock image to the phone and let the manager patch it:
 
@@ -171,7 +171,7 @@ Patching happens **on the phone** so the manager's keys and the
 image's ramdisk stay in one place — never accept a "pre-patched" image
 from anyone else.
 
-## Step 5 — Flash it back
+## Step 5 — Flash It Back
 
 Reboot to the bootloader again. Run the pre-flash checklist — every
 line, every time:
@@ -207,7 +207,7 @@ fastboot reboot
 Samsung: this step is Odin flashing the patched AP file in Download
 mode — same checklist, same rules.
 
-## Step 6 — First boot and verification
+## Step 6 — First Boot and Verification
 
 The first boot after flashing a patched image is **slow** — the root
 manager completes its installation on that boot, and a further reboot
@@ -227,7 +227,7 @@ one in seconds (`fastboot flash boot stock.img`, or Odin for Samsung)
 — an unlocked bootloader means a bootloop is an annoyance, never a
 brick.
 
-## Step 7 — Living with root (the OTA discipline)
+## Step 7 — Living with Root (The OTA Discipline)
 
 - **Updates remove root.** When Android installs an OTA, it replaces
   the patched image with the new build's stock one. After any update,
@@ -243,7 +243,7 @@ brick.
   [free scan](/scan) stays useful after root — it verifies what your
   phone exposes.
 
-## The scam warning — read this part twice
+## The Scam Warning — Read This Part Twice
 
 Every "root without a PC", "one-click root any phone", and
 "universal root APK" claim falls into one of three buckets: an **exploit**
@@ -256,7 +256,7 @@ steps that matter most (the unlock and the flash) are physically
 gated: the unlock asks for your volume keys on the phone, and the
 flash needs your hands on the cable.
 
-## Rolling back
+## Rolling Back
 
 Un-rooting is the same flow in reverse: reflash the **stock** image
 from your firmware package over the patched one, reboot, and the

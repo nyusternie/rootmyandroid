@@ -1,5 +1,5 @@
 ---
-title: Check your bootloader status
+title: Check Your Bootloader Status
 description: Find out whether your device's bootloader is locked or unlockable before you attempt to root.
 published: 2026-10-16
 updated: 2026-12-31
@@ -15,7 +15,7 @@ can be unlocked at all. This takes two minutes and is completely safe.
 2. Tap **Build number** seven times.
 3. Enter your PIN when prompted. Developer Options is now enabled.
 
-## Enable OEM unlocking
+## Enable OEM Unlocking
 
 1. Go to **Settings → System → Developer options**.
 2. Toggle **OEM unlocking** on.
@@ -25,7 +25,7 @@ can be unlocked at all. This takes two minutes and is completely safe.
 > and on some Huawei/Honor devices. No software trick bypasses a
 > carrier-locked bootloader.
 
-## Check via fastboot
+## Check via Fastboot
 
 With the device booted into the bootloader (usually **Power + Volume Down**):
 
@@ -43,7 +43,7 @@ A `yes`/`unlocked: true` response means the bootloader is already unlocked.
 `no` means it's locked — which is normal for a device that hasn't been rooted
 yet.
 
-## What this means for you
+## What This Means for You
 
 - **Unlockable** → proceed with confidence: **[the universal
   guide](/guide/root-any-android-universal)** walks your exact path, and

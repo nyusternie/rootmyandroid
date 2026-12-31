@@ -1,8 +1,8 @@
 ---
-title: How to root the Motorola Edge 60 Fusion
+title: How To Root The Motorola Edge 60 Fusion
 description: The complete procedure for the Edge 60 Fusion (XT2503) — unlock the bootloader through Motorola's official portal, then root by patching the init_boot image with KernelSU or Magisk. Tested on Android 17.
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-31
 ---
 
 The Motorola Edge 60 Fusion (codename **scout**, XT2503) is fully rootable.
@@ -17,7 +17,7 @@ procedure is proven on: the community-tested Edge 60 Fusion guide ran on
 this phone with this kernel, and active LineageOS and crDroid ports for
 the platform confirm the bootloader unlocks freely.
 
-## What you need
+## What You Need
 
 - A Windows, macOS, or Linux computer with the **fastboot** tool
   (the `platform-tools` package) and a USB cable.
@@ -27,7 +27,7 @@ the platform confirm the bootloader unlocks freely.
 - Twenty minutes and the unlock key from Motorola — the request is free
   and the key arrives by email.
 
-## Step 1 — Back up everything
+## Step 1 — Back Up Everything
 
 The bootloader unlock in Step 4 **factory-resets the phone**. That is
 expected behavior on every Motorola, not a failure. Copy off photos,
@@ -35,13 +35,13 @@ documents, and messages, and export your two-factor authentication seeds
 before you start — a wiped phone with unexported 2FA can lock you out of
 your accounts.
 
-## Step 2 — Enable OEM unlocking
+## Step 2 — Enable OEM Unlocking
 
 1. Settings → About phone → tap **Build number** seven times.
 2. Settings → System → Developer options → toggle **OEM unlocking** on.
 3. Connect the phone to your PC and authorize USB debugging.
 
-## Step 3 — Get your unlock data
+## Step 3 — Get Your Unlock Data
 
 Boot into the bootloader (Power + Volume Down, or `adb reboot bootloader`),
 then:
@@ -53,7 +53,7 @@ fastboot oem get_unlock_data
 The phone prints a multi-line string. Copy it — you'll paste it into
 Motorola's site in the next step.
 
-## Step 4 — Request the key and unlock
+## Step 4 — Request the Key and Unlock
 
 1. Go to Motorola's official bootloader unlock site and sign in with your
    Motorola account (creating one is free).
@@ -68,7 +68,7 @@ fastboot oem unlock YOUR_UNLOCK_KEY
 The phone wipes and reboots unlocked. Confirm with `fastboot oem
 device-info` — **unlocked: true**.
 
-## Step 5 — Get your init_boot image
+## Step 5 — Get Your init_boot Image
 
 On the Edge 60 Fusion, the root ramdisk lives in the **init_boot**
 partition (the modern Android layout — not the old boot-image method).
@@ -77,7 +77,7 @@ extract it from Motorola's firmware package for your build, or dump it
 from the phone's active slot directly. The wrong build's image will not
 boot — match the build number exactly.
 
-## Step 6 — Patch it
+## Step 6 — Patch It
 
 Push the image to the phone and patch it with your root manager —
 **KernelSU** or **Magisk**; both patch boot images on-device:
@@ -97,7 +97,7 @@ device that reaches us gets built ([our kernels page](/kernels)).
 Either way the manager writes an **init_boot_patched.img** to your
 phone's Download folder.
 
-## Step 7 — Flash it
+## Step 7 — Flash It
 
 Pull the patched image and flash it back:
 
@@ -114,7 +114,7 @@ Open the manager app (install the full version from KernelSU or Magisk's
 official GitHub releases if the stub didn't survive the wipe). It reports
 **installed** with its version — that's root, working.
 
-## After you root
+## After You Root
 
 - Never relock the bootloader while a patched image is flashed — that
   combination bricks the device.
@@ -126,7 +126,7 @@ official GitHub releases if the stub didn't survive the wipe). It reports
 - Your phone's fact page on this site — recovery status, firmware
   notes, related tools — lives at [the Edge 60 Fusion device page](/device/scout/).
 
-## Start from your phone's own facts
+## Start From Your Phone's Own Facts
 
 The free [browser-based scan](/scan) reads your exact device model,
 firmware build, and bootloader state over USB — the facts that decide
