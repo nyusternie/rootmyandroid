@@ -1402,6 +1402,43 @@ appends v26.12.29 on its cycle (watch check-fdroid-public.mjs + the
 repo-APK sha; re-check the old screenshot frames after the next build).
 Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
 
+**v26.12.31 IS CUT + LIVE (2026-12-31, owner GO + changelog sign-off in
+the same session): tag `v26.12.31` @ `73b30e9` (merge `c658ca5` of
+`mobile-cyberpunk-funnel` + release-cut prep `73b30e9`: versionCode
+20261231 / versionName 26.12.31 + the changelogs x7), both APKs on the
+release (app-appstore-release.apk 15,252,319 B sha256 287d3e7c…,
+app-fdroid-release.apk 15,252,307 B sha256 28a6fb73…), android tag CI
+green (`52878151326` — full tests, both APKs, cert gate verified,
+release assets published), web CI green (`52878132359`, attempt 3 on the
+calm box after the known support.test.ts flake under load ~9-10 —
+deployed). THE RELEASE CARRIES:
+the Cyberpunk 2077 console make-over (complete rollout — new token
+system: page tokens OS light/dark + the web console ladder fixed dark
+neon in both themes + neon trio, Orbitron display face, every screen
+migrated: Device hub + sub-screens, Files, Concierge, Account modal,
+GURU History, scan leftovers, QR footer), the scan-report upgrade funnel
+(F-Droid + direct APK only: auto-create account after scan, UPGRADE TO
+ROOTZ block, the Plans screen with all 4 plans + direct card/PayPal
+buttons, PayPal approval via the native browser intent, pending-order
+return detection → Upgrade Waiting / Upgrade Confirmed sheet, the
+install-source gate — Play keeps the plain-text path), the Device
+Readiness Certificate (`rootReadiness()`: READY TO ROOT! only for an
+UNROOTED device with an unlocked bootloader; ALREADY ROOTED! for a
+rooted device — never READY TO ROOT! on a rooted device; the one-step /
+one-switch locked-bootloader variants; unverified for an unknown
+bootloader) + the Manual Root (guide) / Assisted Root (Our Gurus →
+Plans) cards, the /why links (About + scan report), the Concierge
+upgrade chip + native pricing intents, the PLANS copy (the 2026-12-30
+Plans→Upgrades sweep REVERTED 2026-12-31 by owner order — still PLANS;
+"subscription" stays banned; the upgrade-action CTAs and the payment
+sheet titles stay), the consent-gated funnel beacons (scan_complete,
+report_plan_view, report_checkout_click, plan_view per plan,
+payment_confirmed/payment_pending, choice_click,
+concierge_upgrade_offer_click), UpdateModule installer source on API
+24-29. F-DROID = THE BOT PROCESS (the tag is the trigger; the bot appends
+v26.12.31 on its cycle — watch check-fdroid-public.mjs + the repo-APK
+sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
@@ -1937,42 +1974,48 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   cadence) is NOT started — review-branch + build_only flow, owner
   device review; handoff §3 holds the touchpoints. The 3 api asks stay
   filed in docs/HANDOFF-REPLY-2026-12-30-api-streaming-replies.md.
-- **THE MOBILE CYBERPUNK + SCAN-REPORT FUNNEL WAVE (2026-12-30, branch
-  `mobile-cyberpunk-funnel` @ `4e5c7bf`, build run `52868286944` green,
-  APK sha256 `671a2692…` installed on the Pixel 5 for review — NOT
-  merged; master pushes are release events only):** (1) the Cyberpunk
-  2077 console make-over 1ST WAVE — the new token system (page tokens
-  OS light/dark + the web console ladder fixed dark neon in both themes
-  + neon trio), Orbitron bundled, shared primitives + shell + Scan
-  screen restyled (pixel-sampled on device); (2) the scan-report funnel
-  — auto-create account after the scan, the UPGRADE TO ROOTZ block,
-  the UPGRADES screen (all 4 plans, direct card/PayPal buttons), the
-  PayPal order-create verified live on the Pixel 5 (approve URL opened;
-  not approved), pending-order return detection on cold start /
-  foreground / account-modal open → UPGRADE WAITING / UPGRADE CONFIRMED
-  bottom sheet; (3) the install-source gate (F-Droid + direct APK get
-  the funnel; Play keeps the plain-text path; UpdateModule reads the
-  installer on API 24-29 too); (4) the consent-gated funnel analytics
-  (scan_complete, report_plan_view, report_checkout_click, plan_view per
-  plan, payment_confirmed/payment_pending, choice_click,
-  concierge_upgrade_offer_click — coarse details only, privacy policy
-  §3 respected); (5) the copy sweep — Plans → Upgrades, Order Waiting →
-  Upgrade Waiting, LITE/PRO upgrade framing ×7 locales; (6) Concierge
-  native intents to the Upgrades screen + the upgrade chip + Hazel's
-  priority ruling. Gates: jest 254/254, tsc clean except the
-  pre-existing usb-host.ts:264 flag, eslint 0 errors, gate-10 151/0
-  dead. Full record + receipts:
-  docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md. OPEN: the owner's
-  1st-wave makeover verdict → the COMPLETE PROCESS (remaining screens +
-  the light-mode page-text sweep); the crypto rail on the Upgrades
-  screen; the master merge (release event only, after review + the
-  release-cut sign-off law); the admin handoff docs stay in the admin
-  repo (not copied into this repo's docs/).
-- **Standing queue:** the mobile cyberpunk/funnel branch review (owner
-  verdict on the 1st wave → complete makeover rollout + light-mode
-  page-text sweep; then the release-gated master merge); the crypto
-  rail on the Upgrades screen (PayPal/card shipped first — the owner:
-  "we can offer additional options, incl crypto"); the v26.12.29 F-Droid bot append watch (NO MR —
+- **THE MOBILE CYBERPUNK + SCAN-REPORT FUNNEL WAVE (2026-12-30/31,
+  SHIPPED in v26.12.31 — branch `mobile-cyberpunk-funnel` merged to
+  master `c658ca5`, release cut `73b30e9`, see the v26.12.31 record
+  above):** (1) the Cyberpunk 2077 console make-over — COMPLETE
+  rollout: the new token system (page tokens OS light/dark + the web
+  console ladder fixed dark neon in both themes + neon trio), Orbitron
+  bundled, every screen migrated (shared primitives, shell, Scan, Device
+  hub + sub-screens, Files, Concierge, Account modal, GURU History, QR
+  footer) + the light-mode page-text sweep (pixel-sampled on the Pixel
+  3: page #f6fbf3, console panel #080d11); (2) the scan-report funnel —
+  auto-create account after the scan, the UPGRADE TO ROOTZ block, the
+  PLANS screen (all 4 plans, direct card/PayPal buttons), the PayPal
+  order-create verified live on the Pixel 5 (approve URL opened; not
+  approved), pending-order return detection on cold start / foreground /
+  account-modal open → UPGRADE WAITING / UPGRADE CONFIRMED bottom sheet;
+  (3) the install-source gate (F-Droid + direct APK get the funnel; Play
+  keeps the plain-text path; UpdateModule reads the installer on API
+  24-29 too); (4) the consent-gated funnel analytics (scan_complete,
+  report_plan_view, report_checkout_click, plan_view per plan,
+  payment_confirmed/payment_pending, choice_click,
+  concierge_upgrade_offer_click — coarse details only, privacy policy §3
+  respected); (5) the copy: Plans→Upgrades sweep REVERTED 2026-12-31 by
+  owner order — the plans are still called PLANS, "subscription" stays
+  banned; "Order Waiting" → "Upgrade Waiting" kept; (6) Concierge native
+  intents to the Plans screen + the upgrade chip + Hazel's priority
+  ruling; (7) the Device Readiness Certificate (`rootReadiness()` —
+  READY TO ROOT! only for an UNROOTED unlocked device, ALREADY ROOTED!
+  for a rooted device; the locked-bootloader one-step / one-switch
+  variants; unverified for unknown) + the Manual Root (guide) /
+  Assisted Root (Our Gurus → Plans) cards; (8) the /why links in About
+  and the scan report. Gates: jest 255/255, tsc clean except the
+  pre-existing usb-host.ts:264 flag, eslint 0 errors (the pre-existing
+  RootDeviceScreen hook lint error remains), gate-10 155/0 dead. Full
+  record + receipts: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+  OPEN: the crypto rail on the Plans screen; the v26.12.31 F-Droid bot
+  append watch (the tag is the trigger); the admin handoff docs stay in
+  the admin repo (not copied into this repo's docs/).
+- **Standing queue:** the v26.12.31 F-Droid bot append watch (NO MR —
+  the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
+  check; the bot appends v26.12.31 on its cycle); the crypto rail on the
+  Plans screen (PayPal/card shipped first — the owner: "we can offer
+  additional options, incl crypto"); the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
   card art is COMPLETE 15/15 (samples 12–15 shipped 2026-12-30 —

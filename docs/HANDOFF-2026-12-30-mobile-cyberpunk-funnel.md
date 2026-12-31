@@ -253,34 +253,56 @@ server derives the daily-rotating hash; details are coarse):
 
 ---
 
-## §4 — OPEN ITEMS / NEXT SESSION
-1. **Owner's 1st-wave makeover verdict** → then the COMPLETE PROCESS:
-   restyle the remaining screens (Device hub + 11 sub-screens, Files,
-   Concierge, Account modal inner panels) and sweep page-level text to
-   the `p-*` tokens (light-mode readability — the review device is in
-   dark mode where the console classes read correctly).
-2. **Crypto rail** on the Upgrades screen (owner: "we can offer additional
+## §4 — OPEN ITEMS / NEXT SESSION (session-end state, 2026-12-31)
+
+**DONE this session:**
+- **The complete makeover rollout** — every remaining screen migrated
+  (Device hub + sub-screens, Files, Concierge, Account modal inner panels,
+  GURU History, Scan leftovers, QR footer) + the light-mode page-text
+  sweep (page `--page-*` tokens, console panels fixed dark neon).
+- **The `/why` links** — About section (beside the social links) + the
+  free scan report (below the plan-upgrade CTA).
+- **The Device Readiness Certificate + the Manual Root / Assisted Root
+  cards** — `rootReadiness()` (web twin), READY TO ROOT! only for an
+  UNROOTED unlocked device, ALREADY ROOTED! for a rooted device, the
+  locked-bootloader one-step / one-switch variants, unverified for
+  unknown; Manual Root → the guide, Assisted Root (Our Gurus) → the
+  Plans screen.
+- **The Plans copy** — the 2026-12-30 Plans→Upgrades sweep REVERTED by
+  owner order: still PLANS, "subscription" stays banned; the
+  upgrade-action CTAs and the payment-sheet titles stay.
+- **The v26.12.31 release cut** — see §5 (tag `v26.12.31` @ `73b30e9`,
+  Android tag CI `52878151326` green, Web CI `52878132359` green on
+  attempt 3, both APKs published).
+- **The admin handoff reviews** — see §6.
+
+**STILL OPEN (next session):**
+1. **Crypto rail** on the Plans screen (owner: "we can offer additional
    options, incl crypto") — PayPal/card shipped first; the whitelabel
    crypto deposit panel (POST /v1/billing/crypto/checkout + status poll)
    is the follow-up; no QR lib in the app (address text + poll).
-3. **Merge to master** — release event only, after the owner's review +
-   the release-cut sign-off law (no version bump/tag without the GO).
-4. **The admin handoff docs** are only in the admin repo
+2. **The v26.12.31 F-Droid bot append watch** — the tag is the trigger
+   (UpdateCheckMode: Tags + AutoUpdateMode: Version; no MR); watch with
+   `node apps/android/tools/check-fdroid-public.mjs` + the repo-APK sha.
+3. **The admin handoff docs** are only in the admin repo
    (`rootmyandroid-admin/docs/HANDOFF-2026-12-30-scan-report-funnel.md` +
-   money-pipe + hazel-funneling); copy/record into this repo's `docs/`
-   if the convention requires (the admin file stays the source).
-5. **The api lane's half:** the Hazel prompt/catalog reorder (scan first,
+   money-pipe + hazel-funneling + the 2026-12-31 handoffs); the admin
+   file stays the source (not copied into this repo's docs/).
+4. **The api lane's half:** the Hazel prompt/catalog reorder (scan first,
    LITE/PRO upgrade choices — rootmyandroid-api/src/lib/choices.js D1
-   choice_sets), `checkout_failed`, surface:'app' funnel stamping,
-   pending-order account-state injection (the app already handles its own
-   pending pref without it), the web parity check §4 of the handoff.
-6. **Light-mode page text sweep** (item 1) — the console panels are fine;
-   the outer text on non-migrated screens uses M3 classes (console
-   light-grey) on the light page.
-7. **The stale untracked docs** in the working tree (3 api handoffs) were
+   choice_sets), surface:'app' funnel stamping, pending-order
+   account-state injection (the app already handles its own pending pref
+   without it), the web parity check §4 of the scan-report handoff.
+5. **The stale untracked docs** in the working tree (3 api handoffs) were
    left untouched (not committed by this lane).
-8. **No version bump / no changelog yet** — the release cut is a separate
-   gated act (CHANGELOG LAW + RELEASE-CUT SIGN-OFF in AGENTS.md).
+6. **The free scan report iteration** — the owner: "we can always
+   continue to iterate on the free scan report in future sessions"
+   (the unrooted-device report expansion was paused for the release cut;
+   the certificate + the Manual/Assisted cards shipped in v26.12.31).
+7. **The pre-existing flags** (untouched): `usb-host.ts:264` tsc error;
+   the RootDeviceScreen exhaustive-deps lint error; the Pushy branch
+   (`pushy-concierge`, not merged — the reply-row mystery + the Doze
+   degradation still gate it).
 
 ---
 
@@ -335,3 +357,58 @@ unrooted unlocked device and the report rendered the certificate
 UPGRADE, WHY ROOT? — LEARN THE BENEFITS!) and the two cards (FREE GUIDE /
 MANUAL ROOT / READ THE GUIDE › ; OUR GURUS / ASSISTED ROOT / SEE PLANS &
 UPGRADE ›). The owner disconnected the Pixel 3 after the review.
+
+
+---
+
+## §6 — THE ADMIN HANDOFFS REVIEWED (2026-12-31)
+
+**`HANDOFF-2026-12-31-fdroid-payment-rails-asap.md` (admin `12caca0`)** —
+reviewed against the repo; findings:
+- **Gate 1 was already resolved** by the api lane's reply
+  (`rootmyandroid-api/docs/HANDOFF-REPLY-2026-12-31-api-money-pipe-1.md`,
+  commit `83e99ef`, gate run `52866324883` green, deployed 2026-12-31
+  00:31 UTC): `checkout_started` fires AFTER `createOrder` succeeds, so
+  the two "deaths" were not order-create failures; the api shipped
+  `checkout_failed`, server-side `paypal_order_created`, and the
+  `paypal_orders` table; live probe order `1DF12491Y0080661A`
+  (rootz_lite $2.00, D1 row `status:'created'`).
+- **The 12-29 05:21 death cannot be an app-context checkout**: our
+  funnel commit `8b0267d` is dated 2026-12-30 18:42 -0500 (= 23:42 UTC
+  Dec 30); master had no `paypal/checkout` in apps/android and no
+  PricingScreen before the merge.
+- **The 12-30 23:56 `rootz_lite` $2.00 `checkout_started`** matches the
+  app-lane Pixel 5 device test that night (POST 200 → Chrome opened the
+  approve URL, backed out without approving) — not a buyer death.
+- **Gate 2's premise was false**: the funnel was NOT on master (master
+  was `98e268f`; the commits lived on `mobile-cyberpunk-funnel`). The
+  release cut this session did the merge + prep + tag (see §5).
+- **Gate 3 contradicts the standing F-Droid policy**: AGENTS.md "NEVER
+  open another version-update MR — the bot appends every tag on its
+  cycle"; the MR lane is the owner-ordered escalation only and ALL fork
+  pushes go through `tools/fdroid-submit/wrapper.mjs` (owner-signed GO
+  record, HMAC key `fdroid-go.key` — unarmed). Path error: the
+  fdroiddata recipe is not `apps/android/android/app/src/fdroid/`
+  (Triple-T store listings); the in-repo recipe copy is
+  `apps/android/metadata/com.rootmyandroid.yml`, stale at
+  `CurrentVersion: 26.11.30` / `CurrentVersionCode: 20261130`. The bot
+  path (the tag) is the live one; measured cadence 43-95h, median ~57h.
+- Unverifiable from this repo: "80% share", "20-30% direct APK",
+  "queue just moved".
+
+**`HANDOFF-2026-12-31-top-guides-makeover.md` (admin `a0954c3`)** —
+reviewed against the repo; verified accurate: the `/guide/<id>` URLs,
+the in-text-only scan mentions, `RootzUpsell mode="guides"`, the
+`updated: 2026-10-16` frontmatter + visible/JSON-LD dates, the five
+"What you gain" bullets mapping to the existing why slugs, the carrier
+warning paragraph, the QA log "Invalid image model specified" failures,
+the two 1200×630 hero cards in the media repo, `/kernelsu` redirect,
+`/how-to` links in (guides never link back), the 5-guide corpus, guides
+en-only. Corrections: `/why` is the Gallery of Solutions with 15
+solutions and 15 `/why/<slug>` pages (not "SEVEN benefits + 14");
+the beacon should be the declarative `data-rma-event` +
+`data-rma-event-detail` attribute (`analytics.ts:259-265` binds
+`[data-rma-event]` at load) rather than an inline `window.rmaEvent`
+handler; check-bootloader's "outcomes table" is a bullet list; the hero
+cards are 775,932 B and 770,966 B. The 24h receipts are admin analytics
+(unverifiable here).
