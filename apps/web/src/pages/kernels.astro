@@ -21,22 +21,35 @@
 // never any pricing around the kernel itself; no model-family names;
 // the sha below is the download's trust surface — verified byte-exact
 // against the release asset 2026-12-25.
+// refreshed 2026-12-31 (the /kernels UI rework — owner order: "each
+// kernel should have a dedicated page /kernel/<short-informal-name>" +
+// "keep just 2 columns of CARDS" — admin handoff
+// HANDOFF-2026-12-31-web-kernels-ui.md): the two headed card groups
+// (Managed / Experimental) link to the per-kernel detail pages
+// (src/pages/kernel/[codename].astro); the bluejay row (Pixel 6a) landed
+// in the same wave (HANDOFF-2026-12-31-web-bluejay-card.md).
 import Base from '../layouts/Base.astro'
 import RootzUpsell from '../components/RootzUpsell.astro'
 import { KERNELS } from '../data/kernels.ts'
 
-// BOTH device cards (admin handoff 2026-12-27: the redfin card moves to
-// v26.12.27 + the crosshatch card is NEW). The page maps every live row;
-// per-row derived: the MiB figure + the per-device trial command (the
-// boot-image asset name is boot-rootmyandroid-<codename>-<version>.img,
-// verified live on both releases).
+// The card grid (owner order 2026-12-31 — the /kernels UI rework, admin
+// handoff HANDOFF-2026-12-31-web-kernels-ui.md): the two headed groups —
+// Managed Kernels (live && !experimental) and Experimental Kernels
+// (experimental) — with the minimal cards linking to the per-kernel
+// detail pages (/kernel/<codename>). All per-kernel detail (blurb,
+// requirements, sha256, downloads, callouts) moved to the detail page
+// verbatim. The index keeps the hero, RootzUpsell, the help panels, the
+// request-device panel and the sources panel.
 const live = KERNELS.filter((x) => x.live)
-const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
+const groups = [
+  { title: 'Managed Kernels', rows: live.filter((k) => !k.experimental) },
+  { title: 'Experimental Kernels', rows: live.filter((k) => k.experimental) },
+]
 ---
 
 <Base
   title="Kernels — maintained Android kernels for orphaned phones | Root My Android"
-  description="We build and maintain Android kernels ourselves. The Pixel 5 (redfin) and Pixel 3 (crosshatch) kernels are live — KernelSU root built in, branded boot animation, free downloads, real hashes, maintained by us."
+  description="We build and maintain Android kernels ourselves. The Pixel 5 (redfin) and Pixel 3 (crosshatch) kernels are live, and experimental kernels for the Pixel 7 (panther) and Pixel 6a (bluejay) — KernelSU root built in, branded boot animation, free downloads, real hashes, maintained by us."
   ogImage="https://media.rootmyandroid.com/img/og/kernels.png"
   ogImageAlt="Root My Android kernels — maintained kernels for orphaned phones: free downloads, branded boot animation, root built in via KernelSU"
   banner
@@ -77,96 +90,37 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
     </div>
   </section>
 
-  {live.map((k, i) => (
-    <section class="container pb-8" id={i === 0 ? 'fleet' : undefined}>
-      <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
-        <div class="mb-3 flex flex-wrap items-center gap-3">
-          <h2 class="m-0">{k.device} ({k.codename}) — {k.version}</h2>
-          {k.experimental ? (
-            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-warn-ink uppercase">Experimental</span>
-          ) : (
-            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">Live</span>
-          )}
-        </div>
-        <p class="muted mb-4 m-0">{k.blurb} Free download.</p>
-        {k.experimental && (
-          <div class="panel callout-info mb-4">
-            <p class="callout-kicker m-0">Good to know!</p>
-            <p class="m-0">
-              This kernel is <strong>experimental</strong> — fully built by our pipeline, but not
-              yet verified by our team on this exact device. Your data is never touched: the
-              kernel lives in the boot partition, and the previous kernel always remains
-              available on the other slot. If anything behaves unexpectedly, a power cycle
-              brings you right back. The experimental tag comes off the moment the kernel is
-              verified on real hardware.
-            </p>
-          </div>
-        )}
-        <p class="mb-2 m-0 text-sm">
-          <strong>Requirements:</strong> {k.requirements}
-        </p>
-        <p class="mb-4 m-0 text-sm">
-          Root survives reboots. Any stock boot image reflash reverses it. Boot-partition swaps
-          never touch your data.
-        </p>
-
-        {/* THE COMPLETE PACKAGE (admin handoff 2026-12-27): the kernel boot
-            image + the branded boot-animation module. The module installs
-            through the KernelSU manager — no reflash for animation updates —
-            and the /data/rma/bootanimation.zip contract is fail-open: any
-            valid zip placed there plays at boot, missing/invalid = stock
-            plays; nothing there can brick the boot. */}
-        <div class="panel callout-info mb-4">
-          <p class="callout-kicker m-0">Good to know!</p>
-          <p class="mb-2 m-0">
-            <strong>Try it from memory first — the free trial of root.</strong> Boot the kernel
-            without flashing anything:
-          </p>
-          <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>fastboot boot boot-rootmyandroid-{k.codename}-{k.version}.img</code></pre>
-          <p class="mb-0 m-0">
-            That runs the kernel from memory — nothing is written, and a reboot puts the phone back
-            to 100% stock. Use root, test it, reboot: gone. Convinced? The permanent flash is one
-            command — <code>fastboot flash</code> — and it stays across reboots.
-          </p>
-          <p class="m-0">
-            The package also includes <strong>the branded boot-animation module</strong> — the
-            robot-hero animation playing at boot (owner-verified on every shipped device). It
-            installs through the KernelSU manager; animation updates never need a reflash; drop
-            any valid animation zip at <code>/data/rma/bootanimation.zip</code> to play your own —
-            missing or invalid falls back to stock. Nothing there can brick the boot.
-          </p>
-        </div>
-
-        <p class="mb-1 m-0 text-xs font-semibold tracking-wider text-faint uppercase">sha256 — verify before flashing</p>
-        <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k.sha256}
-{k.moduleZipSha256}</code></pre>
-        <p class="mb-5 m-0 text-xs text-faint">
-          {sizeMiB(k.sizeBytes)} MiB boot image · {k.moduleZipBytes ? `${sizeMiB(k.moduleZipBytes)} MiB animation module · ` : ''}the page hashes must match the release assets byte-for-byte — the download link below is
-          the only source we stand behind.
-        </p>
-
-        <div class="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-center">
-          <a
-            class="btn btn-primary"
-            href={k.releaseUrl}
-            rel="noopener"
-            data-rma-event="kernel_download"
-            data-rma-event-detail={`${k.codename}-${k.version}`}>Download the {k.device} kernel — free</a
-          >
-          <a
-            class="btn"
-            href={k.releaseUrl}
-            rel="noopener"
-            data-rma-event="kernel_download"
-            data-rma-event-detail={`${k.codename}-module-${k.version}`}>Boot-animation module</a
-          >
-          <a class="btn" href={k.plainDocUrl} rel="noopener">The plain-English flash guide</a>
-        </div>
-        <p class="muted mb-0 mt-3 text-sm">
-          Flash for the first time? Read the plain-English guide first — it walks the whole
-          sequence, includes the cure recipe for the “Cannot load Android system” loop, and marks
-          every step that carries a warning.
-        </p>
+  {groups.map((g, gi) => (
+    <section class="container pb-8" id={gi === 0 ? 'fleet' : undefined}>
+      <h2 class="mb-3">{g.title}</h2>
+      <div class="grid gap-5 min-[720px]:grid-cols-2">
+        {g.rows.map((k) => (
+          <a class="panel mb-0 flex flex-col gap-3" href={`/kernel/${k.codename}`}>
+            <img
+              src={k.banner}
+              alt={`${k.device} kernel — ${k.version}`}
+              width="1200"
+              height="630"
+              loading="lazy"
+              class="w-full rounded"
+            />
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="m-0">{k.device}</h3>
+              <code class="mono text-xs">{k.codename}</code>
+              <span class="muted text-xs">{k.version}</span>
+              {k.experimental ? (
+                <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-warn-ink uppercase">Experimental</span>
+              ) : (
+                <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">Live</span>
+              )}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {k.highlights.map((h) => (
+                <span class="rounded-full border border-line px-2 py-1 text-xs">{h}</span>
+              ))}
+            </div>
+          </a>
+        ))}
       </div>
     </section>
   ))}

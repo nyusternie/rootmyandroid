@@ -359,6 +359,24 @@ choice cards staggering: the 2nd .panel sat 1.5rem lower than the first).
 zero layout edits. The release sha is the download trust surface — re-verify
 on every release-row change. Hero art: /img/kernels-hero.webp (cyber two-column
 hero, 2026-12-30); OG poster /img/og/kernels.png now rides the same scene.
+THE CARD GRID + PER-KERNEL PAGES (owner order 2026-12-31 — admin handoff
+HANDOFF-2026-12-31-web-kernels-ui.md): /kernels renders two headed card
+groups — Managed Kernels (live && !experimental) and Experimental Kernels
+(experimental) — minimal cards (banner image + device + codename + version
++ LIVE/EXPERIMENTAL chip + 2-3 highlight chips) linking to the per-kernel
+detail pages /kernel/<codename> (src/pages/kernel/[codename].astro,
+getStaticPaths over the live rows; the lifted per-kernel sections verbatim:
+blurb, experimental disclaimer, requirements, the trial callout + the
+boot-animation module story, sha256 + sizes, the download buttons with
+the kernel_download beacons, the plain-English note; ogImage = the
+banner). kernels.ts gained `banner`, `highlights` and the optional
+`bootImage` (the GKI-class releases ship boot-<codename>-<version>.img —
+bootImageName() falls back to boot-rootmyandroid-<codename>-<version>.img
+for the pre-GKI rows); the bluejay row (Pixel 6a, v26.12.31, the second
+EXPERIMENTAL kernel — HANDOFF-2026-12-31-web-bluejay-card.md) landed in
+the same wave. Banner posters live at media.rootmyandroid.com/img/kernel/
+{redfin,crosshatch,panther,bluejay}.png (deployed + purged 2026-12-31,
+manifest count 194). Device.astro's kernel CTA links /kernel/<codename>.
 
 **Brand identity:** read .agents/skills/brand-image/ before ANY image task.
 Characters: SU superhero (default), Guardian Angel (golden halo, no cape),
@@ -2073,6 +2091,23 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   Follow X wiring stays feature-flagged off (the cost probe); the branch
   awaits the owner review → merge → release cut. Full record:
   docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
+- **THE /kernels CARD-GRID + PER-KERNEL PAGES WAVE (2026-12-31, one
+  branch `kernels-ui-rework`, VM-gated + one CI):** the admin handoffs
+  HANDOFF-2026-12-31-web-kernels-ui.md + HANDOFF-2026-12-31-web-bluejay-card.md
+  executed end-to-end: kernels.ts gains `banner` + `highlights` + the
+  optional `bootImage` (the GKI-class rows ship boot-<codename>-<version>.img
+  — the lifted fastboot trial command now prints the real asset, fixing the
+  live boot-rootmyandroid-panther-v26.12.31.img mismatch); the bluejay row
+  (Pixel 6a, v26.12.31, the second EXPERIMENTAL kernel) landed in the same
+  wave; /kernels now renders the two headed card groups (Managed /
+  Experimental) linking to the new /kernel/<codename> detail pages
+  (src/pages/kernel/[codename].astro — the lifted per-kernel markup
+  verbatim, ogImage = the banner); Device.astro's kernel CTA points at the
+  detail page; the four kernel posters deployed on media (commit d5b332c,
+  deployment 020682e3, manifest 194 / 73,037,977 B, purged + live-verified);
+  VM gate: check 0 errors, build 1071 pages Complete, tests 476/476. Full
+  record: docs/HANDOFF-2026-12-31-web-kernels-ui.md. The next experimental
+  kernel = one kernels.ts row + its deployed banner, zero layout edits.
 - **Standing queue:** the badges-rewards branch review (owner verdict on
   `badges-rewards` @ `aa29d08` — the Web + app badge & stars rewards
   grid: the web /rewards grid + the Android Rewards screen made the same

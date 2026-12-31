@@ -1,0 +1,169 @@
+---
+// src/pages/kernel/[codename].astro — the per-kernel detail page (owner
+// order 2026-12-31: "each kernel should have a dedicated page
+// /kernel/<short-informal-name>"; admin handoff
+// HANDOFF-2026-12-31-web-kernels-ui.md). getStaticPaths over the live
+// KERNELS rows — the card grid on /kernels links here, and a new row
+// (e.g. the next experimental kernel) gets its page with zero layout
+// edits. The per-kernel sections are the /kernels markup lifted verbatim
+// (no copy rewrites); the fastboot trial command reads the row's real
+// boot-image asset name (bootImageName — the GKI-class releases ship
+// boot-<codename>-<version>.img, not the pre-GKI boot-rootmyandroid-
+// infix). English-only (outside LOCALIZED_ROUTES, same as /kernels).
+import Base from '../../layouts/Base.astro'
+import { KERNELS, bootImageName } from '../../data/kernels.ts'
+
+export function getStaticPaths() {
+  return KERNELS.filter((k) => k.live).map((k) => ({
+    params: { codename: k.codename },
+    props: { kernel: k },
+  }))
+}
+
+const { kernel: k } = Astro.props
+const live = KERNELS.filter((x) => x.live)
+const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
+const bootImage = bootImageName(k)
+---
+
+<Base
+  title={`The ${k.device} kernel — free download, root built in | Root My Android`}
+  description={`The Root My Android kernel for the ${k.device} (${k.codename}) — ${k.version}: KernelSU root built in, real sha256, free download, maintained by us.`}
+  ogImage={k.banner}
+  ogImageAlt={`Free downloads, branded boot animation, root built in via KernelSU — the ${k.device} kernel from Root My Android`}
+  banner
+>
+  <section class="hero relative before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:h-[32rem] before:bg-[radial-gradient(60%_70%_at_70%_30%,rgba(61,220,132,0.14),transparent_70%)] before:content-['']">
+    <div class="container hero-grid relative grid items-center gap-8 min-[720px]:grid-cols-[1.05fr_0.95fr]">
+      <div>
+        <p class="howto-kicker">Kernels · free downloads</p>
+        <h1 class="cyber-title mb-3 max-w-[34rem] text-3xl font-bold">{k.device} ({k.codename}) — {k.version}</h1>
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+          {k.experimental ? (
+            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-warn-ink uppercase">Experimental</span>
+          ) : (
+            <span class="rounded-full bg-raise px-3 py-1 text-xs font-bold tracking-[0.12em] text-ok uppercase">Live</span>
+          )}
+          {k.firmwareEra && <span class="muted text-sm">{k.firmwareEra}</span>}
+        </div>
+        <p class="lede">{k.blurb} Free download.</p>
+        <div class="row mt-7">
+          <a
+            class="btn btn-primary"
+            href={k.releaseUrl}
+            rel="noopener"
+            data-rma-event="kernel_download"
+            data-rma-event-detail={`${k.codename}-${k.version}`}>Download the {k.device} kernel — free</a
+          >
+          <a class="btn" href="/kernels">All kernels</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <span class="hero-frame">
+          <img src={k.banner} alt={`${k.device} kernel — ${k.version}`} width="1200" height="630" fetchpriority="high" />
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container pb-8">
+    <div class="panel mb-0 max-w-[52rem] border-l-[3px] border-l-accent">
+      {k.experimental && (
+        <div class="panel callout-info mb-4">
+          <p class="callout-kicker m-0">Good to know!</p>
+          <p class="m-0">
+            This kernel is <strong>experimental</strong> — fully built by our pipeline, but not
+            yet verified by our team on this exact device. Your data is never touched: the
+            kernel lives in the boot partition, and the previous kernel always remains
+            available on the other slot. If anything behaves unexpectedly, a power cycle
+            brings you right back. The experimental tag comes off the moment the kernel is
+            verified on real hardware.
+          </p>
+        </div>
+      )}
+      <p class="mb-2 m-0 text-sm">
+        <strong>Requirements:</strong> {k.requirements}
+      </p>
+      <p class="mb-4 m-0 text-sm">
+        Root survives reboots. Any stock boot image reflash reverses it. Boot-partition swaps
+        never touch your data.
+      </p>
+
+      {/* THE COMPLETE PACKAGE (admin handoff 2026-12-27): the kernel boot
+          image + the branded boot-animation module. The module installs
+          through the KernelSU manager — no reflash for animation updates —
+          and the /data/rma/bootanimation.zip contract is fail-open: any
+          valid zip placed there plays at boot, missing/invalid = stock
+          plays; nothing there can brick the boot. */}
+      <div class="panel callout-info mb-4">
+        <p class="callout-kicker m-0">Good to know!</p>
+        <p class="mb-2 m-0">
+          <strong>Try it from memory first — the free trial of root.</strong> Boot the kernel
+          without flashing anything:
+        </p>
+        <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>fastboot boot {bootImage}</code></pre>
+        <p class="mb-0 m-0">
+          That runs the kernel from memory — nothing is written, and a reboot puts the phone back
+          to 100% stock. Use root, test it, reboot: gone. Convinced? The permanent flash is one
+          command — <code>fastboot flash</code> — and it stays across reboots.
+        </p>
+        <p class="m-0">
+          The package also includes <strong>the branded boot-animation module</strong> — the
+          robot-hero animation playing at boot (owner-verified on every shipped device). It
+          installs through the KernelSU manager; animation updates never need a reflash; drop
+          any valid animation zip at <code>/data/rma/bootanimation.zip</code> to play your own —
+          missing or invalid falls back to stock. Nothing there can brick the boot.
+        </p>
+      </div>
+
+      <p class="mb-1 m-0 text-xs font-semibold tracking-wider text-faint uppercase">sha256 — verify before flashing</p>
+      <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k.sha256}
+{k.moduleZipSha256}</code></pre>
+      <p class="mb-5 m-0 text-xs text-faint">
+        {sizeMiB(k.sizeBytes)} MiB boot image · {k.moduleZipBytes ? `${sizeMiB(k.moduleZipBytes)} MiB animation module · ` : ''}the page hashes must match the release assets byte-for-byte — the download link below is
+        the only source we stand behind.
+      </p>
+
+      <div class="flex flex-col gap-3 min-[720px]:flex-row min-[720px]:items-center">
+        <a
+          class="btn btn-primary"
+          href={k.releaseUrl}
+          rel="noopener"
+          data-rma-event="kernel_download"
+          data-rma-event-detail={`${k.codename}-${k.version}`}>Download the {k.device} kernel — free</a
+        >
+        <a
+          class="btn"
+          href={k.releaseUrl}
+          rel="noopener"
+          data-rma-event="kernel_download"
+          data-rma-event-detail={`${k.codename}-module-${k.version}`}>Boot-animation module</a
+        >
+        <a class="btn" href={k.plainDocUrl} rel="noopener">The plain-English flash guide</a>
+      </div>
+      <p class="muted mb-0 mt-3 text-sm">
+        Flash for the first time? Read the plain-English guide first — it walks the whole
+        sequence, includes the cure recipe for the “Cannot load Android system” loop, and marks
+        every step that carries a warning.
+      </p>
+    </div>
+  </section>
+
+  <section class="container pb-10">
+    <div class="row">
+      <a class="btn" href="/kernels">← All kernels</a>
+      <a class="btn" href="/scan">Scan your device now — free</a>
+    </div>
+  </section>
+
+  <script>
+    import '../../scripts/analytics.ts'
+    import '../../scripts/support.ts'
+    // The Gurus CTAs open the widget's Gurus tab (the automated lane —
+    // rmaOpenGurus lands TAB 1), the scan-chip pattern's bigger sibling.
+    document.addEventListener('click', function (e) {
+      const t = e.target instanceof Element ? e.target.closest('[data-gurus-open]') : null
+      if (t && typeof window.rmaOpenGurus === 'function') window.rmaOpenGurus()
+    })
+  </script>
+</Base>
