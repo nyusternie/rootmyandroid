@@ -461,7 +461,20 @@ hazel}.webp.
 - Feature rows: hanging indent (absolute checkmark + pl-[1.6rem]).
 - /rewards: referral page live (GET /v1/referrals/{n}: masked rows only —
   the number IS the credential; µGURU strings; unknown milestone keys
-  render verbatim; three-state null semantics).
+  render verbatim; three-state null semantics) + THE BADGE & STARS GRID
+  (2026-12-31, branch `badges-rewards` @ `aa29d08`, NOT merged): 14 badge
+  cards rendered from POST /v1/badges (the catalog owns names/rungs/
+  max_stars; progress is server-derived — never client-attested; non-200
+  → the honest pending line, never mock progress); greyed cards until
+  unlocked, star pips = UI, the objective ladder with the next objective
+  highlighted, the fixed `.badge-art` placeholder slot (the media team's
+  SVGs swap per badge with zero layout change), the unlock animation +
+  the "+1 GURU" toast once per badge per device (`localStorage`
+  `rma.badges.celebrated`), the Follow gate (lock note + share-referral
+  action + handle-paste Verify → honest per-step outcomes; 503 =
+  "coming soon"); beacons badge_view / follow_verify_attempt /
+  follow_verify_pass; the Follow badge pinned into the TOP5
+  (`orderBadges` — index 4).
 
 ## Payments (standing law)
 
@@ -698,6 +711,29 @@ order, footer column, downloads cards. New surfaces obey the same law.
   + the light-mode page-text sweep) awaits the owner's first-wave
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+- **THE REWARDS SCREEN (owner orders 2026-12-31, branch `badges-rewards`
+  @ `aa29d08`, NOT merged):** the full-screen modal reached from the
+  Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
+  signed-in account) — the web /rewards page's twin on the SAME SCREEN:
+  the Invite panel (code + rewards earned off GET /v1/accounts/{n} +
+  Share), the 14-badge grid from POST /v1/badges (greyed art until
+  unlocked, star pips, the catalog ladder with the next objective, the
+  placeholder art slot, the Animated pop + the "+1 GURU" toast once per
+  badge per device via the AuditModule pref `badges_celebrated`), the
+  Follow gate (Share.share + handle TextInput + Verify → honest
+  outcomes; 503 = coming soon), the per-friend referral history (GET
+  /v1/referrals/{n} via the pure `parseReferralHistory` in apps.ts —
+  masked rows, the web's milestone null semantics, unknown keys
+  verbatim, non-200 = the pending line), and How it works. Pure module:
+  apps/android/badges.ts (parseBadges/mergeBadges/orderBadges/
+  newlyUnlocked/parseCelebrated/badgeArt). Beacons (consent-gated):
+  badge_view / follow_verify_attempt / follow_verify_pass. 21 + 15 i18n
+  keys ×7. Receipts: build_only runs 52976022208 + 52978654882 green
+  (cert gate passed), installed + verified LIVE on the Pixel 5 (redfin
+  0C151FDD400648; APK sha256 4fd7edc9…), jest 269/269 on the branch
+  worktree, gate-10 160/0, tsc clean except the pre-existing
+  usb-host.ts:264 flag, eslint 0 errors. Full record:
+  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
 - **THE SCAN-REPORT FUNNEL (owner orders 2026-12-30, same branch):**
   non-Play installs: auto-create the account after a completed scan
   (POST /v1/accounts, same as web) → the UPGRADE TO ROOTZ block under
@@ -2011,7 +2047,38 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   OPEN: the crypto rail on the Plans screen; the v26.12.31 F-Droid bot
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
-- **Standing queue:** the v26.12.31 F-Droid bot append watch (NO MR —
+- **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
+  `badges-rewards` @ `aa29d08`, NOT merged; review-branch flow, no CI
+  burned):** the admin lane's badge program's client half, built against
+  the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
+  name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
+  unlock_ts }] }; POST /v1/badges/follow/verify { account_number, handle }
+  → 503 follow_verification_disabled / follow_verification_not_ready
+  until the X cost probe clears). WEB: /rewards gains the 14-badge grid
+  (lib/badges.ts + api.js getBadges/verifyFollowBadge + Rewards.astro
+  #badges-panel + scripts/rewards.ts + global.css .badge-* +
+  --animate-badge-unlock; 16 new i18n keys ×7). ANDROID: the new
+  RewardsScreen (screens/RewardsScreen.tsx + badges.ts) with the same
+  grid + the referral tracking (the same screen as web /rewards) +
+  App.tsx wiring (rewardsOpen, the Account-modal row, the modal). THE
+  OWNER FOLLOW-UPS executed same session: the Follow badge pinned into
+  the TOP5 (orderBadges → index 4, both surfaces) + the mobile Rewards
+  screen made the SAME SCREEN as web /rewards (invite summary +
+  per-friend history + how-it-works). Gates: web astro check 0 errors,
+  40 files / 495 tests, build Complete (apecsdev VM); android jest
+  12 suites / 269 tests on the branch worktree, gate-10 160/0, tsc clean
+  except usb-host.ts:264, eslint 0 errors; build_only 52976022208 +
+  52978654882 green; installed + verified LIVE on the Pixel 5. Open: the
+  media team's real SVGs swap into the fixed art slot per badge; the
+  Follow X wiring stays feature-flagged off (the cost probe); the branch
+  awaits the owner review → merge → release cut. Full record:
+  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md.
+- **Standing queue:** the badges-rewards branch review (owner verdict on
+  `badges-rewards` @ `aa29d08` — the Web + app badge & stars rewards
+  grid: the web /rewards grid + the Android Rewards screen made the same
+  screen as web /rewards; already live-verified on the Pixel 5; then
+  the release-gated merge + next cut); the v26.12.31 F-Droid bot append
+  watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the bot appends v26.12.31 on its cycle); the crypto rail on the
   Plans screen (PayPal/card shipped first — the owner: "we can offer
