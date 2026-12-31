@@ -114,7 +114,7 @@ const home = {
   rootzFreeLi8: 'APK installer',
   rootzFreeLi9: 'Key mapper',
   rootzProLi1: 'Log Analysis',
-  rootzProLi2: 'AI harness — coming soon',
+  rootzProLi2: 'AI harness — included',
   rootzProLi3: 'Archive manager, VNC, RDP — coming soon',
   faqH2: 'Frequently asked questions',
   // FAQ entries render visibly AND feed the FAQPage JSON-LD — per locale,
@@ -130,7 +130,7 @@ const home = {
     },
     {
       q: 'What is Rootz?',
-      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds Log Analysis today, with an AI harness, an archive manager, VNC, and RDP coming soon.',
+      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds Log Analysis and the AI harness today, with an archive manager, VNC, and RDP coming soon.',
     },
     {
       q: 'What is Guardian Angel?',

@@ -98,6 +98,7 @@ const PAGE = `
 <div id="plan-required" class="hidden"><a href="/pricing">Upgrade</a></div>
 <button id="demo-btn">Load sample</button>
 <p id="sync-status"></p>
+<div id="setup-action"></div>
 <p id="sync-source"></p>
 <span id="snapshot-badge"></span>
 <p id="snapshot-note"></p>
@@ -119,6 +120,7 @@ const PAGE = `
 <p id="chat-status"></p>
 <button id="relay-test-btn">Test relay</button>
 <p id="relay-test-status"></p>
+<details id="relay-test-detail" class="hidden"><pre id="relay-test-detail-text"></pre></details>
 <details id="relay-setup"></details>
 <p id="device-name" data-field="device-name"></p><p id="device-model" data-field="device-model"></p>
 <p id="device-total-ram" data-field="device-total-ram"></p><p id="device-free-ram" data-field="device-free-ram"></p>
@@ -231,13 +233,15 @@ afterEach(() => {
 })
 
 describe('harness page — boot + device picker', () => {
-  it('boots onto the labeled SAMPLE snapshot with no stored account', async () => {
+  it('boots onto the empty NOT SYNCED state with no stored account (P4)', async () => {
     await freshStart(vi.fn(async () => jsonResponse(404, { ok: false })))
-    expect(byId<HTMLSpanElement>('snapshot-badge').textContent).toBe('SAMPLE')
-    // The sample agent card rendered from the template.
-    expect(field('name').textContent).toBe('Rootz Agent')
-    expect(field('resident').textContent).toBe('2.68 GiB')
-    expect(field('capabilities').children.length).toBe(3)
+    expect(byId<HTMLSpanElement>('snapshot-badge').textContent).toBe('NOT SYNCED')
+    // The empty registry panel — no sample agent card until Load sample.
+    expect(document.querySelectorAll('#agent-list article').length).toBe(0)
+    expect(status()).toContain('account page')
+    expect(byId<HTMLElement>('setup-action').textContent).toContain(
+      'Get your 16-digit account',
+    )
     // Empty device list placeholder.
     expect(byId<HTMLSelectElement>('device-select').options[0].textContent).toBe(
       'No devices paired to this account yet',
@@ -251,7 +255,7 @@ describe('harness page — boot + device picker', () => {
     })
 
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+      expect(status()).toBe('Snapshot synced.')
     })
     const select = byId<HTMLSelectElement>('device-select')
     expect(select.options.length).toBe(1)
@@ -259,9 +263,10 @@ describe('harness page — boot + device picker', () => {
     expect(select.options[0].textContent).toContain('Pixel 5 — abababab…')
     // The stored account was restored into the input.
     expect(byId<HTMLInputElement>('account-number').value).toBe(ACCOUNT_SPACED)
-    // LIVE badge + dedicated-route source line.
+    // LIVE badge + plain source line.
     expect(byId<HTMLSpanElement>('snapshot-badge').textContent).toBe('LIVE SNAPSHOT')
-    expect(byId<HTMLParagraphElement>('sync-source').textContent).toContain('Dedicated harness route')
+    expect(byId<HTMLParagraphElement>('sync-source').textContent).toContain('Synced · updated')
+    expect(byId<HTMLElement>('setup-action').textContent).toContain('Refresh snapshot')
     // The snapshot fields rendered from the route payload.
     expect(field('device-name').textContent).toBe('Pixel 5')
     expect(field('stat-agents').textContent).toBe('1')
@@ -302,7 +307,7 @@ describe('harness page — boot + device picker', () => {
     const fetchMock = happyFetch()
     await freshStart(fetchMock, () => seedAccount(ACCOUNT))
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+      expect(status()).toBe('Snapshot synced.')
     })
     const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/relay/devices/list'))
     expect(listCalls.length).toBe(1)
@@ -317,7 +322,7 @@ describe('harness page — boot + device picker', () => {
       localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
     })
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+      expect(status()).toBe('Snapshot synced.')
     })
     const listCalls = callsOf(fetchMock).filter(([u]) => String(u).endsWith('/relay/devices/list'))
     expect(listCalls.length).toBe(1)
@@ -370,14 +375,14 @@ describe('harness page — snapshot sync (r.102 gating)', () => {
       localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
     })
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced through the audit fallback.')
+      expect(status()).toBe('Snapshot synced.')
     })
-    expect(byId<HTMLParagraphElement>('sync-source').textContent).toContain('Audit fallback')
+    expect(byId<HTMLParagraphElement>('sync-source').textContent).toContain('Synced · updated')
     expect(field('device-name').textContent).toBe('Pixel 5')
     expect(localStorage.getItem('rma.harness.device')).toBe(DEVICE)
   })
 
-  it('404 + audit with NO row for the device: the labeled sample with the no-snapshot badge', async () => {
+  it('404 + audit with NO row for the device: the empty NOT SYNCED state (P4)', async () => {
     const fetchMock = happyFetch({
       devices: () => jsonResponse(200, { ok: true, devices: [{ device_id: DEVICE, device_name: 'Pixel 5' }] }),
       harness: () => jsonResponse(404, { ok: false, error: 'not_found' }),
@@ -389,8 +394,9 @@ describe('harness page — snapshot sync (r.102 gating)', () => {
     await vi.waitFor(() => {
       expect(status()).toContain('No harness snapshot for this device yet')
     })
-    expect(byId<HTMLSpanElement>('snapshot-badge').textContent).toBe('SAMPLE · NO DEVICE SNAPSHOT')
-    expect(field('name').textContent).toBe('Rootz Agent') // the shipped sample
+    expect(byId<HTMLSpanElement>('snapshot-badge').textContent).toBe('NOT SYNCED')
+    expect(document.querySelectorAll('#agent-list article').length).toBe(0)
+    expect(byId<HTMLElement>('setup-action').textContent).toContain('Retry sync')
   })
 
   it('429 on the harness route: the API retry_after lands in the message', async () => {
@@ -428,7 +434,7 @@ describe('harness page — snapshot sync (r.102 gating)', () => {
       localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
     })
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+      expect(status()).toBe('Snapshot synced.')
     })
     const callsBefore = callsOf(fetchMock).length
     byId<HTMLButtonElement>('demo-btn').click()
@@ -445,7 +451,7 @@ describe('harness page — model chat through the relay', () => {
       localStorage.setItem('rma.harness.account', ACCOUNT_SPACED)
     })
     await vi.waitFor(() => {
-      expect(status()).toBe('Snapshot synced from the dedicated harness route.')
+      expect(status()).toBe('Snapshot synced.')
     })
   }
 

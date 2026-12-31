@@ -115,7 +115,7 @@ const home: typeof en = {
   rootzFreeLi8: 'Instalador de APK',
   rootzFreeLi9: 'Mapeador de teclas',
   rootzProLi1: 'Log Analysis',
-  rootzProLi2: 'AI harness — muy pronto',
+  rootzProLi2: 'AI harness — incluido',
   rootzProLi3: 'Gestor de archivos comprimidos, VNC, RDP — muy pronto',
   faqH2: 'Preguntas frecuentes',
   faqItems: [
@@ -129,7 +129,7 @@ const home: typeof en = {
     },
     {
       q: '¿Qué es Rootz?',
-      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega Log Analysis hoy, con un AI harness, gestor de archivos comprimidos, VNC y RDP en camino.',
+      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega Log Analysis y el AI harness hoy, con gestor de archivos comprimidos, VNC y RDP en camino.',
     },
     {
       q: '¿Qué es Guardian Angel?',

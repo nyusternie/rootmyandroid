@@ -86,6 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const relayTestBtn = el<HTMLButtonElement>('relay-test-btn')
   const relayTestStatus = el<HTMLParagraphElement>('relay-test-status')
   const relaySetup = el<HTMLDetailsElement>('relay-setup')
+  const setupAction = el<HTMLElement>('setup-action')
+  const relayTestDetail = el<HTMLDetailsElement>('relay-test-detail')
+  const relayTestDetailText = el<HTMLPreElement>('relay-test-detail-text')
 
   const fields = {
     deviceName: el<HTMLElement>('device-name'),
@@ -174,6 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function appendChat(
     role: 'user' | 'assistant' | 'system',
     text: string,
+    detail?: string,
   ): void {
     const bubble = document.createElement('div')
     bubble.className =
@@ -183,6 +187,20 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 'max-w-[85%] self-start whitespace-pre-wrap break-words rounded-[0.65rem] border border-line bg-raise px-[0.8rem] py-[0.55rem] text-[0.95rem] text-body'
           : 'max-w-[85%] self-start whitespace-pre-wrap break-words rounded-[0.65rem] border border-warn/45 bg-warn/12 px-[0.8rem] py-[0.55rem] text-[0.9rem] text-warn-ink'
     bubble.textContent = text
+    if (detail) {
+      const details = document.createElement('details')
+      details.className = 'mt-2'
+      const summary = document.createElement('summary')
+      summary.className = 'cursor-pointer text-[0.8rem]'
+      summary.textContent = 'Details'
+      const pre = document.createElement('pre')
+      pre.className =
+        'mt-1 overflow-x-auto whitespace-pre-wrap break-words font-mono text-[0.8rem]'
+      pre.textContent = detail
+      details.appendChild(summary)
+      details.appendChild(pre)
+      bubble.appendChild(details)
+    }
     chatLog.appendChild(bubble)
     chatLog.scrollTop = chatLog.scrollHeight
   }
@@ -235,10 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/not found|No such file|inaccessible/i.test(result.stderr)) {
       return 'The Rootz app on the phone does not support model chat yet — update the app from /downloads.'
     }
-    return (
-      result.stderr.trim() ||
-      'The relay command failed. Check the device and retry.'
-    )
+    return 'The relay command failed — check the phone and retry.'
+  }
+
+  /** Raw device output rides the Details disclosure, never the main line. */
+  function relayErrorDetail(result: RelayResult): string {
+    return result.stderr.trim()
   }
 
   function showRelaySetup(message: string): void {
@@ -284,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else {
       const message = relayErrorMessage(result)
-      appendChat('system', message)
+      appendChat('system', message, relayErrorDetail(result))
       setChatStatus(message, 'warn')
       if (
         result.error === 'wireless_adb_not_ready' ||
@@ -302,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = chatTarget()
     if (!target) return
     relayTestBtn.disabled = true
+    relayTestDetail.classList.add('hidden')
     setRelayTestStatus('Testing the relay…', 'muted')
     const result = await runRelayCommand({
       account: target.account,
@@ -321,6 +342,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       const message = relayErrorMessage(result)
       setRelayTestStatus(message, 'warn')
+      const detail = relayErrorDetail(result)
+      if (detail) {
+        relayTestDetailText.textContent = detail
+        relayTestDetail.classList.remove('hidden')
+      }
       if (
         result.error === 'wireless_adb_not_ready' ||
         /wireless adb not ready/i.test(result.stderr)
@@ -419,6 +445,80 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAgents(snapshot)
   }
 
+  function renderEmpty(): void {
+    setField(fields.deviceName, 'Not synced yet')
+    setField(fields.deviceModel, 'Pair a phone in the Rootz app, then sync above.')
+    setField(fields.deviceTotalRam, '—')
+    setField(fields.deviceFreeRam, '—')
+    setField(fields.deviceThermal, '—')
+    setField(fields.deviceBattery, '—')
+    setField(fields.runtimeName, '—')
+    setField(fields.runtimeBackend, '—')
+    setField(fields.collectedAt, '—')
+    setField(fields.lastSync, '—')
+    setField(fields.statAgents, '—')
+    setField(fields.statRunning, '—')
+    setField(fields.statFree, '—')
+    setField(fields.budgetUsed, '—')
+    setField(fields.budgetFree, '—')
+    setField(fields.budgetPct, '—')
+    setField(fields.budgetHeadroom, '—')
+    fields.budgetFill.style.setProperty('--bar-w', '0%')
+    setBadge('NOT SYNCED', 'none')
+    noteEl.textContent =
+      'No snapshot yet. Sync a paired device above — the labeled sample loads only when you press “Load sample snapshot”.'
+    agentList.replaceChildren()
+    const empty = document.createElement('div')
+    empty.className = 'panel'
+    const line = document.createElement('p')
+    line.className = 'm-0 text-body text-[1rem]'
+    line.textContent =
+      'No agents reported yet. The registry fills in from the phone’s next snapshot.'
+    empty.appendChild(line)
+    agentList.appendChild(empty)
+  }
+
+  type SetupState =
+    | 'no-account'
+    | 'no-device'
+    | 'no-snapshot'
+    | 'synced'
+    | 'plan-required'
+    | 'account-missing'
+    | 'error'
+
+  /** P1: one primary action per setup state — never a button pile. */
+  function setSetupAction(state: SetupState): void {
+    setupAction.replaceChildren()
+    const link = (href: string, label: string): void => {
+      const a = document.createElement('a')
+      a.className = 'btn btn-primary'
+      a.href = href
+      a.textContent = label
+      setupAction.appendChild(a)
+    }
+    if (state === 'no-account' || state === 'account-missing') {
+      link('/account', 'Get your 16-digit account')
+      return
+    }
+    if (state === 'no-device') {
+      link('#setup-guide', 'Set up the phone')
+      return
+    }
+    if (state === 'plan-required') {
+      link('/pricing', 'See Rootz plans')
+      return
+    }
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'btn btn-primary'
+    button.textContent = state === 'synced' ? 'Refresh snapshot' : 'Retry sync'
+    button.addEventListener('click', () => {
+      void syncAgents()
+    })
+    setupAction.appendChild(button)
+  }
+
   function setDeviceOptions(
     devices: Array<{ device_id?: string; device_name?: string }>,
   ): void {
@@ -451,6 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
         'warn',
       )
+      setSetupAction('no-account')
       return
     }
     loadBtn.disabled = true
@@ -472,21 +573,27 @@ document.addEventListener('DOMContentLoaded', () => {
           // Owner order 2026-11-27: the page syncs the selected device
           // automatically; the Sync agents button stays as a manual retry.
           void syncAgents()
+        } else {
+          setSetupAction('no-device')
         }
       } else if (res.status === 404) {
         loadedAccount = ''
         setDeviceOptions([])
         setStatus('Account not found — check the 16-digit number.', 'warn')
+        setSetupAction('account-missing')
       } else if (res.status === 429) {
         loadedAccount = ''
         setStatus('Too many device-list requests — wait a minute, then retry.', 'warn')
+        setSetupAction('error')
       } else {
         loadedAccount = ''
         setStatus('Could not load devices. Retry in a moment.', 'warn')
+        setSetupAction('error')
       }
     } catch {
       loadedAccount = ''
       setStatus('Network error. Is the API reachable?', 'warn')
+      setSetupAction('error')
     } finally {
       loadingAccount = ''
       loadBtn.disabled = false
@@ -498,10 +605,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const deviceId = deviceSelect.value.trim().toLowerCase()
     if (account.length !== 16) {
       setStatus('Enter your 16-digit account number first.', 'warn')
+      setSetupAction('no-account')
       return
     }
     if (!/^[0-9a-f]{64}$/.test(deviceId)) {
       setStatus('Pick a device from the list first.', 'warn')
+      setSetupAction('no-device')
       return
     }
     syncBtn.disabled = true
@@ -519,25 +628,27 @@ document.addEventListener('DOMContentLoaded', () => {
           const when = receivedAt ?? snapshot.collected_at
           localStorage.setItem(LS_DEVICE, deviceId)
           renderSnapshot(snapshot, 'device')
-          setStatus('Snapshot synced from the dedicated harness route.', 'ok')
+          setStatus('Snapshot synced.', 'ok')
           setSource(
-            `Dedicated harness route · received ${formatStamp(when)} (${formatAge(when)})`,
+            `Synced · updated ${formatStamp(when)} (${formatAge(when)})`,
           )
+          setSetupAction('synced')
           return
         }
         setStatus(
-          'The dedicated route returned no usable snapshot — trying the audit fallback.',
-          'warn',
+          'No snapshot in the reply — checking the saved snapshot…',
+          'muted',
         )
       } else if (harness.status === 404) {
         // The API keeps the two 404 codes distinct: account_not_found is the
         // account error, not a reason to try the audit fallback.
         if (isAccountNotFound(harness.data)) {
           setStatus('Account not found — check the 16-digit number.', 'warn')
+          setSetupAction('account-missing')
           return
         }
         setStatus(
-          'Dedicated harness route has no snapshot — reading the audit fallback…',
+          'No snapshot yet — checking the saved snapshot…',
           'muted',
         )
       } else if (harness.status === 402) {
@@ -550,12 +661,15 @@ document.addEventListener('DOMContentLoaded', () => {
           'warn',
         )
         planRequiredEl.classList.remove('hidden')
+        setSetupAction('plan-required')
         return
       } else if (harness.status === 429) {
         setStatus(rateLimitMessage(harness.data, 'harness'), 'warn')
+        setSetupAction('error')
         return
       } else {
-        setStatus('Could not read the harness route. Retry in a moment.', 'warn')
+        setStatus('Could not read the snapshot. Retry in a moment.', 'warn')
+        setSetupAction('error')
         return
       }
 
@@ -564,10 +678,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) {
         if (res.status === 404) {
           setStatus('Account not found — check the 16-digit number.', 'warn')
+          setSetupAction('account-missing')
         } else if (res.status === 429) {
           setStatus(rateLimitMessage(res.data, 'snapshot'), 'warn')
+          setSetupAction('error')
         } else {
           setStatus('Could not read the snapshot. Retry in a moment.', 'warn')
+          setSetupAction('error')
         }
         return
       }
@@ -576,25 +693,28 @@ document.addEventListener('DOMContentLoaded', () => {
       )
       const snapshot = parseHarnessSnapshot(row?.snapshot)
       if (!snapshot) {
-        renderSnapshot(HARNESS_SAMPLE, 'sample')
-        setBadge('SAMPLE · NO DEVICE SNAPSHOT', 'none')
+        renderEmpty()
+        setBadge('NOT SYNCED', 'none')
         noteEl.textContent =
-          'No harness snapshot for this device yet. The registry below is the labeled sample, not a read from your device — the Rootz harness writes one on its next heartbeat.'
+          'No harness snapshot for this device yet — the phone writes one on its next heartbeat. The labeled sample loads only from the “Load sample snapshot” button.'
         setStatus(
-          'No harness snapshot for this device yet — showing the labeled sample.',
+          'No harness snapshot for this device yet — the phone writes one on its next heartbeat.',
           'warn',
         )
         setSource('No prompts, completions, or model weights are read by this page.')
+        setSetupAction('no-snapshot')
         return
       }
       localStorage.setItem(LS_DEVICE, deviceId)
       renderSnapshot(snapshot, 'device')
-      setStatus('Snapshot synced through the audit fallback.', 'ok')
+      setStatus('Snapshot synced.', 'ok')
       setSource(
-        `Audit fallback · collected ${formatStamp(snapshot.collected_at)} (${formatAge(snapshot.collected_at)})`,
+        `Synced · updated ${formatStamp(snapshot.collected_at)} (${formatAge(snapshot.collected_at)})`,
       )
+      setSetupAction('synced')
     } catch {
       setStatus('Network error while reading the snapshot.', 'warn')
+      setSetupAction('error')
     } finally {
       syncBtn.disabled = false
     }
@@ -609,11 +729,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const storedAccount =
     localStorage.getItem(ACCOUNT_STORE) ?? localStorage.getItem(LS_ACCOUNT) ?? ''
   accountInput.value = formatAccountNumber(storedAccount)
-  renderSnapshot(HARNESS_SAMPLE, 'sample')
+  renderEmpty()
   if (storedAccount.replace(/[^0-9]/g, '').length === 16) {
     void loadDevices()
   } else {
     setDeviceOptions([])
+    setStatus(
+      'Create an account (or look yours up) on the account page — rootmyandroid.com/account — then return here.',
+      'warn',
+    )
+    setSetupAction('no-account')
   }
 
   loadBtn.addEventListener('click', () => {

@@ -114,7 +114,7 @@ const home: typeof en = {
   rootzFreeLi8: 'مثبّت APK',
   rootzFreeLi9: 'مخطط المفاتيح',
   rootzProLi1: 'Log Analysis',
-  rootzProLi2: 'AI harness — قريبًا',
+  rootzProLi2: 'AI harness — مشمول',
   rootzProLi3: 'مدير أرشيف، VNC، RDP — قريبًا',
   faqH2: 'أسئلة متكررة',
   faqItems: [
@@ -128,7 +128,7 @@ const home: typeof en = {
     },
     {
       q: 'ما هو Rootz؟',
-      a: 'Rootz هو صندوق أدواتنا للمستخدمين المتقدمين على جهازك أنت. تشمل الفئة المجانية محلّل نظام، ومدير مهام وأتمتة، وقارئ logcat، ومدير جدار ناري، ومراقب بطارية، ومحرر طرفية، ومستكشف ملفات ومديرها، ومثبّت APK، ومخطط مفاتيح. ويضيف Rootz PRO اليوم Log Analysis، مع AI harness ومدير أرشيف وVNC وRDP في الطريق.',
+      a: 'Rootz هو صندوق أدواتنا للمستخدمين المتقدمين على جهازك أنت. تشمل الفئة المجانية محلّل نظام، ومدير مهام وأتمتة، وقارئ logcat، ومدير جدار ناري، ومراقب بطارية، ومحرر طرفية، ومستكشف ملفات ومديرها، ومثبّت APK، ومخطط مفاتيح. ويضيف Rootz PRO اليوم Log Analysis والـ AI harness، مع مدير أرشيف وVNC وRDP في الطريق.',
     },
     {
       q: 'ما هو Guardian Angel؟',

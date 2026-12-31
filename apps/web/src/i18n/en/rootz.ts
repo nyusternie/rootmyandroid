@@ -56,7 +56,7 @@ const rootz = {
   proPLink: 'pricing page',
   proPEnd: ' is the current offer.',
   aiH2: 'Rootz AI — assistance grounded in evidence',
-  aiP1: 'The Rootz AI harness is being built and tested right now. Its design is fixed around one promise:',
+  aiP1: 'The Rootz AI harness is live today — included with Rootz LITE or PRO. Its design is fixed around one promise:',
   aiPromise: 'AI explains the evidence. Deterministic tools validate the plan. Nothing irreversible runs without your explicit OK.',
   aiColonelBefore: 'Your guide is ',
   aiColonelStrong: 'Colonel Soo',
@@ -152,11 +152,11 @@ const rootz = {
   faqs: [
     {
       q: 'What is Rootz?',
-      a: 'Rootz is our power-user toolkit for your own Android device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds the professional instruments — Log Analysis, an archive manager, VNC, RDP and more — plus the AI harness now in development.',
+      a: 'Rootz is our power-user toolkit for your own Android device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds the professional instruments — Log Analysis, an archive manager, VNC, RDP and more — and the AI harness is included with both Rootz LITE and Rootz PRO.',
     },
     {
       q: 'What does Rootz PRO include?',
-      a: 'Rootz PRO is a $15.00 / 365-day term-limited upgrade: Log Analysis today, with the archive manager, VNC, RDP and the AI harness rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone.',
+      a: 'Rootz PRO is a $15.00 / 365-day term-limited upgrade: Log Analysis and the AI harness today, with the archive manager, VNC and RDP rolling out as they are ready. It is an independent 1-year term that combines with any Guardian Angel plan — or stands alone.',
     },
     {
       q: 'Does Rootz use AI?',

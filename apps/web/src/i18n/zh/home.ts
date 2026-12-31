@@ -105,7 +105,7 @@ const home: typeof en = {
   rootzFreeLi8: 'APK 安装器',
   rootzFreeLi9: '按键映射器',
   rootzProLi1: '日志分析',
-  rootzProLi2: 'AI harness——即将推出',
+  rootzProLi2: 'AI harness——已含',
   rootzProLi3: '压缩包管理器、VNC、RDP——即将推出',
   faqH2: '常见问题',
   faqItems: [
@@ -119,7 +119,7 @@ const home: typeof en = {
     },
     {
       q: 'Rootz 是什么？',
-      a: 'Rootz 首先是 the Android AI Harness——开放模型、设备端 AI——也是我们为你自己的设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz PRO 现已加入日志分析，AI harness、压缩包管理器、VNC 和 RDP 即将推出。',
+      a: 'Rootz 首先是 the Android AI Harness——开放模型、设备端 AI——也是我们为你自己的设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz PRO 现已加入日志分析和 AI harness，压缩包管理器、VNC 和 RDP 即将推出。',
     },
     {
       q: 'Guardian Angel 是什么？',

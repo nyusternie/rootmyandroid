@@ -54,7 +54,7 @@ const rootz: typeof en = {
   proPLink: '定价页面',
   proPEnd: '上的阵容为当前方案。',
   aiH2: 'Rootz AI —— 基于证据的助手',
-  aiP1: 'Rootz AI harness 正在构建与测试中。它的设计围绕一个承诺固定：',
+  aiP1: 'Rootz AI harness 现已上线——包含在 Rootz LITE 或 PRO 中。它的设计围绕一个承诺固定：',
   aiPromise: 'AI 解释证据。确定性工具验证方案。任何不可逆操作都必须经你明确同意才会执行。',
   aiColonelBefore: '你的向导是 ',
   aiColonelStrong: 'Colonel Soo',
@@ -149,11 +149,11 @@ const rootz: typeof en = {
   faqs: [
     {
       q: 'Rootz 是什么？',
-      a: 'Rootz 首先是 the Android AI Harness（开放模型、设备端 AI），也是我们为你自己的 Android 设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz PRO 增加专业工具——日志分析、压缩包管理器、VNC、RDP 等——以及正在开发中的 AI harness。',
+      a: 'Rootz 首先是 the Android AI Harness（开放模型、设备端 AI），也是我们为你自己的 Android 设备打造的高级用户工具箱。免费版包含系统性能分析器、任务管理器与自动化、logcat 阅读器、防火墙管理器、电池监控器、终端编辑器、文件浏览器与管理器、APK 安装器和按键映射器。Rootz PRO 增加专业工具——日志分析、压缩包管理器、VNC、RDP 等——AI harness 包含在 Rootz LITE 和 Rootz PRO 中。',
     },
     {
       q: 'Rootz PRO 包含什么？',
-      a: 'Rootz PRO 是 $15.00 / 365 天的有期限升级：日志分析现已提供，压缩包管理器、VNC、RDP 和 AI harness 将在就绪后陆续推出。它是独立的 1 年期限，可与任何 Guardian Angel 套餐组合——也可单独使用。',
+      a: 'Rootz PRO 是 $15.00 / 365 天的有期限升级：日志分析和 AI harness 现已提供，压缩包管理器、VNC 和 RDP 将在就绪后陆续推出。它是独立的 1 年期限，可与任何 Guardian Angel 套餐组合——也可单独使用。',
     },
     {
       q: 'Rootz 使用 AI 吗？',

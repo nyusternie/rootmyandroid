@@ -24,25 +24,16 @@
 // educational verbiage (quantization explainers, sample-fit table, sync
 // mechanics, snapshot spec, privacy trio, FAQ) lives on /models with the
 // rest of the on-device AI reference content.
+//
+// EXPERIENCE REVIEW (owner GO 2026-12-31, P1–P5): the sync panel is one
+// state machine (no account → no device → no snapshot → synced, one
+// primary action per state), the phone setup steps live on this page (the
+// llama-server command belongs here — /rootzd is informational only),
+// operator vocabulary sits behind Operator details, the default registry
+// is the empty NOT SYNCED state (the sample loads only from the Load
+// sample snapshot button), and relay errors show one plain sentence with
+// the raw stderr behind Details.
 import Base from '../layouts/Base.astro'
-import {
-  HARNESS_SAMPLE,
-  formatContext,
-  formatGiB,
-  formatStamp,
-  memoryBudget,
-  statusLabel,
-} from '../lib/harness'
-
-const sample = HARNESS_SAMPLE
-const budget = memoryBudget(sample)
-
-// Same tone map as src/scripts/harness.ts (the client re-renders cards).
-const statusClass: Record<string, string> = {
-  running: 'border-ok/45 bg-ok/12 text-ok-ink',
-  idle: 'border-warn/45 bg-warn/12 text-warn-ink',
-  stopped: 'border-line bg-inset text-faint',
-}
 ---
 
 <Base
@@ -68,7 +59,7 @@ const statusClass: Record<string, string> = {
       </p>
       <div class="row mt-7">
         <a class="btn btn-primary" href="#sync">Sync a device</a>
-        <a class="btn" href="#sample">See the sample snapshot</a>
+        <a class="btn" href="#setup-guide">Set up the phone</a>
         <a class="btn" href="/models">Browse on-device models</a>
       </div>
     </div>
@@ -78,17 +69,17 @@ const statusClass: Record<string, string> = {
     <div class="grid-3 steps-grid">
       <div class="panel">
         <p class="m-0 text-[0.75rem] uppercase tracking-[0.06em] text-faint">Agents</p>
-        <p class="m-0 mt-1 text-[2rem] font-bold" id="stat-agents">{sample.agents.length}</p>
+        <p class="m-0 mt-1 text-[2rem] font-bold" id="stat-agents">—</p>
         <p class="m-0 text-[0.9rem] text-body">installed, idle, or running</p>
       </div>
       <div class="panel">
         <p class="m-0 text-[0.75rem] uppercase tracking-[0.06em] text-faint">Running now</p>
-        <p class="m-0 mt-1 text-[2rem] font-bold text-ok" id="stat-running">{sample.agents.filter((agent) => agent.status === 'running').length}</p>
+        <p class="m-0 mt-1 text-[2rem] font-bold text-ok" id="stat-running">—</p>
         <p class="m-0 text-[0.9rem] text-body">one 4B model at a time on 8 GB</p>
       </div>
       <div class="panel">
         <p class="m-0 text-[0.75rem] uppercase tracking-[0.06em] text-faint">Free RAM</p>
-        <p class="m-0 mt-1 text-[2rem] font-bold" id="stat-free">{formatGiB(sample.device.free_ram_gib)}</p>
+        <p class="m-0 mt-1 text-[2rem] font-bold" id="stat-free">—</p>
         <p class="m-0 text-[0.9rem] text-body">reported by the device</p>
       </div>
     </div>
@@ -99,11 +90,8 @@ const statusClass: Record<string, string> = {
     <div class="panel">
       <p class="break-words text-body text-[1.05rem]">
         The 16-digit account number from the account page loads here
-        automatically — it is the number your Rootz device is paired to. The
-        page asks the dedicated harness route first
-        (<code>POST /v1/harness/agents/list</code>); if no snapshot is
-        available, it falls back to the latest <code>harness-agents</code> audit
-        snapshot.
+        automatically — it is the number your Rootz device is paired to. Sync
+        reads the latest snapshot your phone published.
       </p>
       <div class="stack">
         <input
@@ -124,7 +112,7 @@ const statusClass: Record<string, string> = {
           <button type="button" class="btn" id="load-devices-btn">Refresh list</button>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-primary" id="sync-btn">Sync agents</button>
+          <button type="button" class="btn" id="sync-btn">Sync agents</button>
           <button type="button" class="btn" id="demo-btn">Load sample snapshot</button>
         </div>
         <p class="small faint m-0">
@@ -133,14 +121,74 @@ const statusClass: Record<string, string> = {
         </p>
       </div>
       <p id="sync-status" class="text-body text-[1.15rem]">
-        Sample snapshot loaded. Sync a device to read its real snapshot.
+        Not synced yet.
       </p>
+      <div id="setup-action" class="row mt-3"></div>
       <p id="plan-required" class="mb-0 hidden">
         The Harness is included with an active Rootz LITE or Rootz PRO term —
         it is not sold separately. Add one to use the on-device AI. <a class="btn btn-primary mt-2" href="/pricing">See Rootz plans</a>
       </p>
       <p id="sync-source" class="small faint m-0">
-        Sample data · no account request was made
+        Not synced yet · no account request was made
+      </p>
+    </div>
+    <details id="operator-details" class="panel mt-4">
+      <summary class="cursor-pointer font-semibold">Operator details</summary>
+      <p class="break-words text-body text-[1.05rem]">
+        The page asks the dedicated harness route first
+        (<code>POST /v1/harness/agents/list</code>); if no snapshot is
+        available, it falls back to the latest <code>harness-agents</code> audit
+        snapshot.
+      </p>
+      <p class="small faint m-0">
+        Snapshot schema v1 · the Rootz harness writes a heartbeat every 60 s.
+      </p>
+    </details>
+  </section>
+
+  <section id="setup-guide" class="container scroll-mt-[4.5rem] pb-8">
+    <h2>First time? Set up the phone (once)</h2>
+    <div class="panel">
+      <ol class="text-body text-[1.05rem]">
+        <li class="mb-2">
+          <strong class="text-ink">Turn on Wireless debugging.</strong> On the
+          phone: Settings → System → Developer options → <em>Wireless
+          debugging</em> → on, then accept “Always allow on this network”. The
+          phone starts advertising its pairing and connect ports.
+        </li>
+        <li class="mb-2">
+          <strong class="text-ink">Arm the pairing notification.</strong> Open <a href="/rootz">Rootz</a> → the <em>Wireless
+          debugging</em> card → <strong>ARM PAIRING NOTIFICATION</strong>, and allow
+          notifications when asked. This is what lets you type the code
+          without leaving Settings — switching apps kills the pairing
+          server.
+        </li>
+        <li class="mb-2">
+          <strong class="text-ink">Pair the app.</strong> In Settings tap <em>Pair
+          device with pairing code</em> — a 6-digit code appears. Pull down the
+          notification shade, tap <strong>Pair</strong> on the Rootz notification,
+          type the code and send. The Settings dialog closes itself once the
+          phone accepts the key. You only do this once per phone.
+        </li>
+        <li class="mb-2">
+          <strong class="text-ink">Pair your account and start the relay.</strong> In
+          Rootz → <em>STEP #3 · Pair Your Account and Start the Relay</em> → enter
+          your 16-digit account number (or scan the QR code). The card reads <code class="text-ink">relay: up</code> when the relay is connected.
+        </li>
+        <li class="mb-2">
+          <strong class="text-ink">Start llama-server on the phone.</strong> The
+          Harness chat talks to the on-device model at <code>127.0.0.1:8399</code>.
+          Place <code>llama-server</code> and a GGUF model in <code>/data/local/tmp/llama/</code>, then start it: <code class="break-all">taskset ff ./llama-server -m &lt;model.gguf&gt; -t 8 -c 4096 --host 127.0.0.1 --port 8399</code>.
+          The agent status reads RUNNING once it answers.
+        </li>
+        <li>
+          <strong class="text-ink">Wait for “ready”, then sync above.</strong> The
+          Rootz card shows <code class="text-ink">wireless adb: ready — ip:port</code> and the relay card shows <code class="text-ink">relay: up</code>. Come back here and press Sync.
+        </li>
+      </ol>
+      <p class="text-body text-[1rem]">
+        The <a href="/terminal">Terminal page</a> has the same four pairing
+        steps for the shell.
       </p>
     </div>
   </section>
@@ -148,113 +196,72 @@ const statusClass: Record<string, string> = {
   <section id="sample" class="container scroll-mt-[4.5rem] pb-8">
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="m-0">Agent registry</h2>
-      <span id="snapshot-badge" class="shrink-0 rounded-full border border-warn/45 bg-warn/12 px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] text-warn-ink">SAMPLE</span>
+      <span id="snapshot-badge" class="shrink-0 rounded-full border border-line bg-inset px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] text-faint">NOT SYNCED</span>
     </div>
     <p id="snapshot-note" class="muted">
-      Labeled sample snapshot — not a read from your device. The device picker
-      above uses the real paired-device list; sync a device and the registry
-      shows that device’s real snapshot.
+      No snapshot yet. Sync a paired device above — the labeled sample loads
+      only when you press “Load sample snapshot”.
     </p>
 
     <div class="panel">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-          <h3 class="m-0" id="device-name">{sample.device.name}</h3>
-          <p class="m-0 text-[0.9rem] text-faint" id="device-model">{sample.device.model} · {sample.device.android}</p>
+          <h3 class="m-0" id="device-name">Not synced yet</h3>
+          <p class="m-0 text-[0.9rem] text-faint" id="device-model">Pair a phone in the Rootz app, then sync above.</p>
         </div>
-        <span class="small faint">snapshot v{sample.schema}</span>
       </div>
       <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9rem] min-[560px]:grid-cols-4">
         <div>
           <dt class="text-faint">Total RAM</dt>
-          <dd class="m-0" id="device-total-ram">{formatGiB(sample.device.total_ram_gib)}</dd>
+          <dd class="m-0" id="device-total-ram">—</dd>
         </div>
         <div>
           <dt class="text-faint">Free RAM</dt>
-          <dd class="m-0" id="device-free-ram">{formatGiB(sample.device.free_ram_gib)}</dd>
+          <dd class="m-0" id="device-free-ram">—</dd>
         </div>
         <div>
           <dt class="text-faint">Thermal</dt>
-          <dd class="m-0" id="device-thermal">{sample.device.thermal}</dd>
+          <dd class="m-0" id="device-thermal">—</dd>
         </div>
         <div>
           <dt class="text-faint">Battery</dt>
-          <dd class="m-0" id="device-battery">{sample.device.battery_pct}%</dd>
-        </div>
-        <div>
-          <dt class="text-faint">Runtime</dt>
-          <dd class="m-0" id="runtime-name">{sample.runtime.name} {sample.runtime.version}</dd>
-        </div>
-        <div>
-          <dt class="text-faint">Backend</dt>
-          <dd class="m-0" id="runtime-backend">{sample.runtime.backend} · {sample.runtime.threads} threads</dd>
-        </div>
-        <div>
-          <dt class="text-faint">Collected</dt>
-          <dd class="m-0" id="collected-at">{formatStamp(sample.collected_at)}</dd>
-        </div>
-        <div>
-          <dt class="text-faint">Last sync</dt>
-          <dd class="m-0" id="last-sync">{formatStamp(sample.device.last_sync)}</dd>
+          <dd class="m-0" id="device-battery">—</dd>
         </div>
       </dl>
+      <details class="mt-4">
+        <summary class="cursor-pointer text-[0.9rem] text-faint">Operator details</summary>
+        <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9rem] min-[560px]:grid-cols-4">
+          <div>
+            <dt class="text-faint">Runtime</dt>
+            <dd class="m-0" id="runtime-name">—</dd>
+          </div>
+          <div>
+            <dt class="text-faint">Backend</dt>
+            <dd class="m-0" id="runtime-backend">—</dd>
+          </div>
+          <div>
+            <dt class="text-faint">Collected</dt>
+            <dd class="m-0" id="collected-at">—</dd>
+          </div>
+          <div>
+            <dt class="text-faint">Last sync</dt>
+            <dd class="m-0" id="last-sync">—</dd>
+          </div>
+          <div>
+            <dt class="text-faint">Snapshot</dt>
+            <dd class="m-0">v1</dd>
+          </div>
+        </dl>
+      </details>
     </div>
 
     <div id="agent-list" class="steps-grid mt-4 grid grid-cols-1 gap-[0.9rem]">
-      {sample.agents.map((agent) => (
-        <article class="panel flex flex-col gap-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h3 class="m-0 text-[1.15rem]">{agent.name}</h3>
-              <p class="m-0 text-[0.85rem] text-faint">{agent.runtime} · {agent.id}</p>
-            </div>
-            <span class={`shrink-0 rounded-full border px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold tracking-[0.08em] ${statusClass[agent.status]}`}>
-              {statusLabel(agent.status)}
-            </span>
-          </div>
-          <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9rem]">
-            <div>
-              <dt class="text-faint">Model</dt>
-              <dd class="m-0 break-words">{agent.model}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Quant</dt>
-              <dd class="m-0">{agent.quantization}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Params</dt>
-              <dd class="m-0">{agent.parameters_b.toFixed(2)}B</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Context</dt>
-              <dd class="m-0">{formatContext(agent.context)}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Weights</dt>
-              <dd class="m-0">{formatGiB(agent.model_gib)}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Resident</dt>
-              <dd class="m-0">{agent.resident_gib > 0 ? formatGiB(agent.resident_gib) : 'not resident'}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Endpoint</dt>
-              <dd class="m-0 break-all font-mono text-[0.8rem]">{agent.endpoint ?? '—'}</dd>
-            </div>
-            <div>
-              <dt class="text-faint">Heartbeat</dt>
-              <dd class="m-0">{formatStamp(agent.last_heartbeat)}</dd>
-            </div>
-          </dl>
-          <div class="flex flex-wrap gap-[0.45rem]">
-            {agent.capabilities.map((capability) => (
-              <span class="rounded-[2rem] border border-line bg-inset px-[0.7rem] py-[0.2rem] font-mono text-[0.8rem] text-dim">
-                {capability}
-              </span>
-            ))}
-          </div>
-        </article>
-      ))}
+      <div class="panel">
+        <p class="m-0 text-body text-[1rem]">
+          No agents reported yet. The registry fills in from the phone’s next
+          snapshot.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -309,6 +316,10 @@ const statusClass: Record<string, string> = {
       <p id="relay-test-status" class="text-body text-[1.05rem]">
         The heartbeat does not need this. The chat and live shell do.
       </p>
+      <details id="relay-test-detail" class="mt-2 hidden">
+        <summary class="cursor-pointer text-[0.9rem] text-faint">Details</summary>
+        <pre id="relay-test-detail-text" class="cyber-box mt-2 overflow-x-auto whitespace-pre p-[0.8rem] text-[0.8rem] text-body"></pre>
+      </details>
     </div>
 
     <details id="relay-setup" class="panel">
@@ -364,20 +375,19 @@ const statusClass: Record<string, string> = {
       <div class="mt-4 flex items-baseline justify-between gap-3 text-[0.9rem]">
         <span class="text-faint">Resident</span>
         <span>
-          <strong id="budget-used">{formatGiB(budget.residentGiB)}</strong> of <span
-          id="budget-free">{formatGiB(budget.freeGiB)}</span>
+          <strong id="budget-used">—</strong> of <span
+          id="budget-free">—</span>
         </span>
       </div>
       <div class="mt-2 h-[10px] overflow-hidden rounded-full border border-line bg-inset">
         <div
           id="budget-fill"
           class="h-full rounded-full bg-accent w-(--bar-w)"
-          style={`--bar-w: ${budget.usedPct}%`}
         ></div>
       </div>
       <div class="mt-2 flex flex-wrap justify-between gap-2 text-[0.85rem] text-faint">
-        <span><span id="budget-pct">{budget.usedPct}%</span> used</span>
-        <span><span id="budget-headroom">{formatGiB(budget.headroomGiB)}</span> headroom</span>
+        <span><span id="budget-pct">—</span> used</span>
+        <span><span id="budget-headroom">—</span> headroom</span>
       </div>
     </div>
 
@@ -403,35 +413,40 @@ const statusClass: Record<string, string> = {
           <dd class="m-0 break-words" data-field="model"></dd>
         </div>
         <div>
-          <dt class="text-faint">Quant</dt>
-          <dd class="m-0" data-field="quant"></dd>
-        </div>
-        <div>
-          <dt class="text-faint">Params</dt>
-          <dd class="m-0" data-field="params"></dd>
-        </div>
-        <div>
-          <dt class="text-faint">Context</dt>
-          <dd class="m-0" data-field="context"></dd>
-        </div>
-        <div>
-          <dt class="text-faint">Weights</dt>
+          <dt class="text-faint">Size</dt>
           <dd class="m-0" data-field="weights"></dd>
         </div>
         <div>
-          <dt class="text-faint">Resident</dt>
-          <dd class="m-0" data-field="resident"></dd>
-        </div>
-        <div>
-          <dt class="text-faint">Endpoint</dt>
-          <dd class="m-0 break-all font-mono text-[0.8rem]" data-field="endpoint"></dd>
-        </div>
-        <div>
-          <dt class="text-faint">Heartbeat</dt>
+          <dt class="text-faint">Last seen</dt>
           <dd class="m-0" data-field="heartbeat"></dd>
         </div>
       </dl>
       <div class="flex flex-wrap gap-[0.45rem]" data-field="capabilities"></div>
+      <details>
+        <summary class="cursor-pointer text-[0.9rem] text-faint">Operator details</summary>
+        <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.9rem]">
+          <div>
+            <dt class="text-faint">Quant</dt>
+            <dd class="m-0" data-field="quant"></dd>
+          </div>
+          <div>
+            <dt class="text-faint">Params</dt>
+            <dd class="m-0" data-field="params"></dd>
+          </div>
+          <div>
+            <dt class="text-faint">Context</dt>
+            <dd class="m-0" data-field="context"></dd>
+          </div>
+          <div>
+            <dt class="text-faint">Resident</dt>
+            <dd class="m-0" data-field="resident"></dd>
+          </div>
+          <div>
+            <dt class="text-faint">Endpoint</dt>
+            <dd class="m-0 break-all font-mono text-[0.8rem]" data-field="endpoint"></dd>
+          </div>
+        </dl>
+      </details>
     </article>
   </template>
 
