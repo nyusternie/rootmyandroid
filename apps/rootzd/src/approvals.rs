@@ -37,6 +37,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
+use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::SyncSender;
 use std::sync::{Mutex, OnceLock};
@@ -192,11 +193,17 @@ fn post_notice() {
         }
     }
     // Fire-and-forget: never block a session thread on systemui.
+    // uid 2000 (shell): `cmd notification post` run as root (uid 0) is
+    // DROPPED by the notification service (measured 2026-12-31 on the
+    // Pixel 5 — shell post -> dumpsys count 1, root post -> count 0).
+    // Spawn the notice as the shell user the way adb shell does.
     let _ = Command::new("cmd")
         .args(["notification", "post", NOTICE_TAG, &text])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
+        .uid(2000)
+        .gid(2000)
         .spawn();
 }
 
