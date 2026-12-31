@@ -1,16 +1,23 @@
 // apps/android/tailwind.config.js
-// NativeWind theme — Material 3 (m3.material.io) hand-rolled token
-// system (owner ruling 2026-12-01: full M3 makeover, fixed scheme seeded
-// from the Android green #3DDC84, NO react-native-paper — zero new
-// dependencies). Colors resolve through CSS custom properties defined in
-// global.css (:root + the prefers-color-scheme: dark block — the scheme
-// flips live with the OS setting); hex sources of truth: packages/shared/
-// src/theme.ts (m3Light/m3Dark). Keep all three files in sync (this
-// config is CJS and cannot import the TS source).
+// NativeWind theme — the Cyberpunk 2077 console token system (owner order
+// 2026-12-30: "the NEW web theme is what i want in the mobile app as well
+// ... be sure to AVOID the OLD themes"). Tokens resolve through CSS custom
+// properties in global.css:
+//   • the --m3-* role names are bound to the web CYBERPUNK 2077 CONSOLE
+//     block (fixed dark neon ladder in BOTH OS themes) — every component
+//     className already speaks these names;
+//   • the --page-* names carry the web @theme / light block (the page
+//     background + page-level text follow the OS light/dark setting);
+//   • the --console-* + --cyber-* names carry the console ladder's extra
+//     roles + the neon trio (#fcee0a / #00f0ff / #ff2a6d).
+// Hex sources of truth: apps/web/src/styles/global.css (@theme :48-176,
+// light :352-419, console :478-556); the JS-side twin lives in
+// apps/android/cyber-theme.ts; keep all three files in sync (this config
+// is CJS and cannot import the TS source).
 //
-// `warn` is the one custom role beyond the M3 spec (the app's legacy
-// amber warning hue, tonal-spot-toned); the old `good` tone maps to
-// primary — green IS this scheme's success color.
+// Display face: Orbitron (SIL OFL, variable 400-900 latin — the same face
+// the web's --font-display ships; static instances bundled under
+// android/app/src/main/assets/fonts/: Orbitron-Bold.ttf + Orbitron-Black.ttf).
 //
 // The M3 type scale (fontSize) and shape scale (borderRadius) follow the
 // spec values published at m3.material.io/styles/typography/type-scale
@@ -29,6 +36,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Console ladder (fixed dark neon, both themes) — the existing
+        // --m3-* role names.
         primary: 'var(--m3-primary)',
         onPrimary: 'var(--m3-onPrimary)',
         primaryContainer: 'var(--m3-primaryContainer)',
@@ -63,6 +72,55 @@ module.exports = {
         outlineVariant: 'var(--m3-outlineVariant)',
         scrim: 'var(--m3-scrim)',
         warn: 'var(--m3-warn)',
+        warnContainer: 'var(--m3-warnContainer)',
+        onWarnContainer: 'var(--m3-onWarnContainer)',
+        infoInk: 'var(--m3-infoInk)',
+        warnInk: 'var(--m3-warnInk)',
+        okInk: 'var(--m3-okInk)',
+        dangerInk: 'var(--m3-dangerInk)',
+        // Console ladder extras (web --color-page/raise/inset/line/ink/
+        // body/dim/faint/accent-hover rebound in the console block).
+        consolePage: 'var(--console-page)',
+        consoleRaise: 'var(--console-raise)',
+        consoleInset: 'var(--console-inset)',
+        consoleLine: 'var(--console-line)',
+        consoleInk: 'var(--console-ink)',
+        consoleBody: 'var(--console-body)',
+        consoleDim: 'var(--console-dim)',
+        consoleFaint: 'var(--console-faint)',
+        consoleAccentHover: 'var(--console-accent-hover)',
+        // The Cyberpunk 2077 neon trio.
+        cyberYellow: 'var(--cyber-yellow)',
+        cyberCyan: 'var(--cyber-cyan)',
+        cyberMagenta: 'var(--cyber-magenta)',
+        // Page tokens (OS light/dark — the web @theme + light block).
+        pPage: 'var(--page-page)',
+        pRaise: 'var(--page-raise)',
+        pInset: 'var(--page-inset)',
+        pLine: 'var(--page-line)',
+        pInk: 'var(--page-ink)',
+        pBody: 'var(--page-body)',
+        pDim: 'var(--page-dim)',
+        pFaint: 'var(--page-faint)',
+        pAccent: 'var(--page-accent)',
+        pAccentDim: 'var(--page-accent-dim)',
+        pAccentHover: 'var(--page-accent-hover)',
+        pOnAccent: 'var(--page-on-accent)',
+        pOk: 'var(--page-ok)',
+        pDanger: 'var(--page-danger)',
+        pWarn: 'var(--page-warn)',
+        pWarnContainer: 'var(--page-warn-container)',
+        pOnWarnContainer: 'var(--page-on-warn-container)',
+        pInfoInk: 'var(--page-info-ink)',
+        pWarnInk: 'var(--page-warn-ink)',
+        pOkInk: 'var(--page-ok-ink)',
+        pDangerInk: 'var(--page-danger-ink)',
+      },
+      fontFamily: {
+        // The web's --font-display face (Orbitron, OFL) — static instances
+        // bundled in android/app/src/main/assets/fonts/.
+        display: ['Orbitron-Black'],
+        displayBold: ['Orbitron-Bold'],
       },
       fontSize: {
         displayLarge: ['57px', { lineHeight: '64px', letterSpacing: '-0.25px' }],

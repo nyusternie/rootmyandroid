@@ -89,10 +89,10 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
           </View>
         ) : null}
         {message ? (
-          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">{message}</Text>
+          <Text className="mt-2 text-bodySmall text-consoleDim">{message}</Text>
         ) : null}
         {scan && sorted.length === 0 ? (
-          <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+          <Text className="mt-2 text-bodySmall text-consoleDim">
             {t('trackers_none_found')}
           </Text>
         ) : null}
@@ -102,14 +102,14 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
         <Panel title={sorted.length === 1 ? t('trackers_found_one') : t('trackers_found_panel', { n: sorted.length })}>
           {sorted.map((r) => (
             <View key={r.package} className="py-2">
-              <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+              <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                 {r.label}
                 {r.own_app ? t('trackers_this_app') : ''}
               </Text>
-              <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+              <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                 {r.package}
               </Text>
-              <Text className="mt-1 text-bodyMedium text-onSurface">
+              <Text className="mt-1 text-bodyMedium text-consoleInk">
                 {`${t(r.hits.length === 1 ? 'trackers_count_one' : 'trackers_count', { n: r.hits.length })}: ${r.hits.map((h) => h.name).join(', ')}`}
               </Text>
             </View>
@@ -117,7 +117,7 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
         </Panel>
       ) : null}
 
-      <Text className="mt-1 px-1 text-labelSmall text-outline">
+      <Text className="mt-1 px-1 text-labelSmall text-pFaint">
         {t('trackers_footer')}
       </Text>
     </ScrollView>

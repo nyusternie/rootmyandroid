@@ -19,7 +19,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Image, Modal, ScrollView, Text, TextInput, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   FIREWALL_SCOPES,
@@ -56,10 +56,13 @@ import {
   useM3,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
+import patternDark from '../assets/pattern-dark.png';
+import patternLight from '../assets/pattern-light.png';
 import { chevronFor, t } from '../i18n';
 
 export function AppManagerScreen({ onBack }: { onBack: () => void }) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
+  const scheme = useColorScheme();
   const [apps, setApps] = useState<AppEntry[] | null>(null);
   const [listFailed, setListFailed] = useState(false);
   const [sizes, setSizes] = useState<RootzdSizes | null>(null);
@@ -288,7 +291,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
     <View>
       <BackRow label={t('hub_title')} onBack={onBack} />
       <ScreenTitle title={t('am_title')} animation={toolsTitle} />
-      <Text className="mb-4 text-bodyMedium text-onSurfaceVariant">
+      <Text className="mb-4 text-bodyMedium text-pBody">
         {sizesOk ? t('am_sizes_ok') : t('am_sizes_need_root')}
       </Text>
       <InfoRow title={t('am_title')} body={t('am_intro')} />
@@ -302,20 +305,20 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       ) : null}
       {!sizesOk && !fwOk && sizesTried && fwTried ? (
         <TouchableOpacity
-          className="mb-3 self-start rounded-full bg-secondaryContainer px-4 py-2.5"
+          className="mb-3 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
           onPress={() => {
             loadSizes();
             loadFw();
             loadVpn();
           }}
         >
-          <Text className="text-labelLarge font-medium text-onSecondaryContainer">
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
             {t('am_retry')}
           </Text>
         </TouchableOpacity>
       ) : null}
       <TextInput
-        className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
+        className="mb-3 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
         placeholder={t('am_search')}
         placeholderTextColor={m3.onSurfaceVariant}
         autoCapitalize="none"
@@ -325,7 +328,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
       />
       <Panel>
         {apps === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-2 text-bodyMedium text-consoleDim">
             {listFailed ? t('am_list_failed') : t('am_reading')}
           </Text>
         ) : (
@@ -339,14 +342,14 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                 accessibilityLabel={t('am_details_a11y', { label: a.label })}
               >
                 <View className="flex-1">
-                  <Text className="text-bodyLarge font-medium text-onSurface" numberOfLines={1}>
+                  <Text className="text-bodyLarge font-medium text-consoleInk" numberOfLines={1}>
                     {a.label}
                   </Text>
-                  <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant" numberOfLines={1}>
+                  <Text className="mt-0.5 text-bodySmall text-consoleDim" numberOfLines={1}>
                     {a.package}
                   </Text>
                 </View>
-                <Text className="ml-3 text-bodySmall text-onSurfaceVariant">
+                <Text className="ml-3 text-bodySmall text-consoleDim">
                   {dataBytes !== null ? fmtBytes(dataBytes) : '—'}
                 </Text>
                 {blockedNow(a.package) ? (
@@ -354,33 +357,43 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     <Badge label={t('am_blocked')} />
                   </View>
                 ) : null}
-                <Text className="text-[22px] text-onSurfaceVariant" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
+                <Text className="text-[22px] text-cyberCyan" style={{ marginStart: 4 }}>{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             );
           })
         )}
         {apps !== null && visible.length === 0 ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('am_no_match', { query })}</Text>
+          <Text className="py-2 text-bodyMedium text-consoleDim">{t('am_no_match', { query })}</Text>
         ) : null}
       </Panel>
 
       {/* Detail sheet: per-app facts + the two system-intent actions. */}
       <Modal visible={selected !== null} animationType="slide" onRequestClose={closeDetail}>
-        <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-          <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-            <Text className="flex-1 pr-3 text-titleLarge text-onSurface" numberOfLines={1}>
+        <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+          <Image
+            source={scheme === 'dark' ? patternDark : patternLight}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            resizeMode="repeat"
+          />
+          <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+            <Text className="flex-1 pr-3 font-display text-titleLarge uppercase text-consoleInk" numberOfLines={1}>
               {selected?.label ?? ''}
             </Text>
             <TouchableOpacity className="px-3 py-2" onPress={closeDetail}>
-              <Text className="text-labelLarge font-medium text-primary">{t('common_done')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('common_done')}</Text>
             </TouchableOpacity>
+            <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+              <View className="flex-1 bg-cyberYellow" />
+              <View className="flex-1 bg-cyberCyan" />
+              <View className="flex-1 bg-primary" />
+            </View>
           </View>
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
             {(() => {
               const sel = selected;
               const det = detail;
               if (!sel || !det) {
-                return <Text className="text-bodyMedium text-onSurfaceVariant">{t('am_reading_details')}</Text>;
+                return <Text className="text-bodyMedium text-pBody">{t('am_reading_details')}</Text>;
               }
               const dataBytes = detailSizes?.data_bytes ?? dataBytesOf(sel, sizes);
               const cacheBytes = detailSizes?.cache_bytes;
@@ -449,11 +462,8 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     {sizesOk && ((cacheBytes ?? 0) > 0 || (codeCacheBytes ?? 0) > 0) ? (
                       <>
                         <TouchableOpacity
-                          className="mt-2 items-center rounded-full border py-2.5"
-                          style={[
-                            { borderColor: m3.primary },
-                            clearBusy !== null ? { opacity: 0.5 } : undefined,
-                          ]}
+                          className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                          style={clearBusy !== null ? { opacity: 0.5 } : undefined}
                           onPress={() => {
                             clearCache(
                               sel.package,
@@ -464,7 +474,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           disabled={clearBusy !== null}
                           accessibilityLabel={t('cleanup_a11y', { label: sel.label })}
                         >
-                          <Text className="text-labelLarge font-medium text-primary">
+                          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
                             {clearBusy === sel.package
                               ? t('cleanup_clearing')
                               : t('am_clear_cache_frees', { size: fmtBytes((cacheBytes ?? 0) + (codeCacheBytes ?? 0)) })}
@@ -502,9 +512,12 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                             return (
                               <TouchableOpacity
                                 key={s}
-                                className="mr-2 items-center rounded-full border px-3 py-1.5"
+                                className="mr-2 items-center rounded-m3xs border px-3 py-1.5"
                                 style={[
-                                  { borderColor: active ? m3.primary : m3.outline },
+                                  {
+                                    borderColor: active ? m3.warn : m3.outlineVariant,
+                                    backgroundColor: active ? m3.surfaceContainerHigh : 'transparent',
+                                  },
                                   netBusy ? { opacity: 0.5 } : undefined,
                                 ]}
                                 onPress={() => setFwScope(s)}
@@ -519,8 +532,8 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                                 })}
                               >
                                 <Text
-                                  className="text-labelLarge font-medium"
-                                  style={{ color: active ? m3.primary : m3.onSurface }}
+                                  className="font-mono text-labelLarge font-bold uppercase"
+                                  style={{ color: active ? m3.warn : m3.onSurfaceVariant }}
                                 >
                                   {s === 'any' ? t('am_scope_all_short') : s === 'wifi' ? t('firewall_net_wifi') : t('firewall_net_cell')}
                                 </Text>
@@ -529,11 +542,11 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           })}
                         </View>
                         <TouchableOpacity
-                          className="mt-2 items-center rounded-full border py-2.5"
+                          className="mt-2 items-center rounded-m3xs border bg-consoleInset py-2.5"
                           style={[
                             {
                               borderColor: blockedOnScope(sel.package, fwScope)
-                                ? m3.primary
+                                ? m3.tertiary
                                 : m3.error,
                             },
                             netBusy ? { opacity: 0.5 } : undefined,
@@ -561,10 +574,10 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                           }
                         >
                           <Text
-                            className="text-labelLarge font-medium"
+                            className="font-mono text-labelLarge font-bold uppercase"
                             style={{
                               color: blockedOnScope(sel.package, fwScope)
-                                ? m3.primary
+                                ? m3.tertiary
                                 : m3.error,
                             }}
                           >
@@ -579,17 +592,17 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                                   : t('am_block_scoped', { net: fwScope === 'wifi' ? t('firewall_net_wifi') : t('firewall_net_cell') })}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-bodySmall text-outline">
+                        <Text className="mt-2 text-bodySmall text-consoleFaint">
                           {fwOk ? t('am_fw_root_note') : t('am_fw_vpn_note')}
                         </Text>
-                        <Text className="mt-1 text-bodySmall text-outline">
+                        <Text className="mt-1 text-bodySmall text-consoleFaint">
                           {t('am_uid_note')}
                         </Text>
                         {!fwOk ? (
                           <InfoRow title={t('firewall_tier')} body={t('firewall_lockdown_note')} />
                         ) : null}
                         {!fwOk && vpnStats?.running ? (
-                          <Text className="mt-1 text-bodySmall text-outline">
+                          <Text className="mt-1 text-bodySmall text-consoleFaint">
                             {vpnStats.dropped_packets === 1
                               ? t('firewall_vpn_active_one', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })
                               : t('firewall_vpn_active', { blocked: vpnStats.blocked_count, packets: vpnStats.dropped_packets })}
@@ -598,12 +611,12 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                         {!fwOk &&
                         (vpnState?.any.length ?? 0) + (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 &&
                         !vpnStats?.running ? (
-                          <Text className="mt-1 text-bodySmall text-outline">
+                          <Text className="mt-1 text-bodySmall text-consoleFaint">
                             {t('am_vpn_armed')}
                           </Text>
                         ) : null}
                         {!fwOk && (vpnState?.wifi.length ?? 0) + (vpnState?.cell.length ?? 0) > 0 ? (
-                          <Text className="mt-1 text-bodySmall text-outline">
+                          <Text className="mt-1 text-bodySmall text-consoleFaint">
                             {t('am_scoped_follow', { net: activeNetwork === 'none' ? t('am_net_other') : activeNetwork })}
                           </Text>
                         ) : null}
@@ -612,10 +625,10 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   </Panel>
                   <Panel title={t('am_panel_perms', { n: det.declared_permissions.length })}>
                     {det.declared_permissions.length === 0 ? (
-                      <Text className="py-1 text-bodyMedium text-onSurfaceVariant">{t('am_no_perms')}</Text>
+                      <Text className="py-1 text-bodyMedium text-consoleDim">{t('am_no_perms')}</Text>
                     ) : (
                       det.declared_permissions.map((p) => (
-                        <Text key={p} className="py-0.5 text-bodySmall text-onSurfaceVariant" selectable>
+                        <Text key={p} className="py-0.5 text-bodySmall text-consoleDim" selectable>
                           {p}
                         </Text>
                       ))
@@ -632,41 +645,39 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                     !sel.enabled ? (
                       <>
                         <TouchableOpacity
-                          className="mt-3 items-center rounded-full border py-2.5"
-                          style={{ borderColor: m3.primary }}
+                          className="mt-3 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
                           onPress={() => {
                             void enableApp(sel);
                           }}
                           accessibilityLabel={t('am_reenable_a11y', { label: sel.label })}
                         >
-                          <Text className="text-labelLarge font-medium text-primary">
+                          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
                             {t('am_reenable')}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-bodySmall text-outline">
+                        <Text className="mt-2 text-bodySmall text-consoleFaint">
                           {t('am_reenable_note')}
                         </Text>
                       </>
                     ) : canDisable(sel, launcher) ? (
                       <>
                         <TouchableOpacity
-                          className="mt-3 items-center rounded-full border py-2.5"
-                          style={{ borderColor: m3.error }}
+                          className="mt-3 items-center rounded-m3xs border border-error bg-consoleInset py-2.5"
                           onPress={() => {
                             disableApp(sel);
                           }}
                           accessibilityLabel={t('am_disable_a11y', { label: sel.label })}
                         >
-                          <Text className="text-labelLarge font-medium text-error">
+                          <Text className="font-mono text-labelLarge font-bold uppercase text-error">
                             {t('am_disable')}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="mt-2 text-bodySmall text-outline">
+                        <Text className="mt-2 text-bodySmall text-consoleFaint">
                           {t('am_disable_note')}
                         </Text>
                       </>
                     ) : (
-                      <Text className="mt-2 text-bodySmall text-outline">
+                      <Text className="mt-2 text-bodySmall text-consoleFaint">
                         {isFamily(sel.package)
                           ? t('am_never_family')
                           : NEVER_DISABLE_SYSTEM.includes(sel.package)
@@ -675,25 +686,24 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                       </Text>
                     )
                   ) : (
-                    <Text className="mt-2 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-consoleFaint">
                       {t('am_pkg_control_need_root')}
                     </Text>
                   )}
                   {fwOk && canForceStop(sel, launcher) ? (
                     <>
                       <TouchableOpacity
-                        className="mt-3 items-center rounded-full border py-2.5"
-                        style={{ borderColor: m3.error }}
+                        className="mt-3 items-center rounded-m3xs border border-error bg-consoleInset py-2.5"
                         onPress={() => {
                           forceStopApp(sel);
                         }}
                         accessibilityLabel={t('am_force_stop_a11y', { label: sel.label })}
                       >
-                        <Text className="text-labelLarge font-medium text-error">
+                        <Text className="font-mono text-labelLarge font-bold uppercase text-error">
                           {t('am_force_stop')}
                         </Text>
                       </TouchableOpacity>
-                      <Text className="mt-2 text-bodySmall text-outline">
+                      <Text className="mt-2 text-bodySmall text-consoleFaint">
                         {t('am_force_stop_note')}
                       </Text>
                     </>
@@ -701,23 +711,22 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
                   {canUninstall(sel) ? (
                     <>
                       <TouchableOpacity
-                        className="mt-3 items-center rounded-full border py-2.5"
-                        style={{ borderColor: m3.error }}
+                        className="mt-3 items-center rounded-m3xs border border-error bg-consoleInset py-2.5"
                         onPress={() => {
                           void uninstall(sel);
                         }}
                         accessibilityLabel={t('am_uninstall_a11y', { label: sel.label })}
                       >
-                        <Text className="text-labelLarge font-medium text-error">
+                        <Text className="font-mono text-labelLarge font-bold uppercase text-error">
                           {t('am_uninstall')}
                         </Text>
                       </TouchableOpacity>
-                      <Text className="mt-2 text-bodySmall text-outline">
+                      <Text className="mt-2 text-bodySmall text-consoleFaint">
                         {t('am_uninstall_note')}
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-2 text-bodySmall text-outline">
+                    <Text className="mt-2 text-bodySmall text-consoleFaint">
                       {sel.own_app
                         ? t('am_own_app')
                         : t('am_system_no_uninstall')}

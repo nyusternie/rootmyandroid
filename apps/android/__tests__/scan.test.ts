@@ -2,7 +2,7 @@
 // scan rules engine (scan.ts, ported from apps/web/src/lib/scan-report.ts).
 // The redfin fixture was captured from the live device over USB adb
 // (2026-11-13) — CI has no USB device, so fixtures carry the device truth.
-import { analyzeScan, bootloaderLabel, bootloaderTone, integrityTone, parseGetprop, scanReadFailure } from '../scan';
+import { analyzeScan, bootloaderLabel, bootloaderTone, integrityTone, parseGetprop, rootReadiness, scanReadFailure } from '../scan';
 import type { RawScanFacts } from '../scan';
 import fixture from './fixtures/scan/redfin-2026-11-13.json';
 
@@ -122,4 +122,23 @@ test('scanReadFailure: a failed read is a bug state, not absent properties', () 
   expect(scanReadFailure({ getpropText: '   ' })).toMatch(/could not read your device properties/);
   // A successful read passes through untouched.
   expect(scanReadFailure({ getpropText: '[ro.product.model]: [Pixel 5]' })).toBeNull();
+});
+
+// The certificate verdict (owner order 2026-12-31: the definitive READY TO
+// ROOT! badge): the web rootReadiness() twin — an unknown bootloader NEVER
+// gets a root promise.
+test('rootReadiness: the certificate verdict (web rootReadiness twin)', () => {
+  // Unrooted + unlocked bootloader = the definitive READY TO ROOT (the
+  // Pixel 3 blueline state measured 2026-12-31: rooted No, unlocked).
+  expect(rootReadiness({ rooted: false, bootloader: 'unlocked', oemUnlockAllowed: true })).toBe('ready');
+  // Already rooted wins regardless of bootloader state.
+  expect(rootReadiness({ rooted: true, bootloader: 'unlocked', oemUnlockAllowed: null })).toBe('rooted');
+  expect(rootReadiness({ rooted: true, bootloader: 'locked', oemUnlockAllowed: false })).toBe('rooted');
+  // Locked bootloader: unlockable / toggle off / toggle unknown — never a
+  // promise without the unlock.
+  expect(rootReadiness({ rooted: false, bootloader: 'locked', oemUnlockAllowed: true })).toBe('ready_after_unlock');
+  expect(rootReadiness({ rooted: false, bootloader: 'locked', oemUnlockAllowed: false })).toBe('toggle_off');
+  expect(rootReadiness({ rooted: false, bootloader: 'locked', oemUnlockAllowed: null })).toBe('toggle_unknown');
+  // Unknown bootloader NEVER gets a root promise.
+  expect(rootReadiness({ rooted: false, bootloader: 'unknown', oemUnlockAllowed: true })).toBe('unverified');
 });

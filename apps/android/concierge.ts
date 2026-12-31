@@ -430,19 +430,34 @@ export function guruErrorOf(err: unknown): GuruErrorKind {
 
 // ---- Nav choices (owner-confirmed in-app routing table, 2026-12-28) -----
 
-export type NavTarget = { kind: 'scan' } | { kind: 'web'; path: string };
+export type NavTarget =
+  | { kind: 'scan' }
+  | { kind: 'pricing'; path: string }
+  | { kind: 'web'; path: string };
 
 /** A choice's route maps in-app: '/scan' opens the app's OWN Scan tab (the
- *  confirmed mapping); EVERY other route — payment surfaces /pricing,
- *  /guardian-angel, /rootz, /guru, /account, /pay and free web-only
- *  content /guides — renders the website guidance sheet: rich guidance to
- *  visit rootmyandroid.com in a browser, NO direct link (the v1 web-only
- *  payments law — no tappable payment links in-app, ever; owner order:
- *  rich-media guidance, zero Linking). Trailing slashes normalize. */
-export function navTargetOf(route: string | undefined): NavTarget | null {
+ *  confirmed mapping). Owner ruling 2026-12-30 (the scan-report funnel):
+ *  F-Droid + direct APK installs (non-Play — opts.allowPricing true) route
+ *  the pricing/upgrade choices (/pricing, /rootz, /guardian-angel) to the
+ *  in-app Pricing screen; Play-installed builds keep the plain-text path
+ *  (the website guidance sheet — rich guidance to visit rootmyandroid.com
+ *  in a browser, NO direct link), and every other route — /guru, /account,
+ *  /pay and free web-only content /guides — renders the website guidance
+ *  sheet either way. Trailing slashes normalize. */
+export function navTargetOf(
+  route: string | undefined,
+  opts?: { allowPricing?: boolean },
+): NavTarget | null {
   if (!route) return null;
   const path = route.startsWith('/') ? route : `/${route}`;
-  if (path.replace(/\/+$/, '') === '/scan') return { kind: 'scan' };
+  const norm = path.replace(/\/+$/, '');
+  if (norm === '/scan') return { kind: 'scan' };
+  if (
+    opts?.allowPricing === true &&
+    (norm === '/pricing' || norm === '/rootz' || norm === '/guardian-angel')
+  ) {
+    return { kind: 'pricing', path };
+  }
   return { kind: 'web', path };
 }
 

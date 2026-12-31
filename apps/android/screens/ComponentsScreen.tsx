@@ -158,7 +158,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
         <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
         <InfoRow title={t('comp_title')} body={t('comp_intro')} />
         <TextInput
-          className="mb-3 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
+          className="mb-3 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
           placeholder={t('comp_search')}
           placeholderTextColor={m3.onSurfaceVariant}
           autoCapitalize="none"
@@ -167,7 +167,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
           onChangeText={setQuery}
         />
         <TouchableOpacity
-          className="mb-4 items-center rounded-full border border-outline py-2.5"
+          className="mb-4 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
           onPress={() => {
             setApps(null);
             setQuery('');
@@ -180,13 +180,13 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
           }}
           accessibilityLabel={t('comp_refresh_a11y')}
         >
-          <Text className="text-labelLarge font-medium text-primary">{t('comp_refresh')}</Text>
+          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('comp_refresh')}</Text>
         </TouchableOpacity>
         <Panel>
           {apps === null ? (
-            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('comp_reading_apps')}</Text>
+            <Text className="py-2 text-bodyMedium text-consoleDim">{t('comp_reading_apps')}</Text>
           ) : visible.length === 0 ? (
-            <Text className="py-2 text-bodyMedium text-onSurfaceVariant">{t('comp_no_match')}</Text>
+            <Text className="py-2 text-bodyMedium text-consoleDim">{t('comp_no_match')}</Text>
           ) : (
             visible.map((a) => (
               <TouchableOpacity
@@ -196,10 +196,10 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
                 accessibilityLabel={t('comp_apps_a11y', { label: a.label })}
               >
                 <View className="flex-1">
-                  <Text className="text-bodyMedium text-onSurface">{a.label}</Text>
-                  <Text className="text-bodySmall text-onSurfaceVariant">{a.package}</Text>
+                  <Text className="text-bodyMedium text-consoleInk">{a.label}</Text>
+                  <Text className="text-bodySmall text-consoleDim">{a.package}</Text>
                 </View>
-                <Text className="text-labelLarge text-primary">{chevronFor(I18nManager.isRTL)}</Text>
+                <Text className="text-labelLarge text-cyberCyan">{chevronFor(I18nManager.isRTL)}</Text>
               </TouchableOpacity>
             ))
           )}
@@ -220,8 +220,8 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
       />
       <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
       <Panel>
-        <Text className="text-titleMedium text-onSurface">{sel.label}</Text>
-        <Text className="mt-0.5 text-bodySmall text-onSurfaceVariant">{sel.package}</Text>
+        <Text className="text-titleMedium text-consoleInk">{sel.label}</Text>
+        <Text className="mt-0.5 text-bodySmall text-consoleDim">{sel.package}</Text>
         {pkgDecision?.status === 'refused' ? (
           <Text className="mt-2 text-bodySmall" style={{ color: m3.warn }}>
             {pkgDecision.reason}
@@ -233,7 +233,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
           </Text>
         ) : null}
         {list === null ? (
-          <Text className="py-2 text-bodyMedium text-onSurfaceVariant">
+          <Text className="py-2 text-bodyMedium text-consoleDim">
             {listTried ? t('comp_unreadable') : t('comp_reading')}
           </Text>
         ) : (
@@ -242,7 +242,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
             if (!rows || rows.length === 0) return null;
             return (
               <View key={kind} className="mt-4">
-                <Text className="text-labelLarge font-medium text-onSurfaceVariant">
+                <Text className="font-mono text-labelLarge font-bold uppercase text-consoleDim">
                   {`${t(KIND_KEYS[kind])} (${rows.length})`}
                 </Text>
                 {rows.map((c) => {
@@ -254,7 +254,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
                       onPress={() => onCompTap(c)}
                       accessibilityLabel={t('comp_kind_a11y', { name: compShort(sel.package, c.name), state: compStateLabel(c.state) })}
                     >
-                      <Text className="flex-1 text-bodySmall text-onSurface" numberOfLines={1} selectable>
+                      <Text className="flex-1 text-bodySmall text-consoleInk" numberOfLines={1} selectable>
                         {compShort(sel.package, c.name)}
                       </Text>
                       <Text

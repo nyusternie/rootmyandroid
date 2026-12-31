@@ -1,97 +1,145 @@
 /* apps/android/global.css — NativeWind entry (imported once by App.tsx).
  *
- * The Material 3 token store (owner ruling 2026-12-01: full M3 makeover,
- * hand-rolled tokens, fixed scheme — no react-native-paper, zero new
- * dependencies). Every M3 color role is a CSS custom property under
- * :root; the @media (prefers-color-scheme: dark) block flips the whole
- * scheme — react-native-css-interop translates that media query into the
- * native Appearance observable (runtime/native/conditions.js), so the
- * tokens re-resolve LIVE when the system dark mode changes.
+ * THE CYBERPUNK 2077 MAKE-OVER (owner order 2026-12-30: "the NEW web theme
+ * is what i want in the mobile app as well ... be sure to AVOID the OLD
+ * themes"): the token store mirrors the web's NEW theme verbatim —
+ * apps/web/src/styles/global.css:
+ *   • PAGE tokens (--page-*): the web @theme dark scheme (default) and the
+ *     html[data-theme='light'] block — the page background + page-level
+ *     text follow the OS light/dark setting (prefers-color-scheme).
+ *   • CONSOLE tokens (--m3-* + --cyber-*): the web CYBERPUNK 2077 CONSOLE
+ *     block (global.css:478-556) — every component surface (panels,
+ *     buttons, sheets, header, dock) re-binds the complete M3 dark token
+ *     ladder in BOTH themes: page #05070a, raise #0b1217, inset #030506,
+ *     line #1e3038, ink #eef6ef, primary #96d5a6, tertiary #00f0ff,
+ *     warn #fcee0a, plus the neon trio #fcee0a / #00f0ff / #ff2a6d.
  *
- * Hexes generated with Google's own @material/material-color-utilities
- * 0.4.0 (SchemeTonalSpot, contrast level 0) from the Android-green brand
- * seed #3DDC84. Sources of truth: packages/shared/src/theme.ts (m3Light /
- *  m3Dark — the JS-side values) and apps/android/tailwind.config.js (the
- * var() → className mapping). Keep all three in sync.
+ * The OLD themes are retired here: the #3DDC84-seeded M3 defaults
+ * (#2E6A44/#96D5A6/#7B580D/#EEBF6D), the packages/shared `colors` blue
+ * accent (#3d9df2), rootzColors (#4c8dff), and the retired amber #D29922.
+ * packages/shared/src/theme.ts stays untouched (guardian-angel + ios keep
+ * their current tokens — out of scope for this session).
  *
- * `warn` is the one custom role beyond the M3 spec: the app's legacy
- * amber warning hue #D29922 run through the same tonal-spot algorithm. */
+ * Hex sources: apps/web/src/styles/global.css (@theme :48-176, the light
+ * block :352-419, the console block :478-556, the neon trio :40-45).
+ * The JS-side twin lives in apps/android/cyber-theme.ts (useM3()) and the
+ * var() → className mapping in apps/android/tailwind.config.js — keep all
+ * three in sync (css/cjs/ts cannot import each other). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── PAGE theme (OS light) — the web html[data-theme='light'] block ── */
 :root {
-  --m3-primary: #2E6A44;
-  --m3-onPrimary: #FFFFFF;
-  --m3-primaryContainer: #B1F1C1;
-  --m3-onPrimaryContainer: #12512E;
-  --m3-secondary: #4F6353;
-  --m3-onSecondary: #FFFFFF;
-  --m3-secondaryContainer: #D2E8D4;
-  --m3-onSecondaryContainer: #384B3C;
-  --m3-tertiary: #3A646F;
-  --m3-onTertiary: #FFFFFF;
-  --m3-tertiaryContainer: #BEEAF6;
-  --m3-onTertiaryContainer: #214C57;
-  --m3-error: #BA1A1A;
-  --m3-onError: #FFFFFF;
-  --m3-errorContainer: #FFDAD6;
-  --m3-onErrorContainer: #93000A;
-  --m3-surface: #F6FBF3;
-  --m3-onSurface: #181D18;
-  --m3-surfaceDim: #D7DBD4;
-  --m3-surfaceBright: #F6FBF3;
-  --m3-surfaceContainerLowest: #FFFFFF;
-  --m3-surfaceContainerLow: #F0F5ED;
-  --m3-surfaceContainer: #EBEFE8;
-  --m3-surfaceContainerHigh: #E5EAE2;
-  --m3-surfaceContainerHighest: #DFE4DC;
-  --m3-surfaceVariant: #DDE5DB;
-  --m3-onSurfaceVariant: #414942;
-  --m3-inverseSurface: #2C322D;
-  --m3-onInverseSurface: #EDF2EB;
-  --m3-inversePrimary: #96D5A6;
-  --m3-outline: #717971;
-  --m3-outlineVariant: #C1C9BF;
-  --m3-scrim: #000000;
-  --m3-warn: #7B580D;
+  --page-page: #f6fbf3;
+  --page-raise: #ebefe8;
+  --page-inset: #ffffff;
+  --page-line: #c1c9bf;
+  --page-ink: #181d18;
+  --page-body: #262d27;
+  --page-dim: #414942;
+  --page-faint: #5d645d;
+  --page-accent: #2e6a44;
+  --page-accent-dim: #b1f1c1;
+  --page-accent-hover: #2a5b3c;
+  --page-on-accent: #ffffff;
+  --page-ok: #2e6a44;
+  --page-danger: #ba1a1a;
+  --page-warn: #7b580d;
+  --page-warn-container: #ffe08c;
+  --page-on-warn-container: #524100;
+  --page-info-ink: #12512e;
+  --page-warn-ink: #7b580d;
+  --page-ok-ink: #12512e;
+  --page-danger-ink: #93000a;
 }
 
+/* ── PAGE theme (OS dark) — the web @theme dark scheme ──────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
-    --m3-primary: #96D5A6;
-    --m3-onPrimary: #00391C;
-    --m3-primaryContainer: #12512E;
-    --m3-onPrimaryContainer: #B1F1C1;
-    --m3-secondary: #B6CCB8;
-    --m3-onSecondary: #223527;
-    --m3-secondaryContainer: #384B3C;
-    --m3-onSecondaryContainer: #D2E8D4;
-    --m3-tertiary: #A2CEDA;
-    --m3-onTertiary: #023640;
-    --m3-tertiaryContainer: #214C57;
-    --m3-onTertiaryContainer: #BEEAF6;
-    --m3-error: #FFB4AB;
-    --m3-onError: #690005;
-    --m3-errorContainer: #93000A;
-    --m3-onErrorContainer: #FFDAD6;
-    --m3-surface: #101510;
-    --m3-onSurface: #DFE4DC;
-    --m3-surfaceDim: #101510;
-    --m3-surfaceBright: #353A35;
-    --m3-surfaceContainerLowest: #0A0F0B;
-    --m3-surfaceContainerLow: #181D18;
-    --m3-surfaceContainer: #1C211C;
-    --m3-surfaceContainerHigh: #262B27;
-    --m3-surfaceContainerHighest: #313631;
-    --m3-surfaceVariant: #414942;
-    --m3-onSurfaceVariant: #C1C9BF;
-    --m3-inverseSurface: #DFE4DC;
-    --m3-onInverseSurface: #2C322D;
-    --m3-inversePrimary: #2E6A44;
-    --m3-outline: #8B938A;
-    --m3-outlineVariant: #414942;
-    --m3-scrim: #000000;
-    --m3-warn: #EEBF6D;
+    --page-page: #101510;
+    --page-raise: #1c211c;
+    --page-inset: #0a0f0b;
+    --page-line: #414942;
+    --page-ink: #dfe4dc;
+    --page-body: #dce1d9;
+    --page-dim: #d5dbd2;
+    --page-faint: #cdd3ca;
+    --page-accent: #96d5a6;
+    --page-accent-dim: #12512e;
+    --page-accent-hover: #a4deb2;
+    --page-on-accent: #00391c;
+    --page-ok: #96d5a6;
+    --page-danger: #ffb4ab;
+    --page-warn: #eebf6d;
+    --page-warn-container: #524100;
+    --page-on-warn-container: #ffe08c;
+    --page-info-ink: #b1f1c1;
+    --page-warn-ink: #eebf6d;
+    --page-ok-ink: #b1f1c1;
+    --page-danger-ink: #ffdad6;
   }
+}
+
+/* ── CONSOLE tokens (fixed dark neon in BOTH themes) — the web
+      CYBERPUNK 2077 CONSOLE block (global.css:505-556). These are the
+      --m3-* names the whole app already speaks, now bound to the console
+      ladder; component classes (Panel, buttons, sheets, header, dock)
+      resolve through them. ──────────────────────────────────────────── */
+:root {
+  --m3-primary: #96d5a6;
+  --m3-onPrimary: #04140a;
+  --m3-primaryContainer: #12512e;
+  --m3-onPrimaryContainer: #b1f1c1;
+  --m3-secondary: #b6ccb8;
+  --m3-onSecondary: #223527;
+  --m3-secondaryContainer: #384b3c;
+  --m3-onSecondaryContainer: #d2e8d4;
+  --m3-tertiary: #00f0ff;
+  --m3-onTertiary: #023640;
+  --m3-tertiaryContainer: #214c57;
+  --m3-onTertiaryContainer: #beeaf6;
+  --m3-error: #ffb4ab;
+  --m3-onError: #690005;
+  --m3-errorContainer: #93000a;
+  --m3-onErrorContainer: #ffdad6;
+  --m3-surface: #101510;
+  --m3-onSurface: #dfe4dc;
+  --m3-surfaceDim: #101510;
+  --m3-surfaceBright: #353a35;
+  --m3-surfaceContainerLowest: #030506;
+  --m3-surfaceContainerLow: #080d11;
+  --m3-surfaceContainer: #0d151a;
+  --m3-surfaceContainerHigh: #121d23;
+  --m3-surfaceContainerHighest: #17252c;
+  --m3-surfaceVariant: #414942;
+  --m3-onSurfaceVariant: #c1c9bf;
+  --m3-inverseSurface: #dfe4dc;
+  --m3-onInverseSurface: #2c322d;
+  --m3-inversePrimary: #2e6a44;
+  --m3-outline: #8b938a;
+  --m3-outlineVariant: #414942;
+  --m3-scrim: #000000;
+  --m3-warn: #fcee0a;
+  --m3-warnContainer: #524100;
+  --m3-onWarnContainer: #ffe08c;
+  --m3-infoInk: #b1f1c1;
+  --m3-warnInk: #eebf6d;
+  --m3-okInk: #b1f1c1;
+  --m3-dangerInk: #ffdad6;
+  /* The console ladder's own extra roles (web --color-page/raise/inset/
+     line/ink/body/dim/faint/accent-hover, rebound in the console block). */
+  --console-page: #05070a;
+  --console-raise: #0b1217;
+  --console-inset: #030506;
+  --console-line: #1e3038;
+  --console-ink: #eef6ef;
+  --console-body: #d9e6db;
+  --console-dim: #b6c7ba;
+  --console-faint: #8fa397;
+  --console-accent-hover: #a4deb2;
+  /* The Cyberpunk 2077 neon trio (web :root :40-45). */
+  --cyber-yellow: #fcee0a;
+  --cyber-cyan: #00f0ff;
+  --cyber-magenta: #ff2a6d;
 }

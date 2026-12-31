@@ -512,12 +512,23 @@ hazel}.webp.
   zero codes). /marketplace 301s to /pricing. Never resurrect.
 - **v1 is web-only** (buyers use the responsive web checkout). NO store
   billing anywhere, ever (Play Billing + StoreKit permanently excluded).
-  NO tappable payment links in-app — plain text only
-  ("visit https://rootmyandroid.com/account").
+  **THE IN-APP PAYMENT-LINK LAW (amended owner order 2026-12-30):** the
+  plain-text direction stays in the code for Google Play / Apple Store
+  builds (owner: "we cannot afford to remove it, because we'll need it
+  later"), but F-Droid + direct APK installs get the tappable
+  scan-report funnel (the UPGRADES screen + card/PayPal checkout, opened
+  via the native intent). THE GATE IS INSTALL SOURCE, NOT FLAVOR:
+  `installerIsPlay()` (com.android.vending) → plain text; everything
+  else (F-Droid, direct APK, sideload, unknown) → the funnel
+  (`funnel.ts` `funnelEnabledFor`; `UpdateModule.kt` reads the installer
+  on API 24-29 too). The direct APK is the appstore flavor — same binary
+  as Play — so a flavor split is impossible by construction.
 - **FLAVOR CONVERGENCE:** fdroid and appstore builds are feature-identical
   — same account creation, same plan rows, same PRO badges. The only
   surviving differences: build-variant name + analytics flavor label. No
-  future change may hide/gate/fork a FEATURE by flavor.
+  future change may hide/gate/fork a FEATURE by flavor (the 2026-12-30
+  payment-link gate is INSTALL-SOURCE-gated, not flavor-gated — both
+  flavors compile the identical funnel code).
 - **Refund policy (LIVE, 2026-12-23):** 14-day money-back guarantee,
   PayPal purchases ONLY (full price, no reason required, one per purchase,
   serial abuse declineable). NEVER crypto (final, narrow make-it-right
@@ -667,6 +678,47 @@ order, footer column, downloads cards. New surfaces obey the same law.
   CONVERGENCE. gate-10 dead-control checker after ANY UI change:
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
   screens/*.tsx` (run from apps/android).
+- **CYBERPUNK 2077 CONSOLE MAKE-OVER (owner orders 2026-12-30):** the
+  mobile app adopts the web's NEW theme verbatim — page tokens
+  (`--page-*`, apps/android/global.css) follow the OS light/dark
+  setting; the console ladder (the `--m3-*` names + `--console-*`)
+  re-binds the web CYBERPUNK 2077 CONSOLE block
+  (apps/web/src/styles/global.css:505-556) in BOTH themes (neon trio
+  #fcee0a/#00f0ff/#ff2a6d); the OLD themes are retired (the
+  #3DDC84-seeded M3 defaults, the blue accents, #D29922). JS twin:
+  apps/android/cyber-theme.ts (useM3() returns cyberColors in both
+  themes); packages/shared/src/theme.ts untouched (guardian-angel + ios
+  out of scope). Display face: Orbitron (SIL OFL, static instances
+  Orbitron-Bold.ttf + Orbitron-Black.ttf under
+  android/app/src/main/assets/fonts/ — the web's --font-display face).
+  The 1ST WAVE shipped on branch `mobile-cyberpunk-funnel` @ `4e5c7bf`
+  (shared primitives + shell + Scan screen; console cards with the
+  yellow→cyan→green top hairline, HUD brackets, cyan hairlines, yellow
+  CTA, yellow active dock pill). THE COMPLETE PROCESS (remaining screens
+  + the light-mode page-text sweep) awaits the owner's first-wave
+  verdict. Full record:
+  docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+- **THE SCAN-REPORT FUNNEL (owner orders 2026-12-30, same branch):**
+  non-Play installs: auto-create the account after a completed scan
+  (POST /v1/accounts, same as web) → the UPGRADE TO ROOTZ block under
+  the Root panel (Rootz LITE + Rootz PRO, the r.122 automation line) →
+  the UPGRADES screen (all 4 plans, direct "UPGRADE TO <PLAN> — $X"
+  buttons; a full-screen modal) → POST /v1/billing/paypal/checkout →
+  approve_url opened via the native ACTION_VIEW intent → pending order
+  stored in prefs → the return detection on cold start / foreground /
+  account-modal open polls GET /v1/billing/paypal/order/{id} + captures
+  an APPROVED order idempotently → the UPGRADE WAITING / UPGRADE
+  CONFIRMED bottom sheet (PayPal best practices; the webhook is the
+  server-side truth). Beacons (consent-gated, coarse details only):
+  scan_complete, report_plan_view (detail = app plan id),
+  report_checkout_click (plan id), plan_view per plan on Upgrades open,
+  payment_confirmed / payment_pending (plan id), choice_click,
+  concierge_upgrade_offer_click. COPY LAW: "Plans" → "Upgrades",
+  "Order Waiting" → "Upgrade Waiting", all payment copy framed around
+  the LITE/PRO upgrade ×7 locales (no "subscription" impression).
+  PayPal order-create verified live on the Pixel 5 (approve URL opened;
+  not approved/charged). Full record + receipts:
+  docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
 - Ships (all real, no mocks): device scan (getprop read-only, pipe-drain
   ProcessRunner), backup audit, QR scanner (ZXing + manual TextureView
   surface hand-off — CameraX stalls inside RN Modals), encrypted backup
@@ -930,6 +982,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
   analytics SDKs BANNED (F-Droid policy: removal, not a tag).
 - Funnel beacons live: plan_view + account_created, carrying the four
   sanitized dimensions; transport via POST /v1/analytics/app.
+  **The scan-report funnel beacons (2026-12-30, branch
+  `mobile-cyberpunk-funnel`):** scan_complete (coarse verdict
+  `<rooted|unrooted>|<bootloader>`), report_plan_view (detail = app plan
+  id), report_checkout_click (plan id), plan_view per plan on Upgrades
+  screen open, payment_confirmed / payment_pending (plan id), choice_click
+  (choice label), concierge_upgrade_offer_click — all through the SAME
+  consent-gated sink, coarse details only (no account numbers, no device
+  identifiers, no PII — privacy policy §3 `apps/web/src/pages/privacy.astro:85-100`).
 - OWN-SCANNER CONSEQUENCE: our scan will list "Sentry" (Exodus id 447) —
   accepted in writing; ship telemetry in its OWN release version with the
   maintainer note ready (opt-in exemption cited).
@@ -1257,6 +1317,19 @@ a stale head).
   dormant until the api half ships.
 - The guru-choice wire: choices kind 'guru' + guru 'sage'|'elder' →
   support_guru_choice beacon → setTab('agent') + selectAgent.
+- **HAZEL FUNNEL PRIORITY (owner order 2026-12-30):** Hazel prioritizes
+  either the FREE DEVICE SCAN or the LITE/PRO UPGRADE and offers the
+  buttons/intents directly in Concierge conversations (most users scan
+  from the mobile app). The app half shipped on branch
+  `mobile-cyberpunk-funnel`: `navTargetOf(route, {allowPricing})` routes
+  /pricing, /rootz, /guardian-angel to the in-app UPGRADES screen on
+  non-Play installs (/scan already opens the Scan tab); Play builds keep
+  the website guidance sheet; every choice tap fires `choice_click`
+  (detail = label); a non-Play "Upgrade to Rootz" quick-action chip
+  rides the chips row. The Hazel prompt + choice-catalog reorder (scan
+  first, upgrade choices) is the api lane's half
+  (rootmyandroid-api/src/lib/choices.js D1 choice_sets; admin handoff
+  HANDOFF-2026-12-30-hazel-funneling.md).
 - Guaranteed 'Run the free scan' chip on Hazel's lane (visible from TAB
   OPEN, greeting-independent): hazel_scan_offer_click → /scan. The guided-
   install half: the APK tap seeds the conversation + the beacon
@@ -1864,7 +1937,42 @@ Full record: docs/HANDOFF-2026-12-29-why-root-gallery-and-v26.12.29.md.**
   cadence) is NOT started — review-branch + build_only flow, owner
   device review; handoff §3 holds the touchpoints. The 3 api asks stay
   filed in docs/HANDOFF-REPLY-2026-12-30-api-streaming-replies.md.
-- **Standing queue:** the v26.12.29 F-Droid bot append watch (NO MR —
+- **THE MOBILE CYBERPUNK + SCAN-REPORT FUNNEL WAVE (2026-12-30, branch
+  `mobile-cyberpunk-funnel` @ `4e5c7bf`, build run `52868286944` green,
+  APK sha256 `671a2692…` installed on the Pixel 5 for review — NOT
+  merged; master pushes are release events only):** (1) the Cyberpunk
+  2077 console make-over 1ST WAVE — the new token system (page tokens
+  OS light/dark + the web console ladder fixed dark neon in both themes
+  + neon trio), Orbitron bundled, shared primitives + shell + Scan
+  screen restyled (pixel-sampled on device); (2) the scan-report funnel
+  — auto-create account after the scan, the UPGRADE TO ROOTZ block,
+  the UPGRADES screen (all 4 plans, direct card/PayPal buttons), the
+  PayPal order-create verified live on the Pixel 5 (approve URL opened;
+  not approved), pending-order return detection on cold start /
+  foreground / account-modal open → UPGRADE WAITING / UPGRADE CONFIRMED
+  bottom sheet; (3) the install-source gate (F-Droid + direct APK get
+  the funnel; Play keeps the plain-text path; UpdateModule reads the
+  installer on API 24-29 too); (4) the consent-gated funnel analytics
+  (scan_complete, report_plan_view, report_checkout_click, plan_view per
+  plan, payment_confirmed/payment_pending, choice_click,
+  concierge_upgrade_offer_click — coarse details only, privacy policy
+  §3 respected); (5) the copy sweep — Plans → Upgrades, Order Waiting →
+  Upgrade Waiting, LITE/PRO upgrade framing ×7 locales; (6) Concierge
+  native intents to the Upgrades screen + the upgrade chip + Hazel's
+  priority ruling. Gates: jest 254/254, tsc clean except the
+  pre-existing usb-host.ts:264 flag, eslint 0 errors, gate-10 151/0
+  dead. Full record + receipts:
+  docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md. OPEN: the owner's
+  1st-wave makeover verdict → the COMPLETE PROCESS (remaining screens +
+  the light-mode page-text sweep); the crypto rail on the Upgrades
+  screen; the master merge (release event only, after review + the
+  release-cut sign-off law); the admin handoff docs stay in the admin
+  repo (not copied into this repo's docs/).
+- **Standing queue:** the mobile cyberpunk/funnel branch review (owner
+  verdict on the 1st wave → complete makeover rollout + light-mode
+  page-text sweep; then the release-gated master merge); the crypto
+  rail on the Upgrades screen (PayPal/card shipped first — the owner:
+  "we can offer additional options, incl crypto"); the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
   card art is COMPLETE 15/15 (samples 12–15 shipped 2026-12-30 —

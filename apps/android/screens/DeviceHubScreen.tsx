@@ -188,7 +188,7 @@ export function DeviceHubScreen({
             </Text>
           ) : null}
           <TextInput
-            className="mt-2 rounded-full border border-outline bg-surfaceContainerLowest px-4 py-2.5 text-bodyMedium text-onSurface"
+            className="mt-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
             placeholder={t('hub_switch_placeholder')}
             placeholderTextColor={m3.onSurfaceVariant}
             keyboardType="number-pad"

@@ -36,15 +36,15 @@ function UpdateSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onDismiss}>
       <View className="flex-1 justify-end bg-black/60">
         <TouchableOpacity className="flex-1" onPress={onDismiss} accessibilityLabel={t('update_a11y_dismiss')} />
-        <SafeAreaView className="rounded-t-m3xl bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-outlineVariant" />
-          <Text className="text-titleLarge text-onSurface">{t('update_title')}</Text>
-          <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">
+        <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+          <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+          <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('update_title')}</Text>
+          <Text className="mt-2 text-bodyMedium text-consoleBody">
             {`${t('update_version', { version: release.tag.replace(/^v/, '') })}${release.apkBytes > 0 ? t('update_version_mb', { mb: Math.round(release.apkBytes / 1e6) }) : ''}`}
           </Text>
           {release.notes ? (
             <ScrollView className="mt-2 max-h-40" contentContainerStyle={{ paddingVertical: 4 }}>
-              <Text className="text-bodyMedium text-onSurfaceVariant">{release.notes}</Text>
+              <Text className="text-bodyMedium text-consoleBody">{release.notes}</Text>
             </ScrollView>
           ) : null}
           {/* The scanner pre-warn (owner ruling 2026-12-20, after the
@@ -55,12 +55,12 @@ function UpdateSheet({
               warnings. REMOVAL CONDITION (owner ruling): delete this
               line AFTER we deploy to the Play Store and the warning
               goes away. */}
-          <Text className="mt-2 mb-4 text-bodySmall text-outline">{t('update_scanner_pre_warn')}</Text>
+          <Text className="mt-2 mb-4 text-bodySmall text-consoleDim">{t('update_scanner_pre_warn')}</Text>
           {phase === 'downloading' ? (
-            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_downloading')}</Text>
+            <Text className="mt-2 text-bodyMedium text-consoleBody">{t('update_downloading')}</Text>
           ) : null}
           {phase === 'ready' ? (
-            <Text className="mt-2 text-bodyMedium text-onSurfaceVariant">{t('update_installer_opened')}</Text>
+            <Text className="mt-2 text-bodyMedium text-consoleBody">{t('update_installer_opened')}</Text>
           ) : null}
           {phase === 'error' && message ? (
             <Text className="mt-2 text-bodySmall" style={{ color: m3.error }}>
@@ -69,19 +69,19 @@ function UpdateSheet({
           ) : null}
           <View className="mt-4 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-full border border-outline py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
               onPress={onSkip}
               accessibilityLabel={t('update_a11y_skip')}
             >
-              <Text className="text-labelLarge font-medium text-primary">{t('update_skip')}</Text>
+              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('update_skip')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-full py-2.5"
-              style={[{ backgroundColor: m3.primary }, phase === 'downloading' ? { opacity: 0.5 } : null]}
+              className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
+              style={phase === 'downloading' ? { opacity: 0.5 } : null}
               onPress={onUpgrade}
               accessibilityLabel={t('update_a11y_upgrade')}
             >
-              <Text className="text-labelLarge font-medium" style={{ color: m3.onPrimary }}>
+              <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
                 {phase === 'downloading' ? t('update_downloading_short') : t('update_upgrade_now')}
               </Text>
             </TouchableOpacity>
@@ -195,6 +195,7 @@ import {
 // Screens (hub-shell split 2026-11-29 — every tab body + the Device hub's
 // sub-screens live in ./screens/, moved verbatim from this file).
 import { ScanScreen } from './screens/ScanScreen';
+import { PricingScreen, PaymentSheet } from './screens/PricingScreen';
 import { DeviceHubScreen } from './screens/DeviceHubScreen';
 import { AppManagerScreen } from './screens/AppManagerScreen';
 import { ComponentsScreen } from './screens/ComponentsScreen';
@@ -218,9 +219,7 @@ import { GuruStatementScreen } from './screens/GuruStatementScreen';
 import brandMark from './assets/brand-mark.png';
 import patternDark from './assets/pattern-dark.png';
 import patternLight from './assets/pattern-light.png';
-import headerDark from './assets/header-dark.png';
-import headerLight from './assets/header-light.png';
-import { AuditModule, Panel, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule } from './shared';
+import { AuditModule, Panel, PREF_PENDING_ORDER, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule, planCatalog } from './shared';
 import {
   formatGuruBalance,
   formatPlanDays,
@@ -229,6 +228,13 @@ import {
   parseLatestRelease,
   shouldPromptUpdate,
 } from './apps';
+import {
+  funnelEnabledFor,
+  isOrderComplete,
+  parsePaypalOrderStatus,
+  parsePendingOrder,
+  type PendingOrder,
+} from './funnel';
 // The build flavor picks the APK ASSET to download (app-fdroid vs
 // app-appstore release binary) — a data match, NOT a feature gate: both
 // flavors ship the identical update feature (the convergence ruling,
@@ -257,6 +263,22 @@ function App() {
   const m3 = useM3();
   const [tab, setTab] = useState<Tab>('scan');
   const [accountOpen, setAccountOpen] = useState(false);
+  // The scan-report funnel (owner rulings 2026-12-30): the Pricing screen
+  // (full-screen modal — the Account / GURU History modal pattern) + the
+  // install-source gate (F-Droid + direct APK get the tappable funnel;
+  // Play-installed builds keep the plain-text direction, as-is today).
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const [funnelEnabled, setFunnelEnabled] = useState(false);
+  // The PayPal return-detection bottom sheet ("detect a recent payment and
+  // then offer a clear notification, perhaps a bottom sheet").
+  const [paySheet, setPaySheet] = useState<
+    | { kind: 'confirmed'; planLabel?: string; days?: number }
+    | { kind: 'pending'; order: PendingOrder }
+    | { kind: 'error' }
+    | { kind: 'cancelled' }
+    | null
+  >(null);
+  const pendingDismissedRef = useRef(false);
   // The GURU History modal (owner orders 2026-12-28): the header GURU chip
   // opens the usage/billing history when an account is signed in (retitled
   // 'GURU History' same day); its
@@ -467,18 +489,124 @@ function App() {
     // the next foreground refetch are the honest recovery (owner order
     // 2026-12-27: no dead dash, never a fake number).
   }, [accountNumber]);
+  // PayPal return detection (owner ruling 2026-12-30 + PayPal best
+  // practices): the pending order id was stored at checkout start
+  // (PricingScreen → PREF_PENDING_ORDER); on app foreground / account-
+  // screen open we ask the api's order-status route (it reconciles +
+  // credits a COMPLETED order idempotently, rootmyandroid-api
+  // index.js:2315-2387) and capture an APPROVED order (the capture route
+  // is idempotent — a duplicate reconciles to duplicate:true, index.js:
+  // 2389-2455). The webhook is the server-side source of truth; this
+  // check never trusts the browser redirect and never double-credits.
+  const pendingCheckBusy = useRef(false);
+  const checkPendingOrder = useCallback(async () => {
+    if (pendingCheckBusy.current) return;
+    let raw: string | null = null;
+    try {
+      raw = (await AuditModule?.getPref?.(PREF_PENDING_ORDER)) ?? null;
+    } catch {
+      return;
+    }
+    const pending = parsePendingOrder(raw);
+    if (!pending) {
+      if (raw) {
+        try {
+          await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
+        } catch {}
+      }
+      return;
+    }
+    pendingCheckBusy.current = true;
+    try {
+      const res = await fetch(
+        `${API_BASE}/billing/paypal/order/${encodeURIComponent(pending.orderId)}`,
+      );
+      const body = await res.json().catch(() => null);
+      const st = parsePaypalOrderStatus(body);
+      if (!st || st.error === 'order_lookup_failed' || st.error === 'paypal_not_configured') {
+        if (!pendingDismissedRef.current) setPaySheet({ kind: 'error' });
+        return;
+      }
+      if (isOrderComplete(st) || st.credited) {
+        try {
+          await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
+        } catch {}
+        refetchAccountState();
+        sink.record('payment_confirmed', pending.plan);
+        setPaySheet({ kind: 'confirmed', planLabel: pending.label, days: st.creditDays ?? undefined });
+        return;
+      }
+      if (st.orderStatus === 'APPROVED') {
+        // Buyer approved but the capture never ran (the web return page
+        // did not load) — finish it now (idempotent capture).
+        const capRes = await fetch(
+          `${API_BASE}/billing/paypal/order/${encodeURIComponent(pending.orderId)}/capture`,
+          { method: 'POST' },
+        );
+        const capBody = await capRes.json().catch(() => null);
+        const cap = parsePaypalOrderStatus(capBody);
+        if (cap && (cap.credited || isOrderComplete(cap))) {
+          try {
+            await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
+          } catch {}
+          refetchAccountState();
+          sink.record('payment_confirmed', pending.plan);
+          setPaySheet({ kind: 'confirmed', planLabel: pending.label, days: cap.creditDays ?? undefined });
+          return;
+        }
+      }
+      if (
+        st.orderStatus === 'APPROVED' ||
+        st.orderStatus === 'CREATED' ||
+        st.orderStatus === 'PENDING' ||
+        st.orderStatus === 'SAVED' ||
+        st.orderStatus === null
+      ) {
+        if (!pendingDismissedRef.current) {
+          sink.record('payment_pending', pending.plan);
+          setPaySheet({ kind: 'pending', order: pending });
+        }
+        return;
+      }
+      // Terminal non-completed (VOIDED / EXPIRED) — drop the stale pref.
+      try {
+        await AuditModule?.setPref?.(PREF_PENDING_ORDER, '');
+      } catch {}
+    } catch {
+      if (!pendingDismissedRef.current) setPaySheet({ kind: 'error' });
+    } finally {
+      pendingCheckBusy.current = false;
+    }
+  }, [refetchAccountState, sink]);
   useEffect(() => {
     refetchAccountState();
+    // Cold-start return detection (PayPal best practice): a buyer who
+    // approved in the browser and then killed the app gets the pending-
+    // order check on the next launch too, not only on a foreground event.
+    void checkPendingOrder();
     // Refetch on account-modal transitions (the Done close is the
     // natural refresh point) AND on every app foreground — a failed
     // one-shot fetch at open used to leave the GURU chip dash until
     // the next modal cycle; now pulling the app back foreground heals
-    // it (owner report 2026-12-27, the Pixel 7 F-Droid build).
+    // it (owner report 2026-12-27, the Pixel 7 F-Droid build). The
+    // foreground also runs the PayPal pending-order check (the return
+    // detection — owner ruling 2026-12-30).
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') refetchAccountState();
+      if (s === 'active') {
+        refetchAccountState();
+        void checkPendingOrder();
+      }
     });
     return () => sub.remove();
-  }, [accountNumber, accountOpen, refetchAccountState]);
+  }, [accountNumber, accountOpen, refetchAccountState, checkPendingOrder]);
+  // The account screen is the return-detection surface (owner ruling
+  // 2026-12-30): opening the profile modal also runs the pending-order
+  // check (a buyer who approved in the browser and came back to the
+  // account screen gets the clear notification sheet).
+  useEffect(() => {
+    if (accountOpen) void checkPendingOrder();
+  }, [accountOpen, checkPendingOrder]);
+
   // Devices paired on THIS phone (scanned pairing code → stored locally).
   const [pairedDevices, setPairedDevices] = useState<PairedDevice[]>([]);
 
@@ -509,6 +637,11 @@ function App() {
         if (!alive || !app) return;
         setVersionLine(t('about_version', { version: app.versionName }));
         versionNameRef.current = app.versionName ?? null;
+        // The install-source funnel gate (owner ruling 2026-12-30):
+        // non-Play installs (F-Droid + direct APK) get the tappable
+        // scan → upgrade funnel; Play-installed builds keep the
+        // plain-text direction (as-is today).
+        setFunnelEnabled(funnelEnabledFor(app.installerSource ?? null));
         if (installerIsPlay(app.installerSource)) return;
         const last = await AuditModule?.getPref?.(PREF_UPDATE_LAST);
         if (last && Date.now() - Number(last) < UPDATE_CHECK_INTERVAL_MS) return;
@@ -660,11 +793,41 @@ function App() {
 
   const removeDevice = (id: string) => persistDevices(pairedDevices.filter((d) => d.id !== id));
 
+  // The funnel's Pricing screen opener (owner rulings 2026-12-30): the
+  // report block, the Account modal plan rows and the Concierge intents
+  // all land here. Close the account modal first — RN stacks modals
+  // cleanly only when one is open at a time.
+  const openPricing = useCallback(() => {
+    // The funnel's plan-views step (the admin handoff's funnel card:
+    // report views → plan views → checkout_started → payment_completed):
+    // the Pricing screen shows all four plans at once, so each plan card
+    // is a plan_view keyed on its plan id (the PlanSheet precedent —
+    // consent-gated inside the sink, no identifiers in the detail).
+    for (const plan of planCatalog()) sink.record('plan_view', plan.id);
+    setAccountOpen(false);
+    setPricingOpen(true);
+  }, [sink]);
+
+  // The PayPal result sheet dismiss: a dismissed pending order drops its
+  // stored pref (the buyer chose to dismiss the resume prompt — no nagging
+  // on every cold start; the server-side webhook/status reconcile still
+  // credits an approved payment); confirmed orders already cleared theirs.
+  const dismissPaySheet = () => {
+    pendingDismissedRef.current = true;
+    if (paySheet?.kind === 'pending') {
+      AuditModule?.setPref?.(PREF_PENDING_ORDER, '').catch(() => {});
+    }
+    setPaySheet(null);
+  };
+
   return (
     <SafeAreaProvider>
-      {/* RN 0.88 types omit StatusBar's Android-only backgroundColor; spread-cast keeps the runtime behavior. */}
-      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} {...({ backgroundColor: m3.surface } as object)} />
-      <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+      {/* The header band is the dark console in BOTH themes — the status
+          bar rides the console with light icons. RN 0.88 types omit
+          StatusBar's Android-only backgroundColor; spread-cast keeps the
+          runtime behavior. */}
+      <StatusBar barStyle="light-content" {...({ backgroundColor: '#0d151a' } as object)} />
+      <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
         {/* The cypherpunk field hoisted to the ROOT (owner order
             2026-12-27, the nav makeover): the pattern flows under the
             floating nav bar and the bottom inset, not just the content. */}
@@ -675,7 +838,7 @@ function App() {
         />
         {/* M3 top app bar: a surfaceContainer band — M3 separates by
             tone, not by lines. */}
-        <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
+        <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
           {/* Owner ruling 2026-11-13: the header shows the brand mark.
               Owner order 2026-12-27: the WINGED vector is PURGED — only
               the Superman-cape render is acceptable, ever (the same
@@ -714,6 +877,13 @@ function App() {
               <UserIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
           </View>
+          {/* The 2077 neon bottom hairline (web header): yellow→cyan→green,
+              three native segments. */}
+          <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+            <View className="flex-1 bg-cyberYellow" />
+            <View className="flex-1 bg-cyberCyan" />
+            <View className="flex-1 bg-primary" />
+          </View>
         </View>
 
         {/* The content host — transparent over the root's pattern field
@@ -727,6 +897,8 @@ function App() {
               accountNumber={accountNumber}
               openTab={(dest) => { if (dest === 'account') setAccountOpen(true); else setTab(dest); }}
               onBeacon={recordBeacon}
+              openPricing={openPricing}
+              funnelEnabled={funnelEnabled}
             />
           ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
@@ -736,6 +908,9 @@ function App() {
               onAccountChange={persistAccount}
               onScanComplete={handleScanComplete}
               onScanFailedRead={(reason) => sink.record('scan_error', reason)}
+              funnelEnabled={funnelEnabled}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
             />
           )}
           {tab === 'device' && deviceScreen === 'hub' && (
@@ -791,7 +966,7 @@ function App() {
             pattern field, which flows beneath it and through the bottom
             inset. */}
         <View
-          className="flex-row mx-3 mb-2 rounded-m3xl bg-surfaceContainerHigh px-1 py-1.5"
+          className="flex-row mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
@@ -804,34 +979,30 @@ function App() {
           animationType="slide"
           onRequestClose={() => setAccountOpen(false)}
         >
-          <SafeAreaView className="flex-1 bg-surfaceContainerLowest" edges={['top', 'bottom']}>
+          <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
             {/* flat base + pattern (NO body gradient — owner order); the
-                tone floor also kills RN's default-white area below the
-                scroll content (the 2026-12-27 white-footer report). */}
+                page background follows the OS theme (--page-*), the
+                components ride the fixed console ladder. */}
             <Image
               source={scheme === 'dark' ? patternDark : patternLight}
               style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               resizeMode="repeat"
             />
-            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-              {/* the ONE sanctioned gradient (owner order 2026-12-27,
-                  final form): the modal header band, fading
-                  HORIZONTALLY (green cast at the left, container tone
-                  at the right) over the restored band floor — same
-                  treatment on every full-screen modal for consistency;
-                  the body pattern is the only other texture. */}
-              <Image
-                source={scheme === 'dark' ? headerDark : headerLight}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-                resizeMode="stretch"
-              />
-              <Text className="text-titleLarge text-onSurface">{t('account_title')}</Text>
+            <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+              {/* The console header band (web header twin): dark console
+                  in both themes + the neon bottom hairline. */}
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('account_title')}</Text>
               <TouchableOpacity
                 className="px-3 py-2"
                 onPress={() => setAccountOpen(false)}
               >
-                <Text className="text-labelLarge font-medium text-primary">{t('account_done')}</Text>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('account_done')}</Text>
               </TouchableOpacity>
+              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                <View className="flex-1 bg-cyberYellow" />
+                <View className="flex-1 bg-cyberCyan" />
+                <View className="flex-1 bg-primary" />
+              </View>
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
@@ -843,6 +1014,8 @@ function App() {
                   usageConsentRef.current = on;
                 }}
                 onBeacon={recordBeacon}
+                funnelEnabled={funnelEnabled}
+                onOpenPricing={openPricing}
               />
               {/* Owner order 2026-12-20: the Account TAB is gone; the
                   profile modal absorbs the tab's panels — Invite,
@@ -882,6 +1055,14 @@ function App() {
                   desc="rootmyandroid.com"
                   onPress={() => { try { Linking.openURL('https://rootmyandroid.com'); } catch {} }}
                 />
+                {/* Owner order 2026-12-31: the /why gallery of solutions
+                    (the web's Why Root? resource) linked from the About
+                    section, beside the social links. */}
+                <ToolRow
+                  name={t('about_why')}
+                  desc="rootmyandroid.com/why"
+                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com/why'); } catch {} }}
+                />
                 <ToolRow
                   name={t('about_community')}
                   desc="Discord · discord.gg/deMmHtTJ8t"
@@ -903,6 +1084,70 @@ function App() {
             </ScrollView>
           </SafeAreaView>
         </Modal>
+
+        {/* The scan-report funnel's Pricing screen (owner rulings
+            2026-12-30: "PRICING SCREEN WITH ALL 4 OPTIONS", "FEWER
+            SCREENS THE BETTER, DIRECT PAYPAL BUTTONS ARE IDEAL", "THIS
+            PAGE SHOULD BE LINKED TO DIRECTLY FROM THE FREE SCAN
+            REPORT"): full-screen modal (the Account / GURU History
+            pattern), opened from the report block, the Account modal
+            plan rows and the Concierge intents — non-Play installs only
+            (the funnelEnabled gate). */}
+        <Modal visible={pricingOpen} animationType="slide" onRequestClose={() => setPricingOpen(false)}>
+          <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+            <Image
+              source={scheme === 'dark' ? patternDark : patternLight}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              resizeMode="repeat"
+            />
+            <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('pricing_title')}</Text>
+              <TouchableOpacity className="px-3 py-2" onPress={() => setPricingOpen(false)}>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('plan_sheet_close')}</Text>
+              </TouchableOpacity>
+              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                <View className="flex-1 bg-cyberYellow" />
+                <View className="flex-1 bg-cyberCyan" />
+                <View className="flex-1 bg-primary" />
+              </View>
+            </View>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
+              <PricingScreen
+                accountNumber={accountNumber}
+                onOpenAccount={() => { setPricingOpen(false); setAccountOpen(true); }}
+                onOpenScan={() => { setPricingOpen(false); setTab('scan'); }}
+                onBeacon={recordBeacon}
+              />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+
+        {/* The PayPal return-detection bottom sheet (owner ruling
+            2026-12-30: the account screen / foreground check detects a
+            recent payment and shows a clear notification). */}
+        {paySheet ? (
+          <Modal visible transparent animationType="slide" onRequestClose={dismissPaySheet}>
+            <PaymentSheet
+              kind={paySheet.kind}
+              planLabel={paySheet.kind === 'confirmed' ? paySheet.planLabel : undefined}
+              days={paySheet.kind === 'confirmed' ? paySheet.days : undefined}
+              onFinish={
+                paySheet.kind === 'pending'
+                  ? () => {
+                      const url = paySheet.order.approveUrl;
+                      setPaySheet(null);
+                      if (url) {
+                        try {
+                          void Linking.openURL(url);
+                        } catch {}
+                      }
+                    }
+                  : undefined
+              }
+              onDismiss={dismissPaySheet}
+            />
+          </Modal>
+        ) : null}
 
         {/* In-app update sheet (consent-first): renders only when a newer
             non-skipped release was found. */}
@@ -940,45 +1185,45 @@ function App() {
             (owner report 2026-11-15: "top of the camera screen is bleeding
             into the system's UI"). */}
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
-          <SafeAreaView className="flex-1 bg-surface" edges={['top', 'bottom']}>
-            <View className="flex-row items-center justify-between bg-surfaceContainer px-5 pb-3 pt-5">
-              <Image
-                source={scheme === 'dark' ? headerDark : headerLight}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-                resizeMode="stretch"
-              />
-              <Text className="text-titleLarge text-onSurface">
+          <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+            <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">
                 {qrPairing ? t('qr_pair_title') : t('qr_scan_title')}
               </Text>
               <TouchableOpacity className="px-3 py-2" onPress={() => setQrOpen(false)}>
-                <Text className="text-labelLarge font-medium text-primary">{t('qr_close')}</Text>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('qr_close')}</Text>
               </TouchableOpacity>
+              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                <View className="flex-1 bg-cyberYellow" />
+                <View className="flex-1 bg-cyberCyan" />
+                <View className="flex-1 bg-primary" />
+              </View>
             </View>
             <View className="flex-1">
               <RQrScanView style={{ flex: 1 }} />
             </View>
-            <View className="bg-surfaceContainer p-5">
+            <View className="border-t border-consoleLine bg-surfaceContainer p-5">
               {qrResult ? (
                 <>
-                  <Text className="text-labelSmall text-onSurfaceVariant">{t('qr_scanned')}</Text>
-                  <Text className="mt-1 font-mono text-bodySmall text-onSurface" selectable>
+                  <Text className="font-mono text-labelSmall uppercase text-consoleDim">{t('qr_scanned')}</Text>
+                  <Text className="mt-1 font-mono text-bodySmall text-consoleInk" selectable>
                     {qrResult}
                   </Text>
                   {qrPairing ? (
                     <>
                       <PrimaryButton label={t('qr_save')} onPress={pairDevice} />
-                      <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+                      <Text className="mt-2 text-bodySmall text-consoleDim">
                         {t('qr_saved_note')}
                       </Text>
                     </>
                   ) : (
-                    <Text className="mt-2 text-bodySmall text-onSurfaceVariant">
+                    <Text className="mt-2 text-bodySmall text-consoleDim">
                       {t('qr_decode_note')}
                     </Text>
                   )}
                 </>
               ) : (
-                <Text className="text-bodyMedium text-onSurfaceVariant">
+                <Text className="text-bodyMedium text-consoleDim">
                   {t('qr_hint')}
                 </Text>
               )}

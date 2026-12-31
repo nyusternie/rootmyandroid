@@ -229,3 +229,29 @@ export function bootloaderLabel(state: BootloaderState): string {
 export function integrityTone(integrity: string): 'warn' | undefined {
   return integrity.startsWith('Failing') ? 'warn' : undefined
 }
+
+/** Root-readiness verdict kinds — the web rootReadiness() twin
+ *  (apps/web/src/lib/scan-report.ts): the certificate badge's verdict.
+ *  An unknown bootloader NEVER gets a root promise. */
+export type RootReadinessKind =
+  | 'rooted'
+  | 'ready'
+  | 'ready_after_unlock'
+  | 'toggle_off'
+  | 'toggle_unknown'
+  | 'unverified';
+
+/** Root readiness from the scan facts (web rootReadiness twin, same order:
+ *  rooted → unlocked → locked (toggle on / off / unknown) → unknown). */
+export function rootReadiness(
+  r: Pick<ScanResult, 'rooted' | 'bootloader' | 'oemUnlockAllowed'>,
+): RootReadinessKind {
+  if (r.rooted) return 'rooted';
+  if (r.bootloader === 'unlocked') return 'ready';
+  if (r.bootloader === 'locked') {
+    if (r.oemUnlockAllowed === true) return 'ready_after_unlock';
+    if (r.oemUnlockAllowed === false) return 'toggle_off';
+    return 'toggle_unknown';
+  }
+  return 'unverified';
+}
