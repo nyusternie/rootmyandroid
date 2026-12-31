@@ -256,6 +256,50 @@ const breadcrumbSchema = {
       />
     )}
 
+    {/* Recommended guides (owner order 2026-12-31): 3 suggestions per
+        guide — a hand-curated relevance map for the 5-guide corpus, global
+        popularity as the fallback for any guide not in the map. Zero JS;
+        the collection is already loaded above. Sits BEFORE the RootzUpsell
+        close (engagement first, the money ask keeps the final word). */}
+    {
+      (() => {
+        const POPULARITY = [
+          'what-is-rooting',
+          'check-bootloader-status',
+          'root-any-android-universal',
+          'what-is-logcat',
+          'root-motorola-edge-60-fusion',
+        ]
+        const RELEVANCE = {
+          'what-is-rooting': ['check-bootloader-status', 'root-any-android-universal', 'what-is-logcat'],
+          'check-bootloader-status': ['root-any-android-universal', 'what-is-rooting', 'what-is-logcat'],
+          'root-any-android-universal': ['check-bootloader-status', 'what-is-rooting', 'what-is-logcat'],
+          'what-is-logcat': ['what-is-rooting', 'root-any-android-universal', 'check-bootloader-status'],
+          'root-motorola-edge-60-fusion': ['root-any-android-universal', 'check-bootloader-status', 'what-is-rooting'],
+        }
+        const picks = (RELEVANCE[guide.id] || [])
+          .concat(POPULARITY)
+          .filter((id, i, a) => a.indexOf(id) === i && id !== guide.id)
+          .slice(0, 3)
+          .map((id) => guides.find((g) => g.id === id))
+          .filter(Boolean)
+        if (!picks.length) return null
+        return (
+          <aside class="panel mb-6" aria-label="Recommended guides">
+            <h2 class="mt-0 mb-3">Recommended guides</h2>
+            <div class="grid gap-3 sm:grid-cols-3">
+              {picks.map((g) => (
+                <a class="block rounded-xl border border-accent/50 bg-raise p-4 no-underline hover:border-accent" href={`/guide/${g.id}/`}>
+                  <span class="block font-bold">{g.data.title}</span>
+                  <span class="muted m-0 mt-1 block text-sm">{g.data.description}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        )
+      })()
+    }
+
     <RootzUpsell mode="guides" />
     <script type="application/ld+json" set:html={JSON.stringify(guideSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

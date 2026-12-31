@@ -2,7 +2,7 @@
 title: What rooting actually does (and doesn't)
 description: Root access explained plainly — what you gain, what you risk, and what has changed in modern Android.
 published: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-31
 order: 2
 ---
 
@@ -13,12 +13,15 @@ deepest level of your own hardware.
 
 ## What you gain
 
-- **Full backups** of apps and their data (not the partial cloud kind).
-- **Remove bloatware** properly, not just "disable" it.
-- **System-wide ad/tracker blocking** at the hosts-file level.
-- **Custom ROMs** like LineageOS or GrapheneOS — newer Android on phones the
-  manufacturer abandoned, or a de-Googled system entirely.
-- **Firewall and permission control** far beyond stock settings.
+- **[Complete backups](/why/complete-backups)** of apps and their data — not the partial cloud kind.
+- **[Remove bloatware](/why/remove-bloatware)** properly, not just "disable" it.
+- **[Block ads and trackers everywhere](/why/block-ads-everywhere)** — system-wide, at the hosts-file level.
+- **[Custom ROMs](/why/custom-roms)** like LineageOS or GrapheneOS — newer Android on phones the manufacturer abandoned, or a **[de-Googled OS](/why/de-googled-os)** entirely.
+- **[An app firewall](/why/app-firewall)** and permission control far beyond stock settings.
+- **[An on-device AI harness](/why/ai-harness)** — open-model AI running locally, on hardware you control.
+- **[Maintained kernels](/why/maintained-kernels)** — current security patches long after the manufacturer stops shipping them.
+
+That's the short list. Every benefit has its own page on **[the why series](/why)** — including [privacy lockdown](/why/privacy-lockdown), [secure device sync](/why/secure-device-sync), and [root management](/why/root-management).
 
 ## What you risk
 
@@ -38,7 +41,8 @@ were security holes. The modern, legitimate path is:
 
 1. Unlock the bootloader (manufacturer-supported on Pixels, OnePlus, and
    many Xiaomis).
-2. Patch the boot image with **Magisk**.
+2. Patch the boot image with **[Magisk](/kernelsu)** — or **KernelSU** on the
+   pre-GKI devices the industry abandoned ([we maintain those kernels](/kernels)).
 3. Flash the patched image via fastboot.
 
 No exploits, no sketchy APKs. The hard part is that steps 2–3 differ by
@@ -47,5 +51,11 @@ scan figures out for you.
 
 ## Next step
 
-[Check your bootloader status](/guide/check-bootloader-status) — it takes two
-minutes and decides everything that comes after.
+**[Run the free scan](/scan).** It reads your exact device — model, firmware,
+bootloader state, root status — and tells you which path applies to you.
+On a phone? The web scanner needs a desktop or laptop browser; **[get the
+app](/downloads)** and scan from there instead.
+
+New to all of this? **[Why root at all?](/why)** covers the full picture, and
+**[the universal guide](/guide/root-any-android-universal)** walks the whole
+journey step by step.

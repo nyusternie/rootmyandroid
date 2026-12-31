@@ -2,7 +2,7 @@
 title: Check your bootloader status
 description: Find out whether your device's bootloader is locked or unlockable before you attempt to root.
 published: 2026-10-16
-updated: 2026-10-16
+updated: 2026-12-31
 order: 1
 ---
 
@@ -45,8 +45,16 @@ yet.
 
 ## What this means for you
 
-- **Unlockable** → you can proceed to a root method or a custom ROM.
-- **Locked but unlockable** → unlocking **wipes the device**. Back up first.
+- **Unlockable** → proceed with confidence: **[the universal
+  guide](/guide/root-any-android-universal)** walks your exact path, and
+  **[how-to](/how-to)** indexes everything by device.
+- **Locked but unlockable** → unlocking **wipes the device**.
+  **[Back up first](/why/complete-backups)** — this is the one step people
+  regret skipping.
 - **Not unlockable** → your options are limited to exploits (rare, temporary)
-  or staying stock. Our device scan will tell you which situation you're in
-  before you wipe anything.
+  or staying stock.
+
+> **[Run the free scan](/scan)** — it answers this page's question with your
+> device's actual state: bootloader status, unlock eligibility, root status,
+> and the exact path for your model. On a phone? **[Get the
+> app](/downloads)** — it scans on-device.
