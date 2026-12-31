@@ -245,6 +245,26 @@
     }
   }
 
+  /* rewards-grid badge unlock celebration (owner orders 2026-12-31: at
+     MAX the card un-greys to full color + the unlock animation + the
+     "+1 GURU" toast — the loudest moment on the screen; used with
+     motion-reduce:animate-none) */
+  --animate-badge-unlock: badge-unlock 0.9s ease-out both;
+  @keyframes badge-unlock {
+    0% {
+      transform: scale(0.96);
+      filter: brightness(1);
+    }
+    40% {
+      transform: scale(1.05);
+      filter: brightness(1.6) drop-shadow(0 0 18px color-mix(in srgb, var(--cyber-yellow) 55%, transparent));
+    }
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+  }
+
   /* CONCIERGE rail wordmark pulse (owner order 2026-12-30: "MAYBE GIVE IT
      A PULSE — IT NEEDS TO DRAW ATTENTION"; used with motion-reduce:animate-none) */
   --animate-concierge-pulse: concierge-pulse 2.2s ease-in-out infinite;
@@ -2612,6 +2632,100 @@ html[data-theme='light'] {
   }
   .prose pre code {
     @apply border-none bg-none p-0;
+  }
+
+  /* ---------- /rewards badges & stars (owner orders 2026-12-31) ----------
+     The 14-badge grid: greyed/disabled until unlocked, star pips as UI
+     (not art), the objective ladder under each badge, and at MAX the
+     card un-greys to full color + the unlock animation. Placeholder art
+     lives in ONE fixed slot (.badge-art) — the media team's real SVGs
+     swap per badge with zero layout change. Grey = a programmatic
+     filter on the art, never a second asset (media handoff §1). The
+     .badge-grid class contains 'grid', so the GRID LAW auto-reset keeps
+     the stacked .panel margin off the cards. */
+  .badge-grid {
+    @apply grid grid-cols-1 items-stretch gap-4 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3;
+  }
+  .badge-card {
+    @apply flex flex-col gap-3;
+  }
+  .badge-card-locked .badge-art {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .badge-card-unlocked {
+    border-color: color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cyber-yellow) 22%, transparent));
+  }
+  .badge-card-pop {
+    @apply animate-badge-unlock motion-reduce:animate-none;
+  }
+  .badge-art {
+    @apply flex h-14 w-14 shrink-0 items-center justify-center border border-line text-[1.75rem] leading-none;
+    border-radius: 0.2rem;
+    color: var(--cyber-cyan);
+    background-color: color-mix(in srgb, var(--cyber-cyan) 8%, transparent);
+    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+  }
+  .badge-art-yellow {
+    color: var(--cyber-yellow);
+    border-color: color-mix(in srgb, var(--cyber-yellow) 45%, transparent);
+    background-color: color-mix(in srgb, var(--cyber-yellow) 8%, transparent);
+  }
+  .badge-art-cyan {
+    color: var(--cyber-cyan);
+    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
+    background-color: color-mix(in srgb, var(--cyber-cyan) 8%, transparent);
+  }
+  .badge-art-magenta {
+    color: var(--cyber-magenta);
+    border-color: color-mix(in srgb, var(--cyber-magenta) 45%, transparent);
+    background-color: color-mix(in srgb, var(--cyber-magenta) 8%, transparent);
+  }
+  .badge-art-green {
+    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  }
+  .badge-name {
+    @apply m-0 text-[1.05rem] font-black uppercase leading-tight text-ink;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .badge-pips {
+    @apply mt-1 flex items-center gap-[0.1rem] font-mono text-[0.95rem] leading-none;
+  }
+  .badge-pip {
+    color: var(--color-faint);
+  }
+  .badge-pip-on {
+    color: var(--cyber-yellow);
+  }
+  .badge-unlocked-note {
+    @apply mt-1 mb-0 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em];
+    color: var(--cyber-yellow);
+  }
+  .badge-ladder {
+    @apply m-0 flex list-none flex-col gap-[0.3rem] p-0;
+  }
+  .badge-step {
+    @apply text-[0.86rem] leading-snug;
+  }
+  .badge-step-done {
+    color: var(--color-body);
+  }
+  .badge-step-next {
+    @apply font-semibold;
+    color: var(--cyber-yellow);
+  }
+  .badge-step-todo {
+    color: var(--color-dim);
+  }
+  .badge-follow {
+    @apply mt-1 flex flex-col gap-2 border-t border-line pt-3;
+  }
+  .badge-follow-form {
+    @apply flex flex-col gap-2;
   }
 }
 

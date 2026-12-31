@@ -30,6 +30,21 @@ const scriptMsgs =
         'data-msg-m-rootz-pro': d.rewards.mRootzPro,
         'data-msg-m-rootz-lite': d.rewards.mRootzLite,
         'data-msg-m-pending': d.rewards.mPending,
+        'data-msg-badges-pending': d.rewards.badgesPending,
+        'data-msg-badge-unlocked': d.rewards.badgeUnlocked,
+        'data-msg-badge-stars-label': d.rewards.badgeStarsLabel,
+        'data-msg-badge-follow-locked': d.rewards.badgeFollowLocked,
+        'data-msg-badge-follow-need-code': d.rewards.badgeFollowNeedCode,
+        'data-msg-copy-btn': d.rewards.copyBtn,
+        'data-msg-badge-follow-handle-label': d.rewards.badgeFollowHandleLabel,
+        'data-msg-badge-follow-placeholder': d.rewards.badgeFollowPlaceholder,
+        'data-msg-badge-follow-verify': d.rewards.badgeFollowVerify,
+        'data-msg-badge-follow-verified': d.rewards.badgeFollowVerified,
+        'data-msg-badge-follow-err-no-post': d.rewards.badgeFollowErrNoPost,
+        'data-msg-badge-follow-err-not-following': d.rewards.badgeFollowErrNotFollowing,
+        'data-msg-badge-follow-err-invalid': d.rewards.badgeFollowErrInvalid,
+        'data-msg-badge-follow-err-generic': d.rewards.badgeFollowErrGeneric,
+        'data-msg-badge-follow-coming-soon': d.rewards.badgeFollowComingSoon,
       }
 ---
 
@@ -71,6 +86,12 @@ const scriptMsgs =
       <div class="row mt-2">
         <button type="button" class="btn" id="invite-copy" hidden>{d.rewards.copyBtn}</button>
       </div>
+    </div>
+
+    <div class="panel mt-6" id="badges-panel" hidden>
+      <h2>{d.rewards.badgesH2}</h2>
+      <p class="small muted">{d.rewards.badgesNote}</p>
+      <div id="badges-body" class="mt-3"></div>
     </div>
 
     <div class="panel mt-6" id="history-panel" hidden>
