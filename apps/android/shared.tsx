@@ -283,8 +283,15 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 // flat and hard to tap — vector SVG icons give each tab height and a
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
 // shared theme colors).
-export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
+export function TabButton({ label, icon, active, onPress, featured }: { label: string; icon: NavIconName; active: boolean; onPress: () => void; featured?: boolean }) {
   const m3 = useM3();
+  // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
+  // BECOMES THE FEATURED BUTTON OF THE NAV UI"): a bigger pill (84x40 vs
+  // 64x32), a bigger icon (30 vs 22), a bolder label and a permanent cyan
+  // ring — the shape/ring are frozen at mount (the same rule as the pill).
+  const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
+  const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
+  const iconSize = featured ? 30 : 22;
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -325,17 +332,30 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
               background layer (frozen bg + radius at mount, only
               opacity ever toggles); the icon = a normal child that
               centers OVER it and is ALWAYS visible. */}
-          <View style={tabStyles.pillWrap}>
+          <View style={wrapStyle}>
+            {featured ? <View style={tabStyles.featuredRing} /> : null}
             <View
               style={[
-                tabStyles.pill,
+                pillStyle,
                 { backgroundColor: '#fcee0a' },
                 { opacity: active ? 1 : pressed ? 0.4 : 0 },
               ]}
             />
-            <NavIcon name={icon} color={active ? '#05070a' : m3.onSurfaceVariant} size={22} />
+            <NavIcon
+              name={icon}
+              color={active ? '#05070a' : featured ? '#00f0ff' : m3.onSurfaceVariant}
+              size={iconSize}
+            />
           </View>
-          <Text className={`mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`}>{label}</Text>
+          <Text
+            className={
+              featured
+                ? 'mt-1 font-mono text-labelLarge font-bold uppercase text-cyberYellow'
+                : `mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`
+            }
+          >
+            {label}
+          </Text>
         </>
       )}
     </Pressable>
@@ -355,6 +375,20 @@ const styles = StyleSheet.create({
 const tabStyles = StyleSheet.create({
   pillWrap: { width: 64, height: 32, alignItems: 'center', justifyContent: 'center' },
   pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
+  // The featured tab (CONCIERGE, owner order 2026-12-31): bigger pill +
+  // a permanent cyan ring — both frozen at mount, only opacity toggles.
+  featuredWrap: { width: 84, height: 40, alignItems: 'center', justifyContent: 'center' },
+  featuredPill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20 },
+  featuredRing: {
+    position: 'absolute',
+    top: -3,
+    left: -3,
+    right: -3,
+    bottom: -3,
+    borderRadius: 23,
+    borderWidth: 1.5,
+    borderColor: '#00f0ff',
+  },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
