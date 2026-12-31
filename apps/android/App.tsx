@@ -580,6 +580,10 @@ function App() {
   }, [refetchAccountState, sink]);
   useEffect(() => {
     refetchAccountState();
+    // Cold-start return detection (PayPal best practice): a buyer who
+    // approved in the browser and then killed the app gets the pending-
+    // order check on the next launch too, not only on a foreground event.
+    void checkPendingOrder();
     // Refetch on account-modal transitions (the Done close is the
     // natural refresh point) AND on every app foreground — a failed
     // one-shot fetch at open used to leave the GURU chip dash until
@@ -804,11 +808,15 @@ function App() {
     setPricingOpen(true);
   }, [sink]);
 
-  // The PayPal result sheet dismiss: a pending order keeps its stored
-  // pref (the resume link), the session flag stops re-prompting until the
-  // next cold start; confirmed orders already cleared their pref.
+  // The PayPal result sheet dismiss: a dismissed pending order drops its
+  // stored pref (the buyer chose to dismiss the resume prompt — no nagging
+  // on every cold start; the server-side webhook/status reconcile still
+  // credits an approved payment); confirmed orders already cleared theirs.
   const dismissPaySheet = () => {
     pendingDismissedRef.current = true;
+    if (paySheet?.kind === 'pending') {
+      AuditModule?.setPref?.(PREF_PENDING_ORDER, '').catch(() => {});
+    }
     setPaySheet(null);
   };
 
