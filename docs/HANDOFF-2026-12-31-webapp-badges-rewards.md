@@ -134,3 +134,131 @@ handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
 - The client-lane fact rails named by the api lane (guide reads, flow
   progress, kernel facts) unlock their badge rungs as one-line wire-ups
   — the api lane's reply doc.
+
+## §4 — The 2026-12-31 UI review + the HYBRID badge art (remote)
+
+**Owner UI review (this commit):** `orderBadges` now pins The Rooted to
+the 2nd spot (index 1) and The Follow to the 2nd row (index 2 — under
+The Scanner and The Rooted) on BOTH surfaces (`apps/web/src/lib/badges.ts`
++ `apps/android/badges.ts`, tests updated); ALL list items use a HANGING
+INDENT (the bullet/mark sits at the left margin and a WRAPPED 2nd line
+aligns under the text — the whole list is NOT shifted): Android rows =
+fixed `w-4` mark column + `flex-1` text (ladder, referral history, How
+It Works); web `.badge-step` = `padding-left: 1.1em; text-indent:
+-1.1em`, How It Works + referral lists = `list-none pl-0` + li
+`relative pl-[1.1em] before:absolute before:left-0 before:content-['•']` (How It Works) / `before:content-['✓']` (referral rows).
+
+**The media team's HYBRID badge art** (media handoff
+`docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md`, media repo
+`8edf2c4`): the badge PNGs load REMOTELY from
+`https://media.rootmyandroid.com/img/badges/<id>.png` in one fixed
+96×96 slot (the old 49 dp mobile / 56 px web slot, the boxed frame and
+the tint classes are gone — the hybrid PNG is a self-contained dark-tile
+squircle). Any load error swaps ONCE to the locally bundled
+`badge-missing.png` (web `/img/badge-missing.png`, android
+`assets/badge-missing.png`, md5 `31d1caa04eb5f370bb00553735a3ffdf` — no
+retry loop, fixed slot = zero layout shift). Mobile locked state = the
+RN 0.88 `filter` style `grayscale(1) opacity(0.45)` on the Image
+(ImageStyle extends ViewStyle); web keeps the CSS filter. The
+placeholder glyph/tint map is retired (`badgeArt` → `badgeArtUrl` +
+`BADGE_MEDIA_BASE` / `BADGE_FALLBACK_SRC`). Only `rooted` + `scanner`
+exist remotely today; the other 12 return the media host's SPA fallback
+(content-length 2626) → the img decode fails → the missing graphic shows
+until each badge's art lands (zero code change when it does). The
+Android card layout: the 96×96 art centered on top, name + star pips +
+ladder below (web keeps the 96 px art side-by-side with the name/pips).
+
+## §5 — The badge grid slims down + the badge bottom sheet (owner order 2026-12-31)
+
+**The Follow badge art is live** (media repo `eff4439`, deploy
+`d0f5833a`): `https://media.rootmyandroid.com/img/badges/follow.png` —
+200, image/png, 346,664 B, md5
+`b5428b3c608351604055772736ac547d` — zero client code change needed (the
+URL pattern is unchanged; the Follow card swaps to the real art on next
+load). 10 badges remain (`scholar`, `guru_student`,
+`hands_free`, `backup_believer`, `bridge`, `evangelist`, `collector`,
+`path_finder`, `patron`, `under_hood`) — each shows the bundled
+missing-badge graphic until its art lands (first_steps.png is live —
+see §6).
+
+**Owner order:** remove ALL details from ALL badge cards — the grid card
+carries ONLY the stars (centered ABOVE the badge image) + the art; the
+name, unlocked note, ladder and the Follow form are gone from the card.
+**Tap a badge → a bottom sheet with the full UI/UX per badge** (some
+badges have different requirements): the M3 modal bottom sheet on
+Android (same chrome as ConfirmSheet / HelpSheet; `BadgeSheet` in
+RewardsScreen.tsx — title, stars + label, unlocked note, the objective
+ladder, and an `extra` slot for badge-specific UI — the Follow badge's
+verification form today) and the a11y-dialog bottom sheet on web
+(`#badge-sheet` in rewards.ts — same content; the `followHtml()` gate
+renders inside it; the sheet re-renders after a refetch/verify).
+New i18n key: `badges_sheet_close` / `badgeSheetClose` ('Close' ×7).
+
+## §6 — Follow v2 + First Steps live; the first_steps.png filename fix; Pixel 5 verify (2026-12-31)
+
+**The Follow v2 (border fix):** the v1 scene baked a light silver single
+frame vs the first two badges' dark double-frame medallion; the media
+lane re-generated scanner-seeded → `follow.png` v2 (367,746 B, md5
+`999a53bff134464ca556562af3ce7565`, media repo f25fde8, deploy
+3d20b40f). Same URL — zero client code change.
+
+**First Steps:** scene + hybrid baked → `first_steps.png` (352,472 B,
+md5 `16567a159415500efa4576b557ea7b5f`). The media lane first published
+it as `first-steps.png` (hyphen) — the catalog id is `first_steps`
+(verified from POST /v1/badges) and the clients load
+`https://media.rootmyandroid.com/img/badges/<id>.png`, so the hyphen
+filename hit the media host's 2626-byte SPA fallback and the First
+Steps card kept the bundled missing graphic. Fixed in the media repo
+(commit 56ecd48): renamed to `first_steps.png`, manifest path updated
+(md5 `a2614d41ec28e11f393e164df5757cca`, count 202 / 75,361,266 B),
+redeployed (b5703fa0), by-URL purge of `/img/badges/first_steps.png`,
+`/img/badges/first-steps.png` and `/manifest.json` → live 200,
+`image/png`, 352,472 B, md5 match, CORS *, immutable. **Naming law for
+the remaining 10:** the deployed filename MUST be the exact catalog id
++ `.png` — underscores preserved (`guru_student.png`, `hands_free.png`,
+`backup_believer.png`, `path_finder.png`, `under_hood.png`), never
+hyphens.
+
+**Pixel 5 update (0C151FDD400648, APK sha256 b6735210…, 26.12.31):**
+`pm clear --cache-only com.rootmyandroid` HANGS on this device (timed
+out at 30 s) — use Settings → Apps → Root My Android → Storage & cache
+→ Clear cache (verified: Cache 2.40 MB → 0 B, User data 365 kB kept).
+After the cache clear + relaunch, opening REWARDS:
+- logcat decode errors list ONLY the 10 remaining missing ids — no
+  `follow.png`, no `first_steps.png`.
+- Screenshot pixel comparison against the locked-filter simulation
+  (grayscale(1) opacity(0.45) over the card bg #090d11, MAD): Scanner
+  1.58, Rooted 1.44, Follow v2 1.52 (v1 was 22.01 — the v1 image was
+  still cached before the Settings cache clear), First Steps 1.27 (the
+  bundled missing fallback was 16.09).
+- Tapping The Follow still opens the BadgeSheet with the gate; the app
+  is left on the Rewards grid.
+
+## §7 — The bottom sheet shows the FULL-COLOR badge art, top-right (2026-12-31, ef6f9f0)
+
+**Owner order (verbatim):** "please show the FULL COLOR BADGE in the
+BOTTOM SHEET UI ... proably placed/aligned in the TOP-RIGHT".
+
+- **Android** (`BadgeSheet` in `apps/android/screens/RewardsScreen.tsx`):
+  the sheet header is now a `flex-row items-start gap-3` — the
+  name/stars/unlocked note in the left `flex-1` column, the 96px remote
+  `Image` (`badgeArtUrl(badge.id)`, bundled `badge-missing.png` fallback
+  once on error, **never** `styles.lockedArt`) at the TOP-RIGHT.
+- **Web** (`badgeSheetHtml` in `apps/web/src/scripts/rewards.ts`):
+  the title/pips/unlocked note sit in a `flex items-start
+  justify-between gap-3` row with the `<img class="badge-art">` (same
+  remote URL + `onerror` fallback, no locked class) at the right.
+- Tests: `rewards.test.ts` asserts the sheet `.badge-art` src
+  (`.../scanner.png`, `.../follow.png`), the flex-row head with the art
+  as its last child, and no `.badge-card-locked` ancestor in the sheet.
+- Gates: VM check 0 errors, build 1071 pages, 40 files / 496 tests;
+  android jest 12 suites / 272, gate-10 164/0, tsc only the pre-existing
+  `usb-host.ts(264,47)`, eslint 1 pre-existing error; build_only
+  `53027548165` @ `ef6f9f0` green; Pixel 5 APK sha256
+  `61e5927c4d0f9f7907bfee003b42a49d849b7b7df2055041a322507c44a34418`
+  (15,401,987 B) verified both hops → Success.
+- Pixel 5 live (0C151FDD400648): tapping The Rooted opened the sheet
+  with the full-color art at `[768,1556][1032,1820]` (264 px @ 2.75 =
+  96 dp) — crop MAD vs rooted.png full-color 4.91 (locked simulation
+  32.12); The Follow sheet art at `[768,1229][1032,1493]` — MAD vs
+  follow v2 5.17 (v1 48.6). Sheet closed → app left on the Rewards grid.

@@ -29,7 +29,7 @@ Base URL: `https://media.rootmyandroid.com/img/badges/`
 | `rooted` | `https://media.rootmyandroid.com/img/badges/rooted.png` | 363,683 | `7312120e26198707e0b8175f106a7d38` | 512×512 RGBA |
 | `scanner` | `https://media.rootmyandroid.com/img/badges/scanner.png` | 368,502 | `9d4046e4a8c0ecc7e41f1f4e53460dfb` | 512×512 RGBA |
 | `follow` | `https://media.rootmyandroid.com/img/badges/follow.png` | 367,746 | `999a53bff134464ca556562af3ce7565` | 512×512 RGBA |
-| `first_steps` | `https://media.rootmyandroid.com/img/badges/first-steps.png` | 352,472 | `16567a159415500efa4576b557ea7b5f` | 512×512 RGBA |
+| `first_steps` | `https://media.rootmyandroid.com/img/badges/first_steps.png` | 352,472 | `16567a159415500efa4576b557ea7b5f` | 512×512 RGBA |
 | `missing` (fallback) | `https://media.rootmyandroid.com/img/badges/missing.png` | 130,402 | `31d1caa04eb5f370bb00553735a3ffdf` | 512×512 RGBA |
 
 Live checks: HTTP 200, `content-type: image/png`,
@@ -44,8 +44,14 @@ squircle medallion (`rect x=6 y=6 w=500 h=500 rx=112`), dark tile
 One asset per badge; the greyed state is programmatic (never a second
 asset); no text, no stars, no baked locked/unlocked variants.
 
-**`rooted.png`, `scanner.png`, `follow.png` (v2) + `first-steps.png`
-exist today** (The Follow landed 2026-12-31 after the mobile REWARDS
+**`rooted.png`, `scanner.png`, `follow.png` (v2) + `first_steps.png`
+exist today** (the filename MUST be the exact catalog id + `.png` —
+underscores preserved; the media lane first published `first-steps.png`
+with a hyphen and the clients' `<id>.png` request hit the 2626-byte SPA
+fallback → renamed + redeployed `b5703fa0`, media repo `56ecd48`; the
+naming law applies to the remaining 10 too: `guru_student.png`,
+`hands_free.png`, `backup_believer.png`, `path_finder.png`,
+`under_hood.png`; The Follow landed 2026-12-31 after the mobile REWARDS
 update; the owner then flagged its border as different from the first
 two → scanner-seeded v2 re-bake now carries the same dark double-frame
 medallion; First Steps landed 2026-12-31; media records
