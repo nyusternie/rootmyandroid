@@ -1,0 +1,12 @@
+Added:
+- New Plans screen: all four plans in one place
+- Pay with card or PayPal straight from the app
+- Ready to Root certificate on your scan report
+- Manual or assisted root cards in the report
+- Account created automatically after a scan
+- Returning payment shows an Upgrade Confirmed sheet
+- Why Root? links in About and the scan report
+- Upgrade to Rootz chip in the Concierge
+
+Improved:
+- Cyberpunk 2077 console look on every screen

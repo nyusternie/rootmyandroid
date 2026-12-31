@@ -1,0 +1,12 @@
+Novedades:
+- Nueva pantalla Planes: los cuatro en un lugar
+- Paga con tarjeta o PayPal desde la app
+- Certificado Listo para Root en tu informe
+- Tarjetas Root manual o asistido en el informe
+- Cuenta creada automáticamente tras el escaneo
+- Pago recibido: hoja de Mejora confirmada
+- Enlaces Why Root? en Acerca y el informe
+- Chip Mejorar a Rootz en el Concierge
+
+Mejorado:
+- Aspecto consola Cyberpunk 2077 en cada pantalla

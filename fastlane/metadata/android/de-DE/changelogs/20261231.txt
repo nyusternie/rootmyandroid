@@ -1,0 +1,12 @@
+Hinzugefügt:
+- Neue Pläne-Seite: alle vier Pläne an einem Ort
+- Mit Karte oder PayPal direkt in der App zahlen
+- Bereit-zum-Rooten-Zertifikat im Scan-Bericht
+- Karten für manuelles oder assistiertes Rooten
+- Konto nach dem Scan automatisch erstellt
+- Zahlung da: Bestätigungs-Sheet fürs Upgrade
+- Why Root?-Links in Über und im Scan-Bericht
+- Upgrade auf Rootz-Chip im Concierge
+
+Verbessert:
+- Cyberpunk 2077 Konsolen-Look auf jedem Screen
