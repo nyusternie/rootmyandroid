@@ -19,10 +19,14 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
   };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {/* The SCAN tab glyph (owner order 2026-12-31: "please change the
+          SCAN navbar icon to a magnifying glass, it is currently too close
+          to the QR code scanner icon"): a magnifying glass — circle +
+          handle; the bracket-corner glyph read like the QR scanner. */}
       {name === 'scan' && (
         <>
-          <Path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" {...stroke} />
-          <Circle cx={12} cy={12} r={1.6} fill={color} />
+          <Circle cx={10.5} cy={10.5} r={6.5} {...stroke} />
+          <Path d="M15.4 15.4L21 21" {...stroke} />
         </>
       )}
       {name === 'devices' && (
