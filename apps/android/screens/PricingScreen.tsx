@@ -170,10 +170,10 @@ export function PricingScreen({
             }`}
             onPress={() => { void buy(plan); }}
             disabled={busy !== ''}
-            accessibilityLabel={t('pricing_buy_btn', { price: plan.price })}
+            accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
           >
             <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
-              {busy === plan.id ? t('pricing_working') : t('pricing_buy_btn', { price: plan.price })}
+              {busy === plan.id ? t('pricing_working') : t('pricing_buy_btn', { label: plan.label, price: plan.price })}
             </Text>
           </TouchableOpacity>
         </Panel>
@@ -183,7 +183,7 @@ export function PricingScreen({
           {msg}
         </Text>
       ) : null}
-      <Panel title={t('pricing_title')}>
+      <Panel title={t('pricing_pay_title')}>
         <Text className="text-bodyMedium font-medium text-consoleInk">{t('pricing_pay_note')}</Text>
         <Text className="mt-1 text-bodySmall text-consoleDim">{t('pricing_checkout_note')}</Text>
         <Text className="mt-1 text-bodySmall text-consoleFaint">{t('pricing_payee_note')}</Text>
