@@ -2066,7 +2066,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
 - **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
-  `badges-rewards` @ `09e72a9`, NOT merged; review-branch flow, no CI
+  `badges-rewards` @ `b489661`, NOT merged; review-branch flow, no CI
   burned):** the admin lane's badge program's client half, built against
   the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
   name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
@@ -2115,11 +2115,33 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   Scanner → Rooted → Follow, 96 dp art slot, remote loads with the
   one-attempt missing fallback (logcat), greyscale filter pixel-sampled,
   hanging-indent bounds verified (How It Works bullet at x=74, text +
-  wrapped line at x=112). Open: the Follow X wiring stays
-  feature-flagged off (the cost probe); the branch awaits the owner
-  review → merge → release cut. Full record:
-  docs/HANDOFF-2026-12-31-webapp-badges-rewards.md (branch copy carries
-  §4 — the UI review + HYBRID art).
+  wrapped line at x=112). Then the owner order (b489661): the grid cards
+  carry ONLY the stars (centered ABOVE the art) + the art — ALL details
+  removed from the cards (name, unlocked note, ladder, Follow form);
+  tapping a badge opens a BOTTOM SHEET with the full UI/UX per badge:
+  Android `BadgeSheet` (M3 bottom sheet, same chrome as ConfirmSheet /
+  HelpSheet — title, stars + label, unlocked note, ladder, and an
+  `extra` slot for badge-specific UI = the Follow verification form
+  today) + web a11y-dialog `#badge-sheet` (same content, re-renders on
+  refetch/verify; CSS `#badge-sheet[aria-hidden='true'] { display:none }`
+  in the unlayered block — the same cascade law as #rma-modal); new i18n
+  key `badges_sheet_close` / `badgeSheetClose` ('Close' ×7). The Follow
+  badge art is LIVE (media repo eff4439, deploy d0f5833a —
+  https://media.rootmyandroid.com/img/badges/follow.png, 346,664 B, md5
+  b5428b3c608351604055772736ac547d; zero client change — same URL
+  pattern); 11 badges remain (first_steps, scholar, guru_student,
+  hands_free, backup_believer, bridge, evangelist, collector,
+  path_finder, patron, under_hood) → bundled missing fallback until each
+  art lands. Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
+  android jest 12 suites / 272, gate-10 164/0; build_only 53018025305
+  (b489661) green; Pixel 5 verified (sha256 b6735210…): cards = stars
+  above art only, follow.png loads real art (no decode error), tapping
+  The Rooted / The Follow opens the sheets with the ladder + the Follow
+  gate. Open: the Follow X wiring stays feature-flagged off (the cost
+  probe); the branch awaits the owner review → merge → release cut.
+  Full record: docs/HANDOFF-2026-12-31-webapp-badges-rewards.md (branch
+  copy carries §4 — the UI review + HYBRID art, §5 — the slim cards +
+  the badge bottom sheet).
 - **THE /kernels CARD-GRID + PER-KERNEL PAGES WAVE (2026-12-31, one
   branch `kernels-ui-rework`, VM-gated + one CI):** the admin handoffs
   HANDOFF-2026-12-31-web-kernels-ui.md + HANDOFF-2026-12-31-web-bluejay-card.md
@@ -2138,10 +2160,12 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   record: docs/HANDOFF-2026-12-31-web-kernels-ui.md. The next experimental
   kernel = one kernels.ts row + its deployed banner, zero layout edits.
 - **Standing queue:** the badges-rewards branch review (owner verdict on
-  `badges-rewards` @ `aa29d08` — the Web + app badge & stars rewards
+  `badges-rewards` @ `b489661` — the Web + app badge & stars rewards
   grid: the web /rewards grid + the Android Rewards screen made the same
-  screen as web /rewards; already live-verified on the Pixel 5; then
-  the release-gated merge + next cut); the v26.12.31 F-Droid bot append
+  screen as web /rewards; slim cards (stars above art) + the badge
+  bottom sheet; the Follow art live, 11 badges remain; already
+  live-verified on the Pixel 5; then the release-gated merge + next
+  cut); the v26.12.31 F-Droid bot append
   watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the bot appends v26.12.31 on its cycle); the crypto rail on the
