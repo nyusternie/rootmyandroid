@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Key — the Universal Device Unlocker | Root My Android</title>
+<meta name="description" content="Master Key — the Universal Device Unlocker. Flashes your Samsung phone's boot partition through download mode — right from this browser tab. No PC install, no Windows tools.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0d0f12; color: #e8eaed; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 760px; padding: 32px 20px 80px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: #15181d;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    border: 1px solid #23282f; }
+  h1 { font-size: 26px; letter-spacing: .2px; }
+  h1 span { color: #3ddc84; }
+  .sub { color: #a9b2bd; margin: 10px 0 26px; line-height: 1.55; }
+  .banner {
+    background: #2a2118; border: 1px solid #6b5a2e; color: #e8d9a0;
+    border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.5;
+    margin-bottom: 22px;
+  }
+  .banner b { color: #f0dfa8; }
+  .steps { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+  .step { flex: 1; min-width: 150px; background: #15181d; border: 1px solid #23282f;
+    border-radius: 12px; padding: 14px; }
+  .step .n { color: #3ddc84; font-weight: 700; font-size: 13px; }
+  .step .t { font-size: 13.5px; color: #ced6e0; margin-top: 6px; line-height: 1.4; }
+  .step.now { border-color: #3ddc84; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; border: none;
+    border-radius: 12px; padding: 14px 22px; width: 100%;
+    background: #3ddc84; color: #0d0f12;
+  }
+  button:disabled { background: #23282f; color: #6b7280; cursor: not-allowed; }
+  button.ghost { background: transparent; color: #e8eaed; border: 1px solid #3a4149; margin-top: 10px; }
+  #status {
+    background: #15181d; border: 1px solid #23282f; border-radius: 12px;
+    padding: 16px; margin-top: 22px; font-size: 13.5px; line-height: 1.6;
+    min-height: 22px; color: #ced6e0; white-space: pre-wrap; font-family: ui-monospace, monospace;
+  }
+  #status .ok { color: #3ddc84; } #status .err { color: #ff8f8f; }
+  .bar { height: 8px; background: #15181d; border-radius: 99px; margin-top: 14px; overflow: hidden; border: 1px solid #23282f; }
+  .bar > div { height: 100%; width: 0%; background: #3ddc84; transition: width .15s; }
+  .fine { margin-top: 26px; font-size: 12.5px; color: #7c8590; line-height: 1.65; }
+  .fine a { color: #9fb8ff; text-decoration: none; }
+  .fine .warn { color: #d9b26a; }
+  input[type=file] { display: none; }
+  .drop {
+    border: 2px dashed #3a4149; border-radius: 12px; padding: 26px 18px;
+    text-align: center; color: #a9b2bd; font-size: 14px; margin-top: 12px;
+    cursor: pointer; transition: border-color .15s;
+  }
+  .drop.hover { border-color: #3ddc84; color: #e8eaed; }
+  .drop.has { border-style: solid; border-color: #3ddc84; color: #e8eaed; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔑</div>
+    <h1>Master <span>Key</span></h1>
+  </header>
+  <p class="sub"><b>Master Key</b> — the Universal Device Unlocker — flashes your Samsung
+  phone's boot partition through <b>download mode — right from this browser tab.</b> No PC
+  install, no Windows tools, no accounts. Works in Chrome, Edge, and Brave on any desktop or
+  laptop. <b>Samsung is the only enabled manufacturer today</b> — more are on the way.</p>
+
+  <div class="banner"><b>BETA:</b> Master Key is new. It is protocol-complete but not yet
+  device-verified by our team. Know your rescue: download mode always accepts the stock
+  firmware image back. Prefer the battle-tested path for now? The community tool by the
+  Magisk author does the same job: <b>topjohnwu.github.io/samloader-rs</b></div>
+
+  <div class="steps">
+    <div class="step" id="st1"><div class="n">STEP 1</div><div class="t">Power the phone off, hold <b>Volume Up + Volume Down</b>, plug in USB</div></div>
+    <div class="step" id="st2"><div class="n">STEP 2</div><div class="t">Connect it to this tab</div></div>
+    <div class="step" id="st3"><div class="n">STEP 3</div><div class="t">Choose your boot image file</div></div>
+    <div class="step" id="st4"><div class="n">STEP 4</div><div class="t">Flash + reboot — done</div></div>
+  </div>
+
+  <button id="connectBtn">Connect the phone</button>
+  <div class="drop" id="drop">Drop your boot image here, or click to choose a file</div>
+  <input type="file" id="file" accept=".img,.bin">
+  <button id="flashBtn" disabled>Flash to the boot partition</button>
+  <button class="ghost" id="rebootBtn" disabled>Reboot the phone</button>
+  <div class="bar"><div id="prog"></div></div>
+  <div id="status">Waiting for a connection…</div>
+
+  <p class="fine">
+    <span class="warn">The Knox truth:</span> if your bootloader is still locked, unlocking it
+    (a one-time Settings toggle + download-mode confirm) permanently trips Samsung's Knox fuse —
+    Samsung Pay/Wallet and Secure Folder die for the life of the phone, and the unlock wipes the
+    device. Already unlocked? A boot-partition flash touches no data.<br><br>
+    <span class="warn">Lost &amp; found:</span> anything wrong at the dock = reflash the stock boot
+    image the same way; your data was never in play.<br><br>
+    <a href="https://rootmyandroid.com/kernels/">Our prebuilt kernels</a> ·
+    <a href="https://rootmyandroid.com/scan">Free device scan</a> ·
+    <a href="https://rootmyandroid.com/gurus/">The Resident Gurus walk you through any step</a><br><br>
+    Master Key is a Root My Android tool. BETA build.
+  </p>
+</div>
+
+<script src="master-key.js"></script>
+</body>
+</html>

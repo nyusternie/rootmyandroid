@@ -1,0 +1,10 @@
+{
+  "name": "rootmyandroid-master-key",
+  "version": "26.12.31",
+  "private": true,
+  "description": "Master Key — the Universal Device Unlocker (Samsung download-mode first). Clean-room WebUSB flasher: static web app, no build step. Served at rootmyandroid.com/master-key (apps/web/src/pages/master-key.astro).",
+  "type": "module",
+  "scripts": {
+    "check": "node --check master-key.js"
+  }
+}

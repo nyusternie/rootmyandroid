@@ -1,0 +1,117 @@
+---
+// src/pages/master-key.astro — /master-key: Master Key, the Universal
+// Device Unlocker — our clean-room Samsung download-mode flasher
+// (WebUSB + vanilla TS). Samsung is the only enabled manufacturer today;
+// more are on the way. App page (JS allowed, AGENTS.md rule 4):
+// src/scripts/master-key.ts drives the flow. Design of record: the admin
+// repo's docs/DOCKSIDE-SPEC-2026-12-31.md (renamed Master Key 2026-12-31).
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="Master Key — the Universal Device Unlocker"
+  description="Master Key flashes your Samsung phone's boot partition through download mode — right from this browser tab. No PC install, no Windows tools. Samsung is the only enabled manufacturer today."
+  banner
+>
+  <section class="hero pb-0">
+    <div class="mx-auto w-full max-w-[54rem] px-[1.25rem]">
+      <p class="howto-kicker">Master Key · the universal device unlocker</p>
+      <h1 class="cyber-title mb-3 text-3xl font-bold">Master Key</h1>
+      <p class="lede">
+        The Universal Device Unlocker — flashes your Samsung phone's boot
+        partition through download mode, right from this browser tab. No PC
+        install, no Windows tools, no accounts.
+      </p>
+      <p class="small muted mt-3">
+        Works in Chrome, Edge, and Brave on any desktop or laptop. <strong>Samsung is the only enabled manufacturer today</strong> — more are on the way.
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto w-full max-w-[54rem] px-[1.25rem] pb-[3rem]">
+    <div class="notice notice-warn">
+      <p class="m-0">
+        <strong>BETA:</strong> Master Key is new. It is protocol-complete but
+        not yet device-verified by our team. Know your rescue: download mode
+        always accepts the stock firmware image back. Prefer the battle-tested
+        path for now? The community tool by the Magisk author does the same
+        job: <a href="https://topjohnwu.github.io/samloader-rs" target="_blank" rel="noopener">topjohnwu.github.io/samloader-rs</a>
+      </p>
+    </div>
+
+    <div id="no-webusb" class="notice notice-warn mt-4" hidden>
+      <strong>This browser can't talk to USB devices.</strong> Master Key
+      needs WebUSB — supported in Chrome, Edge, and Brave on desktop. Open
+      this page in a Chrome-class browser on a desktop or laptop and try
+      again.
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-[0.9rem] min-[560px]:grid-cols-4">
+      <div class="cyber-box p-[0.9rem]" id="st1">
+        <div class="howto-num">STEP 1</div>
+        <div class="small mt-1">Power the phone off, hold <strong>Volume Up + Volume Down</strong>, plug in USB</div>
+      </div>
+      <div class="cyber-box p-[0.9rem]" id="st2">
+        <div class="howto-num">STEP 2</div>
+        <div class="small mt-1">Connect it to this tab</div>
+      </div>
+      <div class="cyber-box p-[0.9rem]" id="st3">
+        <div class="howto-num">STEP 3</div>
+        <div class="small mt-1">Choose your boot image file</div>
+      </div>
+      <div class="cyber-box p-[0.9rem]" id="st4">
+        <div class="howto-num">STEP 4</div>
+        <div class="small mt-1">Flash + reboot — done</div>
+      </div>
+    </div>
+
+    <div class="panel mt-6">
+      <h2>Connect the phone</h2>
+      <p class="small muted">
+        Power the phone off, hold <strong>Volume Up + Volume Down</strong>, and
+        plug in USB — the phone boots to the blue download screen.
+      </p>
+      <div class="row">
+        <button id="connect-btn" class="btn btn-primary" type="button">Connect the phone</button>
+      </div>
+    </div>
+
+    <div class="panel mt-6">
+      <h2>Choose your boot image</h2>
+      <div id="drop" class="cyber-box cursor-pointer px-[1rem] py-[1.6rem] text-center text-dim" role="button" tabindex="0">
+        Drop your boot image here, or click to choose a file
+      </div>
+      <input type="file" id="file" accept=".img,.bin" class="hidden" />
+      <div class="row mt-4">
+        <button id="flash-btn" class="btn btn-primary" type="button" disabled>Flash to the boot partition</button>
+        <button id="reboot-btn" class="btn" type="button" disabled>Reboot the phone</button>
+      </div>
+      <div class="mt-4 h-2 w-full overflow-hidden border border-line bg-inset" aria-hidden="true">
+        <div id="prog" class="h-full w-0 bg-primary transition-[width] duration-150"></div>
+      </div>
+      <div id="status" class="cyber-box mt-4 min-h-[1.4rem] whitespace-pre-wrap px-[1rem] py-[0.9rem] font-mono text-[0.85rem] text-dim">Waiting for a connection…</div>
+    </div>
+
+    <p class="small faint mt-6">
+      <span class="text-warn-ink">The Knox truth:</span> if your bootloader is
+      still locked, unlocking it (a one-time Settings toggle + download-mode
+      confirm) permanently trips Samsung's Knox fuse — Samsung Pay/Wallet and
+      Secure Folder die for the life of the phone, and the unlock wipes the
+      device. Already unlocked? A boot-partition flash touches no data.
+    </p>
+    <p class="small faint mt-4">
+      <span class="text-warn-ink">Lost &amp; found:</span> anything wrong at
+      the dock = reflash the stock boot image the same way; your data was
+      never in play.
+    </p>
+    <p class="small faint mt-4">
+      <a href="/kernels">Our prebuilt kernels</a> · <a href="/scan">Free device scan</a> · <a href="/gurus">The Resident Gurus walk you through any step</a>
+    </p>
+  </div>
+
+  <script>
+    import '../scripts/analytics.ts'
+    import '../scripts/master-key.ts'
+    import '../scripts/support.ts'
+  </script>
+</Base>
