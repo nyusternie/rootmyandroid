@@ -175,10 +175,11 @@ ladder below (web keeps the 96 px art side-by-side with the name/pips).
 200, image/png, 346,664 B, md5
 `b5428b3c608351604055772736ac547d` — zero client code change needed (the
 URL pattern is unchanged; the Follow card swaps to the real art on next
-load). 11 badges remain (`first_steps`, `scholar`, `guru_student`,
+load). 10 badges remain (`scholar`, `guru_student`,
 `hands_free`, `backup_believer`, `bridge`, `evangelist`, `collector`,
 `path_finder`, `patron`, `under_hood`) — each shows the bundled
-missing-badge graphic until its art lands.
+missing-badge graphic until its art lands (first_steps.png is live —
+see §6).
 
 **Owner order:** remove ALL details from ALL badge cards — the grid card
 carries ONLY the stars (centered ABOVE the badge image) + the art; the
@@ -192,3 +193,43 @@ verification form today) and the a11y-dialog bottom sheet on web
 (`#badge-sheet` in rewards.ts — same content; the `followHtml()` gate
 renders inside it; the sheet re-renders after a refetch/verify).
 New i18n key: `badges_sheet_close` / `badgeSheetClose` ('Close' ×7).
+
+## §6 — Follow v2 + First Steps live; the first_steps.png filename fix; Pixel 5 verify (2026-12-31)
+
+**The Follow v2 (border fix):** the v1 scene baked a light silver single
+frame vs the first two badges' dark double-frame medallion; the media
+lane re-generated scanner-seeded → `follow.png` v2 (367,746 B, md5
+`999a53bff134464ca556562af3ce7565`, media repo f25fde8, deploy
+3d20b40f). Same URL — zero client code change.
+
+**First Steps:** scene + hybrid baked → `first_steps.png` (352,472 B,
+md5 `16567a159415500efa4576b557ea7b5f`). The media lane first published
+it as `first-steps.png` (hyphen) — the catalog id is `first_steps`
+(verified from POST /v1/badges) and the clients load
+`https://media.rootmyandroid.com/img/badges/<id>.png`, so the hyphen
+filename hit the media host's 2626-byte SPA fallback and the First
+Steps card kept the bundled missing graphic. Fixed in the media repo
+(commit 56ecd48): renamed to `first_steps.png`, manifest path updated
+(md5 `a2614d41ec28e11f393e164df5757cca`, count 202 / 75,361,266 B),
+redeployed (b5703fa0), by-URL purge of `/img/badges/first_steps.png`,
+`/img/badges/first-steps.png` and `/manifest.json` → live 200,
+`image/png`, 352,472 B, md5 match, CORS *, immutable. **Naming law for
+the remaining 10:** the deployed filename MUST be the exact catalog id
++ `.png` — underscores preserved (`guru_student.png`, `hands_free.png`,
+`backup_believer.png`, `path_finder.png`, `under_hood.png`), never
+hyphens.
+
+**Pixel 5 update (0C151FDD400648, APK sha256 b6735210…, 26.12.31):**
+`pm clear --cache-only com.rootmyandroid` HANGS on this device (timed
+out at 30 s) — use Settings → Apps → Root My Android → Storage & cache
+→ Clear cache (verified: Cache 2.40 MB → 0 B, User data 365 kB kept).
+After the cache clear + relaunch, opening REWARDS:
+- logcat decode errors list ONLY the 10 remaining missing ids — no
+  `follow.png`, no `first_steps.png`.
+- Screenshot pixel comparison against the locked-filter simulation
+  (grayscale(1) opacity(0.45) over the card bg #090d11, MAD): Scanner
+  1.58, Rooted 1.44, Follow v2 1.52 (v1 was 22.01 — the v1 image was
+  still cached before the Settings cache clear), First Steps 1.27 (the
+  bundled missing fallback was 16.09).
+- Tapping The Follow still opens the BadgeSheet with the gate; the app
+  is left on the Rewards grid.
