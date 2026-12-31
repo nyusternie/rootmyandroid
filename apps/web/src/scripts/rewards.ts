@@ -203,15 +203,15 @@ async function loadHistory(accountNumber: string): Promise<void> {
             // window, or capped rows) → "credit pending", never a
             // promise; credited set → the amount + date.
             if (at === null) {
-              return `<li class="small">${esc(label)} — —</li>`
+              return `<li class="small relative pl-[1.1em]">${esc(label)} — —</li>`
             }
             if (credited === null) {
-              return `<li class="small">✓ ${esc(label)} — ${esc(msg('m-pending', 'credit pending'))} (${esc(at)})</li>`
+              return `<li class="small relative pl-[1.1em] before:absolute before:left-0 before:content-['✓']">${esc(label)} — ${esc(msg('m-pending', 'credit pending'))} (${esc(at)})</li>`
             }
-            return `<li class="small">✓ ${esc(label)} — ${esc(credited)} (${esc(at)})</li>`
+            return `<li class="small relative pl-[1.1em] before:absolute before:left-0 before:content-['✓']">${esc(label)} — ${esc(credited)} (${esc(at)})</li>`
           })
           .join('')
-        return `<div class="cyber-box mt-3 p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0 pl-5">${chips || '<li class="small">—</li>'}</ul></div>`
+        return `<div class="cyber-box mt-3 p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0 list-none pl-0">${chips || '<li class="small">—</li>'}</ul></div>`
       })
       .join('')
     historyBody.innerHTML = items

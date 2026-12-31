@@ -102,8 +102,8 @@ const scriptMsgs =
 
     <div class="panel mt-6">
       <h2>{d.rewards.howH2}</h2>
-      <ul class="list mt-2 mb-0 list-disc pl-5">
-        {d.rewards.howItems.map((item: string) => <li class="small">{item}</li>)}
+      <ul class="list mt-2 mb-0 list-none pl-0">
+        {d.rewards.howItems.map((item: string) => <li class="small relative pl-[1.1em] before:absolute before:left-0 before:content-['•']">{item}</li>)}
       </ul>
     </div>
   </main>

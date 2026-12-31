@@ -2687,7 +2687,9 @@ html[data-theme='light'] {
     @apply m-0 flex list-none flex-col gap-[0.3rem] p-0;
   }
   .badge-step {
-    @apply pl-3 text-[0.86rem] leading-snug;
+    @apply text-[0.86rem] leading-snug;
+    padding-left: 1.1em;
+    text-indent: -1.1em;
   }
   .badge-step-done {
     color: var(--color-body);

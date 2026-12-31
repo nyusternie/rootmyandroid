@@ -140,9 +140,13 @@ handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
 **Owner UI review (this commit):** `orderBadges` now pins The Rooted to
 the 2nd spot (index 1) and The Follow to the 2nd row (index 2 — under
 The Scanner and The Rooted) on BOTH surfaces (`apps/web/src/lib/badges.ts`
-+ `apps/android/badges.ts`, tests updated); ALL list items indented
-(`.badge-step` pl-3, the Android ladder rows, the referral-history rows,
-the How-It-Works bullets, the web referral list).
++ `apps/android/badges.ts`, tests updated); ALL list items use a HANGING
+INDENT (the bullet/mark sits at the left margin and a WRAPPED 2nd line
+aligns under the text — the whole list is NOT shifted): Android rows =
+fixed `w-4` mark column + `flex-1` text (ladder, referral history, How
+It Works); web `.badge-step` = `padding-left: 1.1em; text-indent:
+-1.1em`, How It Works + referral lists = `list-none pl-0` + li
+`relative pl-[1.1em] before:absolute before:left-0 before:content-['•']` (How It Works) / `before:content-['✓']` (referral rows).
 
 **The media team's HYBRID badge art** (media handoff
 `docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md`, media repo

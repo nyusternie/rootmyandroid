@@ -174,9 +174,10 @@ function BadgeCard({
                 ? 'font-semibold text-cyberYellow'
                 : 'text-consoleDim';
           return (
-            <Text key={i} className={`pl-3 text-bodySmall ${tone}`}>
-              {mark} {step}
-            </Text>
+            <View key={i} className="flex-row">
+              <Text className={`w-4 text-bodySmall ${tone}`}>{mark}</Text>
+              <Text className={`flex-1 text-bodySmall ${tone}`}>{step}</Text>
+            </View>
           );
         })}
       </View>
@@ -533,22 +534,29 @@ export function RewardsScreen({
                     const label = milestoneLabel(m.key);
                     if (m.at === null) {
                       return (
-                        <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleDim">
-                          {label} — —
-                        </Text>
+                        <View key={j} className="mt-1 flex-row">
+                          <View className="w-4" />
+                          <Text className="flex-1 text-bodySmall text-consoleDim">{label} — —</Text>
+                        </View>
                       );
                     }
                     if (m.creditedMicro === null) {
                       return (
-                        <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleDim">
-                          ✓ {label} — {t('rewards_history_credit_pending')} ({m.at})
-                        </Text>
+                        <View key={j} className="mt-1 flex-row">
+                          <Text className="w-4 text-bodySmall text-consoleDim">✓</Text>
+                          <Text className="flex-1 text-bodySmall text-consoleDim">
+                            {label} — {t('rewards_history_credit_pending')} ({m.at})
+                          </Text>
+                        </View>
                       );
                     }
                     return (
-                      <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleBody">
-                        ✓ {label} — {formatGuruBalance(m.creditedMicro)} GURU ({m.at})
-                      </Text>
+                      <View key={j} className="mt-1 flex-row">
+                        <Text className="w-4 text-bodySmall text-consoleBody">✓</Text>
+                        <Text className="flex-1 text-bodySmall text-consoleBody">
+                          {label} — {formatGuruBalance(m.creditedMicro)} GURU ({m.at})
+                        </Text>
+                      </View>
                     );
                   })
                 )}
@@ -563,9 +571,18 @@ export function RewardsScreen({
           )}
         </Panel>
         <Panel title={t('rewards_how_title')}>
-          <Text className="pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_1')}</Text>
-          <Text className="mt-1 pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_2')}</Text>
-          <Text className="mt-1 pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_3')}</Text>
+          <View className="flex-row">
+            <Text className="w-4 text-bodySmall text-consoleDim">•</Text>
+            <Text className="flex-1 text-bodySmall text-consoleDim">{t('rewards_how_1')}</Text>
+          </View>
+          <View className="mt-1 flex-row">
+            <Text className="w-4 text-bodySmall text-consoleDim">•</Text>
+            <Text className="flex-1 text-bodySmall text-consoleDim">{t('rewards_how_2')}</Text>
+          </View>
+          <View className="mt-1 flex-row">
+            <Text className="w-4 text-bodySmall text-consoleDim">•</Text>
+            <Text className="flex-1 text-bodySmall text-consoleDim">{t('rewards_how_3')}</Text>
+          </View>
         </Panel>
       </ScrollView>
       {toast !== null ? (
