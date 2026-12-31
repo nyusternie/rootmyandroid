@@ -202,7 +202,10 @@ fn now_unix() -> u64 {
 /// approvals.rs card pattern — `cmd notification` has no cancel; the
 /// same-tag re-post replaces, so the countdown stays fresh).
 fn post_notice() {
-    let mut text = String::from("Rootz daemon: no clients waiting for approval");
+    // Idle = a BASIC notice (owner order 2026-12-31): no verbiage when
+    // there is no activity — the same-tag re-post still clears the queue
+    // text after a decision.
+    let mut text = String::from("Rootz daemon");
     {
         let p = pending_clients().lock().unwrap();
         if !p.is_empty() {
