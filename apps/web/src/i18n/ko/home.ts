@@ -2,9 +2,9 @@
 import type en from '../en/home'
 
 const home: typeof en = {
-  metaTitle: '당신의 모든 잠재력을 발휘하세요',
+  metaTitle: '안드로이드 폰의 모든 잠재력을 발휘하세요',
   metaDescription:
-    'Android의 모든 잠재력을 발휘하세요 — 브라우저 내 무료 루팅 스캔, Rootz 파워 유저 툴킷, 그리고 Guardian Angel 자녀 보호 기능: 사용 통계, 광고 차단, 앱 및 메시지 모니터링 등.',
+    '안드로이드 폰의 모든 잠재력을 발휘하세요 — 기기 내 AI, 탈구글 OS, 개인정보 우선 자녀 보호 기능. 무료 스캔.',
   schemaAppDescription:
     'Android의 모든 잠재력을 발휘하세요: 루팅 계획을 제공하는 브라우저 내 무료 기기 스캔, Rootz 파워 유저 툴킷, Guardian Angel 자녀 기기 관리.',
   heroH1Before: '왜 안드로이드를 루팅하나요? ',

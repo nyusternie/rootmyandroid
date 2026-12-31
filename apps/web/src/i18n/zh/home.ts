@@ -2,9 +2,9 @@
 import type en from '../en/home'
 
 const home: typeof en = {
-  metaTitle: '释放你的全部潜能',
+  metaTitle: '释放你的安卓手机的全部潜能',
   metaDescription:
-    '释放你的 Android 全部潜能——浏览器内免费 root 扫描、Rootz 高级用户工具箱，以及 Guardian Angel 家长管控：使用统计、广告拦截、应用与消息监控等。',
+    '释放你的安卓手机的全部潜能——设备端 AI、去谷歌系统，以及隐私优先的家长管控。免费扫描。',
   schemaAppDescription:
     '释放你的 Android 全部潜能：浏览器内免费设备扫描并提供 root 方案、Rootz 高级用户工具箱，以及 Guardian Angel 家长设备管理。',
   heroH1Before: '为什么要 Root 你的安卓设备？',

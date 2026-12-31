@@ -7,11 +7,11 @@
 import type en from '../en/home'
 
 const home: typeof en = {
-  metaTitle: 'Libera tu PODER total',
+  metaTitle: 'Desbloquea el PODER total de tu teléfono Android',
   metaDescription:
-    'Libera todo el poder de tu Android — escaneo de root gratis en el navegador, el conjunto de herramientas Rootz para usuarios avanzados y los controles parentales de Guardian Angel con estadísticas de uso, bloqueo de anuncios, monitoreo de apps y mensajes y más.',
+    'Desbloquea el PODER total de tu Android: IA en el dispositivo, un sistema de-Googled y controles parentales con privacidad. Escaneo gratis.',
   schemaAppDescription:
-    'Libera todo el poder de tu Android: un escaneo gratis del dispositivo en el navegador con un plan de rooteo, el conjunto de herramientas Rootz para usuarios avanzados y la gestión de dispositivos parentales Guardian Angel.',
+    'Desbloquea todo el poder de tu Android: un escaneo gratis del dispositivo en el navegador con un plan de rooteo, el conjunto de herramientas Rootz para usuarios avanzados y la gestión de dispositivos parentales Guardian Angel.',
   heroH1Before: '¿Por qué hacer root a tu Android? ',
   heroH1Highlight: '¡Los beneficios!',
   heroH1After: '',

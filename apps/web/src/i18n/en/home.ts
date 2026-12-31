@@ -5,12 +5,12 @@
 // component markup, never translated. Fragments ending/starting with a
 // space are split around inline links (link hrefs live in the component).
 const home = {
-  metaTitle: 'Release Your FULL Power',
+  metaTitle: 'Unlock the FULL Power of Your Android Phone',
   metaDescription:
-    "Release your Android's full power — free in-browser root scan, the Rootz power-user toolkit, and Guardian Angel parental controls with usage stats, ad blocking, app and message monitoring & more.",
+    'Unlock the FULL power of your Android phone — on-device AI, a de-Googled OS, and privacy-first parental controls. Free scan.',
   // SoftwareApplication JSON-LD description (mirrors the visible copy).
   schemaAppDescription:
-    "Release your Android's full power: a free in-browser device scan with a rooting plan, the Rootz power-user toolkit, and Guardian Angel parental device management.",
+    'Unlock your Android\'s full power: a free in-browser device scan with a rooting plan, the Rootz power-user toolkit, and Guardian Angel parental device management.',
   heroH1Before: 'Why Root Your Android? ',
   heroH1Highlight: 'The Benefits!',
   heroH1After: '',

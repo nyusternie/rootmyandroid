@@ -11,9 +11,9 @@
 import type en from '../en/home'
 
 const home: typeof en = {
-  metaTitle: 'Entfessle deine VOLLE Kraft',
+  metaTitle: 'Entfessle die VOLLE Kraft deines Android-Telefons',
   metaDescription:
-    'Entfessle die volle Kraft deines Android — kostenloser Root-Scan im Browser, das Rootz-Werkzeugset für Profis und die elterliche Geräteverwaltung Guardian Angel mit Nutzungsstatistiken, Werbeblocker, App- und Nachrichten-Überwachung und mehr.',
+    'Entfessle die VOLLE Kraft deines Android: KI auf dem Gerät, ein de-Googled-System und Datenschutz zuerst bei der Kindersicherung. Kostenloser Scan.',
   schemaAppDescription:
     'Entfessle die volle Kraft deines Android: ein kostenloser Geräte-Scan im Browser mit Root-Plan, das Rootz-Werkzeugset für Profis und die elterliche Geräteverwaltung Guardian Angel.',
   heroH1Before: 'Warum dein Android rooten? ',
