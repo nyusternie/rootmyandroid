@@ -36,7 +36,7 @@
   src: url('/fonts/orbitron-latin-var.woff2') format('woff2');
 }
 
-/* Cyberpunk 2077 neon trio — the site-wide graphics ink (owner orders
+/* Cyberpunk neon trio — the site-wide graphics ink (owner orders
    2026-12-29/30: footer, header, buttons and cards all ride the same
    neon language; text stays on the r.14 readability ladder). */
 :root {
@@ -473,7 +473,7 @@ html[data-theme='light'] {
     @apply mx-auto max-w-[44rem] px-[1.25rem];
   }
 
-  /* CYBERPUNK 2077 CONSOLE SURFACES (owner order 2026-12-30: "update the
+  /* CYBERPUNK CONSOLE SURFACES (owner order 2026-12-30: "update the
      button on the pages and the cards themselves to so the STYLE IS 100%
      CONSISTENT ACROSS THE ENTIRE WEB PLATFORM"): every dark console
      surface — the header, the footer, the buttons and the card family —
@@ -560,12 +560,12 @@ html[data-theme='light'] {
   }
 
   /* ---------- header / nav ---------- */
-  /* CYBERPUNK 2077 HEADER (owner order 2026-12-30: "MATCH THE HEADER
+  /* CYBERPUNK HEADER (owner order 2026-12-30: "MATCH THE HEADER
      BUTTONS AND OBJECT WITH THE CYBERPUNK THEME. EVERYTHING REALLY
      NEEDS TO BE 100% CONSISTENT"): the same self-contained dark neon
      console as the footer — the header re-binds the M3 dark token
      ladder locally (so every token utility inside follows the console,
-     even in light mode) and adds the 2077 neon trio as graphics ink
+     even in light mode) and adds the neon trio as graphics ink
      (yellow / cyan / magenta). Text stays on the ink > body > dim >
      faint ladder; the light-theme page below is untouched. */
   .site-header {
@@ -598,7 +598,7 @@ html[data-theme='light'] {
   }
   .site-header > .container {
     @apply relative z-20 flex h-[4rem] max-w-[60rem] items-center justify-between backdrop-blur min-[1024px]:h-[5rem];
-    /* the neon console bar: scanlines + corner glows + the 2077 neon
+    /* the neon console bar: scanlines + corner glows + the neon
        bottom hairline (yellow -> cyan -> green — the footer's top
        hairline mirrored) over a translucent deep console so the sticky
        bar still lets a hint of the page through. */
@@ -615,7 +615,7 @@ html[data-theme='light'] {
   .brand svg {
     @apply block;
   }
-  /* CYBERPUNK 2077 HEADER BRAND (owner order 2026-12-29: the same
+  /* CYBERPUNK HEADER BRAND (owner order 2026-12-29: the same
      makeover as the footer): a compact dark HUD chip with yellow/cyan
      corner ticks, the 48px brand mark under a neon glow, and the
      uppercase glitch wordmark. The chip re-binds the light text token
@@ -690,9 +690,9 @@ html[data-theme='light'] {
   .nav a.btn-primary:hover {
     @apply text-on-accent;
   }
-  /* Header buttons (owner order 2026-12-30): the Cyberpunk 2077 HUD chip
+  /* Header buttons (owner order 2026-12-30): the Cyberpunk HUD chip
      family — mono uppercase labels, clipped corners, cyan hairline
-     borders; the primary Scan CTA rides the angular yellow 2077 button
+     borders; the primary Scan CTA rides the angular yellow Cyberpunk button
      (the footer CTA's twin). */
   .site-header .nav > label.btn,
   .site-header .nav > a.btn {
@@ -737,7 +737,7 @@ html[data-theme='light'] {
      the header. ---------- */
   .site-mega {
     @apply invisible absolute inset-x-0 top-full z-10 -translate-y-full overflow-hidden border-b border-line text-left shadow-[0_1.5rem_2.5rem_rgba(0,0,0,0.35)] transition-[translate,visibility] duration-300 ease-out;
-    /* the 2077 console panel: the footer's neon top hairline + scanlines
+    /* the console panel: the footer's neon top hairline + scanlines
        over the dark console (tokens rebound on .site-header). */
     background:
       linear-gradient(90deg, var(--cyber-yellow), var(--cyber-cyan), var(--color-primary)) 0 0 / 100% 2px no-repeat,
@@ -800,12 +800,12 @@ html[data-theme='light'] {
   }
 
   /* ---------- buttons ---------- */
-  /* CYBERPUNK 2077 BUTTONS (owner order 2026-12-30: "update the button on
+  /* CYBERPUNK BUTTONS (owner order 2026-12-30: "update the button on
      the pages and the cards themselves to so the STYLE IS 100% CONSISTENT
      ACROSS THE ENTIRE WEB PLATFORM"): the .btn family is the same HUD chip
      family as the header buttons — mono uppercase labels, clipped corners,
      cyan hairline border on the dark console; .btn-primary is the angular
-     yellow 2077 CTA (the header Scan / footer CTA twin). */
+     yellow Cyberpunk CTA (the header Scan / footer CTA twin). */
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-[0.45rem] px-[1.1rem] py-[0.6rem] font-mono text-[0.85rem] font-bold uppercase tracking-[0.06em] no-underline transition-[border-color,color,background-color,filter] duration-150 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary;
     color: var(--color-dim);
@@ -841,12 +841,12 @@ html[data-theme='light'] {
   }
 
   /* ---------- panels / cards ---------- */
-  /* CYBERPUNK 2077 CARDS (owner order 2026-12-30: "update ... the cards
+  /* CYBERPUNK CARDS (owner order 2026-12-30: "update ... the cards
      themselves to so the STYLE IS 100% CONSISTENT ACROSS THE ENTIRE WEB
      PLATFORM"): every card — .panel and its family (.callout-*, .why-tile,
      .why-highlight, .plan, .plan-card, .notice, .balance, .termlog,
      .dl-step) — is the same self-contained dark neon console as the
-     header/footer: the 2077 neon top hairline (yellow -> cyan -> green),
+     header/footer: the neon top hairline (yellow -> cyan -> green),
      faint scanlines, corner glows, clipped corners (top-right +
      bottom-left) and the HUD corner brackets (yellow top-left, cyan
      bottom-right). */
@@ -1006,7 +1006,7 @@ html[data-theme='light'] {
   }
 
   /* Theme toggle + language switcher HUD chips (owner order 2026-12-30:
-     the header buttons/objects ride the Cyberpunk 2077 theme; the shared
+     the header buttons/objects ride the Cyberpunk theme; the shared
      components take the same chip in the footer's console — 100%
      consistent). */
   .theme-toggle {
@@ -1239,7 +1239,7 @@ html[data-theme='light'] {
     clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 0.3rem, 100% 100%, 0 100%);
   }
 
-  /* ---------- /how-to (the Cyberpunk 2077 rooting guide + its two route
+  /* ---------- /how-to (the Cyberpunk rooting guide + its two route
      pages: /how-to/rooting-by-desktop and /how-to/rooting-by-device) ---------- */
   /* The two ways to root (owner order 2026-12-30: highlight the two main
      choices — a desktop/laptop vs another Android device — directly after
@@ -1333,7 +1333,7 @@ html[data-theme='light'] {
 
   /* plan option buttons + the plan-card labels (UpgradeRails.astro +
      Account.astro): the same console card, the selected state riding the
-     yellow 2077 accent. */
+     yellow Cyberpunk accent. */
   .plan-card {
     @apply relative flex h-full cursor-pointer flex-col gap-2 p-4 transition-[border-color,filter] duration-150;
     background-color: color-mix(in srgb, #05070a 94%, transparent);
@@ -2251,12 +2251,12 @@ html[data-theme='light'] {
   }
 
   /* ---------- footer ---------- */
-  /* CYBERPUNK 2077 FOOTER (owner order 2026-12-29: redesign the footer
+  /* CYBERPUNK FOOTER (owner order 2026-12-29: redesign the footer
      using mobile-harness.com as the reference, embracing the Cyberpunk
-     2077 theme): a self-contained dark neon console in BOTH themes — the
+     theme): a self-contained dark neon console in BOTH themes — the
      footer re-binds the M3 dark token ladder locally (so every token
      utility inside follows the console, even in light mode) and adds the
-     2077 neon trio as graphics ink (yellow / cyan / magenta) for the
+     neon trio as graphics ink (yellow / cyan / magenta) for the
      glows, hairlines and glitch shadows. Text stays on the ink > body >
      dim > faint ladder; the light-theme page above is untouched. */
   .site-footer {
@@ -2283,7 +2283,7 @@ html[data-theme='light'] {
     @apply relative isolate mt-[4rem] overflow-hidden text-[0.85rem] text-faint;
     border-top: 1px solid var(--color-line);
     /* Background: the owner-ordered HORIZONTAL base gradient (2026-12-29)
-       stays as the bottom layer; the 2077 layers ride above it — the
+       stays as the bottom layer; the neon layers ride above it — the
        neon top hairline, faint scanlines, and the green/cyan corner
        glows. The circuit-roots tile (::before) and the transparent
        brand-mark watermark (::after) keep their layers. */
@@ -2340,7 +2340,7 @@ html[data-theme='light'] {
     filter: drop-shadow(0 0 2.5rem color-mix(in srgb, var(--color-primary) 18%, transparent));
   }
   /* ---------- footer CTA band (mobile-harness bottom-band reference,
-     Cyberpunk 2077 treatment): the reference's full-bleed background
+     Cyberpunk treatment): the reference's full-bleed background
      graphic + huge display text. The band is a 560px+ grid with the
      hero-scan art covering it, the reference's top/bottom/left dark
      gradient shade over it, scanlines, and the display headline at
@@ -2466,7 +2466,7 @@ html[data-theme='light'] {
   .footer-grid {
     @apply grid grid-cols-1 gap-x-[2.5rem] gap-y-[2rem] py-[2.75rem] min-[560px]:grid-cols-2 min-[940px]:grid-cols-[1.35fr_1.1fr_1.05fr_0.75fr];
   }
-  /* The brand block (owner order 2026-12-29: the same Cyberpunk 2077
+  /* The brand block (owner order 2026-12-29: the same Cyberpunk
      makeover as the CTA band): a clipped HUD card with yellow/cyan
      corner brackets, the 56px brand mark under a neon glow, the brand
      name in glitch display type, and the tagline as a terminal readout

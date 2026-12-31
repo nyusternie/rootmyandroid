@@ -9,4 +9,4 @@
 - Concierge 新增升级到 Rootz 按钮
 
 改进：
-- 全应用采用 Cyberpunk 2077 控制台风格
+- 全应用采用 Cyberpunk 控制台风格

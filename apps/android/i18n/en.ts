@@ -1059,4 +1059,16 @@ export const en = {
   pay_sheet_cancelled_title: 'Upgrade Cancelled',
   pay_sheet_cancelled_msg: 'Upgrade cancelled. No charge was made.',
   concierge_upgrade_chip: 'Upgrade to Rootz',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: 'Appearance',
+  theme_row_label: 'Theme',
+  theme_screen_title: 'Theme',
+  theme_screen_intro: 'Choose how Root My Android looks.',
+  theme_active_badge: 'Active',
+  theme_coming_soon: 'Coming soon',
+  theme_a11y_select: 'Select {name} theme',
+  theme_desc_cyberpunk: 'Dark neon console — the default look.',
+  theme_desc_classic: 'The classic Material You look — green, clean, light and dark.',
+  theme_desc_rose: 'Inspired by florals and rose gold.',
 };

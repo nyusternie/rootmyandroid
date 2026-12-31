@@ -1,19 +1,24 @@
 // apps/android/tailwind.config.js
-// NativeWind theme — the Cyberpunk 2077 console token system (owner order
+// NativeWind theme — the Cyberpunk console token system (owner order
 // 2026-12-30: "the NEW web theme is what i want in the mobile app as well
-// ... be sure to AVOID the OLD themes"). Tokens resolve through CSS custom
-// properties in global.css:
-//   • the --m3-* role names are bound to the web CYBERPUNK 2077 CONSOLE
+// ... be sure to AVOID the OLD themes") — now the DEFAULT theme of the
+// THEME SELECTOR (owner order 2026-12-31: Cyberpunk / Classic Droid /
+// upcoming Rosé; themes.ts + theme-context.tsx bind the active theme's
+// variables at the root via vars()). Tokens resolve through CSS custom
+// properties (global.css carries the Cyberpunk defaults):
+//   • the --m3-* role names are bound to the web CYBERPUNK CONSOLE
 //     block (fixed dark neon ladder in BOTH OS themes) — every component
 //     className already speaks these names;
 //   • the --page-* names carry the web @theme / light block (the page
 //     background + page-level text follow the OS light/dark setting);
 //   • the --console-* + --cyber-* names carry the console ladder's extra
-//     roles + the neon trio (#fcee0a / #00f0ff / #ff2a6d).
+//     roles + the neon trio (#fcee0a / #00f0ff / #ff2a6d);
+//   • the --font-* names carry the display faces (Cyberpunk = Orbitron,
+//     Classic Droid = the platform face).
 // Hex sources of truth: apps/web/src/styles/global.css (@theme :48-176,
-// light :352-419, console :478-556); the JS-side twin lives in
-// apps/android/cyber-theme.ts; keep all three files in sync (this config
-// is CJS and cannot import the TS source).
+// light :352-419, console :478-556); the JS-side twins live in
+// apps/android/cyber-theme.ts + apps/android/themes.ts; keep all in sync
+// (this config is CJS and cannot import the TS source).
 //
 // Display face: Orbitron (SIL OFL, variable 400-900 latin — the same face
 // the web's --font-display ships; static instances bundled under
@@ -89,7 +94,7 @@ module.exports = {
         consoleDim: 'var(--console-dim)',
         consoleFaint: 'var(--console-faint)',
         consoleAccentHover: 'var(--console-accent-hover)',
-        // The Cyberpunk 2077 neon trio.
+        // The Cyberpunk neon trio.
         cyberYellow: 'var(--cyber-yellow)',
         cyberCyan: 'var(--cyber-cyan)',
         cyberMagenta: 'var(--cyber-magenta)',
@@ -117,10 +122,18 @@ module.exports = {
         pDangerInk: 'var(--page-danger-ink)',
       },
       fontFamily: {
-        // The web's --font-display face (Orbitron, OFL) — static instances
-        // bundled in android/app/src/main/assets/fonts/.
-        display: ['Orbitron-Black'],
-        displayBold: ['Orbitron-Bold'],
+        // Runtime-resolved through the theme vars (themes.ts themeVars →
+        // ThemeProvider vars() at the app root; global.css carries the
+        // Cyberpunk defaults): Cyberpunk = the web --font-display face
+        // (Orbitron, OFL — static instances bundled in
+        // android/app/src/main/assets/fonts/); Classic Droid = the
+        // platform face (sans-serif).
+        display: 'var(--font-display)',
+        displayBold: 'var(--font-display-bold)',
+        // The mono labels: Cyberpunk = the Android system mono face
+        // (the NativeWind preset default); Classic Droid = the platform
+        // face.
+        mono: 'var(--font-mono)',
       },
       fontSize: {
         displayLarge: ['57px', { lineHeight: '64px', letterSpacing: '-0.25px' }],

@@ -38,6 +38,7 @@ import {
   InfoRow,
 } from '../shared';
 import { ScanModule } from '../shared';
+import { useTheme } from '../theme-context';
 import scanSweep from '../assets/scan-sweep.json';
 import { parseCreatedAccount } from '../funnel';
 
@@ -70,6 +71,7 @@ export function ScanScreen({
   onScanFailedRead?: (reason: string) => void;
 }) {
   const m3 = useM3(); // M3 scheme role values (tone colors, placeholder tint)
+  const theme = useTheme();
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
   const [result, setResult] = useState<ScanResult | null>(null);
@@ -349,14 +351,18 @@ export function ScanScreen({
           className={`relative mb-4 border-2 bg-surfaceContainerLow p-4 ${certStrong ? 'border-cyberYellow' : 'border-consoleLine'}`}
         >
           <View className="absolute bottom-1 left-1 right-1 top-1 border border-consoleLine" pointerEvents="none" />
-          <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
-          <View className="absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-cyberCyan" pointerEvents="none" />
-          <View className="absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-cyberCyan" pointerEvents="none" />
-          <View className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-cyberYellow" pointerEvents="none" />
+          {theme.meta.decor ? (
+              <>
+                <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+                <View className="absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-cyberCyan" pointerEvents="none" />
+                <View className="absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-cyberCyan" pointerEvents="none" />
+                <View className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-cyberYellow" pointerEvents="none" />
+              </>
+          ) : null}
           <Text className="font-mono text-labelSmall font-bold uppercase tracking-[1px] text-cyberCyan">{t('scan_cert_kicker')}</Text>
           <Text
             className={`mt-2 font-display text-headlineSmall uppercase ${certStrong ? 'text-cyberYellow' : 'text-consoleInk'}`}
-            style={{ textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 }}
+            style={theme.meta.decor ? { textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 } : undefined}
           >
             {t(certTitleKey)}
           </Text>
@@ -406,7 +412,9 @@ export function ScanScreen({
             onPress={openSite('/guide/what-is-rooting')}
             accessibilityLabel={t('scan_manual_title')}
           >
-            <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberCyan" pointerEvents="none" />
+            {theme.meta.decor ? (
+                <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberCyan" pointerEvents="none" />
+            ) : null}
             <Text className="font-mono text-labelSmall font-bold uppercase text-cyberCyan">{t('scan_manual_kicker')}</Text>
             <Text className="mt-1 font-display text-titleSmall uppercase text-consoleInk">{t('scan_manual_title')}</Text>
             <Text className="mt-1 text-bodySmall text-consoleDim">{t('scan_manual_desc')}</Text>
@@ -417,7 +425,9 @@ export function ScanScreen({
             onPress={onOpenPricing}
             accessibilityLabel={t('scan_assisted_title')}
           >
-            <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+            {theme.meta.decor ? (
+                <View className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+            ) : null}
             <Text className="font-mono text-labelSmall font-bold uppercase text-cyberYellow">{t('scan_assisted_kicker')}</Text>
             <Text className="mt-1 font-display text-titleSmall uppercase text-consoleInk">{t('scan_assisted_title')}</Text>
             <Text className="mt-1 text-bodySmall text-consoleDim">{t('scan_assisted_desc')}</Text>

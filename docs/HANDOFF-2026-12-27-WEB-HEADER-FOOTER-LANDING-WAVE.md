@@ -36,7 +36,7 @@ transcript; this doc is the compaction anchor.**
   **SUPERSEDED 2026-12-29: /icon.svg's embedded 128×128 PNG carries the
   baked #0E0F13 tile (it read as a black box in light mode) — the footer
   watermark now uses /brand-mark.png, the transparent RGBA cutout, and
-  the footer was redesigned in the Cyberpunk 2077 style; see
+  the footer was redesigned in the Cyberpunk style; see
   docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md.**
 - **/about is LIVE** (new zero-JS EN-only page): the Exodus Privacy
   AGPL attribution moved off the footer-bottom onto it (owner order

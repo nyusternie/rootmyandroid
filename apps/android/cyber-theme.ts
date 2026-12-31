@@ -1,5 +1,5 @@
 /**
- * apps/android/cyber-theme.ts — the JS side of the Cyberpunk 2077 console
+ * apps/android/cyber-theme.ts — the JS side of the Cyberpunk console
  * token system (owner order 2026-12-30: the NEW web theme in the mobile
  * app; the OLD themes retired). Hexes mirror apps/web/src/styles/global.css
  * (the console block :505-556 + the neon trio :40-45) and the CSS custom
@@ -58,7 +58,7 @@ export const cyberColors: M3Colors = {
   warn: '#fcee0a',
 };
 
-/** The Cyberpunk 2077 neon trio (web :root --cyber-*). */
+/** The Cyberpunk neon trio (web :root --cyber-*). */
 export const cyberNeon = {
   yellow: '#fcee0a',
   cyan: '#00f0ff',

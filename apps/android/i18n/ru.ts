@@ -996,4 +996,16 @@ export const ru: typeof en = {
   pay_sheet_cancelled_title: 'Апгрейд отменён',
   pay_sheet_cancelled_msg: 'Апгрейд отменён. Списание не производилось.',
   concierge_upgrade_chip: 'Перейти на Rootz',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: 'Оформление',
+  theme_row_label: 'Тема',
+  theme_screen_title: 'Тема',
+  theme_screen_intro: 'Выберите, как выглядит Root My Android.',
+  theme_active_badge: 'Активна',
+  theme_coming_soon: 'Скоро',
+  theme_a11y_select: 'Выбрать тему {name}',
+  theme_desc_cyberpunk: 'Тёмная неоновая консоль — оформление по умолчанию.',
+  theme_desc_classic: 'Классический вид Material You — зелёный, чистый, светлый и тёмный.',
+  theme_desc_rose: 'Вдохновлено цветами и розовым золотом.',
 };

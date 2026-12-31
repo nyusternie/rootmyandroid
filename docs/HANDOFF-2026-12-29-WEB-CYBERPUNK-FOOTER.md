@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-29 — the web Cyberpunk 2077 footer + header/footer brand makeovers
+# HANDOFF — 2026-12-29 — the web Cyberpunk footer + header/footer brand makeovers
 
 **The owner's footer/header orders, executed end-to-end. All CI-green +
 deployed + live-verified. The receipts are in the session transcript;
@@ -10,8 +10,8 @@ this doc is the compaction anchor.**
    — the graphic has a BLACK BACKGROUND, IT SHOULD BE TRANSPARENT (LIKE IN
    THE SITE'S HEADER)" (owner noticed it in light mode).
 2. "design a FOOTER for us using `https://mobile-harness.com/` as a
-   REFERENCE" → "I'M LOOKING TO EMBRACE A CYPHERPUNK 2077 THEME" (owner
-   corrected the name: "oh it's actually `Cyberpunk 2077`") → "LOOK AT THE
+   REFERENCE" → "I'M LOOKING TO EMBRACE A CYBERPUNK THEME" (owner
+   corrected the name: "oh it's actually `Cyberpunk`") → "LOOK AT THE
    REFERENCE — DO YOU SEE HOW LARGE THE BACKGROUND GRAPHIC IS AND HOW LARGE
    THE TEXT IS. I'M LOOKING FOR THE SAME LOOK."
 3. "MAKEOVER THIS SECTION [the footer brand block: Root My Android + the
@@ -35,7 +35,7 @@ this doc is the compaction anchor.**
   and no `/icon.svg`; `/brand-mark.png` returned `HTTP/2 200` (image/png,
   21,394 bytes).
 
-## 2. The Cyberpunk 2077 footer (commit `5bc3265`)
+## 2. The Cyberpunk footer (commit `5bc3265`)
 
 **Reference facts (fetched live):** `https://mobile-harness.com/` has **no
 `<footer>` element** — the HTML ends `</main></body></html>` after the
@@ -98,7 +98,7 @@ highlighted span, glass pills, and a big pill CTA with a diagonal arrow.
 
 ## 3. The footer brand block (commit `3f26096`)
 
-The `Root My Android` + tagline block is now a Cyberpunk 2077 HUD card
+The `Root My Android` + tagline block is now a Cyberpunk HUD card
 (`.footer-brand` in `global.css`, `.footer-brand-name` in `Base.astro`):
 
 - Clipped-corner panel (`clip-path` cuts top-right + bottom-left 1rem),

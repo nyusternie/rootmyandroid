@@ -7,7 +7,7 @@
  * RootzInstaller/Scan module casts, useHealth/useStorage/useRootzInstaller/
  * useFirewallLane, and the small pure helpers).
  *
- * Styled with NativeWind — THE CYBERPUNK 2077 CONSOLE MAKE-OVER (owner
+ * Styled with NativeWind — THE CYBERPUNK CONSOLE MAKE-OVER (owner
  * order 2026-12-30: the NEW web theme in the mobile app; the OLD themes
  * retired). Every component surface is the web's dark neon console
  * (global.css console block) in BOTH OS themes — panels carry the
@@ -26,7 +26,7 @@ import React, { useEffect, useState } from 'react';
 import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { M3Colors } from 'rootmyandroid-shared';
-import { cyberColors, consoleInk } from './cyber-theme';
+import { useTheme } from './theme-context';
 import LottieView from 'lottie-react-native';
 import { NavIcon, type NavIconName } from './icons';
 // The app's string lookup (localization scaffold, owner order 2026-12-21):
@@ -81,14 +81,16 @@ export type DeviceScreen =
   | 'rootdevice';
 
 /**
- * The active console role values — the JS side of the token system (icon
- * strokes, tone colors, placeholder colors; every className resolves
- * through the CSS custom properties in global.css instead). The console
- * ladder is FIXED in both OS themes (the web rule); the hex set lives in
- * apps/android/cyber-theme.ts (the web console block verbatim).
+ * The active theme's M3 role values — the JS side of the token system
+ * (icon strokes, tone colors, placeholder colors; every className
+ * resolves through the CSS custom properties instead). Backed by the
+ * live ThemeProvider (theme-context.tsx): the DEFAULT Cyberpunk theme
+ * keeps the fixed dark console ladder in both OS themes; Classic Droid
+ * follows the OS scheme (m3Light / m3Dark). The hex sets live in
+ * apps/android/themes.ts.
  */
 export function useM3(): M3Colors {
-  return cyberColors;
+  return useTheme().tokens.m3;
 }
 
 /** Screen title with its subtle companion animation. The JSON import's
@@ -97,12 +99,14 @@ export function useM3(): M3Colors {
 export function ScreenTitle({ title, animation }: { title: string; animation: object }) {
   // Cyberpunk display face (Orbitron, the web --font-display face) + the
   // cyan glitch shadow (the web .why-title / .cyber-title language; RN
-  // carries one shadow — the cyan arm).
+  // carries one shadow — the cyan arm). Classic Droid (meta.decor false)
+  // renders the plain system face with no shadow.
+  const theme = useTheme();
   return (
     <View className="mb-1.5 flex-row items-center gap-2">
       <Text
         className="font-display text-headlineSmall uppercase text-pInk"
-        style={{ textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 }}
+        style={theme.meta.decor ? { textShadowColor: 'rgba(0, 240, 255, 0.45)', textShadowOffset: { width: 1.5, height: 0 }, textShadowRadius: 0 } : undefined}
       >
         {title}
       </Text>
@@ -280,6 +284,7 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 // shared theme colors).
 export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
   const m3 = useM3();
+  const theme = useTheme();
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -324,11 +329,11 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
             <View
               style={[
                 tabStyles.pill,
-                { backgroundColor: '#fcee0a' },
+                { backgroundColor: theme.tokens.neon.yellow },
                 { opacity: active ? 1 : pressed ? 0.4 : 0 },
               ]}
             />
-            <NavIcon name={icon} color={active ? '#05070a' : m3.onSurfaceVariant} size={22} />
+            <NavIcon name={icon} color={active ? theme.tokens.console.page : m3.onSurfaceVariant} size={22} />
           </View>
           <Text className={`mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`}>{label}</Text>
         </>
@@ -353,20 +358,27 @@ const tabStyles = StyleSheet.create({
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
-  // CYBERPUNK 2077 console card (the web .panel): dark console surface,
+  // The Cyberpunk console card (the web .panel): dark console surface,
   // 1px console line border, the yellow→cyan→green top hairline (three
   // native segments — the RN approximation of the web gradient), HUD
   // corner brackets (yellow TL, cyan BR), sharp corners. The console
-  // tokens are fixed in BOTH OS themes (the web rule).
+  // tokens are fixed in BOTH OS themes (the web rule). Classic Droid
+  // (meta.decor false) renders the plain M3 card (no hairline/brackets);
+  // its surface + line still resolve through the theme's own tokens.
+  const theme = useTheme();
   return (
     <View className="relative mb-4 border border-consoleLine bg-surfaceContainerLow p-4" style={styles.card}>
-      <View className="absolute left-0 right-0 top-0 h-[2px] flex-row">
-        <View className="flex-1 bg-cyberYellow" />
-        <View className="flex-1 bg-cyberCyan" />
-        <View className="flex-1 bg-primary" />
-      </View>
-      <View className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
-      <View className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-cyberCyan" pointerEvents="none" />
+      {theme.meta.decor ? (
+          <>
+            <View className="absolute left-0 right-0 top-0 h-[2px] flex-row">
+              <View className="flex-1 bg-cyberYellow" />
+              <View className="flex-1 bg-cyberCyan" />
+              <View className="flex-1 bg-primary" />
+            </View>
+            <View className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-cyberYellow" pointerEvents="none" />
+            <View className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-cyberCyan" pointerEvents="none" />
+          </>
+      ) : null}
       {title ? <Text className="mb-2.5 font-display text-titleSmall uppercase tracking-[0.8px] text-consoleInk">{title}</Text> : null}
       {children}
     </View>
@@ -375,7 +387,8 @@ export function Panel({ title, children }: { title?: string; children: React.Rea
 
 export function Row({ label, value, tone, wide }: { label: string; value: string; tone?: 'good' | 'warn'; wide?: boolean }) {
   const m3 = useM3();
-  const valueColor = tone === 'good' ? m3.primary : tone === 'warn' ? m3.warn : consoleInk.ink;
+  const theme = useTheme();
+  const valueColor = tone === 'good' ? m3.primary : tone === 'warn' ? m3.warn : theme.tokens.console.ink;
   // wide: full-width stacked label + value — for long values (fingerprints)
   // that would wrap into a squeezed flex-row sliver.
   if (wide) {
@@ -421,6 +434,7 @@ export function TelemetryConsentSheet({
   onCancel: () => void;
 }) {
   const m3 = useM3();
+  const theme = useTheme();
   const [crash, setCrash] = useState(false);
   const [usage, setUsage] = useState(false);
   // Owner ruling 2026-12-17: Enable with NOTHING ticked must not be a
@@ -496,7 +510,7 @@ export function TelemetryConsentSheet({
               }}
               accessibilityLabel={t('consent_a11y_enable')}
             >
-              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: consoleInk.page }}>{t('consent_enable')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: theme.tokens.console.page }}>{t('consent_enable')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -527,6 +541,7 @@ export function ShareSheet({
   onShare: () => void;
   onDone: () => void;
 }) {
+  const theme = useTheme();
   const shareNow = () => {
     // Consent-gated beacon event FIRST (App.tsx), then the system
     // chooser — the OS sheet, user's pick of destination. The message
@@ -564,7 +579,7 @@ export function ShareSheet({
               onPress={shareNow}
               accessibilityLabel={t('share_a11y_share')}
             >
-              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: consoleInk.page }}>{t('share_share')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase" style={{ color: theme.tokens.console.page }}>{t('share_share')}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -593,6 +608,7 @@ export function ConfirmSheet({
   onConfirm: () => void;
 }) {
   const m3 = useM3();
+  const theme = useTheme();
   const tone = destructive ? m3.error : m3.primary;
   const toneOn = destructive ? m3.onError : m3.onPrimary;
   return (
@@ -620,7 +636,7 @@ export function ConfirmSheet({
               style={[
                 destructive
                   ? { backgroundColor: tone, borderColor: tone }
-                  : { backgroundColor: '#fcee0a', borderColor: '#fcee0a' },
+                  : { backgroundColor: theme.tokens.neon.yellow, borderColor: theme.tokens.neon.yellow },
                 busy ? { opacity: 0.5 } : null,
               ]}
               onPress={() => {
@@ -630,7 +646,7 @@ export function ConfirmSheet({
             >
               <Text
                 className="font-displayBold text-labelLarge uppercase"
-                style={{ color: destructive ? toneOn : consoleInk.page }}
+                style={{ color: destructive ? toneOn : theme.tokens.console.page }}
               >
                 {confirmLabel}
               </Text>
@@ -652,7 +668,7 @@ export function PrimaryButton({ label, onPress, note }: { label: string; onPress
   const inert = typeof onPress !== 'function';
   return (
     <View>
-      {/* The angular yellow 2077 CTA (web .btn-primary): yellow fill, dark
+      {/* The angular yellow Cyberpunk CTA (web .btn-primary): yellow fill, dark
           page ink, Orbitron bold uppercase, sharp corners. Inert renders
           the disabled look (console-highest container, outline label). */}
       <TouchableOpacity

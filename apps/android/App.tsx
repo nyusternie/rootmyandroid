@@ -211,6 +211,7 @@ import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { GuruStatementScreen } from './screens/GuruStatementScreen';
+import { ThemeSelectorScreen } from './screens/ThemeScreen';
 // The screen background (owner order 2026-12-27, final: NO body gradient —
 // a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
 // rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
@@ -220,6 +221,9 @@ import brandMark from './assets/brand-mark.png';
 import patternDark from './assets/pattern-dark.png';
 import patternLight from './assets/pattern-light.png';
 import { AuditModule, Panel, PREF_PENDING_ORDER, PREF_UPDATE_LAST, PREF_UPDATE_SKIPPED, ToolRow, UpdateModule, planCatalog } from './shared';
+// The live theme provider + hook (owner order 2026-12-31: the THEME
+// SELECTOR screen; DEFAULT = Cyberpunk, switch to Classic Droid).
+import { ThemeProvider, useTheme } from './theme-context';
 import {
   formatGuruBalance,
   formatPlanDays,
@@ -256,11 +260,28 @@ import {
 } from './telemetry';
 
 function App() {
+  // The app root: SafeAreaProvider + the live ThemeProvider (owner order
+  // 2026-12-31 — the theme selector; the DEFAULT theme is Cyberpunk).
+  // ThemeProvider binds the active theme's CSS custom properties at the
+  // root and feeds useTheme()/useM3() to the whole tree.
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function AppShell() {
   // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
   // dark setting; useM3 gives the JS-side role values (status bar tint,
   // header icon strokes).
   const scheme = useColorScheme();
   const m3 = useM3();
+  // The active theme (owner order 2026-12-31): meta carries the pattern/
+  // decor flags; tokens carry the JS-side hexes.
+  const theme = useTheme();
   const [tab, setTab] = useState<Tab>('scan');
   const [accountOpen, setAccountOpen] = useState(false);
   // The scan-report funnel (owner rulings 2026-12-30): the Pricing screen
@@ -268,6 +289,10 @@ function App() {
   // install-source gate (F-Droid + direct APK get the tappable funnel;
   // Play-installed builds keep the plain-text direction, as-is today).
   const [pricingOpen, setPricingOpen] = useState(false);
+  // The Theme Selector screen (owner order 2026-12-31: available from the
+  // Profile/Account screen — the full-screen modal, the Pricing/GURU
+  // History pattern).
+  const [themeScreenOpen, setThemeScreenOpen] = useState(false);
   const [funnelEnabled, setFunnelEnabled] = useState(false);
   // The PayPal return-detection bottom sheet ("detect a recent payment and
   // then offer a clear notification, perhaps a bottom sheet").
@@ -821,21 +846,27 @@ function App() {
   };
 
   return (
-    <SafeAreaProvider>
-      {/* The header band is the dark console in BOTH themes — the status
-          bar rides the console with light icons. RN 0.88 types omit
-          StatusBar's Android-only backgroundColor; spread-cast keeps the
-          runtime behavior. */}
-      <StatusBar barStyle="light-content" {...({ backgroundColor: '#0d151a' } as object)} />
+    <>
+      {/* The status bar: Cyberpunk's header is the dark console in BOTH
+          themes (light icons always, the console surfaceContainer tint);
+          Classic Droid follows the OS scheme (dark icons on the light
+          header). RN 0.88 types omit StatusBar's Android-only
+          backgroundColor; spread-cast keeps the runtime behavior. */}
+      <StatusBar
+        barStyle={theme.meta.consoleHeader || scheme === 'dark' ? 'light-content' : 'dark-content'}
+        {...({ backgroundColor: theme.meta.consoleHeader ? theme.tokens.m3.surfaceContainer : theme.tokens.m3.surface } as object)}
+      />
       <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
         {/* The cypherpunk field hoisted to the ROOT (owner order
             2026-12-27, the nav makeover): the pattern flows under the
             floating nav bar and the bottom inset, not just the content. */}
-        <Image
-          source={scheme === 'dark' ? patternDark : patternLight}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-          resizeMode="repeat"
-        />
+        {theme.meta.pattern ? (
+          <Image
+            source={scheme === 'dark' ? patternDark : patternLight}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            resizeMode="repeat"
+          />
+        ) : null}
         {/* M3 top app bar: a surfaceContainer band — M3 separates by
             tone, not by lines. */}
         <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
@@ -877,13 +908,15 @@ function App() {
               <UserIcon color={m3.onSurface} size={20} />
             </TouchableOpacity>
           </View>
-          {/* The 2077 neon bottom hairline (web header): yellow→cyan→green,
+          {/* The neon bottom hairline (web header): yellow→cyan→green,
               three native segments. */}
-          <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-            <View className="flex-1 bg-cyberYellow" />
-            <View className="flex-1 bg-cyberCyan" />
-            <View className="flex-1 bg-primary" />
-          </View>
+          {theme.meta.decor ? (
+            <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+              <View className="flex-1 bg-cyberYellow" />
+              <View className="flex-1 bg-cyberCyan" />
+              <View className="flex-1 bg-primary" />
+            </View>
+          ) : null}
         </View>
 
         {/* The content host — transparent over the root's pattern field
@@ -983,11 +1016,13 @@ function App() {
             {/* flat base + pattern (NO body gradient — owner order); the
                 page background follows the OS theme (--page-*), the
                 components ride the fixed console ladder. */}
-            <Image
-              source={scheme === 'dark' ? patternDark : patternLight}
-              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-              resizeMode="repeat"
-            />
+            {theme.meta.pattern ? (
+              <Image
+                source={scheme === 'dark' ? patternDark : patternLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="repeat"
+              />
+            ) : null}
             <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
               {/* The console header band (web header twin): dark console
                   in both themes + the neon bottom hairline. */}
@@ -998,11 +1033,13 @@ function App() {
               >
                 <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('account_done')}</Text>
               </TouchableOpacity>
-              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-                <View className="flex-1 bg-cyberYellow" />
-                <View className="flex-1 bg-cyberCyan" />
-                <View className="flex-1 bg-primary" />
-              </View>
+              {theme.meta.decor ? (
+                <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                  <View className="flex-1 bg-cyberYellow" />
+                  <View className="flex-1 bg-cyberCyan" />
+                  <View className="flex-1 bg-primary" />
+                </View>
+              ) : null}
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <AccountPanels
@@ -1027,6 +1064,17 @@ function App() {
                 onPair={() => openQrScan(true)}
                 onRemove={removeDevice}
               />
+              {/* Owner order 2026-12-31: the THEME SELECTOR screen,
+                  reachable from the Profile/Account screen — the row
+                  shows the active theme name (product names are never
+                  translated) and opens the full-screen selector modal. */}
+              <Panel title={t('theme_panel_title')}>
+                <ToolRow
+                  name={t('theme_row_label')}
+                  desc={theme.meta.name}
+                  onPress={() => setThemeScreenOpen(true)}
+                />
+              </Panel>
               {/* The update "later" home (owner-approved placement
                   2026-12-20: Profile modal): version + manual check.
                   App-about meta, not a device feature — hence here, not
@@ -1095,21 +1143,25 @@ function App() {
             (the funnelEnabled gate). */}
         <Modal visible={pricingOpen} animationType="slide" onRequestClose={() => setPricingOpen(false)}>
           <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
-            <Image
-              source={scheme === 'dark' ? patternDark : patternLight}
-              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-              resizeMode="repeat"
-            />
+            {theme.meta.pattern ? (
+              <Image
+                source={scheme === 'dark' ? patternDark : patternLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="repeat"
+              />
+            ) : null}
             <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
               <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('pricing_title')}</Text>
               <TouchableOpacity className="px-3 py-2" onPress={() => setPricingOpen(false)}>
                 <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('plan_sheet_close')}</Text>
               </TouchableOpacity>
-              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-                <View className="flex-1 bg-cyberYellow" />
-                <View className="flex-1 bg-cyberCyan" />
-                <View className="flex-1 bg-primary" />
-              </View>
+              {theme.meta.decor ? (
+                <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                  <View className="flex-1 bg-cyberYellow" />
+                  <View className="flex-1 bg-cyberCyan" />
+                  <View className="flex-1 bg-primary" />
+                </View>
+              ) : null}
             </View>
             <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <PricingScreen
@@ -1118,6 +1170,41 @@ function App() {
                 onOpenScan={() => { setPricingOpen(false); setTab('scan'); }}
                 onBeacon={recordBeacon}
               />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+
+        {/* The Theme Selector screen (owner order 2026-12-31: a THEME
+            SELECTOR screen available from the Profile/Account screen;
+            DEFAULT = Cyberpunk, switch back to Classic Droid, prepared
+            for more themes — the next will be Rosé). Full-screen modal
+            (the Pricing / GURU History pattern); selecting a theme
+            applies live through the ThemeProvider (the modal itself
+            re-themes instantly). */}
+        <Modal visible={themeScreenOpen} animationType="slide" onRequestClose={() => setThemeScreenOpen(false)}>
+          <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+            {theme.meta.pattern ? (
+              <Image
+                source={scheme === 'dark' ? patternDark : patternLight}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                resizeMode="repeat"
+              />
+            ) : null}
+            <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('theme_screen_title')}</Text>
+              <TouchableOpacity className="px-3 py-2" onPress={() => setThemeScreenOpen(false)}>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('plan_sheet_close')}</Text>
+              </TouchableOpacity>
+              {theme.meta.decor ? (
+                <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                  <View className="flex-1 bg-cyberYellow" />
+                  <View className="flex-1 bg-cyberCyan" />
+                  <View className="flex-1 bg-primary" />
+                </View>
+              ) : null}
+            </View>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
+              <ThemeSelectorScreen />
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -1193,11 +1280,13 @@ function App() {
               <TouchableOpacity className="px-3 py-2" onPress={() => setQrOpen(false)}>
                 <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('qr_close')}</Text>
               </TouchableOpacity>
-              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-                <View className="flex-1 bg-cyberYellow" />
-                <View className="flex-1 bg-cyberCyan" />
-                <View className="flex-1 bg-primary" />
-              </View>
+              {theme.meta.decor ? (
+                <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                  <View className="flex-1 bg-cyberYellow" />
+                  <View className="flex-1 bg-cyberCyan" />
+                  <View className="flex-1 bg-primary" />
+                </View>
+              ) : null}
             </View>
             <View className="flex-1">
               <RQrScanView style={{ flex: 1 }} />
@@ -1258,7 +1347,7 @@ function App() {
           />
         )}
       </SafeAreaView>
-    </SafeAreaProvider>
+    </>
   );
 }
 

@@ -55,6 +55,7 @@ import {
   useM3,
   InfoRow,
 } from '../shared';
+import { useTheme } from '../theme-context';
 import toolsTitle from '../assets/tools-title.json';
 import patternDark from '../assets/pattern-dark.png';
 import patternLight from '../assets/pattern-light.png';
@@ -90,6 +91,7 @@ function fmtMtime(ms: number | null): string {
 export function FilesScreen() {
   const m3 = useM3(); // M3 scheme role values (tone colors)
   const scheme = useColorScheme();
+  const theme = useTheme();
   const [lane, setLane] = useState<FsLane>('saf');
   const [rootTierOk, setRootTierOk] = useState(false);
   const [rootTierTried, setRootTierTried] = useState(false);
@@ -439,11 +441,13 @@ export function FilesScreen() {
       {/* File detail sheet. */}
       <Modal visible={selected !== null} animationType="slide" onRequestClose={() => { setSelected(null); setPreview(null); }}>
         <SafeAreaRoot className="flex-1 bg-pPage" edges={['top', 'bottom']}>
-          <Image
-            source={scheme === 'dark' ? patternDark : patternLight}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-            resizeMode="repeat"
-          />
+          {theme.meta.pattern ? (
+            <Image
+              source={scheme === 'dark' ? patternDark : patternLight}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              resizeMode="repeat"
+            />
+          ) : null}
           <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
             <Text className="flex-1 pr-3 font-display text-titleLarge uppercase text-consoleInk" numberOfLines={1}>
               {selected?.name ?? ''}
@@ -457,11 +461,13 @@ export function FilesScreen() {
             >
               <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('common_done')}</Text>
             </TouchableOpacity>
-            <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-              <View className="flex-1 bg-cyberYellow" />
-              <View className="flex-1 bg-cyberCyan" />
-              <View className="flex-1 bg-primary" />
-            </View>
+            {theme.meta.decor ? (
+              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                <View className="flex-1 bg-cyberYellow" />
+                <View className="flex-1 bg-cyberCyan" />
+                <View className="flex-1 bg-primary" />
+              </View>
+            ) : null}
           </View>
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
             {(() => {

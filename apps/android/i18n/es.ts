@@ -1038,4 +1038,16 @@ export const es: typeof en = {
   pay_sheet_cancelled_title: 'Mejora cancelada',
   pay_sheet_cancelled_msg: 'Mejora cancelada. No se realizó ningún cargo.',
   concierge_upgrade_chip: 'Mejorar a Rootz',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: 'Apariencia',
+  theme_row_label: 'Tema',
+  theme_screen_title: 'Tema',
+  theme_screen_intro: 'Elige cómo se ve Root My Android.',
+  theme_active_badge: 'Activo',
+  theme_coming_soon: 'Próximamente',
+  theme_a11y_select: 'Seleccionar el tema {name}',
+  theme_desc_cyberpunk: 'Consola neón oscura: el aspecto predeterminado.',
+  theme_desc_classic: 'El aspecto clásico de Material You: verde, limpio, claro y oscuro.',
+  theme_desc_rose: 'Inspirado en flores y oro rosa.',
 };

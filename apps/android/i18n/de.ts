@@ -1030,4 +1030,16 @@ export const de: typeof en = {
   pay_sheet_cancelled_title: 'Upgrade abgebrochen',
   pay_sheet_cancelled_msg: 'Upgrade abgebrochen. Es wurde nichts berechnet.',
   concierge_upgrade_chip: 'Auf Rootz upgraden',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: 'Darstellung',
+  theme_row_label: 'Design',
+  theme_screen_title: 'Design',
+  theme_screen_intro: 'Wähle, wie Root My Android aussieht.',
+  theme_active_badge: 'Aktiv',
+  theme_coming_soon: 'Demnächst',
+  theme_a11y_select: 'Design {name} auswählen',
+  theme_desc_cyberpunk: 'Dunkle Neon-Konsole – der Standard-Look.',
+  theme_desc_classic: 'Der klassische Material-You-Look – grün, klar, hell und dunkel.',
+  theme_desc_rose: 'Inspiriert von Blumen und Roségold.',
 };

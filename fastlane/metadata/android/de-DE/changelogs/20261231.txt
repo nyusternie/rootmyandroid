@@ -9,4 +9,4 @@ Hinzugefügt:
 - Upgrade auf Rootz-Chip im Concierge
 
 Verbessert:
-- Cyberpunk 2077 Konsolen-Look auf jedem Screen
+- Cyberpunk Konsolen-Look auf jedem Screen

@@ -9,4 +9,4 @@ Novedades:
 - Chip Mejorar a Rootz en el Concierge
 
 Mejorado:
-- Aspecto consola Cyberpunk 2077 en cada pantalla
+- Aspecto consola Cyberpunk en cada pantalla

@@ -405,7 +405,7 @@ hazel}.webp.
   min-[560px]:inline, the space riding INSIDE the span per the
   whitespace-collapse law; aria-label keeps the link named — the img
   is decorative). Desktop ≥ 560px renders both, unchanged.
-- **Cyberpunk 2077 footer + brand chips (owner order 2026-12-29):**
+- **Cyberpunk footer + brand chips (owner order 2026-12-29):**
   the footer is a self-contained dark neon console in BOTH themes —
   `.site-footer` re-binds the M3 dark token ladder locally + the neon
   trio (yellow #fcee0a / cyan #00f0ff / magenta #ff2a6d); the CTA band
@@ -678,26 +678,43 @@ order, footer column, downloads cards. New surfaces obey the same law.
   CONVERGENCE. gate-10 dead-control checker after ANY UI change:
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
   screens/*.tsx` (run from apps/android).
-- **CYBERPUNK 2077 CONSOLE MAKE-OVER (owner orders 2026-12-30):** the
+- **CYBERPUNK CONSOLE MAKE-OVER (owner orders 2026-12-30) — the
+  DEFAULT theme of the THEME SELECTOR (owner order 2026-12-31):** the
   mobile app adopts the web's NEW theme verbatim — page tokens
   (`--page-*`, apps/android/global.css) follow the OS light/dark
   setting; the console ladder (the `--m3-*` names + `--console-*`)
-  re-binds the web CYBERPUNK 2077 CONSOLE block
+  re-binds the web CYBERPUNK CONSOLE block
   (apps/web/src/styles/global.css:505-556) in BOTH themes (neon trio
-  #fcee0a/#00f0ff/#ff2a6d); the OLD themes are retired (the
-  #3DDC84-seeded M3 defaults, the blue accents, #D29922). JS twin:
-  apps/android/cyber-theme.ts (useM3() returns cyberColors in both
-  themes); packages/shared/src/theme.ts untouched (guardian-angel + ios
-  out of scope). Display face: Orbitron (SIL OFL, static instances
-  Orbitron-Bold.ttf + Orbitron-Black.ttf under
-  android/app/src/main/assets/fonts/ — the web's --font-display face).
-  The 1ST WAVE shipped on branch `mobile-cyberpunk-funnel` @ `4e5c7bf`
-  (shared primitives + shell + Scan screen; console cards with the
-  yellow→cyan→green top hairline, HUD brackets, cyan hairlines, yellow
-  CTA, yellow active dock pill). THE COMPLETE PROCESS (remaining screens
-  + the light-mode page-text sweep) awaits the owner's first-wave
-  verdict. Full record:
+  #fcee0a/#00f0ff/#ff2a6d); the OLD themes are retired AS THE DEFAULT
+  (the #3DDC84-seeded M3 defaults live on as the selectable Classic
+  Droid theme). JS twin: apps/android/cyber-theme.ts + themes.ts
+  (useM3() reads the live ThemeProvider context); packages/shared/
+  src/theme.ts untouched (guardian-angel + ios out of scope). Display
+  face: Orbitron (SIL OFL, static instances Orbitron-Bold.ttf +
+  Orbitron-Black.ttf under android/app/src/main/assets/fonts/ — the
+  web's --font-display face). The complete rollout shipped in v26.12.31
+  (every screen + the light-mode page-text sweep). Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+- **THE THEME SELECTOR (owner order 2026-12-31):** a THEME SELECTOR
+  screen reachable from the Profile/Account screen (the Appearance
+  panel → Theme row → full-screen modal, the Pricing/GURU History
+  pattern). DEFAULT = "Cyberpunk" (the owner: drop the `2077` — the
+  theme name is NEVER "Cyberpunk 2077"; the repo-wide scrub landed
+  2026-12-31); users can switch back to the previous theme "Classic
+  Droid" (the m3Light/m3Dark M3 scheme — no pattern, no neon
+  ornaments, system display face); prepared for more themes — the next
+  will be "Rosé" (inspired by florals and rose gold), listed in the
+  selector as Coming soon (not selectable until shipped). The registry
+  is apps/android/themes.ts (pure: THEME_LIST, DEFAULT_THEME_ID,
+  PREF_THEME = 'app_theme', themeTokens(id, scheme), themeVars(id,
+  scheme), themeSwatch); the live switch is apps/android/
+  theme-context.tsx (ThemeProvider reads the persisted pref, validates
+  it, binds the active theme's CSS variables at the app root through
+  NativeWind's vars(), and feeds useTheme()/useM3()). Theme names are
+  product names — never translated (dictionary keys carry the
+  localized descriptions ×7). The selector screen is
+  apps/android/screens/ThemeScreen.tsx. Handoff:
+  docs/HANDOFF-2026-12-31-mobile-theme-selector.md.
 - **THE SCAN-REPORT FUNNEL (owner orders 2026-12-30, same branch):**
   non-Play installs: auto-create the account after a completed scan
   (POST /v1/accounts, same as web) → the UPGRADE TO ROOTZ block under
@@ -1412,7 +1429,7 @@ green (`52878151326` — full tests, both APKs, cert gate verified,
 release assets published), web CI green (`52878132359`, attempt 3 on the
 calm box after the known support.test.ts flake under load ~9-10 —
 deployed). THE RELEASE CARRIES:
-the Cyberpunk 2077 console make-over (complete rollout — new token
+the Cyberpunk console make-over (complete rollout — new token
 system: page tokens OS light/dark + the web console ladder fixed dark
 neon in both themes + neon trio, Orbitron display face, every screen
 migrated: Device hub + sub-screens, Files, Concierge, Account modal,
@@ -1540,7 +1557,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   HEADER CYBERPUNK CONSOLE (owner order: "MATCH THE HEADER BUTTONS AND
   OBJECT WITH THE CYBERPUNK THEME. EVERYTHING REALLY NEEDS TO BE 100%
   CONSISTENT"): .site-header re-binds the M3 dark token ladder locally
-  (same console as the footer, both themes), the bar gets the 2077 neon
+  (same console as the footer, both themes), the bar gets the neon
   bottom hairline + scanlines + corner glows, the nav buttons become HUD
   chips (mono uppercase, clipped corners, cyan hairline) with the angular
   yellow Scan CTA, ThemeToggle + LangSwitcher become the shared
@@ -1563,10 +1580,10 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   lives globally in `:root` (`--cyber-yellow/#fcee0a`,
   `--cyber-cyan/#00f0ff`, `--cyber-magenta/#ff2a6d`). (2) `.btn` = the
   HUD chip (mono uppercase, clipped corner, cyan hairline on the dark
-  console), `.btn-primary` = the angular yellow 2077 CTA (header Scan /
+  console), `.btn-primary` = the angular yellow Cyberpunk CTA (header Scan /
   footer CTA twin); the green support drawer keeps its dark well
   (`filter: none`). (3) The card family = the same dark neon console:
-  2077 top hairline (yellow→cyan→green), scanlines, corner glows, clipped
+  neon top hairline (yellow→cyan→green), scanlines, corner glows, clipped
   corners, HUD corner brackets (yellow TL / cyan BR), cyan hover; the
   owner's solid-gradient callouts preserved (cyan/amber container → raise
   over the console). (4) The compact inline cards take `.cyber-box`
@@ -1743,7 +1760,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   official favicon /icon.svg at 22rem/0.1 (SUPERSEDED 2026-12-29:
   /icon.svg's embedded PNG carries the baked #0E0F13 tile — the
   watermark now uses /brand-mark.png, the transparent RGBA cutout, and
-  the footer was redesigned in the Cyberpunk 2077 style; see
+  the footer was redesigned in the Cyberpunk style; see
   docs/HANDOFF-2026-12-29-WEB-CYBERPUNK-FOOTER.md); /about LIVE (the Exodus
   AGPL credit moved there); featured socials; the REAL 3-mode theme
   (light|dark|system prefs + labels ×7 on the footer toggle); the
@@ -1837,13 +1854,13 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   verified silent, no run started). Full record:
   docs/HANDOFF-2026-12-29-LATE-CONTINUATION.md.
 
-- **THE CYBERPUNK 2077 WEB FOOTER + BRAND WAVE (2026-12-29, all
+- **THE CYBERPUNK WEB FOOTER + BRAND WAVE (2026-12-29, all
   live):** (1) THE WATERMARK FIX (853e328): the footer watermark read
   as a black box in light mode — /icon.svg embeds a 128×128 RGB PNG
   with the baked #0E0F13 tile; .site-footer::after now loads
   /brand-mark.png (the 192×192 RGBA transparent cutout the header
   uses); the favicon keeps its tile. (2) THE FOOTER REDESIGN (5bc3265,
-  owner orders: mobile-harness.com reference + Cyberpunk 2077 +
+  owner orders: mobile-harness.com reference + Cyberpunk +
   "how large the background graphic is and how large the text is"):
   a self-contained dark neon console in BOTH themes (local M3-dark
   token rebind + yellow #fcee0a / cyan #00f0ff / magenta #ff2a6d), the
@@ -1977,7 +1994,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
 - **THE MOBILE CYBERPUNK + SCAN-REPORT FUNNEL WAVE (2026-12-30/31,
   SHIPPED in v26.12.31 — branch `mobile-cyberpunk-funnel` merged to
   master `c658ca5`, release cut `73b30e9`, see the v26.12.31 record
-  above):** (1) the Cyberpunk 2077 console make-over — COMPLETE
+  above):** (1) the Cyberpunk console make-over — COMPLETE
   rollout: the new token system (page tokens OS light/dark + the web
   console ladder fixed dark neon in both themes + neon trio), Orbitron
   bundled, every screen migrated (shared primitives, shell, Scan, Device

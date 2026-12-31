@@ -34,6 +34,7 @@ import {
   Row,
   useM3,
 } from '../shared';
+import { useTheme } from '../theme-context';
 import {
   GuruLedgerRow,
   LedgerClass,
@@ -75,6 +76,7 @@ export function GuruStatementScreen({
 }) {
   const m3 = useM3();
   const scheme = useColorScheme();
+  const theme = useTheme();
   const [rows, setRows] = useState<GuruLedgerRow[] | null>(null);
   const [balance, setBalance] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -119,21 +121,25 @@ export function GuruStatementScreen({
       {/* flat base + pattern (NO body gradient — owner order); the same
           modal chrome as the Account modal: the console header band + the
           neon bottom hairline. */}
-      <Image
-        source={scheme === 'dark' ? patternDark : patternLight}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-        resizeMode="repeat"
-      />
+      {theme.meta.pattern ? (
+        <Image
+          source={scheme === 'dark' ? patternDark : patternLight}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          resizeMode="repeat"
+        />
+      ) : null}
       <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
         <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('statement_title')}</Text>
         <TouchableOpacity className="px-3 py-2" onPress={onClose} accessibilityLabel={t('statement_a11y_close')}>
           <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('account_done')}</Text>
         </TouchableOpacity>
-        <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
-          <View className="flex-1 bg-cyberYellow" />
-          <View className="flex-1 bg-cyberCyan" />
-          <View className="flex-1 bg-primary" />
-        </View>
+        {theme.meta.decor ? (
+          <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+            <View className="flex-1 bg-cyberYellow" />
+            <View className="flex-1 bg-cyberCyan" />
+            <View className="flex-1 bg-primary" />
+          </View>
+        ) : null}
       </View>
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
         {/* the balance block — the /account GURU panel's own rows, verbatim */}

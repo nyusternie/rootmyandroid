@@ -995,4 +995,16 @@ export const zh: typeof en = {
   pay_sheet_cancelled_title: '升级已取消',
   pay_sheet_cancelled_msg: '升级已取消，未产生任何扣款。',
   concierge_upgrade_chip: '升级到 Rootz',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: '外观',
+  theme_row_label: '主题',
+  theme_screen_title: '主题',
+  theme_screen_intro: '选择 Root My Android 的外观。',
+  theme_active_badge: '使用中',
+  theme_coming_soon: '即将推出',
+  theme_a11y_select: '选择 {name} 主题',
+  theme_desc_cyberpunk: '暗色霓虹控制台——默认外观。',
+  theme_desc_classic: '经典 Material You 外观——绿色、简洁、明暗双主题。',
+  theme_desc_rose: '灵感来自花卉与玫瑰金。',
 };

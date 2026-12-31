@@ -9,4 +9,4 @@ Added:
 - Upgrade to Rootz chip in the Concierge
 
 Improved:
-- Cyberpunk 2077 console look on every screen
+- Cyberpunk console look on every screen

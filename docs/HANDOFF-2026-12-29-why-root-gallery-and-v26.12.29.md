@@ -230,12 +230,12 @@ non-root tiers, model family names never in public copy.
   (clamp(1.3rem,2vw,1.75rem)) and the CONCIERGE rail wordmark.
 - **The header console**: `.site-header` re-binds the M3 dark token ladder
   locally (the footer's console recipe, both themes) + the `--cyber-*`
-  trio; `.site-header > .container` gets the 2077 neon bottom hairline
+  trio; `.site-header > .container` gets the neon bottom hairline
   (yellow → cyan → green), scanlines, corner glows and a translucent deep
   console background.
 - **Nav buttons**: `.site-header .nav > label.btn` / `a.btn` = HUD chips
   (mono uppercase, clipped corners, cyan hairline border, dim → ink hover);
-  `a.btn-primary` = the angular yellow 2077 CTA (clipped corners, dark
+  `a.btn-primary` = the angular yellow Cyberpunk CTA (clipped corners, dark
   ink, yellow drop-shadow glow).
 - **ThemeToggle / LangSwitcher** (shared header + footer components) take
   the same HUD chip look via the new `.theme-toggle` / `.lang-switch` /
@@ -264,7 +264,7 @@ non-root tiers, model family names never in public copy.
   background is untouched). The neon trio is now global in `:root`.
 - **Buttons**: `.btn` = HUD chip (mono uppercase 0.85rem bold, clipped
   top-right corner, cyan hairline border on the dark console, dim → ink
-  hover); `.btn-primary` = the angular yellow 2077 CTA (both clipped
+  hover); `.btn-primary` = the angular yellow Cyberpunk CTA (both clipped
   corners, dark page ink, yellow drop-shadow glow, `font-black`);
   `.btn-sm` = 0.78rem. The support drawer's `.support-panel .btn-primary`
   keeps its dark well (+ `filter: none`).

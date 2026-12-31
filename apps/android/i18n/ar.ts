@@ -1041,4 +1041,16 @@ export const ar: typeof en = {
   pay_sheet_cancelled_title: 'أُلغيت الترقية',
   pay_sheet_cancelled_msg: 'أُلغيت الترقية. لم يُخصم أي مبلغ.',
   concierge_upgrade_chip: 'الترقية إلى Rootz',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: 'المظهر',
+  theme_row_label: 'السمة',
+  theme_screen_title: 'السمة',
+  theme_screen_intro: 'اختر كيف يبدو Root My Android.',
+  theme_active_badge: 'مفعّل',
+  theme_coming_soon: 'قريبًا',
+  theme_a11y_select: 'اختيار سمة {name}',
+  theme_desc_cyberpunk: 'وحدة تحكم نيون داكنة — المظهر الافتراضي.',
+  theme_desc_classic: 'مظهر Material You الكلاسيكي — أخضر ونظيف وفاتح وداكن.',
+  theme_desc_rose: 'مستوحى من الزهور والذهب الوردي.',
 };

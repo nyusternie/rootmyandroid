@@ -1,30 +1,35 @@
 /* apps/android/global.css — NativeWind entry (imported once by App.tsx).
  *
- * THE CYBERPUNK 2077 MAKE-OVER (owner order 2026-12-30: "the NEW web theme
+ * THE CYBERPUNK MAKE-OVER (owner order 2026-12-30: "the NEW web theme
  * is what i want in the mobile app as well ... be sure to AVOID the OLD
- * themes"): the token store mirrors the web's NEW theme verbatim —
- * apps/web/src/styles/global.css:
+ * themes") — now the DEFAULT theme of the THEME SELECTOR (owner order
+ * 2026-12-31: DEFAULT = "Cyberpunk"; switch back to the previous theme
+ * "Classic Droid"; prepared for more themes — the next will be "Rosé").
+ * The static blocks below are the DEFAULT Cyberpunk fallback; the live
+ * switch binds the active theme's variables at the app root through
+ * NativeWind's vars() (themes.ts themeVars + theme-context.tsx
+ * ThemeProvider) — every theme defines the SAME variable set:
  *   • PAGE tokens (--page-*): the web @theme dark scheme (default) and the
  *     html[data-theme='light'] block — the page background + page-level
  *     text follow the OS light/dark setting (prefers-color-scheme).
- *   • CONSOLE tokens (--m3-* + --cyber-*): the web CYBERPUNK 2077 CONSOLE
+ *   • CONSOLE tokens (--m3-* + --cyber-*): the web CYBERPUNK CONSOLE
  *     block (global.css:478-556) — every component surface (panels,
  *     buttons, sheets, header, dock) re-binds the complete M3 dark token
  *     ladder in BOTH themes: page #05070a, raise #0b1217, inset #030506,
  *     line #1e3038, ink #eef6ef, primary #96d5a6, tertiary #00f0ff,
  *     warn #fcee0a, plus the neon trio #fcee0a / #00f0ff / #ff2a6d.
  *
- * The OLD themes are retired here: the #3DDC84-seeded M3 defaults
- * (#2E6A44/#96D5A6/#7B580D/#EEBF6D), the packages/shared `colors` blue
- * accent (#3d9df2), rootzColors (#4c8dff), and the retired amber #D29922.
- * packages/shared/src/theme.ts stays untouched (guardian-angel + ios keep
- * their current tokens — out of scope for this session).
+ * Classic Droid (the previous M3 theme — packages/shared/src/theme.ts
+ * m3Light / m3Dark) is a full theme in themes.ts: the same variable names
+ * rebound to the classic M3 ladder per OS scheme (no pattern, no neon
+ * ornaments, system display face).
  *
  * Hex sources: apps/web/src/styles/global.css (@theme :48-176, the light
  * block :352-419, the console block :478-556, the neon trio :40-45).
- * The JS-side twin lives in apps/android/cyber-theme.ts (useM3()) and the
- * var() → className mapping in apps/android/tailwind.config.js — keep all
- * three in sync (css/cjs/ts cannot import each other). */
+ * The JS-side twins live in apps/android/cyber-theme.ts + themes.ts
+ * (useM3() / useTheme()) and the var() → className mapping in
+ * apps/android/tailwind.config.js — keep all in sync (css/cjs/ts cannot
+ * import each other). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -82,7 +87,7 @@
 }
 
 /* ── CONSOLE tokens (fixed dark neon in BOTH themes) — the web
-      CYBERPUNK 2077 CONSOLE block (global.css:505-556). These are the
+      CYBERPUNK CONSOLE block (global.css:505-556). These are the
       --m3-* names the whole app already speaks, now bound to the console
       ladder; component classes (Panel, buttons, sheets, header, dock)
       resolve through them. ──────────────────────────────────────────── */
@@ -138,8 +143,13 @@
   --console-dim: #b6c7ba;
   --console-faint: #8fa397;
   --console-accent-hover: #a4deb2;
-  /* The Cyberpunk 2077 neon trio (web :root :40-45). */
+  /* The Cyberpunk neon trio (web :root :40-45). */
   --cyber-yellow: #fcee0a;
   --cyber-cyan: #00f0ff;
   --cyber-magenta: #ff2a6d;
+  /* The display faces (themeVars in themes.ts re-binds these per theme:
+     Cyberpunk = Orbitron, Classic Droid = the platform face). */
+  --font-display: Orbitron-Black;
+  --font-display-bold: Orbitron-Bold;
+  --font-mono: mono;
 }

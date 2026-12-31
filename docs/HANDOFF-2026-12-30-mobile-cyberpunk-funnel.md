@@ -27,7 +27,7 @@ repo's `docs/` — the admin-lane file stays the source (read-only sibling).
 
 ## §1 — THE OWNER RULINGS THIS SESSION (all recorded in AGENTS.md)
 
-**Objective 1 — the Cyberpunk 2077 UI make-over (mobile):**
+**Objective 1 — the Cyberpunk UI make-over (mobile):**
 1. **Theme:** BOTH THEMES — dark neon console components in BOTH OS
    themes, page background follows the OS light/dark setting (the web
    rule, apps/web/src/styles/global.css:478-556).
@@ -321,7 +321,7 @@ v-tag release assets published.
 - `app-fdroid-release.apk` 15,252,307 B sha256 `28a6fb735e6328db67b4653bc60baff9ab3770c4641677acd9b19a179e0bac40`
 
 **What the release carries (app delta since v26.12.29):** the Cyberpunk
-2077 console make-over (complete screen rollout), the scan-report upgrade
+console make-over (complete screen rollout), the scan-report upgrade
 funnel (F-Droid + direct APK; Play keeps the plain-text path), the Device
 Readiness Certificate + Manual/Assisted Root cards, the `/why` links
 (About + scan report), the Concierge upgrade chip + native pricing

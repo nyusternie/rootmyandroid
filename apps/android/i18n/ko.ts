@@ -994,4 +994,16 @@ export const ko: typeof en = {
   pay_sheet_cancelled_title: '업그레이드 취소됨',
   pay_sheet_cancelled_msg: '업그레이드가 취소되었습니다. 청구된 금액이 없습니다.',
   concierge_upgrade_chip: 'Rootz로 업그레이드',
+
+  // ── The Theme Selector screen (owner order 2026-12-31) ────────────
+  theme_panel_title: '화면 설정',
+  theme_row_label: '테마',
+  theme_screen_title: '테마',
+  theme_screen_intro: 'Root My Android의 화면 스타일을 선택하세요.',
+  theme_active_badge: '사용 중',
+  theme_coming_soon: '출시 예정',
+  theme_a11y_select: '{name} 테마 선택',
+  theme_desc_cyberpunk: '어두운 네온 콘솔 — 기본 스타일입니다.',
+  theme_desc_classic: '클래식 Material You 스타일 — 그린, 깔끔함, 라이트 및 다크.',
+  theme_desc_rose: '꽃과 로즈 골드에서 영감을 받았습니다.',
 };
