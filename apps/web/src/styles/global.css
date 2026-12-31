@@ -2637,10 +2637,12 @@ html[data-theme='light'] {
   /* ---------- /rewards badges & stars (owner orders 2026-12-31) ----------
      The 14-badge grid: greyed/disabled until unlocked, star pips as UI
      (not art), the objective ladder under each badge, and at MAX the
-     card un-greys to full color + the unlock animation. Placeholder art
-     lives in ONE fixed slot (.badge-art) — the media team's real SVGs
-     swap per badge with zero layout change. Grey = a programmatic
-     filter on the art, never a second asset (media handoff §1). The
+     card un-greys to full color + the unlock animation. The HYBRID
+     badge art loads REMOTELY from media.rootmyandroid.com (one fixed
+     96px slot, .badge-art); any load error swaps once to the locally
+     bundled /img/badge-missing.png (media handoff
+     HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md §4). Grey = a
+     programmatic filter on the art, never a second asset. The
      .badge-grid class contains 'grid', so the GRID LAW auto-reset keeps
      the stacked .panel margin off the cards. */
   .badge-grid {
@@ -2661,31 +2663,7 @@ html[data-theme='light'] {
     @apply animate-badge-unlock motion-reduce:animate-none;
   }
   .badge-art {
-    @apply flex h-14 w-14 shrink-0 items-center justify-center border border-line text-[1.75rem] leading-none;
-    border-radius: 0.2rem;
-    color: var(--cyber-cyan);
-    background-color: color-mix(in srgb, var(--cyber-cyan) 8%, transparent);
-    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
-  }
-  .badge-art-yellow {
-    color: var(--cyber-yellow);
-    border-color: color-mix(in srgb, var(--cyber-yellow) 45%, transparent);
-    background-color: color-mix(in srgb, var(--cyber-yellow) 8%, transparent);
-  }
-  .badge-art-cyan {
-    color: var(--cyber-cyan);
-    border-color: color-mix(in srgb, var(--cyber-cyan) 45%, transparent);
-    background-color: color-mix(in srgb, var(--cyber-cyan) 8%, transparent);
-  }
-  .badge-art-magenta {
-    color: var(--cyber-magenta);
-    border-color: color-mix(in srgb, var(--cyber-magenta) 45%, transparent);
-    background-color: color-mix(in srgb, var(--cyber-magenta) 8%, transparent);
-  }
-  .badge-art-green {
-    color: var(--color-primary);
-    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-    background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    @apply block h-24 w-24 shrink-0;
   }
   .badge-name {
     @apply m-0 text-[1.05rem] font-black uppercase leading-tight text-ink;
@@ -2709,7 +2687,7 @@ html[data-theme='light'] {
     @apply m-0 flex list-none flex-col gap-[0.3rem] p-0;
   }
   .badge-step {
-    @apply text-[0.86rem] leading-snug;
+    @apply pl-3 text-[0.86rem] leading-snug;
   }
   .badge-step-done {
     color: var(--color-body);

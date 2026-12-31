@@ -15,11 +15,12 @@
  * /v1/badges/follow/verify { account_number, handle } — server-side and
  * feature-flagged (503 = the honest "coming soon" note).
  *
- * Placeholder art: tinted icon-class glyphs in a fixed slot (badges.ts
- * badgeArt) — the media team's real SVGs swap in per badge with zero
- * layout change. Beacons ride the consent-gated telemetry (onBeacon):
- * badge_view on open, follow_verify_attempt on Verify, follow_verify_pass
- * on success.
+ * Badge art: the HYBRID badge PNGs load REMOTELY from
+ * media.rootmyandroid.com (badges.ts badgeArtUrl, one fixed 96px slot);
+ * any load error swaps once to the locally bundled badge-missing.png
+ * (media handoff HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md). Beacons
+ * ride the consent-gated telemetry (onBeacon): badge_view on open,
+ * follow_verify_attempt on Verify, follow_verify_pass on success.
  *
  * @format
  */
@@ -48,7 +49,7 @@ import {
   useM3,
 } from '../shared';
 import {
-  badgeArt,
+  badgeArtUrl,
   mergeBadges,
   mergeCelebrated,
   newlyUnlocked,
@@ -65,6 +66,7 @@ import {
 import { t } from '../i18n';
 import patternDark from '../assets/pattern-dark.png';
 import patternLight from '../assets/pattern-light.png';
+import badgeMissing from '../assets/badge-missing.png';
 
 /** The persisted celebration list (badge ids whose "+1 GURU" moment
  *  already fired on this device — AuditModule prefs, UI state only). */
@@ -93,17 +95,22 @@ function milestoneLabel(key: string): string {
 
 const styles = StyleSheet.create({
   /** The greyed art state (the programmatic twin of the web's grayscale
-   *  filter — media handoff §1: one asset, the grey is UI). */
-  lockedArt: { opacity: 0.45 },
+   *  filter — media handoff §4: one asset, the grey is UI). RN 0.88
+   *  supports the filter style on Image (ImageStyle extends ViewStyle). */
+  lockedArt: { filter: 'grayscale(1) opacity(0.45)' },
+  /** The fixed 96×96 badge art slot (media handoff §4: the owner
+   *  rejected the old 49 dp slot; the hybrid PNG is self-contained). */
+  badgeArt: { width: 96, height: 96 },
   dim: { opacity: 0.5 },
   fullscreen: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   scroll: { paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 },
   toast: { position: 'absolute', left: 16, right: 16, bottom: 24 },
 });
 
-/** One badge card: the fixed art slot, the name + star pips (UI, not
- *  art), the objective ladder from the catalog (done / next / todo),
- *  and the Follow gate block when the Follow badge is locked. */
+/** One badge card: the fixed 96px art slot (the remote HYBRID badge
+ *  PNG, missing-badge fallback on any load error), the name + star pips
+ *  (UI, not art), the objective ladder from the catalog (done / next /
+ *  todo), and the Follow gate block when the Follow badge is locked. */
 function BadgeCard({
   badge,
   unlocked,
@@ -119,38 +126,42 @@ function BadgeCard({
   pulse: Animated.Value;
   followSlot?: React.ReactNode;
 }) {
-  const art = badgeArt(badge.id);
+  const [artFailed, setArtFailed] = useState(false);
+  useEffect(() => {
+    setArtFailed(false);
+  }, [badge.id]);
   const wide = badge.id === 'follow' && !unlocked;
   return (
     <Animated.View
       className={`mb-3 border p-3 ${wide ? 'w-full' : 'w-[48%]'} ${unlocked ? 'border-cyberYellow bg-surfaceContainerLow' : 'border-consoleLine bg-surfaceContainerLow'}`}
       style={pop ? { transform: [{ scale: pulse }] } : null}
     >
-      <View className="flex-row items-start gap-2">
-        <View className="h-14 w-14 items-center justify-center border border-consoleLine bg-consoleInset">
-          <Text className={`text-[26px] ${art.tintClass}`} style={unlocked ? null : styles.lockedArt}>
-            {art.glyph}
-          </Text>
-        </View>
-        <View className="flex-1">
-          <Text className="font-display text-titleSmall uppercase text-consoleInk">{badge.name}</Text>
-          <View className="mt-1 flex-row">
-            {Array.from({ length: badge.maxStars }, (_, i) => (
-              <Text
-                key={i}
-                className={`font-mono text-[14px] ${i < stars ? 'text-cyberYellow' : 'text-consoleFaint'}`}
-                accessibilityLabel={t('badges_stars_label', { n: stars, max: badge.maxStars })}
-              >
-                {i < stars ? '★' : '☆'}
-              </Text>
-            ))}
-          </View>
-          {unlocked ? (
-            <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
-              {t('badges_unlocked')}
+      <View className="items-center">
+        <Image
+          source={artFailed ? badgeMissing : { uri: badgeArtUrl(badge.id) }}
+          onError={() => setArtFailed(true)}
+          style={[styles.badgeArt, unlocked ? null : styles.lockedArt]}
+          accessibilityLabel={badge.name}
+        />
+      </View>
+      <View className="mt-2">
+        <Text className="font-display text-titleSmall uppercase text-consoleInk">{badge.name}</Text>
+        <View className="mt-1 flex-row">
+          {Array.from({ length: badge.maxStars }, (_, i) => (
+            <Text
+              key={i}
+              className={`font-mono text-[14px] ${i < stars ? 'text-cyberYellow' : 'text-consoleFaint'}`}
+              accessibilityLabel={t('badges_stars_label', { n: stars, max: badge.maxStars })}
+            >
+              {i < stars ? '★' : '☆'}
             </Text>
-          ) : null}
+          ))}
         </View>
+        {unlocked ? (
+          <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
+            {t('badges_unlocked')}
+          </Text>
+        ) : null}
       </View>
       <View className="mt-2">
         {badge.ladder.map((step, i) => {
@@ -163,7 +174,7 @@ function BadgeCard({
                 ? 'font-semibold text-cyberYellow'
                 : 'text-consoleDim';
           return (
-            <Text key={i} className={`text-bodySmall ${tone}`}>
+            <Text key={i} className={`pl-3 text-bodySmall ${tone}`}>
               {mark} {step}
             </Text>
           );
@@ -522,20 +533,20 @@ export function RewardsScreen({
                     const label = milestoneLabel(m.key);
                     if (m.at === null) {
                       return (
-                        <Text key={j} className="mt-1 text-bodySmall text-consoleDim">
+                        <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleDim">
                           {label} — —
                         </Text>
                       );
                     }
                     if (m.creditedMicro === null) {
                       return (
-                        <Text key={j} className="mt-1 text-bodySmall text-consoleDim">
+                        <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleDim">
                           ✓ {label} — {t('rewards_history_credit_pending')} ({m.at})
                         </Text>
                       );
                     }
                     return (
-                      <Text key={j} className="mt-1 text-bodySmall text-consoleBody">
+                      <Text key={j} className="mt-1 pl-3 text-bodySmall text-consoleBody">
                         ✓ {label} — {formatGuruBalance(m.creditedMicro)} GURU ({m.at})
                       </Text>
                     );
@@ -552,9 +563,9 @@ export function RewardsScreen({
           )}
         </Panel>
         <Panel title={t('rewards_how_title')}>
-          <Text className="text-bodySmall text-consoleDim">• {t('rewards_how_1')}</Text>
-          <Text className="mt-1 text-bodySmall text-consoleDim">• {t('rewards_how_2')}</Text>
-          <Text className="mt-1 text-bodySmall text-consoleDim">• {t('rewards_how_3')}</Text>
+          <Text className="pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_1')}</Text>
+          <Text className="mt-1 pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_2')}</Text>
+          <Text className="mt-1 pl-3 text-bodySmall text-consoleDim">• {t('rewards_how_3')}</Text>
         </Panel>
       </ScrollView>
       {toast !== null ? (

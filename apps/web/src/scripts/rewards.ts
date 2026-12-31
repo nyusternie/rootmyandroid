@@ -18,7 +18,8 @@
 // shows the honest "coming soon" note, never a faked state).
 import { getAccount, getBadges, getReferralHistory, verifyFollowBadge } from '../lib/api.js'
 import {
-  badgeArt,
+  BADGE_FALLBACK_SRC,
+  badgeArtUrl,
   mergeBadges,
   newlyUnlocked,
   parseBadges,
@@ -210,7 +211,7 @@ async function loadHistory(accountNumber: string): Promise<void> {
             return `<li class="small">✓ ${esc(label)} — ${esc(credited)} (${esc(at)})</li>`
           })
           .join('')
-        return `<div class="cyber-box mt-3 p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0">${chips || '<li class="small">—</li>'}</ul></div>`
+        return `<div class="cyber-box mt-3 p-[0.75rem]"><p class="small mb-1"><code>${esc(masked)}</code> · ${esc(msg('bound-label', 'linked'))} ${esc(boundAt)}</p><ul class="list mb-0 pl-5">${chips || '<li class="small">—</li>'}</ul></div>`
       })
       .join('')
     historyBody.innerHTML = items
@@ -225,13 +226,13 @@ function fmt(template: string, params: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? params[k] : m))
 }
 
-// One badge card: the fixed art slot (placeholder glyph + tint — the
-// media team's real SVG swaps into the same slot), the name + star pips
-// (UI, not art), and the objective ladder from the catalog with the
+// One badge card: the fixed art slot (the HYBRID badge PNG loaded
+// remotely from media.rootmyandroid.com; any load error swaps once to the
+// locally bundled missing-badge graphic — no retry loop), the name + star
+// pips (UI, not art), and the objective ladder from the catalog with the
 // NEXT objective highlighted. Locked cards are greyed (programmatic
 // filter); at MAX the card un-greys + the unlock animation + the toast.
 function badgeCardHtml(b: BadgeView, pop: boolean): string {
-  const art = badgeArt(b.id)
   const unlocked = b.unlocked || (b.id === 'follow' && followVerified)
   const stars = unlocked && b.id === 'follow' && followVerified ? b.maxStars : b.stars
   const pips = Array.from({ length: b.maxStars }, (_, i) =>
@@ -256,7 +257,7 @@ function badgeCardHtml(b: BadgeView, pop: boolean): string {
     : ''
   return `<article class="panel badge-card ${unlocked ? 'badge-card-unlocked' : 'badge-card-locked'}${pop ? ' badge-card-pop' : ''}" data-badge-id="${esc(b.id)}">
     <div class="flex items-start gap-3">
-      <div class="badge-art badge-art-${art.tint}" aria-hidden="true">${art.glyph}</div>
+      <img class="badge-art" src="${esc(badgeArtUrl(b.id))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${BADGE_FALLBACK_SRC}'" />
       <div class="min-w-0">
         <h3 class="badge-name">${esc(b.name)}</h3>
         <div class="badge-pips" role="img" aria-label="${esc(starsLabel)}">${pips}</div>

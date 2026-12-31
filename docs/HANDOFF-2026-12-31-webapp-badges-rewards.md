@@ -134,3 +134,32 @@ handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
 - The client-lane fact rails named by the api lane (guide reads, flow
   progress, kernel facts) unlock their badge rungs as one-line wire-ups
   — the api lane's reply doc.
+
+## §4 — The 2026-12-31 UI review + the HYBRID badge art (remote)
+
+**Owner UI review (this commit):** `orderBadges` now pins The Rooted to
+the 2nd spot (index 1) and The Follow to the 2nd row (index 2 — under
+The Scanner and The Rooted) on BOTH surfaces (`apps/web/src/lib/badges.ts`
++ `apps/android/badges.ts`, tests updated); ALL list items indented
+(`.badge-step` pl-3, the Android ladder rows, the referral-history rows,
+the How-It-Works bullets, the web referral list).
+
+**The media team's HYBRID badge art** (media handoff
+`docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md`, media repo
+`8edf2c4`): the badge PNGs load REMOTELY from
+`https://media.rootmyandroid.com/img/badges/<id>.png` in one fixed
+96×96 slot (the old 49 dp mobile / 56 px web slot, the boxed frame and
+the tint classes are gone — the hybrid PNG is a self-contained dark-tile
+squircle). Any load error swaps ONCE to the locally bundled
+`badge-missing.png` (web `/img/badge-missing.png`, android
+`assets/badge-missing.png`, md5 `31d1caa04eb5f370bb00553735a3ffdf` — no
+retry loop, fixed slot = zero layout shift). Mobile locked state = the
+RN 0.88 `filter` style `grayscale(1) opacity(0.45)` on the Image
+(ImageStyle extends ViewStyle); web keeps the CSS filter. The
+placeholder glyph/tint map is retired (`badgeArt` → `badgeArtUrl` +
+`BADGE_MEDIA_BASE` / `BADGE_FALLBACK_SRC`). Only `rooted` + `scanner`
+exist remotely today; the other 12 return the media host's SPA fallback
+(content-length 2626) → the img decode fails → the missing graphic shows
+until each badge's art lands (zero code change when it does). The
+Android card layout: the 96×96 art centered on top, name + star pips +
+ladder below (web keeps the 96 px art side-by-side with the name/pips).

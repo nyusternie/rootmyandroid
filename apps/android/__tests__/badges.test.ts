@@ -3,14 +3,15 @@
  * (owner orders 2026-12-31, web+app handoff
  * docs/HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md): the
  * GET /v1/badges/{n} wire parser, the catalog+progress merge, the next
- * objective, the once-per-device celebration list, the placeholder art
- * map, and the i18n keys the Rewards screen speaks.
+ * objective, the once-per-device celebration list, the remote badge art
+ * URL pattern, and the i18n keys the Rewards screen speaks.
  *
  * @format
  */
 
 import {
-  badgeArt,
+  BADGE_MEDIA_BASE,
+  badgeArtUrl,
   mergeBadges,
   mergeCelebrated,
   newlyUnlocked,
@@ -124,7 +125,7 @@ describe('mergeBadges + nextObjective', () => {
   });
 });
 
-describe('orderBadges (The Follow pinned into the TOP5 — owner order 2026-12-31)', () => {
+describe('orderBadges (The Rooted 2nd + The Follow 2nd row — owner orders 2026-12-31)', () => {
   const ids = [
     'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
     'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
@@ -135,18 +136,30 @@ describe('orderBadges (The Follow pinned into the TOP5 — owner order 2026-12-3
     progress: [],
   });
 
-  it('moves The Follow to the 5th slot when the catalog carries it later', () => {
-    expect(views.findIndex((b) => b.id === 'follow')).toBe(4);
+  it('pins The Rooted to the 2nd spot and The Follow to index 2 (the 2nd row)', () => {
+    expect(views.findIndex((b) => b.id === 'rooted')).toBe(1);
+    expect(views.findIndex((b) => b.id === 'follow')).toBe(2);
     expect(views.map((b) => b.id)).toEqual([
-      'scanner', 'first_steps', 'rooted', 'scholar', 'follow', 'guru_student',
+      'scanner', 'rooted', 'follow', 'first_steps', 'scholar', 'guru_student',
       'hands_free', 'backup_believer', 'bridge', 'evangelist', 'collector',
       'path_finder', 'patron', 'under_hood',
     ]);
   });
 
-  it('is a no-op when The Follow is absent', () => {
+  it('still pins The Rooted to the 2nd spot when The Follow is absent', () => {
     const noFollow = views.filter((b) => b.id !== 'follow');
-    expect(orderBadges(noFollow).map((b) => b.id)).toEqual(noFollow.map((b) => b.id));
+    expect(orderBadges(noFollow).map((b) => b.id)).toEqual([
+      'scanner', 'rooted', 'first_steps', 'scholar', 'guru_student', 'hands_free',
+      'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
+      'patron', 'under_hood',
+    ]);
+  });
+
+  it('is a no-op when both are already in place or absent', () => {
+    const already = views.slice();
+    expect(orderBadges(already).map((b) => b.id)).toEqual(already.map((b) => b.id));
+    const none = views.filter((b) => b.id !== 'rooted' && b.id !== 'follow');
+    expect(orderBadges(none).map((b) => b.id)).toEqual(none.map((b) => b.id));
   });
 });
 
@@ -183,22 +196,17 @@ describe('newlyUnlocked + the celebration list', () => {
   });
 });
 
-describe('badgeArt (placeholder graphics keyed by badge id)', () => {
-  it('maps all 14 catalog ids to a placeholder glyph + tint class', () => {
+describe('badgeArtUrl (the remote HYBRID art URL pattern)', () => {
+  it('maps all 14 catalog ids to the media-host badge PNG URL', () => {
     const ids = [
       'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
       'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
       'patron', 'under_hood', 'follow',
     ];
     for (const id of ids) {
-      const art = badgeArt(id);
-      expect(art.glyph).not.toBe('');
-      expect(art.tintClass).toMatch(/^text-/);
+      expect(badgeArtUrl(id)).toBe(`${BADGE_MEDIA_BASE}/${id}.png`);
     }
-  });
-
-  it('an unknown id falls back to the neutral star glyph', () => {
-    expect(badgeArt('future_badge')).toEqual({ glyph: '★', tintClass: 'text-cyberCyan' });
+    expect(BADGE_MEDIA_BASE).toBe('https://media.rootmyandroid.com/img/badges');
   });
 });
 

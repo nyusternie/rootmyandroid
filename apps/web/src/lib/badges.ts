@@ -124,16 +124,22 @@ export function mergeBadges(wire: BadgeWire): BadgeView[] {
   )
 }
 
-/** The grid order: the catalog order with The Follow pinned into the
- *  TOP5 badges (owner order 2026-12-31 — the gated Follow card lives at
- *  index 4; when the wire already carries it in the top five the
- *  catalog order stands). */
+/** The grid order: the catalog order with The Rooted pinned to the 2nd
+ *  spot (index 1) and The Follow pinned to the 2nd row (index 2 —
+ *  under The Scanner and The Rooted; owner orders 2026-12-31). Already
+ *  in place or absent = no-op. */
 export function orderBadges(views: BadgeView[]): BadgeView[] {
-  const idx = views.findIndex((b) => b.id === 'follow')
-  if (idx < 5) return views
   const out = [...views]
-  const [follow] = out.splice(idx, 1)
-  out.splice(4, 0, follow)
+  const rootedIdx = out.findIndex((b) => b.id === 'rooted')
+  if (rootedIdx > 1) {
+    const [rooted] = out.splice(rootedIdx, 1)
+    out.splice(1, 0, rooted)
+  }
+  const followIdx = out.findIndex((b) => b.id === 'follow')
+  if (followIdx > 2) {
+    const [follow] = out.splice(followIdx, 1)
+    out.splice(2, 0, follow)
+  }
   return out
 }
 
@@ -153,34 +159,16 @@ export function newlyUnlocked(badges: BadgeView[], celebrated: string[]): BadgeV
   return badges.filter((b) => b.unlocked && !seen.has(b.id))
 }
 
-export type BadgeTint = 'cyan' | 'yellow' | 'magenta' | 'green'
+// THE BADGE ART (owner orders 2026-12-31: HYBRID art loaded REMOTELY
+// from media.rootmyandroid.com; missing-badge fallback on any load
+// error — media handoff HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md).
+// One asset per badge at the stable URL pattern; the greyed state is
+// programmatic (CSS filter), never a second asset. The fallback is the
+// LOCALLY bundled /img/badge-missing.png (a remote fallback would fail
+// during the same connection issue that failed the badge fetch).
+export const BADGE_MEDIA_BASE = 'https://media.rootmyandroid.com/img/badges'
+export const BADGE_FALLBACK_SRC = '/img/badge-missing.png'
 
-export interface BadgeArt {
-  glyph: string
-  tint: BadgeTint
-}
-
-// PLACEHOLDER ART (owner ruling 2026-12-31: all 14 badges ship with
-// placeholder graphics first; the media team's real SVGs land per badge
-// in the same fixed slot — zero layout change). Keyed by the catalog's
-// badge id; an unknown id falls back to the neutral star glyph.
-const BADGE_ART: Record<string, BadgeArt> = {
-  scanner: { glyph: '🛡', tint: 'cyan' },
-  first_steps: { glyph: '🌱', tint: 'green' },
-  rooted: { glyph: '🏆', tint: 'yellow' },
-  scholar: { glyph: '📖', tint: 'cyan' },
-  guru_student: { glyph: '🤖', tint: 'magenta' },
-  hands_free: { glyph: '⚡', tint: 'yellow' },
-  backup_believer: { glyph: '☁️', tint: 'cyan' },
-  bridge: { glyph: '🔗', tint: 'green' },
-  evangelist: { glyph: '🌟', tint: 'yellow' },
-  collector: { glyph: '📱', tint: 'cyan' },
-  path_finder: { glyph: '🧭', tint: 'magenta' },
-  patron: { glyph: '💎', tint: 'yellow' },
-  under_hood: { glyph: '🦾', tint: 'cyan' },
-  follow: { glyph: '📣', tint: 'magenta' },
-}
-
-export function badgeArt(id: string): BadgeArt {
-  return BADGE_ART[id] ?? { glyph: '★', tint: 'cyan' }
+export function badgeArtUrl(id: string): string {
+  return `${BADGE_MEDIA_BASE}/${encodeURIComponent(id)}.png`
 }
