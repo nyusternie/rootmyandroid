@@ -480,12 +480,13 @@ hazel}.webp.
 - /rewards: referral page live (GET /v1/referrals/{n}: masked rows only —
   the number IS the credential; µGURU strings; unknown milestone keys
   render verbatim; three-state null semantics) + THE BADGE & STARS GRID
-  (2026-12-31, branch `badges-rewards` @ `b489661`, NOT merged): 14 badge
+  (2026-12-31, branch `badges-rewards` @ `ef6f9f0`, NOT merged): 14 badge
   cards rendered from POST /v1/badges (the catalog owns names/rungs/
   max_stars; progress is server-derived — never client-attested; non-200
   → the honest pending line, never mock progress); the cards carry ONLY
   the stars (centered ABOVE the art) + the art — every detail lives in
-  the badge's bottom sheet (a11y-dialog `#badge-sheet`: name, stars +
+  the badge's bottom sheet (a11y-dialog `#badge-sheet`: the FULL-COLOR
+  badge art top-right, name, stars +
   label, unlocked note, the objective ladder with the next objective
   highlighted, and any badge-specific UI — the Follow gate: lock note +
   share-referral action + handle-paste Verify → honest per-step
@@ -734,7 +735,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
 - **THE REWARDS SCREEN (owner orders 2026-12-31, branch `badges-rewards`
-  @ `b489661`, NOT merged):** the full-screen modal reached from the
+  @ `ef6f9f0`, NOT merged):** the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
   signed-in account) — the web /rewards page's twin on the SAME SCREEN:
   the Invite panel (code + rewards earned off GET /v1/accounts/{n} +
@@ -746,7 +747,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
   Animated pop + the "+1 GURU" toast once per badge per device via the
   AuditModule pref `badges_celebrated`), tapping a badge opens the
   `BadgeSheet` bottom sheet (M3 modal sheet, same chrome as ConfirmSheet
-  / HelpSheet: name, stars + label, unlocked note, the catalog ladder
+  / HelpSheet: the FULL-COLOR 96px badge art top-right — never the locked
+  grey filter — name, stars + label, unlocked note, the catalog ladder
   with the next objective, and the `extra` slot for badge-specific UI —
   the Follow gate: Share.share + handle TextInput + Verify → honest
   outcomes; 503 = coming soon), the per-friend referral history (GET
@@ -2082,7 +2084,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
 - **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
-  `badges-rewards` @ `b489661`, NOT merged; review-branch flow, no CI
+  `badges-rewards` @ `ef6f9f0`, NOT merged; review-branch flow, no CI
   burned):** the admin lane's badge program's client half, built against
   the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
   name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
@@ -2142,7 +2144,18 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   today) + web a11y-dialog `#badge-sheet` (same content, re-renders on
   refetch/verify; CSS `#badge-sheet[aria-hidden='true'] { display:none }`
   in the unlayered block — the same cascade law as #rma-modal); new i18n
-  key `badges_sheet_close` / `badgeSheetClose` ('Close' ×7). The Follow
+  key `badges_sheet_close` / `badgeSheetClose` ('Close' ×7). Then the
+  owner order (ef6f9f0): the sheet shows the FULL-COLOR badge art
+  top-right (never the locked grey filter) — Android BadgeSheet adds
+  the 96px remote Image (badgeArtUrl + bundled badge-missing fallback)
+  in a flex-row header with the name/stars left; web badgeSheetHtml
+  wraps the title/stars/unlocked note in a flex row with the .badge-art
+  img at the right; tests assert the sheet art URL + layout; VM gate
+  check 0 / build 1071 / 40 files 496 tests; build_only 53027548165
+  green; Pixel 5 sha256 61e5927c…: The Rooted sheet art at
+  [768,1556][1032,1820] matches rooted.png full-color (MAD 4.91 vs
+  locked simulation 32.12), The Follow sheet matches follow v2 (MAD
+  5.17 vs v1 48.6). The Follow
   badge art is LIVE (media repo eff4439, deploy d0f5833a —
   https://media.rootmyandroid.com/img/badges/follow.png; v2 border-fix
   re-bake 2026-12-31: 367,746 B, md5 999a53bff134464ca556562af3ce7565,
@@ -2226,10 +2239,11 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   record: docs/HANDOFF-2026-12-31-web-kernels-ui.md. The next experimental
   kernel = one kernels.ts row + its deployed banner, zero layout edits.
 - **Standing queue:** the badges-rewards branch review (owner verdict on
-  `badges-rewards` @ `b489661` — the Web + app badge & stars rewards
+  `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards
   grid: the web /rewards grid + the Android Rewards screen made the same
   screen as web /rewards; slim cards (stars above art) + the badge
-  bottom sheet; the Follow v2 + first_steps.png art live, 10 badges
+  bottom sheet (full-color badge art top-right); the Follow v2 +
+  first_steps.png art live, 10 badges
   remain; already live-verified on the Pixel 5 (cache cleared via
   Settings → Clear cache; follow v2 + first_steps pixel-matched);
   then the release-gated merge + next cut); the v26.12.31 F-Droid bot append
