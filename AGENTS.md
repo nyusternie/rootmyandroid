@@ -2066,7 +2066,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
 - **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
-  `badges-rewards` @ `f696ea7`, NOT merged; review-branch flow, no CI
+  `badges-rewards` @ `09e72a9`, NOT merged; review-branch flow, no CI
   burned):** the admin lane's badge program's client half, built against
   the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
   name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
@@ -2081,11 +2081,16 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   App.tsx wiring (rewardsOpen, the Account-modal row, the modal). THE
   OWNER FOLLOW-UPS: the mobile Rewards screen made the SAME SCREEN as
   web /rewards (invite summary + per-friend history + how-it-works);
-  then the UI review (f696ea7): orderBadges pins The Rooted to the 2nd
-  spot (index 1) and The Follow to the 2nd row (index 2 — under The
-  Scanner and The Rooted) on BOTH surfaces, ALL list items indented
-  (.badge-step pl-3, android ladder + referral rows + how-it-works,
-  web referral list + how-it-works ul list-disc pl-5); then the media
+  then the UI review (f696ea7 + 09e72a9): orderBadges pins The Rooted to
+  the 2nd spot (index 1) and The Follow to the 2nd row (index 2 — under
+  The Scanner and The Rooted) on BOTH surfaces; ALL list items use a
+  HANGING indent — the mark/bullet sits at the left margin and a WRAPPED
+  2nd line aligns under the text (never the whole list shifted; owner
+  correction 09e72a9): android rows = fixed w-4 mark column + flex-1
+  text (ladder, referral history, How It Works); web .badge-step =
+  padding-left 1.1em + text-indent -1.1em, How It Works + referral lists
+  = list-none pl-0 + li relative pl-[1.1em] before:absolute before:left-0
+  before:content-['•'] (How It Works) / ['✓'] (referral rows); then the media
   team's HYBRID badge art (media handoff
   docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md, media repo
   8edf2c4): the PNGs load REMOTELY from
@@ -2105,10 +2110,12 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   tests, build Complete (apecsdev VM); android jest 12 suites / 272
   tests on the branch worktree, gate-10 161/0, tsc clean except
   usb-host.ts:264, eslint 0 errors; build_only 52976022208 + 52978654882
-  + 53011095320 (f696ea7) green; installed + verified LIVE on the Pixel
-  5 (f696ea7, sha256 72a49dc0…): order Scanner → Rooted → Follow, 96 dp
-  art slot, remote loads with the one-attempt missing fallback (logcat),
-  greyscale filter pixel-sampled. Open: the Follow X wiring stays
+  + 53011095320 (f696ea7) + 53015013838 (09e72a9) green; installed +
+  verified LIVE on the Pixel 5 (09e72a9, sha256 be8273dd…): order
+  Scanner → Rooted → Follow, 96 dp art slot, remote loads with the
+  one-attempt missing fallback (logcat), greyscale filter pixel-sampled,
+  hanging-indent bounds verified (How It Works bullet at x=74, text +
+  wrapped line at x=112). Open: the Follow X wiring stays
   feature-flagged off (the cost probe); the branch awaits the owner
   review → merge → release cut. Full record:
   docs/HANDOFF-2026-12-31-webapp-badges-rewards.md (branch copy carries
