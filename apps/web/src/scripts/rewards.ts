@@ -264,9 +264,11 @@ function badgeCardHtml(b: BadgeView, pop: boolean): string {
 }
 
 // The badge detail bottom sheet (owner order 2026-12-31): the full UI/UX
-// per badge — name, stars + label, the unlocked note, the objective
-// ladder from the catalog (done / next / todo), and any badge-specific
-// requirement block (the Follow badge's verification form today).
+// per badge — the FULL-COLOR badge art top-right (never the locked grey
+// filter in the sheet), name, stars + label, the unlocked note, the
+// objective ladder from the catalog (done / next / todo), and any
+// badge-specific requirement block (the Follow badge's verification form
+// today).
 function badgeSheetHtml(b: BadgeView): string {
   const unlocked = b.unlocked || (b.id === 'follow' && followVerified)
   const stars = unlocked && b.id === 'follow' && followVerified ? b.maxStars : b.stars
@@ -282,11 +284,17 @@ function badgeSheetHtml(b: BadgeView): string {
     ? `<p class="badge-unlocked-note">${esc(msg('badge-unlocked', 'Unlocked'))}</p>`
     : ''
   const extra = b.id === 'follow' && !unlocked ? followHtml() : ''
-  return `<h2 id="badge-sheet-title" class="badge-name">${esc(b.name)}</h2>
-    <div class="badge-pips mt-2" role="img" aria-label="${esc(starsLabel)}">${pipsHtml(stars, b.maxStars)}</div>
-    ${unlockedNote}
-    <ul class="badge-ladder mt-3">${ladder}</ul>
-    ${extra}`
+  const art = `<img class="badge-art" src="${esc(badgeArtUrl(b.id))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${BADGE_FALLBACK_SRC}'" />`
+  return `<div class="flex items-start justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <h2 id="badge-sheet-title" class="badge-name">${esc(b.name)}</h2>
+      <div class="badge-pips mt-2" role="img" aria-label="${esc(starsLabel)}">${pipsHtml(stars, b.maxStars)}</div>
+      ${unlockedNote}
+    </div>
+    ${art}
+  </div>
+  <ul class="badge-ladder mt-3">${ladder}</ul>
+  ${extra}`
 }
 
 // The badge sheet's dialog (a11y-dialog — the site's dialog engine, same

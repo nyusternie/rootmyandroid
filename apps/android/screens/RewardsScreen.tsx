@@ -174,10 +174,12 @@ function BadgeCard({
 
 /** The badge detail bottom sheet (owner order 2026-12-31): the M3 modal
  *  bottom sheet (same chrome as ConfirmSheet / HelpSheet) carrying the
- *  badge's FULL UI/UX — name, stars + label, the unlocked note, the
- *  objective ladder from the catalog (done / next / todo), and any
- *  badge-specific requirement block (`extra` — the Follow badge's
- *  verification form today; future badges slot their own UI in here). */
+ *  badge's FULL UI/UX — the FULL-COLOR badge art top-right (owner order
+ *  2026-12-31: never the locked grey filter in the sheet), name, stars +
+ *  label, the unlocked note, the objective ladder from the catalog
+ *  (done / next / todo), and any badge-specific requirement block
+ *  (`extra` — the Follow badge's verification form today; future badges
+ *  slot their own UI in here). */
 function BadgeSheet({
   badge,
   unlocked,
@@ -191,6 +193,10 @@ function BadgeSheet({
   onClose: () => void;
   extra?: React.ReactNode;
 }) {
+  const [artFailed, setArtFailed] = useState(false);
+  useEffect(() => {
+    setArtFailed(false);
+  }, [badge.id]);
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/60">
@@ -198,26 +204,36 @@ function BadgeSheet({
         <SafeAreaView className="max-h-[85%] rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
           <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <Text className="font-display text-titleLarge uppercase text-consoleInk">{badge.name}</Text>
-            <View className="mt-2 flex-row items-center">
-              {Array.from({ length: badge.maxStars }, (_, i) => (
-                <Text
-                  key={i}
-                  className={`font-mono text-[16px] ${i < stars ? 'text-cyberYellow' : 'text-consoleFaint'}`}
-                  accessibilityLabel={t('badges_stars_label', { n: stars, max: badge.maxStars })}
-                >
-                  {i < stars ? '★' : '☆'}
-                </Text>
-              ))}
-              <Text className="ml-2 text-bodySmall text-consoleDim">
-                {t('badges_stars_label', { n: stars, max: badge.maxStars })}
-              </Text>
+            <View className="flex-row items-start gap-3">
+              <View className="flex-1">
+                <Text className="font-display text-titleLarge uppercase text-consoleInk">{badge.name}</Text>
+                <View className="mt-2 flex-row items-center">
+                  {Array.from({ length: badge.maxStars }, (_, i) => (
+                    <Text
+                      key={i}
+                      className={`font-mono text-[16px] ${i < stars ? 'text-cyberYellow' : 'text-consoleFaint'}`}
+                      accessibilityLabel={t('badges_stars_label', { n: stars, max: badge.maxStars })}
+                    >
+                      {i < stars ? '★' : '☆'}
+                    </Text>
+                  ))}
+                  <Text className="ml-2 text-bodySmall text-consoleDim">
+                    {t('badges_stars_label', { n: stars, max: badge.maxStars })}
+                  </Text>
+                </View>
+                {unlocked ? (
+                  <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
+                    {t('badges_unlocked')}
+                  </Text>
+                ) : null}
+              </View>
+              <Image
+                source={artFailed ? badgeMissing : { uri: badgeArtUrl(badge.id) }}
+                onError={() => setArtFailed(true)}
+                style={styles.badgeArt}
+                accessibilityLabel={badge.name}
+              />
             </View>
-            {unlocked ? (
-              <Text className="mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow">
-                {t('badges_unlocked')}
-              </Text>
-            ) : null}
             <View className="mt-3">
               {badge.ladder.map((step, i) => {
                 const state = i < stars ? 'done' : i === stars ? 'next' : 'todo';

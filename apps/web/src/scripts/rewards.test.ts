@@ -349,6 +349,15 @@ describe('rewards page', () => {
     expect(sheet).not.toBeNull()
     const sheetBody = win.document.getElementById('badge-sheet-body') as unknown as HTMLElement
     expect(sheetBody.querySelector('.badge-name')!.textContent).toBe('The Scanner')
+    // The full-color badge art rides the sheet's TOP-RIGHT (owner order 2026-12-31).
+    const sheetArt = sheetBody.querySelector('.badge-art') as unknown as HTMLImageElement
+    expect(sheetArt).not.toBeNull()
+    expect(sheetArt.getAttribute('src')).toBe('https://media.rootmyandroid.com/img/badges/scanner.png')
+    expect(sheetBody.querySelector('.badge-card-locked')).toBeNull()
+    const sheetHead = sheetBody.firstElementChild as HTMLElement
+    expect(sheetHead.className).toContain('flex')
+    expect(sheetHead.className).toContain('items-start')
+    expect(sheetHead.lastElementChild).toBe(sheetArt)
     expect(sheetBody.querySelectorAll('.badge-pip').length).toBe(5)
     expect(sheetBody.textContent).toContain('1st scan')
     expect(sheetBody.textContent).toContain('10 scans')
@@ -372,6 +381,9 @@ describe('rewards page', () => {
     expect(followSheet.querySelector('[data-badge-action="share"]')).not.toBeNull()
     expect(followSheet.querySelector('#follow-handle')).not.toBeNull()
     expect(followSheet.querySelector('#follow-verify')).not.toBeNull()
+    expect((followSheet.querySelector('.badge-art') as unknown as HTMLImageElement).getAttribute('src')).toBe(
+      'https://media.rootmyandroid.com/img/badges/follow.png',
+    )
 
     // The badge_view beacon fired once.
     const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
