@@ -488,4 +488,30 @@ describe('runRelayCommand', () => {
     expect(res.code).toBeNull()
     expect(res.stdout).toBe('partial output')
   })
+
+  it('sends a 5 s keepalive inner frame during the wait (relay DO eviction guard)', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const daemonSeed = randomBytes(32)
+      const device = deviceIdFromPubkey(generateKeyPairFromSeed(daemonSeed).publicKey)
+      const p = runRelayCommand({ account: '1234567890123456', device, command: 'id' })
+      const ws = await dialSocket()
+      const { key, sid } = await driveHandshake(ws, daemonSeed)
+      const before = ws.sent.length
+      vi.advanceTimersByTime(5000)
+      expect(ws.sent.length).toBe(before + 1)
+      const frame = parseFrame(ws.sent.at(-1)!)
+      expect(frame.kind).toBe('enc')
+      if (frame.kind === 'enc') {
+        const pt = new ChaCha20Poly1305(key).open(frame.n, frame.d)
+        expect(pt).not.toBeNull()
+        expect(JSON.parse(new TextDecoder().decode(pt!))).toEqual({ type: 'keepalive' })
+      }
+      ws.dispatch('message', { data: daemonSeal(key, sid, { kind: 'exit', code: 0 }) })
+      const res = await p
+      expect(res.ok).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

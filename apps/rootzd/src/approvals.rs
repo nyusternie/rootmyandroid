@@ -184,11 +184,11 @@ fn post_notice() {
     // Idle = a BASIC notice (owner order 2026-12-31): no verbiage when
     // there is no activity — the same-tag re-post still clears the queue
     // text after a decision.
-    let mut text = String::from("Rootz daemon");
+    let mut text = String::from("Rootz Daemon");
     {
         let p = pending().lock().unwrap();
         if !p.is_empty() {
-            text = format!("Rootz daemon: {} gated command(s) awaiting YOUR approval:", p.len());
+            text = format!("Rootz Daemon: {} gated command(s) awaiting YOUR approval:", p.len());
             for (id, req) in p.iter() {
                 let left = APPROVAL_TTL.saturating_sub(req.created.elapsed()).as_secs();
                 text.push_str(&format!("\n• [{}] {} ({}s left) — rootzd approve {id} | rootzd deny {id}", req.risk.label(), req.command, left));

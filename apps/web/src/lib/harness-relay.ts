@@ -159,11 +159,13 @@ export async function runRelayCommand(opts: RelayOptions): Promise<RelayResult> 
     const outDecoder = new TextDecoder()
     const errDecoder = new TextDecoder()
     let timer: ReturnType<typeof setTimeout> | null = null
+    let keepalive: ReturnType<typeof setInterval> | null = null
 
     const finish = (result: RelayResult): void => {
       if (settled) return
       settled = true
       if (timer) clearTimeout(timer)
+      if (keepalive) clearInterval(keepalive)
       if (ws) {
         if (session && session.key) {
           try {
@@ -228,6 +230,21 @@ export async function runRelayCommand(opts: RelayOptions): Promise<RelayResult> 
         const bytes = new TextEncoder().encode(`${command}\n`)
         ws?.send(sealInner(session, { kind: 'stdin', d: bytes }))
         onStatus?.('Sent — waiting for the device…')
+        // Relay DO keepalive: an unknown inner frame every 5 s (ignored by
+        // both daemons) keeps the Durable Object from evicting during a
+        // long wait (the model cold load). An eviction loses the approved
+        // key-client set and the reply frames are dropped — handoff
+        // docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md.
+        if (!keepalive) {
+          keepalive = setInterval(() => {
+            if (settled || !session || !session.key) return
+            try {
+              ws?.send(sealInner(session, { kind: 'keepalive' }))
+            } catch {
+              /* closing */
+            }
+          }, 5000)
+        }
         return
       }
 

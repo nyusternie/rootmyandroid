@@ -54,6 +54,9 @@ export type Inner =
   | { kind: 'close' }
   | { kind: 'session_info'; name: string | null; tier: string; version: string }
   | { kind: 'approval_required'; id: string; risk: string; command: string; ttlSecs: number }
+  /** Client → daemon only: an ignored inner frame that keeps the relay's
+   *  Durable Object alive during long waits (the model cold load). */
+  | { kind: 'keepalive' }
 
 export function encodeFrame(frame: Frame): string {
   switch (frame.kind) {
@@ -128,6 +131,8 @@ export function encodeInner(inner: Inner): Uint8Array {
       return new TextEncoder().encode(
         JSON.stringify({ type: 'session_info', name: inner.name, tier: inner.tier, version: inner.version }),
       )
+    case 'keepalive':
+      return new TextEncoder().encode(JSON.stringify({ type: 'keepalive' }))
     default:
       // approval_required is daemon → client only; the client never
       // encodes it (the exhaustive-switch check stays honest via this
