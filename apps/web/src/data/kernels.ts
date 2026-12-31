@@ -16,8 +16,9 @@ export interface KernelRelease {
   plainDocUrl: string // the plain-English flash + troubleshooting doc
   sha256: string // the BOOT-IMAGE asset hash — must match byte-for-byte
   sizeBytes: number // the boot-image asset size
-  moduleZipSha256: string // the boot-animation MODULE zip hash
-  moduleZipBytes: number
+  moduleZipSha256?: string // the boot-animation MODULE zip hash (the GKI-class
+  // releases ship no module zip — the stock vendor modules stay in place)
+  moduleZipBytes?: number
   requirements: string // one technical line (release notes carry the detail)
   blurb: string // the per-device card paragraph
   live: boolean

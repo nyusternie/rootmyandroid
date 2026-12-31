@@ -141,8 +141,7 @@ const sizeMiB = (b: number) => (b / (1024 * 1024)).toFixed(0)
         <pre class="mono mb-2 overflow-x-auto rounded bg-surface-container p-3 text-sm"><code>{k.sha256}
 {k.moduleZipSha256}</code></pre>
         <p class="mb-5 m-0 text-xs text-faint">
-          {sizeMiB(k.sizeBytes)} MiB boot image · {sizeMiB(k.moduleZipBytes)} MiB animation module ·
-          the page hashes must match the release assets byte-for-byte — the download link below is
+          {sizeMiB(k.sizeBytes)} MiB boot image · {k.moduleZipBytes ? `${sizeMiB(k.moduleZipBytes)} MiB animation module · ` : ''}the page hashes must match the release assets byte-for-byte — the download link below is
           the only source we stand behind.
         </p>
 
