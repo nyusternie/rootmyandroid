@@ -1,16 +1,22 @@
 # HANDOFF — THE MOBILE THEME SELECTOR + THE "Cyberpunk" RENAME — 2026-12-31
 
 **From:** the mobile/app lane · **To:** the next session
-**Branch:** `mobile-theme-selector` (from master `d12edae`; NOT merged —
-master pushes are release events only).
-**Build:** HELD — the owner: "the CI is very busy right now so please
-HOLD OFF on any builds right now" (2026-12-31). No `android.yml` dispatch
-and no device install happened for this branch yet; the next session runs
-`gh workflow run android.yml --ref mobile-theme-selector -f
-build_only=true` on the calm CI and installs on the review device when
-the owner reconnects it.
+**Branch:** `mobile-theme-selector` (NOT merged — master pushes are
+release events only). Head `90e6787`; commits: `67d65ff` (the theme
+selector + Classic Droid + the repo-wide 2077→Cyberpunk scrub),
+`3ed5e5a` (Rosé), `90e6787` (the selector intro copy). The branch sits
+on the web lane's guides commits `306392f`/`1920891`/`103f42f` whose
+equivalents are already on origin/master (`ec71e8f`/`28504c9`/`51073b4`)
+— rebase onto origin/master (the patch-identical web commits drop) or
+merge with care.
+**Builds (build_only, both GREEN):** run `52900746773` @ `3ed5e5a` (APK
+sha256 `ca221d3a2a955875439605c8d9c73a4f08f24d02a4f7076891ec412d66521`,
+15,281,895 B) and run `52902196420` @ `90e6787` (APK sha256
+`ba23d820771572726ef99b3447d4e0dc19f397323cfb0239fbbbaee4d7b42266`),
+both published on the rolling prerelease `android-apk` and installed on
+the **Pixel 5** (redfin `0C151FDD400648`, Android 14) — see §6.
 **Local gates (measured on this host, 2026-12-31):** apps/android jest
-**267/267** green (12 suites — incl. the new `__tests__/themes.test.ts`),
+**268/268** green (12 suites — incl. the new `__tests__/themes.test.ts`),
 tsc clean except the pre-existing `usb-host.ts:264` flag, eslint 0
 errors (warnings only), gate-10 **158 controls, 0 dead**.
 
@@ -203,16 +209,48 @@ follows the OS scheme (light blush/ivory + dark deep-plum).
 
 ## §5 — PENDING (next session)
 
-1. **Build + device review** (held — CI busy): push the review branch,
-   `gh workflow run android.yml --ref mobile-theme-selector -f
-   build_only=true` when the webhost/CI is calm, install the APK on the
-   review device, verify: the Appearance → Theme row opens the selector;
-   switching to Classic Droid re-themes the whole app live (light +
-   dark OS schemes), persists across a cold start (prefs `app_theme`);
-   switching back to Cyberpunk restores the console; the Rosé card is
-   inert with the Coming soon badge.
-2. **Release cut** — owner GO + changelog sign-off (the release-cut law).
-3. **Rosé shipped** (owner order 2026-12-31, while the CI wait ran):
-   the full token set in `themes.ts`, `available: true`, the ThemeId
-   union + `isThemeId('rose')`, the selector card now tappable; the
-   light/dark + serif palette is pinned in `__tests__/themes.test.ts`.
+1. **Owner verdict on the branch** — the app is left on the Pixel 5 on
+   the Theme Selector screen (Cyberpunk active, all three cards visible).
+   On the verdict: merge `mobile-theme-selector` to master (see the
+   branch note in the header — rebase onto origin/master first or merge
+   with care) and cut the next release with the changelog sign-off
+   (owner GO + the English changelog in full with line measurements).
+2. **Release cut** — owner GO + changelog sign-off (the release-cut law);
+   F-Droid appends from the tag (the bot process, never an MR).
+3. **Future themes** — add a token set in `themes.ts` + a THEME_LIST
+   entry (+ `ThemeId`/`isThemeId`); the selector renders it with no
+   layout change. The unavailable-slot branch in `ThemeScreen.tsx` stays
+   for any announced-but-unshipped theme.
+4. **The crypto rail on the Plans screen** — the standing queue item
+   from the funnel session (PayPal/card shipped first; the owner: "we
+   can offer additional options, incl crypto").
+
+---
+
+## §6 — THE PIXEL 5 VERIFICATION (2026-12-31, serial `0C151FDD400648`)
+
+**Builds:** `52900746773` (branch head `3ed5e5a`) → APK `ca221d3a…`
+installed; `52902196420` (branch head `90e6787`, the copy change) → APK
+`ba23d820…` installed. Both `adb install -r` Success.
+
+**Theme selector flow (uiautomator dumps):**
+- Account modal → APPEARANCE panel → Theme row (`Cyberpunk`) → THEME
+  selector screen: intro `Customize the appearance of Root My Android.`
+  + cards CYBERPUNK *(ACTIVE, ✓)*, CLASSIC DROID, ROSÉ with their
+  descriptions.
+- Tap **Classic Droid** → live re-theme (ACTIVE badge + ✓ move);
+  dark OS scheme pixel samples: header `(29,33,28)` = `#1C211C`
+  (m3Dark surfaceContainer), card `(25,29,24)` = `#181D18` (m3Dark
+  surfaceContainerLow), page `#101510`.
+- Tap **Rosé** → live re-theme; dark OS scheme: page `(26,18,21)` =
+  `#1c1215`, header `(43,32,35)` = `#2d2023`, card `(36,26,29)` =
+  `#261a1d` (roseM3Dark surface / surfaceContainer / surfaceContainerLow).
+- **Persistence:** force-stop → relaunch → Account → Appearance shows
+  `Rosé`; the selector shows Rosé ACTIVE (pref `app_theme`).
+- **Light OS scheme** (`cmd uimode night no`): Cyberpunk light page
+  `(247,251,244)` = `#f6fbf3` + the fixed dark console header/card;
+  Classic light header `(236,239,232)` = `#EBEFE8`, card `(241,245,238)`
+  = `#F0F5ED`; Rosé light page `(254,248,247)` = `#fff8f7`, header
+  `(248,232,234)` = `#fce7ea`, card `(252,240,241)` = `#fff0f1`.
+- **Final state:** night mode restored to `yes` (dark OS scheme),
+  Cyberpunk active (default), the app left on the Theme Selector screen.

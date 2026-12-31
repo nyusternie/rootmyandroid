@@ -715,7 +715,26 @@ order, footer column, downloads cards. New surfaces obey the same law.
   NativeWind's vars(), and feeds useTheme()/useM3()). Theme names are
   product names — never translated (dictionary keys carry the
   localized descriptions ×7). The selector screen is
-  apps/android/screens/ThemeScreen.tsx. Handoff:
+  apps/android/screens/ThemeScreen.tsx — header title "THEME"
+  (singular — owner asked THEME vs THEMES; matches the Appearance →
+  Theme row), intro "Customize the appearance of Root My Android."
+  (owner order 2026-12-31, ×7 locales; pinned in __tests__/
+  themes.test.ts). The branch `mobile-theme-selector` @ `90e6787`
+  (commits `67d65ff` selector + 2077 scrub, `3ed5e5a` Rosé, `90e6787`
+  copy) is NOT merged — master pushes are release events; the branch
+  sits on the web lane's guides commits `306392f`/`1920891`/`103f42f`
+  whose equivalents are already on origin/master (`ec71e8f`/`28504c9`/
+  `51073b4`) — rebase onto origin/master (patch-identical web commits
+  drop) or merge with care. Built + verified on the Pixel 5 (redfin
+  `0C151FDD400648`, Android 14): build_only runs `52900746773`
+  (3ed5e5a) + `52902196420` (90e6787) green; APKs sha256 `ca221d3a…`
+  / `ba23d820…`; live switch verified dark + light (Classic dark
+  header #1C211C / card #181D18; Rosé dark page #1c1215 / header
+  #2d2023 / card #261a1d; Cyberpunk light page #f6fbf3; Classic light
+  header #EBEFE8 / card #F0F5ED; Rosé light page #fff8f7 / header
+  #fce7ea / card #fff0f1); persistence across a cold restart verified
+  (Rosé stayed active); left on the Theme Selector screen with
+  Cyberpunk active. Handoff:
   docs/HANDOFF-2026-12-31-mobile-theme-selector.md.
 - **THE SCAN-REPORT FUNNEL (owner orders 2026-12-30, same branch):**
   non-Play installs: auto-create the account after a completed scan
@@ -2030,7 +2049,11 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   OPEN: the crypto rail on the Plans screen; the v26.12.31 F-Droid bot
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
-- **Standing queue:** the v26.12.31 F-Droid bot append watch (NO MR —
+- **Standing queue:** the theme-selector branch review (owner verdict on
+  `mobile-theme-selector` @ `90e6787` — the Theme Selector + Classic
+  Droid + Rosé + the copy — then the release-gated merge to master +
+  the next release cut with the changelog sign-off); the v26.12.31
+  F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the bot appends v26.12.31 on its cycle); the crypto rail on the
   Plans screen (PayPal/card shipped first — the owner: "we can offer
