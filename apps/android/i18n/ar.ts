@@ -247,18 +247,18 @@ export const ar: typeof en = {
   acc_guru_spent_label: 'أُنفِق على',
   acc_guru_spent: 'جولات الغورو المقيمين — Sage وThe Elder\n1.00 GURU = $1.00 USD',
   acc_guru_note: 'لا تجديد تلقائي ولا خصم تلقائي — اشحن متى شئت عبر https://rootmyandroid.com/guru',
-  acc_plan_panel: 'وقت الترقية',
-  acc_current_plan: 'الترقية الحالية',
+  acc_plan_panel: 'وقت الخطة',
+  acc_current_plan: 'الخطة الحالية',
   acc_time_remaining: 'الوقت المتبقي',
-  acc_active_plans: 'الترقيات النشطة',
+  acc_active_plans: 'الخطط النشطة',
   acc_none_yet: 'لا شيء بعد',
   acc_plan_time_note: 'وقت مسبق الدفع — أضف متى شئت، ولا يتجدد تلقائيًا أبدًا.',
-  acc_plans_panel: 'الترقيات',
-  acc_pricing_note: 'قارن الترقيات والميزات:\nhttps://rootmyandroid.com/pricing',
+  acc_plans_panel: 'الخطط',
+  acc_pricing_note: 'قارن الخطط والميزات:\nhttps://rootmyandroid.com/pricing',
   acc_create_new: 'إنشاء حساب جديد',
   acc_creating: 'جارٍ الإنشاء…',
   acc_topup_note:
-    'اشحن رصيدك على الويب: زُر https://rootmyandroid.com/account — الترقيات محدودة المدة، أضف الوقت متى شئت، بلا تجديد تلقائي وبلا بطاقة محفوظة. رقم حسابك هو الاعتماد الوحيد. احتفظ به — لا يمكن استعادته.',
+    'اشحن رصيدك على الويب: زُر https://rootmyandroid.com/account — الخطط ترقيات بمدة محددة، أضف الوقت متى شئت، بلا تجديد تلقائي وبلا بطاقة محفوظة. رقم حسابك هو الاعتماد الوحيد. احتفظ به — لا يمكن استعادته.',
 
   // ── AccountScreens: Diagnostics ────────────────────────────────────
   diag_panel: 'التشخيص',
@@ -276,11 +276,11 @@ export const ar: typeof en = {
   // ── AccountScreens: account-switch / create-new ConfirmSheets ──────
   acc_switch_title: 'تبديل الحساب؟',
   acc_switch_msg:
-    'يحوّل هذا جهازك من {from} إلى الرقم الجديد. حسابك الحالي لا يُحذف — ترقياته ورصيد GURU وأجهزته تبقى على خوادمنا، ويمكنك العودة إليه متى شئت بإدخال رقمه هنا مجددًا.',
+    'يحوّل هذا جهازك من {from} إلى الرقم الجديد. حسابك الحالي لا يُحذف — خططه ورصيد GURU وأجهزته تبقى على خوادمنا، ويمكنك العودة إليه متى شئت بإدخال رقمه هنا مجددًا.',
   acc_switch_confirm: 'تبديل الحساب',
   acc_replace_title: 'استبدال هذا الحساب؟',
   acc_replace_msg_saved:
-    'إنشاء حساب جديد يستبدل الرقم المخزَّن على هذا الجهاز. حسابك الحالي {tail} — بترقياته ورصيد GURU وأجهزته — لا يُحذف، لكن هذا الجهاز لن يستطيع الوصول إليه ما لم تدوِّن الرقم أولًا.',
+    'إنشاء حساب جديد يستبدل الرقم المخزَّن على هذا الجهاز. حسابك الحالي {tail} — بخططه ورصيد GURU وأجهزته — لا يُحذف، لكن هذا الجهاز لن يستطيع الوصول إليه ما لم تدوِّن الرقم أولًا.',
   acc_replace_msg_fresh:
     'سيُنشأ رقم حساب جديد من 16 رقمًا ويُخزَّن على هذا الجهاز. دوِّنه — لا يمكن استعادته.',
   acc_replace_confirm: 'إنشاء حساب جديد',
@@ -852,7 +852,7 @@ export const ar: typeof en = {
   concierge_zero_note:
     'طاقة GURU لديك فارغة — اشحنها على الموقع ثم اسأل الـ Gurus هنا. تُحفظ أسئلتك في هذه المحادثة إلى أن ذلك.',
   concierge_automated_note:
-    'ترقيتك LITE/PRO تغطي أدوار الوكلاء — ينفّذها Sage نيابةً عنك، ولا تُخصم أي طاقة GURU.',
+    'خطتك تغطي أدوار الوكلاء — ينفّذها Sage نيابةً عنك، ولا تُخصم أي طاقة GURU.',
   concierge_went_to_team:
     'حُفظ سؤالك في هذه المحادثة — دون أي حساب. اسأل الغورو المقيمين متى شئت لإجابات فورية.',
   concierge_topup_line: 'اشحن على الويب: https://rootmyandroid.com/guru',
@@ -991,7 +991,7 @@ export const ar: typeof en = {
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'الترقية إلى Rootz',
   scan_upgrade_auto: 'Rootz LITE يؤتمت عملية الروت لجهازك.',
-  scan_upgrade_cta: 'عرض الترقيات',
+  scan_upgrade_cta: 'عرض الخطط والترقية',
   scan_why_cta: 'لماذا الروت؟ — اعرف الفوائد!',
   scan_manual_kicker: 'دليل مجاني',
   scan_manual_title: 'روت يدوي',
@@ -1014,15 +1014,15 @@ export const ar: typeof en = {
   scan_cert_stamp: 'تم التحقق من الفحص',
   scan_account_creating: 'جارٍ إنشاء حسابك…',
   scan_account_auto: 'تم إنشاء الحساب تلقائيًا — احفظ هذا الرقم.',
-  pricing_title: 'الترقيات',
+  pricing_title: 'الخطط',
   pricing_pay_title: 'الدفع',
-  pricing_intro: 'ترقيات مدفوعة مسبقًا — أضف الوقت متى شئت، بلا تجديد تلقائي وبلا بطاقة محفوظة.',
+  pricing_intro: 'خطط مدفوعة مسبقًا — أضف الوقت متى شئت، بلا تجديد تلقائي وبلا بطاقة محفوظة.',
   pricing_pay_note: 'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات.',
   pricing_payee_note: 'تستلم المدفوعات House of SDOT, LLC',
-  pricing_checkout_note: 'يُحدَّد مبلغ الترقية ومدتها بدقة على الخادم عند بدء الدفع — بيانات البطاقة لا تلمس خوادمنا أبدًا.',
+  pricing_checkout_note: 'يُحدَّد مبلغ الخطة ومدتها بدقة على الخادم عند إنشاء الطلب — بيانات البطاقة لا تلمس خوادمنا أبدًا.',
   pricing_buy_btn: 'الترقية إلى {label} — {price}',
   pricing_working: 'جارٍ فتح PayPal…',
-  pricing_no_account: 'أنشئ حسابًا للترقية إلى LITE أو PRO — أو شغّل الفحص المجاني وسننشئ واحدًا لك.',
+  pricing_no_account: 'أنشئ حسابًا لشراء خطة — أو شغّل الفحص المجاني وسننشئ واحدًا لك.',
   pricing_create_account: 'إنشاء حساب',
   pricing_run_scan: 'تشغيل الفحص المجاني',
   pricing_err_unavailable: 'الدفع بالبطاقة غير متاح الآن. حاول مرة أخرى بعد لحظة.',
@@ -1031,7 +1031,7 @@ export const ar: typeof en = {
   pricing_err_network: 'خطأ في الشبكة. هل الجهاز متصل؟',
   pay_sheet_confirmed_title: 'تم تأكيد الترقية',
   pay_sheet_confirmed_msg: 'ترقية {plan} نشطة — تمت إضافة {days} يومًا.',
-  pay_sheet_confirmed_msg_plain: 'تم تأكيد الترقية — أُضيف وقت الترقية إلى حسابك.',
+  pay_sheet_confirmed_msg_plain: 'تم تأكيد الترقية — أُضيف وقت الخطة إلى حسابك.',
   pay_sheet_pending_title: 'الترقية في الانتظار',
   pay_sheet_pending_msg: 'ترقيتك في الانتظار — نقرة واحدة تكملها.',
   pay_sheet_finish: 'إكمال الترقية',
