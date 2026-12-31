@@ -206,6 +206,7 @@ import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
+import HarnessScreen from './screens/HarnessScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
@@ -937,6 +938,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'harness' && (
+            <HarnessScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />

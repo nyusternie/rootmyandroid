@@ -211,6 +211,15 @@ export function DeviceHubScreen({
           </View>
         </Panel>
       ) : null}
+      {/* The on-device AI harness (the mobile /harness twin): the model
+          status + the chat with the local Rootz Agent. */}
+      <Panel title={t('hub_panel_harness')}>
+        <ToolRow
+          name={t('hub_harness_name')}
+          desc={t('hub_harness_desc')}
+          onPress={() => onOpen('harness')}
+        />
+      </Panel>
       <Panel title={t('hub_panel_apps')}>
         <ToolRow
           name={t('hub_apps_name')}

@@ -78,7 +78,8 @@ export type DeviceScreen =
   | 'rootrom'
   | 'trackers'
   | 'clients'
-  | 'rootdevice';
+  | 'rootdevice'
+  | 'harness';
 
 /**
  * The active console role values — the JS side of the token system (icon
@@ -782,6 +783,19 @@ export const AuditModule = NativeModules.AuditModule as {
   getDeviceName(): Promise<string>;
   getStorage(): Promise<StorageInfo>;
   getHealth(): Promise<HealthInfo>;
+  /** The on-device harness device snapshot (Build/MemoryInfo/Battery/
+   *  thermal) — the mobile /harness status panel reads it. Optional:
+   *  older builds lack it (every call is optional-chained). */
+  getHarnessDevice?(): Promise<{
+    name: string;
+    model: string;
+    android: string;
+    total_ram_gib: number;
+    free_ram_gib: number;
+    thermal: string;
+    battery_pct: number;
+    threads: number;
+  }>;
   encryptBackup(plaintext: string): Promise<{ data_b64: string; size_bytes: number }>;
   getPref(key: string): Promise<string | null>;
   setPref(key: string, value: string): Promise<boolean>;
@@ -1012,6 +1026,14 @@ export const RootzdLaneModule = NativeModules.RootzdLaneModule as
       rootzdClientsDecide(id: string, approve: boolean): Promise<string>;
       rootzdClientsForget(): Promise<string>;
       rootzdClientsSetPromptMode(every: boolean): Promise<string>;
+      /** Start the on-device llama-server (rootzd parity: the same
+       *  on-demand spawn command) via `su -c`. Rejects when su is
+       *  unavailable (non-rooted phone). */
+      startLlamaServer(): Promise<string>;
+      /** Non-rooted path: ask the Rootz app to start llama-server over
+       *  its wireless-ADB lane (explicit broadcast). Rejects when the
+       *  Rootz app is not installed. */
+      requestRootzStartLlama(): Promise<string>;
     }
   | undefined;
 
