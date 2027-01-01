@@ -226,6 +226,7 @@ import GuardianConsentScreen from './screens/GuardianConsentScreen';
 import GuardianMediaScreen from './screens/GuardianMediaScreen';
 import GuardianSetupScreen from './screens/GuardianSetupScreen';
 import MasterKeyScreen from './screens/MasterKeyScreen';
+import { VoiceSheet } from './screens/VoiceSheet';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
@@ -332,6 +333,11 @@ function App() {
   // Device-tab sub-screen (hub-shell split 2026-11-29): 'hub' is the
   // feature grid; the tiles open the full screens below.
   const [deviceScreen, setDeviceScreen] = useState<DeviceScreen>('hub');
+  // The Concierge voice-input sheet (owner order 2027-01-01: "long-press
+  // the Concierge should open a voice input BOTTOM SHEET"): the sheet
+  // hands its transcript to the Concierge composer via voiceDraft.
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceDraft, setVoiceDraft] = useState<string | null>(null);
 
   // Back navigation history (owner order 2027-01-01: "i want the back
   // button / back swipe to get BACK TO THE LAST SCREEN — right now, it
@@ -1026,6 +1032,8 @@ function App() {
               openPricing={openPricing}
               funnelEnabled={funnelEnabled}
               rootzPro={rootzPro}
+              voiceDraft={voiceDraft}
+              onVoiceDraftConsumed={() => setVoiceDraft(null)}
             />
           ) : tab === 'explore' && deviceScreen === 'hub' ? (
             <DiscoverScreen onOpenRootRom={() => setDeviceScreen('rootrom')} />
@@ -1152,7 +1160,7 @@ function App() {
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
-          <TabButton label={t('tab_concierge')} icon="concierge" active={tab === 'concierge'} onPress={() => setTab('concierge')} featured />
+          <TabButton label={t('tab_concierge')} icon="concierge" active={tab === 'concierge'} onPress={() => setTab('concierge')} onLongPress={() => setVoiceOpen(true)} featured />
           <TabButton label={t('tab_files')} icon="discover" active={tab === 'explore'} onPress={() => { setTab('explore'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
         </View>
@@ -1413,6 +1421,16 @@ function App() {
             bars) — without it the camera bleeds into the status bar
             (owner report 2026-11-15: "top of the camera screen is bleeding
             into the system's UI"). */}
+        <VoiceSheet
+          visible={voiceOpen}
+          onClose={() => setVoiceOpen(false)}
+          onText={(text) => {
+            setVoiceOpen(false);
+            setVoiceDraft(text);
+            setTab('concierge');
+          }}
+        />
+
         <Modal visible={qrOpen} animationType="fade" onRequestClose={() => setQrOpen(false)}>
           <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
             <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">

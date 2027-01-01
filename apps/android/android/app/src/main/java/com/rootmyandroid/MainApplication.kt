@@ -31,6 +31,7 @@ class MainApplication : Application(), ReactApplication {
           add(UsbHostPackage())
           add(WebViewPackage())
           add(MasterKeyPackage())
+          add(VoicePackage())
         },
     )
   }

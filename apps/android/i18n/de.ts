@@ -1039,6 +1039,16 @@ export const de: typeof en = {
   mk_rescue: 'Fundbüro: Wenn am Dock etwas schiefgeht = Stock-Boot-Image genauso neu flashen; deine Daten waren nie im Spiel.',
   mk_no_usb: 'Dieses Telefon hat keine USB-Host-Unterstützung — Master Key braucht ein USB-Host-Telefon.',
   mk_back_btn: 'Zurück',
+  voice_title: 'Spracheingabe',
+  voice_hint: 'Sprich deine Frage — sie landet im Concierge-Eingabefeld, bereit zum Senden.',
+  voice_start: 'Zuhören starten',
+  voice_listening: 'Höre zu…',
+  voice_again: 'Erneut zuhören',
+  voice_unavailable: 'Spracherkennung ist auf diesem Gerät nicht verfügbar.',
+  voice_empty: 'Nichts gehört — versuche es erneut.',
+  voice_result_label: 'Gehört',
+  voice_send: 'An Concierge senden',
+  voice_cancel: 'Abbrechen',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'Auf Rootz upgraden',

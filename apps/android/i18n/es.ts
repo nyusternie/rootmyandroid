@@ -1047,6 +1047,16 @@ export const es: typeof en = {
   mk_rescue: 'Perdidos y encontrados: si algo va mal en el muelle = reflashea la imagen boot de fábrica de la misma forma; tus datos nunca estuvieron en juego.',
   mk_no_usb: 'Este teléfono no soporta USB host — Master Key necesita un teléfono con USB host.',
   mk_back_btn: 'Volver',
+  voice_title: 'Entrada de voz',
+  voice_hint: 'Di tu pregunta — llega al compositor de Conserjería, lista para enviar.',
+  voice_start: 'Empezar a escuchar',
+  voice_listening: 'Escuchando…',
+  voice_again: 'Escuchar de nuevo',
+  voice_unavailable: 'El reconocimiento de voz no está disponible en este dispositivo.',
+  voice_empty: 'No se oyó nada — inténtalo de nuevo.',
+  voice_result_label: 'Oído',
+  voice_send: 'Enviar a Conserjería',
+  voice_cancel: 'Cancelar',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'Mejora a Rootz',

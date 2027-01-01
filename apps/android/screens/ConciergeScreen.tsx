@@ -460,6 +460,8 @@ export function ConciergeScreen({
   openPricing,
   funnelEnabled,
   rootzPro,
+  voiceDraft,
+  onVoiceDraftConsumed,
 }: {
   accountNumber: string;
   /** In-app routing for nav choices + the sign-in card: 'scan' opens the
@@ -473,9 +475,23 @@ export function ConciergeScreen({
   /** Rootz PRO active on this account — gates the Bring Your Own AI
    *  Provider lane (owner order 2027-01-01: a Rootz PRO feature). */
   rootzPro: boolean;
+  /** The voice-input transcript from the Concierge long-press sheet
+   *  (owner order 2027-01-01: "long-press the Concierge should open a
+   *  voice input BOTTOM SHEET") — lands in the composer, ready to send. */
+  voiceDraft?: string | null;
+  onVoiceDraftConsumed?: () => void;
 }) {
   const m3 = useM3();
   const signedIn = useMemo(() => /^\d{16}$/.test(accountNumber), [accountNumber]);
+
+  // The voice-input transcript lands in the composer (the long-press
+  // Concierge sheet — owner order 2027-01-01).
+  useEffect(() => {
+    if (voiceDraft) {
+      setInput(voiceDraft);
+      if (onVoiceDraftConsumed) onVoiceDraftConsumed();
+    }
+  }, [voiceDraft, onVoiceDraftConsumed]);
 
   // ---- persisted state ---------------------------------------------------
   const [session, setSession] = useState<ConciergeSession | null>(null);

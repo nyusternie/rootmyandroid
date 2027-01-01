@@ -1005,6 +1005,16 @@ export const ru: typeof en = {
   mk_rescue: 'Бюро находок: что-то не так у дока = прошейте стоковый boot-образ тем же способом; ваши данные никогда не были под угрозой.',
   mk_no_usb: 'Этот телефон не поддерживает USB host — Master Key нужен телефон с USB host.',
   mk_back_btn: 'Назад',
+  voice_title: 'Голосовой ввод',
+  voice_hint: 'Произнесите вопрос — он попадёт в поле ввода Консьержа, готовый к отправке.',
+  voice_start: 'Начать слушать',
+  voice_listening: 'Слушаем…',
+  voice_again: 'Слушать снова',
+  voice_unavailable: 'Распознавание речи недоступно на этом устройстве.',
+  voice_empty: 'Ничего не услышано — попробуйте ещё раз.',
+  voice_result_label: 'Услышано',
+  voice_send: 'Отправить в Консьерж',
+  voice_cancel: 'Отмена',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'Перейти на Rootz',

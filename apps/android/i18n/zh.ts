@@ -1004,6 +1004,16 @@ export const zh: typeof en = {
   mk_rescue: '失物招领：底座处出任何问题 = 用同样方式重刷官方 boot 镜像；你的数据从未处于风险中。',
   mk_no_usb: '本机不支持 USB host——Master Key 需要一台 USB host 手机。',
   mk_back_btn: '返回',
+  voice_title: '语音输入',
+  voice_hint: '说出你的问题——它会填入礼宾部输入框，随时可发送。',
+  voice_start: '开始聆听',
+  voice_listening: '正在聆听…',
+  voice_again: '再次聆听',
+  voice_unavailable: '此设备不支持语音识别。',
+  voice_empty: '没有听到内容——请重试。',
+  voice_result_label: '听到的内容',
+  voice_send: '发送到礼宾部',
+  voice_cancel: '取消',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: '升级到 Rootz',

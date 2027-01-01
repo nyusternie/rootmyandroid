@@ -1003,6 +1003,16 @@ export const ko: typeof en = {
   mk_rescue: '분실물 보관소: 도크에서 문제가 생기면 = 같은 방법으로 순정 부트 이미지를 다시 플래시하세요; 데이터는 애초에 위험에 없었습니다.',
   mk_no_usb: '이 전화는 USB 호스트를 지원하지 않습니다 — Master Key는 USB 호스트 전화가 필요합니다.',
   mk_back_btn: '뒤로',
+  voice_title: '음성 입력',
+  voice_hint: '질문을 말하세요 — Concierge 입력창에 들어가 전송할 준비가 됩니다.',
+  voice_start: '듣기 시작',
+  voice_listening: '듣는 중…',
+  voice_again: '다시 듣기',
+  voice_unavailable: '이 기기에서는 음성 인식을 사용할 수 없습니다.',
+  voice_empty: '들린 내용이 없습니다 — 다시 시도하세요.',
+  voice_result_label: '들린 내용',
+  voice_send: 'Concierge로 보내기',
+  voice_cancel: '취소',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'Rootz로 업그레이드',

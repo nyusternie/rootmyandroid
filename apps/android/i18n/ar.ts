@@ -1050,6 +1050,16 @@ export const ar: typeof en = {
   mk_rescue: 'المفقودات: أي خلل عند الإرساء = أعد كتابة صورة الإقلاع الأصلية بالطريقة نفسها؛ بياناتك لم تكن في الخطر أبدًا.',
   mk_no_usb: 'هذا الهاتف لا يدعم USB host — Master Key يحتاج هاتفًا بمضيف USB.',
   mk_back_btn: 'رجوع',
+  voice_title: 'الإدخال الصوتي',
+  voice_hint: 'انطق سؤالك — يصل إلى محرّر الكونسيرج، جاهزًا للإرسال.',
+  voice_start: 'ابدأ الاستماع',
+  voice_listening: 'جارٍ الاستماع…',
+  voice_again: 'استمع مرة أخرى',
+  voice_unavailable: 'التعرّف على الكلام غير متاح على هذا الجهاز.',
+  voice_empty: 'لم يُسمع شيء — حاول مجددًا.',
+  voice_result_label: 'المسموع',
+  voice_send: 'أرسل إلى الكونسيرج',
+  voice_cancel: 'إلغاء',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'الترقية إلى Rootz',

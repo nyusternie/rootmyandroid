@@ -1068,6 +1068,16 @@ export const en = {
   mk_rescue: 'Lost & found: anything wrong at the dock = reflash the stock boot image the same way; your data was never in play.',
   mk_no_usb: 'This phone has no USB host support — Master Key needs a USB host phone.',
   mk_back_btn: 'Back',
+  voice_title: 'Voice Input',
+  voice_hint: 'Speak your question — it lands in the Concierge composer, ready to send.',
+  voice_start: 'Start Listening',
+  voice_listening: 'Listening…',
+  voice_again: 'Listen Again',
+  voice_unavailable: 'Speech recognition is not available on this device.',
+  voice_empty: 'Nothing was heard — try again.',
+  voice_result_label: 'Heard',
+  voice_send: 'Send to Concierge',
+  voice_cancel: 'Cancel',
 
   // ── The scan-report funnel + Pricing screen + PayPal result sheets ──
   scan_upgrade_panel: 'Upgrade to Rootz',

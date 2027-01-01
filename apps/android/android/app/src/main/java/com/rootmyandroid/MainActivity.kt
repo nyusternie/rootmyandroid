@@ -35,5 +35,8 @@ class MainActivity : ReactActivity() {
     if (requestCode == MasterKeyModule.REQUEST_IMAGE) {
       MasterKeyModule.instance?.onImageResult(resultCode, data)
     }
+    if (requestCode == VoiceModule.REQUEST_VOICE) {
+      VoiceModule.instance?.onVoiceResult(resultCode, data)
+    }
   }
 }

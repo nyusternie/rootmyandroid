@@ -312,7 +312,7 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 // flat and hard to tap — vector SVG icons give each tab height and a
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
 // shared theme colors).
-export function TabButton({ label, icon, active, onPress, featured }: { label: string; icon: NavIconName; active: boolean; onPress: () => void; featured?: boolean }) {
+export function TabButton({ label, icon, active, onPress, onLongPress, featured }: { label: string; icon: NavIconName; active: boolean; onPress: () => void; onLongPress?: () => void; featured?: boolean }) {
   const m3 = useM3();
   // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
   // BECOMES THE FEATURED BUTTON OF THE NAV UI" + "it should ALSO BE
@@ -349,6 +349,18 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
         }
         onPress();
       }}
+      onLongPress={
+        onLongPress
+          ? () => {
+              if (featured) {
+                try {
+                  Vibration.vibrate(10);
+                } catch {}
+              }
+              onLongPress();
+            }
+          : undefined
+      }
       accessibilityLabel={label}
     >
       {({ pressed }) => (
