@@ -6,7 +6,7 @@
 //   /account          — Account.astro keeps its own rails panel
 //                      (production-critical, test-pinned; untouched).
 //   /rootz            — family="rootz"   (rootz_lite + rootz_pro).
-//   /guardian-angel   — family="guardian" (monthly + guardian_pro).
+//   /guardian-angel   — family="guardian" (guardian_lite + guardian_pro).
 // The PLAN CARDS, PayPal mount, coin chips, search input, Pay button and
 // DepositPanel below are lifted 1:1 from Account.astro's rails panel —
 // same markup, same classes, same ids — so the buyer sees the SAME rails
@@ -42,7 +42,7 @@ const a: typeof enAccount = d.account
 
 // Family filter (owner order #5 "respective"): the Rootz page sells the
 // Rootz term plans; the Guardian Angel page sells the Guardian plans.
-// The ids are the live catalog's (r.41): monthly = Guardian Angel LITE
+// The ids are the live catalog's (r.41): guardian_lite = Guardian Angel LITE
 // $5/30d, guardian_pro, rootz_lite $2/30d, rootz_pro.
 const plans = a.plans.filter((p) =>
   family === 'rootz' ? p.id.startsWith('rootz') : !p.id.startsWith('rootz'),
@@ -112,7 +112,7 @@ const cryptoMsgs =
         <label
           class:list={[
             'plan-card',
-            p.id === 'monthly' || p.id === 'guardian_pro'
+            p.id === 'guardian_lite' || p.id === 'guardian_pro'
               ? 'bg-linear-to-br from-accent/15 to-raise'
               : 'bg-linear-to-br from-ok/15 to-raise',
           ]}
@@ -123,7 +123,7 @@ const cryptoMsgs =
             ✓
           </span>
           <input class="sr-only" type="radio" name="plan" value={p.id} />
-          {p.id === 'monthly' ? (
+          {p.id === 'guardian_lite' ? (
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
               <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
               <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>

@@ -48,7 +48,7 @@ const account: typeof en = {
   plans: [
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 Tage' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 Tage' },
-    { id: 'monthly', name: 'Guardian Angel LITE', sub: '$5.00 · 30 Tage' },
+    { id: 'guardian_lite', name: 'Guardian Angel LITE', sub: '$5.00 · 30 Tage' },
     { id: 'guardian_pro', name: 'Guardian Angel PRO', sub: '$30.00 · 365 Tage' },
   ],
   refundKicker: 'Rückerstattung',

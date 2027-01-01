@@ -107,11 +107,11 @@ describe('api client', () => {
 
   it('createCheckout posts plan + account and returns invoice url', async () => {
     fetch.mockImplementation(() => jsonResponse(201, { invoice_url: 'https://pay.example/i/1' }))
-    const res = await createCheckout({ accountNumber: '1', plan: 'monthly' })
+    const res = await createCheckout({ accountNumber: '1', plan: 'guardian_lite' })
     expect(res.data.invoice_url).toContain('https://')
     const [url, init] = fetch.mock.calls[0]
     expect(url).toBe(`${BASE}/billing/checkout`)
-    expect(JSON.parse(init.body)).toEqual({ account_number: '1', plan: 'monthly' })
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', plan: 'guardian_lite' })
   })
 
   it('createCryptoCheckout hits the crypto endpoint', async () => {
@@ -141,11 +141,11 @@ describe('api client', () => {
   })
 
   it('createPaypalCheckout posts account + plan to the PayPal rail', async () => {
-    fetch.mockImplementation(() => jsonResponse(200, { ok: true, rail: 'paypal', order_id: '9Z8Y7X', plan: 'monthly', price_amount: 5, days: 30 }))
-    const res = await createPaypalCheckout({ accountNumber: '1', plan: 'monthly' })
+    fetch.mockImplementation(() => jsonResponse(200, { ok: true, rail: 'paypal', order_id: '9Z8Y7X', plan: 'guardian_lite', price_amount: 5, days: 30 }))
+    const res = await createPaypalCheckout({ accountNumber: '1', plan: 'guardian_lite' })
     const [url, init] = fetch.mock.calls[0]
     expect(url).toBe(`${BASE}/billing/paypal/checkout`)
-    expect(JSON.parse(init.body)).toEqual({ account_number: '1', plan: 'monthly' })
+    expect(JSON.parse(init.body)).toEqual({ account_number: '1', plan: 'guardian_lite' })
     expect(res.data.order_id).toBe('9Z8Y7X')
   })
 
@@ -169,7 +169,7 @@ describe('api client', () => {
 
   it('surfaces 503 billing_not_configured', async () => {
     fetch.mockImplementation(() => jsonResponse(503, { error: 'billing_not_configured' }))
-    const res = await createCheckout({ accountNumber: '1', plan: 'monthly' })
+    const res = await createCheckout({ accountNumber: '1', plan: 'guardian_lite' })
     expect(res.ok).toBe(false)
     expect(res.status).toBe(503)
   })
