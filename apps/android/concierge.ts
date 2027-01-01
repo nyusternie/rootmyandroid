@@ -110,9 +110,12 @@ export type ConciergeAuthor = 'visitor' | 'team' | 'sage' | 'elder' | 'hazel' | 
 
 export interface ConciergeChoice {
   label: string;
-  kind: 'nav' | 'reply' | 'guru';
+  kind: 'nav' | 'reply' | 'guru' | 'checkout';
   route?: string;
   guru?: 'sage' | 'elder';
+  /** kind 'checkout' only: the api plan id (the pending-order close,
+   *  owner ruling 2027-01-01 — the click runs a FRESH PayPal checkout). */
+  plan?: string;
 }
 
 export interface ConciergeMessage {

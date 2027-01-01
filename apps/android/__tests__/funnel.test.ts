@@ -17,8 +17,10 @@ import {
   parseCreatedAccount,
   parsePaypalCheckout,
   parsePaypalOrderStatus,
+  apiPlanIdForPending,
   parsePendingOrder,
   serializePendingOrder,
+  startPaypalCheckout,
   type PendingOrder,
 } from '../funnel';
 
@@ -132,13 +134,22 @@ describe('parsePaypalOrderStatus (GET order / POST capture)', () => {
 describe('the pending-order pref codec', () => {
   const pending: PendingOrder = {
     orderId: '5O190127TN364715T',
-    approveUrl: 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T',
     plan: 'rootz-lite',
     label: 'Rootz LITE',
     ts: 1000,
   };
-  it('round-trips a pending order', () => {
+  it('round-trips a pending order (NO approveUrl — the expiry rule)', () => {
     expect(parsePendingOrder(serializePendingOrder(pending), 2000)).toEqual(pending);
+    expect(serializePendingOrder(pending)).not.toContain('approveUrl');
+  });
+  it('a legacy record with an approveUrl parses WITHOUT it (the URL is never re-opened)', () => {
+    const legacy = JSON.stringify({
+      ...pending,
+      approveUrl: 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T',
+    });
+    const parsed = parsePendingOrder(legacy, 2000);
+    expect(parsed).toEqual(pending);
+    expect(parsed && 'approveUrl' in parsed).toBe(false);
   });
   it('rejects absent, corrupt and incomplete payloads', () => {
     expect(parsePendingOrder(null)).toBeNull();
@@ -163,5 +174,77 @@ describe('parseCreatedAccount (POST /v1/accounts)', () => {
     expect(parseCreatedAccount({})).toBeNull();
     expect(parseCreatedAccount({ account_number: '1234' })).toBeNull();
     expect(parseCreatedAccount(null)).toBeNull();
+  });
+});
+
+describe('apiPlanIdForPending — the api plan id from a stored plan value', () => {
+  it('maps the app catalog ids and passes the api ids through', () => {
+    expect(apiPlanIdForPending('rootz-lite')).toBe('rootz_lite');
+    expect(apiPlanIdForPending('rootz-pro')).toBe('rootz_pro');
+    expect(apiPlanIdForPending('guardian-lite')).toBe('guardian_lite');
+    expect(apiPlanIdForPending('guardian-pro')).toBe('guardian_pro');
+    expect(apiPlanIdForPending('rootz_lite')).toBe('rootz_lite');
+    expect(apiPlanIdForPending('guardian_pro')).toBe('guardian_pro');
+  });
+  it('unknown ids yield null (never guess)', () => {
+    expect(apiPlanIdForPending('')).toBeNull();
+    expect(apiPlanIdForPending('monthly')).toBeNull();
+    expect(apiPlanIdForPending('nope')).toBeNull();
+  });
+});
+
+describe('startPaypalCheckout — the fresh-checkout wire (the expiry rule)', () => {
+  const origFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+  function mockFetch(answer: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      calls.push({ url, body });
+      const a = answer(url, init);
+      return new Response(JSON.stringify(a.body), {
+        status: a.status,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    return calls;
+  }
+
+  it('POSTs /billing/paypal/checkout and returns the pending order + the FRESH approveUrl', async () => {
+    const calls = mockFetch(() => ({
+      status: 200,
+      body: {
+        ok: true,
+        order_id: 'ORD-1',
+        approve_url: 'https://www.paypal.com/checkoutnow?token=ORD-1',
+        plan: 'rootz_lite',
+      },
+    }));
+    const outcome = await startPaypalCheckout('1234 5678 9012 3456', 'rootz_lite', 'Rootz LITE');
+    expect(calls[0].url).toBe('https://rootmyandroid.com/v1/billing/paypal/checkout');
+    expect(calls[0].body).toEqual({ account_number: '1234567890123456', plan: 'rootz_lite' });
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.checkout.approveUrl).toBe('https://www.paypal.com/checkoutnow?token=ORD-1');
+    expect(outcome.checkout.pending).toMatchObject({ orderId: 'ORD-1', plan: 'rootz_lite', label: 'Rootz LITE' });
+    expect('approveUrl' in outcome.checkout.pending).toBe(false);
+  });
+
+  it('maps 503 → unavailable, 404 → account, a malformed body → start, a throw → network', async () => {
+    mockFetch(() => ({ status: 503, body: { ok: false, error: 'paypal_not_configured' } }));
+    expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'unavailable' });
+    mockFetch(() => ({ status: 404, body: { ok: false, error: 'account_not_found' } }));
+    expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'account' });
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'start' });
+    globalThis.fetch = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'network' });
+    // Invalid account / plan short-circuits before any fetch.
+    expect(await startPaypalCheckout('123', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'start' });
   });
 });

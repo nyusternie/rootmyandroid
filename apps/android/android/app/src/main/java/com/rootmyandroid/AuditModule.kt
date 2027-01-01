@@ -19,6 +19,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import java.security.KeyStore
+import java.security.SecureRandom
 import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -327,6 +328,19 @@ class AuditModule(reactContext: ReactApplicationContext) :
     } catch (e: Exception) {
       promise.reject("AUDIT_ERROR", e.message, e)
     }
+  }
+
+  /** Secure random bytes (standard base64, NO_WRAP) for the in-app
+   *  Terminal's Ed25519/X25519 keys and ChaCha20 nonces. RN ships no
+   *  WebCrypto (no crypto.getRandomValues), so @stablelib/random's default
+   *  source throws on Hermes; this blocking sync call fills the bytes
+   *  natively (SecureRandom, microseconds). */
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  fun secureRandom(count: Double): String {
+    val n = count.toInt().coerceIn(1, 256)
+    val bytes = ByteArray(n)
+    SecureRandom().nextBytes(bytes)
+    return Base64.encodeToString(bytes, Base64.NO_WRAP)
   }
 
   companion object {

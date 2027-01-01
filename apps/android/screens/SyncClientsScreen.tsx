@@ -32,6 +32,7 @@ import {
   Row,
   ScreenTitle,
   InfoRow,
+  ensureNotificationPermission,
 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
@@ -62,6 +63,12 @@ export default function SyncClientsScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // The approval notification (RootzdNoticeReceiver) needs
+  // POST_NOTIFICATIONS on Android 13+ — ask once when the screen opens.
+  useEffect(() => {
+    void ensureNotificationPermission();
+  }, []);
 
   // A pending ask decays at 60 s (the node fail-closes its socket); the
   // seconds-left column goes stale between renders — a 5 s re-read keeps

@@ -211,6 +211,8 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import HarnessScreen from './screens/HarnessScreen';
+import TerminalScreen from './screens/TerminalScreen';
+import GuardianScreen from './screens/GuardianScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
@@ -235,10 +237,13 @@ import {
   shouldPromptUpdate,
 } from './apps';
 import {
+  apiPlanIdForPending,
   funnelEnabledFor,
   isOrderComplete,
   parsePaypalOrderStatus,
   parsePendingOrder,
+  serializePendingOrder,
+  startPaypalCheckout,
   type PendingOrder,
 } from './funnel';
 // The build flavor picks the APK ASSET to download (app-fdroid vs
@@ -311,6 +316,28 @@ function App() {
   // Device-tab sub-screen (hub-shell split 2026-11-29): 'hub' is the
   // feature grid; the tiles open the full screens below.
   const [deviceScreen, setDeviceScreen] = useState<DeviceScreen>('hub');
+
+  // The sync-client approval deep link (2027-01-01): the RootzdNoticeReceiver
+  // notification's content intent (rootmyandroid://sync_clients) opens the
+  // app on the Sync Clients screen — the on-phone Approve/Deny surface.
+  // Cold start via Linking.getInitialURL, warm via the 'url' event.
+  useEffect(() => {
+    const openSyncClients = (url: string | null | undefined) => {
+      if (url && url.includes('sync_clients')) {
+        setTab('device');
+        setDeviceScreen('clients');
+      }
+    };
+    Linking.getInitialURL()
+      .then(openSyncClients)
+      .catch(() => {});
+    const sub = Linking.addEventListener('url', (e: { url?: string }) => openSyncClients(e?.url));
+    return () => {
+      try {
+        sub.remove();
+      } catch {}
+    };
+  }, []);
 
   // Account number (raw digits) — the only credential. Persisted in
   // app-private prefs so a restart does not lose it.
@@ -945,6 +972,22 @@ function App() {
           {tab === 'device' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
+          {tab === 'device' && deviceScreen === 'terminal' && (
+            <TerminalScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
+          )}
+          {tab === 'device' && deviceScreen === 'guardian' && (
+            <GuardianScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
+          )}
           {tab === 'apps' && deviceScreen === 'hub' && (
             <AppsHubScreen onOpen={(s) => setDeviceScreen(s)} />
           )}
@@ -1165,13 +1208,30 @@ function App() {
               onFinish={
                 paySheet.kind === 'pending'
                   ? () => {
-                      const url = paySheet.order.approveUrl;
+                      const order = paySheet.order;
                       setPaySheet(null);
-                      if (url) {
+                      // The expiry rule (owner ruling 2027-01-01 §5): the
+                      // Finish button ALWAYS re-runs checkout for a FRESH
+                      // order — the stored approve URL is never re-opened.
+                      const apiPlan = apiPlanIdForPending(order.plan);
+                      if (!apiPlan) return;
+                      void (async () => {
+                        const outcome = await startPaypalCheckout(
+                          accountNumber,
+                          apiPlan,
+                          order.label || order.plan,
+                        );
+                        if (!outcome.ok) return;
                         try {
-                          void Linking.openURL(url);
+                          await AuditModule?.setPref?.(
+                            PREF_PENDING_ORDER,
+                            serializePendingOrder({ ...outcome.checkout.pending, plan: order.plan }),
+                          );
                         } catch {}
-                      }
+                        try {
+                          await Linking.openURL(outcome.checkout.approveUrl);
+                        } catch {}
+                      })();
                     }
                   : undefined
               }

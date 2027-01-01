@@ -29,7 +29,6 @@ import React, { useState } from 'react';
 import { Linking, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  API_BASE,
   AuditModule,
   GhostButton,
   Panel,
@@ -41,9 +40,8 @@ import {
 import { t } from '../i18n';
 import {
   apiPlanIdOf,
-  parsePaypalCheckout,
   serializePendingOrder,
-  type PendingOrder,
+  startPaypalCheckout,
 } from '../funnel';
 
 export function PricingScreen({
@@ -83,41 +81,34 @@ export function PricingScreen({
     // on the app plan id (the plan_view / report_checkout_click keying).
     onBeacon('report_checkout_click', plan.id);
     try {
-      const res = await fetch(`${API_BASE}/billing/paypal/checkout`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ account_number: digits, plan: apiPlan }),
-      });
-      const body = await res.json().catch(() => null);
-      if (res.status === 503) {
+      // The fresh-checkout wire (funnel.ts startPaypalCheckout — the
+      // expiry rule: every button re-runs checkout, a fresh order each
+      // time; the approve_url is never persisted).
+      const outcome = await startPaypalCheckout(digits, apiPlan, plan.label);
+      if (!outcome.ok) {
         setMsgWarn(true);
-        setMsg(t('pricing_err_unavailable'));
-        return;
-      }
-      if (res.status === 404) {
-        setMsgWarn(true);
-        setMsg(t('pricing_err_account'));
-        return;
-      }
-      const checkout = parsePaypalCheckout(body);
-      if (!checkout) {
-        setMsgWarn(true);
-        setMsg(t('pricing_err_start'));
+        setMsg(
+          outcome.kind === 'unavailable'
+            ? t('pricing_err_unavailable')
+            : outcome.kind === 'account'
+              ? t('pricing_err_account')
+              : outcome.kind === 'network'
+                ? t('pricing_err_network')
+                : t('pricing_err_start'),
+        );
         return;
       }
       // PayPal best practice: the pending order id is stored locally at
       // checkout start — the return detection (App.tsx) polls the order
       // status / captures on the next foreground and never trusts the
-      // browser redirect as truth.
-      const pending: PendingOrder = {
-        orderId: checkout.orderId,
-        approveUrl: checkout.approveUrl,
-        plan: plan.id,
-        label: plan.label,
-        ts: Date.now(),
-      };
+      // browser redirect as truth. The PendingOrder stores NO approveUrl
+      // (the expiry rule: a pending order re-runs checkout for a fresh
+      // order; an old approval URL is never re-opened).
       try {
-        await AuditModule?.setPref?.(PREF_PENDING_ORDER, serializePendingOrder(pending));
+        await AuditModule?.setPref?.(
+          PREF_PENDING_ORDER,
+          serializePendingOrder({ ...outcome.checkout.pending, plan: plan.id }),
+        );
       } catch {}
       setMsgWarn(false);
       setMsg(t('pricing_working'));
@@ -126,7 +117,7 @@ export function PricingScreen({
       // (hardcoded return_url, index.js:2295-2296), the buyer returns to
       // the app and the account screen detects the payment.
       try {
-        await Linking.openURL(checkout.approveUrl);
+        await Linking.openURL(outcome.checkout.approveUrl);
       } catch {
         setMsgWarn(true);
         setMsg(t('pricing_err_start'));

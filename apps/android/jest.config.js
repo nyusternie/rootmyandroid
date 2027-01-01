@@ -10,8 +10,9 @@ module.exports = {
   // JSX runtime; it ships raw JSX (doctor.native.js) and must be transformed.
   // @yume-chan ships ESM-only (main: esm/index.js — verified against the
   // installed package.json files); babel must transform it for jest the
-  // same way metro already does for the app bundle.
+  // same way metro already does for the app bundle. @stablelib ships ESM
+  // (type: module) too — the Terminal's crypto (e2e.ts / relay-client.ts).
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|nativewind|react-native-css-interop|@yume-chan)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|nativewind|react-native-css-interop|@yume-chan|@stablelib)/)',
   ],
 };

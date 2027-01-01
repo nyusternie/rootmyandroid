@@ -32,6 +32,11 @@
 
 import { installerIsPlay } from './apps';
 
+// The same base the whole app talks to (shared.tsx API_BASE; duplicated
+// here to keep this module react-native-free for jest — the
+// concierge.ts/guardian.ts precedent).
+const API_BASE = 'https://rootmyandroid.com/v1';
+
 /** The app's planCatalog() ids (shared.tsx) → the api's PLANS ids
  *  (rootmyandroid-api PLANS). Rootz leads (ROOTZ-FIRST law). */
 export const API_PLAN_IDS: Readonly<Record<string, string>> = {
@@ -128,10 +133,12 @@ export function parsePaypalOrderStatus(body: unknown): PaypalOrderStatus | null 
 }
 
 /** The locally-stored pending PayPal order (prefs key PREF_PENDING_ORDER).
- *  Stored at checkout start; cleared once the order is credited/terminal. */
+ *  Stored at checkout start; cleared once the order is credited/terminal.
+ *  NO approveUrl: the expiry rule (owner ruling 2027-01-01 §5) — every
+ *  button ALWAYS re-runs checkout for a FRESH order; an old approval URL
+ *  is never stored or re-opened. */
 export interface PendingOrder {
   orderId: string;
-  approveUrl: string;
   plan: string;
   label: string;
   /** Unix ms when checkout started. */
@@ -161,13 +168,76 @@ export function parsePendingOrder(
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   const orderId = typeof o.orderId === 'string' ? o.orderId.trim() : '';
-  const approveUrl = typeof o.approveUrl === 'string' ? o.approveUrl.trim() : '';
   const plan = typeof o.plan === 'string' ? o.plan : '';
   const label = typeof o.label === 'string' ? o.label : '';
   const ts = typeof o.ts === 'number' && Number.isFinite(o.ts) ? o.ts : 0;
   if (orderId === '' || plan === '' || ts <= 0) return null;
   if (now - ts > PENDING_ORDER_MAX_AGE_MS) return null;
-  return { orderId, approveUrl, plan, label, ts };
+  // Legacy records may carry an approveUrl — ignored (the expiry rule).
+  return { orderId, plan, label, ts };
+}
+
+/** The api plan id for a stored pending-order plan value: accepts BOTH
+ *  the app catalog ids ('rootz-lite' — PricingScreen's PendingOrder.plan)
+ *  and the api ids ('rootz_lite' — the in-chat checkout choice / the
+ *  fresh-checkout path). null on an unknown id (never guess). */
+export function apiPlanIdForPending(plan: string): string | null {
+  if (Object.prototype.hasOwnProperty.call(API_PLAN_IDS, plan)) return API_PLAN_IDS[plan];
+  if (
+    plan === 'rootz_lite' ||
+    plan === 'rootz_pro' ||
+    plan === 'guardian_lite' ||
+    plan === 'guardian_pro'
+  ) {
+    return plan;
+  }
+  return null;
+}
+
+/** The result of a fresh PayPal checkout start (POST
+ *  /v1/billing/paypal/checkout): the PendingOrder to persist + the fresh
+ *  approve_url to open. The approve_url is NEVER persisted (the expiry
+ *  rule). */
+export interface CheckoutStart {
+  pending: PendingOrder;
+  approveUrl: string;
+}
+
+export type CheckoutStartOutcome =
+  | { ok: true; checkout: CheckoutStart }
+  | { ok: false; kind: 'unavailable' | 'account' | 'start' | 'network' };
+
+/** POST /v1/billing/paypal/checkout for a plan → a FRESH order. Every
+ *  checkout button (the Pricing screen, the in-chat checkout choice, the
+ *  pending-order sheet's Finish) goes through this — the expiry rule. */
+export async function startPaypalCheckout(
+  accountNumber: string,
+  apiPlanId: string,
+  label: string,
+): Promise<CheckoutStartOutcome> {
+  const digits = accountNumber.replace(/\D/g, '');
+  if (!/^\d{16}$/.test(digits) || !apiPlanId) return { ok: false, kind: 'start' };
+  try {
+    const res = await fetch(`${API_BASE}/billing/paypal/checkout`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ account_number: digits, plan: apiPlanId }),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.status === 503) return { ok: false, kind: 'unavailable' };
+    if (res.status === 404) return { ok: false, kind: 'account' };
+    const checkout = parsePaypalCheckout(body);
+    if (!checkout) return { ok: false, kind: 'start' };
+    return {
+      ok: true,
+      checkout: {
+        pending: { orderId: checkout.orderId, plan: apiPlanId, label, ts: Date.now() },
+        approveUrl: checkout.approveUrl,
+      },
+    };
+  } catch {
+    return { ok: false, kind: 'network' };
+  }
 }
 
 /** Parse the account-creation response (POST /v1/accounts) → bare 16

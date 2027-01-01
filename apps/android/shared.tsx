@@ -23,7 +23,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { M3Colors } from 'rootmyandroid-shared';
 import { cyberColors, consoleInk } from './cyber-theme';
@@ -83,7 +83,9 @@ export type DeviceScreen =
   | 'trackers'
   | 'clients'
   | 'rootdevice'
-  | 'harness';
+  | 'harness'
+  | 'terminal'
+  | 'guardian';
 
 /**
  * The active console role values — the JS side of the token system (icon
@@ -892,6 +894,20 @@ export type PairedDevice = { id: string; label: string; paired_at: string };
 /** "1327 3076 2982 9434" for display; the raw digits are what we store. */
 export function formatAccount(raw: string): string {
   return raw.replace(/\s/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+/** Request POST_NOTIFICATIONS (Android 13+) — the secure-sync client
+ *  approval notification (RootzdNoticeReceiver, 2027-01-01) needs it.
+ *  No-op on older Androids (the permission does not exist there) and on
+ *  non-Android runtimes; returns whether notifications are usable. */
+export async function ensureNotificationPermission(): Promise<boolean> {
+  if (Platform.OS !== 'android' || (Platform.Version as number) < 33) return true;
+  try {
+    const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    return res === PermissionsAndroid.RESULTS.GRANTED;
+  } catch {
+    return false;
+  }
 }
 
 /** Real battery snapshot for the Tools health row + a refresh action (the

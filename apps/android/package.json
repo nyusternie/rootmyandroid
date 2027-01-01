@@ -12,6 +12,12 @@
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.88.0",
+    "@stablelib/chacha20poly1305": "2.0.1",
+    "@stablelib/ed25519": "2.1.0",
+    "@stablelib/hkdf": "2.0.1",
+    "@stablelib/random": "2.0.1",
+    "@stablelib/sha256": "2.0.1",
+    "@stablelib/x25519": "2.0.1",
     "@yume-chan/adb": "2.6.4",
     "@yume-chan/stream-extra": "2.6.1",
     "@yume-chan/struct": "2.3.2",
