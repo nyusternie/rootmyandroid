@@ -73,7 +73,7 @@ const common: typeof en = {
   trustNoTrack: 'Keine Tracker von Drittanbietern',
   trustNoTrackSub: 'Nur First-Party, nur mit Zustimmung — nichts telefoniert heimlich nach Hause',
   trustRefund: '14 Tage Geld-zurück',
-  trustRefundSub: 'Bei PayPal-Plan-Käufen — voller Preis, ohne Wenn und Aber',
+  trustRefundSub: 'Bei PayPal-Plan-Käufen — VOLLER Betrag zurück, OHNE Angabe von Gründen',
 
 }
 

@@ -74,7 +74,7 @@ const common: typeof en = {
   trustNoTrack: 'بلا متتبعات خارجية',
   trustNoTrackSub: 'طرف أول فقط، وبموافقتك فقط — لا شيء يتصل خفيةً افتراضيًا',
   trustRefund: 'استرداد خلال 14 يومًا',
-  trustRefundSub: 'على مشتريات الخطط عبر PayPal — كامل المبلغ، دون أسئلة',
+  trustRefundSub: 'على مشتريات الخطط عبر PayPal — يُعاد كامل المبلغ، دون أسئلة',
 
 }
 

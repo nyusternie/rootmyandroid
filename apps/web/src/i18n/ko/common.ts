@@ -69,7 +69,7 @@ const common: typeof en = {
   trustNoTrack: '제3자 추적 없음',
   trustNoTrackSub: '퍼스트 파티만, 동의 시에만 — 기본적으로 무엇도 모르게 전송하지 않습니다',
   trustRefund: '14일 환불 보장',
-  trustRefundSub: 'PayPal 플랜 구매 시 — 전액, 이유 불문',
+  trustRefundSub: 'PayPal 플랜 구매 시 — 전액 환불, 이유 불문',
 
 }
 

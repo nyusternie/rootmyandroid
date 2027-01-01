@@ -74,7 +74,7 @@ const common: typeof en = {
   trustNoTrack: 'Sin rastreadores de terceros',
   trustNoTrackSub: 'Solo first-party, solo con consentimiento — nada llama a casa por defecto',
   trustRefund: '14 días de garantía',
-  trustRefundSub: 'En compras de planes con PayPal — precio completo, sin preguntas',
+  trustRefundSub: 'En compras de planes con PayPal — VALOR COMPLETO devuelto, SIN necesidad de motivo',
 
 }
 

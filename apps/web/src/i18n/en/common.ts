@@ -98,7 +98,7 @@ const common = {
   trustNoTrack: 'No third-party trackers',
   trustNoTrackSub: 'First-party only, consent-first — nothing phones home by default',
   trustRefund: '14-day money-back',
-  trustRefundSub: 'On PayPal plan purchases — full price, no reason needed',
+  trustRefundSub: 'On PayPal Plan Purchases — FULL value returned, NO reason needed',
 
 }
 

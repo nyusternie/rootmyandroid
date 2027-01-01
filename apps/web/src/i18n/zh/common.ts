@@ -68,7 +68,7 @@ const common: typeof en = {
   trustNoTrack: '无第三方追踪',
   trustNoTrackSub: '仅第一方数据、需明确同意——默认绝不偷偷回传',
   trustRefund: '14 天退款保障',
-  trustRefundSub: 'PayPal 购买套餐全额退款，无需理由',
+  trustRefundSub: 'PayPal 购买套餐——全额退还，无需理由',
 
 }
 
