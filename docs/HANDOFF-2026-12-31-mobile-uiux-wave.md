@@ -3,8 +3,8 @@
 # HANDOFF — the mobile UI/UX wave (5 tabs, Device hero, Local AI Harness in Concierge, Scan Another Device, SCAN glyph, Root HQ) — 2026-12-31
 
 **From:** web/mobile lane · **To:** next session
-**Branch:** `harness-mobile` @ `45397bf` (NOT merged — review branch; master pushes are release events only). The web SCAN-glyph commit `8b58777` is ON MASTER (live).
-**Status:** the latest APK (sha256 `69bf4f35…`) is installed on the Pixel 5 (`0C151FDD400648`), app left on the Device tab for review; the web SCAN glyph is live.
+**Branch:** `harness-mobile` @ `3ebe70d` (NOT merged — review branch; master pushes are release events only). The web commits `8b58777` (SCAN glyph) and `f2a9389` (Master Key nav/footer link) are ON MASTER (live).
+**Status:** the latest APK (sha256 `96facea8…`, build `53077407112`) is installed on the Pixel 5 (`0C151FDD400648`), app left on the Concierge tab for review; the web SCAN glyph + Master Key link are live.
 
 ---
 
@@ -140,7 +140,9 @@ word.
 - Builds (android.yml build_only on harness-mobile): 53057645888 (be7f095),
   53058875831 (cfb37a6), 53061757853 (48c563e), 53062862208 (45397bf).
 - Pixel 5 APK sha256 `69bf4f3539f997f647c80ca611cbe5eff2bdaff124b99c7bfcc71300519be828`
-  (both hops verified), `pm install -r` Success.
+  (both hops verified), `pm install -r` Success; then the follow-up build
+  `53077407112` → APK sha256
+  `96facea81aa54e30a6181b24b1a0efa054a3b86ad1c83d62a7f97137eac222c7`.
 - On-device verification (uiautomator + OCR): 5-tab dock in the new order;
   icon-only dock (OCR finds no dock text); CONCIERGE content-desc bounds
   385–695 / 2066–2216 vs 172-wide / 2121-top neighbours (wider + raised);

@@ -737,8 +737,11 @@ order, footer column, downloads cards. New surfaces obey the same law.
   CONVERGENCE. gate-10 dead-control checker after ANY UI change:
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
   screens/*.tsx` (run from apps/android).
+  **Launcher display name (owner order 2026-12-31, mobile app only):**
+  **"Root HQ"** — `app_name_short` in `res/values/strings.xml` (was
+  "Root MyA"); `app_name` stays "Root My Android"; the web brand unchanged.
 - **THE AI HARNESS SCREEN (owner order 2026-12-31, branch `harness-mobile`
-  @ `45397bf`, NOT merged):** APPS tab → AI Harness tile (DeviceScreen
+  @ `3ebe70d`, NOT merged):** APPS tab → AI Harness tile (DeviceScreen
   `'harness'`) → `screens/HarnessScreen.tsx` + pure `harness.ts`
   (jest-pinned in `__tests__/harness.test.ts`) + shared runtime client
   `harness-client.ts` (probeLlama / requestStartLlama / waitForLlamaHealthy
@@ -751,15 +754,17 @@ order, footer column, downloads cards. New surfaces obey the same law.
   polls /health up to 180 s). **THE CHAT WAS REMOVED (owner order
   2026-12-31: "the AI Harness APP should remove the 'Chat with the Rootz
   Agent' section") — the chat lives in Concierge's Local AI Harness lane
-  (screens/LocalHarnessChat.tsx, default model Qwen).** Native:
+  (screens/LocalHarnessChat.tsx, the **Qwen** persona in the shared
+  screens/PersonaPicker.tsx row).** Native:
   `AuditModule.getHarnessDevice()` (Build/MemoryInfo/Battery/thermal/
   threads) + `RootzdLaneModule.startLlamaServer()/requestRootzStartLlama()`;
   `res/xml/network_security_config.xml` allows cleartext ONLY to
   127.0.0.1/localhost (llama-server); i18n ×7. Gates: tsc clean except
   pre-existing usb-host.ts:264, jest 12 suites / 273, eslint 0 new errors
-  (pre-existing RootDeviceScreen hook error), gate-10 pass (166 controls);
+  (pre-existing RootDeviceScreen hook error), gate-10 pass (165 controls);
   build_only 53054580130 / 53057645888 / 53058875831 / 53061757853 /
-  53062862208 green; Pixel 5 APK sha256 69bf4f35… (latest, 45397bf).
+  53062862208 / 53077407112 green; Pixel 5 APK sha256 96facea8… (latest,
+  3ebe70d).
   **Pixel 5 caveat:** KernelSU Next's allowlist carries only
   com.android.shell — com.rootmyandroid is NOT granted, so START via su
   answers the no-root line until the owner grants it in KernelSU Next.
@@ -1151,7 +1156,7 @@ prerelease on master).
   /props). The snapshot carries `daemon: {name: "rootz-app", version:
   <versionName>}` (2026-12-31 — the /harness page shows it and gates
   rootzd < 26.12.22 on the same field). **On-demand llama-server start
-  (2026-12-31, branch `harness-mobile` @ `2fcdc2d`, NOT merged):**
+  (2026-12-31, branch `harness-mobile` @ `3ebe70d`, NOT merged):**
   `RelayDaemon.ensureLlamaRunning()` spawns the server over the app's
   shell-tier wireless-ADB lane when `/health` fails (rootzd
   `harness.rs` parity — the same `nohup taskset ff /data/local/tmp/llama/
@@ -2410,7 +2415,7 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   53051587320 green). Full record:
   docs/HANDOFF-2026-12-31-mobile-harness-og.md.
 - **THE MOBILE UI/UX WAVE (owner orders 2026-12-31, branch
-  `harness-mobile` @ `45397bf`, NOT merged):**
+  `harness-mobile` @ `3ebe70d`, NOT merged):**
   (1) **5 tabs** — SCAN · DEVICE · CONCIERGE · EXPLORE · APPS (APPS +
   CONCIERGE swapped by owner order); **the dock is ICON-ONLY** (owner:
   "please remove all text from the NAVBAR, it look TERRIBLE NOW";
