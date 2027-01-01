@@ -1037,7 +1037,7 @@ export const ar: typeof en = {
   scan_account_auto: 'تم إنشاء الحساب تلقائيًا — احفظ هذا الرقم.',
   pricing_title: 'الخطط',
   pricing_pay_title: 'الدفع',
-  pricing_intro: 'خطط مدفوعة مسبقًا - أضف الوقت متى شئت، بلا تجديد تلقائي، بلا بيانات دفع محفوظة.',
+  pricing_intro: 'جميع الخطط مدفوعة مسبقًا - أضف الوقت متى شئت، بلا تجديد تلقائي، بلا بيانات دفع محفوظة.',
   pricing_guarantee_title: 'ضمان استرداد لمدة 14 يومًا',
   pricing_guarantee_note: 'على مشتريات الخطط عبر PayPal — كامل المبلغ، دون أسئلة.',
   pricing_pay_note: 'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات.',

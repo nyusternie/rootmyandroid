@@ -1055,7 +1055,7 @@ export const en = {
   scan_account_auto: 'Account created automatically — keep this number safe.',
   pricing_title: 'Plans',
   pricing_pay_title: 'Payment',
-  pricing_intro: 'Prepaid Plans - ADD time whenever you like, NO auto-renewal, NO stored billing info.',
+  pricing_intro: 'ALL Plans Are Prepaid - ADD time whenever you like, NO auto-renewal, NO stored billing info.',
   pricing_guarantee_title: '14-Day Money-Back Guarantee',
   pricing_guarantee_note: 'On PayPal plan purchases — full price, no reason needed.',
   pricing_pay_note: 'Pay with PayPal or a credit/debit card — no PayPal account needed for cards.',

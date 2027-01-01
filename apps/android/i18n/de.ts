@@ -1026,7 +1026,7 @@ export const de: typeof en = {
   scan_account_auto: 'Konto automatisch erstellt — bewahre diese Nummer sicher auf.',
   pricing_title: 'Pläne',
   pricing_pay_title: 'Zahlung',
-  pricing_intro: 'Vorausbezahlte Pläne - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherten Zahlungsdaten.',
+  pricing_intro: 'ALLE Pläne sind vorausbezahlt - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherten Zahlungsdaten.',
   pricing_guarantee_title: '14-Tage-Geld-zurück-Garantie',
   pricing_guarantee_note: 'Bei PayPal-Plan-Käufen — voller Preis, ohne Angabe von Gründen.',
   pricing_pay_note: 'Zahle mit PayPal oder Kredit-/Debitkarte — für Karten ist kein PayPal-Konto nötig.',

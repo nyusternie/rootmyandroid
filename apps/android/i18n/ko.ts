@@ -990,7 +990,7 @@ export const ko: typeof en = {
   scan_account_auto: '계정이 자동으로 생성되었습니다 — 이 번호를 안전하게 보관하세요.',
   pricing_title: '요금제',
   pricing_pay_title: '결제',
-  pricing_intro: '선불 요금제 - 원할 때 언제든 시간을 추가, 자동 갱신 없음, 결제 정보 저장 없음.',
+  pricing_intro: '모든 요금제는 선불입니다 - 원할 때 언제든 시간을 추가, 자동 갱신 없음, 결제 정보 저장 없음.',
   pricing_guarantee_title: '14일 환불 보장',
   pricing_guarantee_note: 'PayPal 플랜 구매 시 — 전액, 이유 불문.',
   pricing_pay_note: 'PayPal 또는 신용/체크카드로 결제 — 카드는 PayPal 계정이 필요 없습니다.',
