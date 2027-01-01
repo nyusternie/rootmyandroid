@@ -131,6 +131,7 @@ import './global.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
+  BackHandler,
   DeviceEventEmitter,
   I18nManager,
   Image,
@@ -151,6 +152,7 @@ import {
 // + parity-typed dictionaries live in ./i18n — English answers until a
 // locale registers, a locale ships only when complete).
 import { initI18n, t } from './i18n';
+import { popNav, recordNav, sameNav, type NavSnapshot } from './nav-history';
 // Pushy.me bridge (the Concierge push lane, owner order 2026-12-30):
 // the entry file owns the listener registration (pushy.ts wirePushy);
 // the App owns the mounted-app halves — the launch resume (socket
@@ -329,6 +331,43 @@ function App() {
   // Device-tab sub-screen (hub-shell split 2026-11-29): 'hub' is the
   // feature grid; the tiles open the full screens below.
   const [deviceScreen, setDeviceScreen] = useState<DeviceScreen>('hub');
+
+  // Back navigation history (owner order 2027-01-01: "i want the back
+  // button / back swipe to get BACK TO THE LAST SCREEN — right now, it
+  // EXITS THE APPLICATION"): every tab / sub-screen change pushes the
+  // screen being left onto a small stack; hardware back / back swipe
+  // pops it, then falls back to the Scan hub, and only exits the app
+  // from the root. Modals keep their own onRequestClose (RN intercepts
+  // back while a Modal is visible).
+  const navHistory = useRef<NavSnapshot[]>([]);
+  const navCurrent = useRef<NavSnapshot>({ tab, deviceScreen });
+  const navRestoring = useRef(false);
+  useEffect(() => {
+    const prev = navCurrent.current;
+    const next = { tab, deviceScreen };
+    if (sameNav(prev, next)) return;
+    navCurrent.current = next;
+    const restoring = navRestoring.current;
+    navRestoring.current = false;
+    navHistory.current = recordNav(navHistory.current, prev, next, restoring);
+  }, [tab, deviceScreen]);
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const cur = navCurrent.current;
+      const result = popNav(navHistory.current, cur, { tab: 'scan', deviceScreen: 'hub' });
+      if (!result) return false;
+      navRestoring.current = true;
+      navHistory.current = result.history;
+      if (result.target.tab !== cur.tab) setTab(result.target.tab as Tab);
+      setDeviceScreen(result.target.deviceScreen as DeviceScreen);
+      return true;
+    });
+    return () => {
+      try {
+        sub.remove();
+      } catch {}
+    };
+  }, []);
 
   // The sync-client approval deep link (2027-01-01): the RootzdNoticeReceiver
   // notification's content intent (rootmyandroid://sync_clients) opens the
