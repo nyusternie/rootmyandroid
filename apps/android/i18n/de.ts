@@ -150,6 +150,10 @@ export const de: typeof en = {
   qr_decode_note:
     'Auf dem Gerät dekodiert. Nutze Konto → Neues Gerät koppeln, um einen Code als gekoppeltes Gerät zu speichern.',
   qr_hint: 'Halte die Kamera auf den QR-Code, den der Web-Client zeigt.',
+  smarthub_connecting: 'Verbinden mit SmartHub…',
+  smarthub_connected: 'Mit SmartHub verbunden — {masked} · {devices} synchronisierte Geräte',
+  smarthub_connect_error: 'SmartHub-Verbindung fehlgeschlagen — {error}',
+  smarthub_no_account: 'Melde dich zuerst bei deinem Konto an, um SmartHub zu verbinden.',
 
   // ── ScanScreen ────────────────────────────────────────────────────
   scan_title: 'Scan',

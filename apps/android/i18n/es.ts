@@ -159,6 +159,10 @@ export const es: typeof en = {
   qr_decode_note:
     'Se decodifica en el dispositivo. Usa Cuenta → Vincular un dispositivo nuevo para guardar un código como dispositivo vinculado.',
   qr_hint: 'Apunta la cámara al código QR que muestra el cliente web.',
+  smarthub_connecting: 'Conectando con SmartHub…',
+  smarthub_connected: 'Conectado a SmartHub — {masked} · {devices} dispositivos sincronizados',
+  smarthub_connect_error: 'Error al conectar con SmartHub — {error}',
+  smarthub_no_account: 'Inicia sesión en tu cuenta primero para conectar SmartHub.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'Escaneo',

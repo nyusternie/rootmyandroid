@@ -283,6 +283,10 @@ import {
   shouldAskForShare,
   writeUsageConsent,
 } from './telemetry';
+// SmartHub session connect (owner order 2027-01-01): a scanned SmartHub QR
+// claims the connect challenge with the app's enrolled Ed25519 key — the
+// smarthub page polls and receives the session (never an account number).
+import { claimSmarthubConnect, parseSmarthubConnectQr } from './smarthub-connect';
 
 function App() {
   // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
@@ -331,6 +335,16 @@ function App() {
   // Pairing mode: the same scanner either shows the decoded value (header
   // button) or saves it as a paired device (Account → Pair a new device).
   const [qrPairing, setQrPairing] = useState(false);
+  // SmartHub session connect (owner order 2027-01-01): the scanner's
+  // SmartHub QR claims the challenge — this is the connect state shown in
+  // the modal footer. null = not a SmartHub QR.
+  const [smarthubClaim, setSmarthubClaim] = useState<
+    | { status: 'claiming' }
+    | { status: 'done'; masked: string; devices: number }
+    | { status: 'error'; error: string }
+    | null
+  >(null);
+  const smarthubClaimRef = useRef('');
   // Device-tab sub-screen (hub-shell split 2026-11-29): 'hub' is the
   // feature grid; the tiles open the full screens below.
   const [deviceScreen, setDeviceScreen] = useState<DeviceScreen>('hub');
@@ -906,6 +920,8 @@ function App() {
       if (granted) {
         setQrResult('');
         setQrPairing(pairing);
+        setSmarthubClaim(null);
+        smarthubClaimRef.current = '';
         setQrOpen(true);
       }
     } catch {
@@ -920,6 +936,38 @@ function App() {
     });
     return () => subscription.remove();
   }, [qrOpen]);
+
+  // SmartHub connect (owner order 2027-01-01): a scanned SmartHub QR claims
+  // the connect challenge — the app's enrolled Ed25519 key signs it, the
+  // smarthub page polls and receives the session. One claim per QR value.
+  useEffect(() => {
+    if (!qrOpen || !qrResult || qrPairing) return;
+    const parsed = parseSmarthubConnectQr(qrResult);
+    if (!parsed || smarthubClaimRef.current === parsed.challengeId) return;
+    smarthubClaimRef.current = parsed.challengeId;
+    if (!accountNumber) {
+      setSmarthubClaim({ status: 'error', error: 'no_account' });
+      return;
+    }
+    setSmarthubClaim({ status: 'claiming' });
+    const storage = {
+      get: async (key: string) => (await AuditModule?.getPref?.(key)) ?? null,
+      set: async (key: string, value: string) => {
+        await AuditModule?.setPref?.(key, value);
+      },
+    };
+    void claimSmarthubConnect(accountNumber, parsed.challengeId, storage).then((res) => {
+      if (res.ok) {
+        setSmarthubClaim({
+          status: 'done',
+          masked: res.account.masked,
+          devices: res.devices.length,
+        });
+      } else {
+        setSmarthubClaim({ status: 'error', error: res.error });
+      }
+    });
+  }, [qrOpen, qrResult, qrPairing, accountNumber]);
 
   // Pairing: a decoded code becomes a device entry on this phone. The label
   // is derived from the code (URL host when it is a URL, else the code
@@ -1472,7 +1520,23 @@ function App() {
               <RQrScanView style={{ flex: 1 }} />
             </View>
             <View className="border-t border-consoleLine bg-surfaceContainer p-5">
-              {qrResult ? (
+              {smarthubClaim ? (
+                <>
+                  <Text className="font-mono text-labelSmall uppercase text-consoleDim">SmartHub</Text>
+                  <Text className="mt-1 font-mono text-bodySmall text-consoleInk" selectable>
+                    {smarthubClaim.status === 'claiming'
+                      ? t('smarthub_connecting')
+                      : smarthubClaim.status === 'done'
+                        ? t('smarthub_connected', {
+                            masked: smarthubClaim.masked,
+                            devices: String(smarthubClaim.devices),
+                          })
+                        : smarthubClaim.error === 'no_account'
+                          ? t('smarthub_no_account')
+                          : t('smarthub_connect_error', { error: smarthubClaim.error })}
+                  </Text>
+                </>
+              ) : qrResult ? (
                 <>
                   <Text className="font-mono text-labelSmall uppercase text-consoleDim">{t('qr_scanned')}</Text>
                   <Text className="mt-1 font-mono text-bodySmall text-consoleInk" selectable>

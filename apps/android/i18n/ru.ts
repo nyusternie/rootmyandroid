@@ -138,6 +138,10 @@ export const ru: typeof en = {
   qr_decode_note:
     'Расшифровывается на устройстве. Аккаунт → Подключить новое устройство — сохраните код как подключённое устройство.',
   qr_hint: 'Наведите камеру на QR-код, показанный веб-клиентом.',
+  smarthub_connecting: 'Подключение к SmartHub…',
+  smarthub_connected: 'Подключено к SmartHub — {masked} · {devices} синхронизированных устройств',
+  smarthub_connect_error: 'Не удалось подключиться к SmartHub — {error}',
+  smarthub_no_account: 'Сначала войдите в аккаунт, чтобы подключить SmartHub.',
 
   scan_title: 'Скан',
   scan_intro: 'Проанализируйте устройство, чтобы спланировать root или обновление.\nСкан БЕСПЛАТНЫЙ!',

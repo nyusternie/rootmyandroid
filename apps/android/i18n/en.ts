@@ -163,6 +163,10 @@ export const en = {
   qr_decode_note:
     'Decoded on-device. Use Account → Pair a new device to save a code as a paired device.',
   qr_hint: 'Point the camera at the QR code shown by the web client.',
+  smarthub_connecting: 'Connecting to SmartHub…',
+  smarthub_connected: 'Connected to SmartHub — {masked} · {devices} synced devices',
+  smarthub_connect_error: 'SmartHub connect failed — {error}',
+  smarthub_no_account: 'Sign in to your account first to connect SmartHub.',
 
   // ── ScanScreen: titles, panels, rows ───────────────────────────────
   scan_title: 'Scan',

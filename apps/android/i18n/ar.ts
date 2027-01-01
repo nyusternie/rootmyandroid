@@ -162,6 +162,10 @@ export const ar: typeof en = {
   qr_decode_note:
     'يُفكَّ الترميز على الجهاز. استخدم الحساب ← إقران جهاز جديد لحفظ الرمز كجهاز مقترن.',
   qr_hint: 'وجّه الكاميرا نحو رمز QR الذي يعرضه عميل الويب.',
+  smarthub_connecting: 'جارٍ الاتصال بـ SmartHub…',
+  smarthub_connected: 'تم الاتصال بـ SmartHub — {masked} · {devices} أجهزة متزامنة',
+  smarthub_connect_error: 'فشل الاتصال بـ SmartHub — {error}',
+  smarthub_no_account: 'سجّل الدخول إلى حسابك أولاً لربط SmartHub.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
   scan_title: 'فحص',

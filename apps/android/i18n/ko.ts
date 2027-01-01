@@ -137,6 +137,10 @@ export const ko: typeof en = {
   qr_decode_note:
     '기기에서 디코딩됩니다. 계정 → 새 기기 페어링을 사용해 코드를 페어링된 기기로 저장하세요.',
   qr_hint: '카메라를 웹 클라이언트에 표시된 QR 코드로 향하세요.',
+  smarthub_connecting: 'SmartHub에 연결 중…',
+  smarthub_connected: 'SmartHub에 연결됨 — {masked} · 동기화된 기기 {devices}대',
+  smarthub_connect_error: 'SmartHub 연결 실패 — {error}',
+  smarthub_no_account: 'SmartHub를 연결하려면 먼저 계정에 로그인하세요.',
 
   scan_title: '스캔',
   scan_intro: '이 기기를 분석해 루트나 업그레이드를 계획하세요.\n스캔은 무료입니다!',

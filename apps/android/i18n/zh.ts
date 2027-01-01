@@ -138,6 +138,10 @@ export const zh: typeof en = {
   qr_decode_note:
     '在本机解码。使用 账户 → 配对新设备 将代码保存为已配对设备。',
   qr_hint: '将相机对准网页客户端显示的二维码。',
+  smarthub_connecting: '正在连接 SmartHub…',
+  smarthub_connected: '已连接 SmartHub — {masked} · {devices} 台已同步设备',
+  smarthub_connect_error: 'SmartHub 连接失败 — {error}',
+  smarthub_no_account: '请先登录您的账户以连接 SmartHub。',
 
   scan_title: '扫描',
   scan_intro: '分析此设备，规划 Root 或升级。\n扫描免费！',
