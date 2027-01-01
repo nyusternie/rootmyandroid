@@ -324,7 +324,10 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
   // carries the tab name for screen readers.
   const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
   const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
-  const iconSize = featured ? 32 : 22;
+  // Owner order 2027-01-01: "the NAV ICONS ARE TOO SMALL ... reduce the
+  // pill size (horizontally) and increase the icon size" — the regular
+  // icon 22 -> 26, the featured 32 -> 36; the pill width 64 -> 48.
+  const iconSize = featured ? 36 : 26;
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -402,11 +405,11 @@ const styles = StyleSheet.create({
  * stadium. The backgroundColor rides the m3 hexes at render time (see
  * TabButton). This kills the square-on-click bug for good. */
 const tabStyles = StyleSheet.create({
-  pillWrap: { width: 64, height: 32, alignItems: 'center', justifyContent: 'center' },
+  pillWrap: { width: 48, height: 32, alignItems: 'center', justifyContent: 'center' },
   pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
   // The featured tab (CONCIERGE, owner order 2026-12-31): bigger pill +
   // a permanent cyan ring — both frozen at mount, only opacity toggles.
-  featuredWrap: { width: 92, height: 44, alignItems: 'center', justifyContent: 'center' },
+  featuredWrap: { width: 84, height: 44, alignItems: 'center', justifyContent: 'center' },
   featuredPill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22 },
   featuredRing: {
     position: 'absolute',
