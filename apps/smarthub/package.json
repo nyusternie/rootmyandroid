@@ -1,0 +1,21 @@
+{
+  "name": "rootmyandroid-smarthub",
+  "version": "27.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Smarthub — the Root My Android smarthub splash (a centered 'Coming Soon' in the brand's Orbitron display face). Vue 3 + Vite + Tailwind CSS v4. Served at smarthub.rootmyandroid.com (alias: hub.rootmyandroid.com).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@vitejs/plugin-vue": "6.1.2",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.7"
+  }
+}

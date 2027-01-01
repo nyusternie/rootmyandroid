@@ -1,0 +1,22 @@
+/* apps/smarthub/src/style.css — Tailwind v4 entry for the Smarthub
+   coming-soon splash. The display face is the self-hosted Orbitron
+   (the brand's display font, copied from apps/web/public/fonts); the
+   neon trio mirrors the main site's cyberpunk ink
+   (apps/web/src/styles/global.css). */
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/orbitron-latin-var.woff2') format('woff2');
+}
+
+@theme {
+  --font-display: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
+  --color-void: #0d0f12;
+  --color-cyber-yellow: #fcee0a;
+  --color-cyber-cyan: #00f0ff;
+  --color-cyber-magenta: #ff2a6d;
+}
