@@ -1214,6 +1214,7 @@ export const ar: typeof en = {
   harness_not_running: 'llama-server لا يعمل — اضغط بدء llama-server أولاً.',
   harness_too_long: 'المحادثة طويلة جدًا — امسح الدردشة وأعد المحاولة.',
   harness_empty_reply: 'أعاد النموذج ردًا فارغًا.',
+  agent_no_answer: 'توقف الوكيل دون إجابة — جرّب سؤالاً أبسط.',
   harness_chat_error: 'تعذر الوصول إلى خادم النموذج على الجهاز.',
   hub_panel_harness: 'الذكاء الاصطناعي والأتمتة',
   hub_harness_name: 'Agent Harness',

@@ -1234,6 +1234,7 @@ export const en = {
   harness_not_running: 'llama-server is not running — tap Start llama-server first.',
   harness_too_long: 'Conversation too long — clear the chat and retry.',
   harness_empty_reply: 'The model returned an empty reply.',
+  agent_no_answer: 'The agent stopped without an answer — try a simpler question.',
   harness_chat_error: 'Could not reach the on-device model server.',
   hub_panel_harness: 'AI & Automation',
   hub_harness_name: 'Agent Harness',
