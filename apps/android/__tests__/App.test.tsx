@@ -5,6 +5,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import { launchTabFromPref } from '../shared';
 
 // Renders the whole App tree (navigation + every screen module), so the
 // default 5000 ms jest timeout is not enough on a loaded CI box: measured
@@ -16,3 +17,15 @@ test('renders correctly', async () => {
     ReactTestRenderer.create(<App />);
   });
 }, 30000);
+
+test('launchTabFromPref: a known last tab restores, anything else falls back to Scan', () => {
+  expect(launchTabFromPref('concierge')).toBe('concierge');
+  expect(launchTabFromPref('device')).toBe('device');
+  expect(launchTabFromPref('apps')).toBe('apps');
+  expect(launchTabFromPref('explore')).toBe('explore');
+  expect(launchTabFromPref('scan')).toBe('scan');
+  expect(launchTabFromPref(null)).toBe('scan');
+  expect(launchTabFromPref(undefined)).toBe('scan');
+  expect(launchTabFromPref('')).toBe('scan');
+  expect(launchTabFromPref('bogus')).toBe('scan');
+});

@@ -44,12 +44,12 @@ describe('initI18n + t', () => {
   });
 
   it('resolves English by default (pre-init state included)', () => {
-    expect(t('tab_scan')).toBe('Scan');
+    expect(t('tab_scan')).toBe('Health Scan');
   });
 
   it('initI18n returns the resolved language and the locale answers', () => {
     expect(initI18n('es-ES')).toBe('es');
-    expect(t('tab_scan')).toBe('Escanear');
+    expect(t('tab_scan')).toBe('Escaneo de Salud');
     expect(t('about_version', { version: '26.12.22' })).toBe('Versión 26.12.22');
   });
 

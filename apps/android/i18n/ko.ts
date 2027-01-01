@@ -110,7 +110,7 @@ export const ko: typeof en = {
   update_upgrade_now: '지금 업데이트',
   update_a11y_upgrade: '지금 업데이트',
 
-  tab_scan: '스캔',
+  tab_scan: '헬스 스캔',
   tab_device: '기기',
   tab_files: '발견',
   account_title: '계정',
@@ -138,7 +138,7 @@ export const ko: typeof en = {
     '기기에서 디코딩됩니다. 계정 → 새 기기 페어링을 사용해 코드를 페어링된 기기로 저장하세요.',
   qr_hint: '카메라를 웹 클라이언트에 표시된 QR 코드로 향하세요.',
 
-  scan_title: '스캔',
+  scan_title: '헬스 스캔',
   scan_intro: '이 기기를 분석해 루트나 업그레이드를 계획하세요.\n스캔은 무료입니다!',
   scan_device_panel: '기기',
   scan_model: '모델',

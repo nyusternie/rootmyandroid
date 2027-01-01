@@ -134,7 +134,7 @@ export const ar: typeof en = {
   update_a11y_upgrade: 'التحديث الآن',
 
   // ── App.tsx: shell ────────────────────────────────────────────────
-  tab_scan: 'فحص',
+  tab_scan: 'فحص الصحة',
   tab_device: 'الأجهزة',
   tab_files: 'اكتشف',
   account_title: 'الحساب',
@@ -164,7 +164,7 @@ export const ar: typeof en = {
   qr_hint: 'وجّه الكاميرا نحو رمز QR الذي يعرضه عميل الويب.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
-  scan_title: 'فحص',
+  scan_title: 'فحص الصحة',
   scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية.\nالفحص مجاني!',
   scan_device_panel: 'الجهاز',
   scan_model: 'الطراز',

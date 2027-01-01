@@ -122,7 +122,7 @@ export const de: typeof en = {
   update_a11y_upgrade: 'Jetzt aktualisieren',
 
   // ── App.tsx: shell ───────────────────────────────────────────────
-  tab_scan: 'Scan',
+  tab_scan: 'Gesundheits-Scan',
   tab_device: 'Geräte',
   tab_files: 'Entdecken',
   account_title: 'Konto',
@@ -152,7 +152,7 @@ export const de: typeof en = {
   qr_hint: 'Halte die Kamera auf den QR-Code, den der Web-Client zeigt.',
 
   // ── ScanScreen ────────────────────────────────────────────────────
-  scan_title: 'Scan',
+  scan_title: 'Gesundheits-Scan',
   scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen.\nDer Scan ist KOSTENLOS!',
   scan_device_panel: 'Gerät',
   scan_model: 'Modell',

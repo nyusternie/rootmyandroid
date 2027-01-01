@@ -131,7 +131,7 @@ export const es: typeof en = {
   update_a11y_upgrade: 'Actualizar ahora',
 
   // ── App.tsx: shell ────────────────────────────────────────────────
-  tab_scan: 'Escanear',
+  tab_scan: 'Escaneo de Salud',
   tab_device: 'Dispositivos',
   tab_files: 'Descubrir',
   account_title: 'Cuenta',
@@ -161,7 +161,7 @@ export const es: typeof en = {
   qr_hint: 'Apunta la cámara al código QR que muestra el cliente web.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
-  scan_title: 'Escaneo',
+  scan_title: 'Escaneo de Salud',
   scan_intro: 'Analiza este dispositivo para planear un root o una actualización.\nEl análisis es GRATIS.',
   scan_device_panel: 'Dispositivo',
   scan_model: 'Modelo',
