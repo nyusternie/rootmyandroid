@@ -1085,6 +1085,8 @@ export const en = {
   mk_ready_flash: 'Ready. Press Flash to write {name} to the boot partition.',
   mk_image_cancelled: 'No file picked — cancelled.',
   mk_image_too_big: 'That file is larger than any boot image — is that the right file?',
+  mk_image_too_big_part: 'That file is larger than the boot partition ({size} bytes) — it cannot fit. Not flashing it.',
+  mk_flash_no_pit: 'No boot partition entry in the PIT — reconnect and retry.',
   mk_image_no_magic: 'heads-up: this file does not carry the standard Android boot magic. It may still be valid for your device — flash only if you are sure.',
   mk_image_picked: '{name} ({size} bytes)',
   mk_flashing: 'flashing…',
