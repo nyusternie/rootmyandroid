@@ -1620,6 +1620,40 @@ concierge_upgrade_offer_click), UpdateModule installer source on API
 v26.12.31 on its cycle — watch check-fdroid-public.mjs + the repo-APK
 sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
 
+**v27.1.1 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in
+the same session): tag `v27.1.1` @ `1635592` (merge of `release-next`
+— `harness-mobile` @ `3ebe70d` + `badges-rewards` @ `ffe319d` + master
+incl. the guardian_lite plan id; release-cut prep `f833ab3`: versionCode
+20270101 / versionName 27.1.1 + the changelogs ×7), both APKs on the
+release (app-appstore-release.apk 15,468,423 B sha256 `1ab70625…`,
+app-fdroid-release.apk 15,468,327 B sha256 `b27f8868…`), android tag CI
+`53091161895` green (cert gate passed, release published 05:01:02Z),
+F-Droid recipe gate `53091161940` green, web CI `53091156519` green +
+deployed, api CI `53090667829` green + deployed (the guardian_lite
+rename + the 11-badge catalog). THE RELEASE CARRIES: the mobile AI
+harness (AI Harness screen, the Local AI Harness lane in Concierge with
+Qwen, the Qwen persona in the shared PersonaPicker row, Rootz on-demand
+llama-server start), the mobile UI/UX wave (5-tab icon-only dock with
+the featured raised CONCIERGE, Device Details hero + Toolkit, Apps hub,
+FILES → Explore, Scan Another Device, Root HQ, the "Scan" title, the
+SCAN magnifying glass), the badge & stars rewards (Android Rewards
+screen + the badge bottom sheet with full-color art + referral tracking;
+web /rewards badge grid), the guardian_lite plan id (web plan list ×7,
+UpgradeRails/Account checks, app funnel API_PLAN_IDS; the api keeps the
+legacy `monthly` alias at checkout + settlement; the referral milestone
+key stays `monthly`). THE BADGE REVIEW (owner, one-at-a-time, same
+session): 14 → 11 badges (scholar, hands_free, path_finder REMOVED — no
+tracking rail); scanner ladder 1 / 3 / second device / 10 / 15 scans;
+rooted rung 5 "Rooted for 3 days" (rootThreeDays, ageDays >= 3). Badge
+art: 4 live (scanner, rooted, follow v2, first_steps), 7 missing
+(guru_student, backup_believer, bridge, evangelist, collector, patron,
+under_hood → bundled fallback). Pixel 5: app-fdroid-release.apk
+installed (sha256 both hops), version 27.1.1 / 20270101, left on the
+REWARDS screen. F-DROID = THE BOT PROCESS (the tag is the trigger; the
+bot appends v27.1.1 on its cycle — watch check-fdroid-public.mjs + the
+repo-APK sha). Full record:
+docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
@@ -2514,29 +2548,19 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the harness-mobile branch review (owner verdict on
-  `harness-mobile` @ `3ebe70d` — the 5-tab icon-only dock with the
-  featured raised CONCIERGE, the Device hero + toolkit, the Apps hub,
-  Explore, the Concierge Local AI Harness as the Qwen persona, Scan
-  Another Device, Root HQ, the "Scan" title; then the release-gated
-  merge + next cut); the Pixel 5 KernelSU grant (com.rootmyandroid is
-  not in the KernelSU Next allowlist — the rooted START shows the no-root
-  line until granted); the Pixel 3 test (unrooted — Rootz app daemon
-  with the wireless-ADB on-demand start; the Rootz APK is on the rolling
-  rootz-preview-apk prerelease); the relay DO keyClients fix (handoff
+- **Standing queue:** the v27.1.1 F-Droid bot append watch (NO MR — the
+  tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
+  the bot appends v27.1.1 on its cycle); the badge art — 7 badges still
+  missing their PNG (guru_student, backup_believer, bridge, evangelist,
+  collector, patron, under_hood; the catalog is 11 badges after the
+  owner review — scholar, hands_free, path_finder removed); the Pixel 5
+  KernelSU grant (com.rootmyandroid is not in the KernelSU Next
+  allowlist — the rooted START shows the no-root line until granted);
+  the Pixel 3 test (unrooted — Rootz app daemon with the wireless-ADB
+  on-demand start; the Rootz APK is on the rolling rootz-preview-apk
+  prerelease); the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
-  the badges-rewards branch review (owner verdict on
-  `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards
-  grid: the web /rewards grid + the Android Rewards screen made the same
-  screen as web /rewards; slim cards (stars above art) + the badge
-  bottom sheet (full-color badge art top-right); the Follow v2 +
-  first_steps.png art live, 10 badges
-  remain; already live-verified on the Pixel 5 (cache cleared via
-  Settings → Clear cache; follow v2 + first_steps pixel-matched);
-  then the release-gated merge + next cut); the v26.12.31 F-Droid bot append
-  watch (NO MR —
-  the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
-  check; the bot appends v26.12.31 on its cycle); the crypto rail on the
+  the crypto rail on the
   Plans screen (PayPal/card shipped first — the owner: "we can offer
   additional options, incl crypto"); the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
