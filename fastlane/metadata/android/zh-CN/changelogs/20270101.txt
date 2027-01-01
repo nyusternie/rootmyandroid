@@ -1,0 +1,15 @@
+新增：
+- AI Harness 页面：状态 + 启动
+- Local AI Harness：Qwen 对话
+- Qwen 加入角色行
+- 新 Apps 中心：应用·防火墙·追踪器
+- Device 标签页设备详情
+- 扫描另一台设备：USB 扫描
+- Rewards：徽章·星星·推荐
+- 徽章弹窗：彩色图案 + 目标
+
+改进：
+- 纯图标 5 标签栏，Concierge
+- FILES 标签 → Explore
+- Scan 标题与图标焕新
+- 启动器名称 Root HQ

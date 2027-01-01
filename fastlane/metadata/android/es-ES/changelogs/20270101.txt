@@ -1,0 +1,15 @@
+Novedades:
+- Pantalla AI Harness: estado + iniciar
+- Local AI Harness en Concierge: Qwen
+- Qwen se une a la fila de personas
+- Nuevo hub Apps: apps, firewall, rastreadores
+- Detalles del dispositivo en Device
+- Escanear otro dispositivo: USB
+- Pantalla Recompensas: insignias, estrellas
+- Hoja de insignia: arte a color + objetivos
+
+Mejorado:
+- Barra de 5 pestañas solo iconos, Concierge
+- Pestaña FILES renombrada a Explore
+- Título e icono de Scan renovados
+- Nombre en el lanzador: Root HQ
