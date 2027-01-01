@@ -62,11 +62,15 @@ import {
  * by the GURU chip and the profile icon. New features land as Device-hub
  * tiles, never as new tabs. AMENDED 2026-12-28 — the owner explicitly
  * ordered the 4th Concierge tab (the web right-side panel's chat
- * client); a fresh owner order supersedes the never-new-tabs line). */
-export type Tab = 'scan' | 'device' | 'files' | 'concierge';
+ * client); a fresh owner order supersedes the never-new-tabs line).
+ * AMENDED 2026-12-31 (owner order): 5 tabs — Scan · Device · Apps ·
+ * Explore (renamed from Files) · Concierge; the app-level tools moved to
+ * the APPS tab (screens/AppsHubScreen.tsx), the device details + toolkit
+ * stay on the DEVICE tab (screens/DeviceHubScreen.tsx). */
+export type Tab = 'scan' | 'device' | 'apps' | 'explore' | 'concierge';
 
-/** Device-tab sub-screens: the hub grid opens any of these full screens;
- * each carries its own "‹ Device" back row. */
+/** Hub sub-screens: the Device/Apps hubs open any of these full screens;
+ * each carries its own back row (to the active tab's hub). */
 export type DeviceScreen =
   | 'hub'
   | 'apps'
@@ -78,7 +82,8 @@ export type DeviceScreen =
   | 'rootrom'
   | 'trackers'
   | 'clients'
-  | 'rootdevice';
+  | 'rootdevice'
+  | 'harness';
 
 /**
  * The active console role values — the JS side of the token system (icon
@@ -278,8 +283,19 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 // flat and hard to tap — vector SVG icons give each tab height and a
 // bigger touch target; owner follow-up: SVG icons, NOT emoji, all in the
 // shared theme colors).
-export function TabButton({ label, icon, active, onPress }: { label: string; icon: NavIconName; active: boolean; onPress: () => void }) {
+export function TabButton({ label, icon, active, onPress, featured }: { label: string; icon: NavIconName; active: boolean; onPress: () => void; featured?: boolean }) {
   const m3 = useM3();
+  // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
+  // BECOMES THE FEATURED BUTTON OF THE NAV UI" + "it should ALSO BE
+  // VERTICAL HIGHER UP THAN THE OTHER BUTTONS" + "remove all text from the
+  // NAVBAR"): a bigger pill (92x44 vs 64x32), a bigger icon (32 vs 22), a
+  // permanent cyan ring, a lift margin (bottom-aligned row) — the
+  // shape/ring are frozen at mount (the same rule as the pill). The dock
+  // is ICON-ONLY (the owner removed every label); accessibilityLabel
+  // carries the tab name for screen readers.
+  const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
+  const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
+  const iconSize = featured ? 32 : 22;
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -287,7 +303,12 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
   // the ROUNDED ghost pill itself (the pressed preview of the
   // active-indicator — M3-legal, shaped correctly by construction).
   return (
-    <Pressable className="flex-1 items-center py-1.5" onPress={onPress}>
+    <Pressable
+      className={featured ? 'items-center py-1.5' : 'flex-1 items-center py-1.5'}
+      style={featured ? tabStyles.featuredCell : undefined}
+      onPress={onPress}
+      accessibilityLabel={label}
+    >
       {({ pressed }) => (
         <>
           {/* M3 navigation-bar item: the active icon sits inside the
@@ -320,17 +341,21 @@ export function TabButton({ label, icon, active, onPress }: { label: string; ico
               background layer (frozen bg + radius at mount, only
               opacity ever toggles); the icon = a normal child that
               centers OVER it and is ALWAYS visible. */}
-          <View style={tabStyles.pillWrap}>
+          <View style={wrapStyle}>
+            {featured ? <View style={tabStyles.featuredRing} /> : null}
             <View
               style={[
-                tabStyles.pill,
+                pillStyle,
                 { backgroundColor: '#fcee0a' },
                 { opacity: active ? 1 : pressed ? 0.4 : 0 },
               ]}
             />
-            <NavIcon name={icon} color={active ? '#05070a' : m3.onSurfaceVariant} size={22} />
+            <NavIcon
+              name={icon}
+              color={active ? '#05070a' : featured ? '#00f0ff' : m3.onSurfaceVariant}
+              size={iconSize}
+            />
           </View>
-          <Text className={`mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -350,6 +375,29 @@ const styles = StyleSheet.create({
 const tabStyles = StyleSheet.create({
   pillWrap: { width: 64, height: 32, alignItems: 'center', justifyContent: 'center' },
   pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
+  // The featured tab (CONCIERGE, owner order 2026-12-31): bigger pill +
+  // a permanent cyan ring — both frozen at mount, only opacity toggles.
+  featuredWrap: { width: 92, height: 44, alignItems: 'center', justifyContent: 'center' },
+  featuredPill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22 },
+  featuredRing: {
+    position: 'absolute',
+    top: -3,
+    left: -3,
+    right: -3,
+    bottom: -3,
+    borderRadius: 25,
+    borderWidth: 1.5,
+    borderColor: '#00f0ff',
+  },
+  // Raised above the other tabs (owner order 2026-12-31: "it should ALSO
+  // BE VERTICAL HIGHER UP THAN THE OTHER BUTTONS") — the dock row is
+  // bottom-aligned (items-end) and the featured cell carries a lift
+  // margin, so the taller featured pill sits ~20dp above the rest.
+  // Wider cell (flex 1.8 vs 1) + the ring's 3dp bleed: the owner order
+  // "ADD MORE HORIZONTAL PADDING AROUND CONCIERGE SO THAT THE HIGHLIGHTS
+  // DONT OVERLAP FROM THE OTHER BUTTONS" — the featured cell is ~112dp
+  // wide, the ring 98dp, so ~7dp of clear space each side.
+  featuredCell: { flex: 1.8, marginBottom: 8 },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
@@ -782,6 +830,19 @@ export const AuditModule = NativeModules.AuditModule as {
   getDeviceName(): Promise<string>;
   getStorage(): Promise<StorageInfo>;
   getHealth(): Promise<HealthInfo>;
+  /** The on-device harness device snapshot (Build/MemoryInfo/Battery/
+   *  thermal) — the mobile /harness status panel reads it. Optional:
+   *  older builds lack it (every call is optional-chained). */
+  getHarnessDevice?(): Promise<{
+    name: string;
+    model: string;
+    android: string;
+    total_ram_gib: number;
+    free_ram_gib: number;
+    thermal: string;
+    battery_pct: number;
+    threads: number;
+  }>;
   encryptBackup(plaintext: string): Promise<{ data_b64: string; size_bytes: number }>;
   getPref(key: string): Promise<string | null>;
   setPref(key: string, value: string): Promise<boolean>;
@@ -1012,6 +1073,14 @@ export const RootzdLaneModule = NativeModules.RootzdLaneModule as
       rootzdClientsDecide(id: string, approve: boolean): Promise<string>;
       rootzdClientsForget(): Promise<string>;
       rootzdClientsSetPromptMode(every: boolean): Promise<string>;
+      /** Start the on-device llama-server (rootzd parity: the same
+       *  on-demand spawn command) via `su -c`. Rejects when su is
+       *  unavailable (non-rooted phone). */
+      startLlamaServer(): Promise<string>;
+      /** Non-rooted path: ask the Rootz app to start llama-server over
+       *  its wireless-ADB lane (explicit broadcast). Rejects when the
+       *  Rootz app is not installed. */
+      requestRootzStartLlama(): Promise<string>;
     }
   | undefined;
 

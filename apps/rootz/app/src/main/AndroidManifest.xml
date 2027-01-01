@@ -73,6 +73,16 @@
         <receiver
             android:name=".PairingReplyReceiver"
             android:exported="true" />
+        <!-- On-demand llama-server start from the Root My Android app's
+             AI Harness screen (non-rooted phones; explicit broadcast,
+             setPackage). Starts the local llama-server only. -->
+        <receiver
+            android:name=".StartLlamaReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.rootmyandroid.rootz.START_LLAMA" />
+            </intent-filter>
+        </receiver>
         <!-- Shares exported scrollback .txt files from cacheDir/exports
              (Terminal Editor export) — no storage permission needed. -->
         <provider
