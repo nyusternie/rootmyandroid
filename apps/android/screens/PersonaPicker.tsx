@@ -24,12 +24,15 @@ export type Persona = 'sage' | 'elder' | 'hazel' | 'qwen';
  *  (owner orders 2027-01-01) lives under /img/personas/; Qwen's avatar is
  *  the official Qwen3 logo tile under /img/agency/ (the branded-logo
  *  namespace — never hotlink the Aliyun URL; the Q monogram stays as the
- *  on-error fallback). */
+ *  on-error fallback). Qwen points at qwen-icon.webp — a NEW filename for
+ *  the icon-only tile (owner order 2027-01-01: "WHY IS IT STILL SHOWING
+ *  THE ICON WITH THE WORDS??" — the old qwen.webp URL was first deployed
+ *  as the full logo with words and is immutable-cached on devices). */
 export const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel' | 'qwen', { uri: string; mono: string }> = {
   sage: { uri: 'https://media.rootmyandroid.com/img/personas/sage.webp', mono: 'S' },
   elder: { uri: 'https://media.rootmyandroid.com/img/personas/the-elder.webp', mono: 'E' },
   hazel: { uri: 'https://media.rootmyandroid.com/img/personas/hazel.webp', mono: 'H' },
-  qwen: { uri: 'https://media.rootmyandroid.com/img/agency/qwen.webp', mono: 'Q' },
+  qwen: { uri: 'https://media.rootmyandroid.com/img/agency/qwen-icon.webp', mono: 'Q' },
 };
 
 export function personaName(p: Persona): string {
