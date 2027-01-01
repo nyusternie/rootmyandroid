@@ -2460,29 +2460,49 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   NAME FROM 'Root MyA' to 'Root HQ' — SHOULD ONLY APPLY TO OUR MOBILE
   APP"): `app_name` stays "Root My Android"; the web brand unchanged;
   verified in the Pixel 5 app drawer ("Root HQ");
-  (8) **Master Key handoff reviewed** (admin lane `40e4ead`, Web CI
-  `53056551144`): /master-key live (200, title "Master Key — the
-  Universal Device Unlocker — Root My Android"); the open web-lane item
-  is a nav/footer link (i18n keys ×7 — awaiting the owner's word).
+  (8) **Master Key handoff reviewed + the nav/footer link SHIPPED**
+  (owner GO: "YES!"): admin lane `40e4ead` (Web CI `53056551144`) —
+  /master-key live (200, title "Master Key — the Universal Device
+  Unlocker — Root My Android"); the web lane's link commit `f2a9389`
+  (Web CI `53077091967` green + deployed): `footerIcons.masterKey` key
+  glyph + the footer Resources row + the megamenu Resources row at
+  `lp(locale, '/master-key')` (English-only page — lp falls back to the
+  bare route) + `footerMasterKey` i18n key ×7 ('Master Key', the product
+  name untranslated); live-verified: 2× `href="/master-key"` per page on
+  `/`, `/de/`, `/ar/`;
+  (9) **"Device Scan" → "Scan"** (owner order: "please change 'Device
+  Scan' to just 'Scan'"): `scan_title` ×7 (en Scan / es Escaneo / ar
+  فحص / de Scan / ko 스캔 / ru Скан / zh 扫描) — commit `6317691`;
+  (10) **Qwen is a PERSONA** (owner order: "under Concierge, 'Local AI
+  Harness' should be a Persona like the others — in our case, we are
+  using 'Qwen' — and it should be easy to switch between Personas"):
+  `screens/PersonaPicker.tsx` (new) — the persona row Sage / The Elder /
+  Hazel (signed-in cloud lane, AUTOMATED collapses The Elder) + Qwen
+  (everyone — on-device, free, no account; monogram Q avatar;
+  `concierge_guru_local` ×7 'on-device' + `concierge_pick_qwen_a11y` ×7)
+  rendered in BOTH lanes — tapping Qwen opens the local lane, tapping a
+  Guru in the local lane returns to the cloud lane with that pick
+  (commit `3ebe70d`); the separate Local AI Harness card is gone.
   Receipts: harness-mobile `be7f095` → `35284e5` → `cfb37a6` → `c862f17`
-  → `48c563e` → `2f59970` → `45397bf`; android build_only 53057645888 /
-  53058875831 / 53061757853 / 53062862208; gates: tsc only pre-existing
-  usb-host.ts:264, jest 12 suites / 273, eslint only pre-existing
-  RootDeviceScreen error, gate-10 166/0; Pixel 5 APK sha256
-  `69bf4f3539f997f647c80ca611cbe5eff2bdaff124b99c7bfcc71300519be828`
-  installed, app left on the Device tab. Full record:
+  → `48c563e` → `2f59970` → `45397bf` → `6317691` → `3ebe70d`; android
+  build_only 53057645888 / 53058875831 / 53061757853 / 53062862208 /
+  53077407112; gates: tsc only pre-existing usb-host.ts:264, jest 12
+  suites / 273, eslint only pre-existing RootDeviceScreen error, gate-10
+  165/0; Pixel 5 APK sha256
+  `96facea81aa54e30a6181b24b1a0efa054a3b86ad1c83d62a7f97137eac222c7`
+  installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
+  Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the harness-mobile branch review (owner verdict on
-  `harness-mobile` @ `45397bf` — the 5-tab icon-only dock with the
+  `harness-mobile` @ `3ebe70d` — the 5-tab icon-only dock with the
   featured raised CONCIERGE, the Device hero + toolkit, the Apps hub,
-  Explore, the Concierge Local AI Harness (Qwen), Scan Another Device,
-  Root HQ; then the release-gated merge + next cut); the Pixel 5
-  KernelSU grant (com.rootmyandroid is not in the KernelSU Next allowlist
-  — the rooted START shows the no-root line until granted); the Pixel 3
-  test (unrooted — Rootz app daemon with the wireless-ADB on-demand
-  start; the Rootz APK is on the rolling rootz-preview-apk prerelease);
-  the Master Key nav/footer link (owner's word — the i18n keys ×7); the
-  relay DO keyClients fix (handoff
+  Explore, the Concierge Local AI Harness as the Qwen persona, Scan
+  Another Device, Root HQ, the "Scan" title; then the release-gated
+  merge + next cut); the Pixel 5 KernelSU grant (com.rootmyandroid is
+  not in the KernelSU Next allowlist — the rooted START shows the no-root
+  line until granted); the Pixel 3 test (unrooted — Rootz app daemon
+  with the wireless-ADB on-demand start; the Rootz APK is on the rolling
+  rootz-preview-apk prerelease); the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
   the badges-rewards branch review (owner verdict on
   `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards

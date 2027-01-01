@@ -149,6 +149,34 @@ word.
   Android 14 · RAM 3.57/7.29 GiB · Storage 85.8 GB free · Battery 100% ·
   nominal · Root no rootzd · Apps 321 · VPN Firewall off).
 
+## 5.5 Follow-ups shipped after the first review round (2026-12-31 late)
+
+- **"Device Scan" → "Scan"** (owner order): `scan_title` ×7 (en Scan / es
+  Escaneo / ar فحص / de Scan / ko 스캔 / ru Скан / zh 扫描) — commit `6317691`.
+- **Qwen is a PERSONA** (owner order: "under Concierge, 'Local AI Harness'
+  should be a Persona like the others — in our case, we are using 'Qwen' —
+  and it should be easy to switch between Personas"):
+  `screens/PersonaPicker.tsx` (new) — the persona row Sage / The Elder /
+  Hazel (signed-in cloud lane, AUTOMATED collapses The Elder) + Qwen
+  (everyone — on-device, free, no account; monogram Q avatar;
+  `concierge_guru_local` ×7 'on-device' + `concierge_pick_qwen_a11y` ×7)
+  rendered in BOTH lanes — tapping Qwen opens the local lane; tapping a
+  Guru in the local lane returns to the cloud lane with that pick
+  (commit `3ebe70d`). The separate Local AI Harness card is gone.
+  Verified on the Pixel 5: persona row "Sage standard | Hazel free | Q
+  Qwen on-device" (The Elder collapsed in automated mode), the Qwen tap
+  opens "LOCAL AI HARNESS · Qwen · STOPPED" with the same row, the Sage
+  tap returns to the cloud lane.
+- **Master Key nav/footer link** (owner GO "YES!"): web commit `f2a9389`
+  (Web CI `53077091967` green + deployed) — `footerIcons.masterKey` key
+  glyph, the footer Resources row + the megamenu Resources row at
+  `lp(locale, '/master-key')` (English-only page — lp falls back to the
+  bare route), `footerMasterKey` ×7 ('Master Key', untranslated). Live:
+  2× `href="/master-key"` per page on `/`, `/de/`, `/ar/`.
+- Receipts: harness-mobile `6317691` → `3ebe70d`; android build_only
+  `53077407112`; Pixel 5 APK sha256
+  `96facea81aa54e30a6181b24b1a0efa054a3b86ad1c83d62a7f97137eac222c7`.
+
 ## 6. Open items
 
 1. **harness-mobile review** — owner verdict on the new UI/UX; then the
