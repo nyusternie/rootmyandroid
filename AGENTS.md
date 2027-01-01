@@ -1942,6 +1942,16 @@ LTC (2.5 USD) + OPEN WALLET note; the text-size switch sampled 55px →
 NEXT (owner order): the Master Key wire fixes F1–F6 (the protocol
 review) in apps/android/master-key.ts + the web twin. Record:
 docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.
+SUPERSEDED 2027-01-01 (owner order, final): BOTH Sage and The Elder
+display `GURU-BILLED` to the end-user ("I NEED BOTH SAGE AND THE ELDER
+TO DISPLAY GURU-BILLED ... I DON'T CARE ABOUT THE (INTERNAL)
+IDENTIFIER, BUT THEY MUST BE CONSISTENT TO THE END-USER") — personaTag
++ the Concierge message head use the same `concierge_guru_standard`
+key for both; `concierge_guru_premium` stays in the dictionaries
+unused; branch `concierge-guru-lock` @ `4d4b6808`; jest 27/482,
+eslint 0 errors, gate-10 253/0; build_only `53217767685` green (APK
+`743ca173…` on the Pixel 3, verified live: Sage → GURU-BILLED, The
+Elder → GURU-BILLED).
 
 **THE PIXEL 3 (NON-ROOTED) TEST + THE CONCIERGE GURU-LOCK ORDER +
 TERMINAL 402 FIX + THE AGENT HARNESS EVALUATION (2027-01-01, branch
@@ -1965,7 +1975,10 @@ opacity 0.55, text-outline), ConciergeScreen props `guruBalance` +
 border (44,50,45) vs unlocked cyan (0,240,255)). THE ELDER TAG (owner
 ruling 2027-01-01): stays `PREMIUM` ("SO WE DO NOT BREAK THE BILLING
 TIERS") — a GURU-BILLED change was made and reverted (`070316bf` →
-`5a3dd831`); the tree equals `b3aa7c12`. TERMINAL 402:
+`5a3dd831`); the tree equals `b3aa7c12`. SUPERSEDED 2027-01-01 (final
+order): BOTH Sage and The Elder display `GURU-BILLED` (see the
+guru-energy-screen-text-size record above; branch `4d4b6808`).
+TERMINAL 402:
 `listFailureKey(status)` in terminal.ts — 402 → `term_err_plan_required`
 + the SEE THE PLANS CTA (was the transient "Could not load devices.
 Retry in a moment."); verified live. Gates: jest 23/413, gate-10
