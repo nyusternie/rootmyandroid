@@ -288,8 +288,11 @@ describe('runAgentLoop', () => {
   });
 
   it('returns prompt_too_long when the prompt cannot fit', async () => {
-    const outcome = await runAgentLoop('x'.repeat(13000), {
-      specs: SPECS,
+    // the catalog is the only part buildAgentPrompt cannot trim — a
+    // catalog that alone blows the 12000-char cap stops the loop.
+    const huge: AgentToolSpec[] = [{ name: 'x', description: 'y'.repeat(13000) }];
+    const outcome = await runAgentLoop('q', {
+      specs: huge,
       complete: async () => '{"done":"ok"}',
       runTool: async () => '{}',
     });
