@@ -146,7 +146,7 @@ const checkoutMsgs =
             <label
               class:list={[
                 'plan-card',
-                p.id === 'monthly' || p.id === 'guardian_pro'
+                p.id === 'guardian_lite' || p.id === 'guardian_pro'
                   ? 'bg-linear-to-br from-accent/15 to-raise'
                   : 'bg-linear-to-br from-ok/15 to-raise',
               ]}
@@ -157,7 +157,7 @@ const checkoutMsgs =
                 ✓
               </span>
               <input class="sr-only" type="radio" name="plan" value={p.id} />
-              {p.id === 'monthly' ? (
+              {p.id === 'guardian_lite' ? (
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" class="h-12 w-12">
                   <ellipse cx="32" cy="13" rx="13" ry="4.5" stroke="var(--color-accent)" stroke-width="3"></ellipse>
                   <path d="M32 23 L46 29 V39 C46 48 39.5 53 32 56 C24.5 53 18 48 18 39 V29 Z" stroke="var(--color-accent)" stroke-width="3" stroke-linejoin="round"></path>

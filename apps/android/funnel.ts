@@ -21,7 +21,7 @@
  *   • POST /v1/accounts {} → { account_number } (the app's existing
  *       CreateTopUpBlock wire, AccountScreens.tsx:524-532)
  *   • GET /v1/billing/plans → { ok, plans: [{ id, label, price_amount,
- *       price_currency, days }] } — the api ids: monthly (Guardian LITE),
+ *       price_currency, days }] } — the api ids: guardian_lite (Guardian LITE),
  *       guardian_pro, rootz_lite, rootz_pro (verified live 2026-12-30).
  *
  * PURE by design — NO react-native import (the telemetry.ts doctrine):
@@ -37,7 +37,7 @@ import { installerIsPlay } from './apps';
 export const API_PLAN_IDS: Readonly<Record<string, string>> = {
   'rootz-lite': 'rootz_lite',
   'rootz-pro': 'rootz_pro',
-  'guardian-lite': 'monthly',
+  'guardian-lite': 'guardian_lite',
   'guardian-pro': 'guardian_pro',
 };
 

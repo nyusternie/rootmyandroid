@@ -26,7 +26,7 @@ describe('the api plan-id map (app catalog ids → api PLANS ids)', () => {
   it('maps all four catalog ids to the live api ids', () => {
     expect(apiPlanIdOf('rootz-lite')).toBe('rootz_lite');
     expect(apiPlanIdOf('rootz-pro')).toBe('rootz_pro');
-    expect(apiPlanIdOf('guardian-lite')).toBe('monthly');
+    expect(apiPlanIdOf('guardian-lite')).toBe('guardian_lite');
     expect(apiPlanIdOf('guardian-pro')).toBe('guardian_pro');
     expect(Object.keys(API_PLAN_IDS)).toHaveLength(4);
   });
