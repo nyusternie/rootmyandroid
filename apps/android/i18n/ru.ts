@@ -111,7 +111,7 @@ export const ru: typeof en = {
   update_upgrade_now: 'Обновить сейчас',
   update_a11y_upgrade: 'Обновить сейчас',
 
-  tab_scan: 'Скан',
+  tab_scan: 'Скан состояния',
   tab_device: 'Устройства',
   tab_files: 'Открытия',
   account_title: 'Аккаунт',
@@ -143,7 +143,7 @@ export const ru: typeof en = {
   smarthub_connect_error: 'Не удалось подключиться к SmartHub — {error}',
   smarthub_no_account: 'Сначала войдите в аккаунт, чтобы подключить SmartHub.',
 
-  scan_title: 'Скан',
+  scan_title: 'Скан состояния',
   scan_intro: 'Проанализируйте устройство, чтобы спланировать root или обновление.\nСкан БЕСПЛАТНЫЙ!',
   scan_device_panel: 'Устройство',
   scan_model: 'Модель',

@@ -110,7 +110,7 @@ export const ko: typeof en = {
   update_upgrade_now: '지금 업데이트',
   update_a11y_upgrade: '지금 업데이트',
 
-  tab_scan: '스캔',
+  tab_scan: '헬스 스캔',
   tab_device: '기기',
   tab_files: '발견',
   account_title: '계정',
@@ -142,7 +142,7 @@ export const ko: typeof en = {
   smarthub_connect_error: 'SmartHub 연결 실패 — {error}',
   smarthub_no_account: 'SmartHub를 연결하려면 먼저 계정에 로그인하세요.',
 
-  scan_title: '스캔',
+  scan_title: '헬스 스캔',
   scan_intro: '이 기기를 분석해 루트나 업그레이드를 계획하세요.\n스캔은 무료입니다!',
   scan_device_panel: '기기',
   scan_model: '모델',

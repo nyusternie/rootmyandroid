@@ -111,7 +111,7 @@ export const zh: typeof en = {
   update_upgrade_now: '立即更新',
   update_a11y_upgrade: '立即更新',
 
-  tab_scan: '扫描',
+  tab_scan: '健康扫描',
   tab_device: '设备',
   tab_files: '发现',
   account_title: '账户',
@@ -143,7 +143,7 @@ export const zh: typeof en = {
   smarthub_connect_error: 'SmartHub 连接失败 — {error}',
   smarthub_no_account: '请先登录您的账户以连接 SmartHub。',
 
-  scan_title: '扫描',
+  scan_title: '健康扫描',
   scan_intro: '分析此设备，规划 Root 或升级。\n扫描免费！',
   scan_device_panel: '设备',
   scan_model: '型号',

@@ -194,6 +194,8 @@ import {
   BillingChip,
   PREF_ACCOUNT,
   PREF_DEVICES,
+  PREF_LAST_TAB,
+  launchTabFromPref,
   ShareSheet,
   TelemetryConsentSheet,
   TelemetryModule,
@@ -303,6 +305,38 @@ function App() {
   const scheme = useColorScheme();
   const m3 = useM3();
   const [tab, setTab] = useState<Tab>('scan');
+  // LAST TAB (owner order 2027-01-01: "it would be better if the app saved
+  // the 'last tab' but default would be 'scan', if 1st launched, or that
+  // was the last tab, otherwise please launch on the last tab used").
+  // The stored pref restores the last tab after mount (first launch /
+  // unknown / scan → Scan); every change persists once the load settled
+  // so the boot default never overwrites the stored value.
+  const [lastTabLoaded, setLastTabLoaded] = useState(false);
+  const tabRef = useRef<Tab>('scan');
+  useEffect(() => {
+    tabRef.current = tab;
+  }, [tab]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let saved: string | null = null;
+      try {
+        saved = (await AuditModule?.getPref?.(PREF_LAST_TAB)) ?? null;
+      } catch {}
+      if (cancelled) return;
+      const next = launchTabFromPref(saved);
+      if (next !== 'scan' && tabRef.current === 'scan') setTab(next);
+      setLastTabLoaded(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!lastTabLoaded) return;
+    AuditModule?.setPref?.(PREF_LAST_TAB, tab).catch(() => {});
+  }, [tab, lastTabLoaded]);
   const [accountOpen, setAccountOpen] = useState(false);
   // The scan-report funnel (owner rulings 2026-12-30): the Pricing screen
   // (full-screen modal — the Account / GURU History modal pattern) + the

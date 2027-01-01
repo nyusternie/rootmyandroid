@@ -957,6 +957,20 @@ export const PREF_UPDATE_LAST = 'update_last_check';
 /** The scan-report funnel's pending PayPal order (JSON — funnel.ts
  *  PendingOrder); written at checkout start, cleared once credited. */
 export const PREF_PENDING_ORDER = 'pending_paypal_order';
+/** The last tab the user was on (owner order 2027-01-01: "it would be
+ *  better if the app saved the 'last tab' but default would be 'scan' if
+ *  1st launched, or that was the last tab, otherwise launch on the last
+ *  tab used"). */
+export const PREF_LAST_TAB = 'last_tab';
+
+/** The tab to open at launch from the stored pref: a known tab id, or
+ *  'scan' (first launch / unknown value / scan was the last tab). */
+export function launchTabFromPref(raw: string | null | undefined): Tab {
+  const value = String(raw ?? '').trim();
+  return value === 'device' || value === 'apps' || value === 'explore' || value === 'concierge'
+    ? value
+    : 'scan';
+}
 
 export type PairedDevice = { id: string; label: string; paired_at: string };
 
