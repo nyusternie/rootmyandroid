@@ -254,7 +254,13 @@ export const es: typeof en = {
   acc_guru_value: 'Valor en USD',
   acc_guru_spent_label: 'Gastado en',
   acc_guru_spent: 'Turnos de Gurús Residentes — Sage y The Elder\n1.00 GURU = $1.00 USD',
-  acc_guru_note: 'Sin renovación automática ni cargos automáticos — recarga cuando quieras en https://rootmyandroid.com/guru',
+  acc_guru_note:
+    'Sin renovación automática ni cargos automáticos — recarga GURU Energy cuando quieras.',
+  acc_settings_panel: 'Ajustes',
+  acc_text_size: 'Tamaño del texto del Concierge',
+  acc_text_size_small: 'Pequeño',
+  acc_text_size_medium: 'Mediano',
+  acc_text_size_large: 'Grande',
   acc_plan_panel: 'Tiempo de plan',
   acc_current_plan: 'Plan actual',
   acc_time_remaining: 'Tiempo restante',
@@ -864,7 +870,7 @@ export const es: typeof en = {
   concierge_pick_qwen_a11y: 'Elegir Qwen',
   concierge_guru_locked_title: 'Se necesita energía GURU',
   concierge_guru_locked_msg:
-    'Sage y The Elder cobran tu energía GURU por turno. Elige un plan — o recarga energía GURU en la web en https://rootmyandroid.com/guru — y luego elige un Gurú de nuevo.',
+    'Sage y The Elder cobran tu energía GURU por turno. Elige un plan — o recarga GURU Energy — y luego elige un Gurú de nuevo.',
   concierge_guru_locked_cta: 'Ver planes',
   concierge_signin_note:
     'Los Gurús Residentes responden aquí — cada turno consume tu energía GURU. Inicia sesión con tu número de cuenta y elige un Guru.',
@@ -872,12 +878,30 @@ export const es: typeof en = {
   concierge_pick_hint: 'Elige a Sage o a The Elder para recibir tu respuesta — tu pregunta queda guardada en este chat.',
   concierge_unavailable: 'Los Gurús Residentes no están disponibles ahora mismo.',
   concierge_zero_note:
-    'Tu energía GURU está vacía — recárgala en la web y pregunta a los Gurus aquí. Tus preguntas se guardan en este chat mientras tanto.',
+    'Tu energía GURU está vacía — recarga GURU Energy y pregunta a los Gurus aquí. Tus preguntas se guardan en este chat mientras tanto.',
   concierge_automated_note:
     'Tu plan cubre los turnos de agente — Sage los ejecuta por ti y no se cobra energía GURU.',
   concierge_went_to_team:
     'Tu pregunta quedó guardada en este chat — sin cargo. Pregunta a nuestros Gurús Residentes cuando quieras respuestas al instante.',
-  concierge_topup_line: 'Recarga en la web: https://rootmyandroid.com/guru',
+  concierge_topup_btn: 'Recargar GURU Energy',
+  guru_topup_title: 'GURU Energy',
+  guru_topup_balance: 'Saldo actual',
+  guru_topup_intro:
+    'Recarga GURU Energy — solo cripto. Cualquier importe desde $1.00. 1.00 GURU = $1.00 USD.',
+  guru_topup_no_account: 'Primero crea o introduce tu número de cuenta.',
+  guru_topup_open_account: 'Abrir cuenta',
+  guru_topup_amount: 'Importe (USD)',
+  guru_topup_amount_ph: 'p. ej. 2.50',
+  guru_topup_create: 'Crear pago',
+  guru_topup_note: 'Tu saldo GURU se acredita automáticamente cuando la red confirma.',
+  guru_topup_err_account:
+    'No se encontró ninguna cuenta — primero crea o introduce tu número de cuenta.',
+  guru_topup_err_amount: 'Introduce un importe de al menos $1.00 (p. ej. 2.50).',
+  guru_topup_err_coin: 'Introduce un ticker de moneda, p. ej. btc o usdttrc20.',
+  guru_topup_err_unavailable:
+    'La vía de cripto no está disponible ahora — inténtalo de nuevo en un momento.',
+  guru_topup_err_fail:
+    'No se pudo crear la solicitud de depósito. Inténtalo de nuevo en un momento.',
   concierge_scan_chip: 'Ejecutar el análisis gratuito',
   concierge_root_chip: 'Ayúdame con el root',
   concierge_root_question: 'Quiero hacer root a mi teléfono — ¿por dónde empiezo?',

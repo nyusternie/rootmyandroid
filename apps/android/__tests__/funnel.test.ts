@@ -23,6 +23,8 @@ import {
   startPaypalCheckout,
   parseCryptoCheckout,
   startCryptoCheckout,
+  amountMicroGuru,
+  startGuruTopUp,
   paymentUri,
   type PendingOrder,
 } from '../funnel';
@@ -350,5 +352,33 @@ describe('paymentUri — the BIP-21 Open Wallet link', () => {
 
   it('omits the amount when it is empty', () => {
     expect(paymentUri('btc', 'bc1qexample', '')).toBe('bitcoin:bc1qexample');
+  });
+});
+
+describe('the GURU Energy top-up wire (owner order 2027-01-01)', () => {
+  it('amountMicroGuru: USD decimal → integer µGURU string (min $1.00)', () => {
+    expect(amountMicroGuru('1')).toBe('1000000');
+    expect(amountMicroGuru('1.00')).toBe('1000000');
+    expect(amountMicroGuru('2.50')).toBe('2500000');
+    expect(amountMicroGuru('$2.50')).toBe('2500000');
+    expect(amountMicroGuru(' 0.99 ')).toBe('');
+    expect(amountMicroGuru('0')).toBe('');
+    expect(amountMicroGuru('abc')).toBe('');
+    expect(amountMicroGuru('')).toBe('');
+    expect(amountMicroGuru('1.234')).toBe('');
+  });
+
+  it('startGuruTopUp fails closed before any fetch on bad inputs', async () => {
+    const orig = global.fetch;
+    let called = 0;
+    global.fetch = (async () => { called++; return new Response('{}'); }) as any;
+    try {
+      expect(await startGuruTopUp('1234', '1000000', 'ltc')).toEqual({ ok: false, kind: 'account' });
+      expect(await startGuruTopUp('1234567890123456', '999999', 'ltc')).toEqual({ ok: false, kind: 'amount' });
+      expect(await startGuruTopUp('1234567890123456', '1000000', '!!')).toEqual({ ok: false, kind: 'coin' });
+      expect(called).toBe(0);
+    } finally {
+      global.fetch = orig;
+    }
   });
 });

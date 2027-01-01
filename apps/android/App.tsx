@@ -232,6 +232,7 @@ import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
+import { GuruTopUpScreen } from './screens/GuruTopUpScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { GuruStatementScreen } from './screens/GuruStatementScreen';
 import { RewardsScreen } from './screens/RewardsScreen';
@@ -269,6 +270,13 @@ import {
 // flavors ship the identical update feature (the convergence ruling,
 // AGENTS.md payments section).
 import { IS_FDROID_BUILD } from './build-flavor';
+// The Concierge conversation text size (owner order 2027-01-01: a little
+// larger by default + adjustable from Account settings).
+import {
+  CONCIERGE_TEXT_SIZE_PREF,
+  parseConciergeTextSize,
+  type ConciergeTextSize,
+} from './concierge';
 // First-party telemetry (rulings 2026-12-15): pure sink + consent state
 // + the first-crash classifier; the native side arms Sentry itself.
 import {
@@ -297,6 +305,14 @@ function App() {
   // install-source gate (F-Droid + direct APK get the tappable funnel;
   // Play-installed builds keep the plain-text direction, as-is today).
   const [pricingOpen, setPricingOpen] = useState(false);
+  // Concierge conversation text size (owner order 2027-01-01: "make the
+  // concierge (conversation) text a little larger font size" +
+  // "adjustable from ACCOUNT SETTINGS"). Pref-loaded; medium (16px) is
+  // the default — a little larger than the old bodyMedium 14px.
+  const [conciergeTextSize, setConciergeTextSize] = useState<ConciergeTextSize>('medium');
+  // The in-app GURU Energy top-up screen (owner order 2027-01-01: crypto
+  // only — mobile users never leave the app to purchase GURU).
+  const [guruTopUpOpen, setGuruTopUpOpen] = useState(false);
   const [funnelEnabled, setFunnelEnabled] = useState(false);
   // The PayPal return-detection bottom sheet ("detect a recent payment and
   // then offer a clear notification, perhaps a bottom sheet").
@@ -773,6 +789,16 @@ function App() {
         if (Array.isArray(parsed)) setPairedDevices(parsed);
       })
       .catch(() => {});
+    AuditModule?.getPref?.(CONCIERGE_TEXT_SIZE_PREF)
+      .then((v) => setConciergeTextSize(parseConciergeTextSize(v)))
+      .catch(() => {});
+  }, []);
+
+  // The Concierge text-size setter (Account settings → Settings panel):
+  // state + the app-private pref.
+  const changeConciergeTextSize = useCallback((size: ConciergeTextSize) => {
+    setConciergeTextSize(size);
+    AuditModule?.setPref?.(CONCIERGE_TEXT_SIZE_PREF, size).catch(() => {});
   }, []);
 
   // In-app update check (consent-first — owner order 2026-12-20): at most
@@ -1056,6 +1082,8 @@ function App() {
               rootzPro={rootzPro}
               guruBalance={guruBalance}
               hasActivePlan={planDays === null ? null : planDays.length > 0}
+              textSize={conciergeTextSize}
+              onOpenGuruTopUp={() => setGuruTopUpOpen(true)}
               voiceDraft={voiceDraft}
               onVoiceDraftConsumed={() => setVoiceDraft(null)}
             />
@@ -1225,6 +1253,9 @@ function App() {
                 onAccountChange={persistAccount}
                 guruBalance={guruBalance}
                 planDays={planDays}
+                textSize={conciergeTextSize}
+                onTextSizeChange={changeConciergeTextSize}
+                onOpenGuruTopUp={() => { setAccountOpen(false); setGuruTopUpOpen(true); }}
                 onUsageConsentChange={(on) => {
                   usageConsentRef.current = on;
                 }}
@@ -1343,6 +1374,40 @@ function App() {
                 coverage={planCoverage}
                 onOpenAccount={() => { setPricingOpen(false); setAccountOpen(true); }}
                 onOpenScan={() => { setPricingOpen(false); setTab('scan'); }}
+                onBeacon={recordBeacon}
+              />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+
+        {/* The in-app GURU Energy top-up screen (owner order 2027-01-01:
+            "I DO NOT WANT TO SEND MOBILE USER TO OUR WEBSITE TO PURCHASE
+            GURU, PLEASE CREATE A NEW 'GURU TOP-UP' SCREEN, WITH CRYPTO
+            ONLY" + the title "GURU Energy"). Full-screen modal (the
+            Account / Pricing pattern). */}
+        <Modal visible={guruTopUpOpen} animationType="slide" onRequestClose={() => setGuruTopUpOpen(false)}>
+          <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+            <Image
+              source={scheme === 'dark' ? patternDark : patternLight}
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              resizeMode="repeat"
+            />
+            <View className="flex-row items-center justify-between border-b border-consoleLine bg-surfaceContainer px-5 pb-3 pt-5">
+              <Text className="font-display text-titleLarge uppercase text-consoleInk">{t('guru_topup_title')}</Text>
+              <TouchableOpacity className="px-3 py-2" onPress={() => setGuruTopUpOpen(false)}>
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('plan_sheet_close')}</Text>
+              </TouchableOpacity>
+              <View className="absolute bottom-0 left-0 right-0 h-[2px] flex-row">
+                <View className="flex-1 bg-cyberYellow" />
+                <View className="flex-1 bg-cyberCyan" />
+                <View className="flex-1 bg-primary" />
+              </View>
+            </View>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
+              <GuruTopUpScreen
+                accountNumber={accountNumber}
+                guruBalance={guruBalance}
+                onOpenAccount={() => { setGuruTopUpOpen(false); setAccountOpen(true); }}
                 onBeacon={recordBeacon}
               />
             </ScrollView>

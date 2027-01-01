@@ -190,6 +190,31 @@ export function gurusLockedOf(opts: {
   return opts.signedIn && opts.guruSupported && noGuru && opts.hasActivePlan === false;
 }
 
+// ---- Concierge conversation text size (owner order 2027-01-01: "make
+// the concierge (conversation) text a little larger font size" +
+// "adjustable from ACCOUNT SETTINGS") -------------------------------
+export type ConciergeTextSize = 'small' | 'medium' | 'large';
+/** The app-private pref key (AuditModule prefs). */
+export const CONCIERGE_TEXT_SIZE_PREF = 'concierge_text_size';
+/** The conversation-body metrics per step (px == dp): medium = 16/24 is
+ *  the new default ("a little larger" than the old bodyMedium 14/20);
+ *  small keeps the old 14/20; large = 18/26. */
+export const CONCIERGE_TEXT_METRICS: Record<
+  ConciergeTextSize,
+  { fontSize: number; lineHeight: number }
+> = {
+  small: { fontSize: 14, lineHeight: 20 },
+  medium: { fontSize: 16, lineHeight: 24 },
+  large: { fontSize: 18, lineHeight: 26 },
+};
+/** Parse the stored pref; unknown/absent → the medium default. */
+export function parseConciergeTextSize(raw: string | null | undefined): ConciergeTextSize {
+  return raw === 'small' || raw === 'medium' || raw === 'large' ? raw : 'medium';
+}
+export function conciergeTextMetrics(size: ConciergeTextSize): { fontSize: number; lineHeight: number } {
+  return CONCIERGE_TEXT_METRICS[size];
+}
+
 // ---- Author mapping (§4.1-F1) -------------------------------------------
 
 /** `author` wins; legacy rows map sender 'admin' -> 'team', 'system' rows
@@ -453,6 +478,7 @@ export function guruErrorOf(err: unknown): GuruErrorKind {
 export type NavTarget =
   | { kind: 'scan' }
   | { kind: 'pricing'; path: string }
+  | { kind: 'guru'; path: string }
   | { kind: 'web'; path: string };
 
 /** A choice's route maps in-app: '/scan' opens the app's OWN Scan tab (the
@@ -478,6 +504,10 @@ export function navTargetOf(
   ) {
     return { kind: 'pricing', path };
   }
+  // Owner order 2027-01-01: the /guru route opens the in-app GURU Energy
+  // top-up screen (crypto only — mobile users never leave the app to
+  // purchase GURU) on the same non-Play gate as the pricing funnel.
+  if (opts?.allowPricing === true && norm === '/guru') return { kind: 'guru', path };
   return { kind: 'web', path };
 }
 

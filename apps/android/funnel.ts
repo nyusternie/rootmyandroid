@@ -356,6 +356,65 @@ export async function startCryptoCheckout(
   }
 }
 
+/** The open-top-up amount converter (owner ruling 2026-12-21: NO packs —
+ *  any amount, minimum 1.00 GURU / $1.00) — the web micro-usd.ts
+ *  amountMicroGuru port: a USD decimal string → integer cents → integer
+ *  µGURU string (1 cent = 10,000 µGURU; $1.00 = 1,000,000). Pure integer
+ *  math — the never-a-float law; a malformed string or a sub-minimum
+ *  amount fails closed to ''. */
+export function amountMicroGuru(raw: string): string {
+  const t = String(raw ?? '').trim().replace(/^\$+/, '');
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return '';
+  const [whole, frac = ''] = t.split('.');
+  const cents = Number(whole) * 100 + Number(frac.padEnd(2, '0') || '0');
+  if (cents < 100) return '';
+  return String(cents * 10000);
+}
+
+export type GuruTopUpOutcome =
+  | { ok: true; checkout: CryptoCheckout }
+  | { ok: false; kind: 'amount' | 'coin' | 'account' | 'unavailable' | 'fail' | 'network'; detail?: string };
+
+/** POST /v1/billing/guru/payment { account_number, amount, pay_currency }
+ *  → the deposit address + amount (the GURU Energy crypto-only rail —
+ *  owner order 2027-01-01: the in-app top-up, never the website; the
+ *  api's handleGuruPayment, index.js:1927-1985). */
+export async function startGuruTopUp(
+  accountNumber: string,
+  amountMicro: string,
+  payCurrency: string,
+): Promise<GuruTopUpOutcome> {
+  const digits = accountNumber.replace(/\D/g, '');
+  const coin = String(payCurrency ?? '').trim().toLowerCase();
+  if (!/^\d{16}$/.test(digits)) return { ok: false, kind: 'account' };
+  if (!/^\d+$/.test(amountMicro) || Number(amountMicro) < 1000000) return { ok: false, kind: 'amount' };
+  if (!/^[a-z0-9]{2,20}$/.test(coin)) return { ok: false, kind: 'coin' };
+  try {
+    const res = await fetch(`${API_BASE}/billing/guru/payment`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ account_number: digits, amount: amountMicro, pay_currency: coin }),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.status === 503) return { ok: false, kind: 'unavailable' };
+    if (res.status === 404) return { ok: false, kind: 'account' };
+    if (res.status === 400) {
+      const err = body && typeof body === 'object' ? String((body as Record<string, unknown>).error ?? '') : '';
+      return { ok: false, kind: err === 'invalid_amount' ? 'amount' : 'coin' };
+    }
+    const checkout = parseCryptoCheckout(body);
+    if (!checkout) {
+      const detail = body && typeof body === 'object' && typeof (body as Record<string, unknown>).detail === 'string'
+        ? String((body as Record<string, unknown>).detail)
+        : undefined;
+      return { ok: false, kind: 'fail', detail };
+    }
+    return { ok: true, checkout };
+  } catch {
+    return { ok: false, kind: 'network' };
+  }
+}
+
 /** Parse the account-creation response (POST /v1/accounts) → bare 16
  *  digits, or null when the body carries no usable number. */
 export function parseCreatedAccount(body: unknown): string | null {
