@@ -3111,9 +3111,15 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
   Concierge text size (default medium 16px, Account settings), the Master
   Key Android wire fix (F1–F6), the floating Concierge nav button (bar
-  back to normal, solid yellow pill) + the GURU History top-up path;
-  build_only `53201737539` green, APK `4a1905b5…` on the Pixel 3 —
-  AWAITS REVIEW/MERGE + the next release cut.
+  back to normal, solid yellow pill, icon 44, top 10) + the GURU History
+  top-up path, the Concierge agent tools Phase 1 + 2 (agent loop +
+  read-only registry + web_fetch + guarded shell behind ConfirmSheet
+  approval); build_only `53208030024` green, APK `05e7252a…`
+  (16,564,111 B) on the Pixel 3 — AWAITS REVIEW/MERGE + the next release
+  cut. Open on the branch: the local agent live run needs llama-server
+  (none on the Pixel 3; the Pixel 5 not attached) and the shell needs
+  root (the app has no KernelSU grant); (c) the GURU server-side tools +
+  the app-executor bridge is the next build.
   The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
@@ -3126,10 +3132,7 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   the rootzd module REBUILD/DEPLOY for the new client-approval
   broadcast (the Pixel 5 runs the old module build at
   /data/adb/modules/rootzd/rootzd — the app half is verified via the
-  explicit broadcast); the v27.1.1 F-Droid bot
-  append watch (NO MR — the
-  tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
-  the bot appends v27.1.1 on its cycle); the badge art — **COMPLETE
+  explicit broadcast); the badge art — **COMPLETE
   11/11 live (2027-01-01), remaining 0** (media repo 7325b47, deploy
   8665f6e0, manifest 216 / 79,379,072; integration handoff
   docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7; catalog

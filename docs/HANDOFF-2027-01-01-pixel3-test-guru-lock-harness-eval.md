@@ -95,3 +95,22 @@ green) and the Android branch `concierge-guru-lock` @ `49efc0a7` (build_only
 docs/HANDOFF-2027-01-01-master-key-wire-fix.md. The GURU Energy top-up
 screen + Concierge text size + Hazel GUEST SERVICES wave: see
 docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.
+
+---
+
+**2027-01-01 status — Phase 1 + 2 LANDED (branch `concierge-guru-lock` @
+`c973ce93`, build_only `53208030024`, APK `05e7252a…` on the Pixel 3):**
+see docs/HANDOFF-2027-01-01-agent-tools-local.md. Deltas from the plan
+above:
+- Phase 1 tools shipped as `device_facts`, `storage`, `health`,
+  `apps_list`, `app_detail`, `components`, `firewall_state`,
+  `cleanup_list`, `corpses`, `fs_list`, `fs_read`, `privacy_status`
+  (`trackers_scan` / `harness_status` are NOT in the first cut).
+- Phase 2 shipped as `web_fetch` (SSRF-guarded public http(s) only) +
+  `shell` (the CommandGuard mirror in command-guard.ts: SAFE runs,
+  CAUTION/DANGEROUS via the ConfirmSheet approval, DESTRUCTIVE refused)
+  via the new `RootzdLaneModule.runShell` (su -c, 15 s).
+- Still open: the live agent run on a device with llama-server (none on
+  the Pixel 3; the Pixel 5 not attached); the llama-server
+  /v1/chat/completions `tools` check; the Phase 3 BYO provider parity;
+  (c) the GURU server-side tools + the app-executor bridge.
