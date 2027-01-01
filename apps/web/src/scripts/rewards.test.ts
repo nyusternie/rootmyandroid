@@ -35,6 +35,9 @@ const PAGE = `
   <p id="no-code" hidden></p>
   <button id="invite-copy" hidden>Copy invite link</button>
 </div>
+<div id="badges-panel" hidden>
+  <div id="badges-body"></div>
+</div>
 <div id="history-panel" hidden>
   <div id="history-body"></div>
 </div>
@@ -42,7 +45,7 @@ const PAGE = `
 
 let win: Window = new Window()
 
-async function freshStart(fetchMock: FetchMock, stored = true): Promise<void> {
+async function freshStart(fetchMock: FetchMock, stored = true, celebrated?: string[]): Promise<void> {
   win.happyDOM.close()
   vi.resetModules()
   win = new Window()
@@ -53,6 +56,8 @@ async function freshStart(fetchMock: FetchMock, stored = true): Promise<void> {
   win.location.href = 'https://rootmyandroid.com/rewards'
   win.document.body.innerHTML = PAGE
   if (stored) win.localStorage.setItem('rma.guardian.account', ACCOUNT)
+  if (celebrated) win.localStorage.setItem('rma.badges.celebrated', JSON.stringify(celebrated))
+  ;(win as unknown as { rmaEvent?: unknown }).rmaEvent = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
   await import('./rewards')
 }
@@ -286,5 +291,237 @@ describe('rewards page', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  // ---------- the badge & stars grid (owner orders 2026-12-31) ----------
+  const BADGES_WIRE = {
+    ok: true,
+    catalog: [
+      { id: 'scanner', name: 'The Scanner', max_stars: 5, rungs: ['1st scan', '10 scans', '2nd device', '25 scans', '50 scans'] },
+      { id: 'rooted', name: 'The Rooted', max_stars: 5, rungs: ['pre-root backup', 'bootloader unlocked', 'patch applied', 'root verified by scan', '7 days stable'] },
+      { id: 'follow', name: 'The Follow', max_stars: 1, rungs: ['Post your referral link to X'] },
+    ],
+    progress: [
+      { badge_id: 'scanner', stars: 2, unlocked: 0, unlock_ts: null },
+      { badge_id: 'rooted', stars: 5, unlocked: 1, unlock_ts: '1700000000' },
+    ],
+  }
+
+  function badgeFetch(extra?: (url: string, init?: RequestInit) => Response | null): FetchMock {
+    return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      if (url === `${BASE}/badges`) {
+        const custom = extra?.(url, init)
+        return custom ?? ok(BADGES_WIRE)
+      }
+      if (url === `${BASE}/badges/follow/verify`) {
+        const custom = extra?.(url, init)
+        return custom ?? status({ ok: false, error: 'not_found' }, 404)
+      }
+      return status({ error: 'not_found' }, 404)
+    })
+  }
+
+  it('renders the badge grid from POST /v1/badges: cards carry ONLY the stars (above the art) + the art; tapping a card opens the bottom sheet with the full badge UI', async () => {
+    const fetchMock = badgeFetch()
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+
+    expect(node('badges-panel').hidden).toBe(false)
+    const cards = node('badges-body').querySelectorAll('.badge-card')
+    const scanner = cards[0] as HTMLElement
+    expect(scanner.classList.contains('badge-card-locked')).toBe(true)
+    // The card: stars + art ONLY (owner order 2026-12-31: ALL details removed).
+    expect(scanner.querySelector('.badge-name')).toBeNull()
+    expect(scanner.querySelector('.badge-ladder')).toBeNull()
+    expect(scanner.querySelector('.badge-art')).not.toBeNull()
+    // pips are UI: 2 filled of 5.
+    expect(scanner.querySelectorAll('.badge-pip-on').length).toBe(2)
+    expect(scanner.querySelectorAll('.badge-pip').length).toBe(5)
+
+    // Tap → the bottom sheet: the full badge UI (name, pips, ladder with the NEXT objective highlighted).
+    ;(scanner.querySelector('[data-badge-open="scanner"]') as unknown as HTMLButtonElement).click()
+    const sheet = win.document.getElementById('badge-sheet') as unknown as HTMLElement
+    expect(sheet).not.toBeNull()
+    const sheetBody = win.document.getElementById('badge-sheet-body') as unknown as HTMLElement
+    expect(sheetBody.querySelector('.badge-name')!.textContent).toBe('The Scanner')
+    // The full-color badge art rides the sheet's TOP-RIGHT (owner order 2026-12-31).
+    const sheetArt = sheetBody.querySelector('.badge-art') as unknown as HTMLImageElement
+    expect(sheetArt).not.toBeNull()
+    expect(sheetArt.getAttribute('src')).toBe('https://media.rootmyandroid.com/img/badges/scanner.png')
+    expect(sheetBody.querySelector('.badge-card-locked')).toBeNull()
+    const sheetHead = sheetBody.firstElementChild as HTMLElement
+    expect(sheetHead.className).toContain('flex')
+    expect(sheetHead.className).toContain('items-start')
+    expect(sheetHead.lastElementChild).toBe(sheetArt)
+    expect(sheetBody.querySelectorAll('.badge-pip').length).toBe(5)
+    expect(sheetBody.textContent).toContain('1st scan')
+    expect(sheetBody.textContent).toContain('10 scans')
+    expect(sheetBody.querySelector('.badge-step-next')!.textContent).toContain('2nd device')
+    // Dismiss the sheet.
+    ;(win.document.getElementById('badge-sheet-close') as unknown as HTMLButtonElement).click()
+
+    // The unlocked badge: full color + the pop animation + the toast.
+    const rooted = cards[1] as HTMLElement
+    expect(rooted.classList.contains('badge-card-unlocked')).toBe(true)
+    expect(rooted.classList.contains('badge-card-pop')).toBe(true)
+    const toast = win.document.querySelector('p.toast') as HTMLElement | null
+    expect(toast).not.toBeNull()
+    expect(toast!.textContent).toBe('+1 GURU')
+
+    // The Follow card opens the sheet carrying its locked gate + the share action + the handle form.
+    const follow = cards[2] as HTMLElement
+    ;(follow.querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    const followSheet = win.document.getElementById('badge-sheet') as unknown as HTMLElement
+    expect(followSheet.textContent).toContain('Post your referral link to X to unlock this badge')
+    expect(followSheet.querySelector('[data-badge-action="share"]')).not.toBeNull()
+    expect(followSheet.querySelector('#follow-handle')).not.toBeNull()
+    expect(followSheet.querySelector('#follow-verify')).not.toBeNull()
+    expect((followSheet.querySelector('.badge-art') as unknown as HTMLImageElement).getAttribute('src')).toBe(
+      'https://media.rootmyandroid.com/img/badges/follow.png',
+    )
+
+    // The badge_view beacon fired once.
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
+    expect(events).toContain('badge_view')
+  })
+
+  it('the unlock toast fires ONCE per badge per device (localStorage celebration list)', async () => {
+    const fetchMock = badgeFetch()
+    // The celebrated list persisted from an earlier visit: no pop, no toast.
+    await freshStart(fetchMock, true, ['rooted'])
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+    const rooted = node('badges-body').querySelectorAll('.badge-card')[1] as HTMLElement
+    expect(rooted.classList.contains('badge-card-unlocked')).toBe(true)
+    expect(rooted.classList.contains('badge-card-pop')).toBe(false)
+    expect(win.document.querySelector('p.toast')).toBeNull()
+  })
+
+  it('shows the honest pending line while the badges route is not live (404) — never mock progress', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url === `${BASE}/accounts/${ACCOUNT}`) return ok(ACCOUNT_DATA)
+      return status({ error: 'not_found' }, 404)
+    })
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').textContent).toContain('on their way')
+    })
+    expect(node('badges-panel').hidden).toBe(false)
+    expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(0)
+  })
+
+  it('the Follow verify flow: handle-paste → attempt beacon → verified → pass beacon + unlocked + toast', async () => {
+    let verified = false
+    const fetchMock = badgeFetch((url) => {
+      if (url === `${BASE}/badges`) {
+        return ok({
+          ...BADGES_WIRE,
+          progress: verified
+            ? [...BADGES_WIRE.progress, { badge_id: 'follow', stars: 1, unlocked: 1, unlock_ts: '1700000001' }]
+            : BADGES_WIRE.progress,
+        })
+      }
+      if (url === `${BASE}/badges/follow/verify`) {
+        verified = true
+        return ok({ ok: true, verified: true })
+      }
+      return null
+    })
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    const input = win.document.getElementById('follow-handle') as unknown as HTMLInputElement
+    input.value = '@RootMyAndroid_'
+    ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      const followCard = node('badges-body').querySelector('[data-badge-id="follow"]') as HTMLElement | null
+      expect(followCard!.classList.contains('badge-card-unlocked')).toBe(true)
+    })
+
+    const verifyCall = fetchMock.mock.calls.find((c) => String(c[0]) === `${BASE}/badges/follow/verify`)
+    expect(verifyCall).toBeDefined()
+    const init = verifyCall![1] as RequestInit
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(String(init.body))).toEqual({ account_number: ACCOUNT, handle: 'RootMyAndroid_' })
+
+    const events = (window.rmaEvent as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
+    expect(events).toContain('follow_verify_attempt')
+    expect(events).toContain('follow_verify_pass')
+    const toast = win.document.querySelector('p.toast') as HTMLElement | null
+    expect(toast!.textContent).toBe('+1 GURU')
+  })
+
+  it('the Follow verify failures render the honest per-step outcomes (no_referral_post / not_following)', async () => {
+    let code = 'no_referral_post'
+    const fetchMock = badgeFetch((url) => {
+      if (url === `${BASE}/badges/follow/verify`) return status({ ok: false, error: code }, 422)
+      return null
+    })
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    ;(win.document.getElementById('follow-handle') as unknown as HTMLInputElement).value = 'someone'
+    ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      expect(win.document.getElementById('follow-outcome')!.textContent).toContain('No referral post found on that timeline.')
+    })
+
+    code = 'not_following'
+    ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      expect(win.document.getElementById('follow-outcome')!.textContent).toContain('Not following us yet.')
+    })
+  })
+
+  it('the Follow verify flag off (503) shows the honest coming-soon note — never a faked state', async () => {
+    const fetchMock = badgeFetch((url) => {
+      if (url === `${BASE}/badges/follow/verify`) return status({ ok: false, error: 'follow_verification_disabled' }, 503)
+      return null
+    })
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    ;(win.document.getElementById('follow-handle') as unknown as HTMLInputElement).value = 'someone'
+    ;(win.document.getElementById('follow-verify') as unknown as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      expect(win.document.getElementById('follow-outcome')!.textContent).toContain('Coming soon')
+    })
+    // The badge stays locked — the state is never faked.
+    expect(node('badges-body').querySelectorAll('.badge-card-unlocked').length).toBe(1)
+  })
+
+  it('the Follow card share action copies the invite link (the existing referral code surface)', async () => {
+    const fetchMock = badgeFetch()
+    await freshStart(fetchMock)
+    await settle()
+    await vi.waitFor(() => {
+      expect(node('badges-body').querySelectorAll('.badge-card').length).toBe(3)
+    })
+    const clip = vi.fn(async (_text: string) => {})
+    vi.stubGlobal('navigator', { clipboard: { writeText: clip } })
+    ;(node('badges-body').querySelector('[data-badge-open="follow"]') as unknown as HTMLButtonElement).click()
+    ;(win.document.querySelector('[data-badge-action="share"]') as unknown as HTMLButtonElement).click()
+    await settle()
+    expect(clip).toHaveBeenCalledTimes(1)
+    expect(String(clip.mock.calls[0][0])).toBe('https://rootmyandroid.com/r/MMJKE7')
   })
 })

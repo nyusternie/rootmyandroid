@@ -216,6 +216,7 @@ import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { GuruStatementScreen } from './screens/GuruStatementScreen';
+import { RewardsScreen } from './screens/RewardsScreen';
 // The screen background (owner order 2026-12-27, final: NO body gradient —
 // a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
 // rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
@@ -290,6 +291,13 @@ function App() {
   // 'Set up' state (no account) keeps the Account modal — creation lives
   // there. The profile icon keeps the Account modal in every state.
   const [statementOpen, setStatementOpen] = useState(false);
+  // The Rewards screen (owner orders 2026-12-31, web+app handoff
+  // docs/HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md): the
+  // 14-badge grid (badges, stars, the Follow gate) — the full-screen
+  // modal (the Account / GURU History / Theme Selector pattern),
+  // opened from the Account modal. Renders only with a signed-in
+  // account.
+  const [rewardsOpen, setRewardsOpen] = useState(false);
   // QR scanner (owner request 2026-11-13 — "wire-up qr scanning; we will
   // use this to SYNC WITH WEB (ALT CLIENTS)"): camera permission first,
   // then a full-screen modal hosting the native QrScanView. Decoded
@@ -1033,6 +1041,17 @@ function App() {
                   profile modal absorbs the tab's panels — Invite,
                   Backups, Devices — in the tab's order. */}
               <InvitePanel accountNumber={accountNumber} />
+              {/* Owner orders 2026-12-31: the Rewards screen — the
+                  badge & stars grid (the web /rewards twin) — reached
+                  from the Profile/Account screen; the full-screen
+                  modal, the GURU History / Theme Selector pattern. */}
+              <Panel title={t('badges_panel_title')}>
+                <ToolRow
+                  name={t('badges_row_label')}
+                  desc={t('badges_row_desc')}
+                  onPress={() => setRewardsOpen(true)}
+                />
+              </Panel>
               <BackupsPanels accountNumber={accountNumber} />
               <DevicesPanels
                 devices={pairedDevices}
@@ -1186,6 +1205,23 @@ function App() {
           <GuruStatementScreen
             accountNumber={accountNumber}
             onClose={() => setStatementOpen(false)}
+          />
+        </Modal>
+
+        {/* The Rewards screen (owner orders 2026-12-31): the badge &
+            stars grid — the full-screen modal (the Account / GURU
+            History pattern), opened from the Account modal. Renders
+            only with a signed-in account. */}
+        <Modal
+          visible={rewardsOpen && !!accountNumber}
+          animationType="slide"
+          onRequestClose={() => setRewardsOpen(false)}
+        >
+          <RewardsScreen
+            accountNumber={accountNumber}
+            referralCode={referralCode}
+            onClose={() => setRewardsOpen(false)}
+            onBeacon={recordBeacon}
           />
         </Modal>
 

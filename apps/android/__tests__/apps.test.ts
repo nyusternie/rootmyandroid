@@ -48,6 +48,7 @@ import {
   formatGuruUsd,
   formatPlanDays,
   parseReferralFields,
+  parseReferralHistory,
   shareSheetMessage,
   maskAccountTail,
   parseGuruStatement,
@@ -1085,6 +1086,54 @@ test('parseReferralFields: the r.38/r.79 referral wire — code + µGURU earned'
   expect(parseReferralFields({ ok: true, referral_code: 'TOOLONG99', referral_earned: '1' })).toBeNull();
   expect(parseReferralFields({ ok: true, referral_code: 'AB23', referral_earned: '1' })).toBeNull();
   expect(parseReferralFields({ ok: true, referral_code: 'ABC234', referral_earned: 'junk' })).toEqual({ code: 'ABC234', earned: '0.000000' });
+});
+
+test('parseReferralHistory: the per-friend wire (GET /v1/referrals/{n}) — masked rows, r.79 milestone semantics', () => {
+  const body = {
+    ok: true,
+    referrals: [
+      {
+        masked_account: '•••• 1234',
+        bound_at: '2026-12-22T01:23:45Z',
+        milestones: [
+          { key: 'scan', at: '2026-12-22T02:00:00Z', credited_micro_guru: '500000' },
+          { key: 'monthly', at: null, credited_micro_guru: null },
+          { key: 'guardian_pro', at: '2026-12-24T02:00:00Z', credited_micro_guru: null },
+          { key: 'stellar_launch', at: '2026-12-25T02:00:00Z', credited_micro_guru: '1' },
+        ],
+      },
+      { masked_account: '•••• 9876', bound_at: '2026-12-21T01:23:45Z', milestones: [] },
+    ],
+  };
+  expect(parseReferralHistory(body)).toEqual([
+    {
+      maskedAccount: '•••• 1234',
+      boundAt: '2026-12-22',
+      milestones: [
+        { key: 'scan', at: '2026-12-22', creditedMicro: '500000' },
+        { key: 'monthly', at: null, creditedMicro: null },
+        { key: 'guardian_pro', at: '2026-12-24', creditedMicro: null },
+        { key: 'stellar_launch', at: '2026-12-25', creditedMicro: '1' },
+      ],
+    },
+    { maskedAccount: '•••• 9876', boundAt: '2026-12-21', milestones: [] },
+  ]);
+  expect(parseReferralHistory({ ok: true, referrals: [] })).toEqual([]);
+  // non-conforming shapes → null (the honest pending line, never rows)
+  expect(parseReferralHistory(null)).toBeNull();
+  expect(parseReferralHistory({})).toBeNull();
+  expect(parseReferralHistory({ ok: false, referrals: [] })).toBeNull();
+  expect(parseReferralHistory({ ok: true })).toBeNull();
+  expect(parseReferralHistory({ ok: true, referrals: 'nope' })).toBeNull();
+  // malformed rows/milestones are skipped, never guessed into shape
+  const parsed = parseReferralHistory({
+    ok: true,
+    referrals: [null, { masked_account: 5 }, { masked_account: '•••• 0000', milestones: [null, { key: '' }, { key: 'scan', at: '', credited_micro_guru: '' }] }],
+  });
+  expect(parsed).toEqual([
+    { maskedAccount: '—', boundAt: '—', milestones: [] },
+    { maskedAccount: '•••• 0000', boundAt: '—', milestones: [{ key: 'scan', at: null, creditedMicro: null }] },
+  ]);
 });
 
 test('backupExpiryHoursLeft: the r.78 LITE 72h countdown clock', () => {

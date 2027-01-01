@@ -245,6 +245,26 @@
     }
   }
 
+  /* rewards-grid badge unlock celebration (owner orders 2026-12-31: at
+     MAX the card un-greys to full color + the unlock animation + the
+     "+1 GURU" toast — the loudest moment on the screen; used with
+     motion-reduce:animate-none) */
+  --animate-badge-unlock: badge-unlock 0.9s ease-out both;
+  @keyframes badge-unlock {
+    0% {
+      transform: scale(0.96);
+      filter: brightness(1);
+    }
+    40% {
+      transform: scale(1.05);
+      filter: brightness(1.6) drop-shadow(0 0 18px color-mix(in srgb, var(--cyber-yellow) 55%, transparent));
+    }
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+  }
+
   /* CONCIERGE rail wordmark pulse (owner order 2026-12-30: "MAYBE GIVE IT
      A PULSE — IT NEEDS TO DRAW ATTENTION"; used with motion-reduce:animate-none) */
   --animate-concierge-pulse: concierge-pulse 2.2s ease-in-out infinite;
@@ -2613,6 +2633,83 @@ html[data-theme='light'] {
   .prose pre code {
     @apply border-none bg-none p-0;
   }
+
+  /* ---------- /rewards badges & stars (owner orders 2026-12-31) ----------
+     The 14-badge grid: greyed/disabled until unlocked, star pips as UI
+     (not art), the objective ladder under each badge, and at MAX the
+     card un-greys to full color + the unlock animation. The HYBRID
+     badge art loads REMOTELY from media.rootmyandroid.com (one fixed
+     96px slot, .badge-art); any load error swaps once to the locally
+     bundled /img/badge-missing.png (media handoff
+     HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md §4). Grey = a
+     programmatic filter on the art, never a second asset. The
+     .badge-grid class contains 'grid', so the GRID LAW auto-reset keeps
+     the stacked .panel margin off the cards. */
+  .badge-grid {
+    @apply grid grid-cols-1 items-stretch gap-4 min-[560px]:grid-cols-2 min-[900px]:grid-cols-3;
+  }
+  .badge-card {
+    @apply flex flex-col gap-3;
+  }
+  .badge-card-locked .badge-art {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .badge-card-unlocked {
+    border-color: color-mix(in srgb, var(--cyber-yellow) 55%, transparent);
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cyber-yellow) 22%, transparent));
+  }
+  .badge-card-pop {
+    @apply animate-badge-unlock motion-reduce:animate-none;
+  }
+  .badge-art {
+    @apply block h-24 w-24 shrink-0;
+  }
+  .badge-name {
+    @apply m-0 text-[1.05rem] font-black uppercase leading-tight text-ink;
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+  .badge-card-btn {
+    @apply flex w-full cursor-pointer flex-col items-center gap-2 border-none bg-transparent p-0;
+  }
+  .badge-pips {
+    @apply flex items-center justify-center gap-[0.1rem] font-mono text-[0.95rem] leading-none;
+  }
+  .badge-pip {
+    color: var(--color-faint);
+  }
+  .badge-pip-on {
+    color: var(--cyber-yellow);
+  }
+  .badge-unlocked-note {
+    @apply mt-1 mb-0 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em];
+    color: var(--cyber-yellow);
+  }
+  .badge-ladder {
+    @apply m-0 flex list-none flex-col gap-[0.3rem] p-0;
+  }
+  .badge-step {
+    @apply text-[0.86rem] leading-snug;
+    padding-left: 1.1em;
+    text-indent: -1.1em;
+  }
+  .badge-step-done {
+    color: var(--color-body);
+  }
+  .badge-step-next {
+    @apply font-semibold;
+    color: var(--cyber-yellow);
+  }
+  .badge-step-todo {
+    color: var(--color-dim);
+  }
+  .badge-follow {
+    @apply mt-1 flex flex-col gap-2 border-t border-line pt-3;
+  }
+  .badge-follow-form {
+    @apply flex flex-col gap-2;
+  }
 }
 
 /* ---------- UNLAYERED — outside every @layer (cascade law) ----------
@@ -2631,5 +2728,8 @@ html[data-theme='light'] {
    layer — the placeholder law's raw-token rule is the same house
    precedent for rules that must not lose a cascade fight. */
 #rma-modal[aria-hidden='true'] {
+  display: none;
+}
+#badge-sheet[aria-hidden='true'] {
   display: none;
 }

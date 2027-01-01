@@ -148,6 +148,32 @@ export function getReferralHistory(accountNumber) {
   return request(`/referrals/${encodeURIComponent(accountNumber)}`)
 }
 
+// POST /v1/badges — the badge & stars program's read wire (api
+// handoff 2026-12-31 §5, docs/HANDOFF-2026-12-31-api-badges-d1.md): the
+// code-owned 14-badge catalog + the account's server-derived progress.
+// POST with the account in the body (the house account-body pattern —
+// /guru, /referral/bind). Callers treat any non-200 as "badges not live
+// yet" and render the honest pending line — never mock progress.
+export function getBadges(accountNumber) {
+  return request('/badges', {
+    method: 'POST',
+    body: { account_number: accountNumber },
+  })
+}
+
+// POST /v1/badges/follow/verify — the Follow badge's handle-paste
+// verification (api handoff §4): { account_number, handle }. The X
+// verification is server-side and feature-flagged (503
+// follow_verification_disabled / follow_verification_not_ready while the
+// cost probe gate is closed — the caller shows the honest "coming soon"
+// note, never a faked state).
+export function verifyFollowBadge({ accountNumber, handle }) {
+  return request('/badges/follow/verify', {
+    method: 'POST',
+    body: { account_number: accountNumber, handle },
+  })
+}
+
 // POST /v1/relay/devices/list — the relay devices paired to an account
 // (device_id, device_name, created_at). POST so the account number travels
 // in the body, never the URL. Rate-limited per IP and per account.
