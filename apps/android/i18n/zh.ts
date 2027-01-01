@@ -1042,6 +1042,7 @@ export const zh: typeof en = {
   pay_sheet_cancelled_msg: '升级已取消，未产生任何扣款。',
   concierge_upgrade_chip: '升级到 Rootz',
   harness_title: 'Agent Harness',
+  harness_lede: '运行设备端 AI 模型——礼宾部本地 AI 工具链对话的引擎。',
   harness_intro: 'Agent Harness 是设备端 AI 引擎：它在本机运行 llama-server，为礼宾部的本地 AI 工具链对话提供支持。在此启动服务器并查看状态——或在 Rootz PRO 上连接你自己的 AI 提供商。',
   harness_panel_status: '设备端模型',
   harness_status_label: '状态',

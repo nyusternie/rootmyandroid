@@ -196,6 +196,10 @@ export default function HarnessScreen({
     <View>
       <ScreenTitle title={t('harness_title')} animation={toolsTitle} />
       <BackRow label={t('tab_apps')} onBack={onBack} />
+      {/* A visible one-line purpose (owner order 2027-01-01: "i have no
+          idea what the purpose of the 'AI & Automation' screen is for") —
+          the long explainer stays behind LEARN MORE (the HelpSheet law). */}
+      <Text className="mb-2 text-bodyMedium text-pBody">{t('harness_lede')}</Text>
       <InfoRow title={t('harness_title')} body={t('harness_intro')} />
 
       <Panel title={t('harness_panel_status')}>

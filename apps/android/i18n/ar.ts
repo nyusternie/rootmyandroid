@@ -1088,6 +1088,7 @@ export const ar: typeof en = {
   pay_sheet_cancelled_msg: 'أُلغيت الترقية. لم يُخصم أي مبلغ.',
   concierge_upgrade_chip: 'الترقية إلى Rootz',
   harness_title: 'Agent Harness',
+  harness_lede: 'شغّل نموذج الذكاء الاصطناعي على الجهاز — المحرك وراء دردشة Harness الذكاء الاصطناعي المحلي في الكونسيرج.',
   harness_intro: 'Agent Harness هو محرك الذكاء الاصطناعي على الجهاز: يشغّل llama-server على هذا الهاتف ويقود دردشة Harness الذكاء الاصطناعي المحلي في الكونسيرج. ابدأ الخادم هنا وافحص حالته — أو، مع Rootz PRO، اربط مزوّد الذكاء الاصطناعي الخاص بك.',
   harness_panel_status: 'النموذج على الجهاز',
   harness_status_label: 'الحالة',

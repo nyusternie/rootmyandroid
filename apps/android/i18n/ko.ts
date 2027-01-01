@@ -1041,6 +1041,7 @@ export const ko: typeof en = {
   pay_sheet_cancelled_msg: '업그레이드가 취소되었습니다. 청구된 금액이 없습니다.',
   concierge_upgrade_chip: 'Rootz로 업그레이드',
   harness_title: 'Agent Harness',
+  harness_lede: '온디바이스 AI 모델을 실행하세요 — Concierge의 로컬 AI 하네스 채팅을 구동하는 엔진입니다.',
   harness_intro: 'Agent Harness는 온디바이스 AI 엔진입니다. 이 전화에서 llama-server를 실행해 Concierge의 로컬 AI 하네스 채팅을 구동합니다. 여기서 서버를 시작하고 상태를 확인하세요 — 또는 Rootz PRO에서 나만의 AI 제공자를 연결하세요.',
   harness_panel_status: '기기 내 모델',
   harness_status_label: '상태',

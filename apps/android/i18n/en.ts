@@ -1106,6 +1106,7 @@ export const en = {
   pay_sheet_cancelled_msg: 'Upgrade cancelled. No charge was made.',
   concierge_upgrade_chip: 'Upgrade to Rootz',
   harness_title: 'Agent Harness',
+  harness_lede: 'Run the on-device AI model — the engine behind the Local AI Harness chat in Concierge.',
   harness_intro: 'The Agent Harness is the on-device AI engine: it runs llama-server on this phone, powering the Local AI Harness chat in Concierge. Start the server here and check its status — or, on Rootz PRO, connect your own AI provider.',
   harness_panel_status: 'On-Device Model',
   harness_status_label: 'Status',

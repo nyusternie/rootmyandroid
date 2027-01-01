@@ -1043,6 +1043,7 @@ export const ru: typeof en = {
   pay_sheet_cancelled_msg: 'Апгрейд отменён. Списание не производилось.',
   concierge_upgrade_chip: 'Перейти на Rootz',
   harness_title: 'Agent Harness',
+  harness_lede: 'Запустите модель ИИ на устройстве — движок чата локального ИИ-харнесса в Консьерже.',
   harness_intro: 'Agent Harness — это локальный ИИ-движок на устройстве: он запускает llama-server на этом телефоне и питает чат локального ИИ-харнесса в Консьерже. Запустите сервер здесь и проверьте статус — или, на Rootz PRO, подключите своего ИИ-провайдера.',
   harness_panel_status: 'Модель На Устройстве',
   harness_status_label: 'Статус',

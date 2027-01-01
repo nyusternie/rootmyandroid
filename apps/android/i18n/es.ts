@@ -1085,6 +1085,7 @@ export const es: typeof en = {
   pay_sheet_cancelled_msg: 'Mejora cancelada. No se realizó ningún cargo.',
   concierge_upgrade_chip: 'Mejorar a Rootz',
   harness_title: 'Agent Harness',
+  harness_lede: 'Ejecuta el modelo de IA en el dispositivo — el motor del chat Harness de IA local en Conserjería.',
   harness_intro: 'El Agent Harness es el motor de IA en el dispositivo: ejecuta llama-server en este teléfono y alimenta el chat Harness de IA local en Conserjería. Inicia el servidor aquí y comprueba su estado — o, con Rootz PRO, conecta tu propio proveedor de IA.',
   harness_panel_status: 'Modelo en el Dispositivo',
   harness_status_label: 'Estado',

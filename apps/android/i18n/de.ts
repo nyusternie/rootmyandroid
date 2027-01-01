@@ -1077,6 +1077,7 @@ export const de: typeof en = {
   pay_sheet_cancelled_msg: 'Upgrade abgebrochen. Es wurde nichts berechnet.',
   concierge_upgrade_chip: 'Auf Rootz upgraden',
   harness_title: 'Agent Harness',
+  harness_lede: 'Starte das KI-Modell auf dem Gerät — die Engine hinter dem lokalen KI-Harness-Chat im Concierge.',
   harness_intro: 'Der Agent Harness ist die KI-Engine auf dem Gerät: Er startet llama-server auf diesem Telefon und betreibt den lokalen KI-Harness-Chat im Concierge. Starte den Server hier und prüfe seinen Status — oder verbinde mit Rootz PRO deinen eigenen KI-Anbieter.',
   harness_panel_status: 'Modell Auf Dem Gerät',
   harness_status_label: 'Status',
