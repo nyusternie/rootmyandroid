@@ -972,7 +972,7 @@ export const ko: typeof en = {
   scan_account_auto: '계정이 자동으로 생성되었습니다 — 이 번호를 안전하게 보관하세요.',
   pricing_title: '요금제',
   pricing_pay_title: '결제',
-  pricing_intro: '선불 요금제 — 원할 때 언제든 시간을 추가하고, 자동 갱신과 카드 저장이 없습니다.',
+  pricing_intro: '선불 요금제 - 원할 때 언제든 시간을 추가, 자동 갱신 없음, 카드 저장 없음.',
   pricing_pay_note: 'PayPal 또는 신용/체크카드로 결제 — 카드는 PayPal 계정이 필요 없습니다.',
   pricing_payee_note: '결제 수취인: House of SDOT, LLC',
   pricing_checkout_note: '정확한 요금제 금액과 기간은 주문 생성 시 서버에서 정해집니다 — 카드 정보는 저희 서버를 거치지 않습니다.',

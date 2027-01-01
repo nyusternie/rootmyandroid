@@ -1008,7 +1008,7 @@ export const de: typeof en = {
   scan_account_auto: 'Konto automatisch erstellt — bewahre diese Nummer sicher auf.',
   pricing_title: 'Pläne',
   pricing_pay_title: 'Zahlung',
-  pricing_intro: 'Vorausbezahlte Pläne — Zeit hinzufügen wann du willst, keine automatische Verlängerung, keine gespeicherte Karte.',
+  pricing_intro: 'Vorausbezahlte Pläne - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherte Karte.',
   pricing_pay_note: 'Zahle mit PayPal oder Kredit-/Debitkarte — für Karten ist kein PayPal-Konto nötig.',
   pricing_payee_note: 'Zahlungen gehen an House of SDOT, LLC',
   pricing_checkout_note: 'Der genaue Planbetrag und Zeitraum werden serverseitig bei der Bestellerstellung festgelegt — Kartendaten berühren unsere Server nie.',

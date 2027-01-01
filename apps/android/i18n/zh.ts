@@ -973,7 +973,7 @@ export const zh: typeof en = {
   scan_account_auto: '已自动创建账户——请妥善保存此号码。',
   pricing_title: '方案',
   pricing_pay_title: '支付',
-  pricing_intro: '预付费方案——随时添加时间，无自动续费，不保存银行卡。',
+  pricing_intro: '预付费方案 - 随时添加时间，无自动续费，不保存银行卡。',
   pricing_pay_note: '使用 PayPal 或信用卡/借记卡支付——银行卡无需 PayPal 账户。',
   pricing_payee_note: '收款方：House of SDOT, LLC',
   pricing_checkout_note: '确切的方案金额和期限在创建订单时由服务器确定——银行卡信息绝不经过我们的服务器。',
