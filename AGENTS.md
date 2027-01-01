@@ -865,6 +865,65 @@ order, footer column, downloads cards. New surfaces obey the same law.
     reaching "Waiting for approval on the device…" → the 60 s timeout copy
     (the paired device's relay daemon was not running — "no rootzd").
     Full record: docs/HANDOFF-2027-01-01-mobile-terminal-guardian.md.
+- **THE PENDING-ORDER CLOSE — WEB + MOBILE (owner rulings 2027-01-01: the
+  in-chat PayPal button, the 60-min "Did you forget something?" push, the
+  /account pending CTA, the expiry rule "every button re-runs checkout —
+  never re-open an old approval URL", EQUAL PRIORITY; admin handoff
+  HANDOFF-2027-01-01-api-pending-order-close.md + the api reply
+  HANDOFF-REPLY-2027-01-01-api-pending-order-close.md §6; api shipped
+  `6bb0b45`, CI `53109533148` green — the client halves, branch
+  `pending-order-close-web` @ `e6c72fb` (web) + `mobile-terminal-guardian`
+  @ `aef4d8b` (mobile), NOT merged):**
+  - **WEB** (`pending-order-close-web`): `support.ts` renders the
+    `checkout` choice kind (`{ label, kind: 'checkout', plan }` — the
+    api's wire) as a PayPal button → `createPaypalCheckout({ accountNumber,
+    plan: choice.plan })` → `paypal_order_created` → `approve_url`
+    navigate → the `/account?paid=1` return capture (no stored account →
+    `/account`; failure → the row re-enables + `sendError`). The
+    `/account` page (`Account.astro` + `account.ts`) renders the
+    `#pending-cta` panel from the additive `pending_order { plan_id,
+    created_at }` on `GET /v1/accounts/{number}` — "Your <plan> order is
+    still waiting — finish it here." + a fresh-checkout PayPal button;
+    i18n `pendingH2`/`pendingText`/`pendingBtn` ×7; the plan-card name
+    spans carry `data-plan-name`. Gates (apecsdev VM): astro check 0
+    errors (324 files), 42 files / 533 tests, 91.42% lines, build 1072
+    pages.
+  - **MOBILE** (`mobile-terminal-guardian`): the Concierge renders the
+    `checkout` kind (`concierge.ts` `ConciergeChoice` + `plan`;
+    `ConciergeScreen.tsx` → `startPaypalCheckout` → store
+    `PREF_PENDING_ORDER` → `Linking.openURL(approve_url)`; Play builds →
+    the website guidance sheet). THE EXPIRY-RULE FIX: `funnel.ts`
+    `PendingOrder` drops `approveUrl` (legacy records ignored),
+    `apiPlanIdForPending` + `startPaypalCheckout` (the one fresh-checkout
+    wire); `PricingScreen` + `App.tsx` `PaymentSheet` pending `onFinish`
+    re-run checkout for a fresh order (the stored URL is never re-opened).
+    **The tappable sync-client approval notification** (owner: "i heard
+    the notif bells ringing, but i didn't know what i was supposed to do
+    ... clicking on the NOTIF, but NOTHING is happening"): the shell
+    `cmd notification post` cannot carry a content intent (getIntentSender
+    denied for uid 2000; root posts dropped) — rootzd `clients.rs` now
+    broadcasts the pending queue to the app's receiver (EXPLICIT
+    component `com.rootmyandroid/.RootzdNoticeReceiver` — implicit
+    action-only broadcasts are blocked for manifest receivers on Android
+    8+), the app (`RootzdNoticeReceiver.kt`, `POST_NOTIFICATIONS`, channel
+    `rootzd_clients`) posts the notification with a content intent
+    `rootmyandroid://sync_clients` → `App.tsx` deep link → the Sync
+    Clients screen; the Device hub's Remote panel gains **Sync Clients**
+    (always reachable — the Relay Lanes panel is rootOk-gated);
+    `ensureNotificationPermission()` requested on the Terminal + Sync
+    Clients mounts; rootzd's shell fallback gets a title + plain copy.
+    Gates: tsc only the pre-existing usb-host.ts:264, jest **17 suites /
+    350 tests**, lint only the pre-existing RootDeviceScreen:113, gate-10
+    **197/0**, rootzd `cargo test` **122 passed**, build_only
+    **53111883706** green, APK sha256 `c8520cc3…` (15,709,099 B) on the
+    Pixel 5 — live: the Remote panel (Terminal · Guardian console · Sync
+    Clients), the deep link opens SYNC CLIENTS, the explicit broadcast
+    posts the notification → tapping it opens SYNC CLIENTS. The screen
+    reads "ROOTZD UNREACHABLE — su unavailable" (the KernelSU grant for
+    com.rootmyandroid is still missing on the Pixel 5); the device's
+    rootzd is the old module build (the new broadcast needs the rootzd
+    module rebuild/deploy).
+  - Full record: docs/HANDOFF-2027-01-01-pending-order-close-web-mobile.md.
 - **THE REWARDS SCREEN (owner orders 2026-12-31, released in v27.1.1):**
   the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
