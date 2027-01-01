@@ -1274,7 +1274,7 @@ export const ko: typeof en = {
   term_setup_1: '무선 디버깅을 켜세요. 휴대폰에서: 설정 → 시스템 → 개발자 옵션 → 무선 디버깅 → 켜고, "이 네트워크에서 항상 허용"을 수락하세요. 휴대폰이 페어링 및 연결 포트를 광고하기 시작합니다.',
   term_setup_2: '페어링 알림을 준비하세요. Rootz를 열고 → 무선 디버깅 카드 → ARM PAIRING NOTIFICATION을 누르고, 요청 시 알림을 허용하세요. 설정을 떠나지 않고 코드를 입력할 수 있게 하는 것이 바로 이것입니다 — 앱을 전환하면 페어링 서버가 죽습니다.',
   term_setup_3: '앱을 페어링하세요. 설정에서 페어링 코드로 기기 페어링을 누르면 6자리 코드가 나타납니다. 알림 창을 내려 Rootz 알림의 Pair를 누르고 코드를 입력해 보내세요. 휴대폰이 키를 수락하면 설정 대화상자는 스스로 닫힙니다. 휴대폰마다 한 번만 하면 됩니다.',
-  term_setup_4: '"ready"를 기다린 뒤 연결하세요. Rootz 카드에 wireless adb: ready — ip:port가, 릴레이 카드에 relay: up이 표시됩니다. 위에 16자리 계정 번호를 입력하면 기기가 기기 목록에 나타납니다.',
+  term_setup_4: '"ready"를 기다린 뒤 연결하세요. Rootz 카드에 wireless adb: ready — ip:port가, 릴레이 카드에 relay: up이 표시됩니다. 계정에 페어링된 기기가 기기 목록에 나타납니다.',
   term_setup_reboot: '재부팅 후 릴레이는 스스로 다시 연결됩니다 — Rootz가 "Rootz relay" 알림과 함께 포그라운드 서비스로 실행하므로 앱을 닫아도 기기에 계속 접근할 수 있습니다. Android는 재부팅 중 무선 디버깅을 끌 수 있습니다: 명령이 wireless adb not ready라고 응답하면 Rootz → Open developer options → 무선 디버깅을 열어 켜거나, 이미 켜져 있었다면 껐다가 다시 켜고, 카드가 ready로 표시될 때까지 기다리세요.',
   term_device_title: '기기',
   term_dev_id: 'device_id (검증됨)',

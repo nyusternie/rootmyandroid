@@ -1275,7 +1275,7 @@ export const zh: typeof en = {
   term_setup_1: '打开无线调试。在手机上：设置 → 系统 → 开发者选项 → 无线调试 → 打开，然后接受“在此网络上始终允许”。手机会开始广播配对和连接端口。',
   term_setup_2: '启用配对通知。打开 Rootz → 无线调试卡片 → ARM PAIRING NOTIFICATION，并在询问时允许通知。这样你无需离开设置即可输入代码——切换应用会终止配对服务器。',
   term_setup_3: '配对应用。在设置中点击使用配对码配对设备——出现 6 位配对码。下拉通知栏，点击 Rootz 通知上的 Pair，输入代码并发送。手机接受密钥后设置对话框会自行关闭。每台手机只需做一次。',
-  term_setup_4: '等待“ready”后连接。Rootz 卡片显示 wireless adb: ready — ip:port，relay 卡片显示 relay: up。在上面输入你的 16 位账号，手机就会出现在设备列表中。',
+  term_setup_4: '等待“ready”后连接。Rootz 卡片显示 wireless adb: ready — ip:port，relay 卡片显示 relay: up。手机与账号配对后会出现在设备列表中。',
   term_setup_reboot: '重启后 relay 会自行重连——Rootz 以带“Rootz relay”通知的前台服务运行它，因此即使应用关闭设备也可访问。Android 可能在重启时关闭无线调试：如果命令回复 wireless adb not ready，打开 Rootz → Open developer options → 无线调试 → 将其打开，如果本来已打开就关闭再打开，然后等待卡片显示 ready。',
   term_device_title: '设备',
   term_dev_id: 'device_id（已验证）',

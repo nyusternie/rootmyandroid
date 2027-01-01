@@ -1339,7 +1339,7 @@ export const en = {
   term_setup_1: 'Turn on Wireless debugging. On the phone: Settings → System → Developer options → Wireless debugging → on, then accept “Always allow on this network”. The phone starts advertising its pairing and connect ports.',
   term_setup_2: 'Arm the pairing notification. Open Rootz → the Wireless debugging card → ARM PAIRING NOTIFICATION, and allow notifications when asked. This is what lets you type the code without leaving Settings — switching apps kills the pairing server.',
   term_setup_3: 'Pair the app. In Settings tap Pair device with pairing code — a 6-digit code appears. Pull down the notification shade, tap Pair on the Rootz notification, type the code and send. The Settings dialog closes itself once the phone accepts the key. You only do this once per phone.',
-  term_setup_4: 'Wait for “ready”, then connect. The Rootz card shows wireless adb: ready — ip:port and the relay card shows relay: up. Enter your 16-digit account number above and the phone appears in the device list.',
+  term_setup_4: 'Wait for “ready”, then connect. The Rootz card shows wireless adb: ready — ip:port and the relay card shows relay: up. The phone appears in the device list once it is paired to your account.',
   term_setup_reboot: 'After a reboot the relay reconnects on its own — Rootz runs it as a foreground service with a “Rootz relay” notification, so the device stays reachable with the app closed. Android can switch Wireless debugging off during a reboot: if commands answer wireless adb not ready, open Rootz → Open developer options → Wireless debugging → turn it on, or off and on again if it was already on, then wait for the card to read ready.',
   term_device_title: 'Device',
   term_dev_id: 'device_id (verified)',
