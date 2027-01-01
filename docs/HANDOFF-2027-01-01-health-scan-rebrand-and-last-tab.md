@@ -42,6 +42,47 @@
   your Android device"); the description reads "run a health scan right
   in your browser".
 
+## Receipts
+
+- **Android build:** build_only `53211745420` green (branch
+  `concierge-guru-lock` @ `f8d686d5`) → APK sha256
+  `5683c97dae1c819b9597ca3670fa8e74311c68b8095c96ac1a74564ba812812f`
+  (16,565,707 B), installed on the Pixel 3 (`8CHX1PEQ1`, sha256 verified
+  on device).
+- **Pixel 3 verification (live):** the Scan screen title renders
+  `HEALTH SCAN`; the Scan tab's content-desc reads `Health Scan`. Last
+  tab Concierge → force-stop + relaunch opens `CONCIERGE`; last tab Scan
+  → relaunch opens Scan (`HEALTH SCAN`). (Force-stop + relaunch shows the
+  telemetry consent sheet — the known behaviour — dismissed with NOT
+  NOW.)
+- **Web:** Web CI `53211710132` GREEN + deployed (Lint, test & build
+  21m29s on the loaded apecsdev VM; the deploy job followed).
+
+## The paused GURU agent tools (Phase c) WIP — api repo, UNCOMMITTED
+
+Started before this rebrand order, paused mid-work (nothing gated, nothing
+pushed; another lane's uncommitted SmartHub sessions work in the same repo
+was NOT touched):
+
+- `rootmyandroid-api/src/lib/agent-tools.js` NEW — the server tool
+  registry: `web_fetch` (SSRF wall + htmlToText + 4000 cap), `kb_search`
+  (the `kbTerms`/`kbScoreEntry` moved there from agents.js),
+  `GURU_TOOL_SPECS` (2 server + 12 read-only device tools),
+  `runDeviceToolBridge` (parks `tool_call_json` on the pending
+  `support_guru_turns` row, waits for the app's `tool_result_json`).
+- `rootmyandroid-api/src/lib/agents.js` — `providerChat` rewritten with
+  the tools loop: `tools` in the request body, `delta.tool_calls` SSE
+  accumulation (+ the non-stream shape), `MAX_TOOL_ROUNDS = 3`,
+  `role:'tool'` feedback, summed usage across rounds, the 400/422
+  tools-rejected retry without tools, `onPartial` movement tick on
+  tool_calls deltas.
+- STILL TO DO: `support.js` columns (`tool_call_json`, `tool_result_json`)
+  + PRAGMA migration + `pending_guru.tool_call` + `postGuruToolResult`,
+  the `index.js` `POST /v1/support/conversations/{id}/guru/tool-result`
+  route, the `runAgentTurnLadder` `toolOpts` wiring (the 6 providerChat
+  calls), the api tests, and the Android Concierge poll → run
+  `runAgentTool` → post-result half.
+
 ## Still to do later (the rest of the rebrand — NOT done in this pass)
 
 - **Mobile copy:** the remaining Scan-screen strings (`scan_run` 'Run

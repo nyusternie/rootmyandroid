@@ -3141,8 +3141,14 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   健康扫描); the last-tab pref `PREF_LAST_TAB` + `launchTabFromPref` in
   shared.tsx, App.tsx restores after mount + persists every change
   (boot default never overwrites); jest 27/482, tsc pre-existing, eslint
-  0 errors, gate-10 253/0. (2) Web (master `c8e1aecd`): the /scan page
-  title/h1/og:image alt/share text say Health Scan. The universal sweep
+  0 errors, gate-10 253/0; build_only `53211745420` green → APK
+  `5683c97d…` (16,565,707 B) installed on the Pixel 3 (sha256 verified
+  both hops) — verified live: the Scan screen shows HEALTH SCAN, the tab
+  content-desc reads Health Scan; last tab Concierge → relaunch opens
+  CONCIERGE; last tab Scan → relaunch opens Scan (HEALTH SCAN). (2) Web
+  (master `c8e1aecd`): the /scan page title/h1/og:image alt/share text
+  say Health Scan; Web CI `53211710132` GREEN + deployed (Lint, test &
+  build 21m29s on the loaded VM + the deploy job). The universal sweep
   is NOT done (the remaining surfaces are listed in the /scan mission
   section above). Record:
   docs/HANDOFF-2027-01-01-health-scan-rebrand-and-last-tab.md.
@@ -3157,11 +3163,26 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   top-up path, the Concierge agent tools Phase 1 + 2 (agent loop +
   read-only registry + web_fetch + guarded shell behind ConfirmSheet
   approval) + the HEALTH SCAN rebrand start + the LAST TAB persistence;
-  build_only `53208030024` green, APK `05e7252a…` (16,564,111 B) on the
+  build_only `53211745420` green, APK `5683c97d…` (16,565,707 B) on the
   Pixel 3 — AWAITS REVIEW/MERGE + the next release cut. Open on the branch: the local agent live run needs llama-server
   (none on the Pixel 3; the Pixel 5 not attached) and the shell needs
   root (the app has no KernelSU grant); (c) the GURU server-side tools +
-  the app-executor bridge is the next build.
+  the app-executor bridge is the next build — STARTED, PAUSED MID-WORK
+  in the api repo (UNCOMMITTED, not gated, not pushed:
+  `rootmyandroid-api/src/lib/agent-tools.js` NEW — the server tool
+  registry: web_fetch (SSRF wall + htmlToText), kb_search (the
+  kbTerms/kbScoreEntry moved there from agents.js), GURU_TOOL_SPECS (2
+  server + 12 read-only device tools), runDeviceToolBridge (the
+  tool_call_json/tool_result_json parking on support_guru_turns) +
+  `src/lib/agents.js` providerChat rewritten with the tools loop: `tools`
+  in the body, delta.tool_calls SSE accumulation, MAX_TOOL_ROUNDS 3,
+  role:'tool' feedback, summed usage, the 400/422 tools-rejected retry
+  without tools. STILL TO DO: the support.js columns/migration +
+  pending_guru.tool_call + postGuruToolResult, the index.js tool-result
+  route, the runAgentTurnLadder toolOpts wiring, the api tests, and the
+  Android Concierge poll/execute/post half. NOTE: another lane's
+  uncommitted SmartHub sessions work sits in the same api repo and was
+  NOT touched).
   The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
