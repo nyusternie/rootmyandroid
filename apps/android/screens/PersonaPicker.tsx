@@ -122,8 +122,9 @@ export function PersonaPicker({
           key={p}
           className="flex-1 items-center rounded-m3xs border px-2 py-3"
           style={{
-            borderColor: active === p ? m3.warn : m3.outlineVariant,
-            backgroundColor: active === p ? m3.surfaceContainerHigh : m3.surfaceContainerLow,
+            borderColor: active === p ? m3.warn : m3.tertiary,
+            borderWidth: active === p ? 2 : 1,
+            backgroundColor: active === p ? m3.surfaceContainerHighest : m3.surfaceContainerHigh,
           }}
           disabled={disabled}
           onPress={() => onPick(p)}

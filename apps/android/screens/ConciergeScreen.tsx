@@ -242,15 +242,18 @@ function ChoiceRow({
         return (
           <TouchableOpacity
             key={key}
-            className={`rounded-m3xs border bg-consoleInset px-3 py-1.5 ${spent ? 'border-consoleLine' : 'border-cyberCyan'}`}
+            className={`flex-row items-center rounded-m3xs border px-3.5 py-2 ${spent ? 'border-consoleLine bg-consoleInset' : 'border-cyberCyan bg-cyberCyan'}`}
             style={{ opacity: spent ? 0.5 : 1 }}
             disabled={spent || (choice.kind !== 'nav' && choice.kind !== 'guru' && choice.kind !== 'reply')}
             onPress={() => onChoice(msg, choice)}
             accessibilityLabel={choice.label}
           >
-            <Text className={`font-mono text-labelLarge font-bold uppercase ${spent ? 'text-consoleFaint' : 'text-cyberCyan'}`}>
+            <Text className={`font-displayBold text-labelLarge uppercase ${spent ? 'text-consoleFaint' : 'text-consolePage'}`}>
               {choice.label}
             </Text>
+            {!spent ? (
+              <Text className="ml-1.5 font-displayBold text-labelLarge text-consolePage">›</Text>
+            ) : null}
           </TouchableOpacity>
         );
       })}
@@ -380,7 +383,7 @@ function MessageRow({
                 : t('concierge_failed_elder')}
           </Text>
           <TouchableOpacity
-            className="mt-1 self-start rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5"
+            className="mt-1 self-start rounded-m3xs border border-cyberCyan bg-cyberCyan px-3 py-1.5"
             onPress={() => onRetry(author)}
             accessibilityLabel={
               author === 'sage'
@@ -390,7 +393,7 @@ function MessageRow({
                   : t('concierge_retry_elder')
             }
           >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
               {author === 'sage'
                 ? t('concierge_retry_sage')
                 : author === 'hazel'
@@ -1362,11 +1365,11 @@ export function ConciergeScreen({
         </View>
         {threads.length > 0 || session ? (
           <TouchableOpacity
-            className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-2.5"
+            className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-2.5"
             onPress={() => setThreadsSheetOpen(true)}
             accessibilityLabel={t('concierge_a11y_threads')}
           >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
               {t('concierge_threads')}
               {threads.length > 0 ? ` (${threads.length})` : ''}
             </Text>
@@ -1380,11 +1383,11 @@ export function ConciergeScreen({
         <View className="flex-1 items-center justify-center px-4">
           <Text className="text-center text-bodyMedium text-pBody">{t('concierge_greeting')}</Text>
           <TouchableOpacity
-            className="mt-4 items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2"
+            className="mt-4 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-4 py-2"
             onPress={() => setRecoveryOpen(true)}
             accessibilityLabel={t('concierge_resume')}
           >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_resume')}</Text>
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_resume')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -1435,13 +1438,13 @@ export function ConciergeScreen({
           ) : null}
           <View className="mt-2 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
               onPress={() => {
                 setRecoveryOpen(false);
                 setRecoveryError('');
               }}
             >
-              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_recovery_cancel')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_recovery_cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
@@ -1482,10 +1485,10 @@ export function ConciergeScreen({
           ) : null}
           <View className="mt-2 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
               onPress={markNudgeDone}
             >
-              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_nudge_skip')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_nudge_skip')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
@@ -1527,13 +1530,13 @@ export function ConciergeScreen({
           ) : null}
           <View className="mt-2 flex-row gap-3">
             <TouchableOpacity
-              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+              className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
               onPress={() => {
                 setVerifyOpen(false);
                 markNudgeDone();
               }}
             >
-              <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_nudge_skip')}</Text>
+              <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_nudge_skip')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
@@ -1626,46 +1629,46 @@ export function ConciergeScreen({
         contentContainerStyle={{ gap: 8, paddingHorizontal: 4 }}
       >
         <TouchableOpacity
-          className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-1.5"
+          className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-4 py-1.5"
           onPress={() => {
             onBeacon('hazel_scan_offer_click', 'app_scan');
             openTab('scan');
           }}
           accessibilityLabel={t('concierge_scan_chip')}
         >
-          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_scan_chip')}</Text>
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_scan_chip')}</Text>
         </TouchableOpacity>
         {funnelEnabled ? (
           <TouchableOpacity
-            className="items-center rounded-m3xs border border-cyberYellow bg-consoleInset px-4 py-1.5"
+            className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4 py-1.5"
             onPress={() => {
               onBeacon('concierge_upgrade_offer_click', 'app_pricing');
               openPricing();
             }}
             accessibilityLabel={t('concierge_upgrade_chip')}
           >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberYellow">{t('concierge_upgrade_chip')}</Text>
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_upgrade_chip')}</Text>
           </TouchableOpacity>
         ) : null}
         <TouchableOpacity
-          className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-1.5"
+          className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-4 py-1.5"
           onPress={() => {
             onBeacon('concierge_root_guide', 'chat');
             seedConversation(t('concierge_root_question'));
           }}
           accessibilityLabel={t('concierge_root_chip')}
         >
-          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_root_chip')}</Text>
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_root_chip')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-1.5"
+          className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-4 py-1.5"
           onPress={() => {
             onBeacon('concierge_harness_guide', 'chat');
             seedConversation(t('concierge_harness_question'));
           }}
           accessibilityLabel={t('concierge_harness_chip')}
         >
-          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_harness_chip')}</Text>
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_harness_chip')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -1709,11 +1712,11 @@ export function ConciergeScreen({
         <View className="mt-2 flex-row items-center gap-2">
           <Text className="flex-shrink text-bodySmall text-pDim">{t('concierge_code_row')}</Text>
           <TouchableOpacity
-            className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5"
+            className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-3 py-1.5"
             onPress={shareCode}
             accessibilityLabel={t('concierge_a11y_share_code')}
           >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_copy_code')}</Text>
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_copy_code')}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -1775,10 +1778,10 @@ export function ConciergeScreen({
               </Text>
               <View className="mt-4 flex-row gap-3">
                 <TouchableOpacity
-                  className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                  className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
                   onPress={() => setConsentBody(null)}
                 >
-                  <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('confirm_cancel')}</Text>
+                  <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('confirm_cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   className="flex-1 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
@@ -1815,11 +1818,11 @@ export function ConciergeScreen({
                 {`${SITE_BASE}${webSheet}`}
               </Text>
               <TouchableOpacity
-                className="mt-5 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                className="mt-5 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
                 onPress={() => setWebSheet(null)}
                 accessibilityLabel={t('concierge_web_close')}
               >
-                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('concierge_web_close')}</Text>
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_web_close')}</Text>
               </TouchableOpacity>
             </SafeAreaView>
           </View>
@@ -1839,11 +1842,11 @@ export function ConciergeScreen({
               <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
               <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('concierge_threads')}</Text>
               <TouchableOpacity
-                className="mb-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                className="mb-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
                 onPress={startNewChat}
                 accessibilityLabel={t('concierge_thread_new')}
               >
-                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
                   {`＋ ${t('concierge_thread_new')}`}
                 </Text>
               </TouchableOpacity>
