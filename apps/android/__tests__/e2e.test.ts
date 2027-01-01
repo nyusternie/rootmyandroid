@@ -9,8 +9,7 @@
  * @format
  */
 
-import * as fs from 'fs';
-import * as path from 'path';
+declare const require: (id: string) => any;
 import { ChaCha20Poly1305 } from '@stablelib/chacha20poly1305';
 import { generateKeyPairFromSeed, sign, verify } from '@stablelib/ed25519';
 import { HKDF } from '@stablelib/hkdf';
@@ -186,8 +185,9 @@ describe('cross-implementation fixture', () => {
       ciphertext_b64: string;
     };
   }
-  const fixturePath = path.join(__dirname, '..', '..', 'web', 'src', 'lib', 'fixtures', 'e2e-vector.json');
-  const v: Vector = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+  // The SAME cross-implementation fixture the web + rootzd suites read
+  // (jest resolves the JSON through the workspace — no third copy).
+  const v: Vector = require('../../web/src/lib/fixtures/e2e-vector.json');
   const sid = b64d(v.sid_b64)!;
   const clientSeed = b64d(v.client_eph_seed_b64)!;
   const daemonSeed = b64d(v.daemon_seed_b64)!;

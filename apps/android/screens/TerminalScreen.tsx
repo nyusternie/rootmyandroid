@@ -18,7 +18,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View, type ScrollViewInstance } from 'react-native';
 import {
   AuditModule,
   BackRow,
@@ -116,7 +116,7 @@ export default function TerminalScreen({
   const outDecoderRef = useRef(new Utf8Decoder());
   const errDecoderRef = useRef(new Utf8Decoder());
   const logIdRef = useRef(0);
-  const logScrollRef = useRef<ScrollView | null>(null);
+  const logScrollRef = useRef<ScrollViewInstance | null>(null);
   const loadedAccountRef = useRef('');
   const loadingAccountRef = useRef('');
 

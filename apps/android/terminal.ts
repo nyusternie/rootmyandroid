@@ -11,6 +11,7 @@
  */
 
 import type { DialError } from './relay-client';
+import type { I18nKey } from './i18n';
 
 export interface RelayDeviceRow {
   /** 64-hex lowercase device id (the wire device_id). */
@@ -72,7 +73,7 @@ export function buildDeviceOptions(devices: RelayDeviceRow[], preferred?: string
 
 /** The honest ceremony-error copy (the dialer's typed outcomes — the
  *  device holder decides, the client never talks around them). */
-export function dialErrorKey(error: DialError): string {
+export function dialErrorKey(error: DialError): I18nKey {
   switch (error) {
     case 'already_enrolled':
       return 'term_err_already_enrolled';
@@ -104,7 +105,7 @@ export function dialErrorKey(error: DialError): string {
 }
 
 /** The relay close-code table (the web close listener's `known` map). */
-export function closeCodeKey(code: number): string {
+export function closeCodeKey(code: number): I18nKey {
   switch (code) {
     case 4401:
       return 'term_close_4401';
