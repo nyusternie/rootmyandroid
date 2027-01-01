@@ -83,7 +83,9 @@ export type DeviceScreen =
   | 'trackers'
   | 'clients'
   | 'rootdevice'
-  | 'harness';
+  | 'harness'
+  | 'terminal'
+  | 'guardian';
 
 /**
  * The active console role values — the JS side of the token system (icon

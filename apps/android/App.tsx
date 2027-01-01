@@ -211,6 +211,8 @@ import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import HarnessScreen from './screens/HarnessScreen';
+import TerminalScreen from './screens/TerminalScreen';
+import GuardianScreen from './screens/GuardianScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
@@ -944,6 +946,22 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
+          )}
+          {tab === 'device' && deviceScreen === 'terminal' && (
+            <TerminalScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
+          )}
+          {tab === 'device' && deviceScreen === 'guardian' && (
+            <GuardianScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
           )}
           {tab === 'apps' && deviceScreen === 'hub' && (
             <AppsHubScreen onOpen={(s) => setDeviceScreen(s)} />

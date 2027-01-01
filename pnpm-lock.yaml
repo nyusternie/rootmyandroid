@@ -17,6 +17,24 @@ importers:
       '@react-native/new-app-screen':
         specifier: 0.88.0
         version: 0.88.0(@types/react@19.3.0)(react-native@0.88.0(@babel/core@7.29.7(supports-color@10.2.2))(@react-native-community/cli@20.2.0(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.0)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0)
+      '@stablelib/chacha20poly1305':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@stablelib/ed25519':
+        specifier: 2.1.0
+        version: 2.1.0
+      '@stablelib/hkdf':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@stablelib/random':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@stablelib/sha256':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@stablelib/x25519':
+        specifier: 2.0.1
+        version: 2.0.1
       '@yume-chan/adb':
         specifier: 2.6.4
         version: 2.6.4
