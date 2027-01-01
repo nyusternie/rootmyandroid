@@ -6,7 +6,7 @@
 // active/inactive share the theme.
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools' | 'bell' | 'discover';
+export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools' | 'concierge' | 'discover';
 
 /** Stroke glyphs — 24 viewBox, strokeWidth 2, same shapes as the web
  * footer icons; `color` carries the theme (active/inactive). */
