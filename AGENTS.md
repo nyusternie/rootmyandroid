@@ -754,7 +754,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   polls /health up to 180 s). **THE CHAT WAS REMOVED (owner order
   2026-12-31: "the AI Harness APP should remove the 'Chat with the Rootz
   Agent' section") — the chat lives in Concierge's Local AI Harness lane
-  (screens/LocalHarnessChat.tsx, the **Qwen** persona in the shared
+  (screens/LocalHarnessChat.tsx, the Qwen persona in the shared
   screens/PersonaPicker.tsx row).** Native:
   `AuditModule.getHarnessDevice()` (Build/MemoryInfo/Battery/thermal/
   threads) + `RootzdLaneModule.startLlamaServer()/requestRootzStartLlama()`;
