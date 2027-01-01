@@ -194,13 +194,13 @@ describe('apiPlanIdForPending — the api plan id from a stored plan value', () 
 });
 
 describe('startPaypalCheckout — the fresh-checkout wire (the expiry rule)', () => {
-  const origFetch = global.fetch;
+  const origFetch = globalThis.fetch;
   afterEach(() => {
-    global.fetch = origFetch;
+    globalThis.fetch = origFetch;
   });
   function mockFetch(answer: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
     const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
-    global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       calls.push({ url, body });
@@ -240,7 +240,7 @@ describe('startPaypalCheckout — the fresh-checkout wire (the expiry rule)', ()
     expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'account' });
     mockFetch(() => ({ status: 200, body: { ok: true } }));
     expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'start' });
-    global.fetch = (async () => {
+    globalThis.fetch = (async () => {
       throw new Error('offline');
     }) as typeof fetch;
     expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'network' });
