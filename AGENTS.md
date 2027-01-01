@@ -1866,6 +1866,37 @@ failed pipelines; standing owner note — stay up to date with F-Droid
 until ALL CORE FEATURES ARE SHIPPED (the tag is the trigger; NO MR from
 us). Record: docs/HANDOFF-2027-01-01-v27.1.3-release-cut.md.
 
+**THE GURU ENERGY TOP-UP SCREEN + CONCIERGE TEXT SIZE + HAZEL GUEST
+SERVICES (2027-01-01, branch `concierge-guru-lock` @ `e613fc84`, NOT
+merged):** owner orders — (1) Hazel's label FREE SUPPORT → GUEST
+SERVICES (`32cc2d58`; `concierge_guru_free` ×7: es Servicios para
+invitados, de Gästeservice, ar خدمات الضيوف, ko 게스트 서비스, ru
+Гостевые услуги, zh 访客服务); (2) the Concierge conversation text a
+little larger + adjustable from Account settings — `concierge.ts`
+`ConciergeTextSize` small/medium/large (14/20, 16/24 default, 18/26),
+pref `concierge_text_size`, Account → SETTINGS panel "Concierge text
+size" SMALL/MEDIUM/LARGE, applied to the Concierge bubbles + the Local
+AI Harness (MarkdownReply/user bubble); (3) the in-app **GURU Energy**
+top-up screen — CRYPTO ONLY, title "GURU Energy"
+(`screens/GuruTopUpScreen.tsx`): balance, AMOUNT (USD), coins
+BTC/XMR/ZEC/BCH/LTC + ticker, CREATE PAYMENT → `funnel.ts`
+`amountMicroGuru` + `startGuruTopUp` (POST /v1/billing/guru/payment,
+api index.js:1927-1985) → the deposit sheet (address, crypto+fiat
+amount, expiry, OPEN WALLET BIP-21, no-wallet note); entries: Account
+GURU ENERGY panel TOP UP GURU ENERGY button, Concierge OPTIONS sheet
+button, the `/guru` nav choice (navTargetOf → kind 'guru' with
+allowPricing); GURU website redirects removed (acc_guru_note,
+concierge_guru_locked_msg, concierge_zero_note reworded;
+concierge_topup_line → concierge_topup_btn) ×7. Gates: jest 23/417,
+eslint 0 errors, gate-10 252/0 dead, tsc only usb-host.ts(264,47);
+build_only `53194041717` green (APK `0f9ebcfc…` on the Pixel 3,
+verified live: the GURU Energy screen + LTC deposit sheet 0.06156604
+LTC (2.5 USD) + OPEN WALLET note; the text-size switch sampled 55px →
+72px bubble; Hazel GUEST SERVICES). The Elder's tag stays PREMIUM.
+NEXT (owner order): the Master Key wire fixes F1–F6 (samloader-rs
+review) in apps/android/master-key.ts + the web twin. Record:
+docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.
+
 **THE PIXEL 3 (NON-ROOTED) TEST + THE CONCIERGE GURU-LOCK ORDER +
 TERMINAL 402 FIX + THE AGENT HARNESS EVALUATION (2027-01-01, branch
 `concierge-guru-lock` @ `b3aa7c12`, NOT merged):** the Pixel 3
