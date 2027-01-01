@@ -1838,6 +1838,34 @@ bot appends v27.1.1 on its cycle — watch check-fdroid-public.mjs + the
 repo-APK sha). Full record:
 docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
 
+**v27.1.3 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in the
+same session): tag `v27.1.3` @ `690a9030` (the release-cut prep commit,
+rebased onto master `78412eb7` and fast-forwarded; versionCode `20270103`
+/ versionName `27.1.3`), both APKs on the release (app-appstore-release.apk
+16,499,255 B sha256 `dbd7ee8a…`, app-fdroid-release.apk 16,499,343 B
+sha256 `e19cf05d…`), android tag CI `53174454961` green (cert gate passed,
+release published 17:44:09Z), F-Droid recipe gate `53174455025` green,
+web CI `53174438560` green. THE RELEASE CARRIES (the
+`discover-devices-wave` branch, 26 commits): the DISCOVER + DEVICES wave
+(DEVICES synced-device picker; DISCOVER infinite feed + in-app browser;
+Privacy Lockdown + File Manager → APPS; AI & Automation top of APPS; the
+`/discover.json` web endpoint), the GUARDIAN wave (Terminal + Guardian
+console → APPS; the GUARDIAN section — App Manager, Monitoring Consent,
+Media & Camera Roll, Set Up A Device; APPS reclassified; the F-Droid
+featureGraphic), the new Concierge/SCAN nav glyphs, the native Master Key,
+the crypto rail + BIP-21 OPEN WALLET, voice input, back navigation
+history, persona order Hazel → Qwen → Sage, the keyboard IME padding, the
+Terminal account display Row, the persona tags FREE SUPPORT / ON-DEVICE /
+GURU-BILLED, the DISCOVER Web Browser URL-entry panel REMOVED, and Root &
+ROM moved to the DEVICES toolkit. THE CHANGELOGS ×7 (20270103) were
+owner-edited (3 bullets removed ×7: Pay with crypto, Persona tags,
+Terminal); en-US 382 chars / max line 40; es 375 / de 363 / ko 243 /
+ru 374 / zh 208 / ar 384. F-DROID STATE: the live API serves 20261225;
+the checkupdates-bot MR !64435 (26.12.26) is OPEN since 2026-12-27 with
+failed pipelines; standing owner note — stay up to date with F-Droid
+until ALL CORE FEATURES ARE SHIPPED (the tag is the trigger; NO MR from
+us). Record: docs/HANDOFF-2027-01-01-v27.1.3-release-cut.md.
+
 **v27.1.2 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in the
 same session): tag `v27.1.2` @ `5f619ba` (moved from `e826c33` after the
 owner's changelog edit — 5 bullets removed ×7), versionCode `20270102` /
