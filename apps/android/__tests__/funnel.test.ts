@@ -369,16 +369,16 @@ describe('the GURU Energy top-up wire (owner order 2027-01-01)', () => {
   });
 
   it('startGuruTopUp fails closed before any fetch on bad inputs', async () => {
-    const orig = global.fetch;
+    const orig = globalThis.fetch;
     let called = 0;
-    global.fetch = (async () => { called++; return new Response('{}'); }) as any;
+    globalThis.fetch = (async () => { called++; return new Response('{}'); }) as any;
     try {
       expect(await startGuruTopUp('1234', '1000000', 'ltc')).toEqual({ ok: false, kind: 'account' });
       expect(await startGuruTopUp('1234567890123456', '999999', 'ltc')).toEqual({ ok: false, kind: 'amount' });
       expect(await startGuruTopUp('1234567890123456', '1000000', '!!')).toEqual({ ok: false, kind: 'coin' });
       expect(called).toBe(0);
     } finally {
-      global.fetch = orig;
+      globalThis.fetch = orig;
     }
   });
 });
