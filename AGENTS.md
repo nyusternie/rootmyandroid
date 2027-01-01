@@ -1867,10 +1867,11 @@ until ALL CORE FEATURES ARE SHIPPED (the tag is the trigger; NO MR from
 us). Record: docs/HANDOFF-2027-01-01-v27.1.3-release-cut.md.
 
 **THE MASTER KEY WIRE FIX (F1–F6) — BOTH TWINS (2027-01-01):** the
-samloader-rs review found six wire bugs in Master Key (the web twin AND
-the Android twin carried them). Fixed against the reference
-(topjohnwu/samloader-rs, Apache-2.0 — read-only reference; the code is
-ours): ODIN/LOKE handshake before the session; Begin proto 5
+protocol review found six wire bugs in Master Key (the web twin AND
+the Android twin carried them). Fixed against a public third-party
+implementation used as a read-only protocol reference (not vendored;
+the name is not recorded here per the inspiration-source hygiene law;
+the code is ours): ODIN/LOKE handshake before the session; Begin proto 5
 `[0x64,0,5]`; PacketSize `[0x64,5,0x100000]`; Session TotalBytes
 `[0x64,2,u64]`; PIT Dump(1)+per-slice(2, 500B)+End(3) with the TRUE PIT
 layout (count@4, entries@28, 132B stride, name@+36, flashFilename@+68,
@@ -1915,7 +1916,7 @@ build_only `53194041717` green (APK `0f9ebcfc…` on the Pixel 3,
 verified live: the GURU Energy screen + LTC deposit sheet 0.06156604
 LTC (2.5 USD) + OPEN WALLET note; the text-size switch sampled 55px →
 72px bubble; Hazel GUEST SERVICES). The Elder's tag stays PREMIUM.
-NEXT (owner order): the Master Key wire fixes F1–F6 (samloader-rs
+NEXT (owner order): the Master Key wire fixes F1–F6 (the protocol
 review) in apps/android/master-key.ts + the web twin. Record:
 docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.
 
@@ -3035,27 +3036,23 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the `discover-devices-wave` branch (the DISCOVER +
-  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic + wave 5 +
-  wave 5b: native Master Key, the crypto rail UI (LIVE — the API team's
-  NOWPayments bridge landed; the deposit sheet + BIP-21 OPEN WALLET
-  verified on the Pixel 5), card logos, uniform coin buttons, back
-  navigation, voice input sheet, persona order Hazel→Qwen→Sage, persona
-  tags FREE SUPPORT / ON-DEVICE / GURU-BILLED, nav glyph/pill sizing,
-  Concierge haptic, the keyboard IME padding, the Terminal account field
-  gone, the Qwen avatar cache-bust URL —
-  DEVICES synced-device picker, DISCOVER feed + Web Browser modal, Root &
-  ROM → DISCOVER, Privacy Lockdown + File Manager → APPS, AI Harness → AI
-  & Automation at the top of APPS, Terminal + Guardian Angel console →
-  APPS, the GUARDIAN section with App Manager / Monitoring Consent /
-  Media & Camera Roll / Set Up A Device as own screens, the APPS section
-  reclassified, the F-Droid `featureGraphic.png` + the new Concierge/SCAN nav glyphs;
-  build_only `53170165441` green, APK `7b99449f…` verified on the Pixel
-  5; web `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE +
-  the next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
-  tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
-  the bot appends v27.1.2 on its cycle); the push reply-row mystery (the admin lane's which-URL
-  question — the Pushy lane shipped in v27.1.2, the doze fix wired);
+- **Standing queue:** the `concierge-guru-lock` branch (off master; commits
+  `32cc2d58`..`649a47a5`, NOT merged) — the Concierge GURU lock (Sage /
+  The Elder grey out when NO GURU + NO active plan; the bottom sheet with
+  SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
+  SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
+  Concierge text size (default medium 16px, Account settings), the Master
+  Key Android wire fix (F1–F6); build_only `53197972889` green, APK
+  `33bfb67d…` on the Pixel 3 — AWAITS REVIEW/MERGE + the next release cut.
+  The web Master Key wire fix is LIVE on master `e9cf5098` (Web CI
+  `53197563488` green + deployed). Master Key BETA stays — the wire now
+  matches the reference protocol facts; the first
+  real Samsung device in download mode flips it. F-Droid: the live index
+  serves 26.12.25; the checkupdates-bot MR !64435 (26.12.26) is OPEN since
+  2026-12-27 with failed pipelines; the v27.1.3 tag is pushed — the bot
+  appends on its cycle (NO MR from us); the push reply-row mystery (the
+  admin lane's which-URL question — the Pushy lane shipped in v27.1.2,
+  the doze fix wired);
   the rootzd module REBUILD/DEPLOY for the new client-approval
   broadcast (the Pixel 5 runs the old module build at
   /data/adb/modules/rootzd/rootzd — the app half is verified via the
@@ -3070,13 +3067,9 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   removed); the Pixel 5
   KernelSU grant (com.rootmyandroid is not in the KernelSU Next
   allowlist — the rooted START shows the no-root line until granted);
-  the Pixel 3 test (unrooted — Rootz app daemon with the wireless-ADB
-  on-demand start; the Rootz APK is on the rolling rootz-preview-apk
-  prerelease); the relay DO keyClients fix (handoff
+  the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
-  the v26.12.29 F-Droid bot append watch (NO MR —
-  the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
-  check; the old-frame re-check after the next build); the Why Root?
+  the Why Root?
   card art is COMPLETE 15/15 (samples 12–15 shipped 2026-12-30 —
   tracker-scanner, privacy-lockdown, secure-device-sync, root-management;
   all 15 whyArt entries wired, commit `0ba8637`; all 15 /why OG posters

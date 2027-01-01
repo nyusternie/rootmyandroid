@@ -85,7 +85,7 @@
 
 ## 3. Open / next
 
-- The Master Key wire fixes (F1–F6 from the samloader-rs review) are the
+- The Master Key wire fixes (F1–F6 from the protocol review) are the
   next priority per the owner (chose: finish GURU Energy + text size
   first, then Master Key).
 - The web twin (`apps/web/src/lib/master-key.ts` +
