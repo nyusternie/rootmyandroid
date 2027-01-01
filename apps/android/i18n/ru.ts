@@ -815,7 +815,7 @@ export const ru: typeof en = {
   concierge_ask_hazel: 'Спросить Hazel',
   concierge_guru_free: 'Бесплатная поддержка',
   concierge_guru_standard: 'Оплата GURU',
-  concierge_guru_premium: 'премиум',
+  concierge_guru_premium: 'Оплата GURU',
   concierge_pick_sage_a11y: 'Выбрать Sage',
   concierge_pick_elder_a11y: 'Выбрать The Elder',
   concierge_pick_hazel_a11y: 'Выбрать Hazel',
