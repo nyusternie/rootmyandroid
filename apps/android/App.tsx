@@ -1255,14 +1255,28 @@ function App() {
             screen edges, elevated (Android native shadow) above the
             pattern field, which flows beneath it and through the bottom
             inset. */}
-        <View
-          className="flex-row items-end mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
-          style={{ elevation: 6 }}>
-          <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
-          <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
+        {/* THE DOCK WRAPPER (owner order 2027-01-01: "the navbar is
+            stretched tall, because of the CENTER (Concierge) button —
+            reduce the height of the navbar (back to normal) while letting
+            the center button 'float' over" + "the CENTER should be solid
+            color"): the bar itself is back to the normal tab height (the
+            featured cell no longer adds height/margin); the transparent
+            paddingTop band above it is the floating button's touchable
+            overflow area — the featured Pressable is a sibling of the bar
+            with elevation 8 (draws over the bar's 6). */}
+        <View className="mx-3 mb-2" style={{ paddingTop: 16 }}>
+          <View
+            className="flex-row items-end rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
+            style={{ elevation: 6 }}>
+            <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
+            <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
+            {/* the featured Concierge slot (flex 1.8 — the ring's horizontal
+                clearance); the button itself floats above the bar. */}
+            <View style={{ flex: 1.8 }} />
+            <TabButton label={t('tab_files')} icon="discover" active={tab === 'explore'} onPress={() => { setTab('explore'); setDeviceScreen('hub'); }} />
+            <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
+          </View>
           <TabButton label={t('tab_concierge')} icon="concierge" active={tab === 'concierge'} onPress={() => setTab('concierge')} onLongPress={() => setVoiceOpen(true)} featured />
-          <TabButton label={t('tab_files')} icon="discover" active={tab === 'explore'} onPress={() => { setTab('explore'); setDeviceScreen('hub'); }} />
-          <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
         </View>
 
         <Modal
@@ -1531,6 +1545,7 @@ function App() {
           <GuruStatementScreen
             accountNumber={accountNumber}
             onClose={() => setStatementOpen(false)}
+            onOpenTopUp={() => { setStatementOpen(false); setGuruTopUpOpen(true); }}
           />
         </Modal>
 
