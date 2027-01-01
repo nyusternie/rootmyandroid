@@ -1327,8 +1327,7 @@ export const ru: typeof en = {
   hub_terminal_name: 'Терминал',
   hub_terminal_desc: 'Оболочка на вашем привязанном устройстве Rootz — сквозное шифрование через ретранслятор (Rootz PRO).',
   hub_guardian_name: 'Консоль Guardian Angel',
-  hub_guardian_desc: 'Управляемые телефоны вашего аккаунта — установленные приложения, согласие на мониторинг, медиа и лента камеры.',
-
+  hub_guardian_desc: 'Управляемые телефоны вашего аккаунта — панель аккаунта, данные устройства и общий список приложений.',
   hub_devices_panel: 'Ваши устройства',
   hub_device_this: 'Это устройство',
   hub_device_last_sync: 'Последняя синхронизация',
@@ -1368,4 +1367,11 @@ export const ru: typeof en = {
   discover_kind_promo: 'Фильм',
   discover_open: 'Открыть',
   discover_share: 'Поделиться',
+  hub_panel_packages: 'Пакеты',
+  hub_panel_network: 'Сеть',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: 'Список приложений, который управляемый телефон передаёт вашему аккаунту.',
+  hub_consent_desc: 'Предоставляйте или отзывайте каждую область мониторинга для устройства.',
+  hub_media_desc: 'Фото и видео, которыми поделился управляемый телефон (Guardian Angel PRO).',
+  hub_setup_desc: 'Три шага, чтобы подключить новый телефон к Guardian Angel.',
 };

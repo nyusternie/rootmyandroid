@@ -475,7 +475,7 @@ export default function TerminalScreen({
   return (
     <View>
       <ScreenTitle title={t('term_title')} animation={toolsTitle} />
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <InfoRow title={t('term_title')} body={t('term_intro')} />
 
       <Panel title={t('term_connect_title')}>

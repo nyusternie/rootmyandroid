@@ -1369,8 +1369,7 @@ export const es: typeof en = {
   hub_terminal_name: 'Terminal',
   hub_terminal_desc: 'Un shell en tu dispositivo Rootz emparejado — cifrado de extremo a extremo a través del relé (Rootz PRO).',
   hub_guardian_name: 'Consola de Guardian Angel',
-  hub_guardian_desc: 'Los teléfonos gestionados de tu cuenta — apps instaladas, consentimiento de monitoreo, medios y carrete.',
-
+  hub_guardian_desc: 'Los teléfonos gestionados de tu cuenta — panel de cuenta, detalles del dispositivo y la lista de apps compartida.',
   hub_devices_panel: 'Tus dispositivos',
   hub_device_this: 'Este dispositivo',
   hub_device_last_sync: 'Última sincronización',
@@ -1410,4 +1409,11 @@ export const es: typeof en = {
   discover_kind_promo: 'Película',
   discover_open: 'Abrir',
   discover_share: 'Compartir',
+  hub_panel_packages: 'Paquetes',
+  hub_panel_network: 'Red',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: 'La lista de apps que el teléfono gestionado comparte con tu cuenta.',
+  hub_consent_desc: 'Concede o revoca cada alcance de monitoreo por dispositivo.',
+  hub_media_desc: 'Las fotos y videos que compartió el teléfono gestionado (Guardian Angel PRO).',
+  hub_setup_desc: 'Los tres pasos para vincular un teléfono nuevo con Guardian Angel.',
 };

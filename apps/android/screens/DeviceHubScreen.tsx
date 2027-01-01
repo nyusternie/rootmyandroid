@@ -459,26 +459,14 @@ export function DeviceHubScreen({
           onPress={() => onOpen('rootdevice')}
         />
       </Panel>
-      {/* The Remote panel (owner order 2027-01-01): the account-level
-          remote surfaces — the in-app Terminal (the web /terminal twin:
-          a secure-sync client for the paired Rootz devices) and the
-          Guardian Angel console (the web /guardian twin). */}
+      {/* The Remote panel (owner order 2027-01-01): Terminal and the
+          Guardian Angel console moved to the APPS tab (REMOTE / GUARDIAN
+          sections) — the device-level secure-sync client ceremony stays
+          here. Reachable ALWAYS (2027-01-01): the Relay Lanes panel above
+          is rootOk-gated (su probe), and a denied su grant hid this
+          approval surface entirely; the screen itself renders the honest
+          unavailable state when su is unavailable. */}
       <Panel title={t('hub_panel_remote')}>
-        <ToolRow
-          name={t('hub_terminal_name')}
-          desc={t('hub_terminal_desc')}
-          onPress={() => onOpen('terminal')}
-        />
-        <ToolRow
-          name={t('hub_guardian_name')}
-          desc={t('hub_guardian_desc')}
-          onPress={() => onOpen('guardian')}
-        />
-        {/* The secure-sync client ceremony (owner orders 2026-12-22) — the
-            on-phone TAP UI. Reachable ALWAYS (2027-01-01): the Relay Lanes
-            panel above is rootOk-gated (su probe), and a denied su grant
-            hid this approval surface entirely; the screen itself renders
-            the honest unavailable state when su is unavailable. */}
         <ToolRow
           name={t('hub_clients_name')}
           desc={t('hub_clients_desc')}

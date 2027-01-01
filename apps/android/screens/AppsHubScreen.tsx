@@ -59,7 +59,11 @@ export function AppsHubScreen({
           onPress={() => onOpen('harness')}
         />
       </Panel>
-      <Panel title={t('hub_panel_apps')}>
+      {/* Owner order 2027-01-01: no section called "APPS" on the APPS tab
+          — the package tools reclassified: App Manager + Components under
+          PACKAGES, Firewall & Package Control under NETWORK, Tracker Scan
+          under PRIVACY (with Privacy Lockdown). */}
+      <Panel title={t('hub_panel_packages')}>
         <ToolRow
           name={t('hub_apps_name')}
           desc={
@@ -74,24 +78,26 @@ export function AppsHubScreen({
           desc={t('hub_comps_desc')}
           onPress={() => onOpen('components')}
         />
+      </Panel>
+      <Panel title={t('hub_panel_network')}>
         <ToolRow
           name={t('hub_fw_name')}
           desc={t('hub_fw_desc')}
           onPress={() => onOpen('firewall')}
         />
-        <ToolRow
-          name={t('hub_trackers_name')}
-          desc={t('hub_trackers_desc')}
-          onPress={() => onOpen('trackers')}
-        />
       </Panel>
       {/* Owner order 2027-01-01: Privacy Lockdown moved here from the
-          Devices tab (unrelated to rooting). */}
+          Devices tab (unrelated to rooting); Tracker Scan joins PRIVACY. */}
       <Panel title={t('hub_panel_privacy')}>
         <ToolRow
           name={t('hub_privacy_name')}
           desc={t('hub_privacy_desc')}
           onPress={() => onOpen('privacy')}
+        />
+        <ToolRow
+          name={t('hub_trackers_name')}
+          desc={t('hub_trackers_desc')}
+          onPress={() => onOpen('trackers')}
         />
       </Panel>
       <Panel title={t('hub_panel_storage')}>
@@ -113,6 +119,46 @@ export function AppsHubScreen({
           name={t('hub_files_name')}
           desc={t('hub_files_desc')}
           onPress={() => onOpen('files')}
+        />
+      </Panel>
+      {/* Owner order 2027-01-01: the GUARDIAN section — the Guardian Angel
+          console moved here from the Devices tab, and App Manager,
+          Monitoring Consent, Media & Camera Roll and Set Up A Device are
+          their own screens under it. */}
+      <Panel title={t('hub_panel_guardian')}>
+        <ToolRow
+          name={t('hub_guardian_name')}
+          desc={t('hub_guardian_desc')}
+          onPress={() => onOpen('guardian')}
+        />
+        <ToolRow
+          name={t('hub_apps_name')}
+          desc={t('hub_guardian_apps_desc')}
+          onPress={() => onOpen('guardian_apps')}
+        />
+        <ToolRow
+          name={t('guard_consent_title')}
+          desc={t('hub_consent_desc')}
+          onPress={() => onOpen('guardian_consent')}
+        />
+        <ToolRow
+          name={t('guard_media_title')}
+          desc={t('hub_media_desc')}
+          onPress={() => onOpen('guardian_media')}
+        />
+        <ToolRow
+          name={t('guard_setup_title')}
+          desc={t('hub_setup_desc')}
+          onPress={() => onOpen('guardian_setup')}
+        />
+      </Panel>
+      {/* Owner order 2027-01-01: the Terminal moved here from the Devices
+          tab's Remote panel. */}
+      <Panel title={t('hub_panel_remote')}>
+        <ToolRow
+          name={t('hub_terminal_name')}
+          desc={t('hub_terminal_desc')}
+          onPress={() => onOpen('terminal')}
         />
       </Panel>
     </View>

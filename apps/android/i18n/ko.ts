@@ -1325,8 +1325,7 @@ export const ko: typeof en = {
   hub_terminal_name: '터미널',
   hub_terminal_desc: '페어링된 Rootz 기기에서 여는 셸 — 릴레이를 통한 종단 간 암호화(Rootz PRO).',
   hub_guardian_name: 'Guardian Angel 콘솔',
-  hub_guardian_desc: '계정의 관리되는 휴대폰 — 설치된 앱, 모니터링 동의, 미디어 및 카메라 롤.',
-
+  hub_guardian_desc: '계정에 있는 관리되는 휴대폰 — 계정 패널, 기기 정보 및 공유된 앱 목록.',
   hub_devices_panel: '내 기기',
   hub_device_this: '이 기기',
   hub_device_last_sync: '마지막 동기화',
@@ -1366,4 +1365,11 @@ export const ko: typeof en = {
   discover_kind_promo: '영상',
   discover_open: '열기',
   discover_share: '공유',
+  hub_panel_packages: '패키지',
+  hub_panel_network: '네트워크',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: '관리되는 휴대폰이 계정과 공유하는 앱 목록.',
+  hub_consent_desc: '기기별로 각 모니터링 범위를 승인하거나 취소하세요.',
+  hub_media_desc: '관리되는 휴대폰이 공유한 사진과 동영상 (Guardian Angel PRO).',
+  hub_setup_desc: '새 휴대폰을 Guardian Angel과 연결하는 세 단계.',
 };

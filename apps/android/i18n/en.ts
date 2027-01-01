@@ -1390,8 +1390,7 @@ export const en = {
   hub_terminal_name: 'Terminal',
   hub_terminal_desc: 'A shell on your paired Rootz device — end-to-end encrypted through the relay (Rootz PRO).',
   hub_guardian_name: 'Guardian Angel console',
-  hub_guardian_desc: 'The managed phones on your account — installed apps, monitoring consent, media and camera roll.',
-
+  hub_guardian_desc: 'The managed phones on your account — account panel, device details and the shared app list.',
   hub_devices_panel: 'Your Devices',
   hub_device_this: 'This Device',
   hub_device_last_sync: 'Last sync',
@@ -1431,4 +1430,11 @@ export const en = {
   discover_kind_promo: 'Film',
   discover_open: 'Open',
   discover_share: 'Share',
+  hub_panel_packages: 'Packages',
+  hub_panel_network: 'Network',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: 'The app list the managed phone shares with your account.',
+  hub_consent_desc: 'Grant or revoke each monitoring scope per device.',
+  hub_media_desc: 'The photos and videos the managed phone shared (Guardian Angel PRO).',
+  hub_setup_desc: 'The three steps to pair a new phone with Guardian Angel.',
 };

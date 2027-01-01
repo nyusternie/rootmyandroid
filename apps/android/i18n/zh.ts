@@ -1326,8 +1326,7 @@ export const zh: typeof en = {
   hub_terminal_name: '终端',
   hub_terminal_desc: '在你配对的 Rootz 设备上打开 shell——通过 relay 端到端加密（Rootz PRO）。',
   hub_guardian_name: 'Guardian Angel 控制台',
-  hub_guardian_desc: '你账号下受管理的手机——已安装应用、监控同意、媒体与相机胶卷。',
-
+  hub_guardian_desc: '你账户中的受管手机 — 账户面板、设备详情和共享应用列表。',
   hub_devices_panel: '你的设备',
   hub_device_this: '此设备',
   hub_device_last_sync: '上次同步',
@@ -1367,4 +1366,11 @@ export const zh: typeof en = {
   discover_kind_promo: '影片',
   discover_open: '打开',
   discover_share: '分享',
+  hub_panel_packages: '软件包',
+  hub_panel_network: '网络',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: '受管手机与你的账户共享的应用列表。',
+  hub_consent_desc: '按设备授予或撤销每个监控范围。',
+  hub_media_desc: '受管手机共享的照片和视频（Guardian Angel PRO）。',
+  hub_setup_desc: '将新手机与 Guardian Angel 配对的三个步骤。',
 };

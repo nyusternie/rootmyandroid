@@ -1372,8 +1372,7 @@ export const ar: typeof en = {
   hub_terminal_name: 'الطرفية',
   hub_terminal_desc: 'قشرة (shell) على جهاز Rootz المقترن — مشفّرة من الطرف إلى الطرف عبر المرحّل (Rootz PRO).',
   hub_guardian_name: 'وحدة تحكم Guardian Angel',
-  hub_guardian_desc: 'الهواتف المُدارة في حسابك — التطبيقات المثبّتة، موافقة المراقبة، الوسائط وسجل الكاميرا.',
-
+  hub_guardian_desc: 'الهواتف المُدارة في حسابك — لوحة الحساب وتفاصيل الجهاز وقائمة التطبيقات المشتركة.',
   hub_devices_panel: 'أجهزتك',
   hub_device_this: 'هذا الجهاز',
   hub_device_last_sync: 'آخر مزامنة',
@@ -1413,4 +1412,11 @@ export const ar: typeof en = {
   discover_kind_promo: 'فيلم',
   discover_open: 'فتح',
   discover_share: 'مشاركة',
+  hub_panel_packages: 'الحزم',
+  hub_panel_network: 'الشبكة',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: 'قائمة التطبيقات التي يشاركها الهاتف المُدار مع حسابك.',
+  hub_consent_desc: 'امنح أو ألغِ كل نطاق مراقبة لكل جهاز.',
+  hub_media_desc: 'الصور ومقاطع الفيديو التي شاركها الهاتف المُدار (Guardian Angel PRO).',
+  hub_setup_desc: 'الخطوات الثلاث لربط هاتف جديد بـ Guardian Angel.',
 };

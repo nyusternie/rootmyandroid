@@ -219,6 +219,10 @@ import SyncClientsScreen from './screens/SyncClientsScreen';
 import HarnessScreen from './screens/HarnessScreen';
 import TerminalScreen from './screens/TerminalScreen';
 import GuardianScreen from './screens/GuardianScreen';
+import GuardianAppsScreen from './screens/GuardianAppsScreen';
+import GuardianConsentScreen from './screens/GuardianConsentScreen';
+import GuardianMediaScreen from './screens/GuardianMediaScreen';
+import GuardianSetupScreen from './screens/GuardianSetupScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
@@ -1011,22 +1015,6 @@ function App() {
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />
           )}
-          {tab === 'device' && deviceScreen === 'terminal' && (
-            <TerminalScreen
-              accountNumber={accountNumber}
-              onBack={() => setDeviceScreen('hub')}
-              onOpenPricing={openPricing}
-              onBeacon={recordBeacon}
-            />
-          )}
-          {tab === 'device' && deviceScreen === 'guardian' && (
-            <GuardianScreen
-              accountNumber={accountNumber}
-              onBack={() => setDeviceScreen('hub')}
-              onOpenPricing={openPricing}
-              onBeacon={recordBeacon}
-            />
-          )}
           {tab === 'apps' && deviceScreen === 'hub' && (
             <AppsHubScreen onOpen={(s) => setDeviceScreen(s)} />
           )}
@@ -1060,6 +1048,44 @@ function App() {
           )}
           {tab === 'apps' && deviceScreen === 'files' && (
             <FilesScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'terminal' && (
+            <TerminalScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
+          )}
+          {tab === 'apps' && deviceScreen === 'guardian' && (
+            <GuardianScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+            />
+          )}
+          {tab === 'apps' && deviceScreen === 'guardian_apps' && (
+            <GuardianAppsScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+            />
+          )}
+          {tab === 'apps' && deviceScreen === 'guardian_consent' && (
+            <GuardianConsentScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onBeacon={recordBeacon}
+            />
+          )}
+          {tab === 'apps' && deviceScreen === 'guardian_media' && (
+            <GuardianMediaScreen
+              accountNumber={accountNumber}
+              onBack={() => setDeviceScreen('hub')}
+              onOpenPricing={openPricing}
+              onBeacon={recordBeacon}
+            />
+          )}
+          {tab === 'apps' && deviceScreen === 'guardian_setup' && (
+            <GuardianSetupScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'explore' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />

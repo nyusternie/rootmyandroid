@@ -90,7 +90,11 @@ export type DeviceScreen =
   | 'rootdevice'
   | 'harness'
   | 'terminal'
-  | 'guardian';
+  | 'guardian'
+  | 'guardian_apps'
+  | 'guardian_consent'
+  | 'guardian_media'
+  | 'guardian_setup';
 
 /**
  * The active console role values — the JS side of the token system (icon

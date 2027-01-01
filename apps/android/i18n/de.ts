@@ -1361,8 +1361,7 @@ export const de: typeof en = {
   hub_terminal_name: 'Terminal',
   hub_terminal_desc: 'Eine Shell auf deinem gekoppelten Rootz-Gerät — Ende-zu-Ende verschlüsselt über das Relay (Rootz PRO).',
   hub_guardian_name: 'Guardian Angel Konsole',
-  hub_guardian_desc: 'Die verwalteten Telefone deines Kontos — installierte Apps, Überwachungseinwilligung, Medien und Kamera-Rolle.',
-
+  hub_guardian_desc: 'Die verwalteten Telefone in deinem Konto — Konto-Panel, Gerätedetails und die geteilte App-Liste.',
   hub_devices_panel: 'Deine Geräte',
   hub_device_this: 'Dieses Gerät',
   hub_device_last_sync: 'Letzte Synchronisierung',
@@ -1402,4 +1401,11 @@ export const de: typeof en = {
   discover_kind_promo: 'Film',
   discover_open: 'Öffnen',
   discover_share: 'Teilen',
+  hub_panel_packages: 'Pakete',
+  hub_panel_network: 'Netzwerk',
+  hub_panel_guardian: 'Guardian',
+  hub_guardian_apps_desc: 'Die App-Liste, die das verwaltete Telefon mit deinem Konto teilt.',
+  hub_consent_desc: 'Jeden Überwachungsbereich pro Gerät gewähren oder widerrufen.',
+  hub_media_desc: 'Die Fotos und Videos, die das verwaltete Telefon geteilt hat (Guardian Angel PRO).',
+  hub_setup_desc: 'Die drei Schritte, um ein neues Telefon mit Guardian Angel zu verbinden.',
 };
