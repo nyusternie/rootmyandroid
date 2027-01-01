@@ -811,6 +811,119 @@ order, footer column, downloads cards. New surfaces obey the same law.
   + the light-mode page-text sweep) awaits the owner's first-wave
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+- **THE MOBILE TERMINAL + GUARDIAN CONSOLE (owner order 2027-01-01: "add
+  our MOBILE integrations for `/terminal` and `/guardian`"; rulings:
+  placement = the DEVICE tab hub's new "Remote" panel; FULL PARITY with
+  the web pages; one branch; Pixel 5 review — branch
+  `mobile-terminal-guardian` @ `bffdb00`, NOT merged):**
+  - `screens/TerminalScreen.tsx` — the web `/terminal` twin: stored
+    account (readonly) → `POST /v1/relay/devices/list` device picker →
+    Connect → key-mode handshake (enroll `POST /v1/relay/clients`
+    client_name **Android terminal**, challenge `POST
+    /v1/relay/client-challenge`, `wss://relay.rootmyandroid.com/connect?device=<id>`
+    + `client_auth` → on-device approval → E2E shell) — the full web
+    panels (Connect, First-time setup steps, Device, Shell with streaming
+    log/command input/Clear), the dial-error + close-code copy, 402 →
+    the in-app Plans screen. `e2e.ts` = the web `lib/e2e.ts` port with
+    self-contained base64 + UTF-8 codecs (RN has no TextEncoder/
+    TextDecoder/btoa); `relay-client.ts` = the web relay-client port
+    with async `RelayStorage` (AuditModule prefs).
+  - `screens/GuardianScreen.tsx` — the web `/guardian` twin: account →
+    `POST /v1/guardian/devices/list` device picker → Device (name/paired/
+    device_id) → Installed apps (`POST /v1/device/audit/list`
+    guardian-apps; filter, Show-all pref, 20/page pager, curated
+    `Details ›` via rootmyandroid.com/apps.json) → Monitoring consent
+    (4 scopes, Grant/Revoke `POST /v1/guardian/consent`, state from the
+    action response) → Media & camera roll (`POST /v1/guardian/media/list`;
+    402 plan_required → the locked state + Plans CTA; photos via
+    `/v1/guardian/media/fetch` → data-URI Image; **videos render an honest
+    no-preview line** — RN has no built-in video player, a known
+    divergence) → Set up a device. Pure module `guardian.ts` + wire calls.
+  - The Device hub's **Remote** panel (Terminal + Guardian Angel console
+    rows); `DeviceScreen` gains `'terminal' | 'guardian'`; App.tsx wires
+    both under `tab === 'device'` (accountNumber, onBack, onOpenPricing,
+    onBeacon).
+  - **The SecureRandom fix (live-caught)**: RN has no WebCrypto — the
+    @stablelib/random default source threw on `newIdentity()` and the
+    Connect stage stuck at "Registering…". `AuditModule.kt` gains
+    `secureRandom(count)` (`@ReactMethod(isBlockingSynchronousMethod =
+    true)`, java.security.SecureRandom → base64); `random.ts`
+    (`appRandomSource`); `e2e.ts` `setRandomSource()`/`randomBytes`;
+    TerminalScreen wires it + a `.catch` (never a stuck stage).
+  - Deps: the six `@stablelib/*` packages pinned exact (the web versions)
+    in apps/android/package.json + pnpm-lock.yaml (frozen-lockfile OK);
+    jest transformIgnorePatterns gains `@stablelib`.
+  - i18n: 186 keys ×7. Tests: +4 suites / +55 tests (e2e incl. the SAME
+    cross-implementation fixture via require, relay-client, terminal,
+    guardian). Gates on apecsdev-namecheap: jest **17 suites / 345
+    tests**, gate-10 **196 controls / 0 dead**, tsc only the pre-existing
+    usb-host.ts:264, eslint only the pre-existing RootDeviceScreen:113.
+    build_only **53108000507** green; APK sha256 `f9d9d18c…` (15,702,507 B)
+    installed on the Pixel 5 (sha256 both hops) — verified live: the
+    Remote panel, the Guardian console screen (all panels), the Terminal
+    screen (device list loaded from the API), and the Connect ceremony
+    reaching "Waiting for approval on the device…" → the 60 s timeout copy
+    (the paired device's relay daemon was not running — "no rootzd").
+    Full record: docs/HANDOFF-2027-01-01-mobile-terminal-guardian.md.
+- **THE PENDING-ORDER CLOSE — WEB + MOBILE (owner rulings 2027-01-01: the
+  in-chat PayPal button, the 60-min "Did you forget something?" push, the
+  /account pending CTA, the expiry rule "every button re-runs checkout —
+  never re-open an old approval URL", EQUAL PRIORITY; admin handoff
+  HANDOFF-2027-01-01-api-pending-order-close.md + the api reply
+  HANDOFF-REPLY-2027-01-01-api-pending-order-close.md §6; api shipped
+  `6bb0b45`, CI `53109533148` green — the client halves, branch
+  `pending-order-close-web` @ `e6c72fb` (web) + `mobile-terminal-guardian`
+  @ `aef4d8b` (mobile), NOT merged):**
+  - **WEB** (`pending-order-close-web`): `support.ts` renders the
+    `checkout` choice kind (`{ label, kind: 'checkout', plan }` — the
+    api's wire) as a PayPal button → `createPaypalCheckout({ accountNumber,
+    plan: choice.plan })` → `paypal_order_created` → `approve_url`
+    navigate → the `/account?paid=1` return capture (no stored account →
+    `/account`; failure → the row re-enables + `sendError`). The
+    `/account` page (`Account.astro` + `account.ts`) renders the
+    `#pending-cta` panel from the additive `pending_order { plan_id,
+    created_at }` on `GET /v1/accounts/{number}` — "Your <plan> order is
+    still waiting — finish it here." + a fresh-checkout PayPal button;
+    i18n `pendingH2`/`pendingText`/`pendingBtn` ×7; the plan-card name
+    spans carry `data-plan-name`. Gates (apecsdev VM): astro check 0
+    errors (324 files), 42 files / 533 tests, 91.42% lines, build 1072
+    pages.
+  - **MOBILE** (`mobile-terminal-guardian`): the Concierge renders the
+    `checkout` kind (`concierge.ts` `ConciergeChoice` + `plan`;
+    `ConciergeScreen.tsx` → `startPaypalCheckout` → store
+    `PREF_PENDING_ORDER` → `Linking.openURL(approve_url)`; Play builds →
+    the website guidance sheet). THE EXPIRY-RULE FIX: `funnel.ts`
+    `PendingOrder` drops `approveUrl` (legacy records ignored),
+    `apiPlanIdForPending` + `startPaypalCheckout` (the one fresh-checkout
+    wire); `PricingScreen` + `App.tsx` `PaymentSheet` pending `onFinish`
+    re-run checkout for a fresh order (the stored URL is never re-opened).
+    **The tappable sync-client approval notification** (owner: "i heard
+    the notif bells ringing, but i didn't know what i was supposed to do
+    ... clicking on the NOTIF, but NOTHING is happening"): the shell
+    `cmd notification post` cannot carry a content intent (getIntentSender
+    denied for uid 2000; root posts dropped) — rootzd `clients.rs` now
+    broadcasts the pending queue to the app's receiver (EXPLICIT
+    component `com.rootmyandroid/.RootzdNoticeReceiver` — implicit
+    action-only broadcasts are blocked for manifest receivers on Android
+    8+), the app (`RootzdNoticeReceiver.kt`, `POST_NOTIFICATIONS`, channel
+    `rootzd_clients`) posts the notification with a content intent
+    `rootmyandroid://sync_clients` → `App.tsx` deep link → the Sync
+    Clients screen; the Device hub's Remote panel gains **Sync Clients**
+    (always reachable — the Relay Lanes panel is rootOk-gated);
+    `ensureNotificationPermission()` requested on the Terminal + Sync
+    Clients mounts; rootzd's shell fallback gets a title + plain copy.
+    Gates: tsc only the pre-existing usb-host.ts:264, jest **17 suites /
+    350 tests**, lint only the pre-existing RootDeviceScreen:113, gate-10
+    **197/0**, rootzd `cargo test` **122 passed**, build_only
+    **53111883706** green, APK sha256 `c8520cc3…` (15,709,099 B) on the
+    Pixel 5 — live: the Remote panel (Terminal · Guardian console · Sync
+    Clients), the deep link opens SYNC CLIENTS, the explicit broadcast
+    posts the notification → tapping it opens SYNC CLIENTS. The screen
+    reads "ROOTZD UNREACHABLE — su unavailable" (the KernelSU grant for
+    com.rootmyandroid is still missing on the Pixel 5); the device's
+    rootzd is the old module build (the new broadcast needs the rootzd
+    module rebuild/deploy).
+  - Full record: docs/HANDOFF-2027-01-01-pending-order-close-web-mobile.md.
 - **THE REWARDS SCREEN (owner orders 2026-12-31, released in v27.1.1):**
   the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
@@ -2564,7 +2677,21 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the v27.1.1 F-Droid bot append watch (NO MR — the
+- **Standing queue:** the pending-order close client branches AWAIT
+  REVIEW/MERGE — `pending-order-close-web` @ `e6c72fb` (the in-chat
+  checkout kind + the /account pending CTA + i18n ×7; VM gates green) and
+  `mobile-terminal-guardian` @ `eb0aa65` (the Terminal + Guardian console
+  wave + the pending-order close + the tappable sync-client approval
+  notification; build_only 53111883706 green, APK `c8520cc3…` on the
+  Pixel 5); the rootzd module REBUILD/DEPLOY for the new client-approval
+  broadcast (the Pixel 5 runs the old module build at
+  /data/adb/modules/rootzd/rootzd — the app half is verified via the
+  explicit broadcast); the push registry/handler (`POST
+  /v1/account/push-device` + `data.type: 'pending_order'`) on the
+  `pushy-concierge` branch (f2c96b5 — NOT merged; 2 days behind master
+  after the v27.1.1 wave, needs a rebase + the two open gates: the
+  reply-row mystery + the doze degradation); the v27.1.1 F-Droid bot
+  append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
   the bot appends v27.1.1 on its cycle); the badge art — 7 badges still
   missing their PNG (guru_student, backup_believer, bridge, evangelist,
