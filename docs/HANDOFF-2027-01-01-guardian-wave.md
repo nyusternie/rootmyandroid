@@ -65,11 +65,20 @@ Owner orders (2027-01-01), implemented on branch `discover-devices-wave`
 - Android (apecsdev-namecheap, /tmp/gate-harness @ 8935ffd5): jest 21
   suites / 382 tests green; gate-10 222 controls / 0 dead; tsc only the
   pre-existing `usb-host.ts(264,47)` TS2345; eslint 0 errors.
-- Android build_only `53151162743` green (branch `discover-devices-wave`);
-  APK 16,405,395 B sha256
-  `a1cace60d1cdf48084e546ea42e4c94acac534409a80d85b5134c8bb0928c8ed`
-  (the first build of this wave — the console still carried Installed
-  Apps; fixed in `fb53984` / `8935ffd5`, rebuilt in `53151162743`).
+- Android build_only `53152371453` green (branch `discover-devices-wave`
+  @ `8c2788fa`); APK 16,397,443 B sha256
+  `35cb8f16bdeec92d3f0ba62edd12bb58de220d77a61bd63c3ace88cd36fb9fce`
+  (sha256 verified both hops; installed on the Pixel 5). Earlier runs:
+  `53149812476` (the first GUARDIAN wave build — the console still
+  carried Installed Apps), `53151162743` / `53151834657` cancelled by the
+  icon-change dispatches.
+- The two nav-icon changes in the same wave (owner orders 2027-01-01):
+  (a) the Concierge tab glyph is now a **chat bubble with three dots**
+  (`icons.tsx` `concierge`; the 'bell' name retired; owner: "change the
+  'notification bell' icon into something MORE APPROPRIATE for our
+  Concierge"); (b) the SCAN tab glyph is now a **device panel with a
+  pulse line** (owner: "replace the magnifying glass for the SCAN tab
+  into some other alternative"); the magnifying glass retired.
 - Pixel 5 verified (uiautomator dumps): APPS tab = AI & Automation,
   PACKAGES (App Manager, Components), NETWORK (Firewall & Package
   Control), PRIVACY (Privacy Lockdown, Tracker Scan), STORAGE (Disk

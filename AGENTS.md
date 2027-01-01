@@ -1919,10 +1919,14 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   `fastlane/metadata/android/en-US/images/featureGraphic.png` (1024×500
   PNG RGB, no EXIF/ICC, 402,041 B, md5 `30583f4a…`; the media repo's
   `tools/assets/gen-fdroid-feature-graphic.py` → `fdroid-feature-graphic-v1.png`,
-  media `4aeb921`). Gates: jest 21/382, gate-10 222/0, tsc only the
-  pre-existing usb-host.ts(264,47), eslint 0 errors; build_only
-  `53151162743` green. Full record:
-  docs/HANDOFF-2027-01-01-guardian-wave.md.
+  media `4aeb921`). Also the two nav-icon changes (owner orders
+  2027-01-01): the Concierge glyph is a chat bubble with three dots
+  (`concierge`, the 'bell' name retired) and the SCAN glyph is a device
+  panel with a pulse line (the magnifying glass retired). Gates: jest
+  21/382, gate-10 222/0, tsc only the pre-existing usb-host.ts(264,47),
+  eslint 0 errors; build_only `53152371453` green, APK `35cb8f16…`
+  installed on the Pixel 5 (console = Account + Device only). Full
+  record: docs/HANDOFF-2027-01-01-guardian-wave.md.
 
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
@@ -2837,10 +2841,10 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   & Automation at the top of APPS, Terminal + Guardian Angel console →
   APPS, the GUARDIAN section with App Manager / Monitoring Consent /
   Media & Camera Roll / Set Up A Device as own screens, the APPS section
-  reclassified, the F-Droid `featureGraphic.png`; build_only
-  `53151162743` green, APK `a1cace60…` verified on the Pixel 5; web
-  `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE + the
-  next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
+  reclassified, the F-Droid `featureGraphic.png` + the new Concierge/SCAN nav glyphs;
+  build_only `53152371453` green, APK `35cb8f16…` verified on the Pixel
+  5; web `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE +
+  the next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
   the bot appends v27.1.2 on its cycle); the crypto rail on the Plans
   screen — DEFERRED to the next session (owner order 2027-01-01; the
