@@ -71,6 +71,17 @@ export function buildDeviceOptions(devices: RelayDeviceRow[], preferred?: string
   return options;
 }
 
+/** The device-list failure status key (owner finding 2027-01-01, the
+ *  Pixel 3 free account: POST /relay/devices/list answers 402
+ *  plan_required — that is the Rootz-plan gate, never a transient
+ *  "retry" line). */
+export function listFailureKey(status: number): I18nKey {
+  if (status === 404) return 'term_status_account_not_found';
+  if (status === 402) return 'term_err_plan_required';
+  if (status === 429) return 'term_status_rate_limited';
+  return 'term_status_load_failed';
+}
+
 /** The honest ceremony-error copy (the dialer's typed outcomes — the
  *  device holder decides, the client never talks around them). */
 export function dialErrorKey(error: DialError): I18nKey {

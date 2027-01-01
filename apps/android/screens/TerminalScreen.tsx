@@ -57,6 +57,7 @@ import {
   closeCodeKey,
   dialErrorKey,
   formatAccountNumber,
+  listFailureKey,
   parseRelayDevices,
   storedDigits,
   type DeviceOption,
@@ -210,17 +211,14 @@ export default function TerminalScreen({
         if (rows.length === 1) setStatusKey('term_status_one_device', 'ok');
         else if (rows.length) setStatusKey('term_status_n_devices', 'ok', { n: rows.length });
         else setStatusKey('term_status_no_devices', 'warn');
-      } else if (res.status === 404) {
-        // A failed lookup must not keep the account cached: correcting the
-        // number has to reload.
-        loadedAccountRef.current = '';
-        setStatusKey('term_status_account_not_found', 'warn');
-      } else if (res.status === 429) {
-        loadedAccountRef.current = '';
-        setStatusKey('term_status_rate_limited', 'warn');
       } else {
+        // A failed lookup must not keep the account cached: correcting the
+        // number has to reload. 404 = unknown account; 402 = the Rootz
+        // plan gate (owner finding 2027-01-01 — the Pixel 3 free
+        // account); 429 = rate limited; anything else = the transient
+        // load failure.
         loadedAccountRef.current = '';
-        setStatusKey('term_status_load_failed', 'warn');
+        setStatusKey(listFailureKey(res.status), 'warn');
       }
     } catch {
       loadedAccountRef.current = '';

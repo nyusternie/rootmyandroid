@@ -11,6 +11,7 @@ import {
   closeCodeKey,
   dialErrorKey,
   formatAccountNumber,
+  listFailureKey,
   parseRelayDevices,
   shortId,
   storedDigits,
@@ -92,6 +93,14 @@ describe('dialErrorKey / closeCodeKey', () => {
     expect(dialErrorKey('offline')).toBe('term_err_offline');
     expect(dialErrorKey('busy')).toBe('term_err_busy');
     expect(dialErrorKey('closed')).toBe('term_err_closed');
+  });
+
+  it('maps the device-list failures: 402 is the plan gate, not a retry', () => {
+    expect(listFailureKey(404)).toBe('term_status_account_not_found');
+    expect(listFailureKey(402)).toBe('term_err_plan_required');
+    expect(listFailureKey(429)).toBe('term_status_rate_limited');
+    expect(listFailureKey(500)).toBe('term_status_load_failed');
+    expect(listFailureKey(0)).toBe('term_status_load_failed');
   });
 
   it('maps the relay close codes, unknown → the generic key', () => {
