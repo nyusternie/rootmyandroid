@@ -2592,11 +2592,14 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   items; Rootz pass 2 (owner review); the web support.test.ts
   dead-air flake — FIXED 5f0e975 (timer + sessionStorage bound to the
   fresh Window in mount(); VM 476/476; CI 52995620810 green; the
-  fresh-Window refactor is done); the two remaining GUIDE_OG_POSTERS
-  wiring entries (what-is-logcat + root-motorola-edge-60-fusion — media
-  live per docs/HANDOFF-2026-12-31-GUIDE-REMAINING-TWO-ART.md; two lines
-  in guide/[...id].astro, rides the next code push); the
-  Concierge Pushy push lane (the MOBILE half is CODE-COMPLETE on branch
+  fresh-Window refactor is done); GUIDE_OG_POSTERS COMPLETE — the last two
+  entries (what-is-logcat + root-motorola-edge-60-fusion) wired in
+  `ba4d05d` (Web CI 53093593871 green + deployed; live-verified: both
+  guides' og:image = their Modern Robot OG posters) + the /harness
+  megamenu row (`4790ac7`, the Resources column, footerIcons.harness +
+  footerHarness ×7; live-verified 2× href="/harness" on / and /de/); the
+  /harness page stays English-only (LOCALIZED_ROUTES + ×7 still open);
+  the Concierge Pushy push lane (the MOBILE half is CODE-COMPLETE on branch
   `pushy-concierge` @ `f2c96b5` — pushy-react-native 1.0.63 pinned
   (Apache-2.0; me.pushy:sdk 1.0.126 from Maven — NOT in the Exodus
   tracker database, the own-scanner check clean); build_only run
