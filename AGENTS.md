@@ -786,6 +786,21 @@ order, footer column, downloads cards. New surfaces obey the same law.
 
 ## /scan mission (the free core)
 
+- **THE HEALTH SCAN REBRAND (owner order 2027-01-01 — IN PROGRESS, not
+  universal yet):** "PLEASE CHANGE 'SCAN' TO 'HEALTH SCAN'. YOU DO NOT
+  HAVE TO MAKE THE CHANGE UNIVERSALLY NOW ... DOCUMENT IT FOR THE RECORD
+  AND MAKE CHANGES ON THE SURFACES YOU COME IN CONTACT WITH. PLEASE
+  START WITH THE 1ST SCAN SCREEN" + "PRIMARILY WE ARE STARTING 'SCAN' TO
+  'HEALTH SCAN' ON OUR WEB AND MOBILE PLATFORMS" + "MEDIA WILL COME
+  LATER". DONE this pass: the Android Scan screen title + tab label
+  (`scan_title`/`tab_scan` ×7 locales) and the web /scan page title/h1/
+  og:image alt/share text ("Health Scan your Android device"). STILL TO
+  DO (later, NOT universal): the rest of the mobile Scan copy (`scan_run`,
+  `scan_intro`, `scan_scanning`, `scan_failed`, `scan_runs_note`,
+  `scan_other_name`, `scan_cert_stamp`), the web `navScan` ('Scan NOW!'
+  ×7) / `footerScan` / home scan copy / guides, the desktop/rootz/rootzd
+  labels, and the media/OG art (owner: media comes later). Record:
+  docs/HANDOFF-2027-01-01-health-scan-rebrand-and-last-tab.md.
 - Transport: ADB over WebUSB, client-side only (yume-chan stack, MIT).
   Flashing is OUT of scope for v1 and never promised — fastboot-over-
   WebUSB is specced (admin-repo PoC, live-verified on redfin) and buildable
@@ -816,6 +831,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
 
 ## Android app (live)
 
+- **LAST TAB persistence (owner order 2027-01-01):** "the app saved the
+  'last tab' but default would be 'scan', if 1st launched, or that was
+  the last tab, otherwise please launch on the last tab used". Pref
+  `PREF_LAST_TAB = 'last_tab'` + `launchTabFromPref(raw)` in shared.tsx
+  (known tab id → that tab; anything else / null → 'scan'); App.tsx reads
+  it after mount (restores only while still on the boot default) and
+  persists every tab change once the load settled. Jest-pinned in
+  `__tests__/App.test.tsx`.
 - RN 0.88, com.rootmyandroid; two flavors fdroid/appstore — see FLAVOR
   CONVERGENCE. gate-10 dead-control checker after ANY UI change:
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
@@ -3104,8 +3127,27 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   two references the owner named are NOT recorded; the earlier
   "Pi-like" wording scrubbed. Full record:
   docs/HANDOFF-2027-01-01-agent-tools-local.md.
+- **THE HEALTH SCAN REBRAND + THE LAST TAB PERSISTENCE (2027-01-01):**
+  owner orders: "PLEASE CHANGE 'SCAN' TO 'HEALTH SCAN' ... DOCUMENT IT
+  FOR THE RECORD AND MAKE CHANGES ON THE SURFACES YOU COME IN CONTACT
+  WITH. PLEASE START WITH THE 1ST SCAN SCREEN" + "PRIMARILY WE ARE
+  STARTING 'SCAN' TO 'HEALTH SCAN' ON OUR WEB AND MOBILE PLATFORMS" +
+  "MEDIA WILL COME LATER" + "IT WOULD BE BETTER IF THE APP SAVED THE
+  'LAST TAB' BUT DEFAULT WOULD BE 'SCAN', IF 1ST LAUNCHED, OR THAT WAS
+  THE LAST TAB. OTHERWISE, PLEASE LAUNCH ON THE LAST TAB USED".
+  (1) Android (`concierge-guru-lock` @ `f8d686d5`): `scan_title` +
+  `tab_scan` ×7 locales → Health Scan (es Escaneo de Salud · de
+  Gesundheits-Scan · ar فحص الصحة · ko 헬스 스캔 · ru Скан состояния · zh
+  健康扫描); the last-tab pref `PREF_LAST_TAB` + `launchTabFromPref` in
+  shared.tsx, App.tsx restores after mount + persists every change
+  (boot default never overwrites); jest 27/482, tsc pre-existing, eslint
+  0 errors, gate-10 253/0. (2) Web (master `c8e1aecd`): the /scan page
+  title/h1/og:image alt/share text say Health Scan. The universal sweep
+  is NOT done (the remaining surfaces are listed in the /scan mission
+  section above). Record:
+  docs/HANDOFF-2027-01-01-health-scan-rebrand-and-last-tab.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`c973ce93`, NOT merged) — the Concierge GURU lock (Sage /
+  `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
   SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
@@ -3114,9 +3156,9 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   back to normal, solid yellow pill, icon 44, top 10) + the GURU History
   top-up path, the Concierge agent tools Phase 1 + 2 (agent loop +
   read-only registry + web_fetch + guarded shell behind ConfirmSheet
-  approval); build_only `53208030024` green, APK `05e7252a…`
-  (16,564,111 B) on the Pixel 3 — AWAITS REVIEW/MERGE + the next release
-  cut. Open on the branch: the local agent live run needs llama-server
+  approval) + the HEALTH SCAN rebrand start + the LAST TAB persistence;
+  build_only `53208030024` green, APK `05e7252a…` (16,564,111 B) on the
+  Pixel 3 — AWAITS REVIEW/MERGE + the next release cut. Open on the branch: the local agent live run needs llama-server
   (none on the Pixel 3; the Pixel 5 not attached) and the shell needs
   root (the app has no KernelSU grant); (c) the GURU server-side tools +
   the app-executor bridge is the next build.
