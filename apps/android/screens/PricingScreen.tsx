@@ -55,11 +55,16 @@ function featureBreak(f: string): string {
 
 export function PricingScreen({
   accountNumber,
+  coverage,
   onOpenAccount,
   onOpenScan,
   onBeacon,
 }: {
   accountNumber: string;
+  /** Plan-catalog ids the account already covers ('current' | 'covered',
+   *  apps.ts planCoverageOf) — a covered plan shows a state label instead
+   *  of an enabled Upgrade button (owner order 2027-01-01). */
+  coverage: Record<string, 'current' | 'covered'>;
   onOpenAccount: () => void;
   onOpenScan: () => void;
   onBeacon: (name: string, detail?: string) => void;
@@ -181,22 +186,39 @@ export function PricingScreen({
                 </View>
               ))}
             </View>
-            <TouchableOpacity
-              className={`mt-3 items-center rounded-m3xs border py-3 ${
-                busy === plan.id
-                  ? 'border-cyberYellow bg-cyberYellow opacity-50'
-                  : 'border-cyberYellow bg-cyberYellow'
-              }`}
-              onPress={() => { void buy(plan); }}
-              disabled={busy !== ''}
-              accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
-            >
-              <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
-                {busy === plan.id
-                  ? t('pricing_working')
-                  : t(plan.id.endsWith('-pro') ? 'pricing_upgrade_pro' : 'pricing_upgrade_lite')}
-              </Text>
-            </TouchableOpacity>
+            {coverage[plan.id] ? (
+              <View
+                className="mt-3 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-3"
+                accessibilityLabel={
+                  coverage[plan.id] === 'current'
+                    ? t('pricing_current_plan')
+                    : t('pricing_covered_plan')
+                }
+              >
+                <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-cyberCyan">
+                  {coverage[plan.id] === 'current'
+                    ? t('pricing_current_plan')
+                    : t('pricing_covered_plan')}
+                </Text>
+              </View>
+            ) : (
+              <TouchableOpacity
+                className={`mt-3 items-center rounded-m3xs border py-3 ${
+                  busy === plan.id
+                    ? 'border-cyberYellow bg-cyberYellow opacity-50'
+                    : 'border-cyberYellow bg-cyberYellow'
+                }`}
+                onPress={() => { void buy(plan); }}
+                disabled={busy !== ''}
+                accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
+                  {busy === plan.id
+                    ? t('pricing_working')
+                    : t(plan.id.endsWith('-pro') ? 'pricing_upgrade_pro' : 'pricing_upgrade_lite')}
+                </Text>
+              </TouchableOpacity>
+            )}
           </Panel>
         </View>
       ))}

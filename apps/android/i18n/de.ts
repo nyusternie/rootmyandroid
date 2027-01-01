@@ -1036,6 +1036,8 @@ export const de: typeof en = {
   pricing_upgrade_now: 'Jetzt upgraden',
   pricing_upgrade_lite: 'Upgrade auf LITE',
   pricing_upgrade_pro: 'Upgrade auf PRO',
+  pricing_current_plan: 'Aktueller Plan',
+  pricing_covered_plan: 'In deinem Plan enthalten',
   pricing_working: 'PayPal wird geöffnet…',
   pricing_no_account: 'Erstelle ein Konto, um einen Plan zu kaufen — oder starte den kostenlosen Scan, dann erstellen wir eins für dich.',
   pricing_create_account: 'Konto erstellen',

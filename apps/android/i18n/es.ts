@@ -1044,6 +1044,8 @@ export const es: typeof en = {
   pricing_upgrade_now: 'Mejorar ahora',
   pricing_upgrade_lite: 'Mejorar a LITE',
   pricing_upgrade_pro: 'Mejorar a PRO',
+  pricing_current_plan: 'Plan actual',
+  pricing_covered_plan: 'Incluido en tu plan',
   pricing_working: 'Abriendo PayPal…',
   pricing_no_account: 'Crea una cuenta para comprar un plan — o ejecuta el análisis gratuito y crearemos una por ti.',
   pricing_create_account: 'Crear cuenta',

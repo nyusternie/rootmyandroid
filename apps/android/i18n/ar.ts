@@ -1047,6 +1047,8 @@ export const ar: typeof en = {
   pricing_upgrade_now: 'قم بالترقية الآن',
   pricing_upgrade_lite: 'الترقية إلى LITE',
   pricing_upgrade_pro: 'الترقية إلى PRO',
+  pricing_current_plan: 'الخطة الحالية',
+  pricing_covered_plan: 'مشمولة في خطتك',
   pricing_working: 'جارٍ فتح PayPal…',
   pricing_no_account: 'أنشئ حسابًا لشراء خطة — أو شغّل الفحص المجاني وسننشئ واحدًا لك.',
   pricing_create_account: 'إنشاء حساب',

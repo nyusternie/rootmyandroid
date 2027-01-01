@@ -1002,6 +1002,8 @@ export const ru: typeof en = {
   pricing_upgrade_now: 'Перейти сейчас',
   pricing_upgrade_lite: 'Обновить до LITE',
   pricing_upgrade_pro: 'Обновить до PRO',
+  pricing_current_plan: 'Текущий план',
+  pricing_covered_plan: 'Входит в ваш план',
   pricing_working: 'Открываем PayPal…',
   pricing_no_account: 'Создайте аккаунт, чтобы купить план — или запустите бесплатное сканирование, и мы создадим его за вас.',
   pricing_create_account: 'Создать аккаунт',

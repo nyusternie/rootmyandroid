@@ -240,7 +240,9 @@ import {
   installerIsPlay,
   parseAccountState,
   parseLatestRelease,
+  planCoverageOf,
   shouldPromptUpdate,
+  type PlanCoverage,
 } from './apps';
 import {
   apiPlanIdForPending,
@@ -361,6 +363,9 @@ function App() {
   // Rootz PRO active off the SAME account-state fetch — gates the Bring
   // Your Own AI Provider panel (owner order 2027-01-01: Rootz PRO feature).
   const [rootzPro, setRootzPro] = useState(false);
+  // The plan-catalog ids the account already covers (owner order
+  // 2027-01-01: no enabled Upgrade button for a plan already covered).
+  const [planCoverage, setPlanCoverage] = useState<PlanCoverage>({});
   // The account's referral code off the SAME account-state fetch — wired
   // into the ShareSheet share text (owner order 2026-12-20). null = no
   // account / no code / fetch failed — the share message falls back to
@@ -542,6 +547,7 @@ function App() {
       setPlanDays(null);
       setReferralCode(null);
       setRootzPro(false);
+      setPlanCoverage({});
       return;
     }
     const token = ++accountFetchToken.current;
@@ -554,6 +560,7 @@ function App() {
           setPlanDays(formatPlanDays(state));
           setReferralCode(state.referralCode);
           setRootzPro(state.rootzProDays > 0);
+          setPlanCoverage(planCoverageOf(state));
         }
       })
       .catch(() => {});
@@ -1227,6 +1234,7 @@ function App() {
             <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
               <PricingScreen
                 accountNumber={accountNumber}
+                coverage={planCoverage}
                 onOpenAccount={() => { setPricingOpen(false); setAccountOpen(true); }}
                 onOpenScan={() => { setPricingOpen(false); setTab('scan'); }}
                 onBeacon={recordBeacon}

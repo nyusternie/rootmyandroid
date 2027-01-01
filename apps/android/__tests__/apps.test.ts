@@ -47,6 +47,7 @@ import {
   formatGuruBalance,
   formatGuruUsd,
   formatPlanDays,
+  planCoverageOf,
   parseReferralFields,
   parseReferralHistory,
   shareSheetMessage,
@@ -1308,4 +1309,27 @@ test('statementWhen: locale-neutral local stamp; malformed → empty', () => {
   const when = statementWhen('2026-12-28T00:13:17.000Z');
   expect(/^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$/.test(when)).toBe(true);
   expect(statementWhen('not a date')).toBe('');
+});
+
+test('planCoverageOf: current + covered tiers (PRO covers LITE)', () => {
+  expect(planCoverageOf({ rootzLiteDays: 0, rootzProDays: 0, guardianLiteDays: 0, guardianProDays: 0 })).toEqual({});
+  expect(planCoverageOf({ rootzLiteDays: 30, rootzProDays: 0, guardianLiteDays: 0, guardianProDays: 0 })).toEqual({
+    'rootz-lite': 'current',
+  });
+  expect(planCoverageOf({ rootzLiteDays: 0, rootzProDays: 365, guardianLiteDays: 0, guardianProDays: 0 })).toEqual({
+    'rootz-pro': 'current',
+    'rootz-lite': 'covered',
+  });
+  expect(
+    planCoverageOf({ rootzLiteDays: 30, rootzProDays: 365, guardianLiteDays: 30, guardianProDays: 365 }),
+  ).toEqual({
+    'rootz-pro': 'current',
+    'rootz-lite': 'current',
+    'guardian-pro': 'current',
+    'guardian-lite': 'current',
+  });
+  expect(planCoverageOf({ rootzLiteDays: 0, rootzProDays: 0, guardianLiteDays: 0, guardianProDays: 365 })).toEqual({
+    'guardian-pro': 'current',
+    'guardian-lite': 'covered',
+  });
 });

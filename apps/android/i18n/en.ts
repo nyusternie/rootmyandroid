@@ -1065,6 +1065,8 @@ export const en = {
   pricing_upgrade_now: 'Upgrade Now',
   pricing_upgrade_lite: 'Upgrade to LITE',
   pricing_upgrade_pro: 'Upgrade to PRO',
+  pricing_current_plan: 'Current Plan',
+  pricing_covered_plan: 'Included in Your Plan',
   pricing_working: 'Opening PayPal…',
   pricing_no_account: 'Create an account to buy a plan — or run the free scan and we will create one for you.',
   pricing_create_account: 'Create Account',

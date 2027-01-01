@@ -1001,6 +1001,8 @@ export const zh: typeof en = {
   pricing_upgrade_now: '立即升级',
   pricing_upgrade_lite: '升级到 LITE',
   pricing_upgrade_pro: '升级到 PRO',
+  pricing_current_plan: '当前方案',
+  pricing_covered_plan: '已包含在您的方案中',
   pricing_working: '正在打开 PayPal…',
   pricing_no_account: '创建账户以购买方案——或运行免费扫描，我们会为您自动创建。',
   pricing_create_account: '创建账户',

@@ -1000,6 +1000,8 @@ export const ko: typeof en = {
   pricing_upgrade_now: '지금 업그레이드',
   pricing_upgrade_lite: 'LITE로 업그레이드',
   pricing_upgrade_pro: 'PRO로 업그레이드',
+  pricing_current_plan: '현재 요금제',
+  pricing_covered_plan: '요금제에 포함됨',
   pricing_working: 'PayPal 여는 중…',
   pricing_no_account: '요금제를 구매하려면 계정을 만드세요 — 또는 무료 스캔을 실행하면 대신 만들어 드립니다.',
   pricing_create_account: '계정 만들기',

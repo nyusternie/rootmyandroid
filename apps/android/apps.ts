@@ -1209,6 +1209,29 @@ export function parseAccountState(body: unknown): AccountState | null {
  * rendering 2026-12-20: one line per active plan, "Rootz PRO — 365
  * days"). Active plans only, catalog order; [] when no plan is active —
  * the UI renders its honest empty state, never a fake. */
+/** The plan-catalog ids the account already covers (owner order
+ *  2027-01-01: "THERE SHOULD BE NO UPGRADE BUTTON ENABLED FOR PLANS THAT
+ *  I ALREADY HAVE COVERED"). 'current' = the tier is active; 'covered' =
+ *  the tier is included by an active higher tier ("Everything in LITE is
+ *  included in PRO"). Empty when no plan is active. */
+export type PlanCoverage = Record<string, 'current' | 'covered'>;
+
+export function planCoverageOf(
+  st: Pick<
+    AccountState,
+    'guardianLiteDays' | 'guardianProDays' | 'rootzLiteDays' | 'rootzProDays'
+  >,
+): PlanCoverage {
+  const out: PlanCoverage = {};
+  if (st.rootzProDays > 0) out['rootz-pro'] = 'current';
+  if (st.rootzLiteDays > 0) out['rootz-lite'] = 'current';
+  else if (st.rootzProDays > 0) out['rootz-lite'] = 'covered';
+  if (st.guardianProDays > 0) out['guardian-pro'] = 'current';
+  if (st.guardianLiteDays > 0) out['guardian-lite'] = 'current';
+  else if (st.guardianProDays > 0) out['guardian-lite'] = 'covered';
+  return out;
+}
+
 export function formatPlanDays(
   st: Pick<
     AccountState,
