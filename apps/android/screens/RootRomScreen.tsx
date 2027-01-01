@@ -30,7 +30,7 @@ export function RootRomScreen({ onBack, openTab }: { onBack: () => void; openTab
   const rootz = useRootzInstaller();
   return (
     <View>
-      <BackRow label={t('tab_files')} onBack={onBack} />
+      <BackRow label={t('tab_device')} onBack={onBack} />
       <ScreenTitle title={t('rootrom_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-pBody">
         {t('rootrom_intro')}

@@ -8,8 +8,11 @@
  * The feed reads the site's /discover.json manifest (the Why Root?
  * solutions, guides, kernels and promo films) and pages through it
  * forever (the pager loops). Every card opens its link in the in-app
- * WebBrowserModal (WebBrowser.tsx); the URL bar opens any address there
- * too. Root & ROM lives here as the tab's tool row.
+ * WebBrowserModal (WebBrowser.tsx). AMENDED 2027-01-01 (owner order):
+ * the Web Browser URL-entry panel is REMOVED (the user has no direct
+ * URL entry — only the feed's own links open the in-app browser), and
+ * Root & ROM moved to the DEVICES tab's toolkit (its own custom screen
+ * UI/UX belongs with the device tools).
  *
  * @format
  */
@@ -21,16 +24,14 @@ import {
   Image,
   Share,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Panel, ScreenTitle, ToolRow, useM3 } from '../shared';
+import { Panel, ScreenTitle, useM3 } from '../shared';
 import {
   DISCOVER_FEED_URL,
   DISCOVER_PAGE_SIZE,
   nextFeedPage,
-  normalizeBrowserUrl,
   parseDiscoverFeed,
   type DiscoverFeedItem,
 } from '../discover';
@@ -53,15 +54,13 @@ function kindLabel(kind: DiscoverFeedItem['kind']): string {
   }
 }
 
-export function DiscoverScreen({ onOpenRootRom }: { onOpenRootRom: () => void }) {
+export function DiscoverScreen() {
   const m3 = useM3();
   const [items, setItems] = useState<DiscoverFeedItem[] | null>(null);
   const [error, setError] = useState(false);
   const [rows, setRows] = useState<FeedRow[]>([]);
   const cursorRef = useRef(0);
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
-  const [urlInput, setUrlInput] = useState('');
-  const [urlError, setUrlError] = useState(false);
 
   const load = useCallback(() => {
     setError(false);
@@ -96,57 +95,10 @@ export function DiscoverScreen({ onOpenRootRom }: { onOpenRootRom: () => void })
     });
   };
 
-  const openUrl = () => {
-    const normalized = normalizeBrowserUrl(urlInput);
-    if (!normalized) {
-      setUrlError(true);
-      return;
-    }
-    setUrlError(false);
-    setBrowserUrl(normalized);
-  };
-
   const header = (
     <View>
       <ScreenTitle title={t('discover_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-pBody">{t('discover_intro')}</Text>
-      <Panel title={t('hub_rootrom_name')}>
-        <ToolRow
-          name={t('hub_rootrom_name')}
-          desc={t('hub_rootrom_desc')}
-          onPress={onOpenRootRom}
-        />
-      </Panel>
-      <Panel title={t('discover_browser_title')}>
-        <View className="flex-row items-center gap-2">
-          <TextInput
-            className="flex-1 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodyMedium text-consoleInk"
-            placeholder={t('discover_browser_placeholder')}
-            placeholderTextColor={m3.onSurfaceVariant}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            value={urlInput}
-            onChangeText={(v) => {
-              setUrlInput(v);
-              if (urlError) setUrlError(false);
-            }}
-            onSubmitEditing={openUrl}
-          />
-          <TouchableOpacity
-            className="items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-3.5 py-2.5"
-            onPress={openUrl}
-            accessibilityLabel={t('discover_browser_go')}
-          >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('discover_browser_go')}</Text>
-          </TouchableOpacity>
-        </View>
-        {urlError ? (
-          <Text className="mt-2 text-bodySmall" style={{ color: m3.error }}>
-            {t('discover_browser_invalid')}
-          </Text>
-        ) : null}
-      </Panel>
       <Text className="mb-2 font-display text-titleSmall uppercase tracking-[0.8px] text-consoleInk">
         {t('discover_feed_title')}
       </Text>

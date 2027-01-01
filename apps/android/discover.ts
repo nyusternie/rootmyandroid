@@ -5,8 +5,9 @@
  *
  * Parses the site's /discover.json feed manifest (src/pages/discover.json.ts
  * in apps/web — the Why Root? solutions, guides, kernels and promo films),
- * pages through it (the list loops so the scroll never ends), and
- * normalizes the browser's URL input.
+ * pages through it (the list loops so the scroll never ends), and keeps
+ * the pure URL helper (the feed's own links open in the in-app browser —
+ * the URL-entry panel was removed 2027-01-01 by owner order).
  *
  * PURE by design — NO react-native import (the telemetry.ts doctrine):
  * every branch is fixture-testable in jest.

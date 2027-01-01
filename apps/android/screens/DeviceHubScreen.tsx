@@ -444,12 +444,21 @@ export function DeviceHubScreen({
       {/* THE DEVICE TOOLKIT (owner order 2026-12-31): the device-level
           screens — app-level tools live in the APPS tab. Owner order
           2027-01-01: Privacy Lockdown moved to APPS and Root & ROM moved
-          to DISCOVER, leaving the rooting-related rows here. */}
+          to DISCOVER, leaving the rooting-related rows here. AMENDED
+          2027-01-01 (owner order): Root & ROM moved BACK here — its own
+          custom screen UI/UX belongs with the device tools. */}
       <Panel title={t('hub_panel_toolkit')}>
         <ToolRow
           name={t('hub_scan_name')}
           desc={t('hub_scan_desc')}
           onPress={() => openTab('scan')}
+        />
+        {/* Root & ROM — its own custom screen (root/ROM guides, device
+            health, storage, the Rootz installer). */}
+        <ToolRow
+          name={t('hub_rootrom_name')}
+          desc={t('hub_rootrom_desc')}
+          onPress={() => onOpen('rootrom')}
         />
         {/* The two-device flow entry (owner order 2026-12-29: moved to the
             END of the hub's selection list). */}

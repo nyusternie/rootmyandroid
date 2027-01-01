@@ -1058,7 +1058,7 @@ function App() {
               onVoiceDraftConsumed={() => setVoiceDraft(null)}
             />
           ) : tab === 'explore' && deviceScreen === 'hub' ? (
-            <DiscoverScreen onOpenRootRom={() => setDeviceScreen('rootrom')} />
+            <DiscoverScreen />
           ) : (
           <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
@@ -1160,7 +1160,7 @@ function App() {
           {tab === 'apps' && deviceScreen === 'guardian_setup' && (
             <GuardianSetupScreen onBack={() => setDeviceScreen('hub')} />
           )}
-          {tab === 'explore' && deviceScreen === 'rootrom' && (
+          {tab === 'device' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           </ScrollView>
