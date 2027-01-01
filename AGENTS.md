@@ -1866,6 +1866,45 @@ failed pipelines; standing owner note — stay up to date with F-Droid
 until ALL CORE FEATURES ARE SHIPPED (the tag is the trigger; NO MR from
 us). Record: docs/HANDOFF-2027-01-01-v27.1.3-release-cut.md.
 
+**THE PIXEL 3 (NON-ROOTED) TEST + THE CONCIERGE GURU-LOCK ORDER +
+TERMINAL 402 FIX + THE AGENT HARNESS EVALUATION (2027-01-01, branch
+`concierge-guru-lock` @ `b3aa7c12`, NOT merged):** the Pixel 3
+(blueline, `8CHX1PEQ1`, Android 12 / SDK 31, build
+SP1A.210812.016.C2) carries KernelSU Next (`com.rifsxd.ksunext`; adb
+shell `su -c id` = uid 0, u:r:ksu:s0) with only `com.android.shell`
+allowlisted — the APP has no root grant and the app's scan reads
+Rooted: No / Integrity: Failing (unlocked bootloader). v27.1.3
+installed (sha256 `dbd7ee8a…`); the full walkthrough is in the
+handoff. OWNER ORDER: "Sage and The Elder should be GREY'D OUT, when
+there is NO `GURU` and NO active plan" + "a BOTTOM SHEET message with
+a CTA" + "only when disabled" — implemented: `gurusLockedOf()` in
+concierge.ts (jest-pinned, fail-open on null), PersonaPicker
+`gurusLocked` (grey: outlineVariant border, surfaceContainerHighest,
+opacity 0.55, text-outline), ConciergeScreen props `guruBalance` +
+`hasActivePlan` (App.tsx passes `guruBalance` and
+`planDays === null ? null : planDays.length > 0`), ConfirmSheet
+"GURU ENERGY NEEDED" + SEE PLANS → openPricing(), in BOTH lanes
+(LocalHarnessChat too); i18n ×7. Pixel 3 verified (pixel-sampled:
+border (44,50,45) vs unlocked cyan (0,240,255)). TERMINAL 402:
+`listFailureKey(status)` in terminal.ts — 402 → `term_err_plan_required`
++ the SEE THE PLANS CTA (was the transient "Could not load devices.
+Retry in a moment."); verified live. Gates: jest 23/413, gate-10
+242/0 dead, tsc only usb-host.ts(264,47); build_only `53186487168` +
+`53188499479` green (APK `d54848f3…` on the Pixel 3). AGENT HARNESS
+EVALUATION (owner question — a Pi.dev-like on-device Qwen agent): the
+current harness is chat-only (ChatML /completion, evidence block,
+system prompt forbids claiming actions, ctx 4096, Qwen3-4B); the
+measured agent loop exists only as `apps/rootzd/tools/agent-demo.mjs`
+(JSON action per turn, CommandGuard mirror, temp 0.6 + repeat guard;
+the 2026-11-12 handoff: greedy loops, false negatives → unsupported
+negative = unknown). Proposed phases in the handoff: Phase 1 an
+in-app agent loop (bounded steps, JSON-action protocol, compact
+read-only tool registry over the existing AppsModule/AuditModule
+calls, truncation + rolling summary for the 4096 ctx, Pi-like task
+rows + streaming); Phase 2 guarded actions behind ConfirmSheet
+approvals (CommandGuard classes); Phase 3 BYO-provider + daemon
+parity. Record: docs/HANDOFF-2027-01-01-pixel3-test-guru-lock-harness-eval.md.
+
 **v27.1.2 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in the
 same session): tag `v27.1.2` @ `5f619ba` (moved from `e826c33` after the
 owner's changelog edit — 5 bullets removed ×7), versionCode `20270102` /
