@@ -1016,7 +1016,7 @@ export const es: typeof en = {
   scan_account_auto: 'Cuenta creada automáticamente — guarda este número.',
   pricing_title: 'Planes',
   pricing_pay_title: 'Pago',
-  pricing_intro: 'Planes Prepagados - AÑADE tiempo cuando quieras, SIN renovación automática, SIN tarjeta guardada.',
+  pricing_intro: 'Planes Prepagados - AÑADE tiempo cuando quieras, SIN renovación automática, SIN información de pago guardada.',
   pricing_pay_note: 'Paga con PayPal o con tarjeta de crédito/débito — no hace falta cuenta de PayPal para las tarjetas.',
   pricing_payee_note: 'Los pagos los recibe House of SDOT, LLC',
   pricing_checkout_note: 'El importe y el plazo exactos del plan se fijan en el servidor al crear el pedido — los datos de la tarjeta nunca tocan nuestros servidores.',

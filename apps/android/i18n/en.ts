@@ -1037,7 +1037,7 @@ export const en = {
   scan_account_auto: 'Account created automatically — keep this number safe.',
   pricing_title: 'Plans',
   pricing_pay_title: 'Payment',
-  pricing_intro: 'Prepaid Plans - ADD time whenever you like, NO auto-renewal, NO stored card.',
+  pricing_intro: 'Prepaid Plans - ADD time whenever you like, NO auto-renewal, NO stored billing info.',
   pricing_pay_note: 'Pay with PayPal or a credit/debit card — no PayPal account needed for cards.',
   pricing_payee_note: 'Payments received by House of SDOT, LLC',
   pricing_checkout_note: 'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
