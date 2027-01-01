@@ -813,7 +813,7 @@ export const ru: typeof en = {
   concierge_ask_sage: 'Спросить Sage',
   concierge_ask_elder: 'Спросить The Elder',
   concierge_ask_hazel: 'Спросить Hazel',
-  concierge_guru_free: 'Бесплатная поддержка',
+  concierge_guru_free: 'Гостевые услуги',
   concierge_guru_standard: 'Оплата GURU',
   concierge_guru_premium: 'премиум',
   concierge_pick_sage_a11y: 'Выбрать Sage',
