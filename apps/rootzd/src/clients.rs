@@ -208,6 +208,9 @@ fn now_unix() -> u64 {
 /// set a content intent → MainActivity → Sync Clients). rootzd runs as
 /// root and broadcasts to the app's receiver.
 const APP_BROADCAST_ACTION: &str = "com.rootmyandroid.action.ROOTZD_CLIENT_PENDING";
+/// The receiver component (explicit — implicit action broadcasts are
+/// blocked for manifest receivers on Android 8+).
+const APP_RECEIVER: &str = "com.rootmyandroid/.RootzdNoticeReceiver";
 
 /// True when the Root My Android app is installed (the tappable
 /// notification surface). Cached once — an install mid-ceremony is rare
@@ -226,7 +229,11 @@ fn app_installed() -> bool {
 
 /// Broadcast the pending-client queue to the app (the tappable
 /// notification). An empty queue sends the clear broadcast (the receiver
-/// cancels the posted notifications).
+/// cancels the posted notifications). EXPLICIT component (`-n`): an
+/// implicit action-only broadcast is blocked for manifest receivers on
+/// Android 8+ (measured 2027-01-01 on the Pixel 5 — the action-only
+/// broadcast enqueued but never reached the receiver; the explicit
+/// component delivered).
 fn notify_app() {
     let entries: Vec<(String, String, String, u64)> = {
         let p = pending_clients().lock().unwrap();
@@ -240,7 +247,16 @@ fn notify_app() {
     };
     if entries.is_empty() {
         let _ = Command::new("/system/bin/am")
-            .args(["broadcast", "-a", APP_BROADCAST_ACTION, "--ez", "clear", "true"])
+            .args([
+                "broadcast",
+                "-n",
+                APP_RECEIVER,
+                "-a",
+                APP_BROADCAST_ACTION,
+                "--ez",
+                "clear",
+                "true",
+            ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -251,6 +267,8 @@ fn notify_app() {
         let _ = Command::new("/system/bin/am")
             .args([
                 "broadcast",
+                "-n",
+                APP_RECEIVER,
                 "-a",
                 APP_BROADCAST_ACTION,
                 "--es",
