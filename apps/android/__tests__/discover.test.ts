@@ -1,7 +1,6 @@
 // apps/android/__tests__/discover.test.ts — the DISCOVER screen's pure
 // core: the /discover.json feed parser, the looping pager and the browser
 // URL normalizer.
-import { describe, expect, it } from 'vitest';
 import { hostOf, nextFeedPage, normalizeBrowserUrl, parseDiscoverFeed } from '../discover';
 
 describe('parseDiscoverFeed', () => {

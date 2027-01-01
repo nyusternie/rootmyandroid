@@ -1,6 +1,5 @@
 // apps/android/__tests__/devices.test.ts — the DEVICES screen's pure core:
 // the audit / guardian / relay wire parsers and the merged selectable list.
-import { describe, expect, it } from 'vitest';
 import { mergeSyncedDevices, parseAuditRows, parsePairedRows } from '../devices';
 
 describe('parseAuditRows', () => {
@@ -32,7 +31,7 @@ describe('parseAuditRows', () => {
     expect(a.backupParticipating).toBe(81);
     expect(a.os).toBe('Android 14 (SDK 34)');
     const b = rows.find((r) => r.deviceId === 'dev-b')!;
-    expect(b.name).toBe('Pixel 7');
+    expect(b.deviceName).toBe('Pixel 7');
     expect(b.os).toBeNull();
     expect(b.appsTotal).toBeNull();
   });

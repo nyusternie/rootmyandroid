@@ -189,7 +189,7 @@ export function DiscoverScreen({ onOpenRootRom }: { onOpenRootRom: () => void })
             <Text className="py-3 text-center text-bodySmall text-consoleFaint">
               {t('discover_feed_more')}
             </Text>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item: row }) => {
           const item = row.item;
