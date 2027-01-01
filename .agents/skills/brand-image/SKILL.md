@@ -52,24 +52,36 @@ per 1200x630 card).
    SU fronted the product interim (ended 2026-11-04).
 2. **Guardian Angel — the Guardian Angel monitoring product robot.** Green body, thin
    golden halo, NO cape. Canon prompt: `references/guardian-angel-prompt.txt`.
-3. **Sage / The Elder — AI assistant personas** (default Guru / escalation Guru).
-   Owner-named 2026-11-08, backed by `TEE/glm-5.3-flash` / `TEE/kimi-k3`. Visual canon
-   APPROVED 2026-11-08 (owner ruling, support-chat work): 1:1 bust portraits, green
-   bodies, no cape, no halo, no text. **Sage** = YOUNG MAN: clean youthful face, no
-   beard/glasses, casual dark navy hoodie `#1A1D24` — canonical render
-   `img/brand/sage.webp` (512x512 webp q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)sage-avatar-v1.{jpg,txt}`.
-   **The Elder** = OLD WOMAN: silver-white bun, half-moon reading glasses, sky-blue
-   `#3D9DF2` knitted shawl — canonical render `img/brand/the-elder.webp` (512x512 webp
-   q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)the-elder-avatar-v1.{jpg,txt}`. Both OCR-verified
-   text-free; both MUST stay visually distinct from Colonel Soo (white beard, round
-   glasses, charcoal monk robe) and from each other.
-   **Hazel** = YOUNG-ADULT WOMAN — the free CS agent (owner ruling
-   2026-12-23; avatar approved 2026-12-25): shoulder-length wavy hazel-brown
-   hair `#8B5A2B`, a slim charcoal support headset with a boom mic, an open
-   amber cardigan `#F59E0B` over the green torso; no glasses, no bun, no
-   cape, no halo, no text — canonical render `img/brand/hazel.webp` (512x512
-   webp q88), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)hazel-avatar-v1.{jpg,txt}`;
-   OCR text-free; distinct from Sage, The Elder and Colonel Soo.
+3. **Sage / The Elder / Hazel / Qwen — the AI assistant personas** (default Guru /
+   escalation Guru / free CS agent / local LLM). **OWNER ORDER 2027-01-01 — the
+   Cyberpunk 2077 cyborg makeover (SUPERSEDES the 2026-11-08 green-robot canon for
+   these avatars):** "CYBERPUNK 2077 THEME FOR ALL PERSONAS", "DO NOT MAKE THE
+   PERSONAS LOOK LIKE REAL PEOPLE — THEY SHOULD LOOK LIKE CYBORGS, WITH
+   ETHNICITIES", "I DO NOT WANT PHOTOREALISTIC", fresh text-only concepts. 1:1
+   bust, stylized Cyberpunk 2077 video-game concept-art cyborgs, no cape, no halo,
+   no text. Canonical renders (512x512 webp q88, live 2027-01-01):
+   **Sage** = young East Asian man cyborg (cyan optic lens, temple neural plate,
+   navy hoodie with neon circuit trim) — `img/personas/sage.webp`, source
+   `the media repo (nyusternie/rootmyandroid-media, tools/assets/)sage-avatar-v2.{png,txt}`.
+   **The Elder** = Indian elderly spiritual-guru cyborg (silver-white bun with
+   metal hairpins, half-moon holographic glasses, glowing bindi sensor, saffron
+   circuit-trace shawl, glowing rudraksha beads) — `img/personas/the-elder.webp`,
+   source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)the-elder-avatar-v5.{png,txt}`.
+   **Hazel** = young Black woman cyborg (amber optic lens, chrome cheekbone plate,
+   ear implant with boom mic, amber cardigan with neon circuit trim) —
+   `img/personas/hazel.webp`, source
+   `the media repo (nyusternie/rootmyandroid-media, tools/assets/)hazel-avatar-v2.{png,txt}`.
+   All three OCR-verified text-free; visually distinct from each other and from
+   Colonel Soo. **Qwen** = the OFFICIAL Qwen3 logo, hosted by us under
+   `/img/agency/` (owner order: "just use the OFFICIAL LOGO" + "host the BRANDED
+   MODELS"): `img/agency/qwen.webp` (512x512 avatar tile) +
+   `img/agency/qwen-logo.png` (3944x1555 RGBA, byte-identical to the official
+   source). The pre-makeover `img/brand/{sage,the-elder,hazel}.webp` files remain
+   live until the client switch lands — wiring brief
+   `docs/HANDOFF-2027-01-01-PERSONA-MAKEOVER.md`. (The old 2026-11-08 canon:
+   green bodies, Sage young man in navy hoodie `#1A1D24`, The Elder old woman in
+   sky-blue `#3D9DF2` shawl, Hazel hazel-brown hair `#8B5A2B` + amber cardigan
+   `#F59E0B` — superseded for the avatars by the 2027-01-01 cyborg set.)
    Wardrobe studies published under `/img/brand/`: hooded robe, swaddle blanket,
    baby-in-diaper (`guardian-{robe,blanket,baby}.webp`); the toga was owner-REJECTED
    (deleted 2026-11-04).
@@ -119,7 +131,8 @@ per 1200x630 card).
 | `apps/android/.../metadata/com.rootmyandroid/icon.png` + the Play listing icon | 512x512 | PNG | the same generator — the silhouette max radius = 0.80 (the Play's circular masks) |
 | `apps/ios/.../AppIcon.appiconset/*.png` | 20–1024 | PNG | `apps/web/tools/gen-brand-icons.py` — the silhouette max radius = 0.80 (the iOS squircle) |
 | `media.rootmyandroid.com/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
-| `media.rootmyandroid.com/img/brand/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | square persona prompt → resize |
+| `media.rootmyandroid.com/img/personas/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | 2027-01-01 Cyberpunk 2077 cyborg makeover; sources `tools/assets/{sage-avatar-v2,the-elder-avatar-v5,hazel-avatar-v2}.{png,txt}` (media repo); generator `tools/assets/gen-persona.sh` |
+| `media.rootmyandroid.com/img/agency/qwen.webp` + `qwen-logo.png` | 512x512 webp q88 / 3944x1555 PNG | the official Qwen3 logo (hosted byte-identical; avatar tile = logo on `#0E0F13`) |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |
 | `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Soo card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
 | `media.rootmyandroid.com/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |

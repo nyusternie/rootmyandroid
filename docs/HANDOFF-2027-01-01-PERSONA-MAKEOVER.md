@@ -79,14 +79,13 @@ code.
    reads `GURU_AVATARS`; `apps/android/screens/LocalHarnessChat.tsx:39,340`
    passes `active="qwen"` to `PersonaPicker`.
 
-### Docs/canon (monorepo)
+### Docs/canon (monorepo) — DONE in this docs commit
 8. `AGENTS.md:421-422` — "Persona avatars: media
    /img/brand/{sage,the-elder,hazel}.webp" → the new `/img/personas/` URLs
-   (add Qwen).
-9. `.agents/skills/brand-image/SKILL.md:55-73` (persona canon) and line 122
-   (asset-table `512x512 webp q88` row) — the old green-robot canon is
-   superseded for the persona avatars by the Cyberpunk 2077 cyborg set;
-   update both.
+   + Qwen under `/img/agency/` (updated).
+9. `.agents/skills/brand-image/SKILL.md:55-73` (persona canon) and the asset
+   table row (was line 122) — the old green-robot canon is superseded for the
+   persona avatars by the Cyberpunk 2077 cyborg set (updated).
 
 ### The branded Qwen logo
 - Use the hosted copy:
@@ -122,3 +121,6 @@ Expected md5s: the table in §2.
   v3 (cyberpunk human overlay), v4 (cyborg seeded from v3); v5 is the accepted
   fresh-concept one.
 - Manifest: count 209 / bytes 77,055,275.
+- Media docs updated: `AGENTS.md` §17 (the persona makeover record),
+  `docs/EMBED.md` (persona avatar paragraph), `README.md` (deploy-verify
+  example URL → `/img/personas/sage.webp`).
