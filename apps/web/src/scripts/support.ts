@@ -2017,13 +2017,15 @@ async function askAgent(agent: 'sage' | 'elder' | 'hazel') {
     if (!conv) {
       const body = agentInput.value.trim()
       try {
-        // Always anonymous realtime — identical to the human-tab create.
+        // Realtime — identical to the human-tab create; the stored account
+        // rides so the pending-order row + checkout choice can render
+        // (owner order 2027-01-01: the in-chat PayPal button).
         const data = await unwrap(
           createSupportConversation({
             mode: 'realtime',
             body,
             email: undefined,
-            accountNumber: undefined,
+            accountNumber: storedAccountNumber(),
             // The agent lane opts out of the free Hazel auto-respond
             // (owner ruling 2026-12-23) — the picker's own turn answers.
             agentLane: true,
@@ -2124,15 +2126,16 @@ async function sendAgentUnpicked() {
   try {
     if (!session) {
       try {
-        // Always anonymous realtime — identical to the picked-lane create;
-        // agentLane keeps the free Hazel auto-responder off this lane
-        // (owner ruling 2026-12-23) so the GURU nudge owns the silence.
+        // Realtime — identical to the picked-lane create; the stored
+        // account rides (owner order 2027-01-01); agentLane keeps the
+        // free Hazel auto-responder off this lane (owner ruling
+        // 2026-12-23) so the GURU nudge owns the silence.
         const data = await unwrap(
           createSupportConversation({
             mode: 'realtime',
             body,
             email: undefined,
-            accountNumber: undefined,
+            accountNumber: storedAccountNumber(),
             agentLane: true,
           }),
         )
@@ -2416,7 +2419,9 @@ async function send(opts?: { consentGiven?: boolean }) {
   try {
     let createdNew = false
     if (!session) {
-      // First message creates the conversation — always anonymous realtime.
+      // First message creates the conversation — realtime; the stored
+      // account rides (owner order 2027-01-01: the pending-order row +
+      // checkout choice need the account on the conversation).
       // agentLane: undefined (explicit) — the composer lane; the field
       // stays OFF the wire (JSON drops undefined) so the server's free
       // Hazel auto-respond fires (owner ruling 2026-12-23).
@@ -2425,7 +2430,7 @@ async function send(opts?: { consentGiven?: boolean }) {
           mode: 'realtime',
           body,
           email: undefined,
-          accountNumber: undefined,
+          accountNumber: storedAccountNumber(),
           agentLane: undefined,
         }),
       )

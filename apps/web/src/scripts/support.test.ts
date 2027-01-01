@@ -435,7 +435,9 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     typeInto(q('textarea.support-agent-input'), 'Unlock my bootloader?')
     expect((q('button.support-agent-send') as HTMLButtonElement).disabled).toBe(false)
     click('button.support-agent-send')
-    // Wire: the create carried the typed question as its first message.
+    // Wire: the create carried the typed question as its first message
+    // and the stored account (owner order 2027-01-01: the pending-order
+    // row + checkout choice need the account on the conversation).
     await vi.waitFor(() => {
       const create = callsOf(fetchMock).find(([u]) => String(u) === `${BASE}/support/conversations`)
       expect(create).toBeDefined()
@@ -443,7 +445,7 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
         mode: 'realtime',
         body: 'Unlock my bootloader?',
         email: undefined,
-        account_number: undefined,
+        account_number: ACCOUNT,
         agent_lane: true, // the Gurus' picker lane opts out of auto-Hazel
       })
     }, { timeout: 20000 })
