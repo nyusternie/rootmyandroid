@@ -78,6 +78,7 @@ export function LocalHarnessChat({
   signedIn,
   guruSupported,
   automated,
+  rootzPro,
   onBeacon,
 }: {
   onExit: () => void;
