@@ -849,7 +849,7 @@ export const de: typeof en = {
   concierge_ask_hazel: 'Hazel fragen',
   concierge_guru_free: 'Kostenloser Support',
   concierge_guru_standard: 'Mit GURU abgerechnet',
-  concierge_guru_premium: 'Mit GURU abgerechnet',
+  concierge_guru_premium: 'Premium',
   concierge_pick_sage_a11y: 'Sage wählen',
   concierge_pick_elder_a11y: 'The Elder wählen',
   concierge_pick_hazel_a11y: 'Hazel wählen',
