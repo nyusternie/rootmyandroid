@@ -68,7 +68,7 @@ function pitBlob(
   return buf;
 }
 
-function fakeLink(responses: Uint8Array[]) {
+function fakeLink(responses: (Uint8Array | null)[]) {
   const sent: Uint8Array[] = [];
   const link: MasterKeyLink = {
     sendRaw: async (b) => {
@@ -205,6 +205,7 @@ describe('master-key protocol', () => {
     const { link, sent } = fakeLink([
       bytes(u32le(OP_PIT), u32le(pit.length)), // Dump → size
       pit, // the slice read (one chunk)
+      null, // the optional trailing empty packet read (times out)
       bytes(u32le(OP_PIT), u32le(0)), // End ack
     ]);
     const session: MasterKeySession = { protoVer: 1, lz4: false, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 };
@@ -227,14 +228,15 @@ describe('master-key protocol', () => {
     // total-bytes ack, flash init ack, slice announce ack, chunk acks (2),
     // commit ack (slice 2)
     const replies = [
-      bytes(u32le(OP_SESSION), u32le(0)), // TotalBytes
-      bytes(u32le(OP_XFER), u32le(0)), // Transmit Flash
-      bytes(u32le(OP_XFER), u32le(0)), // Transmit Slice
-      bytes(u32le(0), u32le(0)), // chunk 0 ACK
-      bytes(u32le(OP_XFER), u32le(0)), // Transmit Flash (slice 2)
-      bytes(u32le(OP_XFER), u32le(0)), // Transmit Slice (slice 2)
-      bytes(u32le(0), u32le(0)), // chunk 0 ACK
-      bytes(u32le(OP_XFER), u32le(0)), // commit
+      bytes(u32le(OP_SESSION), u32le(0)), // TotalBytes ack
+      bytes(u32le(OP_XFER), u32le(0)), // slice 1: Transmit Flash ack
+      bytes(u32le(OP_XFER), u32le(0)), // slice 1: Transmit Slice ack
+      bytes(u32le(0), u32le(0)), // slice 1: chunk 0 ACK
+      bytes(u32le(OP_XFER), u32le(0)), // slice 1: commit ack
+      bytes(u32le(OP_XFER), u32le(0)), // slice 2: Transmit Flash ack
+      bytes(u32le(OP_XFER), u32le(0)), // slice 2: Transmit Slice ack
+      bytes(u32le(0), u32le(0)), // slice 2: chunk 0 ACK
+      bytes(u32le(OP_XFER), u32le(0)), // slice 2: commit ack
     ];
     const { link, sent } = fakeLink(replies);
     const reads: Array<[number, number]> = [];
