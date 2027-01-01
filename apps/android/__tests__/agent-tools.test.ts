@@ -53,6 +53,7 @@ describe('AGENT_TOOL_SPECS', () => {
       'fs_list',
       'fs_read',
       'privacy_status',
+      'web_fetch',
     ]);
     expect(AGENT_TOOL_SPECS.every((s) => s.description.length > 0)).toBe(true);
   });
@@ -178,5 +179,34 @@ describe('runAgentTool', () => {
   it('a thrown module error becomes an error string', async () => {
     apps.rootzdCorpses.mockRejectedValue(new Error('rootzd unavailable'));
     expect(await runAgentTool('corpses', {})).toBe('error: rootzd unavailable');
+  });
+
+  it('web_fetch fetches a public URL and returns its text', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => '<html><body><p>Hello world</p></body></html>',
+    })) as unknown as typeof fetch;
+    try {
+      const out = await runAgentTool('web_fetch', { url: 'https://example.com/' });
+      expect(out).toBe('https://example.com/ → Hello world');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('web_fetch refuses loopback/private URLs without fetching', async () => {
+    const origFetch = globalThis.fetch;
+    const spy = jest.fn();
+    globalThis.fetch = spy as unknown as typeof fetch;
+    try {
+      expect(await runAgentTool('web_fetch', { url: 'http://127.0.0.1:8399/completion' })).toContain(
+        'error: url must be a public http(s) URL',
+      );
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });

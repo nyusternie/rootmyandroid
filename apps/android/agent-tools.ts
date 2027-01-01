@@ -16,6 +16,7 @@
 
 import { AppsModule, AuditModule, PrivacyModule } from './shared';
 import type { AgentToolSpec } from './agent';
+import { formatFetchResult, isFetchableUrl, WEB_FETCH_TIMEOUT_MS } from './webfetch';
 
 export interface AgentTool extends AgentToolSpec {
   run: (args: Record<string, unknown>) => Promise<string>;
@@ -183,6 +184,29 @@ export const AGENT_TOOLS: AgentTool[] = [
     run: async () => {
       const privacy = requireModule(PrivacyModule, 'PrivacyModule');
       return String(await privacy.status());
+    },
+  },
+  {
+    name: 'web_fetch',
+    args: 'url',
+    description: 'fetch a public web page (read-only GET) and return its text',
+    run: async (args) => {
+      const url = String(args.url ?? '').trim();
+      if (!isFetchableUrl(url)) throw new Error('url must be a public http(s) URL');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), WEB_FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: { accept: 'text/html,text/plain,application/json;q=0.9,*/*;q=0.5' },
+        });
+        if (!res.ok) throw new Error(`http ${res.status}`);
+        const body = await res.text();
+        return formatFetchResult(url, body);
+      } finally {
+        clearTimeout(timer);
+      }
     },
   },
 ];
