@@ -6,6 +6,8 @@
          chars and ellipsizes to "Root My …" on Pixel launchers. Owner
          pick (2026-11-13): "Root MyA" — the fused second word is the
          stylization the owner likes; 8 chars fits without ellipsis.
+         Owner order 2026-12-31: the official display name is "Root HQ"
+         (mobile app only — the web brand stays "Root My Android").
          One string to swap if it changes. -->
-    <string name="app_name_short">Root MyA</string>
+    <string name="app_name_short">Root HQ</string>
 </resources>

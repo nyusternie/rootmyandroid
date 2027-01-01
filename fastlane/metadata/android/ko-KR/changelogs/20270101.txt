@@ -1,0 +1,15 @@
+추가됨:
+- AI Harness 화면: 상태 + 시작
+- Local AI Harness: Qwen 채팅
+- Qwen 페르소나 줄 합류
+- 새 Apps 허브: 앱·방화벽·추적기
+- Device 탭 기기 세부정보
+- 다른 기기 스캔: USB 스캔
+- Rewards: 배지·별·추천
+- 배지 시트: 컬러 아트 + 목표
+
+개선됨:
+- 아이콘 전용 5탭 바, Concierge
+- FILES 탭 → Explore
+- Scan 제목·아이콘 갱신
+- 런처 이름 Root HQ

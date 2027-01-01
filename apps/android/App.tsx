@@ -102,9 +102,12 @@ function UpdateSheet({
  * API at rootmyandroid.com/v1. Backups are encrypted client-side with a
  * user-held key before upload; the API only ever sees ciphertext.
  *
- * HUB SHELL (owner order 2026-11-29): the fixed 4-tab layout — Scan ·
+ * HUB SHELL (owner order 2026-11-29): the fixed tab layout — Scan ·
  * Device · Files · Account. New features land as tiles of the Device hub
- * (screens/DeviceHubScreen.tsx), never as new tabs. The Account modal
+ * (screens/DeviceHubScreen.tsx), never as new tabs. AMENDED 2026-12-31
+ * (owner order): 5 tabs — Scan · Device · Apps · Explore (renamed from
+ * Files) · Concierge; the app-level tools moved to the APPS tab
+ * (screens/AppsHubScreen.tsx). The Account modal
  * behind the top-right header button reuses the AccountPanels from the
  * Account tab. The header carries the Guru⚡ balance chip (mock value
  * until billing is wired to the API — owner ruling 2026-11-13: billing is
@@ -197,6 +200,7 @@ import {
 import { ScanScreen } from './screens/ScanScreen';
 import { PricingScreen, PaymentSheet } from './screens/PricingScreen';
 import { DeviceHubScreen } from './screens/DeviceHubScreen';
+import { AppsHubScreen } from './screens/AppsHubScreen';
 import { AppManagerScreen } from './screens/AppManagerScreen';
 import { ComponentsScreen } from './screens/ComponentsScreen';
 import { FirewallScreen } from './screens/FirewallScreen';
@@ -206,11 +210,13 @@ import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
 import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
+import HarnessScreen from './screens/HarnessScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { GuruStatementScreen } from './screens/GuruStatementScreen';
+import { RewardsScreen } from './screens/RewardsScreen';
 // The screen background (owner order 2026-12-27, final: NO body gradient —
 // a FLAT deep base + the subtle cypherpunk pattern tile (ghost hex-dump
 // rows, ~10% ink, the web's ghost-dump precedent) REPEATed behind every
@@ -285,6 +291,13 @@ function App() {
   // 'Set up' state (no account) keeps the Account modal — creation lives
   // there. The profile icon keeps the Account modal in every state.
   const [statementOpen, setStatementOpen] = useState(false);
+  // The Rewards screen (owner orders 2026-12-31, web+app handoff
+  // docs/HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md): the
+  // 14-badge grid (badges, stars, the Follow gate) — the full-screen
+  // modal (the Account / GURU History / Theme Selector pattern),
+  // opened from the Account modal. Renders only with a signed-in
+  // account.
+  const [rewardsOpen, setRewardsOpen] = useState(false);
   // QR scanner (owner request 2026-11-13 — "wire-up qr scanning; we will
   // use this to SYNC WITH WEB (ALT CLIENTS)"): camera permission first,
   // then a full-screen modal hosting the native QrScanView. Decoded
@@ -431,7 +444,7 @@ function App() {
   useEffect(() => {
     // Screen-view telemetry on every tab / device sub-screen transition.
     if (tab !== 'scan') sink.record('screen_view', tab);
-    if (tab === 'device' && deviceScreen !== 'hub') sink.record('tool_launch', deviceScreen);
+    if ((tab === 'device' || tab === 'apps') && deviceScreen !== 'hub') sink.record('tool_launch', deviceScreen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, deviceScreen]);
 
@@ -920,20 +933,8 @@ function App() {
               accountNumber={accountNumber}
             />
           )}
-          {tab === 'device' && deviceScreen === 'apps' && (
-            <AppManagerScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'components' && (
-            <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
-          )}
           {tab === 'device' && deviceScreen === 'privacy' && (
             <PrivacyLockdownScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'firewall' && (
-            <FirewallScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'trackers' && (
-            <TrackersScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
@@ -941,16 +942,34 @@ function App() {
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />
           )}
-          {tab === 'device' && deviceScreen === 'cleanup' && (
-            <CleanupScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'corpses' && (
-            <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
-          )}
           {tab === 'device' && deviceScreen === 'rootrom' && (
             <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
-          {tab === 'files' && <FilesScreen />}
+          {tab === 'apps' && deviceScreen === 'hub' && (
+            <AppsHubScreen onOpen={(s) => setDeviceScreen(s)} />
+          )}
+          {tab === 'apps' && deviceScreen === 'apps' && (
+            <AppManagerScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'components' && (
+            <ComponentsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'firewall' && (
+            <FirewallScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'trackers' && (
+            <TrackersScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'harness' && (
+            <HarnessScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'cleanup' && (
+            <CleanupScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'corpses' && (
+            <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'explore' && <FilesScreen />}
           </ScrollView>
           )}
         </View>
@@ -966,12 +985,13 @@ function App() {
             pattern field, which flows beneath it and through the bottom
             inset. */}
         <View
-          className="flex-row mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
+          className="flex-row items-end mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
-          <TabButton label={t('tab_device')} icon="apps" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
-          <TabButton label={t('tab_files')} icon="files" active={tab === 'files'} onPress={() => setTab('files')} />
-          <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} />
+          <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
+          <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} featured />
+          <TabButton label={t('tab_files')} icon="files" active={tab === 'explore'} onPress={() => setTab('explore')} />
+          <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
         </View>
 
         <Modal
@@ -1021,6 +1041,17 @@ function App() {
                   profile modal absorbs the tab's panels — Invite,
                   Backups, Devices — in the tab's order. */}
               <InvitePanel accountNumber={accountNumber} />
+              {/* Owner orders 2026-12-31: the Rewards screen — the
+                  badge & stars grid (the web /rewards twin) — reached
+                  from the Profile/Account screen; the full-screen
+                  modal, the GURU History / Theme Selector pattern. */}
+              <Panel title={t('badges_panel_title')}>
+                <ToolRow
+                  name={t('badges_row_label')}
+                  desc={t('badges_row_desc')}
+                  onPress={() => setRewardsOpen(true)}
+                />
+              </Panel>
               <BackupsPanels accountNumber={accountNumber} />
               <DevicesPanels
                 devices={pairedDevices}
@@ -1174,6 +1205,23 @@ function App() {
           <GuruStatementScreen
             accountNumber={accountNumber}
             onClose={() => setStatementOpen(false)}
+          />
+        </Modal>
+
+        {/* The Rewards screen (owner orders 2026-12-31): the badge &
+            stars grid — the full-screen modal (the Account / GURU
+            History pattern), opened from the Account modal. Renders
+            only with a signed-in account. */}
+        <Modal
+          visible={rewardsOpen && !!accountNumber}
+          animationType="slide"
+          onRequestClose={() => setRewardsOpen(false)}
+        >
+          <RewardsScreen
+            accountNumber={accountNumber}
+            referralCode={referralCode}
+            onClose={() => setRewardsOpen(false)}
+            onBeacon={recordBeacon}
           />
         </Modal>
 

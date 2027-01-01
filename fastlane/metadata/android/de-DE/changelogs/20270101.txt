@@ -1,0 +1,15 @@
+Hinzugefügt:
+- AI-Harness-Screen: Modellstatus + Start
+- Local AI Harness in Concierge: Chat mit Qwen
+- Qwen reiht sich in die Persona-Zeile ein
+- Neuer Apps-Hub: Apps, Firewall, Tracker
+- Gerätedetails-Hero im Device-Tab
+- Scan Another Device: USB-Scan lesen
+- Rewards-Screen: Badges, Sterne, Empfehlungen
+- Badge-Sheet: Vollfarb-Art + Ziele
+
+Verbessert:
+- Icon-only 5-Tab-Navbar, Concierge vorn
+- FILES-Tab heißt jetzt Explore
+- Scan-Titel und -Icon erneuert
+- Launcher-Name ist jetzt Root HQ

@@ -1287,6 +1287,58 @@ export function parseReferralFields(
   return { code, earned };
 }
 
+/** The per-friend referral history wire (GET /v1/referrals/{n} — the web
+ * /rewards page's own route, api handoff 2026-12-22): masked referee rows
+ * ONLY (the account number is the credential — the API never sends a
+ * full number), the r.79 milestone slate per friend. The web's exact
+ * null semantics: at=null → NOT reached; at set + credited null →
+ * REACHED but uncredited ("credit pending"); credited set → the amount.
+ * Non-conforming shapes → null (the screen shows the honest pending
+ * line, never invented rows); malformed rows are skipped. Pure —
+ * jest-pinned. */
+export interface ReferralMilestone {
+  key: string;
+  at: string | null;
+  creditedMicro: string | null;
+}
+
+export interface ReferralHistoryRow {
+  maskedAccount: string;
+  boundAt: string;
+  milestones: ReferralMilestone[];
+}
+
+export function parseReferralHistory(body: unknown): ReferralHistoryRow[] | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  if (!Array.isArray(b.referrals)) return null;
+  const out: ReferralHistoryRow[] = [];
+  for (const raw of b.referrals) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const r = raw as Record<string, unknown>;
+    const maskedAccount = typeof r.masked_account === 'string' ? r.masked_account : '—';
+    const boundAt = typeof r.bound_at === 'string' ? r.bound_at.slice(0, 10) : '—';
+    const milestones: ReferralMilestone[] = [];
+    if (Array.isArray(r.milestones)) {
+      for (const m of r.milestones) {
+        if (typeof m !== 'object' || m === null) continue;
+        const mm = m as Record<string, unknown>;
+        const key = typeof mm.key === 'string' ? mm.key : '';
+        if (key === '') continue;
+        const at = typeof mm.at === 'string' && mm.at !== '' ? mm.at.slice(0, 10) : null;
+        const creditedMicro =
+          typeof mm.credited_micro_guru === 'string' && mm.credited_micro_guru !== ''
+            ? mm.credited_micro_guru
+            : null;
+        milestones.push({ key, at, creditedMicro });
+      }
+    }
+    out.push({ maskedAccount, boundAt, milestones });
+  }
+  return out;
+}
+
 /** ShareSheet share text (owner order 2026-12-20: wire the referral
  * codes into the sharing bottom sheet). With a validated code the single
  * URL becomes the sharer's /r/<code> deep link — every organic share

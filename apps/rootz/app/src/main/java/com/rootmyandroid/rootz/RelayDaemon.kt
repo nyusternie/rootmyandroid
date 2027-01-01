@@ -593,6 +593,13 @@ internal class RelayDaemon(
                     .put("cache_prompt", true)
                     .put("stop", JSONArray().put("<|im_end|>").put("\nuser:").put("\nassistant:"))
                 onReceipt("model chat: ${messages.length()} messages, ${prompt.length} chars")
+                // On-demand llama-server start over the app's wireless-ADB
+                // lane (rootzd parity: harness.rs ensure_llama_running — the
+                // model is NOT loaded at boot). The unrooted phone has no
+                // rootzd; the shell-tier wireless ADB connection spawns the
+                // server as uid 2000, the same user the manual adb command
+                // runs as.
+                if (!ensureLlamaRunning(sidKey)) return@execute
                 val raw = try {
                     httpPostJson("http://127.0.0.1:8399/completion", body.toString())
                 } catch (e: Exception) {
@@ -623,6 +630,92 @@ internal class RelayDaemon(
             }
         } catch (_: RejectedExecutionException) {
             // Session reaped between enqueue and execute — drop the work.
+        }
+    }
+
+    /**
+     * On-demand llama-server start (rootzd parity: harness.rs
+     * ensure_llama_running — the model is NOT loaded at boot; the first
+     * model request starts it, it stays resident). The unrooted phone has
+     * no rootzd: the app's shell-tier wireless-ADB connection spawns the
+     * server as uid 2000 (the same user the manual adb command runs as).
+     * Returns true when the server answers /health; on failure the session
+     * already got the honest stderr + exit frame and is marked closing.
+     */
+    private fun ensureLlamaRunning(sidKey: String): Boolean {
+        if (llamaHealthy()) return true
+        val endpoint = adbWifi.connectEndpoint
+        if (endpoint == null) {
+            enqueueInner(
+                sidKey,
+                E2eSession.encodeInnerStderr(
+                    "llama-server is not running and wireless adb is not ready on the device — open Rootz and follow the wireless adb line, then retry\n"
+                        .toByteArray(Charsets.UTF_8),
+                ),
+            )
+            enqueueInner(sidKey, E2eSession.encodeInnerExit(1))
+            sessions[sidKey]?.closing = true
+            return false
+        }
+        enqueueInner(
+            sidKey,
+            E2eSession.encodeInnerStderr(
+                "llama-server: starting on demand via wireless adb (cold model load — up to $LLAMA_START_TIMEOUT_S s)\n"
+                    .toByteArray(Charsets.UTF_8),
+            ),
+        )
+        onReceipt("llama-server: starting on demand (wireless adb)")
+        try {
+            AdbConnection(endpoint.first, endpoint.second, AdbKeyStore.get(context)).runShell(
+                "nohup taskset ff $LLAMA_BIN -m $LLAMA_MODEL -t 8 -c 4096 --host 127.0.0.1 --port 8399 >$LLAMA_LOG 2>&1 </dev/null &",
+            )
+        } catch (e: Exception) {
+            enqueueInner(
+                sidKey,
+                E2eSession.encodeInnerStderr(
+                    "llama-server spawn failed: ${e.message ?: e.javaClass.simpleName}\n".toByteArray(Charsets.UTF_8),
+                ),
+            )
+            enqueueInner(sidKey, E2eSession.encodeInnerExit(1))
+            sessions[sidKey]?.closing = true
+            return false
+        }
+        val deadline = System.currentTimeMillis() + LLAMA_START_TIMEOUT_S * 1000L
+        while (System.currentTimeMillis() < deadline) {
+            if (llamaHealthy()) return true
+            try {
+                Thread.sleep(1000)
+            } catch (_: InterruptedException) {
+                break
+            }
+        }
+        enqueueInner(
+            sidKey,
+            E2eSession.encodeInnerStderr(
+                "llama-server did not become healthy within $LLAMA_START_TIMEOUT_S s (see $LLAMA_LOG)\n"
+                    .toByteArray(Charsets.UTF_8),
+            ),
+        )
+        enqueueInner(sidKey, E2eSession.encodeInnerExit(1))
+        sessions[sidKey]?.closing = true
+        return false
+    }
+
+    /** GET /health — true when the on-device llama-server answers 200. */
+    private fun llamaHealthy(): Boolean {
+        return try {
+            val conn = (URL("http://127.0.0.1:8399/health").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 2_000
+                readTimeout = 2_000
+                requestMethod = "GET"
+            }
+            try {
+                conn.responseCode == 200
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -1087,6 +1180,12 @@ internal class RelayDaemon(
         private const val API_BASE = "https://rootmyandroid.com/v1"
         private const val RELAY_HOST = "relay.rootmyandroid.com"
         private const val HARNESS_MODEL_PREFIX = "__harness_model__"
+
+        /** rootzd harness.rs parity: the on-device llama-server layout. */
+        const val LLAMA_BIN = "/data/local/tmp/llama/llama-server"
+        const val LLAMA_MODEL = "/data/local/tmp/llama/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+        const val LLAMA_LOG = "/data/local/tmp/llama/llama-server-rootz.log"
+        private const val LLAMA_START_TIMEOUT_S = 180
         private const val DROPPED_MESSAGE =
             "relay: this device was dropped by a newer pairing (5-device limit) — tap Start relay to re-pair"
 

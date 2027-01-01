@@ -30,6 +30,7 @@ import {
   PrimaryButton,
   Row,
   ScreenTitle,
+  ToolRow,
   formatAccount,
   openSite,
   useM3,
@@ -40,6 +41,7 @@ import {
 import { ScanModule } from '../shared';
 import scanSweep from '../assets/scan-sweep.json';
 import { parseCreatedAccount } from '../funnel';
+import { ScanDeviceScreen } from './ScanDeviceScreen';
 
 export function ScanScreen({
   accountNumber,
@@ -93,6 +95,9 @@ export function ScanScreen({
   // panel auto-mints; no Create button).
   const [autoCreating, setAutoCreating] = useState(false);
   const [autoCreated, setAutoCreated] = useState(false);
+  // "Scan Another Device" (owner order 2026-12-31): the USB-host scan of
+  // a second phone — the Scan tab's second-device flow.
+  const [scanOther, setScanOther] = useState(false);
 
   // The report block was seen with a completed report (admin handoff
   // 2026-12-30 §3): report_plan_view keyed on the lead plan id
@@ -291,6 +296,12 @@ export function ScanScreen({
         })
         .sort()
     : [];
+
+  // "Scan Another Device" (owner order 2026-12-31): the USB-host scan of
+  // a second phone — its own screen with the back row to this tab.
+  if (scanOther) {
+    return <ScanDeviceScreen onBack={() => setScanOther(false)} />;
+  }
 
   return (
     <View>
@@ -536,6 +547,15 @@ export function ScanScreen({
             ) : null}
           </View>
         ) : null}
+      </Panel>
+      {/* "Scan Another Device" (owner order 2026-12-31): connect a second
+          phone over USB-C and read its device facts — read-only. */}
+      <Panel title={t('scan_other_panel')}>
+        <ToolRow
+          name={t('scan_other_name')}
+          desc={t('scan_other_desc')}
+          onPress={() => setScanOther(true)}
+        />
       </Panel>
     </View>
   );

@@ -29,6 +29,7 @@ module.exports = {
     './shared.tsx',
     './icons.tsx',
     './qr-scan-view.tsx',
+    './badges.ts',
     './screens/**/*.{ts,tsx}',
     './src/**/*.{js,jsx,ts,tsx}',
   ],

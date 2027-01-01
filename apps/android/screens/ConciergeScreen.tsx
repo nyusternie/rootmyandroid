@@ -98,21 +98,14 @@ import {
 import { t } from '../i18n';
 import { AuditModule, useM3 } from '../shared';
 import { SendIcon } from '../icons';
+import { LocalHarnessChat } from './LocalHarnessChat';
+import { GURU_AVATARS, PersonaPicker, type Persona } from './PersonaPicker';
 
 // App-private prefs (the same AuditModule store the account number uses).
 // The stored value is the per-conversation bearer — NEVER the account
 // credential (the web's rma-support / rma-support-threads pair).
 const PREF_CONCIERGE_SESSION = 'concierge_session';
 const PREF_CONCIERGE_THREADS = 'concierge_threads';
-
-// The persona avatars (the media repo's brand set — GURU_AVATARS in
-// support.ts; the monogram tile is the on-error fallback, exactly like the
-// web's <img onerror> removal).
-const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { uri: string; mono: string }> = {
-  sage: { uri: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
-  elder: { uri: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
-  hazel: { uri: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
-};
 
 const SITE_BASE = 'https://rootmyandroid.com';
 const RATE_NOTE_MS = 15000; // the calm rate note self-dismisses (web send())
@@ -470,6 +463,7 @@ export function ConciergeScreen({
 
   // composer + picker
   const [input, setInput] = useState('');
+  const [localMode, setLocalMode] = useState(false); // the Local AI Harness lane (owner order 2026-12-31)
   const [agentPicked, setAgentPicked] = useState<Pick | null>(null); // sticky across switches/new chats (web fix 2026-12-23)
   const [hintVisible, setHintVisible] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
@@ -1336,6 +1330,27 @@ export function ConciergeScreen({
     return `p${index}`;
   };
 
+  // The Local AI Harness lane (owner order 2026-12-31): the on-device
+  // model chat (Qwen) — a full chat surface inside the Concierge tab;
+  // the persona row renders in both lanes so switching is one tap.
+  if (localMode) {
+    return (
+      <LocalHarnessChat
+        onExit={() => setLocalMode(false)}
+        onPickPersona={(p: Persona) => {
+          if (p === 'qwen') return;
+          setLocalMode(false);
+          selectAgent(p);
+          onBeacon('concierge_persona_switch', p);
+        }}
+        signedIn={signedIn}
+        guruSupported={guruSupported}
+        automated={automated}
+        onBeacon={onBeacon}
+      />
+    );
+  }
+
   return (
     <View className="flex-1 pb-3">
       {/* the chat header: the surface name + the status line (web
@@ -1536,58 +1551,32 @@ export function ConciergeScreen({
         </View>
       ) : null}
 
-      {/* the picker (web agentCard): signed-in → the persona cards
-          (AUTOMATED collapses The Elder — r.85); unsigned → the honest
-          sign-in card on the app's own account surface (web §2.3's
-          /account path maps to the account modal in-app). */}
-      {signedIn && guruSupported ? (
-        <View className="mb-2">
-          <View className="flex-row gap-2">
-            {(['sage', 'elder', 'hazel'] as const)
-              .filter(g => g !== 'elder' || !automated)
-              .map(g => (
-                <TouchableOpacity
-                  key={g}
-                  className="flex-1 items-center rounded-m3xs border px-2 py-3"
-                  style={{
-                    borderColor: agentPicked === g ? m3.warn : m3.outlineVariant,
-                    backgroundColor: agentPicked === g ? m3.surfaceContainerHigh : m3.surfaceContainerLow,
-                  }}
-                  disabled={agentBusy || !!pendingGuru}
-                  onPress={() => selectAgent(g)}
-                  accessibilityLabel={
-                    g === 'sage'
-                      ? t('concierge_pick_sage_a11y')
-                      : g === 'elder'
-                        ? t('concierge_pick_elder_a11y')
-                        : t('concierge_pick_hazel_a11y')
-                  }
-                >
-                  <GuruAvatar
-                    author={g}
-                    size={40}
-                    failed={!!avatarFailed[g]}
-                    onFail={() => setAvatarFailed(prev => ({ ...prev, [g]: true }))}
-                    m3={m3}
-                  />
-                  <Text className="mt-1 text-labelLarge font-medium text-consoleInk">{guruNameOf(g)}</Text>
-                  <Text className="text-labelSmall text-consoleDim">
-                    {g === 'hazel'
-                      ? t('concierge_guru_free')
-                      : g === 'sage'
-                        ? t('concierge_guru_standard')
-                        : t('concierge_guru_premium')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-          </View>
-          {balanceZero && !automated ? (
-            <Text className="mt-2 text-bodySmall text-pDim">{t('concierge_zero_note')}</Text>
-          ) : null}
-          {automated ? (
-            <Text className="mt-2 text-bodySmall text-pDim">{t('concierge_automated_note')}</Text>
-          ) : null}
-        </View>
+      {/* THE PERSONA PICKER (owner order 2026-12-31: "under Concierge,
+          'Local AI Harness' should be a Persona like the others — in our
+          case, we are using 'Qwen' — and it should be easy to switch
+          between Personas"): the Resident Gurus (signed-in cloud lane,
+          AUTOMATED collapses The Elder — r.85) + the Local AI Harness
+          persona Qwen (everyone — on-device, free, no account). */}
+      <PersonaPicker
+        active={agentPicked}
+        onPick={p => {
+          if (p === 'qwen') {
+            onBeacon('concierge_local_harness', 'open');
+            setLocalMode(true);
+            return;
+          }
+          selectAgent(p);
+        }}
+        signedIn={signedIn}
+        guruSupported={guruSupported}
+        automated={automated}
+        disabled={agentBusy || !!pendingGuru}
+      />
+      {signedIn && guruSupported && balanceZero && !automated ? (
+        <Text className="mb-2 text-bodySmall text-pDim">{t('concierge_zero_note')}</Text>
+      ) : null}
+      {signedIn && guruSupported && automated ? (
+        <Text className="mb-2 text-bodySmall text-pDim">{t('concierge_automated_note')}</Text>
       ) : null}
       {signedIn && !guruSupported ? (
         <View className="mb-2 border border-consoleLine bg-surfaceContainerLow p-4">
