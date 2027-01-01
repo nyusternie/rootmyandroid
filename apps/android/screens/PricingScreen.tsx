@@ -150,33 +150,39 @@ export function PricingScreen({
         </Panel>
       ) : null}
       {plans.map((plan) => (
-        <Panel key={plan.id} title={plan.label}>
-          <Text className="font-display text-titleLarge text-cyberYellow">
-            {t('plan_price_term', { price: plan.price, period: plan.period })}
-          </Text>
-          <View className="mt-2">
-            {plan.features.map((f) => (
-              <View key={f} className="flex-row items-start gap-2 py-0.5">
-                <Text className="text-bodyMedium text-cyberCyan">▸</Text>
-                <Text className="flex-1 text-bodyMedium text-consoleBody">{f}</Text>
-              </View>
-            ))}
-          </View>
-          <TouchableOpacity
-            className={`mt-3 items-center rounded-m3xs border py-3 ${
-              busy === plan.id
-                ? 'border-cyberYellow bg-cyberYellow opacity-50'
-                : 'border-cyberYellow bg-cyberYellow'
-            }`}
-            onPress={() => { void buy(plan); }}
-            disabled={busy !== ''}
-            accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
-          >
-            <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
-              {busy === plan.id ? t('pricing_working') : t('pricing_buy_btn', { label: plan.label, price: plan.price })}
+        // Extra vertical padding between the plan cards (owner order
+        // 2027-01-01: "some more vertical padding between the plans, to
+        // make them a bit more distinct") — the wrapper's mb-3 adds to
+        // the Panel's own mb-4.
+        <View key={plan.id} className="mb-3">
+          <Panel title={plan.label}>
+            <Text className="font-display text-titleLarge text-cyberYellow">
+              {t('plan_price_term', { price: plan.price, period: plan.period })}
             </Text>
-          </TouchableOpacity>
-        </Panel>
+            <View className="mt-2">
+              {plan.features.map((f) => (
+                <View key={f} className="flex-row items-start gap-2 py-0.5">
+                  <Text className="text-bodyMedium text-cyberCyan">▸</Text>
+                  <Text className="flex-1 text-bodyMedium text-consoleBody">{f}</Text>
+                </View>
+              ))}
+            </View>
+            <TouchableOpacity
+              className={`mt-3 items-center rounded-m3xs border py-3 ${
+                busy === plan.id
+                  ? 'border-cyberYellow bg-cyberYellow opacity-50'
+                  : 'border-cyberYellow bg-cyberYellow'
+              }`}
+              onPress={() => { void buy(plan); }}
+              disabled={busy !== ''}
+              accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
+            >
+              <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
+                {busy === plan.id ? t('pricing_working') : t('pricing_upgrade_now')}
+              </Text>
+            </TouchableOpacity>
+          </Panel>
+        </View>
       ))}
       {msg ? (
         <Text className={`mb-2 text-bodySmall ${msgWarn ? 'text-pDanger' : 'text-pDim'}`}>

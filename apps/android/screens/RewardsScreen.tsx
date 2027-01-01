@@ -2,7 +2,7 @@
  * apps/android/screens/RewardsScreen.tsx — the Rewards screen (owner
  * orders 2026-12-31, web+app handoff
  * docs/HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md): the
- * 14-badge grid with star pips, the objective ladder from the catalog,
+ * 11-badge grid with star pips, the objective ladder from the catalog,
  * greyed cards until unlocked, the unlock animation + the "+1 GURU"
  * toast, and the Follow badge's gate states (lock note + share-referral
  * action + the handle-paste verification).

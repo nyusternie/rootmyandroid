@@ -811,6 +811,7 @@ export const es: typeof en = {
   // ── ConciergeScreen: la 4.ª pestaña del dock (orden del propietario
   //    2026-12-28 — el cliente de chat del panel lateral web, portado 1:1) ─
   tab_concierge: 'Conserjería',
+  concierge_options: 'Opciones',
   concierge_status_anonymous: 'No hace falta iniciar sesión',
   concierge_status_signed_in: 'Sesión iniciada — los Gurus cobran a tu cuenta',
   concierge_status_balance: 'Energía GURU ⚡ {balance}',
@@ -1026,11 +1027,12 @@ export const es: typeof en = {
   scan_account_auto: 'Cuenta creada automáticamente — guarda este número.',
   pricing_title: 'Planes',
   pricing_pay_title: 'Pago',
-  pricing_intro: 'Planes prepagados — añade tiempo cuando quieras, sin renovación automática y sin tarjeta guardada.',
+  pricing_intro: 'Planes Prepagados - AÑADE tiempo cuando quieras, SIN renovación automática, SIN información de pago guardada.',
   pricing_pay_note: 'Paga con PayPal o con tarjeta de crédito/débito — no hace falta cuenta de PayPal para las tarjetas.',
   pricing_payee_note: 'Los pagos los recibe House of SDOT, LLC',
   pricing_checkout_note: 'El importe y el plazo exactos del plan se fijan en el servidor al crear el pedido — los datos de la tarjeta nunca tocan nuestros servidores.',
   pricing_buy_btn: 'Mejorar a {label} — {price}',
+  pricing_upgrade_now: 'Mejorar ahora',
   pricing_working: 'Abriendo PayPal…',
   pricing_no_account: 'Crea una cuenta para comprar un plan — o ejecuta el análisis gratuito y crearemos una por ti.',
   pricing_create_account: 'Crear cuenta',

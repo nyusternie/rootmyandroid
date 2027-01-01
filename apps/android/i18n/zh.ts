@@ -770,6 +770,7 @@ export const zh: typeof en = {
   // ── ConciergeScreen：第四个底部标签页（业主指令 2026-12-28 —
   //    网站右侧面板聊天客户端的 1:1 移植）─────────────────────
   tab_concierge: '礼宾部',
+  concierge_options: '选项',
   concierge_status_anonymous: '无需登录',
   concierge_status_signed_in: '已登录 — Guru 从您的账户扣费',
   concierge_status_balance: 'GURU ⚡ 能量 {balance}',
@@ -983,11 +984,12 @@ export const zh: typeof en = {
   scan_account_auto: '已自动创建账户——请妥善保存此号码。',
   pricing_title: '方案',
   pricing_pay_title: '支付',
-  pricing_intro: '预付费方案——随时添加时间，无自动续费，不保存银行卡。',
+  pricing_intro: '预付费方案 - 随时添加时间，无自动续费，不保存支付信息。',
   pricing_pay_note: '使用 PayPal 或信用卡/借记卡支付——银行卡无需 PayPal 账户。',
   pricing_payee_note: '收款方：House of SDOT, LLC',
   pricing_checkout_note: '确切的方案金额和期限在创建订单时由服务器确定——银行卡信息绝不经过我们的服务器。',
   pricing_buy_btn: '升级到 {label} — {price}',
+  pricing_upgrade_now: '立即升级',
   pricing_working: '正在打开 PayPal…',
   pricing_no_account: '创建账户以购买方案——或运行免费扫描，我们会为您自动创建。',
   pricing_create_account: '创建账户',

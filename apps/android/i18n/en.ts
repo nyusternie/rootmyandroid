@@ -828,6 +828,7 @@ export const en = {
   //    web right-side panel's chat client, ported 1:1; en copy mirrors the
   //    widget's own strings, apps/web/src/scripts/support.ts) ────────
   tab_concierge: 'Concierge',
+  concierge_options: 'Options',
   concierge_status_anonymous: 'No sign-in needed',
   concierge_status_signed_in: 'Signed in — the Gurus bill your account',
   concierge_status_balance: 'GURU ⚡ energy {balance}',
@@ -1047,11 +1048,12 @@ export const en = {
   scan_account_auto: 'Account created automatically — keep this number safe.',
   pricing_title: 'Plans',
   pricing_pay_title: 'Payment',
-  pricing_intro: 'Prepaid plans — add time whenever you like, no auto-renewal, no stored card.',
+  pricing_intro: 'Prepaid Plans - ADD time whenever you like, NO auto-renewal, NO stored billing info.',
   pricing_pay_note: 'Pay with PayPal or a credit/debit card — no PayPal account needed for cards.',
   pricing_payee_note: 'Payments received by House of SDOT, LLC',
   pricing_checkout_note: 'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
   pricing_buy_btn: 'Upgrade to {label} — {price}',
+  pricing_upgrade_now: 'Upgrade Now',
   pricing_working: 'Opening PayPal…',
   pricing_no_account: 'Create an account to buy a plan — or run the free scan and we will create one for you.',
   pricing_create_account: 'Create Account',

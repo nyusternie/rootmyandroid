@@ -770,6 +770,7 @@ export const ru: typeof en = {
   // ── ConciergeScreen: четвёртый док-таб (приказ владельца 2026-12-28 —
   //    чат-клиент правой панели сайта, перенесён 1:1) ───────────────
   tab_concierge: 'Консьерж',
+  concierge_options: 'Опции',
   concierge_status_anonymous: 'Вход не нужен',
   concierge_status_signed_in: 'Вы вошли — Гуру списывают с вашего счёта',
   concierge_status_balance: 'Энергия GURU ⚡ {balance}',
@@ -984,11 +985,12 @@ export const ru: typeof en = {
   scan_account_auto: 'Аккаунт создан автоматически — сохраните этот номер.',
   pricing_title: 'Планы',
   pricing_pay_title: 'Оплата',
-  pricing_intro: 'Предоплатные планы — добавляйте время когда угодно, без автопродления и сохранённой карты.',
+  pricing_intro: 'Предоплатные планы - ДОБАВЛЯЙТЕ время когда угодно, БЕЗ автопродления, БЕЗ сохранённых платёжных данных.',
   pricing_pay_note: 'Оплата через PayPal или кредитную/дебетовую карту — для карт аккаунт PayPal не нужен.',
   pricing_payee_note: 'Платежи получает House of SDOT, LLC',
   pricing_checkout_note: 'Точная сумма и срок плана задаются на сервере при создании заказа — данные карты не попадают на наши серверы.',
   pricing_buy_btn: 'Перейти на {label} — {price}',
+  pricing_upgrade_now: 'Перейти сейчас',
   pricing_working: 'Открываем PayPal…',
   pricing_no_account: 'Создайте аккаунт, чтобы купить план — или запустите бесплатное сканирование, и мы создадим его за вас.',
   pricing_create_account: 'Создать аккаунт',

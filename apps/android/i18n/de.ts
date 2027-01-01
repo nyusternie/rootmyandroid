@@ -804,6 +804,7 @@ export const de: typeof en = {
   // ── ConciergeScreen: der 4. Dock-Tab (Anweisung des Owners 2026-12-28 —
   //    der Chat-Client des Web-Seitenpanels, 1:1 portiert) ──────────
   tab_concierge: 'Concierge',
+  concierge_options: 'Optionen',
   concierge_status_anonymous: 'Keine Anmeldung nötig',
   concierge_status_signed_in: 'Angemeldet — die Gurus buchen dein Konto ab',
   concierge_status_balance: 'GURU ⚡-Energie {balance}',
@@ -1018,11 +1019,12 @@ export const de: typeof en = {
   scan_account_auto: 'Konto automatisch erstellt — bewahre diese Nummer sicher auf.',
   pricing_title: 'Pläne',
   pricing_pay_title: 'Zahlung',
-  pricing_intro: 'Vorausbezahlte Pläne — Zeit hinzufügen wann du willst, keine automatische Verlängerung, keine gespeicherte Karte.',
+  pricing_intro: 'Vorausbezahlte Pläne - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherten Zahlungsdaten.',
   pricing_pay_note: 'Zahle mit PayPal oder Kredit-/Debitkarte — für Karten ist kein PayPal-Konto nötig.',
   pricing_payee_note: 'Zahlungen gehen an House of SDOT, LLC',
   pricing_checkout_note: 'Der genaue Planbetrag und Zeitraum werden serverseitig bei der Bestellerstellung festgelegt — Kartendaten berühren unsere Server nie.',
   pricing_buy_btn: 'Auf {label} upgraden — {price}',
+  pricing_upgrade_now: 'Jetzt upgraden',
   pricing_working: 'PayPal wird geöffnet…',
   pricing_no_account: 'Erstelle ein Konto, um einen Plan zu kaufen — oder starte den kostenlosen Scan, dann erstellen wir eins für dich.',
   pricing_create_account: 'Konto erstellen',

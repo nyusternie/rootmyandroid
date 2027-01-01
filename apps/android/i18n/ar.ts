@@ -814,6 +814,7 @@ export const ar: typeof en = {
   // ── ConciergeScreen: تبويب الرصيف الرابع (أمر المالك 2026-12-28 —
   //    عميل الدردشة في لوحة الويب الجانبية، منقول 1:1) ───────────
   tab_concierge: 'الكونسيرج',
+  concierge_options: 'خيارات',
   concierge_status_anonymous: 'لا حاجة لتسجيل الدخول',
   concierge_status_signed_in: 'مسجّل الدخول — يحاسب الـ Gurus حسابك',
   concierge_status_balance: 'طاقة GURU ⚡ {balance}',
@@ -1029,11 +1030,12 @@ export const ar: typeof en = {
   scan_account_auto: 'تم إنشاء الحساب تلقائيًا — احفظ هذا الرقم.',
   pricing_title: 'الخطط',
   pricing_pay_title: 'الدفع',
-  pricing_intro: 'خطط مدفوعة مسبقًا — أضف الوقت متى شئت، بلا تجديد تلقائي وبلا بطاقة محفوظة.',
+  pricing_intro: 'خطط مدفوعة مسبقًا - أضف الوقت متى شئت، بلا تجديد تلقائي، بلا بيانات دفع محفوظة.',
   pricing_pay_note: 'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات.',
   pricing_payee_note: 'تستلم المدفوعات House of SDOT, LLC',
   pricing_checkout_note: 'يُحدَّد مبلغ الخطة ومدتها بدقة على الخادم عند إنشاء الطلب — بيانات البطاقة لا تلمس خوادمنا أبدًا.',
   pricing_buy_btn: 'الترقية إلى {label} — {price}',
+  pricing_upgrade_now: 'قم بالترقية الآن',
   pricing_working: 'جارٍ فتح PayPal…',
   pricing_no_account: 'أنشئ حسابًا لشراء خطة — أو شغّل الفحص المجاني وسننشئ واحدًا لك.',
   pricing_create_account: 'إنشاء حساب',
