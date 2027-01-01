@@ -424,7 +424,10 @@ LLM) = the official Qwen3 logo, ICON ONLY (no words), hosted under
 /img/agency/{qwen.webp,qwen-logo.png} — wiring brief
 docs/HANDOFF-2027-01-01-PERSONA-MAKEOVER.md
 (the pre-makeover /img/brand/{sage,the-elder,hazel}.webp files remain live
-until the client switch lands).
+until the client switch lands). Brand/pricing art makeovers (2027-01-01):
+/img/brand/{colonel-soo-staff,guardian-card-lite,guardian-card-pro}.webp
+re-rendered in the Modern Robot style (same URLs, no client change) —
+record docs/HANDOFF-2027-01-01-MODERN-MAKEOVERS.md.
 
 **UI/UX laws (sitewide):**
 - **Scrollbars (owner order 2026-12-29):** the MAIN page scrollbar

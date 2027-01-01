@@ -47,9 +47,11 @@ per 1200x630 card).
    round eyeglasses, dark charcoal monk robe hex #1A1D24 with terminal-green trim,
    green head/hands, NO halo, NO cape — holding a slim staff topped with the yellow
    diamond SU emblem (red letters, matches the SU superhero's chest shield). Canonical
-   render `img/brand/colonel-soo-staff.webp`, source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)colonel-soo-staff-su.jpg`
-   (red-isolation OCR-verified 'SU'). Rejected: circuit-robe variant, '>' staff glyph.
-   SU fronted the product interim (ended 2026-11-04).
+   render `img/brand/colonel-soo-staff.webp` — 2027-01-01 MODERN MAKEOVER (Modern
+   Robot style, img2img seed `guru-hero-v1.png`), source `the media repo (nyusternie/rootmyandroid-media, tools/assets/)modern-makeover-colonel-soo-staff-v1.png`
+   + prompt `colonel-soo-staff-makeover-v1.txt` (pre-makeover source
+   `colonel-soo-staff-su.jpg` banked; red-isolation OCR-verified 'SU'). Rejected:
+   circuit-robe variant, '>' staff glyph. SU fronted the product interim (ended 2026-11-04).
 2. **Guardian Angel — the Guardian Angel monitoring product robot.** Green body, thin
    golden halo, NO cape. Canon prompt: `references/guardian-angel-prompt.txt`.
 3. **Sage / The Elder / Hazel / Qwen — the AI assistant personas** (default Guru /
@@ -136,7 +138,7 @@ per 1200x630 card).
 | `media.rootmyandroid.com/img/personas/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | 2027-01-01 Cyberpunk 2077 cyborg makeover; sources `tools/assets/{sage-avatar-v2,the-elder-avatar-v5,hazel-avatar-v2}.{png,txt}` (media repo); generator `tools/assets/gen-persona.sh` |
 | `media.rootmyandroid.com/img/agency/qwen.webp` + `qwen-logo.png` | 512x512 webp q88 / 996x986 PNG | the official Qwen3 logo, ICON ONLY (no words; cropped from the official logo; avatar tile = icon on `#0E0F13`; full official logo banked at `tools/assets/qwen-logo-full.png`) |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |
-| `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Soo card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
+| `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art — 2027-01-01 MODERN MAKEOVER (Modern Robot style, img2img seed `guru-hero-v1.png`; owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical"): ONE golden halo (LITE) / TWO stacked (PRO), NO cape, NO shield, navy `#0E0F13` bg; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/modern-makeover-guardian-card-{lite,pro}-v1.png` + prompts `guardian-card-{lite,pro}-makeover-v1.txt` (pre-makeover sources `guardian-card-{lite,pro}.{jpg,txt}` banked) |
 | `media.rootmyandroid.com/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |
 | `media.rootmyandroid.com/img/guides/rooted-success.png` | 1200x630 | PNG | the fixed success-state card ("ROOTED." + the robot triumphant) — `og-guide-success-prompt.txt`, same batch; renders before the upsell on procedure guides. MEASURED LESSON: the first render OCR-FLAGGED (no URL read) — a re-render cleared it; an OCR-FLAG is a re-render/review gate, never ship it uncleared |
 
