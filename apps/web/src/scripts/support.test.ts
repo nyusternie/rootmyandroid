@@ -371,13 +371,13 @@ describe('support widget — Guru tab (signed-in visitors)', { retry: 2 }, () =>
     const tabs = [...document.querySelectorAll('.support-rail-btn')]
     expect(tabs.length).toBe(3)
     expect((tabs[0].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      'https://media.rootmyandroid.com/img/brand/hazel.webp',
+      'https://media.rootmyandroid.com/img/personas/hazel.webp',
     )
     expect((tabs[1].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      'https://media.rootmyandroid.com/img/brand/sage.webp',
+      'https://media.rootmyandroid.com/img/personas/sage.webp',
     )
     expect((tabs[2].querySelector('img') as HTMLImageElement).getAttribute('src')).toBe(
-      'https://media.rootmyandroid.com/img/brand/the-elder.webp',
+      'https://media.rootmyandroid.com/img/personas/the-elder.webp',
     )
     expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual([
       'Chat with Hazel — free support',

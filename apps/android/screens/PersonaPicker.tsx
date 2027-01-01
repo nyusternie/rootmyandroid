@@ -18,14 +18,18 @@ import { t } from '../i18n';
 
 export type Persona = 'sage' | 'elder' | 'hazel' | 'qwen';
 
-/** The persona avatars (the media repo's brand set — GURU_AVATARS in
- *  support.ts; the monogram tile is the on-error fallback, exactly like the
- *  web's <img onerror> removal). Qwen has no media asset — its monogram
- *  tile IS its avatar. */
-export const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { uri: string; mono: string }> = {
-  sage: { uri: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
-  elder: { uri: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
-  hazel: { uri: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
+/** The persona avatars (the media repo's persona set — GURU_AVATARS in
+ *  support.ts; the monogram tile is the on-error fallback, exactly like
+ *  the web's <img onerror> removal). The Cyberpunk 2077 cyborg makeover
+ *  (owner orders 2027-01-01) lives under /img/personas/; Qwen's avatar is
+ *  the official Qwen3 logo tile under /img/agency/ (the branded-logo
+ *  namespace — never hotlink the Aliyun URL; the Q monogram stays as the
+ *  on-error fallback). */
+export const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel' | 'qwen', { uri: string; mono: string }> = {
+  sage: { uri: 'https://media.rootmyandroid.com/img/personas/sage.webp', mono: 'S' },
+  elder: { uri: 'https://media.rootmyandroid.com/img/personas/the-elder.webp', mono: 'E' },
+  hazel: { uri: 'https://media.rootmyandroid.com/img/personas/hazel.webp', mono: 'H' },
+  qwen: { uri: 'https://media.rootmyandroid.com/img/agency/qwen.webp', mono: 'Q' },
 };
 
 export function personaName(p: Persona): string {
@@ -59,8 +63,8 @@ export function PersonaAvatar({
   m3: ReturnType<typeof useM3>;
 }) {
   const [failed, setFailed] = useState(false);
-  if (persona === 'qwen' || failed) {
-    const mono = persona === 'qwen' ? 'Q' : GURU_AVATARS[persona].mono;
+  if (failed) {
+    const mono = GURU_AVATARS[persona].mono;
     return (
       <View
         style={{
