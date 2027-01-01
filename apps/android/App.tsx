@@ -135,6 +135,7 @@ import {
   DeviceEventEmitter,
   I18nManager,
   Image,
+  Keyboard,
   Linking,
   Modal,
   NativeModules,
@@ -338,6 +339,23 @@ function App() {
   // hands its transcript to the Concierge composer via voiceDraft.
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [voiceDraft, setVoiceDraft] = useState<string | null>(null);
+  // Owner order 2027-01-01: "WHEN THE KEYBOARD OPENS, IT COVERS ALL THE TEXT
+  // INPUTS, ESPECIALLY: CONCIERGE CONVERSATIONS / TERMINAL CLI" — with
+  // edge-to-edge the manifest's adjustResize no longer resizes the window,
+  // so the IME height is applied as bottom padding on the root shell (the
+  // Concierge composer + the Terminal input stay above the keyboard).
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      const h = e?.endCoordinates?.height ?? 0;
+      setKbHeight(h > 0 ? h : 0);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Back navigation history (owner order 2027-01-01: "i want the back
   // button / back swipe to get BACK TO THE LAST SCREEN — right now, it
@@ -959,7 +977,11 @@ function App() {
           StatusBar's Android-only backgroundColor; spread-cast keeps the
           runtime behavior. */}
       <StatusBar barStyle="light-content" {...({ backgroundColor: '#0d151a' } as object)} />
-      <SafeAreaView className="flex-1 bg-pPage" edges={['top', 'bottom']}>
+      <SafeAreaView
+        className="flex-1 bg-pPage"
+        edges={['top', 'bottom']}
+        style={kbHeight > 0 ? { paddingBottom: kbHeight } : undefined}
+      >
         {/* The cypherpunk field hoisted to the ROOT (owner order
             2026-12-27, the nav makeover): the pattern flows under the
             floating nav bar and the bottom inset, not just the content. */}
@@ -1038,7 +1060,7 @@ function App() {
           ) : tab === 'explore' && deviceScreen === 'hub' ? (
             <DiscoverScreen onOpenRootRom={() => setDeviceScreen('rootrom')} />
           ) : (
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
