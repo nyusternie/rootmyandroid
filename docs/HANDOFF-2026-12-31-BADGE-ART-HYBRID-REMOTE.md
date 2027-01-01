@@ -1,6 +1,8 @@
 <!-- docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md -->
 # HANDOFF — WEB + APP — badge art: HYBRID, remote URLs, missing-badge fallback, UI guidance — 2026-12-31
 
+> **2027-01-01 — the badge review (owner, one-at-a-time):** the catalog went 14 → 11 badges — `scholar`, `hands_free`, `path_finder` REMOVED (no tracking rail); `scanner` ladder revised 1 / 3 / second device / 10 / 15 scans; `rooted` rung 5 = "Rooted for 3 days". Art state: 4 live (`scanner`, `rooted`, `follow` v2, `first_steps`), **7 remaining** (`guru_student`, `backup_believer`, `bridge`, `evangelist`, `collector`, `patron`, `under_hood`). See `docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md`.
+
 **From:** the media lane (`rootmyandroid-media` commit with the published
 first set) · **To:** the web + android lane
 **Owner orders (2026-12-31, this session):**

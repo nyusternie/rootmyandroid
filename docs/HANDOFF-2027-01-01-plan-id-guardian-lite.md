@@ -18,6 +18,11 @@ The api lane carries the canonical rename (their repo, their push):
   `guardian_lite`; the catalog label `'Monthly'` → `'Guardian Lite'`
   (`{ id: 'guardian_lite', label: 'Guardian Lite', price_amount: 5.0,
   price_currency: 'usd', days: 30 }`).
+- **The ONE NAME PAIR (owner order 2026-12-31, api commit `2e6356e`):**
+  the user-facing labels are `Guardian Angel LITE` / `Guardian Angel PRO`
+  / `Rootz LITE` / `Rootz PRO` — `PLANS[].label` and `PLAN_PRODUCT` both
+  carry those strings (the label `'Guardian Lite'` is gone; identifiers
+  stay lowercase snake `guardian_lite` etc.).
 - **Legacy alias `monthly` stays accepted at checkout + settlement**
   (`PLAN_ALIASES = { monthly: 'guardian_lite' }`, the `LEGACY_PACKS`
   posture: old invoices / PayPal orders and shipped client builds still

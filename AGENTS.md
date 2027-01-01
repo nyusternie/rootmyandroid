@@ -657,7 +657,9 @@ order, footer column, downloads cards. New surfaces obey the same law.
   UpgradeRails/Account card checks (`p.id === 'guardian_lite'`), the
   app funnel `API_PLAN_IDS['guardian-lite'] = 'guardian_lite'`. The api
   (api lane, rootmyandroid-api) renames PLANS/PLAN_DAYS/PLAN_POOL/
-  PLAN_PRODUCT to `guardian_lite` (label 'Guardian Lite') and keeps
+  PLAN_PRODUCT to `guardian_lite` (the ONE NAME PAIR 2026-12-31 — commit
+  `2e6356e`: labels 'Guardian Angel LITE' / 'Guardian Angel PRO' /
+  'Rootz LITE' / 'Rootz PRO') and keeps
   `monthly` as an accept-only legacy alias at checkout + settlement
   (old invoices / old client builds); the referral milestone KEY stays
   `monthly` (the r.79 frozen wire slate — `PLAN_MILESTONE.guardian_lite
@@ -760,7 +762,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   **"Root HQ"** — `app_name_short` in `res/values/strings.xml` (was
   "Root MyA"); `app_name` stays "Root My Android"; the web brand unchanged.
 - **THE AI HARNESS SCREEN (owner order 2026-12-31, branch `harness-mobile`
-  @ `3ebe70d`, NOT merged):** APPS tab → AI Harness tile (DeviceScreen
+  @ `3ebe70d`, released in v27.1.1):** APPS tab → AI Harness tile (DeviceScreen
   `'harness'`) → `screens/HarnessScreen.tsx` + pure `harness.ts`
   (jest-pinned in `__tests__/harness.test.ts`) + shared runtime client
   `harness-client.ts` (probeLlama / requestStartLlama / waitForLlamaHealthy
@@ -1177,7 +1179,7 @@ prerelease on master).
   /props). The snapshot carries `daemon: {name: "rootz-app", version:
   <versionName>}` (2026-12-31 — the /harness page shows it and gates
   rootzd < 26.12.22 on the same field). **On-demand llama-server start
-  (2026-12-31, branch `harness-mobile` @ `3ebe70d`, NOT merged):**
+  (2026-12-31, branch `harness-mobile` @ `3ebe70d`, released in v27.1.1):**
   `RelayDaemon.ensureLlamaRunning()` spawns the server over the app's
   shell-tier wireless-ADB lane when `/health` fails (rootzd
   `harness.rs` parity — the same `nohup taskset ff /data/local/tmp/llama/
@@ -2281,7 +2283,8 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   decode fails → the missing graphic shows until each badge's art lands
   (zero code change when it does; the remaining badges are produced one
   at a time on the owner's word — 4 live now: rooted, scanner, follow
-  v2, first_steps; 10 remain). Gates: web astro check 0 errors, 40 files / 496
+  v2, first_steps; 7 remain after the 2027-01-01 review — scholar,
+  hands_free, path_finder removed from the catalog). Gates: web astro check 0 errors, 40 files / 496
   tests, build Complete (apecsdev VM); android jest 12 suites / 272
   tests on the branch worktree, gate-10 161/0, tsc clean except
   usb-host.ts:264, eslint 0 errors; build_only 52976022208 + 52978654882
@@ -2324,14 +2327,15 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   a2614d41ec28e11f393e164df5757cca; naming law: exact catalog id,
   underscores preserved), 352,472 B, md5
   16567a159415500efa4576b557ea7b5f; zero client change — same URL
-  pattern); 10 badges remain (scholar, guru_student, hands_free,
-  backup_believer, bridge, evangelist, collector, path_finder, patron,
-  under_hood) → bundled missing fallback until each art lands. Pixel 5
+  pattern); 7 badges remain after the 2027-01-01 review (guru_student,
+  backup_believer, bridge, evangelist, collector, patron, under_hood;
+  scholar, hands_free, path_finder removed) → bundled missing fallback
+  until each art lands. Pixel 5
   cache-clear verify (the Settings Clear-cache route — `pm clear
   --cache-only` hangs on this device): Follow v2 + first_steps load and
   match by locked-filter pixel comparison (MAD: scanner 1.58, rooted
   1.44, follow v2 1.52 vs v1 22.01, first_steps 1.27 vs missing 16.09);
-  decode errors only the 10 remaining ids. (The owner review 2027-01-01
+  decode errors only the 10 ids remaining at that capture. (The owner review 2027-01-01
   cut the catalog 14 → 11 — scholar, hands_free, path_finder removed:
   4 art live (scanner, rooted, follow v2, first_steps), 7 missing
   (guru_student, backup_believer, bridge, evangelist, collector, patron,
@@ -2472,12 +2476,12 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   render, thinking ticker, Clear Chat; loopback-only cleartext config;
   i18n ×7); (3) the homepage OG verbiage wave: "Unlock the FULL Power of
   Your Android Phone" + 124-char description + alt + six locales
-  (commit 0501acd, live). Branch `harness-mobile` (NOT merged — review
-  branch; android build_only 53051580161 + 53054580130 green, Rootz build
+  (commit 0501acd, live). Branch `harness-mobile` (released in v27.1.1 —
+  android build_only 53051580161 + 53054580130 green, Rootz build
   53051587320 green). Full record:
   docs/HANDOFF-2026-12-31-mobile-harness-og.md.
 - **THE MOBILE UI/UX WAVE (owner orders 2026-12-31, branch
-  `harness-mobile` @ `3ebe70d`, NOT merged):**
+  `harness-mobile` @ `3ebe70d`, released in v27.1.1):**
   (1) **5 tabs** — SCAN · DEVICE · CONCIERGE · EXPLORE · APPS (APPS +
   CONCIERGE swapped by owner order); **the dock is ICON-ONLY** (owner:
   "please remove all text from the NAVBAR, it look TERRIBLE NOW";
