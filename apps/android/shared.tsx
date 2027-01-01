@@ -287,11 +287,12 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
   const m3 = useM3();
   // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
   // BECOMES THE FEATURED BUTTON OF THE NAV UI" + "it should ALSO BE
-  // VERTICAL HIGHER UP THAN THE OTHER BUTTONS" + the labels "SLIGHLY
-  // SMALLER"): a bigger pill (92x44 vs 64x32), a bigger icon (32 vs 22),
-  // a permanent cyan ring, a lift margin (bottom-aligned row) — the
-  // shape/ring are frozen at mount (the same rule as the pill); every
-  // label rides text-labelSmall (11dp) so CONCIERGE fits one line.
+  // VERTICAL HIGHER UP THAN THE OTHER BUTTONS" + "remove all text from the
+  // NAVBAR"): a bigger pill (92x44 vs 64x32), a bigger icon (32 vs 22), a
+  // permanent cyan ring, a lift margin (bottom-aligned row) — the
+  // shape/ring are frozen at mount (the same rule as the pill). The dock
+  // is ICON-ONLY (the owner removed every label); accessibilityLabel
+  // carries the tab name for screen readers.
   const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
   const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
   const iconSize = featured ? 32 : 22;
@@ -306,6 +307,7 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
       className="flex-1 items-center py-1.5"
       style={featured ? tabStyles.featuredCell : undefined}
       onPress={onPress}
+      accessibilityLabel={label}
     >
       {({ pressed }) => (
         <>
@@ -354,16 +356,6 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
               size={iconSize}
             />
           </View>
-          <Text
-            numberOfLines={1}
-            className={
-              featured
-                ? 'mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow'
-                : `mt-1 font-mono text-labelSmall uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`
-            }
-          >
-            {label}
-          </Text>
         </>
       )}
     </Pressable>
