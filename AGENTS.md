@@ -644,7 +644,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
 ## Plans + pricing economy
 
 - **THE PLAN FEATURE LISTS (owner orders 2027-01-01 — the Rootz listing
-  overhaul, branch `rootz-feature-listing` @ `1c2aba5`, NOT merged):**
+  overhaul, RELEASED in v27.1.2):**
   "i want to add a NEW ROOTZ PRO feature: Bring Your Own AI Provider" ·
   "get EVERYTHING listed in both locations" (web /pricing + the app's
   planCatalog) · "everything in LITE is included in PRO" · "ROOTZ IS
@@ -656,8 +656,10 @@ order, footer column, downloads cards. New surfaces obey the same law.
     Encrypted cloud backups — 72-hour ephemeral, 5 GB · 30-day term — add
     time anytime.
   - **Rootz PRO** (7): Everything in Rootz LITE · Unmetered Log Analysis ·
-    Terminal Editor · **Bring Your Own AI Provider** (NEW — listing only,
-    no client implementation yet) · Encrypted cloud backups — 365-day
+    Terminal Editor · **Bring Your Own AI Provider** (NEW — the mobile
+    implementation shipped in v27.1.2: `provider.ts` + the HarnessScreen
+    panel + the LocalHarnessChat lane, Rootz PRO gated) · Encrypted
+    cloud backups — 365-day
     retention, 5 GB · Independent 1-year term · Combines with any Guardian
     Angel plan — or stands alone.
   - **Guardian Angel LITE/PRO**: the cloud-backup lines REMOVED (r.105:
@@ -669,9 +671,18 @@ order, footer column, downloads cards. New surfaces obey the same law.
     (plan_*_f* keys) + `apps/android/shared.tsx` planCatalog().
   - Gates: android jest 13/290, gate-10 174/0, tsc only the pre-existing
     usb-host.ts:264; web astro check 0 errors, build 1072 pages.
-  - Open: the /rootz product page copy and the /pricing page layout were
-    not touched (the lists only); no build_only / Pixel 5 install yet;
-    "Bring Your Own AI Provider" has no code yet.
+  - Open: the /rootz product page copy was updated with Bring Your Own
+    AI Provider (v27.1.2); the /pricing page layout was not reworked
+    (the lists only). The mobile Plans screen also gained (v27.1.2):
+    the buttons **UPGRADE TO LITE / UPGRADE TO PRO**, the intro
+    **"ALL Plans Are Prepaid - ADD time whenever you like, NO
+    auto-renewal, NO stored billing info."**, the **14-day money-back
+    guarantee + GuaranteeSeal certificate** below the intro (note: "On
+    PayPal Plan Purchases — FULL value returned, NO reason needed."),
+    the **line break after the em-dash** in every feature line, the
+    payment note ("NO PayPal account needed for bank/debit cards"), and
+    **no Upgrade button for covered plans** (`planCoverageOf` — Current
+    Plan / Included in Your Plan; a PRO tier covers its LITE tier).
 - Unit = **GURU**. 1.00 GURU = $1.00 USD fixed peg, 6 decimals. 1 µGURU = one
   micro-dollar — the ledger stores integer µGURU (never floats, never
   cents, never nano). REST + GraphQL carry balances as decimal strings;
@@ -848,8 +859,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - **THE MOBILE TERMINAL + GUARDIAN CONSOLE (owner order 2027-01-01: "add
   our MOBILE integrations for `/terminal` and `/guardian`"; rulings:
   placement = the DEVICE tab hub's new "Remote" panel; FULL PARITY with
-  the web pages; one branch; Pixel 5 review — branch
-  `mobile-terminal-guardian` @ `bffdb00`, NOT merged):**
+  the web pages; one branch; Pixel 5 review — RELEASED in v27.1.2):**
   - `screens/TerminalScreen.tsx` — the web `/terminal` twin: stored
     account (readonly) → `POST /v1/relay/devices/list` device picker →
     Connect → key-mode handshake (enroll `POST /v1/relay/clients`
@@ -905,9 +915,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
   never re-open an old approval URL", EQUAL PRIORITY; admin handoff
   HANDOFF-2027-01-01-api-pending-order-close.md + the api reply
   HANDOFF-REPLY-2027-01-01-api-pending-order-close.md §6; api shipped
-  `6bb0b45`, CI `53109533148` green — the client halves, branch
-  `pending-order-close-web` @ `e6c72fb` (web) + `mobile-terminal-guardian`
-  @ `aef4d8b` (mobile), NOT merged):**
+  `6bb0b45`, CI `53109533148` green — the client halves, RELEASED in
+  v27.1.2):**
   - **WEB** (`pending-order-close-web`): `support.ts` renders the
     `checkout` choice kind (`{ label, kind: 'checkout', plan }` — the
     api's wire) as a PayPal button → `createPaypalCheckout({ accountNumber,
@@ -1811,6 +1820,55 @@ REWARDS screen. F-DROID = THE BOT PROCESS (the tag is the trigger; the
 bot appends v27.1.1 on its cycle — watch check-fdroid-public.mjs + the
 repo-APK sha). Full record:
 docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
+
+**v27.1.2 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in the
+same session): tag `v27.1.2` @ `5f619ba` (moved from `e826c33` after the
+owner's changelog edit — 5 bullets removed ×7), versionCode `20270102` /
+versionName `27.1.2` (`e826c33` — the release-cut prep: the version bump
++ the changelogs ×7, en-US 321 chars / max line 47 after the edit; es 335
+/ de 323 / ko 189 / ru 353 / zh 161 / ar 292), both APKs on the release
+(app-appstore-release.apk 16,356,351 B sha256 `bcfa035e…`,
+app-fdroid-release.apk 16,356,263 B sha256 `fe52fe49…`), android tag CI
+`53130260897` green (cert gate passed, release published 11:18:23Z),
+F-Droid recipe gate `53130261212` green, web CI `53130397798` green +
+deployed. THE RELEASE CARRIES (the `ui-iteration` wave — the merged
+branches `rootz-feature-listing` + `badge-integration` +
+`mobile-terminal-guardian` + `pending-order-close-web` +
+`pushy-concierge`, then the rapid UI iteration commits): the in-app
+**Terminal** (secure-sync client E2E shell) + **Guardian Angel console**
+(the Device hub's Remote panel), the **tappable sync-client approval
+notification** (rootzd explicit-component broadcast → RootzdNoticeReceiver
+→ Sync Clients), the **Concierge Pushy push lane** (pushy-react-native
+1.0.63), the **pending-order close** (web in-chat checkout choice +
+`/account` pending CTA; mobile checkout choice + expiry-rule fix +
+account push-device registry `POST /v1/account/push-device` +
+`data.type: 'pending_order'` → Plans screen), the **doze degradation fix**
+(AuditModule battery-optimization exemption + the OPTIONS sheet "Allow
+Background Push" row), the **badge 14 → 11 client cleanup**, the
+**Concierge button makeover** (solid cyan HUD buttons + chevrons), the
+**OPTIONS bottom sheet**, the **Plans screen overhaul** (feature lists
+7+7 with "Everything in Rootz LITE" + "Bring Your Own AI Provider",
+Guardian cloud-backup lines removed per r.105, **UPGRADE TO LITE /
+UPGRADE TO PRO** buttons, **ALL Plans Are Prepaid** intro, the **14-day
+money-back guarantee + GuaranteeSeal certificate** below the intro,
+line breaks after the em-dash, the payment note "NO PayPal account
+needed for bank/debit cards", **no Upgrade button for covered plans** —
+Current Plan / Included in Your Plan via `planCoverageOf`), **Bring Your
+Own AI Provider** (Rootz PRO: `provider.ts` + `HarnessScreen` panel +
+`LocalHarnessChat` provider lane), the web `/rootz` + home copy ×7, and
+the **web `/pricing` sync** (the prepaid line, the guarantee callout
+title/note, the payment note, ×7). THE CRYPTO RAIL WAS DEFERRED to the
+next session (owner order 2027-01-01; the commit `0254dff` reverted in
+`29f4135` + the funnel crypto test block removed). Pixel 5: build
+`53128453083` (head `d913549`, code-identical to the release) installed,
+sha256 `6a995149…`, left on the Plans screen — verified: ALL Plans Are
+Prepaid, the seal + 14-DAY MONEY-BACK GUARANTEE + the new note, the
+em-dash line breaks, Rootz LITE "INCLUDED IN YOUR PLAN" + Rootz PRO
+"CURRENT PLAN" (the Pixel 5's Rootz PRO), Guardian LITE/PRO "UPGRADE TO
+LITE/PRO". F-DROID = THE BOT PROCESS (the tag is the trigger; the bot
+appends v27.1.2 on its cycle — watch check-fdroid-public.mjs + the
+repo-APK sha). Full record:
+docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
 
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
@@ -2718,47 +2776,18 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the rootz-feature-listing branch
-  `rootz-feature-listing` @ `1c2aba5` AWAITS REVIEW/MERGE (the Rootz
-  LITE/PRO feature lists expanded to 7+7 — incl. NEW Rootz PRO "Bring
-  Your Own AI Provider" + "Everything in Rootz LITE"; the Guardian
-  Angel cloud-backup lines removed per r.105; web pricing i18n ×7 +
-  android plan keys ×7 + planCatalog; android jest 13/290, gate-10
-  174/0; web astro check 0 errors + build 1072); the badge-integration
-  branch `badge-integration` @ `72f0b8b` AWAITS REVIEW/MERGE — the badge 14 → 11 client cleanup (the
-  stale 14-badge comments + the 14-id test fixtures → the 11 ids; the
-  HYBRID-REMOTE doc synced to 11/11) + the Concierge button makeover
-  (owner order 2027-01-01: "I CAN'T REALLY TELL WHAT ARE BUTTONS TO
-  CLICK — PLEASE MAKE THE BUTTONS MORE DISTINCT" — the secondary buttons
-  are solid cyan HUD buttons (dark page ink, Orbitron bold), the choice
-  buttons gain a › chevron, the upgrade chip solid yellow, the
-  PersonaPicker cards a cyan border + raised fill; the web widget's
-  .support-choice-btn becomes a filled accent button + the agent pick
-  cards the accent border) + the OPTIONS bottom sheet (the A0 "Reopen
-  this chat anywhere [copy code]" row, the status line, the automated-
-  plan note "Your plan covers agent turns…", the zero note and the
-  top-up line moved off the chat screen behind an OPTIONS button next to
-  SEND; the local lane's notes + Clear Chat too) + the Plans screen (the
-  plan buttons say only "Upgrade Now", more vertical padding between the
-  plan cards, the intro "Prepaid Plans - ADD time whenever you like, NO
-  auto-renewal, NO stored billing info."); android jest 13/290, gate-10
-  180/0; web astro check 0 errors + badges test 13 passed + build 1072;
-  build_only 53121896711 green; APK `ab5a3a76…` on the Pixel 5 (verified:
-  the solid-cyan buttons + the OPTIONS sheet + the Plans screen); the
-  pending-order close client branches AWAIT
-  REVIEW/MERGE — `pending-order-close-web` @ `e6c72fb` (the in-chat
-  checkout kind + the /account pending CTA + i18n ×7; VM gates green) and
-  `mobile-terminal-guardian` @ `eb0aa65` (the Terminal + Guardian console
-  wave + the pending-order close + the tappable sync-client approval
-  notification; build_only 53111883706 green, APK `c8520cc3…` on the
-  Pixel 5); the rootzd module REBUILD/DEPLOY for the new client-approval
+- **Standing queue:** the v27.1.2 F-Droid bot append watch (NO MR — the
+  tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
+  the bot appends v27.1.2 on its cycle); the crypto rail on the Plans
+  screen — DEFERRED to the next session (owner order 2027-01-01; the
+  api route `POST /v1/billing/crypto/checkout` is live and the web
+  /account carries the rail; the mobile commit `0254dff` was reverted in
+  `29f4135`); the push reply-row mystery (the admin lane's which-URL
+  question — the Pushy lane shipped in v27.1.2, the doze fix wired);
+  the rootzd module REBUILD/DEPLOY for the new client-approval
   broadcast (the Pixel 5 runs the old module build at
   /data/adb/modules/rootzd/rootzd — the app half is verified via the
-  explicit broadcast); the push registry/handler (`POST
-  /v1/account/push-device` + `data.type: 'pending_order'`) on the
-  `pushy-concierge` branch (f2c96b5 — NOT merged; 2 days behind master
-  after the v27.1.1 wave, needs a rebase + the two open gates: the
-  reply-row mystery + the doze degradation); the v27.1.1 F-Droid bot
+  explicit broadcast); the v27.1.1 F-Droid bot
   append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
   the bot appends v27.1.1 on its cycle); the badge art — **COMPLETE
@@ -2773,9 +2802,7 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   on-demand start; the Rootz APK is on the rolling rootz-preview-apk
   prerelease); the relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
-  the crypto rail on the
-  Plans screen (PayPal/card shipped first — the owner: "we can offer
-  additional options, incl crypto"); the v26.12.29 F-Droid bot append watch (NO MR —
+  the v26.12.29 F-Droid bot append watch (NO MR —
   the tag is the trigger; check-fdroid-public.mjs + the repo-APK sha
   check; the old-frame re-check after the next build); the Why Root?
   card art is COMPLETE 15/15 (samples 12–15 shipped 2026-12-30 —
@@ -2812,51 +2839,23 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   megamenu row (`4790ac7`, the Resources column, footerIcons.harness +
   footerHarness ×7; live-verified 2× href="/harness" on / and /de/); the
   /harness page stays English-only (LOCALIZED_ROUTES + ×7 still open);
-  the Concierge Pushy push lane (the MOBILE half is CODE-COMPLETE on branch
-  `pushy-concierge` @ `f2c96b5` — pushy-react-native 1.0.63 pinned
-  (Apache-2.0; me.pushy:sdk 1.0.126 from Maven — NOT in the Exodus
-  tracker database, the own-scanner check clean); build_only run
-  `52815079469` green + the apksigner cert gate green, the APK staged
-  as the rolling prerelease 2026-12-30 18:44Z; the full apps/android
-  suite 248/248 local + gate-10 142/0 dead. THE DEVICE REVIEW IS DONE
-  (2026-12-30, redfin — the E2E push VERIFIED LIVE: installed via the
-  transfer law (sha256 both hops), the POST_NOTIFICATIONS dialog fired as
-  designed, Pushy token registered, the admin test push DELIVERED with the
-  exact localized copy + channel pushy + HIGH importance + the bust icon,
-  tap → the app foregrounded on the Concierge tab; full record handoff §6).
-  TWO OPEN ITEMS gate the master merge: (1) THE REPLY-ROW MYSTERY — the
-  test reply's MESSAGE ROW never reached production's conversation (the
-  thread still ends at Hazel's id 295, verified twice via the production
-  messages GET; the push firing proves production registration + the hook
-  targeted THIS conversation, and the admin lane fires the hook only
-  AFTER its row commits — so the row went somewhere else; the
-  preview-admin-deployment split is the theory: the notify hook is
-  hard-coded to production, both checked-in configs bind the same D1 id) —
-  awaiting the owner's which-URL answer (admin.rootmyandroid.com vs a
-  preview URL) + whether their dashboard still shows the reply row; if it
-  WAS production, the deployed admin worker's SUPPORT_DB binding has
-  drifted from the checked-in wrangler.jsonc (an admin-lane handoff);
-  (2) THE DOZE DEGRADATION, measured — NO foreground service (zero
-  services for the package), the Pushy socket = plain app-process threads,
-  DIES every ~28 s under screen-off Doze + reconnects via the SDK's
-  JobService (logcat cycles); pushes in dead windows queue at the broker;
-  Pushy's documented fix = the REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
-  exemption flow — OFFERED, not wired (the heavier foreground-service
-  option = a persistent notification). THEN the master word — it rides
-  a release cut. The api's server half shipped
-  2026-12-30: the per-conversation push-devices registration (visitor
-  bearer, platform android|ios) + the A2 admin-reply fan-out
-  (data.type 'support_reply', generic lock-screen copy, client-localized
-  — i18n keys concierge_push_title/body ×7). The WEB half is N/A by the
-  api's platform enum — mobile only. The wiring laws live in
-  apps/android/pushy.ts's header: the entry-scope headless listener is
-  REQUIRED for killed-app delivery; Pushy.listen() NEVER runs at entry
-  (PushyModule.listen() NPEs in the headless context — mounted-app
-  contexts only); the Concierge registry drives LAZY registration —
-  users who never open the Concierge never touch Pushy — FULL handoff:
-  docs/HANDOFF-2026-12-30-pushy-concierge-mobile.md (the wire, the build,
-  the owner's device-review + E2E steps, the rebase-before-merge note,
-  the F-Droid ride); the
+  the Concierge Pushy push lane — RELEASED in v27.1.2 (pushy-react-native
+  1.0.63 pinned, Apache-2.0; me.pushy:sdk 1.0.126 from Maven — NOT in the
+  Exodus tracker database, the own-scanner check clean; the entry-scope
+  headless listener + the Concierge lazy registration; the pending-order
+  push `data.type: 'pending_order'` → the Plans screen + the account
+  push-device registry `POST /v1/account/push-device`; the doze
+  degradation fix wired — the AuditModule battery-optimization exemption
+  + the OPTIONS sheet "Allow Background Push" row; FULL handoff:
+  docs/HANDOFF-2026-12-30-pushy-concierge-mobile.md). ONE OPEN ITEM: THE
+  REPLY-ROW MYSTERY — the 2026-12-30 test reply's MESSAGE ROW never
+  reached production's conversation (the thread ended at Hazel's id 295;
+  the push firing proves production registration + the hook targeted the
+  conversation; the admin lane fires the hook only AFTER its row commits)
+  — awaiting the owner's which-URL answer (admin.rootmyandroid.com vs a
+  preview URL) + whether the dashboard still shows the reply row; if it
+  WAS production, the deployed admin worker's SUPPORT_DB binding drifted
+  from the checked-in wrangler.jsonc (an admin-lane handoff);
   API LANE's never-fail halves (§1 CTA row, §2 injection, §3.2 cap +
   fallback, §4 catalog/KB — the owner following up); the F-Droid
   old-frame re-check after the NEXT BUILD imports the SET-21311

@@ -1,5 +1,7 @@
 # HANDOFF — MOBILE — the in-app Terminal + Guardian Angel console — 2027-01-01
 
+> **STATUS (2027-01-01): RELEASED in v27.1.2** (tag `v27.1.2` @ `5f619ba`, `docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md`).
+
 > **FOLLOW-UP (same branch, same day):** the branch also carries the
 > pending-order close (the Concierge checkout kind + the expiry-rule fix)
 > and the tappable sync-client approval notification (rootzd broadcast →

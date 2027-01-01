@@ -1,5 +1,7 @@
 # HANDOFF — WEB + MOBILE — the pending-order close (client halves) — 2027-01-01
 
+> **STATUS (2027-01-01): RELEASED in v27.1.2** (tag `v27.1.2` @ `5f619ba`, `docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md`); §3: the push registry/handler shipped (the account push-device registry + the pending_order push → Plans screen) and the doze degradation fix wired (battery-optimization exemption); the rootzd module rebuild + the KernelSU grant remain open.
+
 **From:** the web + android lane · **To:** the next session
 **Branches:**
 - WEB: `pending-order-close-web` @ `e6c72fb` (off `origin/master` `4b3b897`)

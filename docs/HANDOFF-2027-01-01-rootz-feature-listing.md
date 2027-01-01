@@ -1,5 +1,7 @@
 # HANDOFF — WEB + ANDROID — the Rootz feature listing + pricing overhaul — 2027-01-01
 
+> **STATUS (2027-01-01): RELEASED in v27.1.2** (tag `v27.1.2` @ `5f619ba`, `docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md`); the §4 open items were closed in the same wave (the /rootz copy updated, BYO AI Provider implemented, the mobile Plans screen overhauled).
+
 **From:** the web + android lane · **To:** the next session
 **Branch:** `rootz-feature-listing` @ `1c2aba5` (off `origin/master`
 `94fd625`; AWAITS REVIEW/MERGE — master pushes are release events only)

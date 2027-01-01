@@ -1,5 +1,7 @@
 # HANDOFF — WEB + ANDROID — the badge 14 → 11 cleanup + the Concierge button makeover + the OPTIONS sheet + the Plans screen — 2027-01-01
 
+> **STATUS (2027-01-01): RELEASED in v27.1.2** (tag `v27.1.2` @ `5f619ba`, `docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md`).
+
 **From:** the web + android lane · **To:** the next session
 **Branch:** `badge-integration` @ `e3d2191` (off `origin/master` `a6937b7`;
 AWAITS REVIEW/MERGE — master pushes are release events only)

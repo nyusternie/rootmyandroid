@@ -1,3 +1,5 @@
+
+> **STATUS (2027-01-01): RELEASED in v27.1.2** (tag `v27.1.2` @ `5f619ba`, `docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md`); the doze degradation fix wired; the reply-row mystery remains open.
 <!-- rootmyandroid (app) — Concierge Pushy push lane, mobile half handoff (2026-12-30) -->
 
 # HANDOFF — Pushy.me Concierge push notifications, the MOBILE half (session-end state)
