@@ -291,6 +291,12 @@ UNIQUE scene per banner page — never the one base cutout pasted
 everywhere; the SU superhero render and the persona arts are
 hero/persona/page-art only, never banners (the icon surface carries the
 Modern Robot bust — next paragraph).
+**SCAN glyph (owner order 2026-12-31 — across ALL platforms):** the SCAN
+icon is a MAGNIFYING GLASS (circle + handle) — `Base.astro`
+`footerIcons.scan` (header CTA, megamenu, footer CTA, footer link) and
+the Android nav's SCAN tab (`apps/android/icons.tsx` `scan`). Never the
+bracket-corner scan glyph (it read too close to the QR scanner icon).
+Web commit `8b58777` (CI `53060058010`), Android `cfb37a6`.
 **HOMEPAGE OG VERBIAGE (2026-12-31, media handoff
 `docs/HANDOFF-2026-12-31-home-og-verbiage.md` — commit `0501acd`, Web CI
 `53052903426` green + deployed):** the homepage title is **"Unlock the
@@ -732,31 +738,33 @@ order, footer column, downloads cards. New surfaces obey the same law.
   `node apps/android/tools/check-dead-controls.mjs App.tsx shared.tsx
   screens/*.tsx` (run from apps/android).
 - **THE AI HARNESS SCREEN (owner order 2026-12-31, branch `harness-mobile`
-  @ `2fcdc2d`, NOT merged):** Device hub → AI Harness tile (new
-  DeviceScreen `'harness'`) → `screens/HarnessScreen.tsx` + pure
-  `harness.ts` (jest-pinned in `__tests__/harness.test.ts`): the
-  on-device model status panel (GET `127.0.0.1:8399/health` + `/props`:
-  RUNNING/STOPPED, model/quant, runtime build_info, context, threads,
-  device, RAM, battery·thermal), REFRESH, START LLAMA-SERVER
-  (`RootzdLaneModule.startLlamaServer()` → `su -c` nohup spawn; non-zero
-  su exit rejects → `requestRootzStartLlama()` → explicit broadcast to
-  the Rootz app → else the honest no-root message; polls /health up to
-  180 s), and CHAT WITH THE ROOTZ AGENT — POST `127.0.0.1:8399/completion`
-  with the daemon-parity ChatML prompt (1–20 msgs, 4000 chars/msg,
-  12000-char cap), the evidence block + guardrail, light markdown render,
-  per-second thinking ticker, Clear Chat. Native: `AuditModule.
-  getHarnessDevice()` (Build/MemoryInfo/Battery/thermal/threads) +
-  `RootzdLaneModule.startLlamaServer()/requestRootzStartLlama()`;
+  @ `45397bf`, NOT merged):** APPS tab → AI Harness tile (DeviceScreen
+  `'harness'`) → `screens/HarnessScreen.tsx` + pure `harness.ts`
+  (jest-pinned in `__tests__/harness.test.ts`) + shared runtime client
+  `harness-client.ts` (probeLlama / requestStartLlama / waitForLlamaHealthy
+  / requestCompletion): the on-device model status panel (GET
+  `127.0.0.1:8399/health` + `/props`: RUNNING/STOPPED, model/quant,
+  runtime build_info, context, threads, device, RAM, battery·thermal),
+  REFRESH, START LLAMA-SERVER (`RootzdLaneModule.startLlamaServer()` →
+  `su -c` nohup spawn; non-zero su exit rejects → `requestRootzStartLlama()`
+  → explicit broadcast to the Rootz app → else the honest no-root message;
+  polls /health up to 180 s). **THE CHAT WAS REMOVED (owner order
+  2026-12-31: "the AI Harness APP should remove the 'Chat with the Rootz
+  Agent' section") — the chat lives in Concierge's Local AI Harness lane
+  (screens/LocalHarnessChat.tsx, default model Qwen).** Native:
+  `AuditModule.getHarnessDevice()` (Build/MemoryInfo/Battery/thermal/
+  threads) + `RootzdLaneModule.startLlamaServer()/requestRootzStartLlama()`;
   `res/xml/network_security_config.xml` allows cleartext ONLY to
-  127.0.0.1/localhost (llama-server); 34 i18n keys ×7. Gates: tsc clean
-  except pre-existing usb-host.ts:264, jest 12 suites / 269, eslint 0 new
-  errors (pre-existing RootDeviceScreen hook error), gate-10 pass;
-  build_only 53051580161 + 53054580130 green; APK sha256 e93950eb…
-  installed on the Pixel 5 (AI Harness screen open for review).
+  127.0.0.1/localhost (llama-server); i18n ×7. Gates: tsc clean except
+  pre-existing usb-host.ts:264, jest 12 suites / 273, eslint 0 new errors
+  (pre-existing RootDeviceScreen hook error), gate-10 pass (166 controls);
+  build_only 53054580130 / 53057645888 / 53058875831 / 53061757853 /
+  53062862208 green; Pixel 5 APK sha256 69bf4f35… (latest, 45397bf).
   **Pixel 5 caveat:** KernelSU Next's allowlist carries only
   com.android.shell — com.rootmyandroid is NOT granted, so START via su
   answers the no-root line until the owner grants it in KernelSU Next.
-  Full record: docs/HANDOFF-2026-12-31-mobile-harness-og.md.
+  Full record: docs/HANDOFF-2026-12-31-mobile-harness-og.md +
+  docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **CYBERPUNK 2077 CONSOLE MAKE-OVER (owner orders 2026-12-30):** the
   mobile app adopts the web's NEW theme verbatim — page tokens
   (`--page-*`, apps/android/global.css) follow the OS light/dark
@@ -2397,19 +2405,84 @@ sha). Full record: docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.**
   render, thinking ticker, Clear Chat; loopback-only cleartext config;
   i18n ×7); (3) the homepage OG verbiage wave: "Unlock the FULL Power of
   Your Android Phone" + 124-char description + alt + six locales
-  (commit 0501acd, live). Branch `harness-mobile` @ `2fcdc2d` (NOT
-  merged — review branch; android build_only 53051580161 + 53054580130
-  green, Rootz build 53051587320 green; APK sha256 e93950eb… installed on
-  the Pixel 5, AI Harness screen open for review). Full record:
+  (commit 0501acd, live). Branch `harness-mobile` (NOT merged — review
+  branch; android build_only 53051580161 + 53054580130 green, Rootz build
+  53051587320 green). Full record:
   docs/HANDOFF-2026-12-31-mobile-harness-og.md.
+- **THE MOBILE UI/UX WAVE (owner orders 2026-12-31, branch
+  `harness-mobile` @ `45397bf`, NOT merged):**
+  (1) **5 tabs** — SCAN · DEVICE · CONCIERGE · EXPLORE · APPS (APPS +
+  CONCIERGE swapped by owner order); **the dock is ICON-ONLY** (owner:
+  "please remove all text from the NAVBAR, it look TERRIBLE NOW";
+  accessibilityLabel carries each tab name); **CONCIERGE is the featured
+  button** (owner: "make CONCIERGE LARGER, SO IT BECOMES THE FEATURED
+  BUTTON OF THE NAV UI" + "it should ALSO BE VERTICAL HIGHER UP THAN THE
+  OTHER BUTTONS" + "ADD MORE HORIZONTAL PADDING AROUND CONCIERGE SO THAT
+  THE HIGHLIGHTS DONT OVERLAP FROM THE OTHER BUTTONS"): pill 92×44
+  (vs 64×32), icon 32 (vs 22), permanent cyan ring, cell flex 1.8
+  (~112dp wide — the 98dp ring clears the neighbours), raised via the
+  bottom-aligned row (`items-end`) + `featuredCell` marginBottom 8
+  (measured on the Pixel 5: ring top 2072 vs active pill 2135 = ~23dp
+  higher; ring 405–674 vs neighbour cell edges 386/694);
+  (2) **APPS tab** (`screens/AppsHubScreen.tsx`) — App Manager,
+  Components, Firewall & Package Control, Tracker Scan, Disk Cleanup,
+  CorpseFinder, AI Harness ("move everything that is NOT DEVICE, over to
+  this tab"); **DEVICE tab** (`DeviceHubScreen.tsx`) — the **Device
+  Details hero** (model, Android, RAM, storage, battery·thermal, root,
+  apps, VPN firewall) + the **Toolkit** panel (Privacy Lockdown, Root &
+  ROM, Integrity Auditor → Scan tab, Root Another Device) + the Relay
+  Lanes panel (root only);
+  (3) **FILES → EXPLORE** (tab label + files_title ×7 locales — the full
+  rebrand comes later);
+  (4) **Concierge Local AI Harness** (`screens/LocalHarnessChat.tsx` +
+  the card in the composer stack): full local chat with the on-device
+  model — default model **Qwen** (`concierge_local_model`), status
+  line "Qwen · RUNNING/STOPPED", POST `127.0.0.1:8399/completion` with
+  the evidence block + ChatML prompt, markdown replies, thinking ticker,
+  Start llama-server, Clear Chat, thread persisted in prefs
+  (`concierge_local_chat`, cap 40, `parseLocalChat`/`serializeLocalChat`
+  in harness.ts + tests); the AI Harness screen loses the chat (item 5);
+  (5) **Scan Another Device** on the SCAN screen (`ScanDeviceScreen.tsx`):
+  USB-host scan of a second phone over ADB (getprop + `command -v su` +
+  the root package → `analyzeScan`; the same Device Readiness
+  Certificate; read-only; the RootDeviceScreen connect/role flow);
+  (6) **SCAN icon → magnifying glass across ALL platforms** (owner order:
+  "change the SCAN navbar icon to a magnifying glass, it is currently
+  too close to the QR code scanner icon" + "make sure that change is
+  ACROSS ALL OF OUR PLATFORMS"): Android `icons.tsx` `scan` glyph +
+  web `apps/web/src/layouts/Base.astro` `footerIcons.scan` (4 usages:
+  header CTA, megamenu, footer CTA, footer link) — web commit `8b58777`,
+  Web CI `53060058010` green + deployed (live: 4× the magnifying glass,
+  0× the old bracket glyph; the iOS/Guardian/Rootz apps have no scan
+  icon);
+  (7) **Root HQ** — the Android launcher display name
+  (`app_name_short` in strings.xml; owner: "OFFICIALLY CHANGE THE DISPLAY
+  NAME FROM 'Root MyA' to 'Root HQ' — SHOULD ONLY APPLY TO OUR MOBILE
+  APP"): `app_name` stays "Root My Android"; the web brand unchanged;
+  verified in the Pixel 5 app drawer ("Root HQ");
+  (8) **Master Key handoff reviewed** (admin lane `40e4ead`, Web CI
+  `53056551144`): /master-key live (200, title "Master Key — the
+  Universal Device Unlocker — Root My Android"); the open web-lane item
+  is a nav/footer link (i18n keys ×7 — awaiting the owner's word).
+  Receipts: harness-mobile `be7f095` → `35284e5` → `cfb37a6` → `c862f17`
+  → `48c563e` → `2f59970` → `45397bf`; android build_only 53057645888 /
+  53058875831 / 53061757853 / 53062862208; gates: tsc only pre-existing
+  usb-host.ts:264, jest 12 suites / 273, eslint only pre-existing
+  RootDeviceScreen error, gate-10 166/0; Pixel 5 APK sha256
+  `69bf4f3539f997f647c80ca611cbe5eff2bdaff124b99c7bfcc71300519be828`
+  installed, app left on the Device tab. Full record:
+  docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the harness-mobile branch review (owner verdict on
-  `harness-mobile` @ `2fcdc2d` — the AI Harness screen on the Pixel 5 +
-  the Rootz-app on-demand llama-server start; then the release-gated
-  merge + next cut); the Pixel 5 KernelSU grant (com.rootmyandroid is
-  not in the KernelSU Next allowlist — the rooted START shows the no-root
-  line until granted); the Pixel 3 test (unrooted — Rootz app daemon
-  with the wireless-ADB on-demand start; the Rootz APK is on the rolling
-  rootz-preview-apk prerelease); the relay DO keyClients fix (handoff
+  `harness-mobile` @ `45397bf` — the 5-tab icon-only dock with the
+  featured raised CONCIERGE, the Device hero + toolkit, the Apps hub,
+  Explore, the Concierge Local AI Harness (Qwen), Scan Another Device,
+  Root HQ; then the release-gated merge + next cut); the Pixel 5
+  KernelSU grant (com.rootmyandroid is not in the KernelSU Next allowlist
+  — the rooted START shows the no-root line until granted); the Pixel 3
+  test (unrooted — Rootz app daemon with the wireless-ADB on-demand
+  start; the Rootz APK is on the rolling rootz-preview-apk prerelease);
+  the Master Key nav/footer link (owner's word — the i18n keys ×7); the
+  relay DO keyClients fix (handoff
   docs/HANDOFF-2026-12-31-relay-keyclients-hibernation.md — relay team);
   the badges-rewards branch review (owner verdict on
   `badges-rewards` @ `ef6f9f0` — the Web + app badge & stars rewards
