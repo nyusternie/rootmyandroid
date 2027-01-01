@@ -1042,6 +1042,7 @@ export const en = {
   pricing_payee_note: 'Payments received by House of SDOT, LLC',
   pricing_checkout_note: 'The exact plan amount and term are set server-side when the order is created — card details never touch our servers.',
   pricing_buy_btn: 'Upgrade to {label} — {price}',
+  pricing_upgrade_now: 'Upgrade Now',
   pricing_working: 'Opening PayPal…',
   pricing_no_account: 'Create an account to buy a plan — or run the free scan and we will create one for you.',
   pricing_create_account: 'Create Account',

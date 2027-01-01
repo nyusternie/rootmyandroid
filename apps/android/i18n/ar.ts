@@ -1024,6 +1024,7 @@ export const ar: typeof en = {
   pricing_payee_note: 'تستلم المدفوعات House of SDOT, LLC',
   pricing_checkout_note: 'يُحدَّد مبلغ الخطة ومدتها بدقة على الخادم عند إنشاء الطلب — بيانات البطاقة لا تلمس خوادمنا أبدًا.',
   pricing_buy_btn: 'الترقية إلى {label} — {price}',
+  pricing_upgrade_now: 'قم بالترقية الآن',
   pricing_working: 'جارٍ فتح PayPal…',
   pricing_no_account: 'أنشئ حسابًا لشراء خطة — أو شغّل الفحص المجاني وسننشئ واحدًا لك.',
   pricing_create_account: 'إنشاء حساب',

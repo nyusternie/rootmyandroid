@@ -1013,6 +1013,7 @@ export const de: typeof en = {
   pricing_payee_note: 'Zahlungen gehen an House of SDOT, LLC',
   pricing_checkout_note: 'Der genaue Planbetrag und Zeitraum werden serverseitig bei der Bestellerstellung festgelegt — Kartendaten berühren unsere Server nie.',
   pricing_buy_btn: 'Auf {label} upgraden — {price}',
+  pricing_upgrade_now: 'Jetzt upgraden',
   pricing_working: 'PayPal wird geöffnet…',
   pricing_no_account: 'Erstelle ein Konto, um einen Plan zu kaufen — oder starte den kostenlosen Scan, dann erstellen wir eins für dich.',
   pricing_create_account: 'Konto erstellen',

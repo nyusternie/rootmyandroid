@@ -977,6 +977,7 @@ export const ko: typeof en = {
   pricing_payee_note: '결제 수취인: House of SDOT, LLC',
   pricing_checkout_note: '정확한 요금제 금액과 기간은 주문 생성 시 서버에서 정해집니다 — 카드 정보는 저희 서버를 거치지 않습니다.',
   pricing_buy_btn: '{label}(으)로 업그레이드 — {price}',
+  pricing_upgrade_now: '지금 업그레이드',
   pricing_working: 'PayPal 여는 중…',
   pricing_no_account: '요금제를 구매하려면 계정을 만드세요 — 또는 무료 스캔을 실행하면 대신 만들어 드립니다.',
   pricing_create_account: '계정 만들기',

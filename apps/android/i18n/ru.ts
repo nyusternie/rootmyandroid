@@ -979,6 +979,7 @@ export const ru: typeof en = {
   pricing_payee_note: 'Платежи получает House of SDOT, LLC',
   pricing_checkout_note: 'Точная сумма и срок плана задаются на сервере при создании заказа — данные карты не попадают на наши серверы.',
   pricing_buy_btn: 'Перейти на {label} — {price}',
+  pricing_upgrade_now: 'Перейти сейчас',
   pricing_working: 'Открываем PayPal…',
   pricing_no_account: 'Создайте аккаунт, чтобы купить план — или запустите бесплатное сканирование, и мы создадим его за вас.',
   pricing_create_account: 'Создать аккаунт',

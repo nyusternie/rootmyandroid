@@ -978,6 +978,7 @@ export const zh: typeof en = {
   pricing_payee_note: '收款方：House of SDOT, LLC',
   pricing_checkout_note: '确切的方案金额和期限在创建订单时由服务器确定——银行卡信息绝不经过我们的服务器。',
   pricing_buy_btn: '升级到 {label} — {price}',
+  pricing_upgrade_now: '立即升级',
   pricing_working: '正在打开 PayPal…',
   pricing_no_account: '创建账户以购买方案——或运行免费扫描，我们会为您自动创建。',
   pricing_create_account: '创建账户',

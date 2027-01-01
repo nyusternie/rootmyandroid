@@ -1021,6 +1021,7 @@ export const es: typeof en = {
   pricing_payee_note: 'Los pagos los recibe House of SDOT, LLC',
   pricing_checkout_note: 'El importe y el plazo exactos del plan se fijan en el servidor al crear el pedido — los datos de la tarjeta nunca tocan nuestros servidores.',
   pricing_buy_btn: 'Mejorar a {label} — {price}',
+  pricing_upgrade_now: 'Mejorar ahora',
   pricing_working: 'Abriendo PayPal…',
   pricing_no_account: 'Crea una cuenta para comprar un plan — o ejecuta el análisis gratuito y crearemos una por ti.',
   pricing_create_account: 'Crear cuenta',
