@@ -805,6 +805,9 @@ export const de: typeof en = {
   //    der Chat-Client des Web-Seitenpanels, 1:1 portiert) ──────────
   tab_concierge: 'Concierge',
   concierge_options: 'Optionen',
+  concierge_push_title: 'Neue Antwort in Ihrem Concierge',
+  concierge_push_body: 'Das Root My Android Team hat geantwortet — öffnen Sie Concierge, um sie zu lesen.',
+
   concierge_status_anonymous: 'Keine Anmeldung nötig',
   concierge_status_signed_in: 'Angemeldet — die Gurus buchen dein Konto ab',
   concierge_status_balance: 'GURU ⚡-Energie {balance}',

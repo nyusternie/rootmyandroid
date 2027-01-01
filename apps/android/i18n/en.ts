@@ -829,6 +829,9 @@ export const en = {
   //    widget's own strings, apps/web/src/scripts/support.ts) ────────
   tab_concierge: 'Concierge',
   concierge_options: 'Options',
+  concierge_push_title: 'New reply in your Concierge',
+  concierge_push_body: 'The Root My Android team replied — open Concierge to read it.',
+
   concierge_status_anonymous: 'No sign-in needed',
   concierge_status_signed_in: 'Signed in — the Gurus bill your account',
   concierge_status_balance: 'GURU ⚡ energy {balance}',

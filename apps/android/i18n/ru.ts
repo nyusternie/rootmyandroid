@@ -771,6 +771,9 @@ export const ru: typeof en = {
   //    чат-клиент правой панели сайта, перенесён 1:1) ───────────────
   tab_concierge: 'Консьерж',
   concierge_options: 'Опции',
+  concierge_push_title: 'Новый ответ в вашем Консьерже',
+  concierge_push_body: 'Команда Root My Android ответила — откройте Консьерж, чтобы прочитать.',
+
   concierge_status_anonymous: 'Вход не нужен',
   concierge_status_signed_in: 'Вы вошли — Гуру списывают с вашего счёта',
   concierge_status_balance: 'Энергия GURU ⚡ {balance}',

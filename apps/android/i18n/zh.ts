@@ -771,6 +771,9 @@ export const zh: typeof en = {
   //    网站右侧面板聊天客户端的 1:1 移植）─────────────────────
   tab_concierge: '礼宾部',
   concierge_options: '选项',
+  concierge_push_title: '您的礼宾部有新回复',
+  concierge_push_body: 'Root My Android 团队已回复 — 打开礼宾部查看。',
+
   concierge_status_anonymous: '无需登录',
   concierge_status_signed_in: '已登录 — Guru 从您的账户扣费',
   concierge_status_balance: 'GURU ⚡ 能量 {balance}',

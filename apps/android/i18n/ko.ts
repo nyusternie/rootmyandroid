@@ -770,6 +770,9 @@ export const ko: typeof en = {
   //    패널의 채팅 클라이언트를 1:1로 이식) ──────────────────────
   tab_concierge: '컨시어지',
   concierge_options: '옵션',
+  concierge_push_title: '컨시어지에 새 답장이 도착했습니다',
+  concierge_push_body: 'Root My Android 팀이 답장했습니다 — 컨시어지를 열어 읽어 보세요.',
+
   concierge_status_anonymous: '로그인 불필요',
   concierge_status_signed_in: '로그인됨 — Guru들이 회원님 계정에서 결제합니다',
   concierge_status_balance: 'GURU ⚡ 에너지 {balance}',

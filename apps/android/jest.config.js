@@ -5,6 +5,7 @@ module.exports = {
   moduleNameMapper: {
     '\\.css$': '<rootDir>/jest-css-stub.js',
     'lottie-react-native$': '<rootDir>/jest-lottie-stub.js',
+    'pushy-react-native$': '<rootDir>/jest-pushy-stub.js',
   },
   // jsxImportSource: 'nativewind' pulls react-native-css-interop into the
   // JSX runtime; it ships raw JSX (doctor.native.js) and must be transformed.

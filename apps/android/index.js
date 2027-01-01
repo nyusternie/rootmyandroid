@@ -29,4 +29,16 @@ import { AppRegistry } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';
 
+// Pushy.me push lane (owner order 2026-12-30 — the Concierge admin-reply
+// alerts, api half shipped same day): the notification listener MUST be
+// registered at ENTRY scope — on Android pushy-react-native wraps the
+// handler into AppRegistry.registerHeadlessTask('PushyPushReceiver'),
+// which is how pushes still deliver while the app is KILLED (the native
+// PushyNotificationService spins this very entry file). See pushy.ts for
+// the full wiring law — Pushy.listen() deliberately does NOT run here
+// (PushyModule.listen() NPEs in the headless context; it runs from
+// mounted-app contexts only). NO-OP on non-Android and under jest.
+import { wirePushy } from './pushy';
+wirePushy();
+
 AppRegistry.registerComponent(appName, () => App);

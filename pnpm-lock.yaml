@@ -50,6 +50,9 @@ importers:
       nativewind:
         specifier: 4.2.7
         version: 4.2.7(07282d022a4cb63b49aa67ccff0a9f2a)
+      pushy-react-native:
+        specifier: 1.0.63
+        version: 1.0.63
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -5738,6 +5741,9 @@ packages:
 
   pure-rand@6.1.0:
     resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
+
+  pushy-react-native@1.0.63:
+    resolution: {integrity: sha512-AY+YQ6W014orCIMgDywwmTKKTFdj0DmsAitmYpbYFvYD8THwQru5KQV+XyMEAXF+Dx33aWux32HucN8eeBFzzg==}
 
   qrcode-generator@2.0.4:
     resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
@@ -13127,6 +13133,8 @@ snapshots:
   punycode@2.3.1: {}
 
   pure-rand@6.1.0: {}
+
+  pushy-react-native@1.0.63: {}
 
   qrcode-generator@2.0.4: {}
 

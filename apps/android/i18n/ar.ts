@@ -815,6 +815,9 @@ export const ar: typeof en = {
   //    عميل الدردشة في لوحة الويب الجانبية، منقول 1:1) ───────────
   tab_concierge: 'الكونسيرج',
   concierge_options: 'خيارات',
+  concierge_push_title: 'رد جديد في الكونسيرج',
+  concierge_push_body: 'ردّ فريق Root My Android — افتح الكونسيرج لقراءته.',
+
   concierge_status_anonymous: 'لا حاجة لتسجيل الدخول',
   concierge_status_signed_in: 'مسجّل الدخول — يحاسب الـ Gurus حسابك',
   concierge_status_balance: 'طاقة GURU ⚡ {balance}',

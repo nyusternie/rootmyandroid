@@ -151,6 +151,12 @@ import {
 // + parity-typed dictionaries live in ./i18n — English answers until a
 // locale registers, a locale ships only when complete).
 import { initI18n, t } from './i18n';
+// Pushy.me bridge (the Concierge push lane, owner order 2026-12-30):
+// the entry file owns the listener registration (pushy.ts wirePushy);
+// the App owns the mounted-app halves — the launch resume (socket
+// service + cold-start tap routing for already-registered devices) and
+// the tap→tab navigation. All no-ops under jest/non-Android (stub).
+import { resumePushyAtLaunch, setSupportPushNavHandler } from './pushy';
 try {
   initI18n(I18nManager.getConstants().localeIdentifier);
 } catch {
@@ -446,6 +452,24 @@ function App() {
     })();
     return () => {
       cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Pushy.me push lane (owner order 2026-12-30): a support_reply tap
+    // opens the Concierge tab (the pushed thread itself is the screen's
+    // half — switchThread via the bridge's screen handler); a device
+    // that already holds a Pushy registration gets the listener service
+    // restarted + the cold-start tap routed at launch. Best-effort all
+    // the way down — a Pushy outage never touches any other surface.
+    setSupportPushNavHandler(() => {
+      setTab('concierge');
+      sink.record('support_push_open');
+    });
+    void resumePushyAtLaunch();
+    return () => {
+      setSupportPushNavHandler(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
