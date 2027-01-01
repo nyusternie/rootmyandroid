@@ -37,7 +37,7 @@
 
 1. **Terminal 402** — `POST /v1/relay/devices/list` answers HTTP 402 `plan_required` on a free account; the screen showed the generic "Could not load devices. Retry in a moment." **Fixed** on the branch (`b3aa7c12`): `listFailureKey(status)` in `terminal.ts` (jest-pinned) maps 402 → `term_err_plan_required` → "The relay needs an active Rootz plan — see the plans, then retry." + the **SEE THE PLANS** CTA (`openPricing`). Verified live on the Pixel 3 (build `d54848f3…`).
 2. **Install Rootz row state** — stays "Installer opened. Confirm the install on the phone." after install until the screen is re-entered (the status probe runs on mount only). Left as-is.
-3. **The Elder's tag** renders `PREMIUM` (the existing `concierge_guru_premium` key, untouched by the FREE SUPPORT / ON-DEVICE / GURU-BILLED order) — confirm whether that should stay.
+3. **The Elder's tag** renders `PREMIUM` (the existing `concierge_guru_premium` key, untouched by the FREE SUPPORT / ON-DEVICE / GURU-BILLED order) — **RESOLVED (owner ruling 2027-01-01): keep PREMIUM** — "SO WE DO NOT BREAK THE BILLING TIERS": the Elder's tier (TEE/kimi-k3, charge 3145 / 315 / 16150 nUSD/tok) stays distinct from Sage's GURU-BILLED (TEE/glm-5.3-flash, 255 / 51 / 850). A GURU-BILLED change was made (`070316bf`) and reverted (`5a3dd831`); the tree equals `b3aa7c12`.
 
 ## 3. The Concierge GURU-lock order (owner order 2027-01-01)
 
