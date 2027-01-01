@@ -19,14 +19,15 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
   };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      {/* The SCAN tab glyph (owner order 2026-12-31: "please change the
-          SCAN navbar icon to a magnifying glass, it is currently too close
-          to the QR code scanner icon"): a magnifying glass — circle +
-          handle; the bracket-corner glyph read like the QR scanner. */}
+      {/* The SCAN tab glyph (owner order 2027-01-01: "replace the
+          magnifying glass for the SCAN tab into some other alternative"):
+          a device panel with a pulse line — the device scan/analysis
+          (the screen's own diagnostics), same stroke language as the nav
+          family; the old bracket-corner glyph read like the QR scanner. */}
       {name === 'scan' && (
         <>
-          <Circle cx={10.5} cy={10.5} r={6.5} {...stroke} />
-          <Path d="M15.4 15.4L21 21" {...stroke} />
+          <Rect x={3} y={4} width={18} height={16} rx={2.5} {...stroke} />
+          <Path d="M6.5 12h2.4l1.7-3.8 3.2 7.6 1.7-3.8h2" {...stroke} />
         </>
       )}
       {name === 'devices' && (
