@@ -131,13 +131,18 @@ function authorOf(msg: SupportMessage): Author {
 const MAX_BODY_CHARS = 48000 // mirrors src/lib/support.js (raised 2026-11-08, handoff §4.1-E)
 const CONSENT_PREVIEW_CHARS = 2000 // longer bodies get the payload-preview + consent card (§3 step 5)
 const ACCOUNT_NUMBER_PATTERN = /^\d{16}$/ // 16-digit account number (digits only after stripping spaces)
+// Persona avatars — the Cyberpunk 2077 cyborg makeover (owner orders
+// 2027-01-01: "I WANT A 'CYBERPUNK 2077' THEME FOR ALL PERSONAS", "DO NOT
+// MAKE THE PERSONAS LOOK LIKE REAL PEOPLE — THEY SHOULD LOOK LIKE CYBORGS,
+// WITH ETHNICITIES"): the live /img/personas/ namespace
+// (docs/HANDOFF-2027-01-01-PERSONA-MAKEOVER.md). The old
+// /img/brand/*.webp files stay live until the client switch lands.
 const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { src: string; mono: string }> = {
-  sage: { src: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
-  elder: { src: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
-  // HAZEL (owner ruling 2026-12-23) — the free CS agent; the avatar is live
-  // (media.rootmyandroid.com, 2026-12-25) and the monogram stays as the
-  // onerror fallback.
-  hazel: { src: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
+  sage: { src: 'https://media.rootmyandroid.com/img/personas/sage.webp', mono: 'S' },
+  elder: { src: 'https://media.rootmyandroid.com/img/personas/the-elder.webp', mono: 'E' },
+  // HAZEL (owner ruling 2026-12-23) — the free CS agent; the cyborg avatar
+  // is live in /img/personas/ and the monogram stays as the onerror fallback.
+  hazel: { src: 'https://media.rootmyandroid.com/img/personas/hazel.webp', mono: 'H' },
 }
 const STORAGE_KEY = 'rma-support'
 // The signed-in account number lives ONLY in localStorage — /account is the
