@@ -1,5 +1,7 @@
 <!-- docs/HANDOFF-2026-12-31-mobile-harness-og.md -->
 
+> **RELEASED in v27.1.1** (tag `v27.1.1` @ `1635592`, 2027-01-01).
+>
 > **SUPERSEDED (same day):** the mobile UI/UX wave — the 5-tab icon-only dock, the Device hero + toolkit, the Apps hub, Explore, the Concierge Local AI Harness (Qwen persona), Scan Another Device, the SCAN magnifying glass, Root HQ, the "Scan" title, the Master Key nav/footer link — is recorded in `docs/HANDOFF-2026-12-31-mobile-uiux-wave.md`. This file keeps the AI Harness screen + Rootz wireless-ADB start + OG verbiage record as built at that point.
 
 # HANDOFF — mobile AI harness (Root My Android screen + Rootz wireless-ADB start) + homepage OG verbiage — 2026-12-31

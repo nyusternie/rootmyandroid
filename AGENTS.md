@@ -503,8 +503,11 @@ hazel}.webp.
 - /rewards: referral page live (GET /v1/referrals/{n}: masked rows only —
   the number IS the credential; µGURU strings; unknown milestone keys
   render verbatim; three-state null semantics) + THE BADGE & STARS GRID
-  (2026-12-31, branch `badges-rewards` @ `ef6f9f0`, NOT merged): 14 badge
-  cards rendered from POST /v1/badges (the catalog owns names/rungs/
+  (2026-12-31, released in v27.1.1): 11 badge cards rendered from
+  POST /v1/badges (the owner review 2027-01-01: 14 → 11 — scholar,
+  hands_free, path_finder removed; scanner ladder 1 / 3 / second device
+  / 10 / 15 scans; rooted rung 5 "Rooted for 3 days"; the catalog owns
+  names/rungs/
   max_stars; progress is server-derived — never client-attested; non-200
   → the honest pending line, never mock progress); the cards carry ONLY
   the stars (centered ABOVE the art) + the art — every detail lives in
@@ -806,12 +809,14 @@ order, footer column, downloads cards. New surfaces obey the same law.
   + the light-mode page-text sweep) awaits the owner's first-wave
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
-- **THE REWARDS SCREEN (owner orders 2026-12-31, branch `badges-rewards`
-  @ `ef6f9f0`, NOT merged):** the full-screen modal reached from the
+- **THE REWARDS SCREEN (owner orders 2026-12-31, released in v27.1.1):**
+  the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
   signed-in account) — the web /rewards page's twin on the SAME SCREEN:
   the Invite panel (code + rewards earned off GET /v1/accounts/{n} +
-  Share), the 14-badge grid from POST /v1/badges (cards carry ONLY the
+  Share), the 11-badge grid from POST /v1/badges (the owner review
+  2027-01-01: 14 → 11 — scholar, hands_free, path_finder removed;
+  cards carry ONLY the
   stars centered ABOVE the 96×96 HYBRID art — remote from
   media.rootmyandroid.com/img/badges/<id>.png via badgeArtUrl, bundled
   assets/badge-missing.png fallback once on load error; greyed via the
@@ -2232,14 +2237,17 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   append watch (the tag is the trigger); the admin handoff docs stay in
   the admin repo (not copied into this repo's docs/).
 - **THE BADGE & STARS REWARDS WAVE (2026-12-31, Web + app — branch
-  `badges-rewards` @ `ef6f9f0`, NOT merged; review-branch flow, no CI
-  burned):** the admin lane's badge program's client half, built against
+  `badges-rewards` @ `ef6f9f0`, released in v27.1.1):** the admin
+  lane's badge program's client half, built against
   the api lane's deployed engine (POST /v1/badges → { catalog: [{ id,
   name, max_stars, rungs }], progress: [{ badge_id, stars, unlocked,
   unlock_ts }] }; POST /v1/badges/follow/verify { account_number, handle }
   → 503 follow_verification_disabled / follow_verification_not_ready
-  until the X cost probe clears). WEB: /rewards gains the 14-badge grid
-  (lib/badges.ts + api.js getBadges/verifyFollowBadge + Rewards.astro
+  until the X cost probe clears). WEB: /rewards gains the badge grid
+  (11 badges after the owner review 2027-01-01: 14 → 11 — scholar,
+  hands_free, path_finder removed; scanner ladder 1/3/2nd device/10/15;
+  rooted "Rooted for 3 days") — lib/badges.ts + api.js
+  getBadges/verifyFollowBadge + Rewards.astro
   #badges-panel + scripts/rewards.ts + global.css .badge-* +
   --animate-badge-unlock; 16 new i18n keys ×7). ANDROID: the new
   RewardsScreen (screens/RewardsScreen.tsx + badges.ts) with the same
@@ -2323,7 +2331,11 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   --cache-only` hangs on this device): Follow v2 + first_steps load and
   match by locked-filter pixel comparison (MAD: scanner 1.58, rooted
   1.44, follow v2 1.52 vs v1 22.01, first_steps 1.27 vs missing 16.09);
-  decode errors only the 10 remaining ids. Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
+  decode errors only the 10 remaining ids. (The owner review 2027-01-01
+  cut the catalog 14 → 11 — scholar, hands_free, path_finder removed:
+  4 art live (scanner, rooted, follow v2, first_steps), 7 missing
+  (guru_student, backup_believer, bridge, evangelist, collector, patron,
+  under_hood).) Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
   android jest 12 suites / 272, gate-10 164/0; build_only 53018025305
   (b489661) green; Pixel 5 verified (sha256 b6735210…): cards = stars
   above art only, follow.png loads real art (no decode error), tapping

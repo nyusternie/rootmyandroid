@@ -1,5 +1,7 @@
 <!-- docs/HANDOFF-2026-12-31-harness-ux-session.md -->
 
+
+> **2027-01-01 follow-up:** the `/harness` megamenu row landed — the Resources column gains the Harness link (`footerIcons.harness` + `footerHarness` ×7), commit `4790ac7`, live-verified 2× `href="/harness"` on `/` and `/de/`. The page stays English-only (LOCALIZED_ROUTES + ×7 still open).
 # HANDOFF — /harness UX review + chat wave (2026-12-31)
 
 **To:** next session (web + rootzd lanes)

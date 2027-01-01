@@ -3,7 +3,7 @@
 # HANDOFF — the mobile UI/UX wave (5 tabs, Device hero, Local AI Harness in Concierge, Scan Another Device, SCAN glyph, Root HQ) — 2026-12-31
 
 **From:** web/mobile lane · **To:** next session
-**Branch:** `harness-mobile` @ `3ebe70d` (NOT merged — review branch; master pushes are release events only). The web commits `8b58777` (SCAN glyph) and `f2a9389` (Master Key nav/footer link) are ON MASTER (live).
+**Branch:** `harness-mobile` @ `3ebe70d` — RELEASED in v27.1.1 (tag `v27.1.1` @ `1635592`, 2027-01-01; merged via `release-next`). The web commits `8b58777` (SCAN glyph) and `f2a9389` (Master Key nav/footer link) are ON MASTER (live).
 **Status:** the latest APK (sha256 `96facea8…`, build `53077407112`) is installed on the Pixel 5 (`0C151FDD400648`), app left on the Concierge tab for review; the web SCAN glyph + Master Key link are live.
 
 ---

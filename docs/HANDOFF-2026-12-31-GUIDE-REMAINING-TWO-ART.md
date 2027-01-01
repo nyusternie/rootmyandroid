@@ -3,9 +3,11 @@
 
 **From:** the media lane (`rootmyandroid-media` commit `45b91fd`) ·
 **To:** the monorepo web team / owner
-**Status:** the media is LIVE on media.rootmyandroid.com; the two
-`GUIDE_OG_POSTERS` entries below are the ONLY remaining wiring — **no CI
-was used or touched by the media lane** (docs-only handoff).
+**Status:** WIRED 2027-01-01 — both entries landed in `ba4d05d` (Web CI
+`53093593871` green + deployed; live-verified: both guides' og:image =
+their Modern Robot OG posters). The media is LIVE on
+media.rootmyandroid.com — **no CI was used or touched by the media
+lane** (docs-only handoff).
 
 ## §1 — Owner order (verbatim, 2026-12-31)
 

@@ -50,13 +50,23 @@ Commit `a33cfd1` on master (also merged into `release-next` via
   `rewards_m_monthly` i18n stay `monthly` (the frozen milestone slate —
   NOT the plan id).
 
-## Deploy order (binding)
+## Deploy order (binding) — DONE 2027-01-01
 
 The api must be live with `guardian_lite` BEFORE the web master push
 (the live web sends the plan id at checkout; against the old API a
 `guardian_lite` checkout would answer `unknown_plan`). Verify:
 `curl -s https://rootmyandroid.com/v1/billing/plans` lists
 `guardian_lite` → then push master → Web CI → deploy.
+
+**Executed:** api `61896d1` pushed (its CI `53088127342` was cancelled at
+11m11s — no deploy); the badge-catalog commit `b9632a4` + the test fix
+`e1bca1b` rode the next api CI **`53090667829` → green + deployed**;
+live `GET /v1/billing/plans` → `guardian_lite` first, label `Guardian
+Lite`; the monorepo master push `1635592` (v27.1.1) → Web CI
+`53091156519` green + deployed; live `/account` + `/guardian-angel`
+radios carry `value="guardian_lite"`. Admin `planLabel` `e52c1c7` — CI
+`53085699722` first run red (machine flake: VM load 20 — siwe-auth
+5s timeout + analytics UNIQUE), rerun green + deployed.
 
 ## Gates (this lane)
 

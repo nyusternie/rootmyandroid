@@ -1,8 +1,12 @@
 # HANDOFF — WEB + APP — the badge & stars rewards grid — 2026-12-31
 
 **From:** the web + android lane · **To:** the next session
-**Branch:** `badges-rewards` (off `origin/master` 51073b4 — NOT merged;
-master pushes are release events only).
+**Branch:** `badges-rewards` (off `origin/master` 51073b4 — RELEASED in
+v27.1.1, tag `v27.1.1` @ `1635592`, 2027-01-01; merged via `release-next`).
+**Owner review 2027-01-01:** the catalog went 14 → 11 badges (scholar,
+hands_free, path_finder removed — no tracking rail); scanner ladder
+1 / 3 / second device / 10 / 15 scans; rooted rung 5 "Rooted for 3 days";
+see `docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md`.
 **Source handoff:** the admin lane's
 `HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md` (+ the api
 handoff `HANDOFF-2026-12-31-api-badges-d1.md`), both in the admin repo.
