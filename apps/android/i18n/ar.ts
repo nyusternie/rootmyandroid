@@ -803,6 +803,7 @@ export const ar: typeof en = {
   // ── ConciergeScreen: تبويب الرصيف الرابع (أمر المالك 2026-12-28 —
   //    عميل الدردشة في لوحة الويب الجانبية، منقول 1:1) ───────────
   tab_concierge: 'الكونسيرج',
+  concierge_options: 'خيارات',
   concierge_status_anonymous: 'لا حاجة لتسجيل الدخول',
   concierge_status_signed_in: 'مسجّل الدخول — يحاسب الـ Gurus حسابك',
   concierge_status_balance: 'طاقة GURU ⚡ {balance}',

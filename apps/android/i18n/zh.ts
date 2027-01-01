@@ -759,6 +759,7 @@ export const zh: typeof en = {
   // ── ConciergeScreen：第四个底部标签页（业主指令 2026-12-28 —
   //    网站右侧面板聊天客户端的 1:1 移植）─────────────────────
   tab_concierge: '礼宾部',
+  concierge_options: '选项',
   concierge_status_anonymous: '无需登录',
   concierge_status_signed_in: '已登录 — Guru 从您的账户扣费',
   concierge_status_balance: 'GURU ⚡ 能量 {balance}',

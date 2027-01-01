@@ -759,6 +759,7 @@ export const ru: typeof en = {
   // ── ConciergeScreen: четвёртый док-таб (приказ владельца 2026-12-28 —
   //    чат-клиент правой панели сайта, перенесён 1:1) ───────────────
   tab_concierge: 'Консьерж',
+  concierge_options: 'Опции',
   concierge_status_anonymous: 'Вход не нужен',
   concierge_status_signed_in: 'Вы вошли — Гуру списывают с вашего счёта',
   concierge_status_balance: 'Энергия GURU ⚡ {balance}',

@@ -800,6 +800,7 @@ export const es: typeof en = {
   // ── ConciergeScreen: la 4.ª pestaña del dock (orden del propietario
   //    2026-12-28 — el cliente de chat del panel lateral web, portado 1:1) ─
   tab_concierge: 'Conserjería',
+  concierge_options: 'Opciones',
   concierge_status_anonymous: 'No hace falta iniciar sesión',
   concierge_status_signed_in: 'Sesión iniciada — los Gurus cobran a tu cuenta',
   concierge_status_balance: 'Energía GURU ⚡ {balance}',

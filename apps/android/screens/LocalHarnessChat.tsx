@@ -14,7 +14,8 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuditModule, useM3 } from '../shared';
 import {
   buildChatMlPrompt,
@@ -85,6 +86,9 @@ export function LocalHarnessChat({
   const m3 = useM3();
   const alive = useRef(true);
   const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
+  // The OPTIONS sheet (owner order 2027-01-01): the persistent notes +
+  // Clear Chat live behind an OPTIONS button next to Send.
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [status, setStatus] = useState<'checking' | 'running' | 'stopped'>('checking');
   const [props, setProps] = useState<HarnessProps | null>(null);
   const [startBusy, setStartBusy] = useState(false);
@@ -330,7 +334,6 @@ export function LocalHarnessChat({
               {startBusy ? t('harness_starting', { s: startSeconds }) : t('harness_start')}
             </Text>
           </TouchableOpacity>
-          <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
         </View>
       ) : null}
 
@@ -358,6 +361,13 @@ export function LocalHarnessChat({
           accessibilityLabel={t('harness_chat_ph')}
         />
         <TouchableOpacity
+          className="items-center justify-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-3"
+          onPress={() => setOptionsOpen(true)}
+          accessibilityLabel={t('concierge_options')}
+        >
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_options')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           className="items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4"
           style={sendDisabled ? { opacity: 0.5 } : null}
           disabled={sendDisabled}
@@ -368,18 +378,44 @@ export function LocalHarnessChat({
         </TouchableOpacity>
       </View>
 
-      <View className="mt-2 flex-row items-center justify-between">
-        <Text className="flex-shrink text-bodySmall text-pDim">{t('harness_chat_note')}</Text>
-        {messages.length > 0 ? (
-          <TouchableOpacity
-            className="ml-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5"
-            onPress={clearChat}
-            accessibilityLabel={t('harness_clear')}
-          >
-            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('harness_clear')}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
+      {/* THE OPTIONS SHEET (owner order 2027-01-01): the non-essential
+          notes + Clear Chat live here instead of persisting on the chat. */}
+      {optionsOpen ? (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setOptionsOpen(false)}>
+          <View className="flex-1 justify-end bg-black/60">
+            <TouchableOpacity
+              className="flex-1"
+              onPress={() => setOptionsOpen(false)}
+              accessibilityLabel={t('confirm_a11y_dismiss')}
+            />
+            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+              <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('concierge_options')}</Text>
+              <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_chat_note')}</Text>
+              <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_unrooted_note')}</Text>
+              {messages.length > 0 ? (
+                <TouchableOpacity
+                  className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                  onPress={() => {
+                    setOptionsOpen(false);
+                    clearChat();
+                  }}
+                  accessibilityLabel={t('harness_clear')}
+                >
+                  <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('harness_clear')}</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity
+                className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                onPress={() => setOptionsOpen(false)}
+                accessibilityLabel={t('concierge_web_close')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_web_close')}</Text>
+              </TouchableOpacity>
+            </SafeAreaView>
+          </View>
+        </Modal>
+      ) : null}
     </View>
   );
 }

@@ -793,6 +793,7 @@ export const de: typeof en = {
   // ── ConciergeScreen: der 4. Dock-Tab (Anweisung des Owners 2026-12-28 —
   //    der Chat-Client des Web-Seitenpanels, 1:1 portiert) ──────────
   tab_concierge: 'Concierge',
+  concierge_options: 'Optionen',
   concierge_status_anonymous: 'Keine Anmeldung nötig',
   concierge_status_signed_in: 'Angemeldet — die Gurus buchen dein Konto ab',
   concierge_status_balance: 'GURU ⚡-Energie {balance}',

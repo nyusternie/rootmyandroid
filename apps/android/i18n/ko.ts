@@ -758,6 +758,7 @@ export const ko: typeof en = {
   // ── ConciergeScreen: 네 번째 독 탭(소유자 지시 2026-12-28 — 웹 우측
   //    패널의 채팅 클라이언트를 1:1로 이식) ──────────────────────
   tab_concierge: '컨시어지',
+  concierge_options: '옵션',
   concierge_status_anonymous: '로그인 불필요',
   concierge_status_signed_in: '로그인됨 — Guru들이 회원님 계정에서 결제합니다',
   concierge_status_balance: 'GURU ⚡ 에너지 {balance}',

@@ -509,6 +509,10 @@ export function ConciergeScreen({
   // sheets
   const [webSheet, setWebSheet] = useState<string | null>(null); // the site path a nav choice pointed at
   const [threadsSheetOpen, setThreadsSheetOpen] = useState(false);
+  // The OPTIONS sheet (owner order 2027-01-01: the A0 "Reopen this chat
+  // anywhere [copy code]" row and the plan/status verbiage move off the
+  // screen into a bottom sheet behind an OPTIONS button next to Send).
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   // async guards
   const sendingRef = useRef(false);
@@ -1361,7 +1365,6 @@ export function ConciergeScreen({
       <View className="flex-row items-center justify-between px-1">
         <View className="flex-1">
           <Text className="font-display text-titleLarge uppercase text-pInk">{t('tab_concierge')}</Text>
-          <Text className="text-bodySmall text-pBody">{statusLine}</Text>
         </View>
         {threads.length > 0 || session ? (
           <TouchableOpacity
@@ -1575,12 +1578,10 @@ export function ConciergeScreen({
         automated={automated}
         disabled={agentBusy || !!pendingGuru}
       />
-      {signedIn && guruSupported && balanceZero && !automated ? (
-        <Text className="mb-2 text-bodySmall text-pDim">{t('concierge_zero_note')}</Text>
-      ) : null}
-      {signedIn && guruSupported && automated ? (
-        <Text className="mb-2 text-bodySmall text-pDim">{t('concierge_automated_note')}</Text>
-      ) : null}
+      {/* The zero-balance + automated-plan notes moved into the OPTIONS
+          sheet (owner order 2027-01-01: "same thing with 'Your plan covers
+          agent turns...' — that needs to be MOVED into the bottom sheet, as
+          it's not necessary to persist that message FOREVER"). */}
       {signedIn && !guruSupported ? (
         <View className="mb-2 border border-consoleLine bg-surfaceContainerLow p-4">
           <Text className="text-bodyMedium text-consoleBody">{t('concierge_unavailable')}</Text>
@@ -1690,6 +1691,13 @@ export function ConciergeScreen({
           accessibilityLabel={t('concierge_a11y_input')}
         />
         <TouchableOpacity
+          className="items-center justify-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-3"
+          onPress={() => setOptionsOpen(true)}
+          accessibilityLabel={t('concierge_options')}
+        >
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_options')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           className="items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4"
           style={dimIf(sendDisabled)}
           disabled={sendDisabled}
@@ -1705,21 +1713,6 @@ export function ConciergeScreen({
           )}
         </TouchableOpacity>
       </View>
-
-      {/* A0 persistent code row (web codeRow) — Share is the Android-native
-          copy path; the code text is also selectable for long-press copy. */}
-      {session ? (
-        <View className="mt-2 flex-row items-center gap-2">
-          <Text className="flex-shrink text-bodySmall text-pDim">{t('concierge_code_row')}</Text>
-          <TouchableOpacity
-            className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-3 py-1.5"
-            onPress={shareCode}
-            accessibilityLabel={t('concierge_a11y_share_code')}
-          >
-            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_copy_code')}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
 
       {/* the notes (web closedNote/rateNote/downNote/staleNote + sendError) */}
       {status === 'closed' ? (
@@ -1750,12 +1743,6 @@ export function ConciergeScreen({
           {agentError}
         </Text>
       ) : null}
-      {showTopUpLine ? (
-        <Text className="mt-1 text-bodySmall text-pFaint" selectable>
-          {t('concierge_topup_line')}
-        </Text>
-      ) : null}
-
       {/* ---- sheets ---- */}
 
       {/* the long-payload consent sheet (§3 step 5) */}
@@ -1794,6 +1781,61 @@ export function ConciergeScreen({
                   </Text>
                 </TouchableOpacity>
               </View>
+            </SafeAreaView>
+          </View>
+        </Modal>
+      ) : null}
+
+      {/* THE OPTIONS SHEET (owner order 2027-01-01: the A0 "Reopen this
+          chat anywhere [copy code]" row + the non-essential information
+          and verbiage live here — the status line, the automated-plan
+          note, the zero-balance note, the top-up line — instead of
+          persisting on the chat screen). */}
+      {optionsOpen ? (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setOptionsOpen(false)}>
+          <View className="flex-1 justify-end bg-black/60">
+            <TouchableOpacity
+              className="flex-1"
+              onPress={() => setOptionsOpen(false)}
+              accessibilityLabel={t('confirm_a11y_dismiss')}
+            />
+            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+              <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('concierge_options')}</Text>
+              <Text className="mb-3 text-bodySmall text-consoleDim">{statusLine}</Text>
+              {session ? (
+                <View className="mb-3">
+                  <Text className="text-bodySmall text-consoleDim">{t('concierge_code_row')}</Text>
+                  <Text className="mt-1 font-mono text-bodySmall text-consoleInk" selectable>
+                    {resumeCodeFrom(session.id, session.token)}
+                  </Text>
+                  <TouchableOpacity
+                    className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                    onPress={shareCode}
+                    accessibilityLabel={t('concierge_a11y_share_code')}
+                  >
+                    <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_copy_code')}</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              {signedIn && guruSupported && balanceZero && !automated ? (
+                <Text className="mb-2 text-bodySmall text-consoleDim">{t('concierge_zero_note')}</Text>
+              ) : null}
+              {signedIn && guruSupported && automated ? (
+                <Text className="mb-2 text-bodySmall text-consoleDim">{t('concierge_automated_note')}</Text>
+              ) : null}
+              {showTopUpLine ? (
+                <Text className="mb-2 text-bodySmall text-consoleDim" selectable>
+                  {t('concierge_topup_line')}
+                </Text>
+              ) : null}
+              <TouchableOpacity
+                className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                onPress={() => setOptionsOpen(false)}
+                accessibilityLabel={t('concierge_web_close')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_web_close')}</Text>
+              </TouchableOpacity>
             </SafeAreaView>
           </View>
         </Modal>
