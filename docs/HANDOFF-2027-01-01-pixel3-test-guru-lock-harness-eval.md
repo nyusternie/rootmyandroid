@@ -89,9 +89,9 @@ Owner: "Sage and The Elder should be GREY'D OUT, when there is NO `GURU` and NO 
 ---
 
 **2027-01-01 follow-up:** the Master Key wire fixes (F1–F6 from the protocol
-review) landed in BOTH twins — web master `67d805be` (Web CI `53197563488`
-green) and the Android branch `concierge-guru-lock` (build_only `53197972889`
-green, APK `33bfb67d…` on the Pixel 3) — see
+review) landed in BOTH twins — web master `67d805be` (Web CI `53199852719`
+green) and the Android branch `concierge-guru-lock` @ `49efc0a7` (build_only
+`53197972889` green, APK `33bfb67d…` on the Pixel 3) — see
 docs/HANDOFF-2027-01-01-master-key-wire-fix.md. The GURU Energy top-up
 screen + Concierge text size + Hazel GUEST SERVICES wave: see
 docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.

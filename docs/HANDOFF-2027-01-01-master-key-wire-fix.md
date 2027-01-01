@@ -1,7 +1,7 @@
 <!-- docs/HANDOFF-2027-01-01-master-key-wire-fix.md -->
 # HANDOFF — 2027-01-01 — the Master Key wire-layer fix (F1–F6) — BOTH twins (web + Android), grounded in the reference protocol facts
 
-**Web:** master `67d805be` (apps/web/src/lib/master-key.ts + scripts/master-key.ts + their tests) — Web CI `53197563488` green + deployed.
+**Web:** master `67d805be` (apps/web/src/lib/master-key.ts + scripts/master-key.ts + their tests) — Web CI `53199852719` green + deployed (the earlier `53197563488` was the pre-scrub run; the reference-name scrub rewrote the recent history).
 **Android:** branch `concierge-guru-lock` @ `49efc0a7` — build_only `53197972889` green, APK sha256 `33bfb67d…` installed on the Pixel 3.
 **Reference:** a public third-party implementation — read-only protocol reference (not vendored; the name is not recorded here per the inspiration-source hygiene law); our code stays ours.
 

@@ -1881,8 +1881,8 @@ binary_type, device_type, partition_id, is_end_of_file); Close(0) then
 RebootDevice(1); the PIT size-vs-image check (MMC 512B / UFS 4096B);
 Android flash requires the boot PIT entry; settle delay 3 s; chunk
 frames ceil(sliceLen/packet_size) (no extra pad frames). Tests re-pinned
-to the true layouts. WEB: master `67d805be` — Web CI `53197563488` green
-+ deployed. ANDROID: branch `concierge-guru-lock` @ `49efc0a7` —
+to the true layouts. WEB: master `67d805be` — Web CI `53199852719` green
++ deployed (after the reference-name scrub rewrote the recent history). ANDROID: branch `concierge-guru-lock` @ `49efc0a7` —
 build_only `53197972889` green, APK `33bfb67d…` on the Pixel 3 (the
 screen opens; CONNECT with no Samsung → the honest no-device line; NOT
 verified on a real Samsung — BETA stays). Gates: android jest 23/421,
