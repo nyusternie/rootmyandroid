@@ -1203,6 +1203,7 @@ export const en = {
   term_err_offline: 'Device is offline — start rootzd on the device, then retry.',
   term_err_busy: 'Device is busy (too many clients) — retry shortly.',
   term_err_closed: 'Relay refused the connection — tap Connect to redial.',
+  term_err_unexpected: 'Something went wrong — tap Connect to retry.',
   term_close_4401: 'Relay rejected the connection — tap Connect to redial.',
   term_close_4403: 'This device pairing was revoked.',
   term_close_4404: 'Device is offline — start rootzd on the device, then retry.',

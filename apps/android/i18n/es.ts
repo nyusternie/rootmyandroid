@@ -1182,6 +1182,7 @@ export const es: typeof en = {
   term_err_offline: 'El dispositivo está desconectado — inicia rootzd en el dispositivo y reintenta.',
   term_err_busy: 'El dispositivo está ocupado (demasiados clientes) — reintenta en breve.',
   term_err_closed: 'El relé rechazó la conexión — pulsa Conectar para volver a marcar.',
+  term_err_unexpected: 'Algo salió mal — pulsa Conectar para reintentar.',
   term_close_4401: 'El relé rechazó la conexión — pulsa Conectar para volver a marcar.',
   term_close_4403: 'Este emparejamiento de dispositivo fue revocado.',
   term_close_4404: 'El dispositivo está desconectado — inicia rootzd en el dispositivo y reintenta.',

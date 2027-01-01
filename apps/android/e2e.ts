@@ -16,7 +16,7 @@
 import { ChaCha20Poly1305 } from '@stablelib/chacha20poly1305';
 import { generateKeyPairFromSeed, sign, verify } from '@stablelib/ed25519';
 import { HKDF } from '@stablelib/hkdf';
-import { randomBytes } from '@stablelib/random';
+import { randomBytes as stableRandomBytes } from '@stablelib/random';
 import { hash as sha256, SHA256 } from '@stablelib/sha256';
 import { generateKeyPairFromSeed as x25519FromSeed, sharedKey } from '@stablelib/x25519';
 
@@ -171,6 +171,26 @@ export function utf8Decode(bytes: Uint8Array): string {
 }
 
 export const PROTOCOL_INFO = utf8Encode('rootz-e2e-v1');
+
+// --- random source ----------------------------------------------------------
+// @stablelib/random's default source needs crypto.getRandomValues — RN ships
+// no WebCrypto, so the app wires the native SecureRandom here (random.ts).
+// Jest/Node keep stablelib's default. Every crypto call path goes through
+// this wrapper (clientHello, sealInner, relay-client newIdentity).
+
+export interface RandomSource {
+  randomBytes(length: number): Uint8Array;
+}
+
+let randomSource: RandomSource | null = null;
+
+export function setRandomSource(source: RandomSource | null): void {
+  randomSource = source;
+}
+
+export function randomBytes(length: number): Uint8Array {
+  return randomSource ? randomSource.randomBytes(length) : stableRandomBytes(length);
+}
 
 export function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');

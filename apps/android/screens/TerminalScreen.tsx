@@ -39,10 +39,12 @@ import {
   parseFrame,
   processWelcome,
   sealInner,
+  setRandomSource,
   utf8Encode,
   Utf8Decoder,
   type ClientSession,
 } from '../e2e';
+import { appRandomSource } from '../random';
 import {
   dialKeyMode,
   listRelayDevices,
@@ -60,6 +62,10 @@ import {
 } from '../terminal';
 
 const TERM_DEVICE_PREF = 'rma.terminal.device';
+
+// RN has no WebCrypto — the Terminal's crypto draws from the native
+// SecureRandom (AuditModule.secureRandom; random.ts).
+setRandomSource(appRandomSource);
 
 /** AuditModule prefs → the relay-client async storage (the app's store). */
 const prefStorage: RelayStorage = {
@@ -390,6 +396,11 @@ export default function TerminalScreen({
       sock.addEventListener('error', () => {
         // The paired close event carries the details.
       });
+    }).catch(() => {
+      // Never leave the status stuck on a stage: an unexpected throw ends
+      // the attempt with the honest retry line.
+      setConnected(false);
+      setStatusKey('term_err_unexpected', 'warn');
     });
   }, [accountNumber, selectedId, dialStageStatus, onBeacon, setStatusKey, handshakeAndSend, teardown, appendLog, appendMarker, resetSession]);
 

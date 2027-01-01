@@ -45,8 +45,7 @@
  */
 
 import { generateKeyPairFromSeed, sign } from '@stablelib/ed25519';
-import { randomBytes } from '@stablelib/random';
-import { b64d, b64e, deviceIdFromPubkey } from './e2e';
+import { b64d, b64e, deviceIdFromPubkey, randomBytes } from './e2e';
 
 // The same base the whole app talks to (shared.tsx API_BASE; duplicated
 // here to keep this module react-native-free for jest — concierge.ts

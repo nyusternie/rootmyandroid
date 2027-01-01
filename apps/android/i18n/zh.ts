@@ -1139,6 +1139,7 @@ export const zh: typeof en = {
   term_err_offline: '设备离线——请在设备上启动 rootzd 后重试。',
   term_err_busy: '设备繁忙（客户端过多）——请稍后重试。',
   term_err_closed: 'relay 拒绝了连接——按连接重新拨号。',
+  term_err_unexpected: '出了点问题——按连接重试。',
   term_close_4401: 'relay 拒绝了连接——按连接重新拨号。',
   term_close_4403: '此设备配对已被吊销。',
   term_close_4404: '设备离线——请在设备上启动 rootzd 后重试。',

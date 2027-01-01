@@ -286,6 +286,17 @@ describe('fetchChallenge — the single-use connect challenge', () => {
   });
 });
 
+describe('appRandomSource', () => {
+  it('falls back to WebCrypto when the native module is absent (jest) and yields distinct bytes', () => {
+    const { appRandomSource } = require('../random');
+    const a: Uint8Array = appRandomSource.randomBytes(16);
+    const b: Uint8Array = appRandomSource.randomBytes(16);
+    expect(a.length).toBe(16);
+    expect(b.length).toBe(16);
+    expect(Array.from(a).join(',')).not.toBe(Array.from(b).join(','));
+  });
+});
+
 describe('stablelib convention check', () => {
   it('the stablelib pubkey/signature round-trip verifies', () => {
     const kp = generateKeyPairFromSeed(SEED);

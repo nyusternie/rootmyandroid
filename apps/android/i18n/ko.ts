@@ -1138,6 +1138,7 @@ export const ko: typeof en = {
   term_err_offline: '기기가 오프라인입니다 — 기기에서 rootzd를 시작한 뒤 다시 시도하세요.',
   term_err_busy: '기기가 사용 중입니다(클라이언트가 너무 많음) — 잠시 후 다시 시도하세요.',
   term_err_closed: '릴레이가 연결을 거부했습니다 — 연결을 눌러 다시 걸어보세요.',
+  term_err_unexpected: '문제가 발생했습니다 — 연결을 눌러 다시 시도하세요.',
   term_close_4401: '릴레이가 연결을 거부했습니다 — 연결을 눌러 다시 걸어보세요.',
   term_close_4403: '이 기기 페어링이 해지되었습니다.',
   term_close_4404: '기기가 오프라인입니다 — 기기에서 rootzd를 시작한 뒤 다시 시도하세요.',

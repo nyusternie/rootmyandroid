@@ -1174,6 +1174,7 @@ export const de: typeof en = {
   term_err_offline: 'Gerät ist offline — starte rootzd auf dem Gerät und versuche es erneut.',
   term_err_busy: 'Gerät ist beschäftigt (zu viele Clients) — versuche es gleich erneut.',
   term_err_closed: 'Relay hat die Verbindung abgelehnt — tippe auf Verbinden, um neu zu wählen.',
+  term_err_unexpected: 'Etwas ist schiefgelaufen — tippe auf Verbinden, um es erneut zu versuchen.',
   term_close_4401: 'Relay hat die Verbindung abgelehnt — tippe auf Verbinden, um neu zu wählen.',
   term_close_4403: 'Diese Gerätekopplung wurde widerrufen.',
   term_close_4404: 'Gerät ist offline — starte rootzd auf dem Gerät und versuche es erneut.',
