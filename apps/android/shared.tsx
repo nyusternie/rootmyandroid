@@ -286,12 +286,15 @@ export function InfoRow({ title, body }: { title: string; body: string }) {
 export function TabButton({ label, icon, active, onPress, featured }: { label: string; icon: NavIconName; active: boolean; onPress: () => void; featured?: boolean }) {
   const m3 = useM3();
   // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
-  // BECOMES THE FEATURED BUTTON OF THE NAV UI"): a bigger pill (84x40 vs
-  // 64x32), a bigger icon (30 vs 22), a bolder label and a permanent cyan
-  // ring — the shape/ring are frozen at mount (the same rule as the pill).
+  // BECOMES THE FEATURED BUTTON OF THE NAV UI" + "it should ALSO BE
+  // VERTICAL HIGHER UP THAN THE OTHER BUTTONS" + the labels "SLIGHLY
+  // SMALLER"): a bigger pill (92x44 vs 64x32), a bigger icon (32 vs 22),
+  // a permanent cyan ring, a lift margin (bottom-aligned row) — the
+  // shape/ring are frozen at mount (the same rule as the pill); every
+  // label rides text-labelSmall (11dp) so CONCIERGE fits one line.
   const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
   const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
-  const iconSize = featured ? 30 : 22;
+  const iconSize = featured ? 32 : 22;
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -299,7 +302,11 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
   // the ROUNDED ghost pill itself (the pressed preview of the
   // active-indicator — M3-legal, shaped correctly by construction).
   return (
-    <Pressable className="flex-1 items-center py-1.5" onPress={onPress}>
+    <Pressable
+      className="flex-1 items-center py-1.5"
+      style={featured ? tabStyles.featuredCell : undefined}
+      onPress={onPress}
+    >
       {({ pressed }) => (
         <>
           {/* M3 navigation-bar item: the active icon sits inside the
@@ -348,10 +355,11 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
             />
           </View>
           <Text
+            numberOfLines={1}
             className={
               featured
-                ? 'mt-1 font-mono text-labelLarge font-bold uppercase text-cyberYellow'
-                : `mt-1 font-mono text-labelMedium uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`
+                ? 'mt-1 font-mono text-labelSmall font-bold uppercase text-cyberYellow'
+                : `mt-1 font-mono text-labelSmall uppercase ${active ? 'text-cyberYellow' : 'text-consoleDim'}`
             }
           >
             {label}
@@ -377,18 +385,23 @@ const tabStyles = StyleSheet.create({
   pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 },
   // The featured tab (CONCIERGE, owner order 2026-12-31): bigger pill +
   // a permanent cyan ring — both frozen at mount, only opacity toggles.
-  featuredWrap: { width: 84, height: 40, alignItems: 'center', justifyContent: 'center' },
-  featuredPill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 20 },
+  featuredWrap: { width: 92, height: 44, alignItems: 'center', justifyContent: 'center' },
+  featuredPill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22 },
   featuredRing: {
     position: 'absolute',
     top: -3,
     left: -3,
     right: -3,
     bottom: -3,
-    borderRadius: 23,
+    borderRadius: 25,
     borderWidth: 1.5,
     borderColor: '#00f0ff',
   },
+  // Raised above the other tabs (owner order 2026-12-31: "it should ALSO
+  // BE VERTICAL HIGHER UP THAN THE OTHER BUTTONS") — the dock row is
+  // bottom-aligned (items-end) and the featured cell carries a lift
+  // margin, so the taller featured pill sits ~20dp above the rest.
+  featuredCell: { marginBottom: 8 },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {

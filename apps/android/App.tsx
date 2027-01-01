@@ -977,7 +977,7 @@ function App() {
             pattern field, which flows beneath it and through the bottom
             inset. */}
         <View
-          className="flex-row mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
+          className="flex-row items-end mx-3 mb-2 rounded-m3xl border border-consoleLine bg-surfaceContainerHigh px-1 py-1.5"
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
