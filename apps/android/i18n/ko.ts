@@ -1167,6 +1167,8 @@ export const ko: typeof en = {
   harness_too_long: '대화가 너무 깁니다 — 채팅을 지우고 다시 시도하세요.',
   harness_empty_reply: '모델이 빈 응답을 반환했습니다.',
   agent_no_answer: '에이전트가 답변 없이 멈췄습니다 — 더 간단한 질문을 시도해 보세요.',
+  agent_approve_title: '이 명령을 실행할까요?',
+  agent_approve_run: '실행',
   harness_chat_error: '기기 내 모델 서버에 연결할 수 없습니다.',
   hub_panel_harness: 'AI 및 자동화',
   hub_harness_name: 'Agent Harness',

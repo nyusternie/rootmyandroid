@@ -14,9 +14,25 @@
  * @format
  */
 
-import { AppsModule, AuditModule, PrivacyModule } from './shared';
+import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from './shared';
 import type { AgentToolSpec } from './agent';
 import { formatFetchResult, isFetchableUrl, WEB_FETCH_TIMEOUT_MS } from './webfetch';
+import { decideCommand } from './command-guard';
+
+/** The holder-approval hook for guarded shell commands (CAUTION /
+ *  DANGEROUS): the chat screen registers a ConfirmSheet-backed handler;
+ *  without one every gated command is refused (fail-closed). */
+export type AgentApprovalHandler = (
+  cmd: string,
+  reason: string,
+  risk: 'caution' | 'dangerous',
+) => Promise<boolean>;
+
+let approvalHandler: AgentApprovalHandler | null = null;
+
+export function setAgentApprovalHandler(handler: AgentApprovalHandler | null): void {
+  approvalHandler = handler;
+}
 
 export interface AgentTool extends AgentToolSpec {
   run: (args: Record<string, unknown>) => Promise<string>;
@@ -207,6 +223,29 @@ export const AGENT_TOOLS: AgentTool[] = [
       } finally {
         clearTimeout(timer);
       }
+    },
+  },
+  {
+    name: 'shell',
+    args: 'cmd',
+    description: 'run one shell command as root (read-only commands run; risky ones need the user\'s approval)',
+    run: async (args) => {
+      const cmd = String(args.cmd ?? '').trim();
+      if (!cmd) throw new Error('cmd is required');
+      const decision = decideCommand(cmd);
+      if (decision.risk === 'destructive') {
+        const reason = decision.findings.map((f) => f.reason).join(' ');
+        throw new Error(`refused (destructive): ${reason}`);
+      }
+      if (decision.needsApproval) {
+        const reason = decision.findings.map((f) => f.reason).join(' ');
+        if (!approvalHandler) throw new Error(`refused: needs approval — ${reason}`);
+        const ok = await approvalHandler(cmd, reason, decision.risk as 'caution' | 'dangerous');
+        if (!ok) throw new Error('refused by the user');
+      }
+      const lane = requireModule(RootzdLaneModule, 'RootzdLaneModule');
+      const out = await lane.runShell(cmd);
+      return String(out ?? '');
     },
   },
 ];

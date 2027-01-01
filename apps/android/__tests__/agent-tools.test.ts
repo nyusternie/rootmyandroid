@@ -24,14 +24,16 @@ jest.mock('../shared', () => ({
     rootzdFsRead: jest.fn(),
   },
   PrivacyModule: { status: jest.fn() },
+  RootzdLaneModule: { runShell: jest.fn() },
 }));
 
-import { AGENT_TOOL_SPECS, runAgentTool } from '../agent-tools';
-import { AppsModule, AuditModule, PrivacyModule } from '../shared';
+import { AGENT_TOOL_SPECS, runAgentTool, setAgentApprovalHandler } from '../agent-tools';
+import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from '../shared';
 
 const audit = AuditModule as unknown as Record<string, jest.Mock>;
 const apps = AppsModule as unknown as Record<string, jest.Mock>;
 const privacy = PrivacyModule as unknown as Record<string, jest.Mock>;
+const lane = RootzdLaneModule as unknown as Record<string, jest.Mock>;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -54,6 +56,7 @@ describe('AGENT_TOOL_SPECS', () => {
       'fs_read',
       'privacy_status',
       'web_fetch',
+      'shell',
     ]);
     expect(AGENT_TOOL_SPECS.every((s) => s.description.length > 0)).toBe(true);
   });
@@ -207,6 +210,47 @@ describe('runAgentTool', () => {
       expect(spy).not.toHaveBeenCalled();
     } finally {
       globalThis.fetch = origFetch;
+    }
+  });
+
+  it('shell runs a SAFE command through RootzdLaneModule.runShell', async () => {
+    lane.runShell.mockResolvedValue('Filesystem  Size  Used\n/data  55G  34G');
+    const out = await runAgentTool('shell', { cmd: 'df -h /data' });
+    expect(out).toContain('/data');
+    expect(lane.runShell).toHaveBeenCalledWith('df -h /data');
+  });
+
+  it('shell refuses a destructive command before anything runs', async () => {
+    const out = await runAgentTool('shell', { cmd: 'pm clear com.a' });
+    expect(out).toContain('error: refused (destructive)');
+    expect(lane.runShell).not.toHaveBeenCalled();
+  });
+
+  it('shell refuses a caution command without an approval handler', async () => {
+    const out = await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' });
+    expect(out).toContain('error: refused: needs approval');
+    expect(lane.runShell).not.toHaveBeenCalled();
+  });
+
+  it('shell runs an approved caution command and refuses a denied one', async () => {
+    const approve = jest.fn(async () => true);
+    setAgentApprovalHandler(approve);
+    try {
+      lane.runShell.mockResolvedValue('ok');
+      expect(await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' })).toBe('ok');
+      expect(approve).toHaveBeenCalledWith(
+        'settings put global adb_enabled 1',
+        expect.stringContaining('CHANGES a system setting'),
+        'caution',
+      );
+      setAgentApprovalHandler(async () => false);
+      lane.runShell.mockClear();
+      expect(await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' })).toContain(
+        'error: refused by the user',
+      );
+      expect(lane.runShell).not.toHaveBeenCalled();
+    } finally {
+      setAgentApprovalHandler(null);
     }
   });
 });

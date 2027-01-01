@@ -1183,6 +1183,11 @@ export const RootzdLaneModule = NativeModules.RootzdLaneModule as
        *  its wireless-ADB lane (explicit broadcast). Rejects when the
        *  Rootz app is not installed. */
       requestRootzStartLlama(): Promise<string>;
+      /** The agent's guarded shell (owner order 2027-01-01): runs ONE
+       *  command line via `su -c` (15 s cap, stdout+stderr merged). The
+       *  caller classifies the line through the CommandGuard mirror
+       *  (command-guard.ts) BEFORE calling — this is a dumb executor. */
+      runShell(cmd: string): Promise<string>;
     }
   | undefined;
 
