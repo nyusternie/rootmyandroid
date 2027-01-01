@@ -646,6 +646,22 @@ order, footer column, downloads cards. New surfaces obey the same law.
 - Charges round UP to whole µGURU: `ceil(nano/1000)` (1 µGURU = 1000 nUSD).
 - **GURU = inference ONLY.** It never buys plan days. Plans are time
   (days) at dollar prices. Never re-merge the two.
+- **The Guardian LITE plan id is `guardian_lite`** (owner order
+  2027-01-01: "please fix the `guardian_lite` identifier"): the api's
+  legacy plan id `monthly` (the pre-r.41 billing term for the $5.00 /
+  30-day Guardian Angel LITE plan) is retired from the clients — the
+  web plan list ×7 (`apps/web/src/i18n/*/account.ts`), the
+  UpgradeRails/Account card checks (`p.id === 'guardian_lite'`), the
+  app funnel `API_PLAN_IDS['guardian-lite'] = 'guardian_lite'`. The api
+  (api lane, rootmyandroid-api) renames PLANS/PLAN_DAYS/PLAN_POOL/
+  PLAN_PRODUCT to `guardian_lite` (label 'Guardian Lite') and keeps
+  `monthly` as an accept-only legacy alias at checkout + settlement
+  (old invoices / old client builds); the referral milestone KEY stays
+  `monthly` (the r.79 frozen wire slate — `PLAN_MILESTONE.guardian_lite
+  = 'monthly'`); the admin dashboard's `planLabel` maps `guardian_lite`
+  → 'Guardian LITE' (legacy rows keep 'Guardian LITE (monthly)').
+  Deploy order: the api live with `guardian_lite` FIRST, then the web
+  master push (record: docs/HANDOFF-2027-01-01-plan-id-guardian-lite.md).
 - Peg ≠ redeemability — never publish the word "stablecoin".
 - The 15% crypto discount is INFERENCE-ONLY (GURU top-ups), unenforced in
   code, never advertised; discounts never move the peg.
