@@ -97,7 +97,11 @@ const siteSchema = {
 // hover:text-ink transition. Decorative (aria-hidden) — the link text
 // carries the meaning.
 const footerIcons: Record<string, string> = {
-  scan: '<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  // SCAN glyph = a magnifying glass (owner order 2026-12-31: "change the
+  // SCAN navbar icon to a magnifying glass, it is currently too close to
+  // the QR code scanner icon" — across all platforms; the Android nav's
+  // scan icon is the same glyph).
+  scan: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/>',
   rootz: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/>',
   guardian: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
   gurus: '<path d="M4 5h16v11H9l-5 4z"/>',
