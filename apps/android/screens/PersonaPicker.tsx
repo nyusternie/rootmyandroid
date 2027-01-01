@@ -141,7 +141,9 @@ export function PersonaPicker({
         >
           <PersonaAvatar persona={p} size={40} m3={m3} />
           <Text className="mt-1 text-labelLarge font-medium text-consoleInk">{personaName(p)}</Text>
-          <Text className="text-labelSmall text-consoleDim">{personaTag(p)}</Text>
+          {/* Owner order 2027-01-01: the persona tags read FREE SUPPORT /
+              ON-DEVICE / GURU-BILLED — uppercase + a smaller size. */}
+          <Text className="text-center text-[10px] uppercase leading-[13px] text-consoleDim">{personaTag(p)}</Text>
         </TouchableOpacity>
       ))}
     </View>
