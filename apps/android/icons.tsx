@@ -6,7 +6,7 @@
 // active/inactive share the theme.
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools' | 'bell';
+export type NavIconName = 'scan' | 'devices' | 'apps' | 'files' | 'backups' | 'tools' | 'bell' | 'discover';
 
 /** Stroke glyphs — 24 viewBox, strokeWidth 2, same shapes as the web
  * footer icons; `color` carries the theme (active/inactive). */
@@ -50,6 +50,15 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
           <Rect x={13.5} y={3} width={7.5} height={7.5} rx={1.5} {...stroke} />
           <Rect x={3} y={13.5} width={7.5} height={7.5} rx={1.5} {...stroke} />
           <Rect x={13.5} y={13.5} width={7.5} height={7.5} rx={1.5} {...stroke} />
+        </>
+      )}
+      {/* The DISCOVER tab glyph (owner order 2027-01-01: the EXPLORE tab
+          becomes DISCOVER — the feed's compass rose: a ring + the needle
+          diamond, same stroke family as the rest of the nav). */}
+      {name === 'discover' && (
+        <>
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M15.5 8.5l-2.2 5.3-5.3 2.2 2.2-5.3z" {...stroke} />
         </>
       )}
       {name === 'tools' && (

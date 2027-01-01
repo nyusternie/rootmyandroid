@@ -154,7 +154,7 @@ export function ComponentsScreen({ onBack }: { onBack: () => void }) {
   if (!sel) {
     return (
       <View className="flex-1">
-        <BackRow label={t('comp_back_hub')} onBack={onBack} />
+        <BackRow label={t('tab_apps')} onBack={onBack} />
         <ScreenTitle title={t('comp_title')} animation={toolsTitle} />
         <InfoRow title={t('comp_title')} body={t('comp_intro')} />
         <TextInput

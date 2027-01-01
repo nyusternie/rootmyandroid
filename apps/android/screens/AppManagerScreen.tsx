@@ -289,7 +289,7 @@ export function AppManagerScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('am_title')} animation={toolsTitle} />
       <Text className="mb-4 text-bodyMedium text-pBody">
         {sizesOk ? t('am_sizes_ok') : t('am_sizes_need_root')}

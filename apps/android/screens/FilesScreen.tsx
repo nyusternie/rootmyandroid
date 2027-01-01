@@ -47,6 +47,7 @@ import {
 } from '../apps';
 import {
   AppsModule,
+  BackRow,
   Panel,
   Row,
   SafFilesModule,
@@ -87,7 +88,7 @@ function fmtMtime(ms: number | null): string {
   return new Date(ms).toLocaleString();
 }
 
-export function FilesScreen() {
+export function FilesScreen({ onBack }: { onBack: () => void }) {
   const m3 = useM3(); // M3 scheme role values (tone colors)
   const scheme = useColorScheme();
   const [lane, setLane] = useState<FsLane>('saf');
@@ -260,6 +261,7 @@ export function FilesScreen() {
 
   return (
     <View>
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('files_title')} animation={toolsTitle} />
       <InfoRow title={t('files_title')} body={t('files_intro')} />
       {/* Lane toggle: root (when rootzd answered) or SAF storage — an

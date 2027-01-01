@@ -165,7 +165,7 @@ export function PrivacyLockdownScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('privacy_title')} animation={toolsTitle} />
       <InfoRow title={t('privacy_title')} body={t('privacy_intro')} />
       {notice ? (

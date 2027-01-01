@@ -118,7 +118,7 @@ export function CleanupScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('cleanup_title')} animation={toolsTitle} />
       <InfoRow title={t('cleanup_title')} body={t('cleanup_intro')} />
       {!cleanupOk && cleanupTried ? (

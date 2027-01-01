@@ -66,7 +66,11 @@ import {
  * AMENDED 2026-12-31 (owner order): 5 tabs — Scan · Device · Apps ·
  * Explore (renamed from Files) · Concierge; the app-level tools moved to
  * the APPS tab (screens/AppsHubScreen.tsx), the device details + toolkit
- * stay on the DEVICE tab (screens/DeviceHubScreen.tsx). */
+ * stay on the DEVICE tab (screens/DeviceHubScreen.tsx).
+ * AMENDED 2027-01-01 (owner order): DEVICE → DEVICES (the synced-device
+ * picker), EXPLORE → DISCOVER (the infinite feed + browser modal), Root &
+ * ROM moved to DISCOVER, Privacy Lockdown + File Manager moved to APPS,
+ * AI Harness renamed AI & Automation at the top of APPS. */
 export type Tab = 'scan' | 'device' | 'apps' | 'explore' | 'concierge';
 
 /** Hub sub-screens: the Device/Apps hubs open any of these full screens;
@@ -80,6 +84,7 @@ export type DeviceScreen =
   | 'components'
   | 'privacy'
   | 'rootrom'
+  | 'files'
   | 'trackers'
   | 'clients'
   | 'rootdevice'

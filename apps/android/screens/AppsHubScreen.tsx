@@ -3,8 +3,13 @@
  * 2026-12-31: "give APPS, it own navbar tab — move everything that is
  * NOT DEVICE, over to this tab"): the app-level tools — App Manager,
  * Components, Firewall & Package Control, Tracker Scan, Disk Cleanup,
- * CorpseFinder — and the AI Harness (the on-device model status/start;
- * the chat lives in Concierge's Local AI Harness lane).
+ * CorpseFinder — and the AI & Automation screen (the on-device model
+ * status/start + Bring Your Own AI Provider; the chat lives in
+ * Concierge's Local AI Harness lane).
+ *
+ * Owner order 2027-01-01: AI & Automation (renamed from AI Harness) sits
+ * at the TOP of the tab; Privacy Lockdown moved here from the Devices
+ * tab; the old Explore tab's File Explorer moved here as File Manager.
  *
  * @format
  */
@@ -45,6 +50,15 @@ export function AppsHubScreen({
     <View>
       <ScreenTitle title={t('tab_apps')} animation={toolsTitle} />
       <InfoRow title={t('tab_apps')} body={t('apps_hub_intro')} />
+      {/* Owner order 2027-01-01: AI & Automation moves to the TOP of the
+          APPS tab (renamed from AI Harness). */}
+      <Panel title={t('hub_panel_harness')}>
+        <ToolRow
+          name={t('hub_harness_name')}
+          desc={t('hub_harness_desc')}
+          onPress={() => onOpen('harness')}
+        />
+      </Panel>
       <Panel title={t('hub_panel_apps')}>
         <ToolRow
           name={t('hub_apps_name')}
@@ -71,6 +85,15 @@ export function AppsHubScreen({
           onPress={() => onOpen('trackers')}
         />
       </Panel>
+      {/* Owner order 2027-01-01: Privacy Lockdown moved here from the
+          Devices tab (unrelated to rooting). */}
+      <Panel title={t('hub_panel_privacy')}>
+        <ToolRow
+          name={t('hub_privacy_name')}
+          desc={t('hub_privacy_desc')}
+          onPress={() => onOpen('privacy')}
+        />
+      </Panel>
       <Panel title={t('hub_panel_storage')}>
         <ToolRow
           name={t('hub_cleanup_name')}
@@ -83,11 +106,13 @@ export function AppsHubScreen({
           onPress={() => onOpen('corpses')}
         />
       </Panel>
-      <Panel title={t('hub_panel_harness')}>
+      {/* Owner order 2027-01-01: the old Explore tab's File Explorer moved
+          here as File Manager. */}
+      <Panel title={t('hub_panel_files')}>
         <ToolRow
-          name={t('hub_harness_name')}
-          desc={t('hub_harness_desc')}
-          onPress={() => onOpen('harness')}
+          name={t('hub_files_name')}
+          desc={t('hub_files_desc')}
+          onPress={() => onOpen('files')}
         />
       </Panel>
     </View>

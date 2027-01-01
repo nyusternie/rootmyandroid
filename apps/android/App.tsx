@@ -221,6 +221,7 @@ import TerminalScreen from './screens/TerminalScreen';
 import GuardianScreen from './screens/GuardianScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
+import { DiscoverScreen } from './screens/DiscoverScreen';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
 import { GuruStatementScreen } from './screens/GuruStatementScreen';
@@ -982,6 +983,8 @@ function App() {
               funnelEnabled={funnelEnabled}
               rootzPro={rootzPro}
             />
+          ) : tab === 'explore' && deviceScreen === 'hub' ? (
+            <DiscoverScreen onOpenRootRom={() => setDeviceScreen('rootrom')} />
           ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
           {tab === 'scan' && (
@@ -1002,17 +1005,11 @@ function App() {
               accountNumber={accountNumber}
             />
           )}
-          {tab === 'device' && deviceScreen === 'privacy' && (
-            <PrivacyLockdownScreen onBack={() => setDeviceScreen('hub')} />
-          )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'rootrom' && (
-            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           {tab === 'device' && deviceScreen === 'terminal' && (
             <TerminalScreen
@@ -1058,7 +1055,15 @@ function App() {
           {tab === 'apps' && deviceScreen === 'corpses' && (
             <CorpseFinderScreen onBack={() => setDeviceScreen('hub')} />
           )}
-          {tab === 'explore' && <FilesScreen />}
+          {tab === 'apps' && deviceScreen === 'privacy' && (
+            <PrivacyLockdownScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'apps' && deviceScreen === 'files' && (
+            <FilesScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'explore' && deviceScreen === 'rootrom' && (
+            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
+          )}
           </ScrollView>
           )}
         </View>
@@ -1079,7 +1084,7 @@ function App() {
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} featured />
-          <TabButton label={t('tab_files')} icon="files" active={tab === 'explore'} onPress={() => setTab('explore')} />
+          <TabButton label={t('tab_files')} icon="discover" active={tab === 'explore'} onPress={() => { setTab('explore'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
         </View>
 

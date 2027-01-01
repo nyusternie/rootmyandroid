@@ -51,7 +51,7 @@ export function CorpseFinderScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('corpses_title')} animation={toolsTitle} />
       <InfoRow title={t('corpses_title')} body={t('corpses_intro')} />
       {!corpseOk && corpsesTried ? (

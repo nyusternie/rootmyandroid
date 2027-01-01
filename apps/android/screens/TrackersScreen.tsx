@@ -42,7 +42,7 @@ export function TrackersScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <ScrollView className="flex-1 pb-8" contentContainerStyle={{ paddingTop: 16 }}>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('trackers_title')} animation={toolsTitle} />
       <InfoRow title={t('trackers_title')} body={t('trackers_intro')} />
 

@@ -29,6 +29,7 @@ class MainApplication : Application(), ReactApplication {
           add(PrivacyPackage())
           add(RootzdLanePackage())
           add(UsbHostPackage())
+          add(WebViewPackage())
         },
     )
   }

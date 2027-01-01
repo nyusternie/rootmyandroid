@@ -76,7 +76,7 @@ export function FirewallScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <View>
-      <BackRow label={t('hub_title')} onBack={onBack} />
+      <BackRow label={t('tab_apps')} onBack={onBack} />
       <ScreenTitle title={t('firewall_title')} animation={toolsTitle} />
       <InfoRow title={t('firewall_title')} body={t('firewall_intro')} />
       <Panel title={t('firewall_status_panel')}>
