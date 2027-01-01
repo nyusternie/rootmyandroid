@@ -2681,7 +2681,15 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the pending-order close client branches AWAIT
+- **Standing queue:** the persona makeover client wiring branch
+  `persona-makeover` @ `a713517` AWAITS REVIEW/MERGE (web GURU_AVATARS →
+  /img/personas/{sage,the-elder,hazel}.webp + resident-gurus img/alt;
+  Android PersonaPicker → /img/personas/ + Qwen avatar
+  /img/agency/qwen.webp with the Q monogram on-error fallback; VM check 0
+  errors + 44 support tests + build 1072; android jest 13/290, gate-10
+  174/0; build_only 53117642007 green; APK `4b73b978…` on the Pixel 5 —
+  the three cyborgs + the Qwen logo tile verified rendering); the
+  pending-order close client branches AWAIT
   REVIEW/MERGE — `pending-order-close-web` @ `e6c72fb` (the in-chat
   checkout kind + the /account pending CTA + i18n ×7; VM gates green) and
   `mobile-terminal-guardian` @ `eb0aa65` (the Terminal + Guardian console
