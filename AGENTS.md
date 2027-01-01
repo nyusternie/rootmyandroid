@@ -811,6 +811,60 @@ order, footer column, downloads cards. New surfaces obey the same law.
   + the light-mode page-text sweep) awaits the owner's first-wave
   verdict. Full record:
   docs/HANDOFF-2026-12-30-mobile-cyberpunk-funnel.md.
+- **THE MOBILE TERMINAL + GUARDIAN CONSOLE (owner order 2027-01-01: "add
+  our MOBILE integrations for `/terminal` and `/guardian`"; rulings:
+  placement = the DEVICE tab hub's new "Remote" panel; FULL PARITY with
+  the web pages; one branch; Pixel 5 review — branch
+  `mobile-terminal-guardian` @ `bffdb00`, NOT merged):**
+  - `screens/TerminalScreen.tsx` — the web `/terminal` twin: stored
+    account (readonly) → `POST /v1/relay/devices/list` device picker →
+    Connect → key-mode handshake (enroll `POST /v1/relay/clients`
+    client_name **Android terminal**, challenge `POST
+    /v1/relay/client-challenge`, `wss://relay.rootmyandroid.com/connect?device=<id>`
+    + `client_auth` → on-device approval → E2E shell) — the full web
+    panels (Connect, First-time setup steps, Device, Shell with streaming
+    log/command input/Clear), the dial-error + close-code copy, 402 →
+    the in-app Plans screen. `e2e.ts` = the web `lib/e2e.ts` port with
+    self-contained base64 + UTF-8 codecs (RN has no TextEncoder/
+    TextDecoder/btoa); `relay-client.ts` = the web relay-client port
+    with async `RelayStorage` (AuditModule prefs).
+  - `screens/GuardianScreen.tsx` — the web `/guardian` twin: account →
+    `POST /v1/guardian/devices/list` device picker → Device (name/paired/
+    device_id) → Installed apps (`POST /v1/device/audit/list`
+    guardian-apps; filter, Show-all pref, 20/page pager, curated
+    `Details ›` via rootmyandroid.com/apps.json) → Monitoring consent
+    (4 scopes, Grant/Revoke `POST /v1/guardian/consent`, state from the
+    action response) → Media & camera roll (`POST /v1/guardian/media/list`;
+    402 plan_required → the locked state + Plans CTA; photos via
+    `/v1/guardian/media/fetch` → data-URI Image; **videos render an honest
+    no-preview line** — RN has no built-in video player, a known
+    divergence) → Set up a device. Pure module `guardian.ts` + wire calls.
+  - The Device hub's **Remote** panel (Terminal + Guardian Angel console
+    rows); `DeviceScreen` gains `'terminal' | 'guardian'`; App.tsx wires
+    both under `tab === 'device'` (accountNumber, onBack, onOpenPricing,
+    onBeacon).
+  - **The SecureRandom fix (live-caught)**: RN has no WebCrypto — the
+    @stablelib/random default source threw on `newIdentity()` and the
+    Connect stage stuck at "Registering…". `AuditModule.kt` gains
+    `secureRandom(count)` (`@ReactMethod(isBlockingSynchronousMethod =
+    true)`, java.security.SecureRandom → base64); `random.ts`
+    (`appRandomSource`); `e2e.ts` `setRandomSource()`/`randomBytes`;
+    TerminalScreen wires it + a `.catch` (never a stuck stage).
+  - Deps: the six `@stablelib/*` packages pinned exact (the web versions)
+    in apps/android/package.json + pnpm-lock.yaml (frozen-lockfile OK);
+    jest transformIgnorePatterns gains `@stablelib`.
+  - i18n: 186 keys ×7. Tests: +4 suites / +55 tests (e2e incl. the SAME
+    cross-implementation fixture via require, relay-client, terminal,
+    guardian). Gates on apecsdev-namecheap: jest **17 suites / 345
+    tests**, gate-10 **196 controls / 0 dead**, tsc only the pre-existing
+    usb-host.ts:264, eslint only the pre-existing RootDeviceScreen:113.
+    build_only **53108000507** green; APK sha256 `f9d9d18c…` (15,702,507 B)
+    installed on the Pixel 5 (sha256 both hops) — verified live: the
+    Remote panel, the Guardian console screen (all panels), the Terminal
+    screen (device list loaded from the API), and the Connect ceremony
+    reaching "Waiting for approval on the device…" → the 60 s timeout copy
+    (the paired device's relay daemon was not running — "no rootzd").
+    Full record: docs/HANDOFF-2027-01-01-mobile-terminal-guardian.md.
 - **THE REWARDS SCREEN (owner orders 2026-12-31, released in v27.1.1):**
   the full-screen modal reached from the
   Account modal (Panel + ToolRow "Badges & Stars"; renders only with a
