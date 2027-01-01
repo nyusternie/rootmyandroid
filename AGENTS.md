@@ -2913,26 +2913,25 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the `discover-devices-wave` branch (the DISCOVER +
-  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic + wave 5:
-  native Master Key, crypto rail UI (api-blocked: NOWPayments 404), card
-  logos, uniform coin buttons, back navigation, voice input sheet, persona
-  order Hazel→Qwen→Sage, nav glyph/pill sizing, Concierge haptic, the Qwen
-  avatar cache-bust URL —
+  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic + wave 5 +
+  wave 5b: native Master Key, the crypto rail UI (LIVE — the API team's
+  NOWPayments bridge landed; the deposit sheet + BIP-21 OPEN WALLET
+  verified on the Pixel 5), card logos, uniform coin buttons, back
+  navigation, voice input sheet, persona order Hazel→Qwen→Sage, persona
+  tags FREE SUPPORT / ON-DEVICE / GURU-BILLED, nav glyph/pill sizing,
+  Concierge haptic, the keyboard IME padding, the Terminal account field
+  gone, the Qwen avatar cache-bust URL —
   DEVICES synced-device picker, DISCOVER feed + Web Browser modal, Root &
   ROM → DISCOVER, Privacy Lockdown + File Manager → APPS, AI Harness → AI
   & Automation at the top of APPS, Terminal + Guardian Angel console →
   APPS, the GUARDIAN section with App Manager / Monitoring Consent /
   Media & Camera Roll / Set Up A Device as own screens, the APPS section
   reclassified, the F-Droid `featureGraphic.png` + the new Concierge/SCAN nav glyphs;
-  build_only `53152371453` green, APK `35cb8f16…` verified on the Pixel
+  build_only `53170165441` green, APK `7b99449f…` verified on the Pixel
   5; web `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE +
   the next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
-  the bot appends v27.1.2 on its cycle); the crypto rail on the Plans
-  screen — DEFERRED to the next session (owner order 2027-01-01; the
-  api route `POST /v1/billing/crypto/checkout` is live and the web
-  /account carries the rail; the mobile commit `0254dff` was reverted in
-  `29f4135`); the push reply-row mystery (the admin lane's which-URL
+  the bot appends v27.1.2 on its cycle); the push reply-row mystery (the admin lane's which-URL
   question — the Pushy lane shipped in v27.1.2, the doze fix wired);
   the rootzd module REBUILD/DEPLOY for the new client-approval
   broadcast (the Pixel 5 runs the old module build at
