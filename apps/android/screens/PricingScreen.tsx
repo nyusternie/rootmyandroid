@@ -26,7 +26,7 @@
  */
 
 import React, { useState } from 'react';
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AuditModule,
@@ -35,6 +35,7 @@ import {
   PREF_PENDING_ORDER,
   PrimaryButton,
   planCatalog,
+  useM3,
   type PlanEntry,
 } from '../shared';
 import { t } from '../i18n';
@@ -42,8 +43,20 @@ import { GuaranteeSeal } from '../GuaranteeSeal';
 import {
   apiPlanIdOf,
   serializePendingOrder,
+  startCryptoCheckout,
   startPaypalCheckout,
+  type CryptoCheckout,
 } from '../funnel';
+
+/** The common coins (the web UpgradeRails coinChips — one-tap; the input
+ *  stays the search for every other ticker). */
+const CRYPTO_COINS: { ticker: string; label: string }[] = [
+  { ticker: 'btc', label: 'Bitcoin (BTC)' },
+  { ticker: 'xmr', label: 'Monero (XMR)' },
+  { ticker: 'zec', label: 'Zcash (ZEC)' },
+  { ticker: 'bch', label: 'Bitcoin Cash (BCH)' },
+  { ticker: 'ltc', label: 'Litecoin (LTC)' },
+];
 
 export function PricingScreen({
   accountNumber,
@@ -56,12 +69,80 @@ export function PricingScreen({
   onOpenScan: () => void;
   onBeacon: (name: string, detail?: string) => void;
 }) {
+  const m3 = useM3();
   const plans = planCatalog();
   const digits = accountNumber.replace(/\D/g, '');
   const hasAccount = /^\d{16}$/.test(digits);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [msgWarn, setMsgWarn] = useState(false);
+  // The crypto rail (owner: "we can offer additional options, incl
+  // crypto"): a coin sheet per plan + the deposit address sheet.
+  const [cryptoPlan, setCryptoPlan] = useState<PlanEntry | null>(null);
+  const [coinInput, setCoinInput] = useState('');
+  const [cryptoBusy, setCryptoBusy] = useState(false);
+  const [cryptoMsg, setCryptoMsg] = useState('');
+  const [cryptoMsgWarn, setCryptoMsgWarn] = useState(false);
+  const [deposit, setDeposit] = useState<CryptoCheckout | null>(null);
+
+  const openCrypto = (plan: PlanEntry) => {
+    if (busy || cryptoBusy) return;
+    if (!hasAccount) {
+      setMsgWarn(true);
+      setMsg(t('pricing_no_account'));
+      return;
+    }
+    setCryptoPlan(plan);
+    setCoinInput('');
+    setCryptoMsg('');
+    setCryptoMsgWarn(false);
+  };
+
+  const createCrypto = async (coinRaw: string) => {
+    if (!cryptoPlan || cryptoBusy) return;
+    const apiPlan = apiPlanIdOf(cryptoPlan.id);
+    if (!apiPlan) {
+      setCryptoMsgWarn(true);
+      setCryptoMsg(t('pricing_err_start'));
+      return;
+    }
+    const coin = coinRaw.trim().toLowerCase();
+    if (!/^[a-z0-9]{2,20}$/.test(coin)) {
+      setCryptoMsgWarn(true);
+      setCryptoMsg(t('pricing_crypto_err_coin'));
+      return;
+    }
+    setCryptoBusy(true);
+    setCryptoMsgWarn(false);
+    setCryptoMsg(t('pricing_crypto_working'));
+    onBeacon('report_checkout_click', cryptoPlan.id);
+    try {
+      const outcome = await startCryptoCheckout(digits, apiPlan, coin);
+      if (!outcome.ok) {
+        setCryptoMsgWarn(true);
+        setCryptoMsg(
+          outcome.kind === 'coin'
+            ? t('pricing_crypto_err_coin')
+            : outcome.kind === 'unavailable'
+              ? t('pricing_err_unavailable')
+              : outcome.kind === 'account'
+                ? t('pricing_err_account')
+                : outcome.kind === 'network'
+                  ? t('pricing_err_network')
+                  : t('pricing_crypto_err_fail'),
+        );
+        return;
+      }
+      setCryptoMsg('');
+      setCryptoPlan(null);
+      setDeposit(outcome.checkout);
+    } catch {
+      setCryptoMsgWarn(true);
+      setCryptoMsg(t('pricing_err_network'));
+    } finally {
+      setCryptoBusy(false);
+    }
+  };
 
   const buy = async (plan: PlanEntry) => {
     if (busy) return;
@@ -189,6 +270,16 @@ export function PricingScreen({
                   : t(plan.id.endsWith('-pro') ? 'pricing_upgrade_pro' : 'pricing_upgrade_lite')}
               </Text>
             </TouchableOpacity>
+            <TouchableOpacity
+              className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-3"
+              onPress={() => openCrypto(plan)}
+              disabled={busy !== '' || cryptoBusy}
+              accessibilityLabel={t('pricing_crypto_btn')}
+            >
+              <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-cyberCyan">
+                {t('pricing_crypto_btn')}
+              </Text>
+            </TouchableOpacity>
           </Panel>
         </View>
       ))}
@@ -202,6 +293,118 @@ export function PricingScreen({
         <Text className="mt-1 text-bodySmall text-consoleDim">{t('pricing_checkout_note')}</Text>
         <Text className="mt-1 text-bodySmall text-consoleFaint">{t('pricing_payee_note')}</Text>
       </Panel>
+
+      {/* The crypto coin sheet (the plan-time whitelabel crypto rail). */}
+      {cryptoPlan ? (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setCryptoPlan(null)}>
+          <View className="flex-1 justify-end bg-black/60">
+            <TouchableOpacity
+              className="flex-1"
+              onPress={() => setCryptoPlan(null)}
+              accessibilityLabel={t('confirm_a11y_dismiss')}
+            />
+            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+              <Text className="mb-2 font-display text-titleLarge uppercase text-consoleInk">
+                {t('pricing_crypto_title')}
+              </Text>
+              <Text className="mb-2 text-bodySmall text-consoleDim">
+                {`${cryptoPlan.label} · ${t('pricing_crypto_pick')}`}
+              </Text>
+              <View className="mb-3 flex-row flex-wrap gap-2">
+                {CRYPTO_COINS.map((c) => (
+                  <TouchableOpacity
+                    key={c.ticker}
+                    className="rounded-m3xs border border-cyberCyan bg-cyberCyan px-3 py-2"
+                    onPress={() => void createCrypto(c.ticker)}
+                    disabled={cryptoBusy}
+                    accessibilityLabel={c.label}
+                  >
+                    <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                      {c.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                className="mb-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodySmall text-consoleInk"
+                placeholder={t('pricing_crypto_coin_ph')}
+                placeholderTextColor={m3.onSurfaceVariant}
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={coinInput}
+                onChangeText={setCoinInput}
+                accessibilityLabel={t('pricing_crypto_coin_ph')}
+              />
+              <TouchableOpacity
+                className={`items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5 ${cryptoBusy ? 'opacity-50' : ''}`}
+                onPress={() => void createCrypto(coinInput)}
+                disabled={cryptoBusy}
+                accessibilityLabel={t('pricing_crypto_create')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                  {cryptoBusy ? t('pricing_crypto_working') : t('pricing_crypto_create')}
+                </Text>
+              </TouchableOpacity>
+              {cryptoMsg ? (
+                <Text className={`mt-2 text-bodySmall ${cryptoMsgWarn ? 'text-pDanger' : 'text-pDim'}`}>
+                  {cryptoMsg}
+                </Text>
+              ) : null}
+              <TouchableOpacity
+                className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
+                onPress={() => setCryptoPlan(null)}
+                accessibilityLabel={t('pricing_crypto_close')}
+              >
+                <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
+                  {t('pricing_crypto_close')}
+                </Text>
+              </TouchableOpacity>
+            </SafeAreaView>
+          </View>
+        </Modal>
+      ) : null}
+
+      {/* The crypto deposit sheet: address + exact amount + expiry. */}
+      {deposit ? (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setDeposit(null)}>
+          <View className="flex-1 justify-end bg-black/60">
+            <TouchableOpacity
+              className="flex-1"
+              onPress={() => setDeposit(null)}
+              accessibilityLabel={t('confirm_a11y_dismiss')}
+            />
+            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
+              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
+              <Text className="mb-2 font-display text-titleLarge uppercase text-consoleInk">
+                {t('pricing_crypto_title')}
+              </Text>
+              <Text className="mb-1 text-bodySmall text-consoleDim">{t('pricing_crypto_address')}</Text>
+              <Text className="mb-2 font-mono text-bodyMedium text-cyberCyan" selectable>
+                {deposit.payAddress}
+              </Text>
+              <Text className="mb-1 text-bodyMedium text-consoleInk" selectable>
+                {`${t('pricing_crypto_amount')}: ${deposit.payAmount} ${deposit.payCurrency.toUpperCase()}`}
+              </Text>
+              {deposit.expiresAt ? (
+                <Text className="mb-2 text-bodySmall text-consoleDim">
+                  {`${t('pricing_crypto_expires')}: ${deposit.expiresAt}`}
+                </Text>
+              ) : null}
+              <Text className="mb-3 text-bodySmall text-consoleDim">{t('pricing_crypto_note')}</Text>
+              <TouchableOpacity
+                className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                onPress={() => setDeposit(null)}
+                accessibilityLabel={t('pricing_crypto_close')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                  {t('pricing_crypto_close')}
+                </Text>
+              </TouchableOpacity>
+            </SafeAreaView>
+          </View>
+        </Modal>
+      ) : null}
     </View>
   );
 }
