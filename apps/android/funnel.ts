@@ -240,6 +240,89 @@ export async function startPaypalCheckout(
   }
 }
 
+/** Parsed plan-time crypto checkout response (POST
+ *  /v1/billing/crypto/checkout — the whitelabel NOWPayments rail). */
+export interface CryptoCheckout {
+  paymentId: string;
+  payAddress: string;
+  payAmount: string;
+  payCurrency: string;
+  paymentStatus: string | null;
+  expiresAt: string | null;
+  plan: string;
+  days: number;
+  priceAmount: string;
+  priceCurrency: string;
+}
+
+/** Parse the crypto checkout response; null unless ok + payment_id +
+ *  pay_address + pay_amount are all present. */
+export function parseCryptoCheckout(body: unknown): CryptoCheckout | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (b.ok !== true) return null;
+  const paymentId = typeof b.payment_id === 'string' ? b.payment_id.trim() : '';
+  const payAddress = typeof b.pay_address === 'string' ? b.pay_address.trim() : '';
+  const payAmount = typeof b.pay_amount === 'string' || typeof b.pay_amount === 'number' ? String(b.pay_amount).trim() : '';
+  if (paymentId === '' || payAddress === '' || payAmount === '') return null;
+  const payCurrency = typeof b.pay_currency === 'string' ? b.pay_currency : '';
+  const expiresAt = typeof b.expires_at === 'string' ? b.expires_at : null;
+  const plan = typeof b.plan === 'string' ? b.plan : '';
+  const days = typeof b.days === 'number' && Number.isFinite(b.days) ? b.days : 0;
+  const priceAmount = typeof b.price_amount === 'string' || typeof b.price_amount === 'number' ? String(b.price_amount) : '';
+  const priceCurrency = typeof b.price_currency === 'string' ? b.price_currency : '';
+  return {
+    paymentId,
+    payAddress,
+    payAmount,
+    payCurrency,
+    paymentStatus: typeof b.payment_status === 'string' ? b.payment_status : null,
+    expiresAt,
+    plan,
+    days,
+    priceAmount,
+    priceCurrency,
+  };
+}
+
+export type CryptoCheckoutOutcome =
+  | { ok: true; checkout: CryptoCheckout }
+  | { ok: false; kind: 'coin' | 'unavailable' | 'account' | 'fail' | 'network'; detail?: string };
+
+/** POST /v1/billing/crypto/checkout { account_number, plan, pay_currency }
+ *  → the deposit address + amount (the whitelabel crypto rail). */
+export async function startCryptoCheckout(
+  accountNumber: string,
+  apiPlanId: string,
+  payCurrency: string,
+): Promise<CryptoCheckoutOutcome> {
+  const digits = accountNumber.replace(/\D/g, '');
+  const coin = String(payCurrency ?? '').trim().toLowerCase();
+  if (!/^\d{16}$/.test(digits) || !apiPlanId) return { ok: false, kind: 'fail' };
+  if (!/^[a-z0-9]{2,20}$/.test(coin)) return { ok: false, kind: 'coin' };
+  try {
+    const res = await fetch(`${API_BASE}/billing/crypto/checkout`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ account_number: digits, plan: apiPlanId, pay_currency: coin }),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.status === 503) return { ok: false, kind: 'unavailable' };
+    if (res.status === 404) return { ok: false, kind: 'account' };
+    if (res.status === 400) return { ok: false, kind: 'coin' };
+    const checkout = parseCryptoCheckout(body);
+    if (!checkout) {
+      const detail = body && typeof body === 'object' && typeof (body as Record<string, unknown>).detail === 'string'
+        ? String((body as Record<string, unknown>).detail)
+        : undefined;
+      return { ok: false, kind: 'fail', detail };
+    }
+    return { ok: true, checkout };
+  } catch {
+    return { ok: false, kind: 'network' };
+  }
+}
+
 /** Parse the account-creation response (POST /v1/accounts) → bare 16
  *  digits, or null when the body carries no usable number. */
 export function parseCreatedAccount(body: unknown): string | null {
