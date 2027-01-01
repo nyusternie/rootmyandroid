@@ -141,7 +141,7 @@ export const de: typeof en = {
   qr_hint: 'Halte die Kamera auf den QR-Code, den der Web-Client zeigt.',
 
   // ── ScanScreen ────────────────────────────────────────────────────
-  scan_title: 'Gerätescan',
+  scan_title: 'Scan',
   scan_intro: 'Analysiere dieses Gerät, um Root oder ein Upgrade zu planen.\nDer Scan ist KOSTENLOS!',
   scan_device_panel: 'Gerät',
   scan_model: 'Modell',

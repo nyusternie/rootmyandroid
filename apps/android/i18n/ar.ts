@@ -153,7 +153,7 @@ export const ar: typeof en = {
   qr_hint: 'وجّه الكاميرا نحو رمز QR الذي يعرضه عميل الويب.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
-  scan_title: 'فحص الجهاز',
+  scan_title: 'فحص',
   scan_intro: 'حلّل هذا الجهاز للتخطيط للـ root أو الترقية.\nالفحص مجاني!',
   scan_device_panel: 'الجهاز',
   scan_model: 'الطراز',

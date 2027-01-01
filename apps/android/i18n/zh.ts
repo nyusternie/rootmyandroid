@@ -128,7 +128,7 @@ export const zh: typeof en = {
     '在本机解码。使用 账户 → 配对新设备 将代码保存为已配对设备。',
   qr_hint: '将相机对准网页客户端显示的二维码。',
 
-  scan_title: '设备扫描',
+  scan_title: '扫描',
   scan_intro: '分析此设备，规划 Root 或升级。\n扫描免费！',
   scan_device_panel: '设备',
   scan_model: '型号',

@@ -154,7 +154,7 @@ export const en = {
   qr_hint: 'Point the camera at the QR code shown by the web client.',
 
   // ── ScanScreen: titles, panels, rows ───────────────────────────────
-  scan_title: 'Device Scan',
+  scan_title: 'Scan',
   scan_intro: 'Analyze this device to plan a root or upgrade.\nScanning is FREE!',
   scan_device_panel: 'Device',
   scan_model: 'Model',

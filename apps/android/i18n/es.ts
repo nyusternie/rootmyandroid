@@ -150,7 +150,7 @@ export const es: typeof en = {
   qr_hint: 'Apunta la cámara al código QR que muestra el cliente web.',
 
   // ── ScanScreen ─────────────────────────────────────────────────────
-  scan_title: 'Análisis del dispositivo',
+  scan_title: 'Escaneo',
   scan_intro: 'Analiza este dispositivo para planear un root o una actualización.\nEl análisis es GRATIS.',
   scan_device_panel: 'Dispositivo',
   scan_model: 'Modelo',
