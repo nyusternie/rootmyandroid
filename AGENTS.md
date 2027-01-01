@@ -1986,6 +1986,26 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   image loading — no monogram fallback). Full record:
   docs/HANDOFF-2027-01-01-wave5-master-key-native-payments.md.
 
+- **WAVE-5b ANDROID ORDERS (2027-01-01, branch `discover-devices-wave`):**
+  (12) the keyboard no longer covers the inputs — the root SafeAreaView
+  takes the IME height as bottom padding (Keyboard keyboardDidShow/Hide;
+  edge-to-edge ignores adjustResize) + `keyboardShouldPersistTaps="handled"`
+  on the shared ScrollView (Pixel 5 verified: the Concierge composer moved
+  from y 1856–2020 to 946–1110 with the keyboard open); (13) the Terminal's
+  account field is gone — a display Row (Account → the stored number) or
+  the honest `term_no_account_note`, and `term_connect_desc`/`term_setup_4`
+  ×7 no longer ask for the 16-digit number; (14) the crypto rail is LIVE
+  (the API team's NOWPayments bridge landed) — the deposit sheet verified
+  on the Pixel 5 (address + `0.12306656 LTC (5 USD)` + expiry) with the
+  **OPEN WALLET** button: `funnel.ts` `paymentUri` builds the BIP-21
+  `bitcoin:<addr>?amount=<btc>` URI (+ litecoin:/bitcoincash:/zcash:/
+  monero:), `Linking.openURL`, honest no-wallet note; the sheet shows both
+  the crypto amount and the fiat price; (15) the Concierge persona tags:
+  FREE SUPPORT / ON-DEVICE / GURU-BILLED (×7), the PersonaPicker tag Text
+  `text-[10px] uppercase`. Builds `53167643362` / `53168973486` /
+  `53170165441` green; APK `7b99449f…` installed on the Pixel 5. Record:
+  docs/HANDOFF-2027-01-01-wave5-master-key-native-payments.md (Wave 5b).
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
