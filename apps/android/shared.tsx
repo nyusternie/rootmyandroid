@@ -334,7 +334,11 @@ export function TabButton({ label, icon, active, onPress, onLongPress, featured 
   // Owner order 2027-01-01: "the NAV ICONS ARE TOO SMALL ... reduce the
   // pill size (horizontally) and increase the icon size" — the regular
   // icon 22 -> 26, the featured 32 -> 36; the pill width 64 -> 48.
-  const iconSize = featured ? 36 : 26;
+  // Owner follow-up 2027-01-01: "i would like the icon to be bigger and
+  // push DOWNWARD" — the featured icon 36 -> 44 (fills the 44dp pill) and
+  // the featuredCell top 0 -> 10 (the button sits 10dp lower, ~6dp above
+  // the bar's top edge instead of 16).
+  const iconSize = featured ? 44 : 26;
   // Owner order 2026-12-27 (the nav highlight makeover): the SQUARE press
   // ripple is DEAD — TouchableOpacity's default Android ripple is a
   // square-cornered rectangle over the whole cell. Pressable WITHOUT
@@ -460,14 +464,16 @@ const tabStyles = StyleSheet.create({
   // it draws over the bar's elevation 6) — the bar keeps the normal 44dp
   // tab height (no extra padding, no lift margin) and the 84x44 pill
   // floats above the bar's top edge (the wrapper's paddingTop 16 band is
-  // the touchable overflow). alignSelf center = the column wrapper
+  // the touchable overflow; the owner follow-up 2027-01-01 "push
+  // DOWNWARD" moved it from top 0 to top 10 — the pill now sits ~6dp
+  // above the bar's top edge). alignSelf center = the column wrapper
   // centers it horizontally; the wrapper keeps the flex 1.8 spacer slot
   // so the ring never crowds the other tabs (owner order "ADD MORE
   // HORIZONTAL PADDING AROUND CONCIERGE SO THAT THE HIGHLIGHTS DONT
   // OVERLAP FROM THE OTHER BUTTONS").
   featuredCell: {
     position: 'absolute',
-    top: 0,
+    top: 10,
     alignSelf: 'center',
     width: 84,
     height: 44,
