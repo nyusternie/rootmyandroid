@@ -1943,6 +1943,45 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   installed on the Pixel 5 (console = Account + Device only). Full
   record: docs/HANDOFF-2027-01-01-guardian-wave.md.
 
+- **THE WAVE-5 ANDROID ORDERS (2027-01-01, branch `discover-devices-wave`
+  — owner orders after the GUARDIAN wave):** (1) **Agent Harness** restored
+  under AI & Automation (`hub_harness_name` / `harness_title` ×7 = "Agent
+  Harness"), a visible one-line purpose (`harness_lede` ×7) and the REFRESH
+  + START LLAMA-SERVER buttons made the same height (min-h 44px, px-4);
+  (2) **Master Key is now NATIVE** — `screens/MasterKeyScreen.tsx` +
+  `MasterKeyModule.kt`/`MasterKeyPackage.kt` (system document picker +
+  chunked image reads) + `master-key.ts` (the Samsung download-mode
+  protocol ported 1:1 from the web tool, USB via UsbHostModule bulk
+  transfers, jest-pinned `__tests__/master-key.test.ts`); DEVICES → Toolkit
+  → Master Key opens it (no web link); (3) **crypto payment option on
+  UPGRADE** via a payment-choice bottom sheet (PayPal/Card or Crypto → coin
+  sheet → deposit sheet; `funnel.ts` `parseCryptoCheckout`/
+  `startCryptoCheckout` + tests) — **blocked on the api lane**: NOWPayments
+  answers 404 "Not found" for every coin (handoff
+  `docs/HANDOFF-2027-01-01-api-crypto-nowpayments-404.md`; owner: "we're
+  waiting on the API team"); (4) **the PayPal button shows the card-brand
+  logos** (`card-icons.ts` — the web's six simple-icons paths verbatim);
+  (5) **the PAY WITH CRYPTO coin buttons uniformly sized** (equal-width
+  2-column grid); (6) **back button / back swipe returns to the last screen**
+  (`nav-history.ts` + a hardwareBackPress listener in App.tsx; exits only
+  from the Scan root); (7) **persona order Hazel → Qwen → Sage** (The Elder
+  after Sage when signed-in non-automated); (8) **nav glyphs 22→26 / 32→36**
+  and **active pills 64→48 / 92→84**; (9) **Concierge tab light 10 ms
+  vibration** (VIBRATE permission + `Vibration.vibrate(10)` in the featured
+  TabButton); (10) **long-press the Concierge tab opens the Voice Input
+  bottom sheet** (`VoiceModule.kt`/`VoicePackage.kt` — system speech
+  recognizer via RecognizerIntent; `voice.ts`; `screens/VoiceSheet.tsx`;
+  `TabButton` `onLongPress`; `ConciergeScreen` `voiceDraft`; i18n `voice_*`
+  ×7); (11) **the Qwen avatar cache-bust** — the icon-only tile is now at a
+  NEW filename `https://media.rootmyandroid.com/img/agency/qwen-icon.webp`
+  (10,508 B, md5 a11612bf…; media 41fa5b1 + 04dc004, deployed 04059ebe,
+  purged + live-verified — the old qwen.webp URL was first deployed as the
+  full logo with words and is immutable-cached on devices) and PersonaPicker
+  points at it. Gates: tsc only the pre-existing usb-host.ts(264,47), jest
+  23/406, gate-10 242/0; build_only `53161183799` green (Pixel 5 verified);
+  build_only `53163428576` (Qwen URL) pending install. Full record:
+  docs/HANDOFF-2027-01-01-wave5-master-key-native-payments.md.
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
@@ -2850,7 +2889,11 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the `discover-devices-wave` branch (the DISCOVER +
-  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic —
+  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic + wave 5:
+  native Master Key, crypto rail UI (api-blocked: NOWPayments 404), card
+  logos, uniform coin buttons, back navigation, voice input sheet, persona
+  order Hazel→Qwen→Sage, nav glyph/pill sizing, Concierge haptic, the Qwen
+  avatar cache-bust URL —
   DEVICES synced-device picker, DISCOVER feed + Web Browser modal, Root &
   ROM → DISCOVER, Privacy Lockdown + File Manager → APPS, AI Harness → AI
   & Automation at the top of APPS, Terminal + Guardian Angel console →
