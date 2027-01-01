@@ -1770,9 +1770,13 @@ key stays `monthly`). THE BADGE REVIEW (owner, one-at-a-time, same
 session): 14 → 11 badges (scholar, hands_free, path_finder REMOVED — no
 tracking rail); scanner ladder 1 / 3 / second device / 10 / 15 scans;
 rooted rung 5 "Rooted for 3 days" (rootThreeDays, ageDays >= 3). Badge
-art: 4 live (scanner, rooted, follow v2, first_steps), 7 missing
-(guru_student, backup_believer, bridge, evangelist, collector, patron,
-under_hood → bundled fallback). Pixel 5: app-fdroid-release.apk
+art at the cut: 4 live (scanner, rooted, follow v2, first_steps),
+7 missing (guru_student, backup_believer, bridge, evangelist,
+collector, patron, under_hood → bundled fallback) — **2027-01-01
+later: the 7 generated + published, 11/11 live, remaining 0** (media
+repo 7325b47, deploy 8665f6e0, manifest 216 / 79,379,072; integration
+handoff docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7).
+Pixel 5: app-fdroid-release.apk
 installed (sha256 both hops), version 27.1.1 / 20270101, left on the
 REWARDS screen. F-DROID = THE BOT PROCESS (the tag is the trigger; the
 bot appends v27.1.1 on its cycle — watch check-fdroid-public.mjs + the
@@ -2399,10 +2403,11 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   f696ea7 capture only rooted + scanner existed remotely; the other 12
   returned the media host's SPA fallback (content-length 2626) → the img
   decode fails → the missing graphic shows until each badge's art lands
-  (zero code change when it does; the remaining badges are produced one
-  at a time on the owner's word — 4 live now: rooted, scanner, follow
-  v2, first_steps; 7 remain after the 2027-01-01 review — scholar,
-  hands_free, path_finder removed from the catalog). Gates: web astro check 0 errors, 40 files / 496
+  (zero code change when it does — **2027-01-01: all 11 live, art
+  COMPLETE, remaining 0**; catalog 14 → 11 — scholar, hands_free,
+  path_finder removed; media repo 7325b47, deploy 8665f6e0, manifest 216
+  / 79,379,072; integration handoff
+  docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7). Gates: web astro check 0 errors, 40 files / 496
   tests, build Complete (apecsdev VM); android jest 12 suites / 272
   tests on the branch worktree, gate-10 161/0, tsc clean except
   usb-host.ts:264, eslint 0 errors; build_only 52976022208 + 52978654882
@@ -2445,19 +2450,21 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   a2614d41ec28e11f393e164df5757cca; naming law: exact catalog id,
   underscores preserved), 352,472 B, md5
   16567a159415500efa4576b557ea7b5f; zero client change — same URL
-  pattern); 7 badges remain after the 2027-01-01 review (guru_student,
-  backup_believer, bridge, evangelist, collector, patron, under_hood;
-  scholar, hands_free, path_finder removed) → bundled missing fallback
-  until each art lands. Pixel 5
+  pattern); **2027-01-01 later: the remaining 7 (guru_student,
+  backup_believer, bridge, evangelist, collector, patron, under_hood)
+  generated + published — 11/11 live, remaining 0** (media repo 7325b47,
+  deploy 8665f6e0, manifest 216 / 79,379,072; integration handoff
+  docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7;
+  scholar, hands_free, path_finder removed). Pixel 5
   cache-clear verify (the Settings Clear-cache route — `pm clear
   --cache-only` hangs on this device): Follow v2 + first_steps load and
   match by locked-filter pixel comparison (MAD: scanner 1.58, rooted
   1.44, follow v2 1.52 vs v1 22.01, first_steps 1.27 vs missing 16.09);
   decode errors only the 10 ids remaining at that capture. (The owner review 2027-01-01
-  cut the catalog 14 → 11 — scholar, hands_free, path_finder removed:
-  4 art live (scanner, rooted, follow v2, first_steps), 7 missing
-  (guru_student, backup_believer, bridge, evangelist, collector, patron,
-  under_hood).) Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
+  cut the catalog 14 → 11 — scholar, hands_free, path_finder removed;
+  at that capture 4 art live (scanner, rooted, follow v2, first_steps) +
+  7 missing; **2027-01-01 later: all 7 generated + published — 11/11
+  live, remaining 0**.) Gates: web check 0 / build 1071 / 40 files 496 tests (VM);
   android jest 12 suites / 272, gate-10 164/0; build_only 53018025305
   (b489661) green; Pixel 5 verified (sha256 b6735210…): cards = stars
   above art only, follow.png loads real art (no decode error), tapping
@@ -2706,10 +2713,12 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   reply-row mystery + the doze degradation); the v27.1.1 F-Droid bot
   append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
-  the bot appends v27.1.1 on its cycle); the badge art — 7 badges still
-  missing their PNG (guru_student, backup_believer, bridge, evangelist,
-  collector, patron, under_hood; the catalog is 11 badges after the
-  owner review — scholar, hands_free, path_finder removed); the Pixel 5
+  the bot appends v27.1.1 on its cycle); the badge art — **COMPLETE
+  11/11 live (2027-01-01), remaining 0** (media repo 7325b47, deploy
+  8665f6e0, manifest 216 / 79,379,072; integration handoff
+  docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7; catalog
+  11 after the owner review — scholar, hands_free, path_finder
+  removed); the Pixel 5
   KernelSU grant (com.rootmyandroid is not in the KernelSU Next
   allowlist — the rooted START shows the no-root line until granted);
   the Pixel 3 test (unrooted — Rootz app daemon with the wireless-ADB
