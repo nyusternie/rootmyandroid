@@ -179,11 +179,13 @@ ladder below (web keeps the 96 px art side-by-side with the name/pips).
 200, image/png, 346,664 B, md5
 `b5428b3c608351604055772736ac547d` — zero client code change needed (the
 URL pattern is unchanged; the Follow card swaps to the real art on next
-load). 10 badges remain (`scholar`, `guru_student`,
-`hands_free`, `backup_believer`, `bridge`, `evangelist`, `collector`,
-`path_finder`, `patron`, `under_hood`) — each shows the bundled
-missing-badge graphic until its art lands (first_steps.png is live —
-see §6).
+load). **2027-01-01 later: the catalog went 14 → 11 (`scholar`,
+`hands_free`, `path_finder` removed) and the remaining 7 badges
+(`guru_student`, `backup_believer`, `bridge`, `evangelist`, `collector`,
+`patron`, `under_hood`) were generated + published — all 11 art PNGs
+live, remaining 0** (media repo 7325b47, deploy 8665f6e0, manifest 216 /
+79,379,072; integration handoff
+docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md, commit a6937b7).
 
 **Owner order:** remove ALL details from ALL badge cards — the grid card
 carries ONLY the stars (centered ABOVE the badge image) + the art; the
@@ -217,10 +219,10 @@ Steps card kept the bundled missing graphic. Fixed in the media repo
 (md5 `a2614d41ec28e11f393e164df5757cca`, count 202 / 75,361,266 B),
 redeployed (b5703fa0), by-URL purge of `/img/badges/first_steps.png`,
 `/img/badges/first-steps.png` and `/manifest.json` → live 200,
-`image/png`, 352,472 B, md5 match, CORS *, immutable. **Naming law for
-the remaining 10:** the deployed filename MUST be the exact catalog id
-+ `.png` — underscores preserved (`guru_student.png`, `hands_free.png`,
-`backup_believer.png`, `path_finder.png`, `under_hood.png`), never
+`image/png`, 352,472 B, md5 match, CORS *, immutable. **Naming law
+(applied to the remaining 7 on 2027-01-01):** the deployed filename
+MUST be the exact catalog id + `.png` — underscores preserved
+(`guru_student.png`, `backup_believer.png`, `under_hood.png`), never
 hyphens.
 
 **Pixel 5 update (0C151FDD400648, APK sha256 b6735210…, 26.12.31):**
