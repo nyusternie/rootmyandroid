@@ -317,11 +317,18 @@ export function TabButton({ label, icon, active, onPress, onLongPress, featured 
   // The featured tab (owner order 2026-12-31: "make CONCIERGE LARGER, SO IT
   // BECOMES THE FEATURED BUTTON OF THE NAV UI" + "it should ALSO BE
   // VERTICAL HIGHER UP THAN THE OTHER BUTTONS" + "remove all text from the
-  // NAVBAR"): a bigger pill (92x44 vs 64x32), a bigger icon (32 vs 22), a
-  // permanent cyan ring, a lift margin (bottom-aligned row) — the
-  // shape/ring are frozen at mount (the same rule as the pill). The dock
-  // is ICON-ONLY (the owner removed every label); accessibilityLabel
-  // carries the tab name for screen readers.
+  // NAVBAR"; AMENDED 2027-01-01: "the navbar is stretched tall, because of
+  // the CENTER (Concierge) button — reduce the height of the navbar (back
+  // to normal) while letting the center button 'float' over" + "the CENTER
+  // should be solid color"): a bigger pill (84x44 vs 48x32), a bigger icon
+  // (36 vs 26), a permanent cyan ring — the shape/ring are frozen at mount
+  // (the same rule as the pill). The dock is ICON-ONLY (the owner removed
+  // every label); accessibilityLabel carries the tab name for screen
+  // readers. The featured cell is ABSOLUTELY positioned in the dock
+  // wrapper (App.tsx) so it never stretches the bar: the dock keeps the
+  // normal 44dp tab height and the button floats above the bar's top
+  // edge (the wrapper's paddingTop band keeps the protruding part
+  // touchable).
   const wrapStyle = featured ? tabStyles.featuredWrap : tabStyles.pillWrap;
   const pillStyle = featured ? tabStyles.featuredPill : tabStyles.pill;
   // Owner order 2027-01-01: "the NAV ICONS ARE TOO SMALL ... reduce the
@@ -336,7 +343,7 @@ export function TabButton({ label, icon, active, onPress, onLongPress, featured 
   // active-indicator — M3-legal, shaped correctly by construction).
   return (
     <Pressable
-      className={featured ? 'items-center py-1.5' : 'flex-1 items-center py-1.5'}
+      className={featured ? 'items-center justify-center' : 'flex-1 items-center py-1.5'}
       style={featured ? tabStyles.featuredCell : undefined}
       onPress={() => {
         // Owner order 2027-01-01: "the phone should give a light vibration
@@ -401,12 +408,14 @@ export function TabButton({ label, icon, active, onPress, onLongPress, featured 
               style={[
                 pillStyle,
                 { backgroundColor: '#fcee0a' },
-                { opacity: active ? 1 : pressed ? 0.4 : 0 },
+                featured
+                  ? { opacity: pressed ? 0.85 : 1 }
+                  : { opacity: active ? 1 : pressed ? 0.4 : 0 },
               ]}
             />
             <NavIcon
               name={icon}
-              color={active ? '#05070a' : featured ? '#00f0ff' : m3.onSurfaceVariant}
+              color={featured || active ? '#05070a' : m3.onSurfaceVariant}
               size={iconSize}
             />
           </View>
@@ -443,15 +452,29 @@ const tabStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#00f0ff',
   },
-  // Raised above the other tabs (owner order 2026-12-31: "it should ALSO
-  // BE VERTICAL HIGHER UP THAN THE OTHER BUTTONS") — the dock row is
-  // bottom-aligned (items-end) and the featured cell carries a lift
-  // margin, so the taller featured pill sits ~20dp above the rest.
-  // Wider cell (flex 1.8 vs 1) + the ring's 3dp bleed: the owner order
-  // "ADD MORE HORIZONTAL PADDING AROUND CONCIERGE SO THAT THE HIGHLIGHTS
-  // DONT OVERLAP FROM THE OTHER BUTTONS" — the featured cell is ~112dp
-  // wide, the ring 98dp, so ~7dp of clear space each side.
-  featuredCell: { flex: 1.8, marginBottom: 8 },
+  // Owner order 2027-01-01 ("the navbar is stretched tall, because of
+  // the CENTER (Concierge) button — reduce the height of the navbar (back
+  // to normal) while letting the center button 'float' over" + "the
+  // CENTER should be solid color"): the featured Pressable is ABSOLUTELY
+  // positioned in the dock wrapper (a sibling of the bar, elevation 8 so
+  // it draws over the bar's elevation 6) — the bar keeps the normal 44dp
+  // tab height (no extra padding, no lift margin) and the 84x44 pill
+  // floats above the bar's top edge (the wrapper's paddingTop 16 band is
+  // the touchable overflow). alignSelf center = the column wrapper
+  // centers it horizontally; the wrapper keeps the flex 1.8 spacer slot
+  // so the ring never crowds the other tabs (owner order "ADD MORE
+  // HORIZONTAL PADDING AROUND CONCIERGE SO THAT THE HIGHLIGHTS DONT
+  // OVERLAP FROM THE OTHER BUTTONS").
+  featuredCell: {
+    position: 'absolute',
+    top: 0,
+    alignSelf: 'center',
+    width: 84,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 8,
+  },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {

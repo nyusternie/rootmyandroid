@@ -19,8 +19,11 @@
  * display with the USD mirror beside it (the /account panel's own pair);
  * the ledger's reference column is NEVER rendered (it carries payment ids
  * and other accounts' numbers — the account number IS the credential, the
- * /rewards masked-row law); top-up guidance stays plain text (v1
- * web-only payments — no tappable payment links, ever).
+ * /rewards masked-row law); the balance panel carries the TOP UP GURU
+ * ENERGY button opening the in-app GURU Energy top-up screen (owner
+ * order 2027-01-01: "when i click on the GURU balance, it brings up my
+ * GURU HISTORY, but there is no path to get to the TOP-UP SCREEN FROM
+ * HERE" — the crypto-only in-app screen; no website redirects).
  *
  * @format
  */
@@ -31,6 +34,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
   Panel,
+  PrimaryButton,
   Row,
   useM3,
 } from '../shared';
@@ -69,9 +73,13 @@ function classLabel(cls: LedgerClass): string {
 export function GuruStatementScreen({
   accountNumber,
   onClose,
+  onOpenTopUp,
 }: {
   accountNumber: string;
   onClose: () => void;
+  /** Opens the in-app GURU Energy top-up screen (owner order 2027-01-01:
+   *  the GURU History had no path to the top-up screen). */
+  onOpenTopUp?: () => void;
 }) {
   const m3 = useM3();
   const scheme = useColorScheme();
@@ -144,6 +152,12 @@ export function GuruStatementScreen({
           />
           <Row label={t('acc_guru_value')} value={balance ? formatGuruUsd(balance) : '—'} />
           <Text className="mt-2 text-bodySmall text-consoleDim">{t('acc_guru_spent')}</Text>
+          {/* Owner order 2027-01-01: the GURU History's path to the in-app
+              GURU Energy top-up screen (crypto only — the same PrimaryButton
+              as the Account GURU panel). */}
+          {onOpenTopUp ? (
+            <PrimaryButton label={t('concierge_topup_btn')} onPress={onOpenTopUp} />
+          ) : null}
         </Panel>
 
         <Panel title={t('statement_recent')}>
