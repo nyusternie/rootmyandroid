@@ -22,7 +22,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
   Linking,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -498,6 +497,8 @@ export default function GuardianScreen({
   const pageNo = Math.min(Math.max(1, appsPageNo), pages);
   const start = (pageNo - 1) * APPS_PER_PAGE;
   const shown = matched.slice(start, start + APPS_PER_PAGE);
+  const prevDisabled = pageNo <= 1;
+  const nextDisabled = pageNo >= pages;
 
   const statusColor = (tone: StatusTone) =>
     tone === 'ok' ? m3.primary : tone === 'warn' ? m3.warn : m3.onSurfaceVariant;
@@ -682,9 +683,9 @@ export default function GuardianScreen({
         {pages > 1 ? (
           <View className="mt-2 flex-row items-center justify-between">
             <TouchableOpacity
-              className={`rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5 ${pageNo <= 1 ? 'opacity-40' : ''}`}
-              onPress={pageNo <= 1 ? undefined : () => goToPage(pageNo - 1)}
-              disabled={pageNo <= 1}
+              className={`rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5 ${prevDisabled ? 'opacity-40' : ''}`}
+              onPress={prevDisabled ? undefined : () => goToPage(pageNo - 1)}
+              disabled={prevDisabled}
             >
               <Text className="font-mono text-labelSmall font-bold uppercase text-cyberCyan">
                 {t('guard_apps_prev')}
@@ -694,9 +695,9 @@ export default function GuardianScreen({
               {t('guard_apps_page', { n: pageNo, pages })}
             </Text>
             <TouchableOpacity
-              className={`rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5 ${pageNo >= pages ? 'opacity-40' : ''}`}
-              onPress={pageNo >= pages ? undefined : () => goToPage(pageNo + 1)}
-              disabled={pageNo >= pages}
+              className={`rounded-m3xs border border-cyberCyan bg-consoleInset px-3 py-1.5 ${nextDisabled ? 'opacity-40' : ''}`}
+              onPress={nextDisabled ? undefined : () => goToPage(pageNo + 1)}
+              disabled={nextDisabled}
             >
               <Text className="font-mono text-labelSmall font-bold uppercase text-cyberCyan">
                 {t('guard_apps_next')}
