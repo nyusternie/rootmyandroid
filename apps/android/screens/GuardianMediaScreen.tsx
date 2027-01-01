@@ -10,7 +10,7 @@
  * @format
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { BackRow, GhostButton, InfoRow, Panel, ScreenTitle, useM3 } from '../shared';
 import toolsTitle from '../assets/tools-title.json';
