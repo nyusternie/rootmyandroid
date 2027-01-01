@@ -75,7 +75,10 @@ per 1200x630 card).
    Colonel Soo. **Qwen** = the OFFICIAL Qwen3 logo, hosted by us under
    `/img/agency/` (owner order: "just use the OFFICIAL LOGO" + "host the BRANDED
    MODELS"; ICON ONLY — owner order 2027-01-01: "the Qwen logo needs to be
-   ICON ONLY / NO WORDS"): `img/agency/qwen.webp` (512x512 avatar tile) +
+   ICON ONLY / NO WORDS"): `img/agency/qwen-icon.webp` (512x512 avatar
+   tile — the app's avatar URL; cache-busted filename 2027-01-01: the old
+   `qwen.webp` URL was first deployed as the full logo WITH words and is
+   immutable-cached on devices) +
    `img/agency/qwen-logo.png` (996x986 RGBA icon mark only, no wordmark; the
    full official logo is banked at `tools/assets/qwen-logo-full.png` in the
    media repo, not deployed). The pre-makeover `img/brand/{sage,the-elder,hazel}.webp` files remain
@@ -134,7 +137,7 @@ per 1200x630 card).
 | `apps/ios/.../AppIcon.appiconset/*.png` | 20–1024 | PNG | `apps/web/tools/gen-brand-icons.py` — the silhouette max radius = 0.80 (the iOS squircle) |
 | `media.rootmyandroid.com/img/brand/guardian-angel.webp` | 512x512 | webp q88 | square Guardian prompt → resize |
 | `media.rootmyandroid.com/img/personas/{sage,the-elder,hazel}.webp` | 512x512 | webp q88 | 2027-01-01 Cyberpunk 2077 cyborg makeover; sources `tools/assets/{sage-avatar-v2,the-elder-avatar-v5,hazel-avatar-v2}.{png,txt}` (media repo); generator `tools/assets/gen-persona.sh` |
-| `media.rootmyandroid.com/img/agency/qwen.webp` + `qwen-logo.png` | 512x512 webp q88 / 996x986 PNG | the official Qwen3 logo, ICON ONLY (no words; cropped from the official logo; avatar tile = icon on `#0E0F13`; full official logo banked at `tools/assets/qwen-logo-full.png`) |
+| `media.rootmyandroid.com/img/agency/qwen-icon.webp` (+ `qwen.webp`) + `qwen-logo.png` | 512x512 webp q88 / 996x986 PNG | the official Qwen3 logo, ICON ONLY (no words; cropped from the official logo; avatar tile = icon on `#0E0F13`; `qwen-icon.webp` = the app's avatar URL — the cache-busted filename; full official logo banked at `tools/assets/qwen-logo-full.png`) |
 | `media.rootmyandroid.com/img/badge-guardian-{lite,pro}.webp` | 256x256 | webp q92 | PIL ring overlays (`apps/web/tools/gen-guardian-badges.py`) — RETIRED from the pricing cards 2026-12-22 (the 12-17 makeover had retired them for SVG shields; a 'Lite'/'LITE' case bug kept them live until the case was fixed; the owner then ordered NEW character art) |
 | `media.rootmyandroid.com/img/brand/guardian-card-{lite,pro}.webp` | 512x512 | webp q92 | the PRICING-card Guardian character art (owner order 2026-12-22: "generate NEW graphics, the cards MUST be symmetrical") — canon robot prompt, ONE golden halo (LITE) / TWO stacked (PRO), navy `#0E0F13` bg, the Colonel Soo card spec; rendered on the MEDIA team's account; OCR text-free; all four pricing cards ship the SAME 256px `<img class="app-badge">`; sources `tools/assets/guardian-card-{lite,pro}.{jpg,txt}` |
 | `media.rootmyandroid.com/img/guides/<slug>.png` | 1200x630 | PNG | per-GUIDE cards — the og-device family extended (2026-12-22, admin handoff web-guide-makeover): `tools/assets/og-guide-batch.sh` + `og-guide-prompt.txt` + `og-batch-guides.txt` manifest (`slug|Title|scene`); renders on the MEDIA team's dedicated NanoGPT account (see Engine note); every card OCR-verifies "rootmyandroid.com"; wired as the visible hero art + og:image on every guide page + thumbnails on the /guides index |

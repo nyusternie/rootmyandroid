@@ -79,4 +79,8 @@ Owner orders 2027-01-01 (after the GUARDIAN wave), all on branch
   → the composer), persona order Hazel · Qwen · Sage, Agent Harness lede +
   uniform buttons, Master Key native screen, card-logo row (button 118→177
   px), uniform coin grid (472 px each), back navigation.
-- build_only `53163428576` (the Qwen avatar URL change) — pending install.
+- build_only `53163428576` green (the Qwen avatar URL change); APK
+  16,497,355 B sha256
+  `157dce7a98c8aba13a1b5831c0a757b8fbc7e919991183604f5a17bcf6e8e3fe`
+  verified both hops + installed on the Pixel 5 (persona row Hazel · Qwen
+  · Sage, the Qwen image loading — no monogram fallback).

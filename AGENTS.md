@@ -1979,7 +1979,9 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   full logo with words and is immutable-cached on devices) and PersonaPicker
   points at it. Gates: tsc only the pre-existing usb-host.ts(264,47), jest
   23/406, gate-10 242/0; build_only `53161183799` green (Pixel 5 verified);
-  build_only `53163428576` (Qwen URL) pending install. Full record:
+  build_only `53163428576` green — APK 16,497,355 B sha256 `157dce7a…`
+  installed on the Pixel 5 (persona row Hazel · Qwen · Sage, the Qwen
+  image loading — no monogram fallback). Full record:
   docs/HANDOFF-2027-01-01-wave5-master-key-native-payments.md.
 
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
