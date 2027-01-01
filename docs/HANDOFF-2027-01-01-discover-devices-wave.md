@@ -28,6 +28,9 @@ verified on the Pixel 5 (`0C151FDD400648`):
    Privacy Lockdown row; `PrivacyLockdownScreen`'s back row now reads APPS.
 3. **Root & ROM moved to DISCOVER** — the old Explore tab now hosts the
    Root & ROM row (opens `RootRomScreen`, back row reads DISCOVER).
+   **SUPERSEDED (owner order 2027-01-01, commit `ec2e1436`, in v27.1.3):**
+   Root & ROM moved BACK to the DEVICES toolkit — its own custom screen
+   UI/UX lives with the device tools; the back row reads DEVICES.
 4. **The old Explore (File Explorer) moved to APPS as File Manager** —
    `FilesScreen` now renders under the APPS tab (`deviceScreen === 'files'`,
    back row reads APPS); the APPS hub's FILES panel row is

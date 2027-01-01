@@ -26,6 +26,14 @@ Owner orders 2027-01-01 (after the GUARDIAN wave), all on branch
      `UsbHostModule` (bulkIn/bulkOut/claimInterface), the Samsung device
      finder (vid 0x04e8 + bulk IN/OUT pair). Jest-pinned in
      `__tests__/master-key.test.ts` (11 tests).
+   - **UPDATED 2027-01-01 — the wire layer was fixed (F1–F6) in BOTH twins
+     after a protocol review** (the original clean-room contract was wrong:
+     ODIN/LOKE handshake, Session Begin proto 5, PacketSize subcmd 5,
+     Session TotalBytes subcmd 2, PIT Dump/Slice/End + the true PIT layout,
+     Transmit Flash/Slice/End + SliceCommit Unified/LegacyModem,
+     Close+RebootDevice, the PIT size check). BETA stays until a real
+     Samsung device in download mode verifies it. Record:
+     docs/HANDOFF-2027-01-01-master-key-wire-fix.md.
 3. **Crypto payment option on UPGRADE via a bottom sheet** — the plan
    UPGRADE button opens a payment-choice sheet: PAY WITH PAYPAL / CARD or
    PAY WITH CRYPTO (→ coin sheet with the 5 common coins + ticker input →

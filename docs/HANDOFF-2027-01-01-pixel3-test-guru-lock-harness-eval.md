@@ -85,3 +85,13 @@ Owner: "Sage and The Elder should be GREY'D OUT, when there is NO `GURU` and NO 
 - **Verify first:** on the rooted device, check whether the installed llama-server build serves `/v1/chat/completions` with `tools` and whether the Qwen3-4B-Instruct-2507 chat template emits tool calls natively — if not, the JSON-action protocol over `/completion` (agent-demo) is the fallback that is already measured to work at temp 0.6.
 
 **Do not:** rely on the model alone for verification — the 2026-11-12 measurements showed false negatives; the driver/tool layer must re-probe negatives and mark "unknown".
+
+---
+
+**2027-01-01 follow-up:** the Master Key wire fixes (F1–F6 from the protocol
+review) landed in BOTH twins — web master `67d805be` (Web CI `53197563488`
+green) and the Android branch `concierge-guru-lock` (build_only `53197972889`
+green, APK `33bfb67d…` on the Pixel 3) — see
+docs/HANDOFF-2027-01-01-master-key-wire-fix.md. The GURU Energy top-up
+screen + Concierge text size + Hazel GUEST SERVICES wave: see
+docs/HANDOFF-2027-01-01-guru-energy-screen-text-size.md.
