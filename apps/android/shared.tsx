@@ -94,7 +94,8 @@ export type DeviceScreen =
   | 'guardian_apps'
   | 'guardian_consent'
   | 'guardian_media'
-  | 'guardian_setup';
+  | 'guardian_setup'
+  | 'masterkey';
 
 /**
  * The active console role values — the JS side of the token system (icon

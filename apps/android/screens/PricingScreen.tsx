@@ -40,6 +40,8 @@ import {
 } from '../shared';
 import { t } from '../i18n';
 import { GuaranteeSeal } from '../GuaranteeSeal';
+import Svg, { Path } from 'react-native-svg';
+import { CARD_GLYPHS } from '../card-icons';
 import {
   apiPlanIdOf,
   serializePendingOrder,
@@ -47,6 +49,23 @@ import {
   startPaypalCheckout,
   type CryptoCheckout,
 } from '../funnel';
+
+/** The PayPal button's card-logo row (owner order 2027-01-01: "I WANT THE
+ *  PAYPAL BUTTON TO SHOW THE VISA/MC AMEX, ETC LOGOS") — the web's
+ *  verified set verbatim (card-icons.ts), rendered in the button's own
+ *  dark ink (the yellow console surface). Decorative only: the button's
+ *  accessibilityLabel already names the rail. */
+function CardLogos(): React.JSX.Element {
+  return (
+    <View className="mt-1.5 flex-row items-center gap-1.5" accessible={false} importantForAccessibility="no-hide-descendants">
+      {CARD_GLYPHS.map((g) => (
+        <Svg key={g.id} width={16} height={16} viewBox="0 0 24 24">
+          <Path d={g.d} fill="#05070a" />
+        </Svg>
+      ))}
+    </View>
+  );
+}
 
 /** Insert a line break after the em-dash separator so the feature's
  *  description starts on its own line (owner order 2027-01-01: "please
@@ -358,6 +377,7 @@ export function PricingScreen({
                 <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
                   {t('pricing_pay_paypal')}
                 </Text>
+                <CardLogos />
               </TouchableOpacity>
               <TouchableOpacity
                 className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-3"
@@ -403,16 +423,20 @@ export function PricingScreen({
               <Text className="mb-2 text-bodySmall text-consoleDim">
                 {`${cryptoPlan.label} · ${t('pricing_crypto_pick')}`}
               </Text>
+              {/* Owner order 2027-01-01: "MAKE THE 'PAY WITH CRYPTO' BUTTON
+                  UNIFORMLY SIZED" — the coin buttons are an equal-width
+                  2-column grid (w-[48%], same height) instead of
+                  text-sized chips. */}
               <View className="mb-3 flex-row flex-wrap gap-2">
                 {CRYPTO_COINS.map((c) => (
                   <TouchableOpacity
                     key={c.ticker}
-                    className="rounded-m3xs border border-cyberCyan bg-cyberCyan px-3 py-2"
+                    className="min-h-[52px] w-[48%] items-center justify-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-2 py-2"
                     onPress={() => void createCrypto(c.ticker)}
                     disabled={cryptoBusy}
                     accessibilityLabel={c.label}
                   >
-                    <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                    <Text className="text-center font-displayBold text-labelLarge uppercase text-consolePage">
                       {c.label}
                     </Text>
                   </TouchableOpacity>

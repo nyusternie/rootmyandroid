@@ -32,5 +32,8 @@ class MainActivity : ReactActivity() {
     if (requestCode == SafFilesModule.REQUEST_TREE) {
       SafFilesModule.instance?.onTreeResult(resultCode, data)
     }
+    if (requestCode == MasterKeyModule.REQUEST_IMAGE) {
+      MasterKeyModule.instance?.onImageResult(resultCode, data)
+    }
   }
 }

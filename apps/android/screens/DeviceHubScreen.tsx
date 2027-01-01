@@ -59,7 +59,6 @@ import {
 } from '../shared';
 import { AuditModule } from '../shared';
 import { formatGiB, type HarnessDeviceInfo } from '../harness';
-import { WebBrowserModal } from './WebBrowser';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 
@@ -222,11 +221,6 @@ export function DeviceHubScreen({
   const [switchInput, setSwitchInput] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [switchBusy, setSwitchBusy] = useState(false);
-  // Master Key (owner order 2027-01-01: add it to the DEVICES TOOLKIT):
-  // the Universal Device Unlocker lives on the web at /master-key — the
-  // row opens it in the in-app browser modal (the page itself explains
-  // the desktop WebUSB requirement).
-  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
   const [switchOutcome, setSwitchOutcome] = useState<{ ok: boolean; message: string } | null>(null);
   useEffect(() => {
     if (!rootOk) return;
@@ -465,11 +459,12 @@ export function DeviceHubScreen({
           onPress={() => onOpen('rootdevice')}
         />
         {/* Master Key — the Universal Device Unlocker (owner order
-            2027-01-01): opens the web tool in the in-app browser. */}
+            2027-01-01): the NATIVE flasher screen (the web tool's twin —
+            USB host stack + the system document picker). */}
         <ToolRow
           name={t('hub_masterkey_name')}
           desc={t('hub_masterkey_desc')}
-          onPress={() => setBrowserUrl('https://rootmyandroid.com/master-key')}
+          onPress={() => onOpen('masterkey')}
         />
       </Panel>
       {/* The Remote panel (owner order 2027-01-01): Terminal and the
@@ -508,9 +503,6 @@ export function DeviceHubScreen({
             runSwitch();
           }}
         />
-      ) : null}
-      {browserUrl ? (
-        <WebBrowserModal url={browserUrl} onClose={() => setBrowserUrl(null)} />
       ) : null}
     </View>
   );

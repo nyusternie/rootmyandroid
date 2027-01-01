@@ -234,11 +234,24 @@ export default function HarnessScreen({
           label={t('harness_row_battery')}
           value={device ? `${device.battery_pct}% · ${device.thermal}` : '—'}
         />
-        <View className="mt-2 flex-row flex-wrap gap-2">
-          <GhostButton label={t('harness_refresh')} onPress={() => void probe()} />
+        {/* Owner order 2027-01-01: "THE 'REFRESH' AND 'START LLAMA-SERVER'
+            BUTTON ARE DIFFERENT HEIGHT ... PLEASE MAKE THEM UNIFORM HEIGHT
+            AND FIX THE HORIZONTAL PADDING" — both are plain HUD chips now:
+            same py-2.5, same px-4, same min height (the old GhostButton
+            carried a top margin inside the row and py-2 on the start). */}
+        <View className="mt-2 flex-row flex-wrap items-stretch gap-2">
+          <TouchableOpacity
+            className="min-h-[44px] items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-4 py-2.5"
+            onPress={() => void probe()}
+            accessibilityLabel={t('harness_refresh')}
+          >
+            <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">
+              {t('harness_refresh')}
+            </Text>
+          </TouchableOpacity>
           {status !== 'running' ? (
             <TouchableOpacity
-              className={`items-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4 py-2 ${startBusy ? 'opacity-40' : ''}`}
+              className={`min-h-[44px] items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4 py-2.5 ${startBusy ? 'opacity-40' : ''}`}
               style={startBusy ? { opacity: 0.5 } : null}
               disabled={startBusy}
               onPress={startServer}

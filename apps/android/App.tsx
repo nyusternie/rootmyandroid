@@ -225,6 +225,7 @@ import GuardianAppsScreen from './screens/GuardianAppsScreen';
 import GuardianConsentScreen from './screens/GuardianConsentScreen';
 import GuardianMediaScreen from './screens/GuardianMediaScreen';
 import GuardianSetupScreen from './screens/GuardianSetupScreen';
+import MasterKeyScreen from './screens/MasterKeyScreen';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
@@ -1050,6 +1051,9 @@ function App() {
           )}
           {tab === 'device' && deviceScreen === 'clients' && (
             <SyncClientsScreen onBack={() => setDeviceScreen('hub')} />
+          )}
+          {tab === 'device' && deviceScreen === 'masterkey' && (
+            <MasterKeyScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'device' && deviceScreen === 'rootdevice' && (
             <RootDeviceScreen onBack={() => setDeviceScreen('hub')} />

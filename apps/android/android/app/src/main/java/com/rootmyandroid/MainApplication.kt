@@ -30,6 +30,7 @@ class MainApplication : Application(), ReactApplication {
           add(RootzdLanePackage())
           add(UsbHostPackage())
           add(WebViewPackage())
+          add(MasterKeyPackage())
         },
     )
   }
