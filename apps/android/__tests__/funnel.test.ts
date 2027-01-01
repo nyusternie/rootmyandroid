@@ -21,6 +21,8 @@ import {
   parsePendingOrder,
   serializePendingOrder,
   startPaypalCheckout,
+  parseCryptoCheckout,
+  startCryptoCheckout,
   type PendingOrder,
 } from '../funnel';
 
@@ -246,5 +248,66 @@ describe('startPaypalCheckout — the fresh-checkout wire (the expiry rule)', ()
     expect(await startPaypalCheckout('1234567890123456', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'network' });
     // Invalid account / plan short-circuits before any fetch.
     expect(await startPaypalCheckout('123', 'rootz_lite', 'x')).toEqual({ ok: false, kind: 'start' });
+  });
+});
+
+describe('parseCryptoCheckout / startCryptoCheckout (POST /v1/billing/crypto/checkout)', () => {
+  const body = {
+    ok: true,
+    rail: 'nowpayments',
+    payment_id: 'pay-1',
+    pay_address: 'bc1qexample',
+    pay_amount: '0.00042',
+    pay_currency: 'btc',
+    payment_status: 'waiting',
+    expires_at: '2027-01-01T12:00:00Z',
+    plan: 'rootz_lite',
+    days: 30,
+    price_amount: '2.00',
+    price_currency: 'usd',
+  };
+
+  it('parses a valid deposit response', () => {
+    const c = parseCryptoCheckout(body);
+    expect(c).toEqual({
+      paymentId: 'pay-1',
+      payAddress: 'bc1qexample',
+      payAmount: '0.00042',
+      payCurrency: 'btc',
+      paymentStatus: 'waiting',
+      expiresAt: '2027-01-01T12:00:00Z',
+      plan: 'rootz_lite',
+      days: 30,
+      priceAmount: '2.00',
+      priceCurrency: 'usd',
+    });
+  });
+
+  it('rejects error / malformed bodies', () => {
+    expect(parseCryptoCheckout(null)).toBeNull();
+    expect(parseCryptoCheckout({ ok: false })).toBeNull();
+    expect(parseCryptoCheckout({ ...body, pay_address: '' })).toBeNull();
+    expect(parseCryptoCheckout({ ...body, payment_id: '' })).toBeNull();
+    expect(parseCryptoCheckout({ ...body, pay_amount: '' })).toBeNull();
+  });
+
+  it('posts account_number + plan + pay_currency and maps the failures', async () => {
+    mockFetch(() => ({ status: 200, body }));
+    const ok = await startCryptoCheckout('1234 5678 9012 3456', 'rootz_lite', 'BTC');
+    expect(ok.ok).toBe(true);
+    mockFetch(() => ({ status: 503, body: { ok: false } }));
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'unavailable' });
+    mockFetch(() => ({ status: 404, body: { ok: false } }));
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'account' });
+    mockFetch(() => ({ status: 400, body: { ok: false } }));
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'coin' });
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', '!!')).toEqual({ ok: false, kind: 'coin' });
+    mockFetch(() => ({ status: 200, body: { ok: true } }));
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'fail', detail: undefined });
+    globalThis.fetch = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'network' });
+    expect(await startCryptoCheckout('123', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'fail' });
   });
 });
