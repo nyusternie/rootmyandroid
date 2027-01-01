@@ -1881,8 +1881,8 @@ binary_type, device_type, partition_id, is_end_of_file); Close(0) then
 RebootDevice(1); the PIT size-vs-image check (MMC 512B / UFS 4096B);
 Android flash requires the boot PIT entry; settle delay 3 s; chunk
 frames ceil(sliceLen/packet_size) (no extra pad frames). Tests re-pinned
-to the true layouts. WEB: master `e9cf5098` — Web CI `53197563488` green
-+ deployed. ANDROID: branch `concierge-guru-lock` @ `649a47a5` —
+to the true layouts. WEB: master `67d805be` — Web CI `53197563488` green
++ deployed. ANDROID: branch `concierge-guru-lock` @ `49efc0a7` —
 build_only `53197972889` green, APK `33bfb67d…` on the Pixel 3 (the
 screen opens; CONNECT with no Samsung → the honest no-device line; NOT
 verified on a real Samsung — BETA stays). Gates: android jest 23/421,
@@ -3037,14 +3037,14 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`649a47a5`, NOT merged) — the Concierge GURU lock (Sage /
+  `32cc2d58`..`49efc0a7`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
   SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
   Concierge text size (default medium 16px, Account settings), the Master
   Key Android wire fix (F1–F6); build_only `53197972889` green, APK
   `33bfb67d…` on the Pixel 3 — AWAITS REVIEW/MERGE + the next release cut.
-  The web Master Key wire fix is LIVE on master `e9cf5098` (Web CI
+  The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
   real Samsung device in download mode flips it. F-Droid: the live index
