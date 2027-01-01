@@ -3,15 +3,10 @@
 - Guardian Angel 控制台
 - 点按同步客户端通知
 - Concierge 推送提醒
-- 自带 AI 提供商（Rootz PRO）
-- Plans 14 天退款保障
-- 待支付订单提醒
 
 改进：
 - Plans 列出全部功能，升级 LITE/PRO
 - 更清晰的青色按钮
-- 聊天信息移至选项弹窗
-- LITE 全部功能包含于 PRO
 - 徽章列表：11 个已上线
 
 修复：
