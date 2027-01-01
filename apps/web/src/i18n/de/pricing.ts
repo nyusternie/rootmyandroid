@@ -31,6 +31,13 @@ const pricing: typeof en = {
   freeText:
     'Geräte-Scan im Browser (schreibgeschütztes ADB), Bootloader- und Unlock-Erkennung, Auswahl der Root-Methode und die komplette Guide-Bibliothek — ohne Konto.',
   freeCta: 'Kostenlos starten',
+  // The mobile Plans screen details mirrored on /pricing (owner
+  // order 2027-01-01): the prepaid line, the guarantee wording and
+  // the payment note.
+  prepaidLine: 'ALLE Pläne sind vorausbezahlt - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherten Zahlungsdaten.',
+  guaranteeTitle: '14-Tage-Geld-zurück-Garantie',
+  guaranteeNote: 'Bei PayPal-Plan-Käufen — VOLLER Betrag zurück, OHNE Angabe von Gründen.',
+  payNote: 'Zahle mit PayPal oder Kredit-/Debitkarte — für Bank-/Debitkarten ist KEIN PayPal-Konto nötig.',
   guardianTiers: [
     {
       badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
@@ -113,7 +120,7 @@ const pricing: typeof en = {
   footnotePoints: [
     'Alle Upgrades sind befristet — füge jederzeit Zeit hinzu. Keine automatische Verlängerung, keine hinterlegte Karte.',
     'Guardian-Angel-Nutzer können jederzeit zwischen LITE und PRO wechseln; Rootz PRO läuft über einen 1-Jahres-Term und funktioniert mit oder ohne Guardian-Angel-Plan.',
-    'Zahle mit PayPal (Karten) oder Krypto — der Checkout läuft auf der Rootz-, der Guardian-Angel- und der Konto-Seite.',
+    'Zahle mit PayPal oder Kredit-/Debitkarte — für Bank-/Debitkarten ist KEIN PayPal-Konto nötig.',
     'GURU ist ausschließlich die Inferenz-Einheit: 1.00 GURU = $1.00 USD, Pay-per-Use bei den Gurus — niemals für Plan-Zeit.',
     'Die Funktionspakete werden gerade finalisiert — die Palette oben ist das aktuelle Angebot.',
   ],

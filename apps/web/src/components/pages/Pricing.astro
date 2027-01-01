@@ -84,6 +84,9 @@ const pricingSchema = {
         {l}
       </p>
     ))}
+    {/* The mobile Plans intro line (owner order 2027-01-01: the web
+        /pricing matches the details shown on mobile). */}
+    <p class="lede mx-auto my-0 mt-[0.4rem] max-w-[46rem]">{d.pricing.prepaidLine}</p>
     {/* THE GUARANTEE BADGE (owner order 2027-01-01: at the top of the Plans
         page, just below the intro paragraph — the same callout that was
         at the bottom; the crypto-only surfaces carry no badge: zero
@@ -98,9 +101,10 @@ const pricingSchema = {
               <circle cx="12" cy="7.2" r="1.3" fill="currentColor" stroke="none"></circle>
               <line x1="12" y1="10.5" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
             </svg>
-            {d.pricing.refundKicker}
+            {d.pricing.guaranteeTitle}
           </p>
-          <p class="m-0">{d.pricing.refundNote}<a href={lp(locale, '/refunds')}>{d.pricing.refundLink}</a>.</p>
+          <p class="m-0">{d.pricing.guaranteeNote}</p>
+          <p class="m-0"><a href={lp(locale, '/refunds')}>{d.pricing.refundLink}</a></p>
         </div>
       </div>
     </aside>

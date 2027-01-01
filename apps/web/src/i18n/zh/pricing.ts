@@ -25,6 +25,13 @@ const pricing: typeof en = {
   freeText:
     '浏览器设备扫描（只读 ADB）、bootloader 与解锁检测、root 方法选择，以及完整的指南库——无需账户。',
   freeCta: '免费开始',
+  // The mobile Plans screen details mirrored on /pricing (owner
+  // order 2027-01-01): the prepaid line, the guarantee wording and
+  // the payment note.
+  prepaidLine: '所有方案均为预付费 - 随时添加时间，无自动续费，不保存支付信息。',
+  guaranteeTitle: '14 天退款保障',
+  guaranteeNote: 'PayPal 购买套餐—— 全额退还，无需理由。',
+  payNote: '使用 PayPal 或信用卡/借记卡支付——银行/借记卡无需 PayPal 账户。',
   guardianTiers: [
     {
       badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
@@ -106,7 +113,7 @@ const pricing: typeof en = {
   footnotePoints: [
     '所有升级均有期限限制——随时加时。不自动续费，不保存银行卡。',
     'Guardian Angel 用户可随时在 LITE 与 PRO 之间切换；Rootz PRO 为一年期，可搭配任意 Guardian Angel 方案，也可单独使用。',
-    '支持 PayPal（银行卡）或加密货币付款——结账入口位于 Rootz、Guardian Angel 和账户页面。',
+    '使用 PayPal 或信用卡/借记卡支付——银行/借记卡无需 PayPal 账户。',
     'GURU 仅作为推理计费单位：1.00 GURU = $1.00 USD，按次付费用于 Gurus，绝不用于方案时间。',
     '功能组合仍在最终确定中——以上为当前阵容。',
   ],

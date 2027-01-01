@@ -23,6 +23,13 @@ const pricing: typeof en = {
   freeText:
     '브라우저 기기 스캔(읽기 전용 ADB), 부트로더 및 잠금 해제 감지, 루팅 방법 선택, 그리고 전체 가이드 라이브러리 — 계정 불필요.',
   freeCta: '무료로 시작',
+  // The mobile Plans screen details mirrored on /pricing (owner
+  // order 2027-01-01): the prepaid line, the guarantee wording and
+  // the payment note.
+  prepaidLine: '모든 요금제는 선불입니다 - 원할 때 언제든 시간을 추가, 자동 갱신 없음, 결제 정보 저장 없음.',
+  guaranteeTitle: '14일 환불 보장',
+  guaranteeNote: 'PayPal 플랜 구매 시 — 전액 환불, 이유 불문.',
+  payNote: 'PayPal 또는 신용/체크카드로 결제 — 은행/체크카드는 PayPal 계정이 필요 없습니다.',
   guardianTiers: [
     {
       badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
@@ -104,7 +111,7 @@ const pricing: typeof en = {
   footnotePoints: [
     '모든 업그레이드는 기간 제한형 — 원할 때 언제든 시간을 추가하세요. 자동 갱신 없음, 카드 저장 없음.',
     'Guardian Angel 사용자는 LITE와 PRO를 언제든 전환할 수 있습니다; Rootz PRO는 1년 기간이며 Guardian Angel 플랜과 함께 또는 단독으로 사용할 수 있습니다.',
-    'PayPal(카드) 또는 암호화폐로 결제 — 결제는 Rootz, Guardian Angel, 계정 페이지에서 이루어집니다.',
+    'PayPal 또는 신용/체크카드로 결제 — 은행/체크카드는 PayPal 계정이 필요 없습니다.',
     'GURU는 추론 결제 단위일 뿐입니다: 1.00 GURU = $1.00 USD, Gurus 요청에만 사용되고 플랜 시간에는 절대 사용되지 않습니다.',
     '기능 구성은 확정 중입니다 — 위의 라인업이 현재 제공되는 구성입니다.',
   ],

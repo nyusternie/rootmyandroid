@@ -31,6 +31,13 @@ const pricing: typeof en = {
   freeText:
     'فحص الجهاز من المتصفح (ADB للقراءة فقط)، وكشف حالة الـ bootloader وإمكانية فتح القفل، واختيار طريقة التجذير، ومكتبة الأدلة الكاملة — بلا حساب.',
   freeCta: 'ابدأ مجانًا',
+  // The mobile Plans screen details mirrored on /pricing (owner
+  // order 2027-01-01): the prepaid line, the guarantee wording and
+  // the payment note.
+  prepaidLine: 'جميع الخطط مدفوعة مسبقًا - أضف الوقت متى شئت، بلا تجديد تلقائي، بلا بيانات دفع محفوظة.',
+  guaranteeTitle: 'ضمان استرداد لمدة 14 يومًا',
+  guaranteeNote: 'على مشتريات الخطط عبر PayPal — يُعاد كامل المبلغ، دون أسئلة.',
+  payNote: 'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات المصرفية/الخصم.',
   guardianTiers: [
     {
       badge: 'https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp',
@@ -113,7 +120,7 @@ const pricing: typeof en = {
   footnotePoints: [
     'جميع الترقيات محدودة المدة — أضف الوقت متى شئت. لا تجديد تلقائي، لا بطاقة محفوظة.',
     'يمكن لمستخدمي Guardian Angel التبديل بين LITE وPRO في أي وقت؛ يعمل Rootz PRO لمدة عام ولا يتطلب خطة Guardian Angel.',
-    'ادفع عبر PayPal (البطاقات) أو العملات المشفرة — تتم عملية الدفع في صفحات Rootz وGuardian Angel والحساب.',
+    'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات المصرفية/الخصم.',
     'GURU هو وحدة الاستدلال فقط: 1.00 GURU = $1.00 USD، يُستهلك حسب الاستخدام في Gurus ولا يُستخدم أبداً لوقت الخطط.',
     'حزم الميزات قيد الإقرار النهائي — التشكيلة أعلاه هي العرض الحالي.',
   ],
