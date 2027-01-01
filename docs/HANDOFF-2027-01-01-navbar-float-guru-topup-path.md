@@ -38,3 +38,20 @@
 ## Next
 
 - Awaits the owner's review of the branch (the pending `concierge-guru-lock` work: GURU lock, Terminal 402, Hazel GUEST SERVICES, GURU Energy screen, text size, Master Key wire fix, this wave) → merge → next release cut (the release-cut sign-off law applies: no version bump/tag/release without the owner's explicit GO in the same session).
+
+## Follow-up (owner order, same day): the icon bigger + the button pushed downward
+
+Owner: "i would like the icon to be bigger and push DOWNWARD" (on the
+`featuredCell` snippet). Branch `concierge-guru-lock` @ `3c8dce12`:
+- the featured icon size 36 -> 44 (fills the 44dp pill);
+- `featuredCell` top 0 -> 10 (the pill sits 10dp lower — ~6dp above the
+  bar's top edge instead of 16).
+
+Measured on the Pixel 3 (1080×2160): the Concierge Pressable
+`[425,1842][656,1963]` (was `[425,1814][656,1935]` — 28px = 10dp lower);
+the yellow pill bbox 231×121px = 84×44dp; the dark icon glyph bbox
+100×100px (was ~82px at 36dp); the bar bg top unchanged at 1861; tap at
+(540,1846) — above the bar — still opens CONCIERGE ✓. build_only
+`53203795100` green, APK sha256
+`328793784585b689c4d4b143b9ff03d98895be363f0526f8fd8dca76cab00a42`
+(16,526,511 B) installed on the Pixel 3 (sha256 verified on device).

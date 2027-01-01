@@ -3063,8 +3063,13 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   tsc only the pre-existing usb-host.ts:264, eslint 0 errors; build_only
   `53201737539` green, APK `4a1905b5…` (16,526,511 B) on the Pixel 3.
   Full record: docs/HANDOFF-2027-01-01-navbar-float-guru-topup-path.md.
+  FOLLOW-UP (same day, owner: "i would like the icon to be bigger and push
+  DOWNWARD"): branch @ `3c8dce12` — the featured icon 36 -> 44, the
+  `featuredCell` top 0 -> 10 (pill measured `[425,1842][656,1963]`, icon
+  glyph 100×100px, bar top unchanged 1861, tap at (540,1846) opens
+  CONCIERGE ✓); build_only `53203795100`, APK `32879378…` on the Pixel 3.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`1887ce23`, NOT merged) — the Concierge GURU lock (Sage /
+  `32cc2d58`..`3c8dce12`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
   SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
