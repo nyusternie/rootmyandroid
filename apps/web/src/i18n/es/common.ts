@@ -36,6 +36,7 @@ const common: typeof en = {
   footerScan: 'Escaneo',
   footerGuides: 'Guías',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: '¿Por qué rotear?',
   footerRoms: 'ROMs',
   footerDevices: 'Dispositivos',

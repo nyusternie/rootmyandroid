@@ -36,6 +36,7 @@ const common: typeof en = {
   footerScan: 'الفحص',
   footerGuides: 'الأدلة',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: 'لماذا التجذير؟',
   footerRoms: 'الرومات',
   footerDevices: 'الأجهزة',

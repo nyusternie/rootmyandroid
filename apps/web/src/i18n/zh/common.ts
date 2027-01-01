@@ -29,6 +29,7 @@ const common: typeof en = {
   footerScan: '扫描',
   footerGuides: '指南',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: '为什么要 root？',
   footerRoms: 'ROM',
   footerDevices: '设备',

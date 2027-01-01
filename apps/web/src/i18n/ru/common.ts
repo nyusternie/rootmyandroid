@@ -31,6 +31,7 @@ const common: typeof en = {
   footerScan: 'Сканирование',
   footerGuides: 'Гайды',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: 'Зачем рутировать?',
   footerRoms: 'Прошивки',
   footerDevices: 'Устройства',

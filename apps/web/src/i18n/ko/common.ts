@@ -30,6 +30,7 @@ const common: typeof en = {
   footerScan: '스캔',
   footerGuides: '가이드',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: '왜 루팅하나요?',
   footerRoms: '롬',
   footerDevices: '기기',

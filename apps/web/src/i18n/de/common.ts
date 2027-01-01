@@ -35,6 +35,7 @@ const common: typeof en = {
   footerScan: 'Scan',
   footerGuides: 'Guides',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: 'Warum rooten?',
   footerRoms: 'ROMs',
   footerDevices: 'Geräte',

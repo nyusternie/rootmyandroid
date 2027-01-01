@@ -38,6 +38,7 @@ const common = {
   footerScan: 'Scan',
   footerGuides: 'Guides',
   footerCommandGuard: 'CommandGuard',
+  footerMasterKey: 'Master Key',
   footerWhy: 'Why Root?',
   footerRoms: 'ROMs',
   footerDevices: 'Devices',
