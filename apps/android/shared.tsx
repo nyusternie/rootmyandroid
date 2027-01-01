@@ -304,7 +304,7 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
   // active-indicator — M3-legal, shaped correctly by construction).
   return (
     <Pressable
-      className="flex-1 items-center py-1.5"
+      className={featured ? 'items-center py-1.5' : 'flex-1 items-center py-1.5'}
       style={featured ? tabStyles.featuredCell : undefined}
       onPress={onPress}
       accessibilityLabel={label}
@@ -393,7 +393,11 @@ const tabStyles = StyleSheet.create({
   // BE VERTICAL HIGHER UP THAN THE OTHER BUTTONS") — the dock row is
   // bottom-aligned (items-end) and the featured cell carries a lift
   // margin, so the taller featured pill sits ~20dp above the rest.
-  featuredCell: { marginBottom: 8 },
+  // Wider cell (flex 1.8 vs 1) + the ring's 3dp bleed: the owner order
+  // "ADD MORE HORIZONTAL PADDING AROUND CONCIERGE SO THAT THE HIGHLIGHTS
+  // DONT OVERLAP FROM THE OTHER BUTTONS" — the featured cell is ~112dp
+  // wide, the ring 98dp, so ~7dp of clear space each side.
+  featuredCell: { flex: 1.8, marginBottom: 8 },
 });
 
 export function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
