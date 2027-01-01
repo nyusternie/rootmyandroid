@@ -1866,6 +1866,28 @@ failed pipelines; standing owner note — stay up to date with F-Droid
 until ALL CORE FEATURES ARE SHIPPED (the tag is the trigger; NO MR from
 us). Record: docs/HANDOFF-2027-01-01-v27.1.3-release-cut.md.
 
+**THE MASTER KEY WIRE FIX (F1–F6) — BOTH TWINS (2027-01-01):** the
+samloader-rs review found six wire bugs in Master Key (the web twin AND
+the Android twin carried them). Fixed against the reference
+(topjohnwu/samloader-rs, Apache-2.0 — read-only reference; the code is
+ours): ODIN/LOKE handshake before the session; Begin proto 5
+`[0x64,0,5]`; PacketSize `[0x64,5,0x100000]`; Session TotalBytes
+`[0x64,2,u64]`; PIT Dump(1)+per-slice(2, 500B)+End(3) with the TRUE PIT
+layout (count@4, entries@28, 132B stride, name@+36, flashFilename@+68,
+device_type/start_block/block_count); Transmit Flash(0)+Slice(2, 128 KiB
+aligned)+End(3) with SliceCommit Unified/LegacyModem (slice_size,
+binary_type, device_type, partition_id, is_end_of_file); Close(0) then
+RebootDevice(1); the PIT size-vs-image check (MMC 512B / UFS 4096B);
+Android flash requires the boot PIT entry; settle delay 3 s; chunk
+frames ceil(sliceLen/packet_size) (no extra pad frames). Tests re-pinned
+to the true layouts. WEB: master `e9cf5098` — Web CI `53197563488` green
++ deployed. ANDROID: branch `concierge-guru-lock` @ `649a47a5` —
+build_only `53197972889` green, APK `33bfb67d…` on the Pixel 3 (the
+screen opens; CONNECT with no Samsung → the honest no-device line; NOT
+verified on a real Samsung — BETA stays). Gates: android jest 23/421,
+eslint 0 errors, gate-10 252/0; web astro check 0/0, vitest 43/543,
+build 1072. Record: docs/HANDOFF-2027-01-01-master-key-wire-fix.md.
+
 **THE GURU ENERGY TOP-UP SCREEN + CONCIERGE TEXT SIZE + HAZEL GUEST
 SERVICES (2027-01-01, branch `concierge-guru-lock` @ `e613fc84`, NOT
 merged):** owner orders — (1) Hazel's label FREE SUPPORT → GUEST
