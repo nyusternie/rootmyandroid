@@ -241,11 +241,9 @@ function MsgHead({
       <GuruAvatar author={author} size={26} failed={failed} onFail={onFail} m3={m3} />
       <Text className="text-labelLarge font-medium text-consoleInk">{guruNameOf(author)}</Text>
       <Text className="rounded-m3xs border border-cyberCyan px-2 py-0.5 font-mono text-labelSmall font-bold uppercase text-cyberCyan">
-        {author === 'sage'
+        {author === 'sage' || author === 'elder'
           ? t('concierge_guru_standard')
-          : author === 'hazel'
-            ? t('concierge_guru_free')
-            : t('concierge_guru_premium')}
+          : t('concierge_guru_free')}
       </Text>
     </View>
   );
