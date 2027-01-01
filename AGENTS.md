@@ -1870,6 +1870,37 @@ appends v27.1.2 on its cycle — watch check-fdroid-public.mjs + the
 repo-APK sha). Full record:
 docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
 
+- **THE DISCOVER + DEVICES WAVE (2027-01-01, owner orders — branch
+  `discover-devices-wave` off master `b66fe33`, build_only `53145955127`
+  green, Pixel 5 verified):** (1) DEVICE → **DEVICES** — the tab's new
+  Your Devices panel selects ANY device synced to the account (this
+  device + the audit-sync / Guardian / Rootz-relay rows, merged in
+  `devices.ts`; selecting swaps the Device Details hero); (2) Privacy
+  Lockdown moved to APPS (new PRIVACY panel); (3) Root & ROM moved to
+  DISCOVER; (4) the old Explore (File Explorer) moved to APPS as **File
+  Manager** (`files_title` → File Manager, back row APPS); (5) EXPLORE
+  renamed **DISCOVER** + the new compass nav icon (`icons.tsx`
+  `discover`); (6) DISCOVER = an infinite scrolling social feed reading
+  the new website `/discover.json` (27 items: 4 kernels, 5 guides, 3
+  promos, 15 Why Root? solutions; `discover.ts` pages 5 at a time and
+  loops; live on master `d6f4b72`, Web CI `53145949835` green +
+  deployed, 200 / 10,517 B); (7) DISCOVER's **Web Browser** modal
+  (`screens/WebBrowser.tsx` + the native `RMAWebView` WebViewManager.kt/
+  WebViewPackage.kt + the URL bar) opens external links in-app; (8) AI
+  Harness → **AI & Automation** at the TOP of APPS (`hub_harness_name` /
+  `hub_panel_harness` / `harness_title` ×7). Gates: android jest 21
+  suites / 382 (new devices.test.ts + discover.test.ts), gate-10 216/0,
+  tsc only the pre-existing usb-host.ts(264,47), eslint 0 errors; web
+  check 0 / vitest 537 / build 1072. APK 16,386,875 B sha256
+  `83fb017e…` installed + verified on the Pixel 5 (nav Scan · Devices ·
+  Concierge · Discover · Apps; the feed scrolls + loops; the browser
+  modal loads the kernel page; the synced-device selector swaps the
+  hero; APPS AI & Automation top / Privacy Lockdown / File Manager; Root
+  & ROM opens from Discover). Full record:
+  docs/HANDOFF-2027-01-01-discover-devices-wave.md. The Android branch
+  awaits review/merge + the next release cut; the web `/discover.json`
+  is already live.
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
@@ -2776,7 +2807,13 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the v27.1.2 F-Droid bot append watch (NO MR — the
+- **Standing queue:** the `discover-devices-wave` branch (the DISCOVER +
+  DEVICES wave — DEVICES synced-device picker, DISCOVER feed + Web
+  Browser modal, Root & ROM → DISCOVER, Privacy Lockdown + File Manager
+  → APPS, AI Harness → AI & Automation at the top of APPS; build_only
+  `53145955127` green, APK `83fb017e…` verified on the Pixel 5; web
+  `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE + the
+  next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
   the bot appends v27.1.2 on its cycle); the crypto rail on the Plans
   screen — DEFERRED to the next session (owner order 2027-01-01; the
