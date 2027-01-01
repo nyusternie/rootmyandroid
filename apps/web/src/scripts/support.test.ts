@@ -1364,7 +1364,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
   })
 
   it('checkout buttons run a FRESH PayPal checkout for the choice plan and navigate to the approve URL (the pending-order close, 2027-01-01)', async () => {
-    const events: Array<[string] | [string, string]> = []
+    const events: Array<[string, unknown]> = []
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input)
       if (url === `${BASE}/billing/paypal/checkout` && init?.method === 'POST') {
@@ -1387,11 +1387,11 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     await mount(fetchMock, '/', () => {
       localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
       localStorage.setItem('rma.guardian.account', ACCOUNT)
-      ;(win as unknown as { rmaEvent: (name: string, detail?: string) => void }).rmaEvent = (
+      ;(win as unknown as { rmaEvent: (name: string, detail?: unknown) => void }).rmaEvent = (
         name: string,
-        detail?: string,
+        detail?: unknown,
       ) => {
-        events.push(detail === undefined ? [name] : [name, detail])
+        events.push(detail === undefined ? [name, undefined] : [name, detail])
       }
     })
     openPanel()
@@ -1412,7 +1412,7 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     await vi.waitFor(() => {
       expect(window.location.href).toContain('paypal.com/checkoutnow')
     }, { timeout: 20000 })
-    expect(events).toContainEqual(['paypal_order_created', 'rootz_lite'])
+    expect(events).toContainEqual(['paypal_order_created', { plan: 'rootz_lite', order: 'ORD-9' }])
     // One shot: the row disabled while the checkout runs.
     expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
   })
