@@ -3036,14 +3036,43 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
+- **THE FLOATING CONCIERGE NAV BUTTON + THE GURU HISTORY TOP-UP PATH
+  (2027-01-01, branch `concierge-guru-lock` @ `1887ce23`, NOT merged):**
+  owner orders: "the navbar is stretched tall, because of the CENTER
+  (Concierge) button — reduce the height of the navbar (back to normal)
+  while letting the center button 'float' over" + "the CENTER should be
+  solid color" + "when i click on the `GURU` balance, it brings up my GURU
+  HISTORY, but there is no path to get to the TOP-UP SCREEN FROM HERE".
+  (1) The dock is back to its normal height: the featured TabButton left
+  the row — the dock is wrapped in a column wrapper (`paddingTop: 16`, the
+  touchable overflow band); the bar holds the 4 regular tabs + a flex 1.8
+  spacer; the featured Pressable is a sibling of the bar with
+  `position: 'absolute', top: 0, alignSelf: 'center', width: 84,
+  height: 44, elevation: 8` (over the bar's 6); the pill is SOLID YELLOW
+  `#fcee0a` always (opacity 1; pressed 0.85), the icon dark `#05070a`
+  always; the cyan ring unchanged. Measured on the Pixel 3: Concierge
+  `[425,1814][656,1935]` = 84×44dp, regular tabs `[41,1875][213,1992]`,
+  the bar ~144–150px (normal), the pill protrudes ~16dp; pixel-sampled
+  yellow (252,238,10) with the Scan tab active; tap at (540,1825) — above
+  the bar — opens CONCIERGE ✓. (2) `GuruStatementScreen` gains
+  `onOpenTopUp?: () => void` + the TOP UP GURU ENERGY PrimaryButton
+  (`concierge_topup_btn`) in the balance panel; App.tsx wires
+  `onOpenTopUp={() => { setStatementOpen(false); setGuruTopUpOpen(true); }}`
+  — verified on the Pixel 3: GURU chip → GURU History → TOP UP GURU
+  ENERGY → the GURU ENERGY screen ✓. Gates: jest 23/421, gate-10 253/0,
+  tsc only the pre-existing usb-host.ts:264, eslint 0 errors; build_only
+  `53201737539` green, APK `4a1905b5…` (16,526,511 B) on the Pixel 3.
+  Full record: docs/HANDOFF-2027-01-01-navbar-float-guru-topup-path.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`49efc0a7`, NOT merged) — the Concierge GURU lock (Sage /
+  `32cc2d58`..`1887ce23`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
   SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
   Concierge text size (default medium 16px, Account settings), the Master
-  Key Android wire fix (F1–F6); build_only `53197972889` green, APK
-  `33bfb67d…` on the Pixel 3 — AWAITS REVIEW/MERGE + the next release cut.
+  Key Android wire fix (F1–F6), the floating Concierge nav button (bar
+  back to normal, solid yellow pill) + the GURU History top-up path;
+  build_only `53201737539` green, APK `4a1905b5…` on the Pixel 3 —
+  AWAITS REVIEW/MERGE + the next release cut.
   The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
