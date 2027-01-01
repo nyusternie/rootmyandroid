@@ -19,6 +19,7 @@ import {
   deriveThreadTitle,
   emailValid,
   guruErrorOf,
+  gurusLockedOf,
   navTargetOf,
   nudgeDue,
   parseResumeCode,
@@ -229,6 +230,31 @@ describe('the USD verbatim-string law (§4.1-F2)', () => {
       balanceUsd: '1',
       balanceZero: false,
     });
+  });
+});
+
+describe('the GURU-billed persona lock (owner order 2027-01-01)', () => {
+  const base = {
+    signedIn: true,
+    guruSupported: true,
+    guruBalance: '0.000000',
+    balanceZero: false,
+    hasActivePlan: false,
+  };
+
+  it('locks only when NO GURU and NO active plan', () => {
+    expect(gurusLockedOf(base)).toBe(true);
+    expect(gurusLockedOf({ ...base, guruBalance: '0' })).toBe(true);
+    expect(gurusLockedOf({ ...base, guruBalance: '1.500000' })).toBe(false);
+    expect(gurusLockedOf({ ...base, hasActivePlan: true })).toBe(false);
+    expect(gurusLockedOf({ ...base, balanceZero: true, guruBalance: null })).toBe(true);
+  });
+
+  it('unknown data never locks — fail-open, never a false grey-out', () => {
+    expect(gurusLockedOf({ ...base, guruBalance: null })).toBe(false);
+    expect(gurusLockedOf({ ...base, hasActivePlan: null })).toBe(false);
+    expect(gurusLockedOf({ ...base, signedIn: false })).toBe(false);
+    expect(gurusLockedOf({ ...base, guruSupported: false })).toBe(false);
   });
 });
 

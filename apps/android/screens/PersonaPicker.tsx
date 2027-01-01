@@ -104,6 +104,7 @@ export function PersonaPicker({
   guruSupported,
   automated,
   disabled,
+  gurusLocked,
 }: {
   active: Persona | null;
   onPick: (p: Persona) => void;
@@ -111,6 +112,10 @@ export function PersonaPicker({
   guruSupported: boolean;
   automated: boolean;
   disabled?: boolean;
+  /** Owner order 2027-01-01: the GURU-billed personas (Sage, The Elder)
+   *  grey out when the account has NO GURU energy and NO active plan.
+   *  The cards stay pressable — the caller opens the bottom sheet. */
+  gurusLocked?: boolean;
 }) {
   const m3 = useM3();
   // Owner order 2027-01-01: "i want to order the Concierge avatars:
@@ -126,26 +131,34 @@ export function PersonaPicker({
   ];
   return (
     <View className="mb-2 flex-row gap-2">
-      {personas.map(p => (
-        <TouchableOpacity
-          key={p}
-          className="flex-1 items-center rounded-m3xs border px-2 py-3"
-          style={{
-            borderColor: active === p ? m3.warn : m3.tertiary,
-            borderWidth: active === p ? 2 : 1,
-            backgroundColor: active === p ? m3.surfaceContainerHighest : m3.surfaceContainerHigh,
-          }}
-          disabled={disabled}
-          onPress={() => onPick(p)}
-          accessibilityLabel={personaA11y(p)}
-        >
-          <PersonaAvatar persona={p} size={40} m3={m3} />
-          <Text className="mt-1 text-labelLarge font-medium text-consoleInk">{personaName(p)}</Text>
-          {/* Owner order 2027-01-01: the persona tags read FREE SUPPORT /
-              ON-DEVICE / GURU-BILLED — uppercase + a smaller size. */}
-          <Text className="text-center text-[10px] uppercase leading-[13px] text-consoleDim">{personaTag(p)}</Text>
-        </TouchableOpacity>
-      ))}
+      {personas.map(p => {
+        // Owner order 2027-01-01: Sage and The Elder grey out when the
+        // account has NO GURU energy and NO active plan (only when the
+        // lock is on — every other state renders the normal card).
+        const locked = !!gurusLocked && (p === 'sage' || p === 'elder');
+        return (
+          <TouchableOpacity
+            key={p}
+            className="flex-1 items-center rounded-m3xs border px-2 py-3"
+            style={{
+              borderColor: locked ? m3.outlineVariant : active === p ? m3.warn : m3.tertiary,
+              borderWidth: active === p && !locked ? 2 : 1,
+              backgroundColor:
+                locked || active === p ? m3.surfaceContainerHighest : m3.surfaceContainerHigh,
+              opacity: locked ? 0.55 : 1,
+            }}
+            disabled={disabled}
+            onPress={() => onPick(p)}
+            accessibilityLabel={personaA11y(p)}
+          >
+            <PersonaAvatar persona={p} size={40} m3={m3} />
+            <Text className={`mt-1 text-labelLarge font-medium ${locked ? 'text-outline' : 'text-consoleInk'}`}>{personaName(p)}</Text>
+            {/* Owner order 2027-01-01: the persona tags read FREE SUPPORT /
+                ON-DEVICE / GURU-BILLED — uppercase + a smaller size. */}
+            <Text className={`text-center text-[10px] uppercase leading-[13px] ${locked ? 'text-outline' : 'text-consoleDim'}`}>{personaTag(p)}</Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }

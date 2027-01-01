@@ -866,6 +866,10 @@ export const es: typeof en = {
   concierge_pick_hazel_a11y: 'Elegir a Hazel',
   concierge_guru_local: 'En el dispositivo',
   concierge_pick_qwen_a11y: 'Elegir Qwen',
+  concierge_guru_locked_title: 'Se necesita energía GURU',
+  concierge_guru_locked_msg:
+    'Sage y The Elder cobran tu energía GURU por turno. Elige un plan — o recarga energía GURU en la web en https://rootmyandroid.com/guru — y luego elige un Gurú de nuevo.',
+  concierge_guru_locked_cta: 'Ver planes',
   concierge_signin_note:
     'Los Gurús Residentes responden aquí — cada turno consume tu energía GURU. Inicia sesión con tu número de cuenta y elige un Guru.',
   concierge_signin_btn: 'Iniciar sesión con tu número de cuenta',

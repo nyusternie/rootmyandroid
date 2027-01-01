@@ -859,6 +859,10 @@ export const de: typeof en = {
   concierge_pick_hazel_a11y: 'Hazel wählen',
   concierge_guru_local: 'Auf dem Gerät',
   concierge_pick_qwen_a11y: 'Qwen wählen',
+  concierge_guru_locked_title: 'GURU-Energie benötigt',
+  concierge_guru_locked_msg:
+    'Sage und The Elder berechnen pro Zug deine GURU-Energie. Wähle einen Plan — oder lade GURU-Energie im Web unter https://rootmyandroid.com/guru auf — und wähle dann erneut einen Guru.',
+  concierge_guru_locked_cta: 'Pläne ansehen',
   concierge_signin_note:
     'Die hauseigenen Gurus antworten hier — jeder Zug bucht deine GURU-Energie ab. Melde dich mit deiner Kontonummer an und wähle dann einen Guru.',
   concierge_signin_btn: 'Mit Kontonummer anmelden',

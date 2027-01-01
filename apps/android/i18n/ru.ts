@@ -825,6 +825,10 @@ export const ru: typeof en = {
   concierge_pick_hazel_a11y: 'Выбрать Hazel',
   concierge_guru_local: 'На устройстве',
   concierge_pick_qwen_a11y: 'Выбрать Qwen',
+  concierge_guru_locked_title: 'Нужна энергия GURU',
+  concierge_guru_locked_msg:
+    'Sage и The Elder списывают энергию GURU за каждый ход. Выберите план — или пополните энергию GURU на сайте https://rootmyandroid.com/guru — и снова выберите Гуру.',
+  concierge_guru_locked_cta: 'Посмотреть планы',
   concierge_signin_note:
     'Штатные Гуру отвечают здесь — каждый ход списывает вашу энергию GURU. Войдите с номером счёта и выберите Гуру.',
   concierge_signin_btn: 'Войти по номеру счёта',

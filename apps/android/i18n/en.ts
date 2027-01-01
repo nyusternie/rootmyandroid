@@ -883,6 +883,10 @@ export const en = {
   concierge_pick_hazel_a11y: 'Pick Hazel',
   concierge_guru_local: 'On-Device',
   concierge_pick_qwen_a11y: 'Pick Qwen',
+  concierge_guru_locked_title: 'GURU Energy Needed',
+  concierge_guru_locked_msg:
+    'Sage and The Elder bill your GURU energy per turn. Pick a plan — or top up GURU energy on the web at https://rootmyandroid.com/guru — then pick a Guru again.',
+  concierge_guru_locked_cta: 'See Plans',
   concierge_signin_note:
     'Resident Gurus answer here — every turn bills your GURU energy. Sign in with your account number, then pick a Guru.',
   concierge_signin_btn: 'Sign in with your account number',

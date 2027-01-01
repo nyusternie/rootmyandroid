@@ -72,6 +72,7 @@ import {
   guruErrorOf,
   guruQuote,
   guruTurn,
+  gurusLockedOf,
   navTargetOf,
   nudgeDue,
   parseResumeCode,
@@ -97,7 +98,7 @@ import {
   POLL_OPEN_MS,
 } from '../concierge';
 import { t } from '../i18n';
-import { AuditModule, PREF_PENDING_ORDER, planCatalog, useM3 } from '../shared';
+import { AuditModule, ConfirmSheet, PREF_PENDING_ORDER, planCatalog, useM3 } from '../shared';
 import { apiPlanIdOf, serializePendingOrder, startPaypalCheckout } from '../funnel';
 import { SendIcon } from '../icons';
 import { LocalHarnessChat } from './LocalHarnessChat';
@@ -460,6 +461,8 @@ export function ConciergeScreen({
   openPricing,
   funnelEnabled,
   rootzPro,
+  guruBalance,
+  hasActivePlan,
   voiceDraft,
   onVoiceDraftConsumed,
 }: {
@@ -475,6 +478,12 @@ export function ConciergeScreen({
   /** Rootz PRO active on this account — gates the Bring Your Own AI
    *  Provider lane (owner order 2027-01-01: a Rootz PRO feature). */
   rootzPro: boolean;
+  /** The account's GURU balance off the App account-state fetch (null =
+   *  no account / fetch pending or failed). Feeds the persona lock. */
+  guruBalance: string | null;
+  /** Any active plan on the account (null = not fetched / no account) —
+   *  the persona lock's second half (owner order 2027-01-01). */
+  hasActivePlan: boolean | null;
   /** The voice-input transcript from the Concierge long-press sheet
    *  (owner order 2027-01-01: "long-press the Concierge should open a
    *  voice input BOTTOM SHEET") — lands in the composer, ready to send. */
@@ -553,6 +562,10 @@ export function ConciergeScreen({
 
   // long-payload consent (§3 step 5 — the unsigned composer lane)
   const [consentBody, setConsentBody] = useState<string | null>(null);
+  // The GURU-locked persona bottom sheet (owner order 2027-01-01: the
+  // greyed-out Sage / The Elder trigger a sheet with a CTA — only when
+  // disabled).
+  const [guruLockedSheet, setGuruLockedSheet] = useState(false);
 
   // sheets
   const [webSheet, setWebSheet] = useState<string | null>(null); // the site path a nav choice pointed at
@@ -1531,6 +1544,22 @@ export function ConciergeScreen({
   const automated =
     agentMode !== null && session !== null && agentMode.id === session.id && agentMode.mode === 'automated';
 
+  // Owner order 2027-01-01: Sage and The Elder grey out when the account
+  // has NO GURU energy and NO active plan — tapping one opens the bottom
+  // sheet (only when disabled). The pure rule lives in concierge.ts.
+  const gurusLocked = gurusLockedOf({
+    signedIn,
+    guruSupported,
+    guruBalance,
+    balanceZero,
+    hasActivePlan,
+  });
+  const pickLockedGuru = (p: Persona): boolean => {
+    if (!gurusLocked || (p !== 'sage' && p !== 'elder')) return false;
+    setGuruLockedSheet(true);
+    return true;
+  };
+
   const statusLine = (() => {
     const base = !signedIn
       ? t('concierge_status_anonymous')
@@ -1579,25 +1608,45 @@ export function ConciergeScreen({
     return `p${index}`;
   };
 
+  // The GURU-locked persona bottom sheet (owner order 2027-01-01): a
+  // message + a CTA (the Plans screen) — rendered in BOTH lanes.
+  const guruLockedSheetEl = guruLockedSheet ? (
+    <ConfirmSheet
+      title={t('concierge_guru_locked_title')}
+      message={t('concierge_guru_locked_msg')}
+      confirmLabel={t('concierge_guru_locked_cta')}
+      onCancel={() => setGuruLockedSheet(false)}
+      onConfirm={() => {
+        setGuruLockedSheet(false);
+        openPricing();
+      }}
+    />
+  ) : null;
+
   // The Local AI Harness lane (owner order 2026-12-31): the on-device
   // model chat (Qwen) — a full chat surface inside the Concierge tab;
   // the persona row renders in both lanes so switching is one tap.
   if (localMode) {
     return (
-      <LocalHarnessChat
-        onExit={() => setLocalMode(false)}
-        onPickPersona={(p: Persona) => {
-          if (p === 'qwen') return;
-          setLocalMode(false);
-          selectAgent(p);
-          onBeacon('concierge_persona_switch', p);
-        }}
-        signedIn={signedIn}
-        guruSupported={guruSupported}
-        automated={automated}
-        rootzPro={rootzPro}
-        onBeacon={onBeacon}
-      />
+      <>
+        <LocalHarnessChat
+          onExit={() => setLocalMode(false)}
+          onPickPersona={(p: Persona) => {
+            if (p === 'qwen') return;
+            if (pickLockedGuru(p)) return;
+            setLocalMode(false);
+            selectAgent(p);
+            onBeacon('concierge_persona_switch', p);
+          }}
+          signedIn={signedIn}
+          guruSupported={guruSupported}
+          automated={automated}
+          rootzPro={rootzPro}
+          onBeacon={onBeacon}
+          gurusLocked={gurusLocked}
+        />
+        {guruLockedSheetEl}
+      </>
     );
   }
 
@@ -1814,11 +1863,13 @@ export function ConciergeScreen({
             setLocalMode(true);
             return;
           }
+          if (pickLockedGuru(p)) return;
           selectAgent(p);
         }}
         signedIn={signedIn}
         guruSupported={guruSupported}
         automated={automated}
+        gurusLocked={gurusLocked}
         disabled={agentBusy || !!pendingGuru}
       />
       {/* The zero-balance + automated-plan notes moved into the OPTIONS
@@ -2170,6 +2221,8 @@ export function ConciergeScreen({
           </View>
         </Modal>
       ) : null}
+      {/* The GURU-locked persona bottom sheet (owner order 2027-01-01). */}
+      {guruLockedSheetEl}
     </View>
   );
 }

@@ -869,6 +869,10 @@ export const ar: typeof en = {
   concierge_pick_hazel_a11y: 'اختيار Hazel',
   concierge_guru_local: 'على الجهاز',
   concierge_pick_qwen_a11y: 'اختر Qwen',
+  concierge_guru_locked_title: 'مطلوب طاقة GURU',
+  concierge_guru_locked_msg:
+    'يحتسب Sage وThe Elder طاقة GURU لكل دور. اختر خطة — أو اشحن طاقة GURU على الويب عبر https://rootmyandroid.com/guru — ثم اختر غورو مرة أخرى.',
+  concierge_guru_locked_cta: 'عرض الخطط',
   concierge_signin_note:
     'يجيب هنا الغورو المقيمون — كل دور يُحاسب من طاقة GURU لديك. سجّل الدخول برقم حسابك ثم اختر Guru.',
   concierge_signin_btn: 'تسجيل الدخول برقم حسابك',
