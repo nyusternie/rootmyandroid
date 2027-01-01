@@ -6,9 +6,10 @@
  * contract as the web twin (apps/web/src/lib/master-key.ts +
  * apps/web/src/scripts/master-key.ts) — both twins are fixed together.
  *
- * Wire facts grounded in the reference implementation
- * (topjohnwu/samloader-rs, Apache-2.0 — read-only reference for the
- * protocol facts; the code here is ours) — 2027-01-01 wire fix (F1–F6):
+ * Wire facts grounded in a public third-party implementation used as a
+ * read-only protocol reference (not vendored; the name is not recorded
+ * here per the inspiration-source hygiene law; the code here is ours) —
+ * 2027-01-01 wire fix (F1–F6):
  *   - handshake: send "ODIN" (4 ASCII bytes) → the device answers "LOKE"
  *     (a stale "FAILunknown command" may precede it)
  *   - host control packets: 1024 bytes, bulk OUT
