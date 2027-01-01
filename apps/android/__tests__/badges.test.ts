@@ -127,9 +127,8 @@ describe('mergeBadges + nextObjective', () => {
 
 describe('orderBadges (The Rooted 2nd + The Follow 2nd row — owner orders 2026-12-31)', () => {
   const ids = [
-    'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
-    'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
-    'patron', 'under_hood', 'follow',
+    'scanner', 'first_steps', 'rooted', 'guru_student', 'backup_believer',
+    'bridge', 'evangelist', 'collector', 'patron', 'under_hood', 'follow',
   ];
   const views = mergeBadges({
     catalog: ids.map((id) => ({ id, name: id, maxStars: 1, ladder: ['x'] })),
@@ -140,18 +139,17 @@ describe('orderBadges (The Rooted 2nd + The Follow 2nd row — owner orders 2026
     expect(views.findIndex((b) => b.id === 'rooted')).toBe(1);
     expect(views.findIndex((b) => b.id === 'follow')).toBe(2);
     expect(views.map((b) => b.id)).toEqual([
-      'scanner', 'rooted', 'follow', 'first_steps', 'scholar', 'guru_student',
-      'hands_free', 'backup_believer', 'bridge', 'evangelist', 'collector',
-      'path_finder', 'patron', 'under_hood',
+      'scanner', 'rooted', 'follow', 'first_steps', 'guru_student',
+      'backup_believer', 'bridge', 'evangelist', 'collector', 'patron',
+      'under_hood',
     ]);
   });
 
   it('still pins The Rooted to the 2nd spot when The Follow is absent', () => {
     const noFollow = views.filter((b) => b.id !== 'follow');
     expect(orderBadges(noFollow).map((b) => b.id)).toEqual([
-      'scanner', 'rooted', 'first_steps', 'scholar', 'guru_student', 'hands_free',
-      'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
-      'patron', 'under_hood',
+      'scanner', 'rooted', 'first_steps', 'guru_student', 'backup_believer',
+      'bridge', 'evangelist', 'collector', 'patron', 'under_hood',
     ]);
   });
 
@@ -197,11 +195,10 @@ describe('newlyUnlocked + the celebration list', () => {
 });
 
 describe('badgeArtUrl (the remote HYBRID art URL pattern)', () => {
-  it('maps all 14 catalog ids to the media-host badge PNG URL', () => {
+  it('maps all 11 catalog ids to the media-host badge PNG URL', () => {
     const ids = [
-      'scanner', 'first_steps', 'rooted', 'scholar', 'guru_student', 'hands_free',
-      'backup_believer', 'bridge', 'evangelist', 'collector', 'path_finder',
-      'patron', 'under_hood', 'follow',
+      'scanner', 'first_steps', 'rooted', 'guru_student', 'backup_believer',
+      'bridge', 'evangelist', 'collector', 'patron', 'under_hood', 'follow',
     ];
     for (const id of ids) {
       expect(badgeArtUrl(id)).toBe(`${BADGE_MEDIA_BASE}/${id}.png`);

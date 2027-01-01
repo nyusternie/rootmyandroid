@@ -150,7 +150,7 @@ export function getReferralHistory(accountNumber) {
 
 // POST /v1/badges — the badge & stars program's read wire (api
 // handoff 2026-12-31 §5, docs/HANDOFF-2026-12-31-api-badges-d1.md): the
-// code-owned 14-badge catalog + the account's server-derived progress.
+// code-owned 11-badge catalog + the account's server-derived progress.
 // POST with the account in the body (the house account-body pattern —
 // /guru, /referral/bind). Callers treat any non-200 as "badges not live
 // yet" and render the honest pending line — never mock progress.

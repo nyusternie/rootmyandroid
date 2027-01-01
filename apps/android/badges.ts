@@ -1,5 +1,5 @@
 // apps/android/badges.ts — the badge & stars wire (POST /v1/badges):
-// the code-owned 14-badge catalog + the account's server-derived
+// the code-owned 11-badge catalog + the account's server-derived
 // progress (api handoff 2026-12-31 §5,
 // docs/HANDOFF-2026-12-31-api-badges-d1.md). Pure module — jest-pinned;
 // the screen owns paint + fetch.

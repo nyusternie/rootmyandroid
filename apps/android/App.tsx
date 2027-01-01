@@ -293,7 +293,7 @@ function App() {
   const [statementOpen, setStatementOpen] = useState(false);
   // The Rewards screen (owner orders 2026-12-31, web+app handoff
   // docs/HANDOFF-2026-12-31-webapp-badges-rewards-surfaces.md): the
-  // 14-badge grid (badges, stars, the Follow gate) — the full-screen
+  // 11-badge grid (badges, stars, the Follow gate) — the full-screen
   // modal (the Account / GURU History / Theme Selector pattern),
   // opened from the Account modal. Renders only with a signed-in
   // account.

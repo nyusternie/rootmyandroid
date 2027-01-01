@@ -1,5 +1,5 @@
 // src/lib/badges.ts — the badge & stars wire (POST /v1/badges): the
-// code-owned 14-badge catalog + the account's server-derived progress
+// code-owned 11-badge catalog + the account's server-derived progress
 // (api handoff 2026-12-31 §5, docs/HANDOFF-2026-12-31-api-badges-d1.md).
 // The clients render FROM the wire and NEVER hardcode badge objectives:
 // the catalog owns names/ladders/max_stars. Placeholder art is keyed by
