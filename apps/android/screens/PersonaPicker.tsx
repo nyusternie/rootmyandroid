@@ -43,8 +43,13 @@ export function personaName(p: Persona): string {
 }
 
 export function personaTag(p: Persona): string {
+  // Owner order 2027-01-01: BOTH Sage and The Elder display GURU-BILLED
+  // to the end-user ("I NEED BOTH SAGE AND THE ELDER TO DISPLAY
+  // GURU-BILLED ... I DON'T CARE ABOUT THE (INTERNAL) IDENTIFIER, BUT
+  // THEY MUST BE CONSISTENT TO THE END-USER") — the same tag key for
+  // both; the internal concierge_guru_premium key stays unused.
   if (p === 'sage') return t('concierge_guru_standard');
-  if (p === 'elder') return t('concierge_guru_premium');
+  if (p === 'elder') return t('concierge_guru_standard');
   if (p === 'hazel') return t('concierge_guru_free');
   return t('concierge_guru_local');
 }
