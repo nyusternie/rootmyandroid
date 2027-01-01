@@ -45,6 +45,14 @@ import {
   startPaypalCheckout,
 } from '../funnel';
 
+/** Insert a line break after the em-dash separator so the feature's
+ *  description starts on its own line (owner order 2027-01-01: "please
+ *  use a line-break after the `--` on each line, so that wrapping can
+ *  look more natural"). */
+function featureBreak(f: string): string {
+  return f.replace(/ — /, ' —\n').replace(/——/, '——\n');
+}
+
 export function PricingScreen({
   accountNumber,
   onOpenAccount,
@@ -169,7 +177,7 @@ export function PricingScreen({
               {plan.features.map((f) => (
                 <View key={f} className="flex-row items-start gap-2 py-0.5">
                   <Text className="text-bodyMedium text-cyberCyan">▸</Text>
-                  <Text className="flex-1 text-bodyMedium text-consoleBody">{f}</Text>
+                  <Text className="flex-1 text-bodyMedium text-consoleBody">{featureBreak(f)}</Text>
                 </View>
               ))}
             </View>

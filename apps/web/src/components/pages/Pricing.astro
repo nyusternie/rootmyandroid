@@ -137,7 +137,7 @@ const pricingSchema = {
           </p>
           <ul class="tier-features mt-3 mb-5 grid list-none gap-[0.4rem] p-0 text-left">
             {t.features.map((f) => (
-              <li class="relative pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-ok before:content-['✓']">{f}</li>
+              <li class="relative pl-[1.6rem] before:absolute before:left-0 before:font-bold before:text-ok before:content-['✓']">{f.includes(' — ') ? <>{f.split(' — ')[0]} —<br />{f.split(' — ')[1]}</> : f.includes('——') ? <>{f.split('——')[0]}——<br />{f.split('——')[1]}</> : f}</li>
             ))}
           </ul>
           <a class:list={['btn', 'mt-auto', { 'btn-primary': t.featured }]} href={lp(locale, t.product === 'rootz' ? '/rootz' : '/guardian-angel')} data-rma-event="pricing_cta" data-rma-event-detail={t.name}>
