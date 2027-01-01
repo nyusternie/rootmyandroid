@@ -821,6 +821,10 @@ export const zh: typeof en = {
   concierge_pick_hazel_a11y: '选择 Hazel',
   concierge_guru_local: '设备端',
   concierge_pick_qwen_a11y: '选择 Qwen',
+  concierge_guru_locked_title: '需要 GURU 能量',
+  concierge_guru_locked_msg:
+    'Sage 和 The Elder 每轮会扣除你的 GURU 能量。请选择套餐——或在 https://rootmyandroid.com/guru 充值 GURU 能量——然后重新选择导师。',
+  concierge_guru_locked_cta: '查看套餐',
   concierge_signin_note:
     '常驻导师在这里回答 — 每一轮都从您的 GURU 能量扣费。请用您的账户号登录，然后选择 Guru。',
   concierge_signin_btn: '用账户号登录',

@@ -80,6 +80,7 @@ export function LocalHarnessChat({
   automated,
   rootzPro,
   onBeacon,
+  gurusLocked,
 }: {
   onExit: () => void;
   /** The persona row (owner order 2026-12-31: "it should be easy to
@@ -93,6 +94,9 @@ export function LocalHarnessChat({
    *  Provider lane (owner order 2027-01-01: a Rootz PRO feature). */
   rootzPro: boolean;
   onBeacon?: (name: string, detail?: string) => void;
+  /** Owner order 2027-01-01: Sage and The Elder grey out when the
+   *  account has NO GURU energy and NO active plan (the picker only). */
+  gurusLocked?: boolean;
 }) {
   const m3 = useM3();
   const alive = useRef(true);
@@ -383,6 +387,7 @@ export function LocalHarnessChat({
         guruSupported={guruSupported}
         automated={automated}
         disabled={busy}
+        gurusLocked={gurusLocked}
       />
 
       <View className="flex-row gap-2">

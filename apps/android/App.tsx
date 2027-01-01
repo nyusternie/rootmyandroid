@@ -1054,6 +1054,8 @@ function App() {
               openPricing={openPricing}
               funnelEnabled={funnelEnabled}
               rootzPro={rootzPro}
+              guruBalance={guruBalance}
+              hasActivePlan={planDays === null ? null : planDays.length > 0}
               voiceDraft={voiceDraft}
               onVoiceDraftConsumed={() => setVoiceDraft(null)}
             />

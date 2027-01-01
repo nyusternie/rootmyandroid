@@ -173,6 +173,23 @@ export function zeroUsd(raw: string | null | undefined): boolean {
   return ZERO_USD_RE.test(String(raw ?? '').trim());
 }
 
+/** The GURU-billed personas' lock (owner order 2027-01-01: "Sage and
+ *  The Elder should be GREY'D OUT, when there is NO GURU and NO active
+ *  plan"): locked only when the account is signed in, the GURU balance
+ *  reads zero (the account fetch OR the quote wire), and the account
+ *  state says no plan is active. Unknown data (null) never locks —
+ *  fail-open, never a false grey-out. */
+export function gurusLockedOf(opts: {
+  signedIn: boolean;
+  guruSupported: boolean;
+  guruBalance: string | null;
+  balanceZero: boolean;
+  hasActivePlan: boolean | null;
+}): boolean {
+  const noGuru = opts.balanceZero || (opts.guruBalance !== null && zeroUsd(opts.guruBalance));
+  return opts.signedIn && opts.guruSupported && noGuru && opts.hasActivePlan === false;
+}
+
 // ---- Author mapping (§4.1-F1) -------------------------------------------
 
 /** `author` wins; legacy rows map sender 'admin' -> 'team', 'system' rows

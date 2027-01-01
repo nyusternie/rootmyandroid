@@ -820,6 +820,10 @@ export const ko: typeof en = {
   concierge_pick_hazel_a11y: 'Hazel 선택',
   concierge_guru_local: '온디바이스',
   concierge_pick_qwen_a11y: 'Qwen 선택',
+  concierge_guru_locked_title: 'GURU 에너지 필요',
+  concierge_guru_locked_msg:
+    'Sage와 The Elder는 턴마다 GURU 에너지를 청구합니다. 플랜을 선택하거나 https://rootmyandroid.com/guru 에서 GURU 에너지를 충전한 뒤 다시 구루를 선택하세요.',
+  concierge_guru_locked_cta: '플랜 보기',
   concierge_signin_note:
     '상주 구루가 여기서 답변합니다 — 매 턴마다 회원님의 GURU 에너지에서 결제됩니다. 계정 번호로 로그인한 후 Guru를 고르세요.',
   concierge_signin_btn: '계정 번호로 로그인',
