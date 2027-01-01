@@ -877,7 +877,9 @@ export const en = {
   concierge_ask_hazel: 'Ask Hazel',
   concierge_guru_free: 'Free Support',
   concierge_guru_standard: 'Guru-Billed',
-  concierge_guru_premium: 'premium',
+  // Owner order 2027-01-01: The Elder's tag reads GURU-BILLED (same as
+  // Sage) — the tier word PREMIUM was dropped for billing consistency.
+  concierge_guru_premium: 'Guru-Billed',
   concierge_pick_sage_a11y: 'Pick Sage',
   concierge_pick_elder_a11y: 'Pick The Elder',
   concierge_pick_hazel_a11y: 'Pick Hazel',

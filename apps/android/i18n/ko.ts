@@ -818,7 +818,7 @@ export const ko: typeof en = {
   concierge_ask_hazel: 'Hazel에게 묻기',
   concierge_guru_free: '무료 지원',
   concierge_guru_standard: 'GURU 과금',
-  concierge_guru_premium: '프리미엄',
+  concierge_guru_premium: 'GURU 과금',
   concierge_pick_sage_a11y: 'Sage 선택',
   concierge_pick_elder_a11y: 'The Elder 선택',
   concierge_pick_hazel_a11y: 'Hazel 선택',
