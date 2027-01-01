@@ -643,6 +643,35 @@ order, footer column, downloads cards. New surfaces obey the same law.
 
 ## Plans + pricing economy
 
+- **THE PLAN FEATURE LISTS (owner orders 2027-01-01 — the Rootz listing
+  overhaul, branch `rootz-feature-listing` @ `1c2aba5`, NOT merged):**
+  "i want to add a NEW ROOTZ PRO feature: Bring Your Own AI Provider" ·
+  "get EVERYTHING listed in both locations" (web /pricing + the app's
+  planCatalog) · "everything in LITE is included in PRO" · "ROOTZ IS
+  VERY LITE IN LISTING FEATURES, ESPECIALLY ON MOBILE".
+  - **Rootz LITE** (7): On-device AI — the AI Harness (included, never
+    GURU) · Relay tunnel + remote terminal — end-to-end encrypted ·
+    Secure-sync clients — approve every new client on the phone · Metered
+    Log Analysis — 10 runs per rolling 30 days · Root health check ·
+    Encrypted cloud backups — 72-hour ephemeral, 5 GB · 30-day term — add
+    time anytime.
+  - **Rootz PRO** (7): Everything in Rootz LITE · Unmetered Log Analysis ·
+    Terminal Editor · **Bring Your Own AI Provider** (NEW — listing only,
+    no client implementation yet) · Encrypted cloud backups — 365-day
+    retention, 5 GB · Independent 1-year term · Combines with any Guardian
+    Angel plan — or stands alone.
+  - **Guardian Angel LITE/PRO**: the cloud-backup lines REMOVED (r.105:
+    backups are Rootz-only — Rootz LITE 72 h ephemeral, Rootz PRO 365-day);
+    Guardian PRO gains 'Cover up to 5 devices' + 'Switch between LITE and
+    PRO anytime' (web) / '365-day term' (mobile).
+  - Where: `apps/web/src/i18n/<locale>/pricing.ts` ×7 (the rootzTiers /
+    guardianTiers features arrays) + `apps/android/i18n/<locale>.ts` ×7
+    (plan_*_f* keys) + `apps/android/shared.tsx` planCatalog().
+  - Gates: android jest 13/290, gate-10 174/0, tsc only the pre-existing
+    usb-host.ts:264; web astro check 0 errors, build 1072 pages.
+  - Open: the /rootz product page copy and the /pricing page layout were
+    not touched (the lists only); no build_only / Pixel 5 install yet;
+    "Bring Your Own AI Provider" has no code yet.
 - Unit = **GURU**. 1.00 GURU = $1.00 USD fixed peg, 6 decimals. 1 µGURU = one
   micro-dollar — the ledger stores integer µGURU (never floats, never
   cents, never nano). REST + GraphQL carry balances as decimal strings;
@@ -2689,8 +2718,14 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the badge-integration branch `badge-integration` @
-  `e3d2191` AWAITS REVIEW/MERGE — the badge 14 → 11 client cleanup (the
+- **Standing queue:** the rootz-feature-listing branch
+  `rootz-feature-listing` @ `1c2aba5` AWAITS REVIEW/MERGE (the Rootz
+  LITE/PRO feature lists expanded to 7+7 — incl. NEW Rootz PRO "Bring
+  Your Own AI Provider" + "Everything in Rootz LITE"; the Guardian
+  Angel cloud-backup lines removed per r.105; web pricing i18n ×7 +
+  android plan keys ×7 + planCatalog; android jest 13/290, gate-10
+  174/0; web astro check 0 errors + build 1072); the badge-integration
+  branch `badge-integration` @ `72f0b8b` AWAITS REVIEW/MERGE — the badge 14 → 11 client cleanup (the
   stale 14-badge comments + the 14-id test fixtures → the 11 ids; the
   HYBRID-REMOTE doc synced to 11/11) + the Concierge button makeover
   (owner order 2027-01-01: "I CAN'T REALLY TELL WHAT ARE BUTTONS TO
