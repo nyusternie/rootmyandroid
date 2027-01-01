@@ -28,25 +28,32 @@ client wiring is needed.**
 | --- | --- | --- | --- | --- |
 | Colonel Soo (modern) | `https://media.rootmyandroid.com/img/brand/colonel-soo-staff.webp` | 28,520 | `82b8e26666e201c7876c764d087cf960` | 512×512 webp q92 |
 | Guardian Angel LITE card | `https://media.rootmyandroid.com/img/brand/guardian-card-lite.webp` | 31,246 | `2fde0c54e210065c777d5b8aaa984d49` | 512×512 webp q92 |
-| Guardian Angel PRO card | `https://media.rootmyandroid.com/img/brand/guardian-card-pro.webp` | 24,692 | `7475bde9ed4ba0f853683ab057ca4ebc` | 512×512 webp q92 |
+| Guardian Angel PRO card | `https://media.rootmyandroid.com/img/brand/guardian-card-pro.webp` | 32,684 | `4b82e252718d7c0240b84e231d4f9c78` | 512×512 webp q92 (v2) |
 
 - The art: Colonel Soo = the modern green robot as the wise old Rootz Pro
   tools robot — white beard, round eyeglasses, dark charcoal monk robe
   `#1A1D24` with terminal-green trim, NO cape, NO halo, staff topped with
   the yellow diamond SU emblem (red "SU"); Guardian LITE = the modern
   green robot, NO cape, NO chest shield, ONE golden halo ring `#EDA537`;
-  Guardian PRO = the same with TWO stacked golden halo rings. Background
-  corners read `(16–17, 17–18, 21–22)` ≈ `#0E0F13`.
-- Manifest ledger: `images.count` **216**, `images.bytes` **79,434,814**
-  (md5 `f5e2435b81ab3d96f025d076531a2424`).
+  Guardian PRO = the same with TWO stacked golden halo rings PLUS the v2
+  upgrade (owner order 2027-01-01: "PRO has 2 rings, but 0 lightning
+  bolt — please make PRO the more attractive option, visually"): a bold
+  glowing golden lightning bolt emblem at the center of the chest,
+  golden energy arcs + sparkles around the two stacked halo rings, and
+  warm golden rim lighting. Background corners read `(16–17, 17–18,
+  21–22)` ≈ `#0E0F13`.
+- Manifest ledger: `images.count` **216**, `images.bytes` **79,442,806**
+  (md5 `98d748ee9edfb0071d1771e63998d70f`).
 
 ## 3. Sources + generator (media repo)
 
-- Sources: `tools/assets/modern-makeover-{colonel-soo-staff,guardian-card-lite,guardian-card-pro}-v1.png`
-  (2048×2048 RGB; 4,796,460 / 4,569,101 / 4,231,214 B; md5
-  `de39d4bb4d4a0d4126b35e2f41ebbf01` / `fdbffdb8770fc145b3b568431dccad01`
-  / `8570fce88c28c951cec7f9b0920b6374`).
-- Prompts: `tools/assets/{colonel-soo-staff,guardian-card-lite,guardian-card-pro}-makeover-v1.txt`.
+- Sources: `tools/assets/modern-makeover-{colonel-soo-staff,guardian-card-lite}-v1.png`
+  + `tools/assets/modern-makeover-guardian-card-pro-v2-v1.png` (PRO v2:
+  2048×2048 RGB, 4,946,117 B, md5 `03de5002eec627c29c46e595678e4fe0`;
+  v1 stays banked as `modern-makeover-guardian-card-pro-v1.png`).
+- Prompts: `tools/assets/{colonel-soo-staff,guardian-card-lite}-makeover-v1.txt`
+  + `tools/assets/guardian-card-pro-makeover-v2.txt` (PRO v1 prompt stays
+  banked as `guardian-card-pro-makeover-v1.txt`).
 - Generator: `tools/assets/gen-modern-makeover.sh` (ONE sample at a time,
   refuses existing output; `SEED` defaults to `tools/assets/guru-hero-v1.png`,
   `SEED=none` = fresh text-only).
@@ -68,8 +75,9 @@ client wiring is needed.**
   `$0.12446797`).
 - Guardian PRO: `$0.054287` (pre-charge echo `$0.12446797`; post-charge
   `$0.07018097`).
-- 3 samples total: `$0.162911`; balance after (verified via
-  `check-balance`): `$0.07018097`.
+- 3 samples total: `$0.162911`; balance after: `$0.07018097`.
+- PRO v2 sample: `$0.054358` (pre-charge echo `$0.07018097`; post-charge
+  balance `$0.01582297`, verified via `check-balance`).
 
 ## 5. Commits + deploys
 
@@ -77,9 +85,14 @@ client wiring is needed.**
   manifest) → deploy `781efc6b`; alias byte-verified, by-URL purge (the
   three webps + `manifest.json`), live 200 + CORS `*` + immutable + md5
   verified.
-- Docs commits: media (this doc + AGENTS §18) and the monorepo
-  (`.agents/skills/brand-image/SKILL.md` canon + asset table + this doc
-  mirror) — docs-only, no CI.
+- PRO v2: media commit `205f072` (pro webp + manifest + prompt +
+  source) → deploy `e18012f6`; alias byte-verified, by-URL purge (pro
+  webp + `manifest.json`), live 200 + CORS `*` + immutable + md5
+  verified.
+- Docs commits: media (this doc + AGENTS §18) and the monorepo branch
+  `modern-makeovers-docs` (`f442cd4` + PRO v2 update:
+  `.agents/skills/brand-image/SKILL.md` canon + asset table + this doc
+  mirror, based on origin/master `1d58ee9`) — docs-only, no CI.
 
 ## 6. Monorepo status — NO CLIENT CHANGE NEEDED
 
@@ -89,4 +102,6 @@ client wiring is needed.**
 - No Android reference to these URLs exists (grep verified).
 - Canon updated in `.agents/skills/brand-image/SKILL.md` (Colonel Soo
   source + the guardian-card asset row now name the modern makeover
-  sources/prompts).
+  sources/prompts; PRO v2 source = `modern-makeover-guardian-card-pro-v2-v1.png`
+  + prompt `guardian-card-pro-makeover-v2.txt`) — on branch
+  `modern-makeovers-docs` (`f442cd4` + PRO v2 update), ready to merge.
