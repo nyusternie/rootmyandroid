@@ -1,7 +1,7 @@
 <!-- docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md -->
 # HANDOFF — WEB + APP — badge art: HYBRID, remote URLs, missing-badge fallback, UI guidance — 2026-12-31
 
-> **2027-01-01 — the badge review (owner, one-at-a-time):** the catalog went 14 → 11 badges — `scholar`, `hands_free`, `path_finder` REMOVED (no tracking rail); `scanner` ladder revised 1 / 3 / second device / 10 / 15 scans; `rooted` rung 5 = "Rooted for 3 days". Art state: 4 live (`scanner`, `rooted`, `follow` v2, `first_steps`), **7 remaining** (`guru_student`, `backup_believer`, `bridge`, `evangelist`, `collector`, `patron`, `under_hood`). See `docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md`.
+> **2027-01-01 — the badge review (owner, one-at-a-time):** the catalog went 14 → 11 badges — `scholar`, `hands_free`, `path_finder` REMOVED (no tracking rail, no art); `scanner` ladder revised 1 / 3 / second device / 10 / 15 scans; `rooted` rung 5 = "Rooted for 3 days". **Art state: 11/11 live — COMPLETE** (`rooted`, `scanner`, `follow` v2, `first_steps` + the 7 generated 2027-01-01: `guru_student`, `backup_believer`, `bridge`, `evangelist`, `collector`, `patron`, `under_hood`) + `missing.png`; **remaining 0**. **Integration handoff: `docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md`** (the 11-badge art table + the 14 → 11 client cleanup list). See `docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md`.
 
 **From:** the media lane (`rootmyandroid-media` commit with the published
 first set) · **To:** the web + android lane
@@ -51,20 +51,21 @@ exist today** (the filename MUST be the exact catalog id + `.png` —
 underscores preserved; the media lane first published `first-steps.png`
 with a hyphen and the clients' `<id>.png` request hit the 2626-byte SPA
 fallback → renamed + redeployed `b5703fa0`, media repo `56ecd48`; the
-naming law applies to the remaining 10 too: `guru_student.png`,
-`hands_free.png`, `backup_believer.png`, `path_finder.png`,
-`under_hood.png`; The Follow landed 2026-12-31 after the mobile REWARDS
+naming law applied to the remaining 7 on 2027-01-01 (`guru_student.png`,
+`backup_believer.png`, `bridge.png`, `evangelist.png`, `collector.png`,
+`patron.png`, `under_hood.png`); The Follow landed 2026-12-31 after the mobile REWARDS
 update; the owner then flagged its border as different from the first
 two → scanner-seeded v2 re-bake now carries the same dark double-frame
 medallion; First Steps landed 2026-12-31; media records
 `rootmyandroid-media/docs/HANDOFF-2026-12-31-BADGE-FOLLOW.md` +
 `rootmyandroid-media/docs/HANDOFF-2026-12-31-BADGE-FIRST-STEPS.md`).
-The remaining 10 ids (`scholar`, `guru_student`, `hands_free`,
-`backup_believer`, `bridge`, `evangelist`, `collector`, `path_finder`,
-`patron`, `under_hood`) land one at a time on the owner's word, at the
-same URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`.
-Until a badge lands, its URL returns 404 → the fallback below. No client
-code change is needed when each badge lands.
+**2027-01-01: all 11 catalog ids are live** (the 7 remaining generated
++ published: `guru_student.png`, `backup_believer.png`, `bridge.png`,
+`evangelist.png`, `collector.png`, `patron.png`, `under_hood.png` — md5s
+in `docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md` §2; media manifest 216
+/ 79,379,072, deploy `8665f6e0`). **Remaining 0** — the art program is
+complete; the 3 removed ids never got art. No client code change was
+needed (fixed URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`).
 
 ## §2 — What the web + android lane changes (the recommendations)
 
