@@ -262,7 +262,12 @@ export const en = {
   acc_guru_value: 'USD Value',
   acc_guru_spent_label: 'Spent on',
   acc_guru_spent: 'Resident Guru turns — Sage & The Elder\n1.00 GURU = $1.00 USD',
-  acc_guru_note: 'No auto-renewal, no auto-charge — top up anytime at https://rootmyandroid.com/guru',
+  acc_guru_note: 'No auto-renewal, no auto-charge — top up GURU Energy anytime.',
+  acc_settings_panel: 'Settings',
+  acc_text_size: 'Concierge text size',
+  acc_text_size_small: 'Small',
+  acc_text_size_medium: 'Medium',
+  acc_text_size_large: 'Large',
   acc_plan_panel: 'Plan Time',
   acc_current_plan: 'Current plan',
   acc_time_remaining: 'Time remaining',
@@ -886,7 +891,7 @@ export const en = {
   concierge_pick_qwen_a11y: 'Pick Qwen',
   concierge_guru_locked_title: 'GURU Energy Needed',
   concierge_guru_locked_msg:
-    'Sage and The Elder bill your GURU energy per turn. Pick a plan — or top up GURU energy on the web at https://rootmyandroid.com/guru — then pick a Guru again.',
+    'Sage and The Elder bill your GURU energy per turn. Pick a plan — or top up GURU Energy — then pick a Guru again.',
   concierge_guru_locked_cta: 'See Plans',
   concierge_signin_note:
     'Resident Gurus answer here — every turn bills your GURU energy. Sign in with your account number, then pick a Guru.',
@@ -894,12 +899,28 @@ export const en = {
   concierge_pick_hint: 'Pick Sage or The Elder to get your answer — your question is saved to this chat.',
   concierge_unavailable: 'The Resident Gurus are unavailable right now.',
   concierge_zero_note:
-    'Your GURU energy is empty — top up on the web, then ask the Gurus here. Your questions are saved to this chat in the meantime.',
+    'Your GURU energy is empty — top up GURU Energy, then ask the Gurus here. Your questions are saved to this chat in the meantime.',
   concierge_automated_note:
     'Your plan covers agent turns — Sage runs them for you, and no GURU energy is charged.',
   concierge_went_to_team:
     'Your question was saved to this chat — no charge. Ask our Resident Gurus anytime for instant answers.',
-  concierge_topup_line: 'Top up on the web: https://rootmyandroid.com/guru',
+  concierge_topup_btn: 'Top Up GURU Energy',
+  guru_topup_title: 'GURU Energy',
+  guru_topup_balance: 'Current Balance',
+  guru_topup_intro:
+    'Top up GURU Energy — crypto only. Any amount from $1.00. 1.00 GURU = $1.00 USD.',
+  guru_topup_no_account: 'Create or enter your account number first.',
+  guru_topup_open_account: 'Open Account',
+  guru_topup_amount: 'Amount (USD)',
+  guru_topup_amount_ph: 'e.g. 2.50',
+  guru_topup_create: 'Create Payment',
+  guru_topup_note:
+    'Your GURU balance is credited automatically after the network confirms.',
+  guru_topup_err_account: 'No account found — create or enter your account number first.',
+  guru_topup_err_amount: 'Enter a top-up amount of at least $1.00 (e.g. 2.50).',
+  guru_topup_err_coin: 'Enter a coin ticker, e.g. btc or usdttrc20.',
+  guru_topup_err_unavailable: 'The crypto rail is unavailable right now — try again in a moment.',
+  guru_topup_err_fail: 'Could not create the deposit request. Try again in a moment.',
   concierge_scan_chip: 'Run the free scan',
   concierge_root_chip: 'Help me root',
   concierge_root_question: 'I want to root my phone — where do I start?',

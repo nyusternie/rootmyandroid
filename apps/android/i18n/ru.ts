@@ -232,7 +232,13 @@ export const ru: typeof en = {
   acc_guru_value: 'Стоимость в USD',
   acc_guru_spent_label: 'Потрачено на',
   acc_guru_spent: 'Ходы штатных Гуру — Sage и The Elder\n1.00 GURU = $1.00 USD',
-  acc_guru_note: 'Без автопродления и автосписаний — пополняйте на https://rootmyandroid.com/guru',
+  acc_guru_note:
+    'Без автопродления и автосписаний — пополняйте GURU Energy в любое время.',
+  acc_settings_panel: 'Настройки',
+  acc_text_size: 'Размер текста Concierge',
+  acc_text_size_small: 'Маленький',
+  acc_text_size_medium: 'Средний',
+  acc_text_size_large: 'Большой',
   acc_plan_panel: 'Время плана',
   acc_current_plan: 'Текущий план',
   acc_time_remaining: 'Осталось времени',
@@ -827,7 +833,7 @@ export const ru: typeof en = {
   concierge_pick_qwen_a11y: 'Выбрать Qwen',
   concierge_guru_locked_title: 'Нужна энергия GURU',
   concierge_guru_locked_msg:
-    'Sage и The Elder списывают энергию GURU за каждый ход. Выберите план — или пополните энергию GURU на сайте https://rootmyandroid.com/guru — и снова выберите Гуру.',
+    'Sage и The Elder списывают энергию GURU за каждый ход. Выберите план — или пополните GURU Energy — и снова выберите Гуру.',
   concierge_guru_locked_cta: 'Посмотреть планы',
   concierge_signin_note:
     'Штатные Гуру отвечают здесь — каждый ход списывает вашу энергию GURU. Войдите с номером счёта и выберите Гуру.',
@@ -835,12 +841,27 @@ export const ru: typeof en = {
   concierge_pick_hint: 'Выберите Sage или The Elder, чтобы получить ответ — ваш вопрос сохранён в этом чате.',
   concierge_unavailable: 'Штатные Гуру сейчас недоступны.',
   concierge_zero_note:
-    'Ваша энергия GURU пуста — пополните на сайте и спрашивайте Гуру здесь. Ваши вопросы сохраняются в этом чате.',
+    'Ваша энергия GURU пуста — пополните GURU Energy и спрашивайте Гуру здесь. Ваши вопросы сохраняются в этом чате.',
   concierge_automated_note:
     'Ваш план покрывает ходы агентов — Sage выполняет их за вас, энергия GURU не списывается.',
   concierge_went_to_team:
     'Ваш вопрос сохранён в этом чате — без списаний. Спрашивайте наших штатных Гуру когда угодно для мгновенных ответов.',
-  concierge_topup_line: 'Пополнение на сайте: https://rootmyandroid.com/guru',
+  concierge_topup_btn: 'Пополнить GURU Energy',
+  guru_topup_title: 'GURU Energy',
+  guru_topup_balance: 'Текущий баланс',
+  guru_topup_intro:
+    'Пополнение GURU Energy — только криптовалюта. Любая сумма от $1.00. 1.00 GURU = $1.00 USD.',
+  guru_topup_no_account: 'Сначала создайте или введите номер аккаунта.',
+  guru_topup_open_account: 'Открыть аккаунт',
+  guru_topup_amount: 'Сумма (USD)',
+  guru_topup_amount_ph: 'напр. 2.50',
+  guru_topup_create: 'Создать платёж',
+  guru_topup_note: 'Баланс GURU зачисляется автоматически после подтверждения сетью.',
+  guru_topup_err_account: 'Аккаунт не найден — сначала создайте или введите номер аккаунта.',
+  guru_topup_err_amount: 'Введите сумму пополнения не менее $1.00 (напр. 2.50).',
+  guru_topup_err_coin: 'Введите тикер монеты, напр. btc или usdttrc20.',
+  guru_topup_err_unavailable: 'Крипто-канал сейчас недоступен — попробуйте через минуту.',
+  guru_topup_err_fail: 'Не удалось создать запрос на депозит. Попробуйте через минуту.',
   concierge_scan_chip: 'Запустить бесплатное сканирование',
   concierge_root_chip: 'Помогите с рутом',
   concierge_root_question: 'Хочу получить root на своём телефоне — с чего начать?',

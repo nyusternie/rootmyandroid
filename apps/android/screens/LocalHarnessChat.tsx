@@ -49,10 +49,18 @@ import { PersonaPicker, type Persona } from './PersonaPicker';
 const PREF_LOCAL_CHAT = 'concierge_local_chat';
 
 /** Light markdown for model bubbles (the web appendMarkdown twin). */
-function MarkdownReply({ text, color }: { text: string; color: string }) {
+function MarkdownReply({
+  text,
+  color,
+  textStyle,
+}: {
+  text: string;
+  color: string;
+  textStyle?: { fontSize: number; lineHeight: number };
+}) {
   const lines = markdownLines(text);
   return (
-    <Text selectable className="text-bodyMedium" style={{ color }}>
+    <Text selectable className="text-bodyMedium" style={{ color, ...textStyle }}>
       {lines.map((line, i) => (
         <Text key={i}>
           {i > 0 ? '\n' : ''}
@@ -81,6 +89,7 @@ export function LocalHarnessChat({
   rootzPro,
   onBeacon,
   gurusLocked,
+  textStyle,
 }: {
   onExit: () => void;
   /** The persona row (owner order 2026-12-31: "it should be easy to
@@ -97,6 +106,9 @@ export function LocalHarnessChat({
   /** Owner order 2027-01-01: Sage and The Elder grey out when the
    *  account has NO GURU energy and NO active plan (the picker only). */
   gurusLocked?: boolean;
+  /** The Concierge conversation text metrics (owner order 2027-01-01:
+   *  a little larger by default + adjustable from Account settings). */
+  textStyle?: { fontSize: number; lineHeight: number };
 }) {
   const m3 = useM3();
   const alive = useRef(true);
@@ -328,7 +340,7 @@ export function LocalHarnessChat({
                 >
                   <Text
                     selectable
-                    style={{ color: m3.onPrimaryContainer }}
+                    style={{ color: m3.onPrimaryContainer, ...textStyle }}
                     className="text-bodyMedium"
                   >
                     {item.content}
@@ -339,7 +351,7 @@ export function LocalHarnessChat({
               <View className="my-1 max-w-[85%] self-start px-1">
                 <Text className="mb-1 text-labelLarge font-medium text-consoleInk">{t('concierge_local_model')}</Text>
                 <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
-                  <MarkdownReply text={item.content} color={m3.onSurface} />
+                  <MarkdownReply text={item.content} color={m3.onSurface} textStyle={textStyle} />
                 </View>
               </View>
             )

@@ -39,6 +39,7 @@ import {
   writeUsageConsent,
 } from '../telemetry';
 import { backupExpiryHoursLeft, formatGuruUsd, maskAccountTail, parseReferralFields } from '../apps';
+import type { ConciergeTextSize } from '../concierge';
 
 /** Row shape returned by POST /v1/backups/list (measured against the live
  * API 2026-11-20: created_at, device_label, kind, r2_key, size_bytes — there
@@ -123,6 +124,9 @@ export function AccountPanels({
   onAccountChange,
   guruBalance,
   planDays,
+  textSize,
+  onTextSizeChange,
+  onOpenGuruTopUp,
   onUsageConsentChange,
   onBeacon,
   funnelEnabled,
@@ -136,6 +140,13 @@ export function AccountPanels({
   /** Real per-plan day lines — null before the first fetch, [] when no
    * plan is active (owner report 2026-12-20: the panel hardcoded "—"). */
   planDays?: { label: string; value: string }[] | null;
+  /** The Concierge conversation text size (owner order 2027-01-01:
+   *  "adjustable from ACCOUNT SETTINGS") — the Settings panel. */
+  textSize?: ConciergeTextSize;
+  onTextSizeChange?: (size: ConciergeTextSize) => void;
+  /** Opens the in-app GURU Energy top-up screen (owner order 2027-01-01:
+   *  crypto only — mobile users never leave the app to purchase GURU). */
+  onOpenGuruTopUp?: () => void;
   /** Mirrors the usage-consent toggle into the app-wide beacon gate
    * (App.tsx usageConsentRef) so revocation is honored at once. */
   onUsageConsentChange?: (on: boolean) => void;
@@ -316,6 +327,11 @@ export function AccountPanels({
       <Panel title={t('acc_guru_panel')}>
         <Row label={t('acc_guru_balance')} value={guruBalance ? t('acc_guru_units', { balance: guruBalance }) : '—'} />
         <Row label={t('acc_guru_value')} value={guruBalance ? formatGuruUsd(guruBalance) : '—'} />
+        {/* Owner order 2027-01-01: the in-app GURU Energy top-up screen
+            (crypto only — mobile users never leave the app to buy GURU). */}
+        {accountNumber && onOpenGuruTopUp ? (
+          <PrimaryButton label={t('concierge_topup_btn')} onPress={onOpenGuruTopUp} />
+        ) : null}
       </Panel>
       {/* Owner orders 2026-12-27 + 2026-12-28: the spent-on line was a Row
           whose rate line broke TERRIBLY — it now renders as a small faded
@@ -384,6 +400,36 @@ export function AccountPanels({
           SDK immediately, usage statistics gate the first-party beacon
           (no identifiers — the server derives the same anonymous hash it
           uses for the website). */}
+      {/* Owner order 2027-01-01: the Concierge conversation text size is
+          adjustable from Account settings (default medium = 16px — a
+          little larger than the old 14px bodyMedium). */}
+      <Panel title={t('acc_settings_panel')}>
+        <Text className="mb-2 text-bodyMedium text-consoleInk">{t('acc_text_size')}</Text>
+        <View className="flex-row gap-2">
+          {(['small', 'medium', 'large'] as const).map((size) => {
+            const active = (textSize ?? 'medium') === size;
+            const label =
+              size === 'small'
+                ? t('acc_text_size_small')
+                : size === 'medium'
+                  ? t('acc_text_size_medium')
+                  : t('acc_text_size_large');
+            return (
+              <TouchableOpacity
+                key={size}
+                className={`flex-1 items-center rounded-m3xs border py-2.5 ${active ? 'border-cyberYellow bg-cyberYellow' : 'border-cyberCyan bg-consoleInset'}`}
+                onPress={() => onTextSizeChange?.(size)}
+                accessibilityLabel={label}
+                accessibilityState={{ selected: active }}
+              >
+                <Text className={`font-mono text-labelLarge font-bold uppercase ${active ? 'text-consolePage' : 'text-cyberCyan'}`}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </Panel>
       <Panel title={t('diag_panel')}>
         <TouchableOpacity
           className={`flex-row items-center justify-between py-2 ${diagBusy === 'crash' ? 'opacity-50' : ''}`}

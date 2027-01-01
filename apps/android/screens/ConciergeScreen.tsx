@@ -73,6 +73,8 @@ import {
   guruQuote,
   guruTurn,
   gurusLockedOf,
+  conciergeTextMetrics,
+  type ConciergeTextSize,
   navTargetOf,
   nudgeDue,
   parseResumeCode,
@@ -303,6 +305,7 @@ function MessageRow({
   onAvatarFail,
   m3,
   tickTs,
+  bodyStyle,
 }: {
   row: ConciergeRow;
   spentFor: Set<string>;
@@ -312,6 +315,9 @@ function MessageRow({
   onAvatarFail: (author: 'sage' | 'elder' | 'hazel') => void;
   m3: ReturnType<typeof useM3>;
   tickTs: number;
+  /** The conversation text metrics (owner order 2027-01-01: a little
+   *  larger by default + adjustable from Account settings). */
+  bodyStyle: { fontSize: number; lineHeight: number };
 }) {
   if (row.kind === 'transparency') {
     return (
@@ -376,7 +382,7 @@ function MessageRow({
         >
           <Text
             selectable
-            style={{ color: mine ? m3.onPrimaryContainer : m3.onSurface }}
+            style={{ color: mine ? m3.onPrimaryContainer : m3.onSurface, ...bodyStyle }}
             className="text-bodyMedium"
           >
             {msg.body}
@@ -397,7 +403,7 @@ function MessageRow({
         m3={m3}
       />
       <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
-        <Text selectable className="text-bodyMedium text-consoleInk">
+        <Text selectable className="text-bodyMedium text-consoleInk" style={bodyStyle}>
           {msg.body}
         </Text>
       </View>
@@ -463,6 +469,8 @@ export function ConciergeScreen({
   rootzPro,
   guruBalance,
   hasActivePlan,
+  textSize,
+  onOpenGuruTopUp,
   voiceDraft,
   onVoiceDraftConsumed,
 }: {
@@ -484,6 +492,12 @@ export function ConciergeScreen({
   /** Any active plan on the account (null = not fetched / no account) —
    *  the persona lock's second half (owner order 2027-01-01). */
   hasActivePlan: boolean | null;
+  /** The Concierge conversation text size (owner order 2027-01-01: a
+   *  little larger by default + adjustable from Account settings). */
+  textSize: ConciergeTextSize;
+  /** Opens the in-app GURU Energy top-up screen (owner order 2027-01-01:
+   *  crypto only — mobile users never leave the app to purchase GURU). */
+  onOpenGuruTopUp: () => void;
   /** The voice-input transcript from the Concierge long-press sheet
    *  (owner order 2027-01-01: "long-press the Concierge should open a
    *  voice input BOTTOM SHEET") — lands in the composer, ready to send. */
@@ -528,7 +542,6 @@ export function ConciergeScreen({
   const [hintVisible, setHintVisible] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
   const [agentError, setAgentError] = useState('');
-  const [showTopUpLine, setShowTopUpLine] = useState(false);
   const [guruSupported, setGuruSupported] = useState(true); // a 404 from any guru endpoint degrades the picker (pre-BE-1)
   const [agentMode, setAgentMode] = useState<{ id: string; mode: 'automated' | 'assisted' } | null>(null);
   const agentProbedForRef = useRef<string | null>(null);
@@ -995,7 +1008,6 @@ export function ConciergeScreen({
       if (!sessionRef.current && !body) return;
       setAgentBusy(true);
       setAgentError('');
-      setShowTopUpLine(false);
       // The fresh-thread fact for THIS turn — captured locally so no
       // render/switch reset of agentTabCreatedRef can race the catch (the
       // 402 note regression, CI 51228604386).
@@ -1139,7 +1151,6 @@ export function ConciergeScreen({
     if (e.kind === 'account') setAgentError(t('concierge_err_account'));
     else if (e.kind === 'insufficient') {
       setAgentError(t('concierge_err_insufficient', { required: e.requiredUsd, balance: e.balanceUsd }));
-      setShowTopUpLine(true);
     } else if (e.kind === 'capability') {
       // A 404 from any Guru endpoint = the backend predates BE-1 — degrade.
       setGuruSupported(false);
@@ -1224,6 +1235,7 @@ export function ConciergeScreen({
         if (!target) return;
         if (target.kind === 'scan') openTab('scan');
         else if (target.kind === 'pricing') openPricing();
+        else if (target.kind === 'guru') onOpenGuruTopUp();
         else setWebSheet(target.path);
         return;
       }
@@ -1286,7 +1298,7 @@ export function ConciergeScreen({
         void sendFree(choice.label);
       }
     },
-    [accountNumber, agentPicked, askAgent, funnelEnabled, onBeacon, openPricing, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
+    [accountNumber, agentPicked, askAgent, funnelEnabled, onBeacon, onOpenGuruTopUp, openPricing, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
   );
 
   // ---- email nudge + A1 verify (web saveEmail/confirmEmailCode) ------------
@@ -1488,7 +1500,6 @@ export function ConciergeScreen({
     setNote(null);
     setSendError('');
     setAgentError('');
-    setShowTopUpLine(false);
     setNudgeShownOnce(false);
     setVerifyOpen(false);
     setRecoveryOpen(false);
@@ -1543,6 +1554,10 @@ export function ConciergeScreen({
 
   const automated =
     agentMode !== null && session !== null && agentMode.id === session.id && agentMode.mode === 'automated';
+
+  // The conversation text metrics (owner order 2027-01-01: a little
+  // larger by default + adjustable from Account settings).
+  const bodyTextStyle = conciergeTextMetrics(textSize);
 
   // Owner order 2027-01-01: Sage and The Elder grey out when the account
   // has NO GURU energy and NO active plan — tapping one opens the bottom
@@ -1644,6 +1659,7 @@ export function ConciergeScreen({
           rootzPro={rootzPro}
           onBeacon={onBeacon}
           gurusLocked={gurusLocked}
+          textStyle={bodyTextStyle}
         />
         {guruLockedSheetEl}
       </>
@@ -1704,6 +1720,7 @@ export function ConciergeScreen({
               onAvatarFail={author => setAvatarFailed(prev => ({ ...prev, [author]: true }))}
               m3={m3}
               tickTs={tickTs}
+              bodyStyle={bodyTextStyle}
             />
           )}
         />
@@ -2118,10 +2135,17 @@ export function ConciergeScreen({
               {signedIn && guruSupported && automated ? (
                 <Text className="mb-2 text-bodySmall text-consoleDim">{t('concierge_automated_note')}</Text>
               ) : null}
-              {showTopUpLine ? (
-                <Text className="mb-2 text-bodySmall text-consoleDim" selectable>
-                  {t('concierge_topup_line')}
-                </Text>
+              {signedIn ? (
+                <TouchableOpacity
+                  className="mb-2 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
+                  onPress={() => {
+                    setOptionsOpen(false);
+                    onOpenGuruTopUp();
+                  }}
+                  accessibilityLabel={t('concierge_topup_btn')}
+                >
+                  <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_topup_btn')}</Text>
+                </TouchableOpacity>
               ) : null}
               {batteryExempt === false ? (
                 <View className="mb-2">

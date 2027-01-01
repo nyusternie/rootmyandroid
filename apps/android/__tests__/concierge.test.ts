@@ -14,7 +14,10 @@
 import {
   ConciergeChoice,
   ConciergeMessage,
+  CONCIERGE_TEXT_METRICS,
   authorOf,
+  conciergeTextMetrics,
+  parseConciergeTextSize,
   buildRows,
   deriveThreadTitle,
   emailValid,
@@ -233,6 +236,21 @@ describe('the USD verbatim-string law (§4.1-F2)', () => {
   });
 });
 
+describe('the Concierge conversation text size (owner order 2027-01-01)', () => {
+  it('defaults to medium (16/24 — a little larger than the old 14/20)', () => {
+    expect(parseConciergeTextSize(null)).toBe('medium');
+    expect(parseConciergeTextSize(undefined)).toBe('medium');
+    expect(parseConciergeTextSize('')).toBe('medium');
+    expect(parseConciergeTextSize('huge')).toBe('medium');
+    expect(parseConciergeTextSize('small')).toBe('small');
+    expect(parseConciergeTextSize('large')).toBe('large');
+    expect(conciergeTextMetrics('medium')).toEqual(CONCIERGE_TEXT_METRICS.medium);
+    expect(conciergeTextMetrics('medium')).toEqual({ fontSize: 16, lineHeight: 24 });
+    expect(conciergeTextMetrics('small')).toEqual({ fontSize: 14, lineHeight: 20 });
+    expect(conciergeTextMetrics('large')).toEqual({ fontSize: 18, lineHeight: 26 });
+  });
+});
+
 describe('the GURU-billed persona lock (owner order 2027-01-01)', () => {
   const base = {
     signedIn: true,
@@ -327,9 +345,14 @@ describe('the nav-choice routing table (owner-confirmed 2026-12-28)', () => {
     expect(navTargetOf('/rootz')).toEqual({ kind: 'web', path: '/rootz' });
   });
   it('the non-pricing routes stay on the website guidance sheet even with the funnel on', () => {
-    expect(navTargetOf('/guru', { allowPricing: true })).toEqual({ kind: 'web', path: '/guru' });
     expect(navTargetOf('/account', { allowPricing: true })).toEqual({ kind: 'web', path: '/account' });
     expect(navTargetOf('/guides', { allowPricing: true })).toEqual({ kind: 'web', path: '/guides' });
+  });
+  it('the /guru route opens the in-app GURU Energy screen with the funnel on (owner order 2027-01-01)', () => {
+    expect(navTargetOf('/guru', { allowPricing: true })).toEqual({ kind: 'guru', path: '/guru' });
+    expect(navTargetOf('/guru/', { allowPricing: true })).toEqual({ kind: 'guru', path: '/guru/' });
+    expect(navTargetOf('/guru', { allowPricing: false })).toEqual({ kind: 'web', path: '/guru' });
+    expect(navTargetOf('/guru')).toEqual({ kind: 'web', path: '/guru' });
   });
 });
 
