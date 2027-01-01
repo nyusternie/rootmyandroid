@@ -817,7 +817,7 @@ export const zh: typeof en = {
   concierge_ask_sage: '问 Sage',
   concierge_ask_elder: '问 The Elder',
   concierge_ask_hazel: '问 Hazel',
-  concierge_guru_free: '免费支持',
+  concierge_guru_free: '访客服务',
   concierge_guru_standard: 'GURU 计费',
   concierge_guru_premium: '高级',
   concierge_pick_sage_a11y: '选择 Sage',

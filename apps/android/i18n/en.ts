@@ -875,7 +875,8 @@ export const en = {
   concierge_ask_sage: 'Ask Sage',
   concierge_ask_elder: 'Ask The Elder',
   concierge_ask_hazel: 'Ask Hazel',
-  concierge_guru_free: 'Free Support',
+  // Owner order 2027-01-01: Hazel's label reads GUEST SERVICES (was FREE SUPPORT).
+  concierge_guru_free: 'Guest Services',
   concierge_guru_standard: 'Guru-Billed',
   concierge_guru_premium: 'premium',
   concierge_pick_sage_a11y: 'Pick Sage',

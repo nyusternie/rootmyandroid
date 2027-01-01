@@ -861,7 +861,7 @@ export const ar: typeof en = {
   concierge_ask_sage: 'اسأل Sage',
   concierge_ask_elder: 'اسأل The Elder',
   concierge_ask_hazel: 'اسأل Hazel',
-  concierge_guru_free: 'دعم مجاني',
+  concierge_guru_free: 'خدمات الضيوف',
   concierge_guru_standard: 'يُحاسب بـ GURU',
   concierge_guru_premium: 'متميّز',
   concierge_pick_sage_a11y: 'اختيار Sage',
