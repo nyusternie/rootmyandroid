@@ -858,6 +858,8 @@ export const en = {
   concierge_pick_sage_a11y: 'Pick Sage',
   concierge_pick_elder_a11y: 'Pick The Elder',
   concierge_pick_hazel_a11y: 'Pick Hazel',
+  concierge_guru_local: 'on-device',
+  concierge_pick_qwen_a11y: 'Pick Qwen',
   concierge_signin_note:
     'Resident Gurus answer here — every turn bills your GURU energy. Sign in with your account number, then pick a Guru.',
   concierge_signin_btn: 'Sign in with your account number',

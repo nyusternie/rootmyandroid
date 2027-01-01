@@ -800,6 +800,8 @@ export const zh: typeof en = {
   concierge_pick_sage_a11y: '选择 Sage',
   concierge_pick_elder_a11y: '选择 The Elder',
   concierge_pick_hazel_a11y: '选择 Hazel',
+  concierge_guru_local: '设备端',
+  concierge_pick_qwen_a11y: '选择 Qwen',
   concierge_signin_note:
     '常驻导师在这里回答 — 每一轮都从您的 GURU 能量扣费。请用您的账户号登录，然后选择 Guru。',
   concierge_signin_btn: '用账户号登录',

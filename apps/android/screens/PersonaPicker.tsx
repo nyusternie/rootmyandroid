@@ -1,0 +1,135 @@
+/**
+ * apps/android/screens/PersonaPicker.tsx — the Concierge persona row
+ * (owner order 2026-12-31: "under Concierge, 'Local AI Harness' should be
+ * a Persona like the others — in our case, we are using 'Qwen' — and it
+ * should be easy to switch between Personas"): the Resident Gurus (Sage,
+ * The Elder, Hazel — signed-in cloud lane) + the Local AI Harness persona
+ * Qwen (everyone — on-device, free, no account). One row, one tap to
+ * switch; the same component renders in the cloud lane and in the local
+ * lane (screens/LocalHarnessChat.tsx).
+ *
+ * @format
+ */
+
+import React, { useState } from 'react';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { useM3 } from '../shared';
+import { t } from '../i18n';
+
+export type Persona = 'sage' | 'elder' | 'hazel' | 'qwen';
+
+/** The persona avatars (the media repo's brand set — GURU_AVATARS in
+ *  support.ts; the monogram tile is the on-error fallback, exactly like the
+ *  web's <img onerror> removal). Qwen has no media asset — its monogram
+ *  tile IS its avatar. */
+export const GURU_AVATARS: Record<'sage' | 'elder' | 'hazel', { uri: string; mono: string }> = {
+  sage: { uri: 'https://media.rootmyandroid.com/img/brand/sage.webp', mono: 'S' },
+  elder: { uri: 'https://media.rootmyandroid.com/img/brand/the-elder.webp', mono: 'E' },
+  hazel: { uri: 'https://media.rootmyandroid.com/img/brand/hazel.webp', mono: 'H' },
+};
+
+export function personaName(p: Persona): string {
+  if (p === 'sage') return 'Sage';
+  if (p === 'elder') return 'The Elder';
+  if (p === 'hazel') return 'Hazel';
+  return t('concierge_local_model'); // Qwen
+}
+
+export function personaTag(p: Persona): string {
+  if (p === 'sage') return t('concierge_guru_standard');
+  if (p === 'elder') return t('concierge_guru_premium');
+  if (p === 'hazel') return t('concierge_guru_free');
+  return t('concierge_guru_local');
+}
+
+export function personaA11y(p: Persona): string {
+  if (p === 'sage') return t('concierge_pick_sage_a11y');
+  if (p === 'elder') return t('concierge_pick_elder_a11y');
+  if (p === 'hazel') return t('concierge_pick_hazel_a11y');
+  return t('concierge_pick_qwen_a11y');
+}
+
+export function PersonaAvatar({
+  persona,
+  size,
+  m3,
+}: {
+  persona: Persona;
+  size: number;
+  m3: ReturnType<typeof useM3>;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (persona === 'qwen' || failed) {
+    const mono = persona === 'qwen' ? 'Q' : GURU_AVATARS[persona].mono;
+    return (
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: m3.secondaryContainer,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ color: m3.onSecondaryContainer, fontWeight: 'bold', fontSize: size * 0.4 }}>
+          {mono}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <Image
+      source={{ uri: GURU_AVATARS[persona].uri }}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/** The persona cards row. Signed-in: Sage / The Elder / Hazel (AUTOMATED
+ *  collapses The Elder — r.85) + Qwen. Unsigned (or guru-unsupported):
+ *  Qwen alone — the local lane needs no account. */
+export function PersonaPicker({
+  active,
+  onPick,
+  signedIn,
+  guruSupported,
+  automated,
+  disabled,
+}: {
+  active: Persona | null;
+  onPick: (p: Persona) => void;
+  signedIn: boolean;
+  guruSupported: boolean;
+  automated: boolean;
+  disabled?: boolean;
+}) {
+  const m3 = useM3();
+  const gurus: Persona[] =
+    signedIn && guruSupported
+      ? (['sage', 'elder', 'hazel'] as const).filter(g => g !== 'elder' || !automated)
+      : [];
+  const personas: Persona[] = [...gurus, 'qwen'];
+  return (
+    <View className="mb-2 flex-row gap-2">
+      {personas.map(p => (
+        <TouchableOpacity
+          key={p}
+          className="flex-1 items-center rounded-m3xs border px-2 py-3"
+          style={{
+            borderColor: active === p ? m3.warn : m3.outlineVariant,
+            backgroundColor: active === p ? m3.surfaceContainerHigh : m3.surfaceContainerLow,
+          }}
+          disabled={disabled}
+          onPress={() => onPick(p)}
+          accessibilityLabel={personaA11y(p)}
+        >
+          <PersonaAvatar persona={p} size={40} m3={m3} />
+          <Text className="mt-1 text-labelLarge font-medium text-consoleInk">{personaName(p)}</Text>
+          <Text className="text-labelSmall text-consoleDim">{personaTag(p)}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}

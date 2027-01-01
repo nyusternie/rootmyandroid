@@ -841,6 +841,8 @@ export const es: typeof en = {
   concierge_pick_sage_a11y: 'Elegir a Sage',
   concierge_pick_elder_a11y: 'Elegir a The Elder',
   concierge_pick_hazel_a11y: 'Elegir a Hazel',
+  concierge_guru_local: 'en el dispositivo',
+  concierge_pick_qwen_a11y: 'Elegir Qwen',
   concierge_signin_note:
     'Los Gurús Residentes responden aquí — cada turno consume tu energía GURU. Inicia sesión con tu número de cuenta y elige un Guru.',
   concierge_signin_btn: 'Iniciar sesión con tu número de cuenta',

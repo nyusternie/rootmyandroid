@@ -799,6 +799,8 @@ export const ko: typeof en = {
   concierge_pick_sage_a11y: 'Sage 선택',
   concierge_pick_elder_a11y: 'The Elder 선택',
   concierge_pick_hazel_a11y: 'Hazel 선택',
+  concierge_guru_local: '온디바이스',
+  concierge_pick_qwen_a11y: 'Qwen 선택',
   concierge_signin_note:
     '상주 구루가 여기서 답변합니다 — 매 턴마다 회원님의 GURU 에너지에서 결제됩니다. 계정 번호로 로그인한 후 Guru를 고르세요.',
   concierge_signin_btn: '계정 번호로 로그인',

@@ -800,6 +800,8 @@ export const ru: typeof en = {
   concierge_pick_sage_a11y: 'Выбрать Sage',
   concierge_pick_elder_a11y: 'Выбрать The Elder',
   concierge_pick_hazel_a11y: 'Выбрать Hazel',
+  concierge_guru_local: 'на устройстве',
+  concierge_pick_qwen_a11y: 'Выбрать Qwen',
   concierge_signin_note:
     'Штатные Гуру отвечают здесь — каждый ход списывает вашу энергию GURU. Войдите с номером счёта и выберите Гуру.',
   concierge_signin_btn: 'Войти по номеру счёта',

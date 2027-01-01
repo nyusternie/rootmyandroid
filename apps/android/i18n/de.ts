@@ -834,6 +834,8 @@ export const de: typeof en = {
   concierge_pick_sage_a11y: 'Sage wählen',
   concierge_pick_elder_a11y: 'The Elder wählen',
   concierge_pick_hazel_a11y: 'Hazel wählen',
+  concierge_guru_local: 'auf dem Gerät',
+  concierge_pick_qwen_a11y: 'Qwen wählen',
   concierge_signin_note:
     'Die hauseigenen Gurus antworten hier — jeder Zug bucht deine GURU-Energie ab. Melde dich mit deiner Kontonummer an und wähle dann einen Guru.',
   concierge_signin_btn: 'Mit Kontonummer anmelden',

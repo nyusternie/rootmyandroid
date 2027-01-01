@@ -36,6 +36,7 @@ import {
 } from '../harness-client';
 import { t } from '../i18n';
 import { SendIcon } from '../icons';
+import { PersonaPicker, type Persona } from './PersonaPicker';
 
 const PREF_LOCAL_CHAT = 'concierge_local_chat';
 
@@ -65,9 +66,20 @@ function MarkdownReply({ text, color }: { text: string; color: string }) {
 
 export function LocalHarnessChat({
   onExit,
+  onPickPersona,
+  signedIn,
+  guruSupported,
+  automated,
   onBeacon,
 }: {
   onExit: () => void;
+  /** The persona row (owner order 2026-12-31: "it should be easy to
+   *  switch between Personas") — tapping a Guru returns to the cloud
+   *  lane with that pick; Qwen is this lane. */
+  onPickPersona: (p: Persona) => void;
+  signedIn: boolean;
+  guruSupported: boolean;
+  automated: boolean;
   onBeacon?: (name: string, detail?: string) => void;
 }) {
   const m3 = useM3();
@@ -321,6 +333,18 @@ export function LocalHarnessChat({
           <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
         </View>
       ) : null}
+
+      {/* The persona row — Qwen is active; tapping a Guru switches back to
+          the cloud lane with that pick (owner order 2026-12-31: "it
+          should be easy to switch between Personas"). */}
+      <PersonaPicker
+        active="qwen"
+        onPick={p => onPickPersona(p)}
+        signedIn={signedIn}
+        guruSupported={guruSupported}
+        automated={automated}
+        disabled={busy}
+      />
 
       <View className="flex-row gap-2">
         <TextInput

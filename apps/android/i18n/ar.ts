@@ -844,6 +844,8 @@ export const ar: typeof en = {
   concierge_pick_sage_a11y: 'اختيار Sage',
   concierge_pick_elder_a11y: 'اختيار The Elder',
   concierge_pick_hazel_a11y: 'اختيار Hazel',
+  concierge_guru_local: 'على الجهاز',
+  concierge_pick_qwen_a11y: 'اختر Qwen',
   concierge_signin_note:
     'يجيب هنا الغورو المقيمون — كل دور يُحاسب من طاقة GURU لديك. سجّل الدخول برقم حسابك ثم اختر Guru.',
   concierge_signin_btn: 'تسجيل الدخول برقم حسابك',
