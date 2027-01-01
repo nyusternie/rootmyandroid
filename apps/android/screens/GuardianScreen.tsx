@@ -29,6 +29,7 @@ import {
   ScreenTitle,
   useM3,
 } from '../shared';
+import { consoleInk } from '../cyber-theme';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 import {
@@ -95,7 +96,7 @@ export default function GuardianScreen({
                   <Text className="mr-2 text-bodyMedium" style={{ color: active ? m3.tertiary : m3.onSurfaceVariant }}>
                     {active ? '●' : '○'}
                   </Text>
-                  <Text className="flex-1 text-bodyMedium" style={{ color: active ? '#eaf1fa' : '#a9b6c4' }}>
+                  <Text className="flex-1 text-bodyMedium" style={{ color: active ? consoleInk.ink : consoleInk.body }}>
                     {label}
                   </Text>
                 </TouchableOpacity>
