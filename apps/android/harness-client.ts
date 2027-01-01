@@ -16,10 +16,18 @@ import {
   parseLlamaProps,
   type HarnessProps,
 } from './harness';
+import {
+  parseProviderReply,
+  providerEndpoint,
+  providerRequestBody,
+  type ProviderConfig,
+  type ProviderMessage,
+} from './provider';
 
 export const LLAMA_FETCH_TIMEOUT_MS = 4000;
 export const LLAMA_START_TIMEOUT_MS = 180_000;
 export const LLAMA_COMPLETION_TIMEOUT_MS = 180_000;
+export const PROVIDER_COMPLETION_TIMEOUT_MS = 120_000;
 
 export async function fetchWithTimeout(
   url: string,
@@ -125,4 +133,32 @@ export async function requestCompletion(prompt: string): Promise<string> {
   );
   const json = (await res.json()) as { content?: string };
   return String(json?.content ?? '').trim();
+}
+
+/** POST {baseUrl}/chat/completions — the Bring Your Own AI Provider chat
+ *  request (OpenAI-compatible; the key rides the Authorization header).
+ *  Returns the trimmed reply content, or null on any failure. */
+export async function requestProviderCompletion(
+  cfg: ProviderConfig,
+  messages: ProviderMessage[],
+): Promise<string | null> {
+  try {
+    const res = await fetchWithTimeout(
+      providerEndpoint(cfg.baseUrl),
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${cfg.apiKey}`,
+        },
+        body: JSON.stringify(providerRequestBody(cfg, messages)),
+      },
+      PROVIDER_COMPLETION_TIMEOUT_MS,
+    );
+    if (!res.ok) return null;
+    const body = await res.json().catch(() => null);
+    return parseProviderReply(body);
+  } catch {
+    return null;
+  }
 }

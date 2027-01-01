@@ -865,6 +865,11 @@ export const AuditModule = NativeModules.AuditModule as {
   encryptBackup(plaintext: string): Promise<{ data_b64: string; size_bytes: number }>;
   getPref(key: string): Promise<string | null>;
   setPref(key: string, value: string): Promise<boolean>;
+  /** Battery-optimization exemption (doze degradation fix, 2027-01-01):
+   *  Pushy's documented keepalive — the system exemption dialog. Optional:
+   *  older builds lack them (every call is optional-chained). */
+  isIgnoringBatteryOptimizations?(): Promise<boolean>;
+  requestIgnoreBatteryOptimizations?(): Promise<boolean>;
 };
 
 /** Native telemetry module (TelemetryModule.kt — GlitchTip crash

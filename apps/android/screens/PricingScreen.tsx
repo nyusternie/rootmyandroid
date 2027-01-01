@@ -169,7 +169,9 @@ export function PricingScreen({
               accessibilityLabel={t('pricing_buy_btn', { label: plan.label, price: plan.price })}
             >
               <Text className="font-displayBold text-labelLarge uppercase tracking-[0.5px] text-consolePage">
-                {busy === plan.id ? t('pricing_working') : t('pricing_upgrade_now')}
+                {busy === plan.id
+                  ? t('pricing_working')
+                  : t(plan.id.endsWith('-pro') ? 'pricing_upgrade_pro' : 'pricing_upgrade_lite')}
               </Text>
             </TouchableOpacity>
           </Panel>

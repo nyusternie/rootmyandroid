@@ -39,8 +39,17 @@
 
 import { AppState, PermissionsAndroid, Platform } from 'react-native';
 import Pushy from 'pushy-react-native';
-import { t } from './i18n';
+import { t, type I18nKey } from './i18n';
 import { SupportPushPayload, parseSupportPush, pushPayloadObject } from './support-push';
+
+/** Plan id → the localized plan-label key (the pending-order push body
+ *  names the plan from the live catalog — glossary names stay verbatim). */
+const PENDING_PLAN_LABEL_KEYS: Record<string, I18nKey> = {
+  rootz_lite: 'plan_rootz_lite_label',
+  rootz_pro: 'plan_rootz_pro_label',
+  guardian_lite: 'plan_guardian_lite_label',
+  guardian_pro: 'plan_guardian_pro_label',
+};
 
 /** The typed surface this file uses (the real module carries all of
  *  these; optional here so the undefined-stub path type-checks). */
@@ -62,6 +71,7 @@ let pushyTokenPromise: Promise<string | null> | null = null; // memoized SUCCESS
 let conciergeVisible = false; // the ConciergeScreen owns this (mount/unmount)
 let navHandler: ((payload: SupportPushPayload) => void) | null = null; // App: the tab switch
 let screenHandler: ((conversationId: string) => void) | null = null; // the screen: the thread switch
+let pendingOrderNavHandler: (() => void) | null = null; // App: the Plans screen (pending_order tap)
 let pendingClickConversationId: string | null = null; // a tap that arrived before the screen mounted
 
 /** Android 13+ runtime notification permission (the OS dialog — the
@@ -150,15 +160,30 @@ export function wirePushy(): void {
     // poll already owns the surface — a drawer notification for a
     // message on screen is noise. Every other state (app closed,
     // backgrounded, another tab) posts.
-    if (AppState.currentState === 'active' && conciergeVisible) return;
-    // A support_reply renders the localized copy; anything else (a
+    if (p.isSupportReply && AppState.currentState === 'active' && conciergeVisible) return;
+    // A support_reply renders the localized copy; a pending_order renders
+    // the localized pending copy with the plan name from the catalog
+    // (falling back to the wire's own title/message); anything else (a
     // future api type) renders the wire's own title/message verbatim.
-    const title = p.isSupportReply ? t('concierge_push_title') : p.title || 'Root My Android';
-    const message = p.isSupportReply ? t('concierge_push_body') : p.message || p.title;
+    let title: string;
+    let message: string;
+    if (p.isSupportReply) {
+      title = t('concierge_push_title');
+      message = t('concierge_push_body');
+    } else if (p.isPendingOrder) {
+      title = t('pending_push_title');
+      const planKey = p.planId ? PENDING_PLAN_LABEL_KEYS[p.planId] : undefined;
+      message = planKey
+        ? t('pending_push_body', { plan: t(planKey) })
+        : p.message || p.title;
+    } else {
+      title = p.title || 'Root My Android';
+      message = p.message || p.title;
+    }
     if (!title || !message) return;
     try {
       // The ORIGINAL wire object rides the notification payload, so the
-      // tap re-parses conversation_id through parseSupportPush.
+      // tap re-parses conversation_id / plan_id through parseSupportPush.
       pushy?.notify?.(title, message, pushPayloadObject(data) ?? {});
     } catch {
       // headless posting is best-effort — the next app open still shows
@@ -167,7 +192,16 @@ export function wirePushy(): void {
   });
   pushy.setNotificationClickListener?.((data: string | object) => {
     const p = parseSupportPush(data);
-    if (!p || !p.isSupportReply) return;
+    if (!p) return;
+    if (p.isPendingOrder) {
+      try {
+        pendingOrderNavHandler?.();
+      } catch {
+        // never let a navigation callback break the tap
+      }
+      return;
+    }
+    if (!p.isSupportReply) return;
     if (p.conversationId) pendingClickConversationId = p.conversationId;
     try {
       navHandler?.(p);
@@ -187,6 +221,11 @@ export function wirePushy(): void {
 /** App.tsx: the tap handler (opens the Concierge tab). */
 export function setSupportPushNavHandler(cb: ((payload: SupportPushPayload) => void) | null): void {
   navHandler = cb;
+}
+
+/** App.tsx: the pending_order tap handler (opens the Plans screen). */
+export function setPendingOrderNavHandler(cb: (() => void) | null): void {
+  pendingOrderNavHandler = cb;
 }
 
 /** ConciergeScreen: the tap handler (switches to the pushed thread when

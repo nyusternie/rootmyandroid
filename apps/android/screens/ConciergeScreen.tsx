@@ -109,10 +109,14 @@ import {
   takePendingSupportClick,
 } from '../pushy';
 import {
+  accountPushRegPending,
+  parseAccountPushReg,
   parsePushRegs,
   pushRegsAfter,
   pushRegsPending,
+  registerAccountPushDevice,
   registerSupportPushDevice,
+  serializeAccountPushReg,
   serializePushRegs,
 } from '../support-push';
 
@@ -125,6 +129,11 @@ const PREF_CONCIERGE_THREADS = 'concierge_threads';
 // token of record + the conversation ids that already POSTed — see
 // support-push.ts (pure) + pushy.ts (the native bridge).
 const PREF_CONCIERGE_PUSH_REGS = 'concierge_push_regs';
+// The account-scoped push registration (pending-order close, 2027-01-01):
+// the account number + Pushy token of record that POSTed to
+// /account/push-device (the 60-minute pending-order nudge resolves
+// tokens by account_number).
+const PREF_ACCOUNT_PUSH_REG = 'account_push_reg';
 
 const SITE_BASE = 'https://rootmyandroid.com';
 const RATE_NOTE_MS = 15000; // the calm rate note self-dismisses (web send())
@@ -450,6 +459,7 @@ export function ConciergeScreen({
   onBeacon,
   openPricing,
   funnelEnabled,
+  rootzPro,
 }: {
   accountNumber: string;
   /** In-app routing for nav choices + the sign-in card: 'scan' opens the
@@ -460,6 +470,9 @@ export function ConciergeScreen({
    *  installs only; the nav-choice routing table uses funnelEnabled). */
   openPricing: () => void;
   funnelEnabled: boolean;
+  /** Rootz PRO active on this account — gates the Bring Your Own AI
+   *  Provider lane (owner order 2027-01-01: a Rootz PRO feature). */
+  rootzPro: boolean;
 }) {
   const m3 = useM3();
   const signedIn = useMemo(() => /^\d{16}$/.test(accountNumber), [accountNumber]);
@@ -532,6 +545,7 @@ export function ConciergeScreen({
   // anywhere [copy code]" row and the plan/status verbiage move off the
   // screen into a bottom sheet behind an OPTIONS button next to Send).
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [batteryExempt, setBatteryExempt] = useState<boolean | null>(null);
 
   // async guards
   const sendingRef = useRef(false);
@@ -678,6 +692,69 @@ export function ConciergeScreen({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threads]);
+
+  // Account-scoped push registration (pending-order close, 2027-01-01):
+  // the 60-minute pending-order nudge resolves tokens by account_number
+  // (the pending accounts have no conversation carrying the number). Runs
+  // alongside the conversation sweep; the pref records the (account,
+  // token) pair so a mount is O(1) — a token change or account switch
+  // re-POSTs. Best-effort; a failed POST is simply not recorded.
+  useEffect(() => {
+    if (!signedIn) return;
+    let alive = true;
+    (async () => {
+      const pushyToken = await ensurePushyToken();
+      if (!alive || !pushyToken) return;
+      let raw: string | null = null;
+      try {
+        raw = (await AuditModule?.getPref?.(PREF_ACCOUNT_PUSH_REG)) ?? null;
+      } catch {
+        // unreadable — a null record re-registers (idempotent)
+      }
+      if (!accountPushRegPending(parseAccountPushReg(raw), accountNumber, pushyToken)) return;
+      const res = await registerAccountPushDevice({ accountNumber, deviceToken: pushyToken });
+      if (!alive || !res.ok) return;
+      try {
+        await AuditModule?.setPref?.(
+          PREF_ACCOUNT_PUSH_REG,
+          serializeAccountPushReg({ accountNumber, token: pushyToken }),
+        );
+      } catch {
+        // storage unavailable — the next mount re-POSTs (idempotent)
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountNumber, signedIn]);
+
+  // Battery-optimization exemption (doze degradation fix, 2027-01-01):
+  // Pushy's documented keepalive — re-checked whenever the OPTIONS sheet
+  // opens; the system dialog's answer is re-read on the next open.
+  useEffect(() => {
+    if (!optionsOpen) return;
+    let alive = true;
+    (async () => {
+      try {
+        const v = await AuditModule?.isIgnoringBatteryOptimizations?.();
+        if (alive) setBatteryExempt(!!v);
+      } catch {
+        // native method absent — the row stays hidden (null)
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [optionsOpen]);
+
+  const requestBatteryExemption = async () => {
+    try {
+      await AuditModule?.requestIgnoreBatteryOptimizations?.();
+    } catch {
+      // the system dialog is the whole surface — never throw on the tap
+    }
+  };
 
   // ---- the quote wire (balance + r.85 mode; never charges) ---------------
 
@@ -1502,6 +1579,7 @@ export function ConciergeScreen({
         signedIn={signedIn}
         guruSupported={guruSupported}
         automated={automated}
+        rootzPro={rootzPro}
         onBeacon={onBeacon}
       />
     );
@@ -1977,6 +2055,18 @@ export function ConciergeScreen({
                 <Text className="mb-2 text-bodySmall text-consoleDim" selectable>
                   {t('concierge_topup_line')}
                 </Text>
+              ) : null}
+              {batteryExempt === false ? (
+                <View className="mb-2">
+                  <Text className="mb-2 text-bodySmall text-consoleDim">{t('concierge_battery_note')}</Text>
+                  <TouchableOpacity
+                    className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                    onPress={requestBatteryExemption}
+                    accessibilityLabel={t('concierge_battery_btn')}
+                  >
+                    <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_battery_btn')}</Text>
+                  </TouchableOpacity>
+                </View>
               ) : null}
               <TouchableOpacity
                 className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"

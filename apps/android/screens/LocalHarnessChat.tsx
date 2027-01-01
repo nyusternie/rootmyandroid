@@ -32,9 +32,16 @@ import {
 import {
   probeLlama,
   requestCompletion,
+  requestProviderCompletion,
   requestStartLlama,
   waitForLlamaHealthy,
 } from '../harness-client';
+import {
+  PROVIDER_PREF,
+  parseProviderConfig,
+  providerMessages,
+  type ProviderConfig,
+} from '../provider';
 import { t } from '../i18n';
 import { SendIcon } from '../icons';
 import { PersonaPicker, type Persona } from './PersonaPicker';
@@ -81,11 +88,17 @@ export function LocalHarnessChat({
   signedIn: boolean;
   guruSupported: boolean;
   automated: boolean;
+  /** Rootz PRO active on this account — gates the Bring Your Own AI
+   *  Provider lane (owner order 2027-01-01: a Rootz PRO feature). */
+  rootzPro: boolean;
   onBeacon?: (name: string, detail?: string) => void;
 }) {
   const m3 = useM3();
   const alive = useRef(true);
   const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
+  // Bring Your Own AI Provider (Rootz PRO): a saved OpenAI-compatible
+  // endpoint switches this lane off the on-device model (see provider.ts).
+  const [provider, setProvider] = useState<ProviderConfig | null>(null);
   // The OPTIONS sheet (owner order 2027-01-01): the persistent notes +
   // Clear Chat live behind an OPTIONS button next to Send.
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -127,7 +140,14 @@ export function LocalHarnessChat({
         if (alive.current) setMessages(parseLocalChat(String(raw ?? '')));
       })
       .catch(() => {});
+    Promise.resolve(AuditModule?.getPref?.(PROVIDER_PREF))
+      .then((raw) => {
+        if (alive.current) setProvider(parseProviderConfig(String(raw ?? '')));
+      })
+      .catch(() => {});
   }, []);
+
+  const activeProvider = rootzPro ? provider : null;
 
   const persist = useCallback((next: HarnessMessage[]) => {
     try {
@@ -184,7 +204,7 @@ export function LocalHarnessChat({
     const text = input.trim();
     if (!text || busy) return;
     setChatError(null);
-    if (status !== 'running') {
+    if (!activeProvider && status !== 'running') {
       setChatError(t('harness_not_running'));
       return;
     }
@@ -197,15 +217,26 @@ export function LocalHarnessChat({
     try {
       const history = next.slice(-8);
       const evidence = device ? evidenceBlock(device, props, true) : '';
-      const wire: HarnessMessage[] = evidence
-        ? [{ role: 'user', content: evidence }, ...history]
-        : history;
-      const prompt = buildChatMlPrompt(wire);
-      if (!promptWithinCap(prompt)) {
-        setChatError(t('harness_too_long'));
-        return;
+      let content: string | null;
+      if (activeProvider) {
+        // Bring Your Own AI Provider: the evidence rides the system
+        // message + the OpenAI-compatible chat history (no ChatML cap —
+        // the provider owns its own context window).
+        content = await requestProviderCompletion(
+          activeProvider,
+          providerMessages(evidence, history),
+        );
+      } else {
+        const wire: HarnessMessage[] = evidence
+          ? [{ role: 'user', content: evidence }, ...history]
+          : history;
+        const prompt = buildChatMlPrompt(wire);
+        if (!promptWithinCap(prompt)) {
+          setChatError(t('harness_too_long'));
+          return;
+        }
+        content = await requestCompletion(prompt);
       }
-      const content = await requestCompletion(prompt);
       if (!content) {
         setChatError(t('harness_empty_reply'));
         return;
@@ -246,7 +277,11 @@ export function LocalHarnessChat({
       <View className="flex-row items-center justify-between px-1">
         <View className="flex-1">
           <Text className="font-display text-titleLarge uppercase text-pInk">{t('concierge_local_title')}</Text>
-          <Text className="text-bodySmall text-pBody">{`${t('concierge_local_model')} · ${statusLabel}`}</Text>
+          <Text className="text-bodySmall text-pBody">
+            {activeProvider
+              ? `${activeProvider.model} · ${t('provider_active')}`
+              : `${t('concierge_local_model')} · ${statusLabel}`}
+          </Text>
         </View>
         <TouchableOpacity
           className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-2.5"
@@ -321,7 +356,7 @@ export function LocalHarnessChat({
       {startError ? <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text> : null}
       {chatError ? <Text className="mt-2 text-bodySmall text-pDanger">{chatError}</Text> : null}
 
-      {status !== 'running' ? (
+      {!activeProvider && status !== 'running' ? (
         <View className="mb-2">
           <TouchableOpacity
             className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"

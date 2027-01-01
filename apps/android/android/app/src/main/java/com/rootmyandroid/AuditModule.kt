@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.app.ActivityManager
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.BatteryManager
@@ -341,6 +343,35 @@ class AuditModule(reactContext: ReactApplicationContext) :
     val bytes = ByteArray(n)
     SecureRandom().nextBytes(bytes)
     return Base64.encodeToString(bytes, Base64.NO_WRAP)
+  }
+
+  /** Battery-optimization exemption (the doze degradation fix, owner
+   *  order 2027-01-01): Pushy's documented keepalive — the app-process
+   *  socket dies every ~28 s under screen-off Doze without it. Returns
+   *  whether this package is currently exempt. */
+  @ReactMethod
+  fun isIgnoringBatteryOptimizations(promise: Promise) {
+    try {
+      val pm = reactApplicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+      promise.resolve(pm.isIgnoringBatteryOptimizations(reactApplicationContext.packageName))
+    } catch (e: Exception) {
+      promise.resolve(false)
+    }
+  }
+
+  /** Opens the system REQUEST_IGNORE_BATTERY_OPTIMIZATIONS dialog for our
+   *  package (the user's tap decides; the app re-checks on resume). */
+  @ReactMethod
+  fun requestIgnoreBatteryOptimizations(promise: Promise) {
+    try {
+      val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+      intent.data = Uri.parse("package:" + reactApplicationContext.packageName)
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      reactApplicationContext.startActivity(intent)
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.resolve(false)
+    }
   }
 
   companion object {

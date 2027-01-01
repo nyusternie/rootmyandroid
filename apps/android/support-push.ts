@@ -84,17 +84,80 @@ export function registerSupportPushDevice(opts: { conversationId: string; token:
   });
 }
 
+// ---- Account-scoped push registry (pending-order close, 2027-01-01) ------
+// POST /account/push-device — the api's account-scoped registry the
+// 60-minute pending-order nudge resolves tokens through (the pending
+// accounts have no conversation carrying account_number). Body:
+// { account_number, device_token, platform } → { ok: true, registered: true };
+// 400 invalid_account_number | invalid_push_token | invalid_platform,
+// 404 account_not_found. Idempotent upsert; one device, one account.
+export function registerAccountPushDevice(opts: { accountNumber: string; deviceToken: string }) {
+  return request('/account/push-device', {
+    method: 'POST',
+    body: {
+      account_number: opts.accountNumber,
+      device_token: opts.deviceToken,
+      platform: SUPPORT_PUSH_PLATFORM,
+    },
+  });
+}
+
+/** The account push registration record (account number + Pushy token of
+ *  record): a token change or an account switch re-POSTs. */
+export interface AccountPushReg {
+  accountNumber: string;
+  token: string;
+}
+
+export function parseAccountPushReg(raw: string | null | undefined): AccountPushReg | null {
+  try {
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      typeof parsed.accountNumber === 'string' &&
+      typeof parsed.token === 'string' &&
+      parsed.accountNumber.length > 0 &&
+      parsed.token.length > 0
+    ) {
+      return { accountNumber: parsed.accountNumber, token: parsed.token };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function serializeAccountPushReg(reg: AccountPushReg): string {
+  return JSON.stringify({ accountNumber: reg.accountNumber, token: reg.token });
+}
+
+/** True when this (account, token) pair has not registered yet. */
+export function accountPushRegPending(
+  reg: AccountPushReg | null,
+  accountNumber: string,
+  pushyToken: string,
+): boolean {
+  if (!reg) return true;
+  return reg.accountNumber !== accountNumber || reg.token !== pushyToken;
+}
+
 // ---- Payload parsing (the Pushy RN listener contract) --------------------
 
-/** The api's one push type (support-push.js buildReplyPushPayload). */
+/** The api's push types (support-push.js buildReplyPushPayload +
+ *  buildPendingOrderPushPayload). */
 export const SUPPORT_PUSH_TYPE = 'support_reply';
+export const PENDING_ORDER_PUSH_TYPE = 'pending_order';
 
 export interface SupportPushPayload {
   type: string | null;
   conversationId: string | null;
+  planId: string | null;
   title: string;
   message: string;
   isSupportReply: boolean;
+  isPendingOrder: boolean;
 }
 
 /** The raw object form of a Pushy listener payload (string → parsed), so
@@ -119,10 +182,19 @@ export function parseSupportPush(data: unknown): SupportPushPayload | null {
   if (!obj) return null;
   const type = typeof obj.type === 'string' ? obj.type : null;
   const conversationId = typeof obj.conversation_id === 'string' ? obj.conversation_id : null;
+  const planId = typeof obj.plan_id === 'string' ? obj.plan_id : null;
   const title = typeof obj.title === 'string' ? obj.title : '';
   const message = typeof obj.message === 'string' ? obj.message : '';
   if (!type && !title && !message) return null;
-  return { type, conversationId, title, message, isSupportReply: type === SUPPORT_PUSH_TYPE };
+  return {
+    type,
+    conversationId,
+    planId,
+    title,
+    message,
+    isSupportReply: type === SUPPORT_PUSH_TYPE,
+    isPendingOrder: type === PENDING_ORDER_PUSH_TYPE,
+  };
 }
 
 // ---- Registered-device bookkeeping (the regs pref) -----------------------

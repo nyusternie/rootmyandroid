@@ -11,7 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   AuditModule,
   BackRow,
@@ -20,7 +20,16 @@ import {
   Panel,
   Row,
   ScreenTitle,
+  useM3,
 } from '../shared';
+import {
+  PROVIDER_PREF,
+  normalizeProviderConfig,
+  parseProviderConfig,
+  providerConfigError,
+  serializeProviderConfig,
+  type ProviderConfig,
+} from '../provider';
 import {
   canonicalModel,
   elapsedSeconds,
@@ -36,7 +45,18 @@ import {
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 
-export default function HarnessScreen({ onBack }: { onBack: () => void }) {
+export default function HarnessScreen({
+  onBack,
+  rootzPro,
+  onOpenPricing,
+}: {
+  onBack: () => void;
+  /** Rootz PRO active on this account — gates the Bring Your Own AI
+   *  Provider panel (owner order 2027-01-01: a Rootz PRO feature). */
+  rootzPro: boolean;
+  onOpenPricing: () => void;
+}) {
+  const m3 = useM3();
   const alive = useRef(true);
   const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
   const [status, setStatus] = useState<'checking' | 'running' | 'stopped'>('checking');
@@ -45,6 +65,14 @@ export default function HarnessScreen({ onBack }: { onBack: () => void }) {
   const [startStartedAt, setStartStartedAt] = useState<number | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // Bring Your Own AI Provider (Rootz PRO, owner order 2027-01-01): the
+  // saved OpenAI-compatible endpoint (null = none) + the edit fields.
+  const [provider, setProvider] = useState<ProviderConfig | null>(null);
+  const [provUrl, setProvUrl] = useState('');
+  const [provKey, setProvKey] = useState('');
+  const [provModel, setProvModel] = useState('');
+  const [provError, setProvError] = useState<string | null>(null);
+  const [provSaved, setProvSaved] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -66,7 +94,51 @@ export default function HarnessScreen({ onBack }: { onBack: () => void }) {
         if (info) setDevice(info);
       })
       .catch(() => {});
+    Promise.resolve(AuditModule?.getPref?.(PROVIDER_PREF))
+      .then((raw) => {
+        if (!alive.current) return;
+        const cfg = parseProviderConfig(String(raw ?? ''));
+        setProvider(cfg);
+        if (cfg) {
+          setProvUrl(cfg.baseUrl);
+          setProvKey(cfg.apiKey);
+          setProvModel(cfg.model);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const saveProvider = async () => {
+    setProvSaved(false);
+    const cfg = normalizeProviderConfig({ baseUrl: provUrl, apiKey: provKey, model: provModel });
+    const err = providerConfigError(cfg);
+    if (err) {
+      setProvError(t(err === 'url' ? 'provider_err_url' : err === 'key' ? 'provider_err_key' : 'provider_err_model'));
+      return;
+    }
+    setProvError(null);
+    try {
+      await AuditModule?.setPref?.(PROVIDER_PREF, serializeProviderConfig(cfg));
+      setProvider(cfg);
+      setProvSaved(true);
+    } catch {
+      setProvError(t('provider_err_save'));
+    }
+  };
+
+  const removeProvider = async () => {
+    try {
+      await AuditModule?.setPref?.(PROVIDER_PREF, '');
+    } catch {
+      // storage unavailable — the in-memory state still clears
+    }
+    setProvider(null);
+    setProvUrl('');
+    setProvKey('');
+    setProvModel('');
+    setProvError(null);
+    setProvSaved(false);
+  };
 
   const probe = useCallback(async () => {
     setStatus('checking');
@@ -180,6 +252,84 @@ export default function HarnessScreen({ onBack }: { onBack: () => void }) {
           <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text>
         ) : null}
         <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
+      </Panel>
+
+      {/* Bring Your Own AI Provider (Rootz PRO, owner order 2027-01-01):
+          a user-supplied OpenAI-compatible endpoint for the harness chat
+          (the local lane switches to it when a config is saved). */}
+      <Panel title={t('provider_title')}>
+        <Text className="mb-2 text-bodySmall text-pBody">{t('provider_intro')}</Text>
+        {!rootzPro ? (
+          <>
+            <Text className="mb-2 text-bodySmall text-pDim">{t('provider_pro_required')}</Text>
+            <TouchableOpacity
+              className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
+              onPress={onOpenPricing}
+              accessibilityLabel={t('provider_upgrade')}
+            >
+              <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                {t('provider_upgrade')}
+              </Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <Text className="mb-1 text-labelLarge font-medium text-consoleInk">{t('provider_row_url')}</Text>
+            <TextInput
+              className="mb-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodySmall text-consoleInk"
+              placeholder={t('provider_ph_url')}
+              placeholderTextColor={m3.onSurfaceVariant}
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={provUrl}
+              onChangeText={setProvUrl}
+              accessibilityLabel={t('provider_row_url')}
+            />
+            <Text className="mb-1 text-labelLarge font-medium text-consoleInk">{t('provider_row_key')}</Text>
+            <TextInput
+              className="mb-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodySmall text-consoleInk"
+              placeholder={t('provider_ph_key')}
+              placeholderTextColor={m3.onSurfaceVariant}
+              autoCapitalize="none"
+              autoCorrect={false}
+              secureTextEntry
+              value={provKey}
+              onChangeText={setProvKey}
+              accessibilityLabel={t('provider_row_key')}
+            />
+            <Text className="mb-1 text-labelLarge font-medium text-consoleInk">{t('provider_row_model')}</Text>
+            <TextInput
+              className="mb-2 rounded-m3xs border border-consoleLine bg-consoleInset px-3.5 py-2.5 font-mono text-bodySmall text-consoleInk"
+              placeholder={t('provider_ph_model')}
+              placeholderTextColor={m3.onSurfaceVariant}
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={provModel}
+              onChangeText={setProvModel}
+              accessibilityLabel={t('provider_row_model')}
+            />
+            {provError ? (
+              <Text className="mb-2 text-bodySmall text-pDanger">{provError}</Text>
+            ) : null}
+            {provSaved ? (
+              <Text className="mb-2 text-bodySmall text-pBody">{t('provider_saved')}</Text>
+            ) : null}
+            <View className="mt-1 flex-row flex-wrap gap-2">
+              <TouchableOpacity
+                className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan px-4 py-2"
+                onPress={() => void saveProvider()}
+                accessibilityLabel={t('provider_save')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                  {t('provider_save')}
+                </Text>
+              </TouchableOpacity>
+              {provider ? (
+                <GhostButton label={t('provider_remove')} onPress={() => void removeProvider()} />
+              ) : null}
+            </View>
+          </>
+        )}
       </Panel>
       {/* The floating dock overlays the ScrollView's bottom edge (~170 px);
           the spacer lets the content scroll clear of it. */}

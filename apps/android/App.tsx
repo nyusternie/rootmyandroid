@@ -156,7 +156,7 @@ import { initI18n, t } from './i18n';
 // the App owns the mounted-app halves — the launch resume (socket
 // service + cold-start tap routing for already-registered devices) and
 // the tap→tab navigation. All no-ops under jest/non-Android (stub).
-import { resumePushyAtLaunch, setSupportPushNavHandler } from './pushy';
+import { resumePushyAtLaunch, setPendingOrderNavHandler, setSupportPushNavHandler } from './pushy';
 try {
   initI18n(I18nManager.getConstants().localeIdentifier);
 } catch {
@@ -358,6 +358,9 @@ function App() {
   // while the header chip carried the real GURU balance). null = not
   // fetched/no account; [] = fetched, no active plan.
   const [planDays, setPlanDays] = useState<{ label: string; value: string }[] | null>(null);
+  // Rootz PRO active off the SAME account-state fetch — gates the Bring
+  // Your Own AI Provider panel (owner order 2027-01-01: Rootz PRO feature).
+  const [rootzPro, setRootzPro] = useState(false);
   // The account's referral code off the SAME account-state fetch — wired
   // into the ShareSheet share text (owner order 2026-12-20). null = no
   // account / no code / fetch failed — the share message falls back to
@@ -467,9 +470,14 @@ function App() {
       setTab('concierge');
       sink.record('support_push_open');
     });
+    setPendingOrderNavHandler(() => {
+      setPricingOpen(true);
+      sink.record('pending_order_push_open');
+    });
     void resumePushyAtLaunch();
     return () => {
       setSupportPushNavHandler(null);
+      setPendingOrderNavHandler(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -533,6 +541,7 @@ function App() {
       setGuruBalance(null);
       setPlanDays(null);
       setReferralCode(null);
+      setRootzPro(false);
       return;
     }
     const token = ++accountFetchToken.current;
@@ -544,6 +553,7 @@ function App() {
           setGuruBalance(formatGuruBalance(state.guruBalanceMicro));
           setPlanDays(formatPlanDays(state));
           setReferralCode(state.referralCode);
+          setRootzPro(state.rootzProDays > 0);
         }
       })
       .catch(() => {});
@@ -963,6 +973,7 @@ function App() {
               onBeacon={recordBeacon}
               openPricing={openPricing}
               funnelEnabled={funnelEnabled}
+              rootzPro={rootzPro}
             />
           ) : (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
@@ -1028,7 +1039,11 @@ function App() {
             <TrackersScreen onBack={() => setDeviceScreen('hub')} />
           )}
           {tab === 'apps' && deviceScreen === 'harness' && (
-            <HarnessScreen onBack={() => setDeviceScreen('hub')} />
+            <HarnessScreen
+              onBack={() => setDeviceScreen('hub')}
+              rootzPro={rootzPro}
+              onOpenPricing={openPricing}
+            />
           )}
           {tab === 'apps' && deviceScreen === 'cleanup' && (
             <CleanupScreen onBack={() => setDeviceScreen('hub')} />
