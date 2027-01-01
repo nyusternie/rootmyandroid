@@ -252,6 +252,24 @@ describe('startPaypalCheckout — the fresh-checkout wire (the expiry rule)', ()
 });
 
 describe('parseCryptoCheckout / startCryptoCheckout (POST /v1/billing/crypto/checkout)', () => {
+  const origFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+  function mockFetch(answer: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      calls.push({ url, body });
+      const a = answer(url, init);
+      return new Response(JSON.stringify(a.body), {
+        status: a.status,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+    return calls;
+  }
   const body = {
     ok: true,
     rail: 'nowpayments',
