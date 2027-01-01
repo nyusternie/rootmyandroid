@@ -102,7 +102,7 @@ export async function openSession(link: MasterKeyLink): Promise<MasterKeySession
   if (echo !== OP_SESSION) throw new Error('device did not echo the session command');
   const { protoVer, lz4 } = parseSessionValue(value);
   const s: MasterKeySession = { protoVer, lz4, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 };
-  await new Promise((r) => setTimeout(r, 250)); // settle delay after setup
+  await new Promise<void>((r) => setTimeout(() => r(), 250)); // settle delay after setup
   if (protoVer >= 2) {
     s.chunk = 1024 * 1024; // negotiate the modern chunk size
     const r2 = await link.command(

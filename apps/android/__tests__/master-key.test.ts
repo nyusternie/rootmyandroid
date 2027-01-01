@@ -1,6 +1,7 @@
 import {
   CMD_SIZE,
   OP_CLOSE,
+  OP_PIT,
   OP_SESSION,
   OP_XFER,
   STATUS_FAIL,
