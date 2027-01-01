@@ -38,6 +38,9 @@ const account: typeof en = {
   timeLinkPricing: '가격',
   timeNoteB: ' 페이지에서 현재 구성을 확인하세요. 바로 아래에서 결제하세요 — 카드 결제는 PayPal을 통해 처리됩니다.',
   planLabel: '요금제 선택',
+  pendingH2: '대기 중인 주문',
+  pendingText: '{plan} 주문이 아직 기다리고 있습니다 — 여기에서 완료하세요.',
+  pendingBtn: 'PayPal로 결제',
   plans: [
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30일' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365일' },

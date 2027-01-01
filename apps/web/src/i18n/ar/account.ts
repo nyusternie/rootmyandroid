@@ -45,6 +45,9 @@ const account: typeof en = {
   timeLinkPricing: 'الأسعار',
   timeNoteB: ' للتشكيلة الحالية. الدفع أدناه — تُدار مدفوعات البطاقة عبر PayPal.',
   planLabel: 'اختر خطة',
+  pendingH2: 'طلب بانتظار الدفع',
+  pendingText: 'طلبك {plan} لا يزال بانتظارك — أكمله من هنا.',
+  pendingBtn: 'الدفع عبر PayPal',
   plans: [
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 يومًا' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 يومًا' },

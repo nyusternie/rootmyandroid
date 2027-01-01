@@ -1,7 +1,7 @@
 // src/scripts/account.ts — /account page logic (framework-free).
 // Calls the Root My Android API (rootmyandroid.com/v1). Bundled by Astro and
 // loaded as a module; the rest of the site ships zero JavaScript.
-import { bindReferral, capturePaypalOrder, createAccount, createPlanCryptoCheckout, formatPlanDays, getAccount, getGuruStatement } from '../lib/api.js'
+import { bindReferral, capturePaypalOrder, createAccount, createPaypalCheckout, createPlanCryptoCheckout, formatPlanDays, getAccount, getGuruStatement } from '../lib/api.js'
 import { formatMicroUsd } from '../lib/micro-usd'
 import { parseGuruStatement, ledgerClassOf, formatGuruDelta, statementWhen } from '../lib/guru-statement'
 import { showModal } from './modal'
@@ -218,6 +218,77 @@ createBtn.addEventListener('click', async () => {
   }
 })
 
+// ---- THE PENDING-ORDER CTA (owner ruling 2027-01-01 §4; api handoff
+// 2027-01-01 §4): GET /v1/accounts/{number} carries the additive
+// pending_order { plan_id, created_at } (the latest status='created'
+// PayPal order) or null. When present the CTA panel shows with a PayPal
+// button that ALWAYS re-runs checkout (a FRESH order → a fresh
+// approve_url — the expiry rule: an old approval URL is never stored or
+// re-opened). The plan name comes from the plan cards' data-plan-name
+// (the dictionary's plans list); the copy template rides the panel's
+// data-pending-template (localized via the dict, English fallback here).
+const pendingCta = document.getElementById('pending-cta') as HTMLDivElement | null
+const pendingCtaText = document.getElementById('pending-cta-text') as HTMLParagraphElement | null
+const pendingCtaBtn = document.getElementById('pending-cta-btn') as HTMLButtonElement | null
+const pendingCtaMsg = document.getElementById('pending-cta-msg') as HTMLParagraphElement | null
+let pendingPlanId = ''
+
+function pendingMsg(key: string, fallback: string): string {
+  const ds = (pendingCta?.dataset ?? {}) as Record<string, string | undefined>
+  return ds[key] ?? fallback
+}
+
+function planNameOf(planId: string): string {
+  const name = document.querySelector(`[data-plan-name="${planId}"]`)?.textContent?.trim() ?? ''
+  return name || planId
+}
+
+function showPendingCta(data: Record<string, unknown>): void {
+  if (!pendingCta || !pendingCtaText || !pendingCtaBtn || !pendingCtaMsg) return
+  const pending = (data?.pending_order ?? null) as { plan_id?: unknown; created_at?: unknown } | null
+  if (!pending || typeof pending.plan_id !== 'string' || !pending.plan_id) {
+    pendingCta.hidden = true
+    pendingPlanId = ''
+    return
+  }
+  pendingPlanId = pending.plan_id
+  const template = pendingMsg('pending-template', 'Your {plan} order is still waiting — finish it here.')
+  pendingCtaText.textContent = template.replace('{plan}', planNameOf(pendingPlanId))
+  pendingCtaMsg.hidden = true
+  pendingCtaBtn.disabled = false
+  pendingCta.hidden = false
+}
+
+if (pendingCtaBtn && pendingCtaMsg) {
+  pendingCtaBtn.addEventListener('click', () => {
+    const acct = accountNumber().replace(/\D/g, '')
+    const planId = pendingPlanId
+    if (!/^\d{16}$/.test(acct) || !planId) return
+    pendingCtaBtn.disabled = true
+    pendingCtaMsg.hidden = true
+    void (async () => {
+      try {
+        const res = await createPaypalCheckout({ accountNumber: acct, plan: planId })
+        if (!res.ok || !res.data?.order_id || !res.data?.approve_url) {
+          pendingCtaBtn.disabled = false
+          pendingCtaMsg.textContent =
+            res.data?.error === 'paypal_not_configured'
+              ? pendingMsg('pay-unavailable', 'Card checkout is unavailable on this account right now.')
+              : pendingMsg('checkout-start', 'Could not start checkout. Please try again in a moment.')
+          pendingCtaMsg.hidden = false
+          return
+        }
+        window.rmaEvent?.('paypal_order_created', { plan: planId, order: String(res.data.order_id) })
+        location.href = String(res.data.approve_url)
+      } catch {
+        pendingCtaBtn.disabled = false
+        pendingCtaMsg.textContent = msg('msgNetwork', 'Network error. Is the API reachable?')
+        pendingCtaMsg.hidden = false
+      }
+    })()
+  })
+}
+
 $('lookup-form').addEventListener('submit', async (e) => {
   e.preventDefault()
   setBusy(true)
@@ -233,6 +304,7 @@ $('lookup-form').addEventListener('submit', async (e) => {
       creditDays.textContent = formatPlanDays(res.data)
       balance.hidden = false
       syncInvite(res.data)
+      showPendingCta(res.data)
       if (pendingInvite !== null) await bindPendingInvite()
       void loadActivity(accountNumber())
     } else if (res.status === 404) {
@@ -410,6 +482,7 @@ if (q.get('paid')) {
             if (acctRes.ok) {
               creditDays.textContent = formatPlanDays(acctRes.data)
               syncInvite(acctRes.data)
+              showPendingCta(acctRes.data)
               balance.hidden = false
             }
           }

@@ -50,6 +50,7 @@
 // Every failure shape renders identically; the A0 recovery input is the
 // fallback path.
 import {
+  createPaypalCheckout,
   createSupportConversation,
   exchangeSupportResumeToken,
   getSupportMessages,
@@ -101,9 +102,19 @@ interface SupportMessage {
   // visitor's next message; kind 'guru' (the api's INTENT:gurus
   // hand-off — the 2026-12-26 conversion-leak fix: 9 Hazel hand-off
   // turns, ZERO switches, because the client type never carried the
-  // kind) hands the thread to the named Resident Guru. Absent on
+  // kind) hands the thread to the named Resident Guru; kind 'checkout'
+  // (the pending-order close, owner ruling 2027-01-01) is the in-chat
+  // PayPal finish-order button — the click ALWAYS re-runs checkout (a
+  // fresh order → a fresh approve_url — never an old URL) and the plan
+  // id rides the choice (api choices.js). Absent on
   // legacy/failed/suppressed rows.
-  choices?: { label: string; kind: 'nav' | 'reply' | 'guru'; route?: string; guru?: 'sage' | 'elder' }[]
+  choices?: {
+    label: string
+    kind: 'nav' | 'reply' | 'guru' | 'checkout'
+    route?: string
+    guru?: 'sage' | 'elder'
+    plan?: string
+  }[]
 }
 
 // Pending Guru turns ride the poll payload, not message rows (§4.1-D).
@@ -934,6 +945,46 @@ function renderChoices(row: HTMLDivElement, msg: SupportMessage) {
     btn.addEventListener('click', () => {
       if (choice.kind === 'nav') {
         if (choice.route) window.location.assign(choice.route)
+        return
+      }
+      // Checkout kind — the pending-order close (owner ruling 2027-01-01:
+      // "can we put their last payment option DIRECTLY IN THE CHAT? ...
+      // just present them with the PAYPAL button for their pending order").
+      // The click ALWAYS calls POST /v1/billing/paypal/checkout for a FRESH
+      // order → a fresh approve_url (the expiry rule: an old approval URL
+      // is never stored or re-opened). The plan id rides the choice (the
+      // api's buildChoices materializes it from the live catalog).
+      if (choice.kind === 'checkout') {
+        if (typeof choice.plan !== 'string' || !choice.plan) return
+        const accountNumber = storedAccountNumber()
+        if (!accountNumber) {
+          // No stored account (the ACCOUNT-ENTRY ruling: the number is the
+          // credential the /account page owns) — the account page is where
+          // it is looked up; the pending CTA lives there too.
+          window.location.assign('/account')
+          return
+        }
+        for (const b of Array.from(choicesRow.children) as HTMLButtonElement[]) b.disabled = true
+        void (async () => {
+          try {
+            const res = await createPaypalCheckout({ accountNumber, plan: choice.plan })
+            if (!res.ok || !res.data?.order_id || !res.data?.approve_url) {
+              for (const b of Array.from(choicesRow.children) as HTMLButtonElement[]) b.disabled = false
+              sendError.textContent =
+                res.data?.error === 'paypal_not_configured'
+                  ? 'Card checkout is unavailable on this account right now.'
+                  : 'Could not start checkout. Please try again in a moment.'
+              sendError.hidden = false
+              return
+            }
+            window.rmaEvent?.('paypal_order_created', { plan: choice.plan, order: String(res.data.order_id) })
+            window.location.assign(String(res.data.approve_url))
+          } catch {
+            for (const b of Array.from(choicesRow.children) as HTMLButtonElement[]) b.disabled = false
+            sendError.textContent = 'Network error. Is the API reachable?'
+            sendError.hidden = false
+          }
+        })()
         return
       }
       // Guru kind — the hand-off COMPLETES here. One shot like 'reply'

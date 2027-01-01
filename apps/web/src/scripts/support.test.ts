@@ -1362,6 +1362,60 @@ describe('clickable choices (owner order 2026-12-23) — code-owned buttons unde
     }, { timeout: 20000 })
     expect(document.querySelectorAll('.support-msg .support-choice-btn').length).toBe(0)
   })
+
+  it('checkout buttons run a FRESH PayPal checkout for the choice plan and navigate to the approve URL (the pending-order close, 2027-01-01)', async () => {
+    const events: Array<[string] | [string, string]> = []
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === `${BASE}/billing/paypal/checkout` && init?.method === 'POST') {
+        return jsonResponse(200, {
+          ok: true,
+          order_id: 'ORD-9',
+          approve_url: 'https://www.paypal.com/checkoutnow?token=ORD-9',
+        })
+      }
+      return pollResponse([
+        {
+          id: 2,
+          sender: 'system',
+          body: 'Your Rootz LITE order is still waiting — finish it here.',
+          ts: 2,
+          choices: [{ label: 'Pay with PayPal — Rootz LITE · $2.00', kind: 'checkout', plan: 'rootz_lite' }],
+        },
+      ])
+    })
+    await mount(fetchMock, '/', () => {
+      localStorage.setItem('rma-support', JSON.stringify({ id: CONV_ID, token: CONV_TOKEN }))
+      localStorage.setItem('rma.guardian.account', ACCOUNT)
+      ;(win as unknown as { rmaEvent: (name: string, detail?: string) => void }).rmaEvent = (
+        name: string,
+        detail?: string,
+      ) => {
+        events.push(detail === undefined ? [name] : [name, detail])
+      }
+    })
+    openPanel()
+
+    await vi.waitFor(() => {
+      const btns = [...document.querySelectorAll('.support-msg .support-choice-btn')] as HTMLButtonElement[]
+      expect(btns.length).toBe(1)
+      expect(btns[0].textContent).toBe('Pay with PayPal — Rootz LITE · $2.00')
+    }, { timeout: 20000 })
+    click('.support-msg .support-choice-btn')
+    await vi.waitFor(() => {
+      const call = callsOf(fetchMock).find(
+        ([u, i]) => String(u) === `${BASE}/billing/paypal/checkout` && i?.method === 'POST',
+      )
+      expect(call).toBeDefined()
+      expect(bodyOf(call?.[1])).toEqual({ account_number: ACCOUNT, plan: 'rootz_lite' })
+    }, { timeout: 20000 })
+    await vi.waitFor(() => {
+      expect(window.location.href).toContain('paypal.com/checkoutnow')
+    }, { timeout: 20000 })
+    expect(events).toContainEqual(['paypal_order_created', 'rootz_lite'])
+    // One shot: the row disabled while the checkout runs.
+    expect((q('.support-msg .support-choice-btn') as HTMLButtonElement).disabled).toBe(true)
+  })
 })
 
 // ---- THE DEAD-AIR FIX (admin handoffs 2026-12-26: the web half —

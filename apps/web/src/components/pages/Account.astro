@@ -118,6 +118,26 @@ const checkoutMsgs =
       </div>
     </div>
 
+    {/* THE PENDING-ORDER CTA (owner ruling 2027-01-01 §4; api handoff
+        2027-01-01 §4): GET /v1/accounts/{number} carries the additive
+        pending_order { plan_id, created_at } (the latest status='created'
+        PayPal order). When present, this panel shows — the button ALWAYS
+        re-runs checkout (a fresh order → a fresh approve_url; the expiry
+        rule: an old approval URL is never stored or re-opened). Hidden
+        until the account lookup returns a pending order. */}
+    <div
+      class="panel"
+      id="pending-cta"
+      hidden
+      data-pending-template={d.account.pendingText}
+      {...checkoutMsgs}
+    >
+      <h2>{d.account.pendingH2}</h2>
+      <p id="pending-cta-text" class="text-body text-[1.05rem]"></p>
+      <button type="button" class="btn btn-primary" id="pending-cta-btn">{d.account.pendingBtn}</button>
+      <p id="pending-cta-msg" class="small mt-2" hidden></p>
+    </div>
+
     <div class="panel">
       <h2>{d.account.devicesH2}</h2>
       <p class="small muted">
@@ -180,7 +200,7 @@ const checkoutMsgs =
                   class="h-12 w-12 rounded-full"
                 />
               )}
-              <span class="text-[1.05rem] font-bold">{p.name}</span>
+              <span class="text-[1.05rem] font-bold" data-plan-name={p.id}>{p.name}</span>
               <span class="mt-auto">
                 <span class="text-[1.5rem] font-bold">{p.sub.split('·')[0].trim()}</span>
                 <span class="muted text-[0.9rem]"> / {p.sub.split('·')[1]?.trim() ?? ''}</span>
