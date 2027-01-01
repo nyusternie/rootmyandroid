@@ -151,6 +151,10 @@ describe('author mapping (§4.1-F1) + choice gating', () => {
   it('rowHasChoices: shape-gated (sage|elder|hazel|system), failed turns never carry', () => {
     const choices: ConciergeChoice[] = [{ label: 'Go', kind: 'nav', route: '/scan' }];
     expect(rowHasChoices(msg({ sender: 'system', choices }))).toBe(true);
+    // The pending-order close (2027-01-01): a system row with a checkout
+    // choice (the plan id rides the choice) renders its button.
+    const checkout: ConciergeChoice[] = [{ label: 'Pay with PayPal — Rootz LITE · $2.00', kind: 'checkout', plan: 'rootz_lite' }];
+    expect(rowHasChoices(msg({ sender: 'system', choices: checkout }))).toBe(true);
     expect(rowHasChoices(msg({ sender: 'admin', author: 'sage', choices }))).toBe(true);
     expect(rowHasChoices(msg({ sender: 'visitor', choices }))).toBe(false); // visitor never has choices
     expect(

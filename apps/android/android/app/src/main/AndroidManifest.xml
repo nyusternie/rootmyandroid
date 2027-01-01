@@ -32,6 +32,11 @@
     <!-- VPN tier boot persistence (owner approval 2026-11-29): restart the
          blocked-traffic VPN after reboot when a blocklist is armed. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The secure-sync client approval notification (RootzdNoticeReceiver
+         2027-01-01): rootzd broadcasts here and the app posts the TAPPABLE
+         notification (content intent -> Sync Clients). Android 13+ asks at
+         runtime (the Terminal screen requests it). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Two-device rooting: this phone becomes a USB HOST driving a second
          phone (ADB in OS mode, fastboot in bootloader mode). Host mode is
@@ -93,6 +98,18 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- The tappable sync-client approval notification (2027-01-01):
+             rootzd (root) broadcasts the pending-client queue here; the
+             receiver posts the notification with a content intent ->
+             MainActivity -> Sync Clients. exported=false: only root/our
+             app can deliver it (root broadcasts pass the component check). -->
+        <receiver
+            android:name=".RootzdNoticeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.rootmyandroid.action.ROOTZD_CLIENT_PENDING" />
             </intent-filter>
         </receiver>
     </application>

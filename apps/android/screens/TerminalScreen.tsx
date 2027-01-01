@@ -27,6 +27,7 @@ import {
   Panel,
   Row,
   ScreenTitle,
+  ensureNotificationPermission,
   useM3,
 } from '../shared';
 import { consoleInk } from '../cyber-theme';
@@ -239,6 +240,14 @@ export default function TerminalScreen({
       void loadDevices();
     }
   }, [accountNumber, loadDevices]);
+
+  // The paired device's approval notification (RootzdNoticeReceiver) needs
+  // POST_NOTIFICATIONS on Android 13+ — ask once when this screen opens
+  // (the device holder approves new clients from the notification → Sync
+  // Clients). Best-effort: a denial never blocks the Terminal.
+  useEffect(() => {
+    void ensureNotificationPermission();
+  }, []);
 
   const dialStageStatus = useCallback(
     (stage: DialStage, detail?: string) => {

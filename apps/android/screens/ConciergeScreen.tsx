@@ -45,6 +45,7 @@ import {
   AppState,
   FlatList,
   Image,
+  Linking,
   Modal,
   ScrollView,
   Share,
@@ -96,7 +97,8 @@ import {
   POLL_OPEN_MS,
 } from '../concierge';
 import { t } from '../i18n';
-import { AuditModule, useM3 } from '../shared';
+import { AuditModule, PREF_PENDING_ORDER, planCatalog, useM3 } from '../shared';
+import { apiPlanIdOf, serializePendingOrder, startPaypalCheckout } from '../funnel';
 import { SendIcon } from '../icons';
 import { LocalHarnessChat } from './LocalHarnessChat';
 import { GURU_AVATARS, PersonaPicker, type Persona } from './PersonaPicker';
@@ -244,7 +246,7 @@ function ChoiceRow({
             key={key}
             className={`rounded-m3xs border bg-consoleInset px-3 py-1.5 ${spent ? 'border-consoleLine' : 'border-cyberCyan'}`}
             style={{ opacity: spent ? 0.5 : 1 }}
-            disabled={spent || (choice.kind !== 'nav' && choice.kind !== 'guru' && choice.kind !== 'reply')}
+            disabled={spent || (choice.kind !== 'nav' && choice.kind !== 'guru' && choice.kind !== 'reply' && choice.kind !== 'checkout')}
             onPress={() => onChoice(msg, choice)}
             accessibilityLabel={choice.label}
           >
@@ -1028,6 +1030,46 @@ export function ConciergeScreen({
       // One-shot rows (web disables the row after the first tap).
       spentChoicesRef.current = new Set(spentChoicesRef.current).add(`${msg.id}:${choice.label}`);
       setPollTick(x => x + 1);
+      // Checkout kind — the pending-order close (owner ruling 2027-01-01):
+      // the in-chat PayPal finish-order button. The click ALWAYS re-runs
+      // checkout for a FRESH order (the expiry rule — no stored approve
+      // URL). Non-Play installs (funnelEnabled) run the in-app checkout;
+      // Play builds keep the website guidance sheet (the v1 web-only
+      // payments law — the Pricing screen is non-Play only).
+      if (choice.kind === 'checkout') {
+        if (typeof choice.plan !== 'string' || !choice.plan) return;
+        if (!funnelEnabled) {
+          setWebSheet('/pricing');
+          return;
+        }
+        const plan = choice.plan;
+        const label = planCatalog().find(p => apiPlanIdOf(p.id) === plan)?.label ?? choice.label;
+        void (async () => {
+          const outcome = await startPaypalCheckout(accountNumber, plan, label);
+          if (!outcome.ok) {
+            setSendError(
+              outcome.kind === 'unavailable'
+                ? t('pricing_err_unavailable')
+                : outcome.kind === 'account'
+                  ? t('pricing_err_account')
+                  : outcome.kind === 'network'
+                    ? t('pricing_err_network')
+                    : t('pricing_err_start'),
+            );
+            return;
+          }
+          try {
+            await AuditModule?.setPref?.(
+              PREF_PENDING_ORDER,
+              serializePendingOrder(outcome.checkout.pending),
+            );
+          } catch {}
+          try {
+            await Linking.openURL(outcome.checkout.approveUrl);
+          } catch {}
+        })();
+        return;
+      }
       if (choice.kind === 'guru') {
         if (choice.guru !== 'sage' && choice.guru !== 'elder') return;
         onBeacon('support_guru_choice', choice.guru);
@@ -1044,7 +1086,7 @@ export function ConciergeScreen({
         void sendFree(choice.label);
       }
     },
-    [agentPicked, askAgent, funnelEnabled, onBeacon, openPricing, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
+    [accountNumber, agentPicked, askAgent, funnelEnabled, onBeacon, openPricing, openTab, selectAgent, sendAgentUnpicked, sendFree, signedIn],
   );
 
   // ---- email nudge + A1 verify (web saveEmail/confirmEmailCode) ------------

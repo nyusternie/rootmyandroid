@@ -198,10 +198,94 @@ fn now_unix() -> u64 {
         .unwrap_or(0)
 }
 
+/// The app's broadcast action for the tappable approval notification
+/// (2027-01-01, owner report: "i heard the notif bells ringing, but i
+/// didn't know what i was supposed to do ... clicking on the NOTIF, but
+/// NOTHING is happening"). The shell `cmd notification post` CANNOT
+/// attach a content intent (getIntentSender denied for uid 2000 —
+/// measured 2027-01-01), and a root post is dropped by the notification
+/// service — so the Root My Android app posts the notification (it can
+/// set a content intent → MainActivity → Sync Clients). rootzd runs as
+/// root and broadcasts to the app's receiver.
+const APP_BROADCAST_ACTION: &str = "com.rootmyandroid.action.ROOTZD_CLIENT_PENDING";
+
+/// True when the Root My Android app is installed (the tappable
+/// notification surface). Cached once — an install mid-ceremony is rare
+/// and the shell fallback still rings.
+fn app_installed() -> bool {
+    static INSTALLED: OnceLock<bool> = OnceLock::new();
+    *INSTALLED.get_or_init(|| {
+        Command::new("/system/bin/pm")
+            .args(["path", "com.rootmyandroid"])
+            .stdin(Stdio::null())
+            .output()
+            .map(|o| o.status.success() && String::from_utf8_lossy(&o.stdout).contains("package:"))
+            .unwrap_or(false)
+    })
+}
+
+/// Broadcast the pending-client queue to the app (the tappable
+/// notification). An empty queue sends the clear broadcast (the receiver
+/// cancels the posted notifications).
+fn notify_app() {
+    let entries: Vec<(String, String, String, u64)> = {
+        let p = pending_clients().lock().unwrap();
+        p.iter()
+            .map(|(id, req)| {
+                let short: String = id.chars().take(8).collect();
+                let left = CLIENT_TTL.saturating_sub(req.created.elapsed()).as_secs();
+                (short, req.client_name.clone(), req.client_type.clone(), left)
+            })
+            .collect()
+    };
+    if entries.is_empty() {
+        let _ = Command::new("/system/bin/am")
+            .args(["broadcast", "-a", APP_BROADCAST_ACTION, "--ez", "clear", "true"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
+        return;
+    }
+    for (short, name, kind, left) in entries {
+        let _ = Command::new("/system/bin/am")
+            .args([
+                "broadcast",
+                "-a",
+                APP_BROADCAST_ACTION,
+                "--es",
+                "id",
+                &short,
+                "--es",
+                "name",
+                &name,
+                "--es",
+                "type",
+                &kind,
+                "--es",
+                "left",
+                &left.to_string(),
+            ])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn();
+    }
+}
+
 /// One self-updating system notice listing the pending client queue (the
 /// approvals.rs card pattern — `cmd notification` has no cancel; the
 /// same-tag re-post replaces, so the countdown stays fresh).
+///
+/// 2027-01-01: when the Root My Android app is installed, the app posts
+/// the TAPPABLE notification (a content intent → MainActivity → Sync
+/// Clients — the shell notice cannot carry one); the shell notice stays
+/// as the fallback (app missing) with a title + plain-language copy.
 fn post_notice() {
+    if app_installed() {
+        notify_app();
+        return;
+    }
     // Idle = a BASIC notice (owner order 2026-12-31): no verbiage when
     // there is no activity — the same-tag re-post still clears the queue
     // text after a decision.
@@ -209,7 +293,10 @@ fn post_notice() {
     {
         let p = pending_clients().lock().unwrap();
         if !p.is_empty() {
-            text = format!("Rootz Daemon: {} client(s) asking to sync:", p.len());
+            text = format!(
+                "{} client(s) want to sync. Open Root My Android → Device → Sync Clients to approve or deny (60 s). Or run:",
+                p.len()
+            );
             for (id, req) in p.iter() {
                 let left = CLIENT_TTL.saturating_sub(req.created.elapsed()).as_secs();
                 let short: String = id.chars().take(8).collect();
@@ -226,7 +313,7 @@ fn post_notice() {
     // the device holder saw no prompt. Spawn the notice as the shell
     // user the way adb shell does.
     let _ = Command::new("cmd")
-        .args(["notification", "post", NOTICE_TAG, &text])
+        .args(["notification", "post", "-t", "Rootz: new sync client", NOTICE_TAG, &text])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

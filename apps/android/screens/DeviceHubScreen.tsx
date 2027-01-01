@@ -297,6 +297,16 @@ export function DeviceHubScreen({
           desc={t('hub_guardian_desc')}
           onPress={() => onOpen('guardian')}
         />
+        {/* The secure-sync client ceremony (owner orders 2026-12-22) — the
+            on-phone TAP UI. Reachable ALWAYS (2027-01-01): the Relay Lanes
+            panel above is rootOk-gated (su probe), and a denied su grant
+            hid this approval surface entirely; the screen itself renders
+            the honest unavailable state when su is unavailable. */}
+        <ToolRow
+          name={t('hub_clients_name')}
+          desc={t('hub_clients_desc')}
+          onPress={() => onOpen('clients')}
+        />
       </Panel>
       {/* The switch confirm (owner ruling 2026-11-29: never Alert.alert —
           custom UI). Pair-first honesty in the copy: nothing changes on
