@@ -1,32 +1,57 @@
 // src/lib/master-key.test.ts — pure protocol-helper tests for Master Key
 // (the /master-key page core): the 1024-byte control packets, the session
-// reply decode, and the PIT parser.
+// reply decode, the PIT parser (the reference layout), the partition-size
+// helper, the slice alignment and the SliceCommit packet builder.
 import { describe, expect, it } from 'vitest'
 import {
   CMD_SIZE,
   OP_PIT,
   OP_SESSION,
+  OP_XFER,
   STATUS_FAIL,
+  commitPacket,
   ctl,
   parsePit,
   parseSessionValue,
+  pitPartitionSize,
+  sliceAligned,
 } from './master-key'
 
+function word(pkt: Uint8Array, i: number): number {
+  return new DataView(pkt.buffer, pkt.byteOffset, pkt.byteLength).getUint32(i * 4, true)
+}
+
+/** The reference PIT layout (pit/src/lib.rs): magic@0, count@4,
+ *  project_name[8]@8, cpu_bl_id[8]@16, lu_count u16@24, pad 2, entries@28
+ *  (132-byte stride): binType@0, deviceType@4, partId@8, startBlock@20,
+ *  blockCount@24, partition_name[32]@36, flash_filename[32]@68. */
 function pitBlob(
-  entries: { name: string; binType: number; partId: number }[],
+  entries: {
+    name: string
+    flashFilename?: string
+    binType?: number
+    deviceType?: number
+    partId: number
+    startBlock?: number
+    blockCount?: number
+  }[],
   magic = 0x12349876
 ): Uint8Array {
   const ENTRY = 132
-  const buf = new Uint8Array(12 + entries.length * ENTRY)
+  const buf = new Uint8Array(28 + entries.length * ENTRY)
   const dv = new DataView(buf.buffer)
   dv.setUint32(0, magic, true)
-  dv.setUint32(8, entries.length, true)
+  dv.setUint32(4, entries.length, true)
+  buf.set(new TextEncoder().encode('COM_TAR2'), 8)
   entries.forEach((e, i) => {
-    const off = 12 + i * ENTRY
-    dv.setUint32(off, e.binType, true)
-    dv.setUint32(off + 4, e.partId, true)
-    const name = new TextEncoder().encode(e.name)
-    buf.set(name.subarray(0, 32), off + 36)
+    const off = 28 + i * ENTRY
+    dv.setUint32(off, e.binType ?? 0, true)
+    dv.setUint32(off + 4, e.deviceType ?? 2, true)
+    dv.setUint32(off + 8, e.partId, true)
+    dv.setUint32(off + 20, e.startBlock ?? 0, true)
+    dv.setUint32(off + 24, e.blockCount ?? 0, true)
+    buf.set(new TextEncoder().encode(e.name).subarray(0, 32), off + 36)
+    if (e.flashFilename) buf.set(new TextEncoder().encode(e.flashFilename).subarray(0, 32), off + 68)
   })
   return buf
 }
@@ -81,22 +106,26 @@ describe('parseSessionValue — the session-init reply decode', () => {
   })
 })
 
-describe('parsePit — the partition table parser', () => {
-  it('parses entries: name (null-trimmed), binType, partId', () => {
+describe('parsePit — the partition table parser (the reference layout)', () => {
+  it('parses entries: count@4, entries@28, 132-byte stride, name@+36, flashFilename@+68', () => {
     const entries = parsePit(
       pitBlob([
-        { name: 'boot', binType: 1, partId: 2 },
-        { name: 'recovery', binType: 3, partId: 4 },
+        { name: 'boot', flashFilename: 'boot.img', binType: 0, deviceType: 2, partId: 7, startBlock: 100, blockCount: 131072 },
+        { name: 'recovery', flashFilename: 'recovery.img', binType: 1, deviceType: 8, partId: 9, startBlock: 200, blockCount: 64 },
       ])
     )
     expect(entries).toEqual([
-      { name: 'boot', binType: 1, partId: 2 },
-      { name: 'recovery', binType: 3, partId: 4 },
+      { name: 'boot', flashFilename: 'boot.img', binType: 0, deviceType: 2, partId: 7, startBlock: 100, blockCount: 131072 },
+      { name: 'recovery', flashFilename: 'recovery.img', binType: 1, deviceType: 8, partId: 9, startBlock: 200, blockCount: 64 },
     ])
   })
 
   it('rejects a wrong magic', () => {
     expect(() => parsePit(pitBlob([], 0xdeadbeef))).toThrow('PIT magic mismatch')
+  })
+
+  it('rejects a truncated header', () => {
+    expect(() => parsePit(new Uint8Array(8))).toThrow('PIT header truncated')
   })
 
   it('empty table = no entries', () => {
@@ -112,5 +141,52 @@ describe('parsePit — the partition table parser', () => {
     const parsed = parsePit(pitBlob(many))
     expect(parsed.length).toBe(64)
     expect(parsed[63].name).toBe('p63')
+  })
+})
+
+describe('pitPartitionSize — the PIT geometry size check', () => {
+  it('MMC = 512B sectors, UFS = 4096B sectors, other storage → null', () => {
+    expect(pitPartitionSize({ deviceType: 2, blockCount: 131072 })).toBe(131072 * 512)
+    expect(pitPartitionSize({ deviceType: 8, blockCount: 131072 })).toBe(131072 * 4096)
+    expect(pitPartitionSize({ deviceType: 1, blockCount: 10 })).toBeNull()
+  })
+})
+
+describe('sliceAligned — the 128 KiB slice announce rounding', () => {
+  it('rounds up to the 128 KiB boundary', () => {
+    expect(sliceAligned(0)).toBe(0)
+    expect(sliceAligned(1)).toBe(0x20000)
+    expect(sliceAligned(0x20000)).toBe(0x20000)
+    expect(sliceAligned(0x20001)).toBe(0x40000)
+    expect(sliceAligned(30 * 1024 * 1024)).toBe(30 * 1024 * 1024)
+  })
+})
+
+describe('commitPacket — the Transmit End SliceCommit builder', () => {
+  const boot = { binType: 0, deviceType: 2, partId: 7 }
+
+  it('Unified (magic 0): subcmd 3, 0, slice_size, binType, deviceType, partId, eof', () => {
+    const pkt = commitPacket(3, boot, 1234, true)
+    expect(word(pkt, 0)).toBe(OP_XFER)
+    expect(word(pkt, 1)).toBe(0x03)
+    expect(word(pkt, 2)).toBe(0x00)
+    expect(word(pkt, 3)).toBe(1234)
+    expect(word(pkt, 4)).toBe(0)
+    expect(word(pkt, 5)).toBe(2)
+    expect(word(pkt, 6)).toBe(7)
+    expect(word(pkt, 7)).toBe(1)
+  })
+
+  it('AP stays Unified even on legacy protocol; CP + legacy → LegacyModem (magic 1)', () => {
+    expect(word(commitPacket(1, boot, 10, false), 2)).toBe(0x00)
+    const cp = { binType: 1, deviceType: 2, partId: 7 }
+    const leg = commitPacket(2, cp, 10, false)
+    expect(word(leg, 2)).toBe(0x01)
+    expect(word(leg, 3)).toBe(10)
+    expect(word(leg, 4)).toBe(1)
+    expect(word(leg, 5)).toBe(2)
+    expect(word(leg, 6)).toBe(0)
+    expect(word(leg, 7)).toBe(0)
+    expect(word(leg, 8)).toBe(7)
   })
 })

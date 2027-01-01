@@ -13,9 +13,14 @@ import {
   OP_XFER,
   OP_CLOSE,
   STATUS_FAIL,
+  PROTOCOL_VERSION,
+  PIT_SLICE_CHUNK,
   ctl,
+  commitPacket,
   parsePit,
   parseSessionValue,
+  pitPartitionSize,
+  sliceAligned,
 } from '../lib/master-key'
 import type { PitEntry } from '../lib/master-key'
 
@@ -47,6 +52,7 @@ let dev: USBDevice | null = null
 const ep = { in: 0, out: 0 }
 let session: Session | null = null
 let image: Uint8Array | null = null
+let bootEntry: PitEntry | null = null
 
 function say(msg: string, cls?: string): void {
   const line = document.createElement('div')
@@ -111,24 +117,49 @@ const Link = {
 
 /* ---- the session --------------------------------------------------- */
 
+const ASCII = (s: string): Uint8Array<ArrayBuffer> =>
+  Uint8Array.from(Array.from(s, (c) => c.charCodeAt(0)))
+
+/** The ODIN/LOKE string handshake (reference begin_session): send "ODIN"
+ *  (4 ASCII bytes) and expect "LOKE" — a stale "FAILunknown command" may
+ *  precede it (separate read or the same read). */
+async function handshake(): Promise<void> {
+  await Link.sendRaw(ASCII('ODIN'))
+  const read = async (): Promise<string> => {
+    try {
+      const r = await Link.recv(1024)
+      let s = ''
+      for (let i = 0; i < r.length; i++) s += String.fromCharCode(r[i])
+      return s
+    } catch {
+      return ''
+    }
+  }
+  let resp = await read()
+  if (resp.startsWith('FAIL') && !resp.endsWith('LOKE')) resp = await read()
+  if (!resp.endsWith('LOKE')) {
+    throw new Error('handshake failed (expected LOKE, got ' + (resp || 'nothing') + ')')
+  }
+}
+
 async function openSession(): Promise<Session> {
-  // session init: the reply carries the bootloader's protocol version
-  const res = await Link.command(ctl(OP_SESSION, [0x00, 0x00, 0x00, 0x00]))
+  await handshake()
+  // session init: Begin{protocol_version: 5} — the reply carries the bootloader's protocol version
+  const res = await Link.command(ctl(OP_SESSION, [0x00, PROTOCOL_VERSION]))
   const echo = res[0][0]
   const value = res[0][1]
   if (echo !== OP_SESSION) throw new Error('device did not echo the session command')
   const { protoVer, lz4 } = parseSessionValue(value)
-  const s: Session = { protoVer, lz4, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 }
-  await new Promise((r) => setTimeout(r, 250)) // settle delay after setup
+  const s: Session = { protoVer, lz4: false, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 }
+  await new Promise((r) => setTimeout(r, 3000)) // settle delay after setup (reference 3 s)
   if (protoVer >= 2) {
-    s.chunk = 1024 * 1024 // negotiate the modern chunk size
-    const r2 = await Link.command(
-      ctl(OP_SESSION, [0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00])
-    )
-    if (r2[0][1] === STATUS_FAIL) throw new Error('chunk-size negotiation rejected')
+    s.lz4 = lz4
+    s.chunk = 1024 * 1024 // PacketSize (subcmd 5) — the modern chunk size
+    const r2 = await Link.command(ctl(OP_SESSION, [0x05, s.chunk]))
+    if (r2[0][0] !== OP_SESSION || r2[0][1] !== 0) throw new Error('chunk-size negotiation rejected')
   }
   log(
-    `session up: protocol v${protoVer}${lz4 ? ' (lz4 capable)' : ''}, chunks ${s.chunk >> 10} KiB`,
+    `session up: protocol v${protoVer}${s.lz4 ? ' (lz4 capable)' : ''}, chunks ${s.chunk >> 10} KiB`,
     'text-ok'
   )
   return s
@@ -137,28 +168,39 @@ async function openSession(): Promise<Session> {
 /* ---- PIT (the partition table) ------------------------------------- */
 
 async function readPit(): Promise<PitEntry[]> {
-  const pkt = ctl(OP_PIT, [0x00, 0x00, 0x00, 0x00, 0x00])
-  await Link.sendRaw(pkt)
-  // reply = 8-byte ack, then the PIT blob in chunk frames
-  const ack = await Link.recv(8)
-  const ackDv = new DataView(ack.buffer, ack.byteOffset, 8)
-  if (ackDv.getUint32(4, true) === STATUS_FAIL) throw new Error('PIT read rejected')
-  // the blob arrives as: total size frame, then the data frames
-  const sizeFrame = await Link.recv(8)
-  const sdv = new DataView(sizeFrame.buffer, sizeFrame.byteOffset, 8)
-  const total = sdv.getUint32(0, true)
+  // PIT Dump (subcmd 1) → response value = the PIT size
+  const dump = await Link.command(ctl(OP_PIT, [0x01]))
+  if (dump[0][0] !== OP_PIT) throw new Error('PIT dump not echoed')
+  if (dump[0][1] === STATUS_FAIL) throw new Error('PIT read rejected')
+  const total = dump[0][1]
   if (!total || total > 4 * 1024 * 1024) throw new Error('unexpected PIT size ' + total)
   const blob = new Uint8Array(total)
   let got = 0
+  let slice = 0
   while (got < total) {
-    if (!dev || !session) throw new Error('no device')
-    const r = await dev.transferIn(ep.in, Math.min(session.chunk, total - got))
-    if (!r.data) throw new Error('empty PIT frame')
-    const b = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength)
-    blob.set(b, got)
-    got += b.length
+    // per-slice request (subcmd 2, slice index) → read min(500, remaining) bytes
+    await Link.sendRaw(ctl(OP_PIT, [0x02, slice]))
+    const want = Math.min(PIT_SLICE_CHUNK, total - got)
+    let have = 0
+    while (have < want) {
+      const b = await Link.recv(want - have)
+      if (!b.length) throw new Error('empty PIT slice')
+      blob.set(b, got + have)
+      have += b.length
+    }
+    got += want
+    slice++
     progress(0.1 + (0.1 * got) / total)
   }
+  // some older devices send a trailing empty packet — consume it best-effort
+  try {
+    await Link.recv(1)
+  } catch {
+    /* optional */
+  }
+  // PIT End (subcmd 3, size)
+  const endRes = await Link.command(ctl(OP_PIT, [0x03, 0x00]))
+  if (endRes[0][1] === STATUS_FAIL) throw new Error('PIT end rejected')
   return parsePit(blob)
 }
 
@@ -166,31 +208,27 @@ async function readPit(): Promise<PitEntry[]> {
 
 async function flashImage(bytes: Uint8Array): Promise<void> {
   if (!session) throw new Error('no session')
+  if (!bootEntry) throw new Error('no boot partition entry in the PIT — reconnect and retry')
+  const entry = bootEntry
   const total = bytes.length
+  // Session TotalBytes (subcmd 2, u64) — the session's expected byte count
+  const tb = await Link.command(
+    ctl(OP_SESSION, [0x02, total >>> 0, Math.floor(total / 0x100000000)])
+  )
+  if (tb[0][0] !== OP_SESSION || tb[0][1] !== 0) throw new Error('total-bytes announce rejected')
   const sliceBound = session.sliceMax
   let flashed = 0
-  let sliceNo = 0
   while (flashed < total) {
     const sliceLen = Math.min(sliceBound, total - flashed)
-    const tail = total - flashed - sliceLen > 0 ? 0 : 1 // last-slice flag
-    // announce the slice: opcode XFER, subcmd 1, slot flags, padded length
-    const padded = Math.ceil(sliceLen / (128 * 1024)) * (128 * 1024)
-    const ann = ctl(OP_XFER, [
-      0x01,
-      tail,
-      padded >>> 0,
-      Math.floor(padded / 0x100000000),
-      0,
-      0,
-      0,
-      0,
-    ])
-    const r = await Link.command(ann)
-    if (r[0][1] === STATUS_FAIL) {
-      throw new Error('slice rejected (device RAM full? try again after a reboot)')
+    const isLast = total - flashed - sliceLen === 0
+    // Transmit Flash (subcmd 0), then the slice announce (subcmd 2, 128 KiB aligned count)
+    const f = await Link.command(ctl(OP_XFER, [0x00]))
+    if (f[0][0] !== OP_XFER || f[0][1] === STATUS_FAIL) throw new Error('transmit init rejected')
+    const ann = await Link.command(ctl(OP_XFER, [0x02, sliceAligned(sliceLen)]))
+    if (ann[0][0] !== OP_XFER || ann[0][1] === STATUS_FAIL) {
+      throw new Error('slice rejected')
     }
-
-    // stream the slice in chunks, each answered by [0, index]
+    // stream the slice in chunks (each padded to the packet size), ACKed [0, index]
     const nChunks = Math.ceil(sliceLen / session.chunk)
     for (let c = 0; c < nChunks; c++) {
       const off = flashed + c * session.chunk
@@ -205,26 +243,30 @@ async function flashImage(bytes: Uint8Array): Promise<void> {
       }
       progress(0.2 + (0.7 * (off + len)) / total)
     }
-    // pad to the announced size if the slice was short of it
-    for (let p = sliceLen; p < padded; p += session.chunk) {
-      await Link.sendRaw(new Uint8Array(session.chunk))
-      await Link.recv(8)
-    }
-    // commit the staged slice to physical flash
-    const commit = ctl(OP_XFER, [0x03, 0x00, sliceNo >>> 0, 0, 0, 0, 0, 0])
+    // commit the staged slice: Transmit End (subcmd 3) + SliceCommit
+    const commit = commitPacket(session.protoVer, entry, sliceLen, isLast)
     const rc = await Link.command(commit)
-    if (rc[0][1] === STATUS_FAIL) throw new Error('commit failed — the device refused the slice')
+    if (rc[0][0] !== OP_XFER || rc[0][1] === STATUS_FAIL) {
+      throw new Error('commit failed — the device refused the slice')
+    }
     flashed += sliceLen
-    sliceNo++
-    log(`slice ${sliceNo} committed (${flashed} / ${total} bytes)`, 'text-ok')
+    log(`slice committed (${flashed} / ${total} bytes)`, 'text-ok')
   }
 }
 
 /* ---- close + reboot -------------------------------------------------- */
 
 async function endSession(): Promise<void> {
-  const r = await Link.command(ctl(OP_CLOSE, [0x00, 0x00, 0x00, 0x00]))
+  // CloseConnection: Close (subcmd 0), then RebootDevice (subcmd 1) — the
+  // reference finish(RebootMode::Normal): close, then reboot.
+  const r = await Link.command(ctl(OP_CLOSE, [0x00]))
   if (r[0][0] !== OP_CLOSE) throw new Error('close not acknowledged')
+  await Link.sendRaw(ctl(OP_CLOSE, [0x01]))
+  try {
+    await Link.recv(64)
+  } catch {
+    /* the device is rebooting — the read is best-effort */
+  }
   try {
     if (dev) await dev.close()
   } catch {
@@ -292,7 +334,8 @@ async function connect(): Promise<void> {
   }
   try {
     const parts = await readPit()
-    const boot = parts.find((p) => /boot/i.test(p.name) && !/recovery|init/i.test(p.name))
+    const boot = parts.find((p) => /boot/i.test(p.name) && !/recovery|init/i.test(p.name)) ?? null
+    bootEntry = boot
     log(
       `PIT: ${parts.length} partitions` +
         (boot ? ` — boot partition is "${boot.name}"` : ' (no boot entry seen)'),
@@ -339,6 +382,18 @@ function acceptFile(f: File): void {
   if (f.size > 128 * 1024 * 1024) {
     say('That file is larger than any boot image — is that the right file?', 'text-danger')
     return
+  }
+  // the size-vs-PIT-partition check (reference FlashError::PartitionTooSmall):
+  // a boot image larger than the partition's own byte size can never fit
+  if (bootEntry) {
+    const partSize = pitPartitionSize(bootEntry)
+    if (partSize !== null && partSize > 0 && f.size > partSize) {
+      say(
+        `That file (${f.size.toLocaleString()} bytes) is larger than the boot partition (${partSize.toLocaleString()} bytes) — it cannot fit. Not flashing it.`,
+        'text-danger'
+      )
+      return
+    }
   }
   const r = new FileReader()
   r.onload = () => {
@@ -401,6 +456,7 @@ ui.reboot.addEventListener('click', async () => {
   }
   session = null
   dev = null
+  bootEntry = null
   progress(0)
 })
 
