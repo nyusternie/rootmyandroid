@@ -1,0 +1,19 @@
+Hinzugefügt:
+- Terminal: verschlüsselte Shell
+- Guardian-Angel-Konsole
+- Sync-Client-Hinweis antippen
+- Concierge-Push-Alerts
+- Eigenen KI-Anbieter mitbringen (PRO)
+- 14-Tage-Garantie auf Pläne
+- Erinnerung an offene Bestellung
+
+Verbessert:
+- Pläne: alle Funktionen, Upgrade LITE/PRO
+- Klarere cyanfarbene Buttons
+- Chat-Infos im Optionen-Sheet
+- Alles aus LITE ist in PRO enthalten
+- Badge-Liste: 11 aktive Badges
+
+Behoben:
+- Offene Bestellung startet neu
+- Akku-Ausnahme für Hintergrund-Push

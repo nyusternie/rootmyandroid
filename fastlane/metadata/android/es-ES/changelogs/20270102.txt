@@ -1,0 +1,19 @@
+Novedades:
+- Terminal en la app: shell cifrado
+- Consola Guardian Angel
+- Toca la notificación de sincronización
+- Alertas push de Concierge
+- Trae tu propio proveedor de IA (PRO)
+- Garantía de 14 días en Planes
+- Aviso de pedido pendiente
+
+Mejorado:
+- Planes: todo listado, Mejorar a LITE/PRO
+- Botones cian más claros
+- Info del chat en la hoja Opciones
+- Todo lo de LITE está en PRO
+- Insignias: 11 activas
+
+Corregido:
+- El pedido pendiente reinicia checkout
+- Aviso de batería para push en fondo

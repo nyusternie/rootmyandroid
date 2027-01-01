@@ -1,0 +1,19 @@
+Added:
+- In-app Terminal: encrypted shell
+- Guardian Angel console
+- Tap the sync-client notification
+- Concierge push alerts
+- Bring Your Own AI Provider (Rootz PRO)
+- 14-day money-back guarantee on Plans
+- Pending-order reminder
+
+Improved:
+- Plans list every feature, Upgrade to LITE/PRO
+- Clearer cyan action buttons
+- Chat info in the Options sheet
+- Every LITE feature in PRO
+- Badge list: 11 live badges
+
+Fixed:
+- Pending order always starts fresh
+- Background push battery prompt
