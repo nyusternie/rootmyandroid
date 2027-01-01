@@ -1,0 +1,13 @@
+추가됨:
+- Discover 탭: 무한 가이드 피드
+- Guardian: 앱, 동의, 미디어
+- Master Key: 네이티브 부트로더 언락
+- Concierge 길게 눌러 말하기
+- 뒤로 가면 이전 화면으로
+
+개선됨:
+- Apps 재편성; AI 및 자동화 상단
+- Root & ROM이 Devices로 이동
+- 새 Concierge 및 Scan 아이콘
+- Concierge 페르소나: Hazel 외
+- 키보드가 입력창을 가리지 않음

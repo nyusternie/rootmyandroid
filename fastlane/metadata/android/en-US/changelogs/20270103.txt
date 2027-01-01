@@ -1,0 +1,13 @@
+Added:
+- Discover tab: endless feed of guides
+- Guardian: apps, consent, media
+- Master Key: native bootloader unlocker
+- Long-press Concierge to talk
+- Back goes to the last screen
+
+Improved:
+- Apps regrouped; AI & Automation on top
+- Root & ROM now lives in Devices
+- New Concierge and Scan nav icons
+- Concierge personas: Hazel, Qwen, Sage
+- Keyboard no longer covers the inputs

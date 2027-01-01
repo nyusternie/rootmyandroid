@@ -1,0 +1,13 @@
+Novedades:
+- Descubrir: feed infinito de guías
+- Guardian: apps, consentimiento
+- Master Key: desbloqueo nativo
+- Concierge pulsado: hablar
+- Atrás vuelve a la pantalla anterior
+
+Mejorado:
+- Apps reorganizada; IA arriba
+- Root & ROM ahora vive en Dispositivos
+- Nuevos iconos de Concierge y Scan
+- Personas de Concierge: Hazel, Qwen, Sage
+- El teclado ya no cubre los campos

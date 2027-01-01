@@ -1,0 +1,13 @@
+新增：
+- Discover 标签：无限指南信息流
+- Guardian：应用、授权、媒体
+- Master Key：原生引导解锁
+- 长按 Concierge 语音输入
+- 返回回到上一屏幕
+
+改进：
+- Apps 重新分组；AI 与自动化置顶
+- Root & ROM 移至 Devices
+- 新的 Concierge 与 Scan 图标
+- Concierge 人格：Hazel 等
+- 键盘不再遮挡输入框

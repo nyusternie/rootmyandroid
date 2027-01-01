@@ -1,0 +1,13 @@
+Hinzugefügt:
+- Discover-Tab: endloser Feed
+- Guardian: Apps, Einwilligung
+- Master Key: nativer Unlocker
+- Concierge lange drücken: sprechen
+- Zurück geht zum letzten Bildschirm
+
+Verbessert:
+- Apps neu gruppiert; KI oben
+- Root & ROM lebt jetzt in Geräte
+- Neue Concierge- und Scan-Icons
+- Concierge-Personas: Hazel, Qwen, Sage
+- Tastatur verdeckt Eingaben nicht

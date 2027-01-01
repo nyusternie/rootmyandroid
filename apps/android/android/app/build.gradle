@@ -96,8 +96,8 @@ android {
         applicationId "com.rootmyandroid"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20270102
-        versionName "27.1.2"
+        versionCode 20270103
+        versionName "27.1.3"
     }
     signingConfigs {
         debug {
