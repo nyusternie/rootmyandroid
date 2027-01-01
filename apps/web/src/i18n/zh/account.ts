@@ -38,6 +38,9 @@ const account: typeof en = {
   timeLinkPricing: '定价',
   timeNoteB: '了解当前产品。下方即可直接结算——银行卡支付通过 PayPal 进行。',
   planLabel: '选择方案',
+  pendingH2: '待处理的订单',
+  pendingText: '你的 {plan} 订单仍在等待——在这里完成它。',
+  pendingBtn: '使用 PayPal 支付',
   plans: [
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 天' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 天' },

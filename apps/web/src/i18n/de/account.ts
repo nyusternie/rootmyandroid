@@ -45,6 +45,9 @@ const account: typeof en = {
   timeLinkPricing: 'die Preise',
   timeNoteB: ' für die aktuelle Palette. Checkout unten — Kartenzahlungen laufen über PayPal.',
   planLabel: 'Wähle einen Plan',
+  pendingH2: 'Offene Bestellung',
+  pendingText: 'Deine {plan}-Bestellung wartet noch — schließe sie hier ab.',
+  pendingBtn: 'Mit PayPal bezahlen',
   plans: [
     { id: 'rootz_lite', name: 'Rootz LITE', sub: '$2.00 · 30 Tage' },
     { id: 'rootz_pro', name: 'Rootz PRO', sub: '$15.00 · 365 Tage' },

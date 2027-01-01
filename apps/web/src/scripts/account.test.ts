@@ -66,8 +66,13 @@ const PAGE = `
 </form>
 <button id="create-btn">Create</button>
 <div>
-  <label><input type="radio" name="plan" value="rootz_pro"> Rootz Pro</label>
-  <label><input type="radio" name="plan" value="guardian_pro"> Guardian Pro</label>
+  <label><input type="radio" name="plan" value="rootz_pro"> <span data-plan-name="rootz_pro">Rootz PRO</span></label>
+  <label><input type="radio" name="plan" value="guardian_pro"> <span data-plan-name="guardian_pro">Guardian Angel PRO</span></label>
+</div>
+<div id="pending-cta" hidden data-pending-template="Your {plan} order is still waiting — finish it here." data-msg-checkout-start="Could not start checkout. Please try again in a moment." data-msg-pay-unavailable="Card checkout is unavailable on this account right now.">
+  <p id="pending-cta-text"></p>
+  <button id="pending-cta-btn" type="button">Pay with PayPal</button>
+  <p id="pending-cta-msg" hidden></p>
 </div>
 <input id="plan-coin-input">
 <button id="plan-crypto-btn">Pay with crypto</button>
@@ -581,5 +586,52 @@ describe('account page — the ?invite= referral bind', () => {
         expect(node('error').textContent).toContain(expected)
       })
         }
+  })
+})
+
+describe('account page — the pending-order CTA (2027-01-01 §4)', () => {
+  it('renders the CTA from GET /accounts pending_order and the button starts a FRESH checkout', async () => {
+    const fetchMock = happyFetch({
+      account: () =>
+        jsonResponse(200, {
+          ok: true,
+          ...ACCOUNT_DATA,
+          pending_order: { plan_id: 'rootz_pro', created_at: '2026-12-31T10:00:00Z' },
+        }),
+      'billing/paypal/checkout': () =>
+        jsonResponse(200, {
+          ok: true,
+          order_id: 'ORD-1',
+          approve_url: 'https://www.paypal.com/checkoutnow?token=ORD-1',
+        }),
+    })
+    await freshStart(fetchMock)
+    typeAccount(ACCOUNT_SPACED)
+    submitLookup()
+    await vi.waitFor(() => {
+      expect((node('pending-cta') as HTMLElement).hidden).toBe(false)
+    })
+    expect(node('pending-cta-text').textContent).toBe('Your Rootz PRO order is still waiting — finish it here.')
+    ;(node('pending-cta-btn') as HTMLButtonElement).click()
+    await vi.waitFor(() => {
+      const call = callsOf(fetchMock).find(
+        ([u, i]) => String(u) === `${BASE}/billing/paypal/checkout` && i?.method === 'POST',
+      )
+      expect(call).toBeDefined()
+      expect(bodyOf(call?.[1])).toEqual({ account_number: ACCOUNT, plan: 'rootz_pro' })
+    })
+  })
+
+  it('hides the CTA when pending_order is null', async () => {
+    const fetchMock = happyFetch({
+      account: () => jsonResponse(200, { ok: true, ...ACCOUNT_DATA, pending_order: null }),
+    })
+    await freshStart(fetchMock)
+    typeAccount(ACCOUNT_SPACED)
+    submitLookup()
+    await vi.waitFor(() => {
+      expect(node('credit-days').textContent).toBe('Rootz Pro 365')
+    })
+    expect((node('pending-cta') as HTMLElement).hidden).toBe(true)
   })
 })
