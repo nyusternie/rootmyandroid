@@ -993,6 +993,8 @@ export const ru: typeof en = {
   pricing_title: 'Планы',
   pricing_pay_title: 'Оплата',
   pricing_intro: 'Предоплатные планы - ДОБАВЛЯЙТЕ время когда угодно, БЕЗ автопродления, БЕЗ сохранённых платёжных данных.',
+  pricing_guarantee_title: 'Гарантия возврата 14 дней',
+  pricing_guarantee_note: 'На покупки планов через PayPal — полная сумма, без объяснения причин.',
   pricing_pay_note: 'Оплата через PayPal или кредитную/дебетовую карту — для карт аккаунт PayPal не нужен.',
   pricing_payee_note: 'Платежи получает House of SDOT, LLC',
   pricing_checkout_note: 'Точная сумма и срок плана задаются на сервере при создании заказа — данные карты не попадают на наши серверы.',

@@ -38,6 +38,7 @@ import {
   type PlanEntry,
 } from '../shared';
 import { t } from '../i18n';
+import { GuaranteeSeal } from '../GuaranteeSeal';
 import {
   apiPlanIdOf,
   serializePendingOrder,
@@ -133,6 +134,20 @@ export function PricingScreen({
   return (
     <View>
       <Text className="mb-4 text-bodyMedium text-pBody">{t('pricing_intro')}</Text>
+      {/* The 14-day money-back guarantee (owner order 2027-01-01: at the
+          top of the Plans page, just below the intro paragraph — the
+          web GuaranteeSeal certificate twin). */}
+      <View className="mb-4 flex-row items-center gap-3 rounded-m3xs border border-cyberCyan bg-surfaceContainerHigh px-4 py-3">
+        <GuaranteeSeal size={64} color="#3DDC84" />
+        <View className="flex-1">
+          <Text className="font-displayBold text-labelLarge uppercase text-cyberCyan">
+            {t('pricing_guarantee_title')}
+          </Text>
+          <Text className="mt-1 text-bodySmall text-consoleBody">
+            {t('pricing_guarantee_note')}
+          </Text>
+        </View>
+      </View>
       {!hasAccount ? (
         <Panel title={t('pricing_title')}>
           <Text className="mb-1 text-bodyMedium text-consoleBody">{t('pricing_no_account')}</Text>

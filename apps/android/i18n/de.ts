@@ -1027,6 +1027,8 @@ export const de: typeof en = {
   pricing_title: 'Pläne',
   pricing_pay_title: 'Zahlung',
   pricing_intro: 'Vorausbezahlte Pläne - ZEIT hinzufügen wann du willst, KEINE automatische Verlängerung, KEINE gespeicherten Zahlungsdaten.',
+  pricing_guarantee_title: '14-Tage-Geld-zurück-Garantie',
+  pricing_guarantee_note: 'Bei PayPal-Plan-Käufen — voller Preis, ohne Angabe von Gründen.',
   pricing_pay_note: 'Zahle mit PayPal oder Kredit-/Debitkarte — für Karten ist kein PayPal-Konto nötig.',
   pricing_payee_note: 'Zahlungen gehen an House of SDOT, LLC',
   pricing_checkout_note: 'Der genaue Planbetrag und Zeitraum werden serverseitig bei der Bestellerstellung festgelegt — Kartendaten berühren unsere Server nie.',

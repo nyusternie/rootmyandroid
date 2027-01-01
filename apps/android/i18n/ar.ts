@@ -1038,6 +1038,8 @@ export const ar: typeof en = {
   pricing_title: 'الخطط',
   pricing_pay_title: 'الدفع',
   pricing_intro: 'خطط مدفوعة مسبقًا - أضف الوقت متى شئت، بلا تجديد تلقائي، بلا بيانات دفع محفوظة.',
+  pricing_guarantee_title: 'ضمان استرداد لمدة 14 يومًا',
+  pricing_guarantee_note: 'على مشتريات الخطط عبر PayPal — كامل المبلغ، دون أسئلة.',
   pricing_pay_note: 'ادفع عبر PayPal أو ببطاقة ائتمان/خصم — لا حاجة لحساب PayPal للبطاقات.',
   pricing_payee_note: 'تستلم المدفوعات House of SDOT, LLC',
   pricing_checkout_note: 'يُحدَّد مبلغ الخطة ومدتها بدقة على الخادم عند إنشاء الطلب — بيانات البطاقة لا تلمس خوادمنا أبدًا.',

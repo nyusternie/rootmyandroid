@@ -1035,6 +1035,8 @@ export const es: typeof en = {
   pricing_title: 'Planes',
   pricing_pay_title: 'Pago',
   pricing_intro: 'Planes Prepagados - AÑADE tiempo cuando quieras, SIN renovación automática, SIN información de pago guardada.',
+  pricing_guarantee_title: 'Garantía de reembolso de 14 días',
+  pricing_guarantee_note: 'En compras de planes con PayPal — precio completo, sin necesidad de motivo.',
   pricing_pay_note: 'Paga con PayPal o con tarjeta de crédito/débito — no hace falta cuenta de PayPal para las tarjetas.',
   pricing_payee_note: 'Los pagos los recibe House of SDOT, LLC',
   pricing_checkout_note: 'El importe y el plazo exactos del plan se fijan en el servidor al crear el pedido — los datos de la tarjeta nunca tocan nuestros servidores.',
