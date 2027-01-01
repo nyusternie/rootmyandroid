@@ -44,6 +44,7 @@ import Svg, { Path } from 'react-native-svg';
 import { CARD_GLYPHS } from '../card-icons';
 import {
   apiPlanIdOf,
+  paymentUri,
   serializePendingOrder,
   startCryptoCheckout,
   startPaypalCheckout,
@@ -120,6 +121,7 @@ export function PricingScreen({
   const [cryptoMsg, setCryptoMsg] = useState('');
   const [cryptoMsgWarn, setCryptoMsgWarn] = useState(false);
   const [deposit, setDeposit] = useState<CryptoCheckout | null>(null);
+  const [walletNote, setWalletNote] = useState('');
 
   const openPayChoice = (plan: PlanEntry) => {
     if (busy || cryptoBusy) return;
@@ -500,7 +502,7 @@ export function PricingScreen({
                 {deposit.payAddress}
               </Text>
               <Text className="mb-1 text-bodyMedium text-consoleInk" selectable>
-                {`${t('pricing_crypto_amount')}: ${deposit.payAmount} ${deposit.payCurrency.toUpperCase()}`}
+                {`${t('pricing_crypto_amount')}: ${deposit.payAmount} ${deposit.payCurrency.toUpperCase()}${deposit.priceAmount ? ` (${deposit.priceAmount} ${deposit.priceCurrency.toUpperCase()})` : ''}`}
               </Text>
               {deposit.expiresAt ? (
                 <Text className="mb-2 text-bodySmall text-consoleDim">
@@ -508,6 +510,33 @@ export function PricingScreen({
                 </Text>
               ) : null}
               <Text className="mb-3 text-bodySmall text-consoleDim">{t('pricing_crypto_note')}</Text>
+              {/* Owner order 2027-01-01: "for the CRYPTO PAYMENT, there
+                  should definitely be an 'Open Wallet' button that
+                  implements BIP-21" — the wallet's own URI scheme
+                  (bitcoin: for BIP-21, plus the other coins' schemes). */}
+              {(() => {
+                const uri = paymentUri(deposit.payCurrency, deposit.payAddress, deposit.payAmount);
+                if (!uri) return null;
+                return (
+                  <TouchableOpacity
+                    className="mb-2 items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-3"
+                    onPress={() => {
+                      setWalletNote('');
+                      Linking.openURL(uri).catch(() => {
+                        setWalletNote(t('pricing_crypto_open_failed'));
+                      });
+                    }}
+                    accessibilityLabel={t('pricing_crypto_open_wallet')}
+                  >
+                    <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+                      {t('pricing_crypto_open_wallet')}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })()}
+              {walletNote ? (
+                <Text className="mb-2 text-bodySmall text-pDanger">{walletNote}</Text>
+              ) : null}
               <TouchableOpacity
                 className="items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
                 onPress={() => setDeposit(null)}

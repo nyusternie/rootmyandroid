@@ -1079,6 +1079,8 @@ export const zh: typeof en = {
   pricing_crypto_close: '关闭',
   pricing_crypto_err_coin: '请输入币种代码，例如 btc 或 usdttrc20。',
   pricing_crypto_err_fail: '无法创建支付——该币种可能暂时不可用。请尝试其他币种。',
+  pricing_crypto_open_wallet: '打开钱包',
+  pricing_crypto_open_failed: '没有钱包应用响应——请复制地址并手动发送。',
   pay_sheet_confirmed_title: '升级已确认',
   pay_sheet_confirmed_msg: '您的 {plan} 升级已生效——已计入 {days} 天。',
   pay_sheet_confirmed_msg_plain: '升级已确认——方案时间已添加到您的账户。',

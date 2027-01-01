@@ -1114,6 +1114,8 @@ export const de: typeof en = {
   pricing_crypto_close: 'Schließen',
   pricing_crypto_err_coin: 'Gib einen Coin-Ticker ein, z. B. btc oder usdttrc20.',
   pricing_crypto_err_fail: 'Zahlung konnte nicht erstellt werden — diese Coin ist evtl. vorübergehend nicht verfügbar. Versuche eine andere.',
+  pricing_crypto_open_wallet: 'Wallet öffnen',
+  pricing_crypto_open_failed: 'Keine Wallet-App hat geantwortet — kopiere die Adresse und sende manuell.',
   pay_sheet_confirmed_title: 'Upgrade bestätigt',
   pay_sheet_confirmed_msg: 'Dein {plan}-Upgrade ist aktiv — {days} Tage gutgeschrieben.',
   pay_sheet_confirmed_msg_plain: 'Upgrade bestätigt — Plan-Zeit wurde deinem Konto gutgeschrieben.',

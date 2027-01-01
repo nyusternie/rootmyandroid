@@ -1080,6 +1080,8 @@ export const ru: typeof en = {
   pricing_crypto_close: 'Закрыть',
   pricing_crypto_err_coin: 'Введите тикер монеты, напр. btc или usdttrc20.',
   pricing_crypto_err_fail: 'Не удалось создать платёж — возможно, эта монета временно недоступна. Попробуйте другую.',
+  pricing_crypto_open_wallet: 'Открыть кошелёк',
+  pricing_crypto_open_failed: 'Ни одно приложение-кошелёк не ответило — скопируйте адрес и отправьте вручную.',
   pay_sheet_confirmed_title: 'Апгрейд подтверждён',
   pay_sheet_confirmed_msg: 'Ваш апгрейд {plan} активен — зачислено {days} дн.',
   pay_sheet_confirmed_msg_plain: 'Апгрейд подтверждён — время плана зачислено на ваш аккаунт.',

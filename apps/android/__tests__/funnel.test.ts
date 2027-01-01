@@ -23,6 +23,7 @@ import {
   startPaypalCheckout,
   parseCryptoCheckout,
   startCryptoCheckout,
+  paymentUri,
   type PendingOrder,
 } from '../funnel';
 
@@ -327,5 +328,27 @@ describe('parseCryptoCheckout / startCryptoCheckout (POST /v1/billing/crypto/che
     }) as typeof fetch;
     expect(await startCryptoCheckout('1234567890123456', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'network' });
     expect(await startCryptoCheckout('123', 'rootz_lite', 'btc')).toEqual({ ok: false, kind: 'fail' });
+  });
+});
+
+describe('paymentUri — the BIP-21 Open Wallet link', () => {
+  it('builds the BIP-21 bitcoin URI with the amount', () => {
+    expect(paymentUri('btc', 'bc1qexample', '0.04963433')).toBe('bitcoin:bc1qexample?amount=0.04963433');
+  });
+
+  it('builds the other coin schemes', () => {
+    expect(paymentUri('ltc', 'ltc1qexample', '1.5')).toBe('litecoin:ltc1qexample?amount=1.5');
+    expect(paymentUri('bch', 'bitcoincash:qexample', '0.5')).toBe('bitcoincash:bitcoincash:qexample?amount=0.5');
+    expect(paymentUri('zec', 't1example', '0.25')).toBe('zcash:t1example?amount=0.25');
+    expect(paymentUri('xmr', '4example', '2.0')).toBe('monero:4example?tx_amount=2.0');
+  });
+
+  it('returns null for an unknown coin or an empty address', () => {
+    expect(paymentUri('usdttrc20', 'Texample', '10')).toBeNull();
+    expect(paymentUri('btc', '', '0.1')).toBeNull();
+  });
+
+  it('omits the amount when it is empty', () => {
+    expect(paymentUri('btc', 'bc1qexample', '')).toBe('bitcoin:bc1qexample');
   });
 });

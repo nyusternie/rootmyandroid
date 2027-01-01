@@ -285,6 +285,39 @@ export function parseCryptoCheckout(body: unknown): CryptoCheckout | null {
   };
 }
 
+/** The BIP-21-style payment URI for the deposit (owner order 2027-01-01:
+ *  "for the CRYPTO PAYMENT, there should definitely be an 'Open Wallet'
+ *  button that implements BIP-21"). Bitcoin uses the BIP-21 `bitcoin:`
+ *  scheme (`bitcoin:<address>?amount=<btc>`); the other supported coins
+ *  use their own standard URI schemes; null for coins without a known
+ *  scheme (the sheet then hides the Open Wallet button). */
+export function paymentUri(coin: string, address: string, amount: string): string | null {
+  const c = String(coin ?? '').trim().toLowerCase();
+  const addr = String(address ?? '').trim();
+  const amt = String(amount ?? '').trim();
+  if (!addr) return null;
+  const q = amt ? `?amount=${encodeURIComponent(amt)}` : '';
+  switch (c) {
+    case 'btc':
+    case 'bitcoin':
+      return `bitcoin:${addr}${q}`;
+    case 'bch':
+    case 'bitcoincash':
+      return `bitcoincash:${addr}${q}`;
+    case 'ltc':
+    case 'litecoin':
+      return `litecoin:${addr}${q}`;
+    case 'zec':
+    case 'zcash':
+      return `zcash:${addr}${q}`;
+    case 'xmr':
+    case 'monero':
+      return `monero:${addr}${amt ? `?tx_amount=${encodeURIComponent(amt)}` : ''}`;
+    default:
+      return null;
+  }
+}
+
 export type CryptoCheckoutOutcome =
   | { ok: true; checkout: CryptoCheckout }
   | { ok: false; kind: 'coin' | 'unavailable' | 'account' | 'fail' | 'network'; detail?: string };

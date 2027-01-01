@@ -1143,6 +1143,8 @@ export const en = {
   pricing_crypto_close: 'Close',
   pricing_crypto_err_coin: 'Enter a coin ticker, e.g. btc or usdttrc20.',
   pricing_crypto_err_fail: 'Could not create the payment — that coin may be temporarily unavailable. Try another coin.',
+  pricing_crypto_open_wallet: 'Open Wallet',
+  pricing_crypto_open_failed: 'No wallet app answered — copy the address and send manually.',
   pay_sheet_confirmed_title: 'Upgrade Confirmed',
   pay_sheet_confirmed_msg: 'Your {plan} upgrade is active — {days} days credited.',
   pay_sheet_confirmed_msg_plain: 'Upgrade confirmed — plan time added to your account.',

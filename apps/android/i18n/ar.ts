@@ -1125,6 +1125,8 @@ export const ar: typeof en = {
   pricing_crypto_close: 'إغلاق',
   pricing_crypto_err_coin: 'أدخل رمز عملة، مثل btc أو usdttrc20.',
   pricing_crypto_err_fail: 'تعذّر إنشاء الدفع — قد تكون هذه العملة غير متاحة مؤقتًا. جرّب أخرى.',
+  pricing_crypto_open_wallet: 'افتح المحفظة',
+  pricing_crypto_open_failed: 'لم يستجب أي تطبيق محفظة — انسخ العنوان وأرسل يدويًا.',
   pay_sheet_confirmed_title: 'تم تأكيد الترقية',
   pay_sheet_confirmed_msg: 'ترقية {plan} نشطة — تمت إضافة {days} يومًا.',
   pay_sheet_confirmed_msg_plain: 'تم تأكيد الترقية — أُضيف وقت الخطة إلى حسابك.',

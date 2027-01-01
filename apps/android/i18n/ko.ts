@@ -1078,6 +1078,8 @@ export const ko: typeof en = {
   pricing_crypto_close: '닫기',
   pricing_crypto_err_coin: '코인 티커를 입력하세요, 예: btc 또는 usdttrc20.',
   pricing_crypto_err_fail: '결제를 생성할 수 없습니다 — 해당 코인이 일시적으로 불가능할 수 있습니다. 다른 코인을 시도하세요.',
+  pricing_crypto_open_wallet: '지갑 열기',
+  pricing_crypto_open_failed: '지갑 앱이 응답하지 않았습니다 — 주소를 복사해 수동으로 보내세요.',
   pay_sheet_confirmed_title: '업그레이드 확인됨',
   pay_sheet_confirmed_msg: '{plan} 업그레이드가 활성화되었습니다 — {days}일 적립.',
   pay_sheet_confirmed_msg_plain: '업그레이드 확인됨 — 플랜 시간이 계정에 적립되었습니다.',

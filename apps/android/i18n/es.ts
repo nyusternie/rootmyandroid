@@ -1122,6 +1122,8 @@ export const es: typeof en = {
   pricing_crypto_close: 'Cerrar',
   pricing_crypto_err_coin: 'Escribe un ticker de moneda, p. ej. btc o usdttrc20.',
   pricing_crypto_err_fail: 'No se pudo crear el pago — esa moneda puede no estar disponible temporalmente. Prueba otra.',
+  pricing_crypto_open_wallet: 'Abrir billetera',
+  pricing_crypto_open_failed: 'Ninguna app de billetera respondió — copia la dirección y envía manualmente.',
   pay_sheet_confirmed_title: 'Mejora confirmada',
   pay_sheet_confirmed_msg: 'Tu mejora {plan} está activa — {days} días acreditados.',
   pay_sheet_confirmed_msg_plain: 'Mejora confirmada — tiempo de plan añadido a tu cuenta.',
