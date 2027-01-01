@@ -291,12 +291,27 @@ UNIQUE scene per banner page — never the one base cutout pasted
 everywhere; the SU superhero render and the persona arts are
 hero/persona/page-art only, never banners (the icon surface carries the
 Modern Robot bust — next paragraph).
-**SCAN glyph (owner order 2026-12-31 — across ALL platforms):** the SCAN
-icon is a MAGNIFYING GLASS (circle + handle) — `Base.astro`
-`footerIcons.scan` (header CTA, megamenu, footer CTA, footer link) and
-the Android nav's SCAN tab (`apps/android/icons.tsx` `scan`). Never the
+**SCAN glyph (owner order 2026-12-31 — across ALL platforms; AMENDED
+2027-01-01 for Android):** the web SCAN icon stays a MAGNIFYING GLASS
+(circle + handle) — `Base.astro` `footerIcons.scan` (header CTA,
+megamenu, footer CTA, footer link). **The Android nav's SCAN tab is now
+a DEVICE PANEL WITH A PULSE LINE** (`apps/android/icons.tsx` `scan`,
+owner order 2027-01-01: "replace the magnifying glass for the SCAN tab
+into some other alternative"; commit `8c2788fa`). Never the
 bracket-corner scan glyph (it read too close to the QR scanner icon).
-Web commit `8b58777` (CI `53060058010`), Android `cfb37a6`.
+Web commit `8b58777` (CI `53060058010`), Android `cfb37a6` (the
+2026-12-31 magnifying glass) → `8c2788fa` (the 2027-01-01 pulse panel).
+**CONCIERGE glyph (owner order 2027-01-01):** the Android Concierge tab
+glyph is a CHAT BUBBLE WITH THREE DOTS (`apps/android/icons.tsx`
+`concierge`, the 'bell' name retired) — "change the 'notification bell'
+icon into something MORE APPROPRIATE for our Concierge" (`b402e42d`).
+**/discover.json (2027-01-01, master `d6f4b72`):** the build-time feed
+manifest the Android DISCOVER tab reads — `apps/web/src/pages/
+discover.json.ts` + `src/lib/discover-feed.ts` (the 4 live kernels, 5
+guides, 3 promo films and 15 Why Root? solutions = 27 items; dated
+newest first, undated Why solutions after; generated from the live
+content so adding a guide/kernel/solution updates the feed with no app
+release).
 **HOMEPAGE OG VERBIAGE (2026-12-31, media handoff
 `docs/HANDOFF-2026-12-31-home-og-verbiage.md` — commit `0501acd`, Web CI
 `53052903426` green + deployed):** the homepage title is **"Unlock the
