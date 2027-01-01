@@ -1901,6 +1901,29 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   awaits review/merge + the next release cut; the web `/discover.json`
   is already live.
 
+- **THE GUARDIAN WAVE + THE F-DROID FEATURE GRAPHIC (2027-01-01, owner
+  orders — same branch `discover-devices-wave`):** (1) Terminal + Guardian
+  Angel console moved from DEVICES to APPS (the Devices Remote panel keeps
+  Sync Clients only); (2) the APPS tab gains the **GUARDIAN** section —
+  Guardian Angel console (Account + Device panels only), **App Manager**
+  (the Guardian Angel Installed Apps migrated to its own screen),
+  **Monitoring Consent**, **Media & Camera Roll** and **Set Up A Device**
+  (the last four as their own screens via `screens/guardianShared.tsx` —
+  `useGuardianDevices` + `GuardianDevicePicker`); (3) NO "APPS" section on
+  the APPS tab — reclassified: PACKAGES (App Manager, Components), NETWORK
+  (Firewall & Package Control), PRIVACY (Privacy Lockdown, Tracker Scan),
+  STORAGE, FILES, GUARDIAN, REMOTE (Terminal); i18n ×7
+  (`hub_panel_packages` / `hub_panel_network` / `hub_panel_guardian` /
+  `hub_guardian_apps_desc` / `hub_consent_desc` / `hub_media_desc` /
+  `hub_setup_desc`); (4) **the F-Droid feature graphic** —
+  `fastlane/metadata/android/en-US/images/featureGraphic.png` (1024×500
+  PNG RGB, no EXIF/ICC, 402,041 B, md5 `30583f4a…`; the media repo's
+  `tools/assets/gen-fdroid-feature-graphic.py` → `fdroid-feature-graphic-v1.png`,
+  media `4aeb921`). Gates: jest 21/382, gate-10 222/0, tsc only the
+  pre-existing usb-host.ts(264,47), eslint 0 errors; build_only
+  `53151162743` green. Full record:
+  docs/HANDOFF-2027-01-01-guardian-wave.md.
+
 - **THE WHY ROOT? GALLERY OF SOLUTIONS WAVE (2026-12-29, all live):** the
   homepage Why Root? section (just below the main hero) gains the
   horizontal 15-tile solutions strip (native scroll + snap, zero JS, HTML
@@ -2808,10 +2831,14 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
 - **Standing queue:** the `discover-devices-wave` branch (the DISCOVER +
-  DEVICES wave — DEVICES synced-device picker, DISCOVER feed + Web
-  Browser modal, Root & ROM → DISCOVER, Privacy Lockdown + File Manager
-  → APPS, AI Harness → AI & Automation at the top of APPS; build_only
-  `53145955127` green, APK `83fb017e…` verified on the Pixel 5; web
+  DEVICES wave + the GUARDIAN wave + the F-Droid featureGraphic —
+  DEVICES synced-device picker, DISCOVER feed + Web Browser modal, Root &
+  ROM → DISCOVER, Privacy Lockdown + File Manager → APPS, AI Harness → AI
+  & Automation at the top of APPS, Terminal + Guardian Angel console →
+  APPS, the GUARDIAN section with App Manager / Monitoring Consent /
+  Media & Camera Roll / Set Up A Device as own screens, the APPS section
+  reclassified, the F-Droid `featureGraphic.png`; build_only
+  `53151162743` green, APK `a1cace60…` verified on the Pixel 5; web
   `/discover.json` live on master `d6f4b72`) AWAITS REVIEW/MERGE + the
   next release cut; the v27.1.2 F-Droid bot append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
