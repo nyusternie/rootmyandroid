@@ -28,9 +28,11 @@ import {
   flashImage,
   listUsbBulkDevices,
   openSession,
+  pitPartitionSize,
   readPit,
   type MasterKeyLink,
   type MasterKeySession,
+  type PitEntry,
 } from '../master-key';
 import { base64Decode, UsbHostModule } from '../usb-host';
 import toolsTitle from '../assets/tools-title.json';
@@ -48,6 +50,9 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
   const [connected, setConnected] = useState(false);
   const [image, setImage] = useState<{ name: string; size: number } | null>(null);
   const [flashed, setFlashed] = useState(false);
+  // The boot partition's PIT entry (the commit needs its partition_id /
+  // binary_type / device_type; the size check uses its block geometry).
+  const [bootEntry, setBootEntry] = useState<PitEntry | null>(null);
 
   const linkRef = useRef<MasterKeyLink | null>(null);
   const sessionRef = useRef<MasterKeySession | null>(null);
@@ -121,7 +126,8 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
       }
       try {
         const parts = await readPit(link, sessionRef.current!);
-        const boot = parts.find((p) => /boot/i.test(p.name) && !/recovery|init/i.test(p.name));
+        const boot = parts.find((p) => /boot/i.test(p.name) && !/recovery|init/i.test(p.name)) ?? null;
+        setBootEntry(boot);
         if (boot) addLog(t('mk_pit_ok', { n: parts.length, name: boot.name }), 'ok');
         else addLog(t('mk_pit_no_boot', { n: parts.length }), 'ok');
       } catch (e) {
@@ -153,6 +159,16 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
         setStatus(t('mk_image_too_big'));
         return;
       }
+      // The size-vs-PIT-partition check (reference PartitionTooSmall): a
+      // boot image larger than the partition's own byte size can never fit.
+      if (bootEntry) {
+        const partSize = pitPartitionSize(bootEntry);
+        if (partSize !== null && partSize > 0 && picked.size > partSize) {
+          addLog(t('mk_image_too_big_part', { size: partSize }), 'danger');
+          setStatus(t('mk_image_too_big_part', { size: partSize }));
+          return;
+        }
+      }
       try {
         const head = base64Decode(await mod.readImageChunk(0, 8));
         let magic = '';
@@ -182,12 +198,17 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
     const session = sessionRef.current;
     const mod = MasterKeyModule();
     if (!link || !session || !image || !mod) return;
+    if (!bootEntry) {
+      addLog(t('mk_flash_no_pit'), 'danger');
+      setStatus(t('mk_flash_no_pit'));
+      return;
+    }
     setBusy(true);
     setStep(4);
     setProgress(0.05);
     setStatus(t('mk_flashing'));
     try {
-      await flashImage(link, session, image.size, async (offset, length) => {
+      await flashImage(link, session, image.size, bootEntry, async (offset, length) => {
         const b64 = await mod.readImageChunk(offset, length);
         return base64Decode(b64);
       }, (p) => {
@@ -212,7 +233,7 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
     setBusy(true);
     const link = linkRef.current;
     try {
-      if (link) await endSession(link);
+      if (link) await endSession(link, 'normal');
       addLog(t('mk_rebooting'), 'ok');
       setStatus(t('mk_reboot_done'));
     } catch {
@@ -228,6 +249,7 @@ export default function MasterKeyScreen({ onBack }: { onBack: () => void }) {
       MasterKeyModule()?.clearImage().catch(() => {});
       if (alive.current) {
         setConnected(false);
+        setBootEntry(null);
         setFlashed(false);
         setProgress(0);
         setStep(1);

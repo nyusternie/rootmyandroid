@@ -1055,6 +1055,8 @@ export const de: typeof en = {
   mk_ready_flash: 'Bereit. Drücke Flashen, um {name} auf die Boot-Partition zu schreiben.',
   mk_image_cancelled: 'Keine Datei gewählt — abgebrochen.',
   mk_image_too_big: 'Diese Datei ist größer als jedes Boot-Image — ist das die richtige Datei?',
+  mk_image_too_big_part: 'Diese Datei ist größer als die boot-Partition ({size} Bytes) — sie passt nicht. Wird nicht geflasht.',
+  mk_flash_no_pit: 'Kein boot-Partitionseintrag im PIT — neu verbinden und erneut versuchen.',
   mk_image_no_magic: 'Achtung: Diese Datei trägt nicht die Standard-Android-Boot-Magic. Sie kann trotzdem gültig sein — nur flashen, wenn du sicher bist.',
   mk_image_picked: '{name} ({size} Bytes)',
   mk_flashing: 'flashe…',

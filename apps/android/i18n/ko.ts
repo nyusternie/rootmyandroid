@@ -1013,6 +1013,8 @@ export const ko: typeof en = {
   mk_ready_flash: '준비 완료. 플래시를 눌러 {name}을(를) 부트 파티션에 쓰세요.',
   mk_image_cancelled: '선택된 파일 없음 — 취소됨.',
   mk_image_too_big: '이 파일은 어떤 부트 이미지보다 큽니다 — 올바른 파일인가요?',
+  mk_image_too_big_part: '이 파일은 boot 파티션({size}바이트)보다 큽니다 — 들어가지 않습니다. 플래시하지 않습니다.',
+  mk_flash_no_pit: 'PIT에 boot 파티션 항목이 없습니다 — 다시 연결한 후 재시도하세요.',
   mk_image_no_magic: '주의: 이 파일에는 표준 Android 부트 매직이 없습니다. 기기에 유효할 수도 있습니다 — 확실할 때만 플래시하세요.',
   mk_image_picked: '{name} ({size} 바이트)',
   mk_flashing: '플래시 중…',

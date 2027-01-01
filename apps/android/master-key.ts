@@ -2,12 +2,37 @@
  * apps/android/master-key.ts — Master Key, the Universal Device Unlocker:
  * the native-mobile Samsung download-mode flasher (owner order 2027-01-01:
  * "I DO NOT WANT A LINK TO MASTER KEY / I WANT YOU TO BUILD THE NATIVE
- * MOBILE VERSION OF WHAT WE DEPLOYED ON THE WEB"). The protocol is the
- * web tool's own wire contract (apps/web/src/lib/master-key.ts +
- * apps/web/src/scripts/master-key.ts, the clean-room protocol study —
- * zero third-party code): 1024-byte control packets (bulk OUT), 8-byte
- * [u32 echo, u32 status/value] responses (bulk IN), raw data chunks each
- * answered by a 2-u32 ACK, flash payloads staged in RAM slices.
+ * MOBILE VERSION OF WHAT WE DEPLOYED ON THE WEB"). The wire is the same
+ * contract as the web twin (apps/web/src/lib/master-key.ts +
+ * apps/web/src/scripts/master-key.ts) — both twins are fixed together.
+ *
+ * Wire facts grounded in the reference implementation
+ * (topjohnwu/samloader-rs, Apache-2.0 — read-only reference for the
+ * protocol facts; the code here is ours) — 2027-01-01 wire fix (F1–F6):
+ *   - handshake: send "ODIN" (4 ASCII bytes) → the device answers "LOKE"
+ *     (a stale "FAILunknown command" may precede it)
+ *   - host control packets: 1024 bytes, bulk OUT
+ *   - device responses: 8 bytes = [u32 echo, u32 status/value], bulk IN
+ *   - Session Begin:      [0x64][subcmd 0][protocol_version 5]
+ *   - Session PacketSize: [0x64][subcmd 5][size u32]   (proto v2+ = 1 MiB)
+ *   - Session TotalBytes: [0x64][subcmd 2][total_bytes u64]
+ *   - PIT Dump:           [0x65][subcmd 1] → response value = PIT size;
+ *     then per-slice [0x65][subcmd 2][slice index] reads 500-byte chunks;
+ *     then PIT End [0x65][subcmd 3][size]
+ *   - Transmit Flash:     [0x66][subcmd 0]
+ *   - Transmit Slice:     [0x66][subcmd 2][slice_byte_count u32, 128 KiB aligned]
+ *   - Transmit End:       [0x66][subcmd 3][SliceCommit]
+ *       Unified (magic 0): slice_size, binary_type, device_type,
+ *         partition_id, is_end_of_file
+ *       LegacyModem (magic 1, proto < 3 && CP): slice_size, binary_type,
+ *         device_type, is_end_of_file, reserved 0, partition_id
+ *   - CloseConnection:    [0x67][subcmd 0 Close | 1 RebootDevice | 2 RebootDownload]
+ *   - PIT layout: magic 0x12349876@0, entry_count@4, project_name[8]@8,
+ *     cpu_bl_id[8]@16, lu_count u16@24, pad@26, entries@28 (132-byte
+ *     stride): binary_type@0, device_type@4, partition_id@8,
+ *     attributes@12, update_attributes@16, start_block@20, block_count@24,
+ *     file_offset@28, file_size@32, partition_name[32]@36,
+ *     flash_filename[32]@68, fota_filename[32]@100
  *
  * This module owns the protocol + the flow; the USB bulk transfers ride
  * the existing UsbHostModule (bulkIn/bulkOut/claimInterface) and the
@@ -30,11 +55,21 @@ export const OP_CLOSE = 0x67;
 export const OP_DEVINFO = 0x69;
 export const OP_DDP = 0x6a;
 export const STATUS_FAIL = 0xffffffff;
+/** The protocol version our Begin announces (reference: Begin{protocol_version: 5}). */
+export const PROTOCOL_VERSION = 0x05;
+/** The raw-slice announce alignment (128 KiB). */
+export const SLICE_ALIGN = 0x20000;
+/** The PIT slice read size (500 bytes per slice request). */
+export const PIT_SLICE_CHUNK = 500;
 
 export interface PitEntry {
   name: string;
+  flashFilename: string;
   binType: number;
+  deviceType: number;
   partId: number;
+  startBlock: number;
+  blockCount: number;
 }
 
 /** Build one 1024-byte control packet: opcode word + up to 61 u32 args. */
@@ -55,27 +90,91 @@ export function parseSessionValue(value: number): { protoVer: number; lz4: boole
   return { protoVer, lz4 };
 }
 
-/** Parse the PIT blob (magic 0x12349876; count at 8; 132-byte entries at 12). */
+/** Parse the PIT blob (the reference pit/src/lib.rs layout): magic
+ *  0x12349876@0, entry_count@4, project_name[8]@8, cpu_bl_id[8]@16,
+ *  lu_count u16@24, pad 2, entries@28 (132-byte stride): binary_type@0,
+ *  device_type@4, partition_id@8, attributes@12, update_attributes@16,
+ *  start_block@20, block_count@24, file_offset@28, file_size@32,
+ *  partition_name[32]@36, flash_filename[32]@68, fota_filename[32]@100. */
 export function parsePit(buf: Uint8Array): PitEntry[] {
+  if (buf.length < 28) throw new Error('PIT header truncated');
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   if (dv.getUint32(0, true) !== 0x12349876) throw new Error('PIT magic mismatch');
-  const count = dv.getUint32(8, true);
+  const count = dv.getUint32(4, true);
   const entries: PitEntry[] = [];
   const ENTRY = 132;
-  for (let i = 0; i < count && i < 64; i++) {
-    const off = 12 + i * ENTRY;
-    if (off + ENTRY > buf.length) break;
-    let name = '';
-    for (let k = 0; k < 32; k++) {
-      const ch = buf[off + 36 + k];
+  const str = (off: number, len: number): string => {
+    let s = '';
+    for (let k = 0; k < len; k++) {
+      const ch = buf[off + k];
       if (!ch) break;
-      name += String.fromCharCode(ch);
+      s += String.fromCharCode(ch);
     }
-    const binType = dv.getUint32(off, true);
-    const partId = dv.getUint32(off + 4, true);
-    entries.push({ name, binType, partId });
+    return s;
+  };
+  for (let i = 0; i < count && i < 64; i++) {
+    const off = 28 + i * ENTRY;
+    if (off + ENTRY > buf.length) break;
+    entries.push({
+      name: str(off + 36, 32),
+      flashFilename: str(off + 68, 32),
+      binType: dv.getUint32(off, true),
+      deviceType: dv.getUint32(off + 4, true),
+      partId: dv.getUint32(off + 8, true),
+      startBlock: dv.getUint32(off + 20, true),
+      blockCount: dv.getUint32(off + 24, true),
+    });
   }
   return entries;
+}
+
+/** The partition's byte size off the PIT geometry (MMC 512B / UFS 4096B
+ *  sectors; null for storage types without a fixed sector size). */
+export function pitPartitionSize(
+  entry: Pick<PitEntry, 'deviceType' | 'blockCount'>,
+): number | null {
+  if (entry.deviceType === 2) return entry.blockCount * 512;
+  if (entry.deviceType === 8) return entry.blockCount * 4096;
+  return null;
+}
+
+/** The raw slice announce count: rounded up to the 128 KiB boundary
+ *  (reference start_slice_transmission). */
+export function sliceAligned(len: number): number {
+  return Math.ceil(len / SLICE_ALIGN) * SLICE_ALIGN;
+}
+
+/** The Transmit End commit packet (subcmd 3 + SliceCommit): Unified
+ *  (magic 0) when proto >= 3 or the entry is AP (binary_type 0);
+ *  LegacyModem (magic 1) otherwise. */
+export function commitPacket(
+  protoVer: number,
+  entry: Pick<PitEntry, 'binType' | 'deviceType' | 'partId'>,
+  sliceSize: number,
+  isEndOfFile: boolean,
+): Uint8Array {
+  const eof = isEndOfFile ? 1 : 0;
+  if (protoVer >= 3 || entry.binType === 0) {
+    return ctl(OP_XFER, [
+      0x03,
+      0x00,
+      sliceSize >>> 0,
+      entry.binType >>> 0,
+      entry.deviceType >>> 0,
+      entry.partId >>> 0,
+      eof,
+    ]);
+  }
+  return ctl(OP_XFER, [
+    0x03,
+    0x01,
+    sliceSize >>> 0,
+    entry.binType >>> 0,
+    entry.deviceType >>> 0,
+    eof,
+    0,
+    entry.partId >>> 0,
+  ]);
 }
 
 /** The low-level link the flow talks through (the USB bulk pair on the
@@ -94,84 +193,121 @@ export interface MasterKeySession {
   sliceMax: number;
 }
 
-/** Session init: the reply carries the bootloader's protocol version. */
+/** The ODIN/LOKE string handshake (reference begin_session): send "ODIN"
+ *  (4 ASCII bytes) and expect "LOKE" — a stale "FAILunknown command" may
+ *  precede it (separate read or the same read). */
+async function handshake(link: MasterKeyLink): Promise<void> {
+  await link.sendRaw(Uint8Array.from([0x4f, 0x44, 0x49, 0x4e])); // "ODIN"
+  const read = async (): Promise<string> => {
+    try {
+      const r = await link.recv(1024);
+      let s = '';
+      for (let i = 0; i < r.length; i++) s += String.fromCharCode(r[i]);
+      return s;
+    } catch {
+      return '';
+    }
+  };
+  let resp = await read();
+  if (resp.startsWith('FAIL') && !resp.endsWith('LOKE')) resp = await read();
+  if (!resp.endsWith('LOKE')) {
+    throw new Error('handshake failed (expected LOKE, got ' + (resp || 'nothing') + ')');
+  }
+}
+
+/** Session init: the handshake, Begin{protocol_version 5}, then on v2+
+ *  the PacketSize negotiation (subcmd 5, 1 MiB). */
 export async function openSession(link: MasterKeyLink): Promise<MasterKeySession> {
-  const res = await link.command(ctl(OP_SESSION, [0x00, 0x00, 0x00, 0x00]));
+  await handshake(link);
+  const res = await link.command(ctl(OP_SESSION, [0x00, PROTOCOL_VERSION]));
   const echo = res[0][0];
   const value = res[0][1];
   if (echo !== OP_SESSION) throw new Error('device did not echo the session command');
   const { protoVer, lz4 } = parseSessionValue(value);
-  const s: MasterKeySession = { protoVer, lz4, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 };
-  await new Promise<void>((r) => setTimeout(() => r(), 250)); // settle delay after setup
+  const s: MasterKeySession = { protoVer, lz4: false, chunk: 128 * 1024, sliceMax: 30 * 1024 * 1024 };
+  await new Promise<void>((r) => setTimeout(() => r(), 3000)); // settle delay after setup (reference 3 s)
   if (protoVer >= 2) {
-    s.chunk = 1024 * 1024; // negotiate the modern chunk size
-    const r2 = await link.command(
-      ctl(OP_SESSION, [0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00]),
-    );
-    if (r2[0][1] === STATUS_FAIL) throw new Error('chunk-size negotiation rejected');
+    s.lz4 = lz4;
+    s.chunk = 1024 * 1024; // PacketSize (subcmd 5) — the modern chunk size
+    const r2 = await link.command(ctl(OP_SESSION, [0x05, s.chunk]));
+    if (r2[0][0] !== OP_SESSION || r2[0][1] !== 0) throw new Error('chunk-size negotiation rejected');
   }
   return s;
 }
 
-/** PIT (the partition table): 8-byte ack, a total-size frame, then the
- *  blob in chunk frames. */
+/** PIT (the partition table): Dump (subcmd 1) → response value = size;
+ *  then per-slice reads (subcmd 2, index) of 500-byte chunks; a trailing
+ *  empty-packet drain; then End (subcmd 3, size). */
 export async function readPit(
   link: MasterKeyLink,
   session: MasterKeySession,
   onProgress?: (pct: number) => void,
 ): Promise<PitEntry[]> {
-  await link.sendRaw(ctl(OP_PIT, [0x00, 0x00, 0x00, 0x00, 0x00]));
-  const ack = await link.recv(8);
-  const ackDv = new DataView(ack.buffer, ack.byteOffset, 8);
-  if (ackDv.getUint32(4, true) === STATUS_FAIL) throw new Error('PIT read rejected');
-  const sizeFrame = await link.recv(8);
-  const sdv = new DataView(sizeFrame.buffer, sizeFrame.byteOffset, 8);
-  const total = sdv.getUint32(0, true);
+  const dump = await link.command(ctl(OP_PIT, [0x01]));
+  if (dump[0][0] !== OP_PIT) throw new Error('PIT dump not echoed');
+  if (dump[0][1] === STATUS_FAIL) throw new Error('PIT read rejected');
+  const total = dump[0][1];
   if (!total || total > 4 * 1024 * 1024) throw new Error('unexpected PIT size ' + total);
   const blob = new Uint8Array(total);
   let got = 0;
+  let slice = 0;
   while (got < total) {
-    const b = await link.recv(Math.min(session.chunk, total - got));
-    blob.set(b, got);
-    got += b.length;
+    await link.sendRaw(ctl(OP_PIT, [0x02, slice]));
+    const want = Math.min(PIT_SLICE_CHUNK, total - got);
+    let have = 0;
+    while (have < want) {
+      const b = await link.recv(want - have);
+      if (!b.length) throw new Error('empty PIT slice');
+      blob.set(b, got + have);
+      have += b.length;
+    }
+    got += want;
+    slice++;
     if (onProgress) onProgress(got / total);
   }
+  try {
+    await link.recv(1); // trailing empty packet on some older devices — best-effort
+  } catch {
+    /* optional */
+  }
+  const endRes = await link.command(ctl(OP_PIT, [0x03, 0x00]));
+  if (endRes[0][1] === STATUS_FAIL) throw new Error('PIT end rejected');
   return parsePit(blob);
 }
 
-/** Flashing: slices of chunks. readChunk(offset, length) returns the
- *  image bytes for one protocol chunk (short read = end of image). */
+/** Flash the image: Session TotalBytes, then slices of chunks —
+ *  Transmit Flash (subcmd 0), Transmit Slice (subcmd 2, 128 KiB aligned
+ *  count), the raw chunk stream (each ACKed [0, index]), then the
+ *  Transmit End commit (subcmd 3, SliceCommit with the PIT entry's
+ *  binary_type / device_type / partition_id and is_end_of_file). */
 export async function flashImage(
   link: MasterKeyLink,
   session: MasterKeySession,
   total: number,
+  entry: PitEntry,
   readChunk: (offset: number, length: number) => Promise<Uint8Array>,
   onProgress?: (pct: number) => void,
 ): Promise<void> {
+  // Session TotalBytes (subcmd 2, u64) — the session's expected byte count
+  const tb = await link.command(
+    ctl(OP_SESSION, [0x02, total >>> 0, Math.floor(total / 0x100000000)]),
+  );
+  if (tb[0][0] !== OP_SESSION || tb[0][1] !== 0) throw new Error('total-bytes announce rejected');
+
   const sliceBound = session.sliceMax;
   let flashed = 0;
-  let sliceNo = 0;
   while (flashed < total) {
     const sliceLen = Math.min(sliceBound, total - flashed);
-    const tail = total - flashed - sliceLen > 0 ? 0 : 1; // last-slice flag
-    // announce the slice: opcode XFER, subcmd 1, slot flags, padded length
-    const padded = Math.ceil(sliceLen / (128 * 1024)) * (128 * 1024);
-    const ann = ctl(OP_XFER, [
-      0x01,
-      tail,
-      padded >>> 0,
-      Math.floor(padded / 0x100000000),
-      0,
-      0,
-      0,
-      0,
-    ]);
-    const r = await link.command(ann);
-    if (r[0][1] === STATUS_FAIL) {
-      throw new Error('slice rejected (device RAM full? try again after a reboot)');
+    const isLast = total - flashed - sliceLen === 0;
+    // Transmit Flash (subcmd 0), then the slice announce (subcmd 2, 128 KiB aligned count)
+    const f = await link.command(ctl(OP_XFER, [0x00]));
+    if (f[0][0] !== OP_XFER || f[0][1] === STATUS_FAIL) throw new Error('transmit init rejected');
+    const ann = await link.command(ctl(OP_XFER, [0x02, sliceAligned(sliceLen)]));
+    if (ann[0][0] !== OP_XFER || ann[0][1] === STATUS_FAIL) {
+      throw new Error('slice rejected');
     }
 
-    // stream the slice in chunks, each answered by [0, index]
+    // stream the slice in chunks (each padded to the packet size), ACKed [0, index]
     const nChunks = Math.ceil(sliceLen / session.chunk);
     for (let c = 0; c < nChunks; c++) {
       const off = flashed + c * session.chunk;
@@ -187,24 +323,30 @@ export async function flashImage(
       }
       if (onProgress) onProgress((off + len) / total);
     }
-    // pad to the announced size if the slice was short of it
-    for (let p = sliceLen; p < padded; p += session.chunk) {
-      await link.sendRaw(new Uint8Array(session.chunk));
-      await link.recv(8);
-    }
-    // commit the staged slice to physical flash
-    const commit = ctl(OP_XFER, [0x03, 0x00, sliceNo >>> 0, 0, 0, 0, 0, 0]);
+    // commit the staged slice: Transmit End (subcmd 3) + SliceCommit
+    const commit = commitPacket(session.protoVer, entry, sliceLen, isLast);
     const rc = await link.command(commit);
-    if (rc[0][1] === STATUS_FAIL) throw new Error('commit failed — the device refused the slice');
+    if (rc[0][0] !== OP_XFER || rc[0][1] === STATUS_FAIL) {
+      throw new Error('commit failed — the device refused the slice');
+    }
     flashed += sliceLen;
-    sliceNo++;
   }
 }
 
-/** Close the session (the reboot step). */
-export async function endSession(link: MasterKeyLink): Promise<void> {
-  const r = await link.command(ctl(OP_CLOSE, [0x00, 0x00, 0x00, 0x00]));
+export type RebootMode = 'none' | 'normal' | 'download';
+
+/** Close the session (subcmd 0) and optionally reboot (subcmd 1 = normal,
+ *  2 = download — the reference finish()). */
+export async function endSession(link: MasterKeyLink, reboot: RebootMode = 'none'): Promise<void> {
+  const r = await link.command(ctl(OP_CLOSE, [0x00]));
   if (r[0][0] !== OP_CLOSE) throw new Error('close not acknowledged');
+  if (reboot === 'none') return;
+  await link.sendRaw(ctl(OP_CLOSE, [reboot === 'normal' ? 0x01 : 0x02]));
+  try {
+    await link.recv(64);
+  } catch {
+    /* the device is rebooting — the read is best-effort */
+  }
 }
 
 /* ---- the USB host plumbing ----------------------------------------- */

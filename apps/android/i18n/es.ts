@@ -1062,6 +1062,8 @@ export const es: typeof en = {
   mk_ready_flash: 'Listo. Pulsa Flashear para escribir {name} en la partición boot.',
   mk_image_cancelled: 'No se eligió archivo — cancelado.',
   mk_image_too_big: 'Ese archivo es más grande que cualquier imagen boot — ¿es el archivo correcto?',
+  mk_image_too_big_part: 'Ese archivo es más grande que la partición boot ({size} bytes) — no cabe. No se flasheará.',
+  mk_flash_no_pit: 'No hay entrada de partición boot en el PIT — reconecta y reintenta.',
   mk_image_no_magic: 'aviso: este archivo no lleva la magia estándar de boot de Android. Puede seguir siendo válido para tu dispositivo — flashea solo si estás seguro.',
   mk_image_picked: '{name} ({size} bytes)',
   mk_flashing: 'flasheando…',

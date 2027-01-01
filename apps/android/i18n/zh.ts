@@ -1012,6 +1012,8 @@ export const zh: typeof en = {
   mk_ready_flash: '就绪。按刷写将 {name} 写入 boot 分区。',
   mk_image_cancelled: '未选择文件——已取消。',
   mk_image_too_big: '该文件比任何 boot 镜像都大——确定是正确文件吗？',
+  mk_image_too_big_part: '该文件大于 boot 分区（{size} 字节）——无法容纳。不会刷入。',
+  mk_flash_no_pit: 'PIT 中没有 boot 分区条目——请重新连接后重试。',
   mk_image_no_magic: '提示：该文件没有标准的 Android boot 魔数。它仍可能适用于你的设备——只有确定时才刷写。',
   mk_image_picked: '{name}（{size} 字节）',
   mk_flashing: '正在刷写…',
