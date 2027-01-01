@@ -73,12 +73,12 @@ Owner: "Sage and The Elder should be GREY'D OUT, when there is NO `GURU` and NO 
   - A pure agent core (`agent.ts`): a bounded loop (max N steps, e.g. 8) over the llama-server: build the prompt (system + tool catalog + rolling transcript + tool results), parse ONE JSON action per turn (`{"tool":"<name>","args":{…}}` / `{"done":"<summary>"}` — the agent-demo protocol already proven at temp 0.6), execute the tool through a registry, append the result, repeat; a repeat-guard + a step cap; temp 0.6; the "unsupported negative = unknown" rule.
   - Tool registry (read-only first, compact schemas): `device_facts` (scan/getprop snapshot), `list_apps`, `app_detail`, `trackers_scan`, `list_components`, `firewall_state`, `disk_cleanup_list`, `corpses`, `fs_list`, `fs_read` (SafFiles / rootzd when rooted), `device_health`, `harness_status`.
   - Context: the 4096-token cap is the binding constraint — keep the tool catalog ≤ ~600 tokens (short names + one-line args), cap tool results (truncate to ~400 chars), summarize older turns, drop the evidence block into a tool result instead of always-on.
-  - UI (Pi-like): a task view inside the chat — the plan/steps, each tool call as a row (name + args, result collapsible), the thinking timer, Stop/Cancel, and the final answer; stream the completion (llama-server SSE) for the live feel.
+  - UI (an agent task view): a task view inside the chat — the plan/steps, each tool call as a row (name + args, result collapsible), the thinking timer, Stop/Cancel, and the final answer; stream the completion (llama-server SSE) for the live feel.
   - System prompt: replace "do not claim to have run commands" with the tool contract (the model may call tools; report only tool results; never invent).
 - **Phase 2 — actions behind approvals:**
   - Wire the existing guarded actions (firewall block/allow, package disable/enable/stop, component toggles, cache clear) through a tool approval sheet (ConfirmSheet) mirroring CommandGuard's classes (CAUTION once/always/deny; DANGEROUS always/deny; DESTRUCTIVE never on relay); read-only tools auto-run.
   - Reuse the relay/rootzd guard semantics when rooted; on non-rooted the same features ride the local VPN tier or the relay lane (approved on-phone).
-  - A task/plan model: the model emits `{"plan":[…]}`, the UI renders the checklist and ticks items as tool results land (Pi's todo list pattern).
+  - A task/plan model: the model emits `{"plan":[…]}`, the UI renders the checklist and ticks items as tool results land (the todo-list pattern).
 - **Phase 3 — parity + memory:**
   - The same loop on the BYO provider lane (OpenAI-compatible `tools` field when the provider supports it; JSON fallback otherwise) and in the Rootz daemon's `execModel` so the web `/harness` gets tasks too.
   - Session memory: keep the task transcript; a compact summary for new turns; "resume task".

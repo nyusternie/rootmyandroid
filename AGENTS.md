@@ -1957,7 +1957,7 @@ the 2026-11-12 handoff: greedy loops, false negatives → unsupported
 negative = unknown). Proposed phases in the handoff: Phase 1 an
 in-app agent loop (bounded steps, JSON-action protocol, compact
 read-only tool registry over the existing AppsModule/AuditModule
-calls, truncation + rolling summary for the 4096 ctx, Pi-like task
+calls, truncation + rolling summary for the 4096 ctx, an agent task
 rows + streaming); Phase 2 guarded actions behind ConfirmSheet
 approvals (CommandGuard classes); Phase 3 BYO-provider + daemon
 parity. Record: docs/HANDOFF-2027-01-01-pixel3-test-guru-lock-harness-eval.md.
@@ -3068,8 +3068,44 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   `featuredCell` top 0 -> 10 (pill measured `[425,1842][656,1963]`, icon
   glyph 100×100px, bar top unchanged 1861, tap at (540,1846) opens
   CONCIERGE ✓); build_only `53203795100`, APK `32879378…` on the Pixel 3.
+- **THE CONCIERGE AGENT TOOLS — Phase 1 + Phase 2 (2027-01-01, branch
+  `concierge-guru-lock` @ `c973ce93`, NOT merged):** owner order: "the
+  BIGGER TASK is to enable TOOLS for our AI agents ... within the
+  Concierge — so if you want to know disk size, you can run `bash`, if
+  you need to query a website, you can do that too ... i need to know
+  how to get the LOCAL AGENT and our GURUS to be able to execute tool
+  commands" → approved the plan (a) → (b) → (c) ("PERFECT! LET'S
+  PROCEED!!"). (a) `apps/android/agent.ts` (pure: the JSON-action
+  protocol `{"tool":"<name>","args":{...}}` / `{"done":"<summary>"}`,
+  extractJsonObject, parseAgentAction, the sorted-args repeat guard,
+  truncateResult 400, toolCatalogText, buildAgentPrompt ChatML with the
+  history-then-transcript trim to the 12000-char cap, runAgentLoop
+  bounded 8 steps with the error-feedback paths, formatAgentStep) +
+  `apps/android/agent-tools.ts` (the read-only registry over EXISTING
+  native modules: device_facts, storage, health, apps_list, app_detail,
+  components, firewall_state, cleanup_list, corpses, fs_list, fs_read,
+  privacy_status, web_fetch, shell) + the LocalHarnessChat local lane
+  runs the loop and renders the tool-step rows (the BYO provider lane
+  unchanged). (b) `webfetch.ts` (SSRF guard: public http(s) only, no
+  loopback/private/link-local/.local; HTML→text; 4000 cap) + the
+  `web_fetch` tool; `command-guard.ts` (the app-side CommandGuard
+  mirror: splitSegments, stripEnvAssignments, the full rule list,
+  decideCommand max-risk) + the `shell` tool (SAFE runs; CAUTION/
+  DANGEROUS need the ConfirmSheet approval via setAgentApprovalHandler;
+  DESTRUCTIVE refused) + RootzdLaneModule.runShell (su -c "<cmd> 2>&1",
+  15 s) + the LocalHarnessChat approval sheet; i18n ×7 (agent_no_answer,
+  agent_approve_title, agent_approve_run). Gates: jest 27 suites / 481
+  tests, tsc only the pre-existing usb-host.ts:264, eslint 0 errors,
+  gate-10 253/0; build_only `53208030024` green, APK `05e7252a…`
+  (16,564,111 B) on the Pixel 3 (the app launches, Concierge → Qwen →
+  LOCAL AI HARNESS renders). NOT verified on device: the local agent
+  run needs llama-server (none on the Pixel 3; the Pixel 5 not
+  attached); the shell needs root (the app has no KernelSU grant). The
+  two references the owner named are NOT recorded; the earlier
+  "Pi-like" wording scrubbed. Full record:
+  docs/HANDOFF-2027-01-01-agent-tools-local.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`3c8dce12`, NOT merged) — the Concierge GURU lock (Sage /
+  `32cc2d58`..`c973ce93`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
   SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
   SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
