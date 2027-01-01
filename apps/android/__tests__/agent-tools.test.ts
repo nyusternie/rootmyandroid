@@ -1,0 +1,182 @@
+/**
+ * apps/android/__tests__/agent-tools.test.ts — the Phase 1 read-only
+ * tool registry (agent-tools.ts) over mocked native modules: the catalog
+ * names, the device facts / storage / health / apps / app detail
+ * formatting, the unknown-tool + thrown-error paths.
+ *
+ * @format
+ */
+
+jest.mock('../shared', () => ({
+  AuditModule: {
+    getHarnessDevice: jest.fn(),
+    getStorage: jest.fn(),
+    getHealth: jest.fn(),
+  },
+  AppsModule: {
+    listApps: jest.fn(),
+    getAppDetail: jest.fn(),
+    compsList: jest.fn(),
+    rootzdFirewallList: jest.fn(),
+    rootzdCleanupList: jest.fn(),
+    rootzdCorpses: jest.fn(),
+    rootzdFsList: jest.fn(),
+    rootzdFsRead: jest.fn(),
+  },
+  PrivacyModule: { status: jest.fn() },
+}));
+
+import { AGENT_TOOL_SPECS, runAgentTool } from '../agent-tools';
+import { AppsModule, AuditModule, PrivacyModule } from '../shared';
+
+const audit = AuditModule as unknown as Record<string, jest.Mock>;
+const apps = AppsModule as unknown as Record<string, jest.Mock>;
+const privacy = PrivacyModule as unknown as Record<string, jest.Mock>;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('AGENT_TOOL_SPECS', () => {
+  it('lists the Phase 1 read-only tools', () => {
+    const names = AGENT_TOOL_SPECS.map((s) => s.name);
+    expect(names).toEqual([
+      'device_facts',
+      'storage',
+      'health',
+      'apps_list',
+      'app_detail',
+      'components',
+      'firewall_state',
+      'cleanup_list',
+      'corpses',
+      'fs_list',
+      'fs_read',
+      'privacy_status',
+    ]);
+    expect(AGENT_TOOL_SPECS.every((s) => s.description.length > 0)).toBe(true);
+  });
+});
+
+describe('runAgentTool', () => {
+  it('device_facts returns the harness device JSON', async () => {
+    audit.getHarnessDevice.mockResolvedValue({
+      name: 'Pixel 3',
+      model: 'Pixel 3',
+      android: 'Android 12',
+      total_ram_gib: 3.5,
+      free_ram_gib: 1.7,
+      thermal: 'nominal',
+      battery_pct: 80,
+      threads: 8,
+    });
+    const out = await runAgentTool('device_facts', {});
+    expect(JSON.parse(out).name).toBe('Pixel 3');
+  });
+
+  it('storage converts bytes to GiB', async () => {
+    audit.getStorage.mockResolvedValue({
+      total_bytes: 55 * 1024 ** 3,
+      free_bytes: 21 * 1024 ** 3,
+      used_bytes: 34 * 1024 ** 3,
+    });
+    const out = await runAgentTool('storage', {});
+    expect(JSON.parse(out)).toEqual({ total_gib: '55.00', free_gib: '21.00', used_gib: '34.00' });
+  });
+
+  it('health returns the health JSON', async () => {
+    audit.getHealth.mockResolvedValue({
+      level_percent: 80,
+      temperature_c: 31,
+      voltage_mv: 4000,
+      health: 'good',
+    });
+    expect(JSON.parse(await runAgentTool('health', {}))).toEqual({
+      level_percent: 80,
+      temperature_c: 31,
+      voltage_mv: 4000,
+      health: 'good',
+    });
+  });
+
+  it('apps_list filters by query and caps at limit', async () => {
+    apps.listApps.mockResolvedValue([
+      { package: 'com.a', label: 'Alpha', system_app: false, enabled: true },
+      { package: 'com.b', label: 'Beta', system_app: true, enabled: false },
+      { package: 'com.c', label: 'Alphabet', system_app: false, enabled: true },
+    ]);
+    const out = await runAgentTool('apps_list', { query: 'alpha', limit: 1 });
+    expect(out).toContain('2 apps matching "alpha" (first 1):');
+    expect(out).toContain('Alpha | com.a | user | enabled');
+    expect(out).not.toContain('Beta');
+  });
+
+  it('app_detail summarises the package', async () => {
+    apps.getAppDetail.mockResolvedValue({
+      package: 'com.a',
+      version_name: '1.2',
+      version_code: 12,
+      target_sdk: 33,
+      declared_permissions: ['a', 'b', 'c'],
+    });
+    const out = JSON.parse(await runAgentTool('app_detail', { pkg: 'com.a' }));
+    expect(out).toEqual({
+      package: 'com.a',
+      version_name: '1.2',
+      version_code: 12,
+      target_sdk: 33,
+      permissions: 3,
+      top_permissions: ['a', 'b', 'c'],
+    });
+  });
+
+  it('app_detail requires a package', async () => {
+    expect(await runAgentTool('app_detail', {})).toContain('error: pkg is required');
+  });
+
+  it('components counts the four component lists', async () => {
+    apps.compsList.mockResolvedValue({
+      pkg: 'com.a',
+      activities: [{}],
+      services: [{}, {}],
+      receivers: [],
+      providers: [{}],
+    });
+    expect(JSON.parse(await runAgentTool('components', { pkg: 'com.a' }))).toEqual({
+      package: 'com.a',
+      activities: 1,
+      services: 2,
+      receivers: 0,
+      providers: 1,
+    });
+  });
+
+  it('rootzd read tools return the module string', async () => {
+    apps.rootzdFirewallList.mockResolvedValue('{"blocked":[]}');
+    apps.rootzdCleanupList.mockResolvedValue('[]');
+    apps.rootzdCorpses.mockResolvedValue('[]');
+    apps.rootzdFsList.mockResolvedValue('["/a"]');
+    apps.rootzdFsRead.mockResolvedValue('hello');
+    expect(await runAgentTool('firewall_state', {})).toBe('{"blocked":[]}');
+    expect(await runAgentTool('cleanup_list', {})).toBe('[]');
+    expect(await runAgentTool('corpses', {})).toBe('[]');
+    expect(await runAgentTool('fs_list', { path: '/a' })).toBe('["/a"]');
+    expect(await runAgentTool('fs_read', { path: '/a' })).toBe('hello');
+    expect(await runAgentTool('fs_list', {})).toContain('error: path is required');
+    expect(await runAgentTool('fs_read', {})).toContain('error: path is required');
+  });
+
+  it('privacy_status returns the module string', async () => {
+    privacy.status.mockResolvedValue('{"camera":"locked"}');
+    expect(await runAgentTool('privacy_status', {})).toBe('{"camera":"locked"}');
+  });
+
+  it('an unknown tool is an error string', async () => {
+    expect(await runAgentTool('nope', {})).toBe('error: unknown tool "nope"');
+  });
+
+  it('a thrown module error becomes an error string', async () => {
+    apps.rootzdCorpses.mockRejectedValue(new Error('rootzd unavailable'));
+    expect(await runAgentTool('corpses', {})).toBe('error: rootzd unavailable');
+  });
+});

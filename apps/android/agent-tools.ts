@@ -1,0 +1,204 @@
+/**
+ * apps/android/agent-tools.ts — the Phase 1 READ-ONLY tool registry for
+ * the on-device agent (agent.ts). Owner order 2027-01-01: "enable TOOLS
+ * for our AI agents". Every tool rides an EXISTING native-module call —
+ * no new native code: AuditModule (device facts, storage, health),
+ * AppsModule (app list/detail, components, the rootzd read lanes),
+ * PrivacyModule (privacy status).
+ *
+ * Root-only tools (the rootzd* calls) fail honestly on a non-rooted
+ * phone — the run wrapper turns the thrown error into the tool result
+ * string ("error: ...") which the model reads and reports as unknown.
+ * Every result is truncated by the agent loop (AGENT_RESULT_CAP = 400).
+ *
+ * @format
+ */
+
+import { AppsModule, AuditModule, PrivacyModule } from './shared';
+import type { AgentToolSpec } from './agent';
+
+export interface AgentTool extends AgentToolSpec {
+  run: (args: Record<string, unknown>) => Promise<string>;
+}
+
+function giB(bytes: number): string {
+  return (Number(bytes) / 1024 / 1024 / 1024).toFixed(2);
+}
+
+function requireModule<T>(mod: T | undefined, name: string): T {
+  if (!mod) throw new Error(`${name} is unavailable on this build`);
+  return mod;
+}
+
+/** The Phase 1 read-only tools (the catalog the model sees + the
+ *  implementations). */
+export const AGENT_TOOLS: AgentTool[] = [
+  {
+    name: 'device_facts',
+    description: 'device name, model, Android version, RAM, thermal, battery, threads',
+    run: async () => {
+      const audit = requireModule(AuditModule, 'AuditModule');
+      if (typeof audit.getHarnessDevice !== 'function') {
+        throw new Error('device facts are unavailable on this build');
+      }
+      const info = await audit.getHarnessDevice();
+      return JSON.stringify(info);
+    },
+  },
+  {
+    name: 'storage',
+    description: 'storage total / free / used in GiB',
+    run: async () => {
+      const audit = requireModule(AuditModule, 'AuditModule');
+      const s = await audit.getStorage();
+      return JSON.stringify({
+        total_gib: giB(s.total_bytes),
+        free_gib: giB(s.free_bytes),
+        used_gib: giB(s.used_bytes),
+      });
+    },
+  },
+  {
+    name: 'health',
+    description: 'battery level %, temperature C, voltage mV, health',
+    run: async () => {
+      const audit = requireModule(AuditModule, 'AuditModule');
+      const h = await audit.getHealth();
+      return JSON.stringify(h);
+    },
+  },
+  {
+    name: 'apps_list',
+    args: 'query?, limit?',
+    description: 'installed apps: label | package | system/user | enabled/disabled',
+    run: async (args) => {
+      const apps = requireModule(AppsModule, 'AppsModule');
+      const query = String(args.query ?? '').trim().toLowerCase();
+      const rawLimit = Number(args.limit);
+      const limit = Math.max(1, Math.min(50, Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : 20));
+      const all = await apps.listApps();
+      const filtered = query
+        ? all.filter(
+            (a) =>
+              a.label.toLowerCase().includes(query) || a.package.toLowerCase().includes(query),
+          )
+        : all;
+      const sorted = filtered.slice().sort((a, b) => a.label.localeCompare(b.label));
+      const rows = sorted
+        .slice(0, limit)
+        .map(
+          (a) =>
+            `${a.label} | ${a.package} | ${a.system_app ? 'system' : 'user'} | ${a.enabled ? 'enabled' : 'disabled'}`,
+        );
+      const head = `${filtered.length} apps${query ? ` matching "${query}"` : ''}${filtered.length > limit ? ` (first ${limit})` : ''}:`;
+      return `${head}\n${rows.join('\n')}`;
+    },
+  },
+  {
+    name: 'app_detail',
+    args: 'pkg',
+    description: 'one package: version, target SDK, declared permission count',
+    run: async (args) => {
+      const pkg = String(args.pkg ?? '').trim();
+      if (!pkg) throw new Error('pkg is required');
+      const apps = requireModule(AppsModule, 'AppsModule');
+      const d = await apps.getAppDetail(pkg);
+      return JSON.stringify({
+        package: d.package,
+        version_name: d.version_name,
+        version_code: d.version_code,
+        target_sdk: d.target_sdk,
+        permissions: (d.declared_permissions ?? []).length,
+        top_permissions: (d.declared_permissions ?? []).slice(0, 8),
+      });
+    },
+  },
+  {
+    name: 'components',
+    args: 'pkg',
+    description: 'component counts for one package (activities/services/receivers/providers)',
+    run: async (args) => {
+      const pkg = String(args.pkg ?? '').trim();
+      if (!pkg) throw new Error('pkg is required');
+      const apps = requireModule(AppsModule, 'AppsModule');
+      const list = await apps.compsList(pkg);
+      return JSON.stringify({
+        package: pkg,
+        activities: list.activities.length,
+        services: list.services.length,
+        receivers: list.receivers.length,
+        providers: list.providers.length,
+      });
+    },
+  },
+  {
+    name: 'firewall_state',
+    description: 'rootzd firewall list (blocked apps + scopes; root only)',
+    run: async () => {
+      const apps = requireModule(AppsModule, 'AppsModule');
+      return String(await apps.rootzdFirewallList());
+    },
+  },
+  {
+    name: 'cleanup_list',
+    description: 'rootzd cache cleanup candidates (root only)',
+    run: async () => {
+      const apps = requireModule(AppsModule, 'AppsModule');
+      return String(await apps.rootzdCleanupList());
+    },
+  },
+  {
+    name: 'corpses',
+    description: 'rootzd corpse finder (leftover data; root only)',
+    run: async () => {
+      const apps = requireModule(AppsModule, 'AppsModule');
+      return String(await apps.rootzdCorpses());
+    },
+  },
+  {
+    name: 'fs_list',
+    args: 'path',
+    description: 'rootzd file list for a path (root only)',
+    run: async (args) => {
+      const path = String(args.path ?? '').trim();
+      if (!path) throw new Error('path is required');
+      const apps = requireModule(AppsModule, 'AppsModule');
+      return String(await apps.rootzdFsList(path));
+    },
+  },
+  {
+    name: 'fs_read',
+    args: 'path',
+    description: 'rootzd file read for a path (root only, <= 256 KiB)',
+    run: async (args) => {
+      const path = String(args.path ?? '').trim();
+      if (!path) throw new Error('path is required');
+      const apps = requireModule(AppsModule, 'AppsModule');
+      return String(await apps.rootzdFsRead(path));
+    },
+  },
+  {
+    name: 'privacy_status',
+    description: 'privacy lockdown status',
+    run: async () => {
+      const privacy = requireModule(PrivacyModule, 'PrivacyModule');
+      return String(await privacy.status());
+    },
+  },
+];
+
+/** The catalog specs (name + args hint + description) — what the prompt
+ *  carries and what the loop validates tool names against. */
+export const AGENT_TOOL_SPECS: AgentToolSpec[] = AGENT_TOOLS.map(
+  ({ name, args, description }) => ({ name, args, description }),
+);
+/** Run one tool by name (unknown → an error string the model reads). */
+export async function runAgentTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const tool = AGENT_TOOLS.find((t) => t.name === name);
+  if (!tool) return `error: unknown tool "${name}"`;
+  try {
+    return await tool.run(args ?? {});
+  } catch (e) {
+    return `error: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}

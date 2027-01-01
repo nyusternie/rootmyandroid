@@ -18,17 +18,17 @@ import { FlatList, Modal, Text, TextInput, TouchableOpacity, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuditModule, useM3 } from '../shared';
 import {
-  buildChatMlPrompt,
   elapsedSeconds,
   evidenceBlock,
   markdownLines,
   parseLocalChat,
-  promptWithinCap,
   serializeLocalChat,
   type HarnessDeviceInfo,
   type HarnessMessage,
   type HarnessProps,
 } from '../harness';
+import { formatAgentStep, runAgentLoop, type AgentStep } from '../agent';
+import { AGENT_TOOL_SPECS, runAgentTool } from '../agent-tools';
 import {
   probeLlama,
   requestCompletion,
@@ -125,6 +125,10 @@ export function LocalHarnessChat({
   const [startStartedAt, setStartStartedAt] = useState<number | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [messages, setMessages] = useState<HarnessMessage[]>([]);
+  // The agent run's steps (owner order 2027-01-01: the local model may
+  // call the read-only tools — the task-view rows of the current/last
+  // run; transient, the final answer is what persists in the chat).
+  const [agentSteps, setAgentSteps] = useState<AgentStep[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [busyStartedAt, setBusyStartedAt] = useState<number | null>(null);
@@ -244,15 +248,32 @@ export function LocalHarnessChat({
           providerMessages(evidence, history),
         );
       } else {
-        const wire: HarnessMessage[] = evidence
-          ? [{ role: 'user', content: evidence }, ...history]
-          : history;
-        const prompt = buildChatMlPrompt(wire);
-        if (!promptWithinCap(prompt)) {
-          setChatError(t('harness_too_long'));
+        // THE AGENT LOOP (owner order 2027-01-01: "enable TOOLS for our AI
+        // agents"): the local model may call the read-only tools
+        // (agent-tools.ts) — one JSON action per turn, results fed back
+        // (the measured agent-demo protocol; temp 0.6, repeat guard).
+        const prior = next.slice(0, -1).slice(-8);
+        setAgentSteps([]);
+        const outcome = await runAgentLoop(text, {
+          specs: AGENT_TOOL_SPECS,
+          history: prior,
+          complete: (prompt) => requestCompletion(prompt),
+          runTool: runAgentTool,
+          onStep: (step) => {
+            if (alive.current) setAgentSteps((prev) => [...prev, step]);
+          },
+        });
+        if (!outcome.ok) {
+          setChatError(
+            outcome.reason === 'prompt_too_long'
+              ? t('harness_too_long')
+              : outcome.reason === 'complete_failed'
+                ? t('harness_chat_error')
+                : t('agent_no_answer'),
+          );
           return;
         }
-        content = await requestCompletion(prompt);
+        content = outcome.summary;
       }
       if (!content) {
         setChatError(t('harness_empty_reply'));
@@ -275,6 +296,7 @@ export function LocalHarnessChat({
 
   const clearChat = () => {
     setMessages([]);
+    setAgentSteps([]);
     setChatError(null);
     persist([]);
   };
@@ -357,13 +379,30 @@ export function LocalHarnessChat({
             )
           }
           ListFooterComponent={
-            busy ? (
+            busy || agentSteps.length > 0 ? (
               <View className="my-1 max-w-[85%] self-start px-1">
-                <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
-                  <Text className="text-bodyMedium text-consoleDim">
-                    {t('concierge_local_thinking', { s: thinkSeconds })}
-                  </Text>
-                </View>
+                {agentSteps.filter((s) => s.kind !== 'done').length > 0 ? (
+                  <View className="mb-1 rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-3 py-2">
+                    {agentSteps
+                      .filter((s) => s.kind !== 'done')
+                      .map((step, i) => (
+                        <Text
+                          key={i}
+                          className="font-mono text-labelSmall text-consoleDim"
+                          numberOfLines={2}
+                        >
+                          {formatAgentStep(step)}
+                        </Text>
+                      ))}
+                  </View>
+                ) : null}
+                {busy ? (
+                  <View className="rounded-m3xs border border-consoleLine bg-surfaceContainerHigh px-4 py-2.5">
+                    <Text className="text-bodyMedium text-consoleDim">
+                      {t('concierge_local_thinking', { s: thinkSeconds })}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             ) : undefined
           }

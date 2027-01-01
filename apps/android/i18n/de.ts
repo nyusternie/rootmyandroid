@@ -1212,6 +1212,7 @@ export const de: typeof en = {
   harness_not_running: 'llama-server läuft nicht — tippe zuerst auf llama-server starten.',
   harness_too_long: 'Konversation zu lang — leere den Chat und versuche es erneut.',
   harness_empty_reply: 'Das Modell hat eine leere Antwort geliefert.',
+  agent_no_answer: 'Der Agent hat ohne Antwort gestoppt — versuche eine einfachere Frage.',
   harness_chat_error: 'Der Modellserver auf dem Gerät ist nicht erreichbar.',
   hub_panel_harness: 'KI & Automatisierung',
   hub_harness_name: 'Agent Harness',

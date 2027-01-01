@@ -1169,6 +1169,7 @@ export const zh: typeof en = {
   harness_not_running: 'llama-server 未运行——请先点启动 llama-server。',
   harness_too_long: '对话过长——请清空聊天后重试。',
   harness_empty_reply: '模型返回了空回复。',
+  agent_no_answer: '代理未给出回答就停止了 — 请尝试更简单的问题。',
   harness_chat_error: '无法连接到设备端模型服务器。',
   hub_panel_harness: 'AI 与自动化',
   hub_harness_name: 'Agent Harness',
