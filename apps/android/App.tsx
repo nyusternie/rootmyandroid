@@ -1109,7 +1109,7 @@ function App() {
           style={{ elevation: 6 }}>
           <TabButton label={t('tab_scan')} icon="scan" active={tab === 'scan'} onPress={() => setTab('scan')} />
           <TabButton label={t('tab_device')} icon="devices" active={tab === 'device'} onPress={() => { setTab('device'); setDeviceScreen('hub'); }} />
-          <TabButton label={t('tab_concierge')} icon="bell" active={tab === 'concierge'} onPress={() => setTab('concierge')} featured />
+          <TabButton label={t('tab_concierge')} icon="concierge" active={tab === 'concierge'} onPress={() => setTab('concierge')} featured />
           <TabButton label={t('tab_files')} icon="discover" active={tab === 'explore'} onPress={() => { setTab('explore'); setDeviceScreen('hub'); }} />
           <TabButton label={t('tab_apps')} icon="apps" active={tab === 'apps'} onPress={() => { setTab('apps'); setDeviceScreen('hub'); }} />
         </View>

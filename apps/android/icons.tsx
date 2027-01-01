@@ -67,13 +67,16 @@ export function NavIcon({ name, color, size = 22 }: { name: NavIconName; color: 
           <Path d="M7 9l3 3-3 3M12.5 15H17" {...stroke} />
         </>
       )}
-      {/* The Concierge tab glyph (owner order 2026-12-28: "a BELL icon,
-          like in a hotel — or something that represents HELP & SUPPORT"):
-          the service-desk bell — same stroke language as the nav family. */}
-      {name === 'bell' && (
+      {/* The Concierge tab glyph (owner order 2027-01-01: "change the
+          'notification bell' icon into something MORE APPROPRIATE for our
+          Concierge"): a chat bubble with three dots — the conversation
+          with the Resident Gurus, same stroke language as the nav family. */}
+      {name === 'concierge' && (
         <>
-          <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" {...stroke} />
-          <Path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" {...stroke} />
+          <Path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" {...stroke} />
+          <Circle cx={8.5} cy={12} r={1.1} fill={color} />
+          <Circle cx={12} cy={12} r={1.1} fill={color} />
+          <Circle cx={15.5} cy={12} r={1.1} fill={color} />
         </>
       )}
     </Svg>
