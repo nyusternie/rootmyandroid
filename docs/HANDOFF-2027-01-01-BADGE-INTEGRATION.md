@@ -76,7 +76,9 @@ the programmatic filter (never a second asset). Media manifest: count
 
 ## §4 — What the monorepo team needs to complete the integration
 
-### 4.1 The 14 → 11 catalog cleanup (client sources + tests)
+### 4.1 The 14 → 11 catalog cleanup (client sources + tests) — DONE on
+the `badge-integration` branch (`8bcf21b`; see
+docs/HANDOFF-2027-01-01-badge-integration-concierge.md §1)
 
 The clients render from the wire (so the 3 removed badges drop out
 automatically), but stale "14-badge" comments and 14-id test fixtures

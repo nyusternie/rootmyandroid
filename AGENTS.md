@@ -2689,14 +2689,27 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the persona makeover client wiring branch
-  `persona-makeover` @ `a713517` AWAITS REVIEW/MERGE (web GURU_AVATARS →
-  /img/personas/{sage,the-elder,hazel}.webp + resident-gurus img/alt;
-  Android PersonaPicker → /img/personas/ + Qwen avatar
-  /img/agency/qwen.webp with the Q monogram on-error fallback; VM check 0
-  errors + 44 support tests + build 1072; android jest 13/290, gate-10
-  174/0; build_only 53117642007 green; APK `4b73b978…` on the Pixel 5 —
-  the three cyborgs + the Qwen logo tile verified rendering); the
+- **Standing queue:** the badge-integration branch `badge-integration` @
+  `e3d2191` AWAITS REVIEW/MERGE — the badge 14 → 11 client cleanup (the
+  stale 14-badge comments + the 14-id test fixtures → the 11 ids; the
+  HYBRID-REMOTE doc synced to 11/11) + the Concierge button makeover
+  (owner order 2027-01-01: "I CAN'T REALLY TELL WHAT ARE BUTTONS TO
+  CLICK — PLEASE MAKE THE BUTTONS MORE DISTINCT" — the secondary buttons
+  are solid cyan HUD buttons (dark page ink, Orbitron bold), the choice
+  buttons gain a › chevron, the upgrade chip solid yellow, the
+  PersonaPicker cards a cyan border + raised fill; the web widget's
+  .support-choice-btn becomes a filled accent button + the agent pick
+  cards the accent border) + the OPTIONS bottom sheet (the A0 "Reopen
+  this chat anywhere [copy code]" row, the status line, the automated-
+  plan note "Your plan covers agent turns…", the zero note and the
+  top-up line moved off the chat screen behind an OPTIONS button next to
+  SEND; the local lane's notes + Clear Chat too) + the Plans screen (the
+  plan buttons say only "Upgrade Now", more vertical padding between the
+  plan cards, the intro "Prepaid Plans - ADD time whenever you like, NO
+  auto-renewal, NO stored billing info."); android jest 13/290, gate-10
+  180/0; web astro check 0 errors + badges test 13 passed + build 1072;
+  build_only 53121896711 green; APK `ab5a3a76…` on the Pixel 5 (verified:
+  the solid-cyan buttons + the OPTIONS sheet + the Plans screen); the
   pending-order close client branches AWAIT
   REVIEW/MERGE — `pending-order-close-web` @ `e6c72fb` (the in-chat
   checkout kind + the /account pending CTA + i18n ×7; VM gates green) and

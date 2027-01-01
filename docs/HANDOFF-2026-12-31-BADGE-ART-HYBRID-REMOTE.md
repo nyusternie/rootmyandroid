@@ -72,8 +72,11 @@ needed (fixed URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`)
 ### 2.1 Remote loading + the missing-badge fallback
 
 - **URL builder:** `https://media.rootmyandroid.com/img/badges/${id}.png`
-  where `id` is the catalog `id` from `POST /v1/badges` (the 14 code-owned
-  ids above).
+  where `id` is the catalog `id` from `POST /v1/badges` (the 11 code-owned
+  ids: `scanner`, `first_steps`, `rooted`, `guru_student`,
+  `backup_believer`, `bridge`, `evangelist`, `collector`, `patron`,
+  `under_hood`, `follow` — the catalog is owned by the api; the 3 removed
+  ids never appear in the wire).
 - **Web:** render an `<img>` in the card art slot:
   ```html
   <img class="badge-art" src="https://media.rootmyandroid.com/img/badges/${id}.png"
@@ -103,8 +106,8 @@ needed (fixed URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`)
   — that URL is convenience only, never the fallback path.
 - **Fallback triggers:** any image load error (offline, timeout, non-200,
   unknown id, 404). One error → the local missing graphic for that
-  render; no retry loop. The 10 not-yet-published badges 404 today, so
-  they show the missing graphic until their art lands.
+  render; no retry loop. All 11 catalog ids are live (2027-01-01) — the
+  fallback only fires on a real load error (offline / timeout / non-200).
 - **Fixed slot:** the fallback renders at the same slot size as the real
   art → zero layout shift.
 
@@ -176,7 +179,8 @@ needed (fixed URL pattern `https://media.rootmyandroid.com/img/badges/<id>.png`)
   09:36–09:37: `orderBadges` Rooted index 1 + Follow index 2, `pl-3`
   indents) is not committed/built; the installed Pixel 5 build (450e763)
   shows Follow at index 4. The owner's order is the monorepo lane's.
-- The remaining 12 badges: one at a time on the owner's word; each lands
-  at `https://media.rootmyandroid.com/img/badges/<id>.png`.
+- The art program is COMPLETE — 11/11 live (2027-01-01) at
+  `https://media.rootmyandroid.com/img/badges/<id>.png` + `missing.png`
+  (docs/HANDOFF-2027-01-01-BADGE-INTEGRATION.md §2).
 - Media record: `rootmyandroid-media/docs/HANDOFF-2026-12-31-BADGE-ART-HYBRID-REMOTE.md`
   (published assets, hybrid recipe, deploy receipts).
