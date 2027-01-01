@@ -436,8 +436,10 @@ lands outside this repo — this repo
 carries URLs only. Persona avatars (2027-01-01 Cyberpunk 2077 cyborg
 makeover): media /img/personas/{sage,the-elder,hazel}.webp; Qwen (local
 LLM) = the official Qwen3 logo, ICON ONLY (no words), hosted under
-/img/agency/{qwen.webp,qwen-logo.png} — wiring brief
-docs/HANDOFF-2027-01-01-PERSONA-MAKEOVER.md
+/img/agency/{qwen-icon.webp,qwen-logo.png} — qwen-icon.webp is the app's
+avatar URL (cache-busted 2027-01-01: the old qwen.webp URL was first
+deployed as the full logo WITH words and is immutable-cached on devices) —
+wiring brief docs/HANDOFF-2027-01-01-PERSONA-MAKEOVER.md
 (the pre-makeover /img/brand/{sage,the-elder,hazel}.webp files remain live
 until the client switch lands).
 

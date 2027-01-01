@@ -25,7 +25,7 @@ code.
 | The Elder | `https://media.rootmyandroid.com/img/personas/the-elder.webp` | 55,892 | `ef2e96810a77b52815894d730fd01cd2` | 512×512 webp q88 |
 | Sage | `https://media.rootmyandroid.com/img/personas/sage.webp` | 47,118 | `f0f7dc8f8b499185a3e85333870d112d` | 512×512 webp q88 |
 | Hazel | `https://media.rootmyandroid.com/img/personas/hazel.webp` | 55,588 | `a9ce00467440a93e5f52a815c553a206` | 512×512 webp q88 |
-| Qwen (avatar tile) | `https://media.rootmyandroid.com/img/agency/qwen.webp` | 10,508 | `a11612bfab0f340a27a95899cdf6a89c` | 512×512 webp q88 (icon-only, 464 px wide on `#0E0F13`) |
+| Qwen (avatar tile) | `https://media.rootmyandroid.com/img/agency/qwen-icon.webp` | 10,508 | `a11612bfab0f340a27a95899cdf6a89c` | 512×512 webp q88 (icon-only, 464 px wide on `#0E0F13`) — the app's avatar URL (cache-busted filename 2027-01-01: the old `qwen.webp` URL was first deployed as the full logo WITH words and is immutable-cached on devices; `qwen.webp` stays byte-identical on the host) |
 | Qwen (icon-only logo) | `https://media.rootmyandroid.com/img/agency/qwen-logo.png` | 150,058 | `dab7a95763848868c58298376ae0d71b` | 996×986 RGBA PNG (icon mark only, no words) |
 
 - Namespace note (owner order): the Qwen image lives in `/img/agency/` ("just
