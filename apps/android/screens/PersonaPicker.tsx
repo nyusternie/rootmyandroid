@@ -110,11 +110,17 @@ export function PersonaPicker({
   disabled?: boolean;
 }) {
   const m3 = useM3();
-  const gurus: Persona[] =
-    signedIn && guruSupported
-      ? (['sage', 'elder', 'hazel'] as const).filter(g => g !== 'elder' || !automated)
-      : [];
-  const personas: Persona[] = [...gurus, 'qwen'];
+  // Owner order 2027-01-01: "i want to order the Concierge avatars:
+  // Hazel, Qwen, Sage" — Hazel leads, Qwen (the on-device persona) sits
+  // in the middle, Sage follows; The Elder (signed-in, non-automated —
+  // r.85) keeps its place right after Sage. Unsigned: Qwen alone.
+  const gurusOn = signedIn && guruSupported;
+  const personas: Persona[] = [
+    ...(gurusOn ? (['hazel'] as const) : []),
+    'qwen',
+    ...(gurusOn ? (['sage'] as const) : []),
+    ...(gurusOn && !automated ? (['elder'] as const) : []),
+  ];
   return (
     <View className="mb-2 flex-row gap-2">
       {personas.map(p => (
