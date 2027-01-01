@@ -1,5 +1,14 @@
 # HANDOFF — MOBILE — the in-app Terminal + Guardian Angel console — 2027-01-01
 
+> **FOLLOW-UP (same branch, same day):** the branch also carries the
+> pending-order close (the Concierge checkout kind + the expiry-rule fix)
+> and the tappable sync-client approval notification (rootzd broadcast →
+> RootzdNoticeReceiver → `rootmyandroid://sync_clients` → the Sync Clients
+> screen; the Remote panel gains **Sync Clients** always reachable;
+> POST_NOTIFICATIONS) — see `docs/HANDOFF-2027-01-01-pending-order-close-web-mobile.md`.
+> The branch head is `eb0aa65`; the Pixel 5 APK is `c8520cc3…` (build_only
+> 53111883706).
+
 **From:** the web + android lane · **To:** the next session
 **Branch:** `mobile-terminal-guardian` (off `origin/master` `cf343ed`; review
 branch — master pushes are release events only).

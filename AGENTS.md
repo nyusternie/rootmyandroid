@@ -2677,7 +2677,21 @@ docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
   installed (verified: Scan title, the persona row Sage/Hazel/Qwen, the
   Qwen→local→Sage switch). Full record:
   docs/HANDOFF-2026-12-31-mobile-uiux-wave.md.
-- **Standing queue:** the v27.1.1 F-Droid bot append watch (NO MR — the
+- **Standing queue:** the pending-order close client branches AWAIT
+  REVIEW/MERGE — `pending-order-close-web` @ `e6c72fb` (the in-chat
+  checkout kind + the /account pending CTA + i18n ×7; VM gates green) and
+  `mobile-terminal-guardian` @ `eb0aa65` (the Terminal + Guardian console
+  wave + the pending-order close + the tappable sync-client approval
+  notification; build_only 53111883706 green, APK `c8520cc3…` on the
+  Pixel 5); the rootzd module REBUILD/DEPLOY for the new client-approval
+  broadcast (the Pixel 5 runs the old module build at
+  /data/adb/modules/rootzd/rootzd — the app half is verified via the
+  explicit broadcast); the push registry/handler (`POST
+  /v1/account/push-device` + `data.type: 'pending_order'`) on the
+  `pushy-concierge` branch (f2c96b5 — NOT merged; 2 days behind master
+  after the v27.1.1 wave, needs a rebase + the two open gates: the
+  reply-row mystery + the doze degradation); the v27.1.1 F-Droid bot
+  append watch (NO MR — the
   tag is the trigger; check-fdroid-public.mjs + the repo-APK sha check;
   the bot appends v27.1.1 on its cycle); the badge art — 7 badges still
   missing their PNG (guru_student, backup_believer, bridge, evangelist,
