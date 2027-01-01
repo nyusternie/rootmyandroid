@@ -130,7 +130,7 @@ const home = {
     },
     {
       q: 'What is Rootz?',
-      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds Log Analysis and the AI harness today, with an archive manager, VNC, and RDP coming soon.',
+      a: 'Rootz is our power-user toolkit for your own device. The free tier includes a system profiler, a task manager and automation, a logcat reader, a firewall manager, a battery monitor, a terminal editor, a file explorer and manager, an APK installer, and a key mapper. Rootz PRO adds Log Analysis, Bring Your Own AI Provider and the AI harness today, with an archive manager, VNC, and RDP coming soon.',
     },
     {
       q: 'What is Guardian Angel?',

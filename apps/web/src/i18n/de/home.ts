@@ -134,7 +134,7 @@ const home: typeof en = {
     },
     {
       q: 'Was ist Rootz?',
-      a: 'Rootz ist unser Werkzeugset für Profis am eigenen Android-Gerät. Die kostenlose Stufe umfasst einen System-Profiler, Task-Manager und Automatisierung, einen Logcat-Reader, einen Firewall-Manager, einen Akku-Monitor, einen Terminal-Editor, einen Datei-Explorer und -Manager, einen APK-Installer und einen Key-Mapper. Rootz PRO ergänzt heute die Log-Analyse und den KI-Harness; ein Archiv-Manager, VNC und RDP kommen bald.',
+      a: 'Rootz ist unser Werkzeugset für Profis am eigenen Android-Gerät. Die kostenlose Stufe umfasst einen System-Profiler, Task-Manager und Automatisierung, einen Logcat-Reader, einen Firewall-Manager, einen Akku-Monitor, einen Terminal-Editor, einen Datei-Explorer und -Manager, einen APK-Installer und einen Key-Mapper. Rootz PRO ergänzt heute die Log-Analyse, Eigenen KI-Anbieter mitbringen und den KI-Harness; ein Archiv-Manager, VNC und RDP kommen bald.',
     },
     {
       q: 'Was ist Guardian Angel?',

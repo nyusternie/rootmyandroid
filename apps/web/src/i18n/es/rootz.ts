@@ -53,7 +53,7 @@ const rootz: typeof en = {
 
   proH2: 'Rootz PRO — $15.00 / 365 días',
   proPBefore: 'PRO desbloquea el instrumento profesional: ',
-  proPStrong: 'Log Analysis',
+  proPStrong: 'Log Analysis + Trae tu propio proveedor de IA',
   proPMid:
     ' hoy, con el gestor de archivos comprimidos, VNC, RDP y más llegando a medida que estén listos. Es un plazo independiente de 1 año que se combina con cualquier plan Guardian Angel — o va solo. Como todo plan aquí, es una mejora con límite de plazo: agrega tiempo cuando quieras — sin renovación automática, sin tarjeta guardada. Los paquetes de funciones se están finalizando — la alineación en nuestra ',
   proPLink: 'página de precios',
@@ -155,11 +155,11 @@ const rootz: typeof en = {
   faqs: [
     {
       q: '¿Qué es Rootz?',
-      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo Android. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega los instrumentos profesionales — Log Analysis, gestor de archivos comprimidos, VNC, RDP y más — y el AI harness está incluido con Rootz LITE y Rootz PRO.',
+      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo Android. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega los instrumentos profesionales — Log Analysis, Trae tu propio proveedor de IA, gestor de archivos comprimidos, VNC, RDP y más — y el AI harness está incluido con Rootz LITE y Rootz PRO.',
     },
     {
       q: '¿Qué incluye Rootz PRO?',
-      a: 'Rootz PRO es una mejora con límite de plazo de $15.00 / 365 días: Log Analysis y el AI harness hoy, con el gestor de archivos comprimidos, VNC y RDP llegando a medida que estén listos. Es un plazo independiente de 1 año que se combina con cualquier plan Guardian Angel — o va solo.',
+      a: 'Rootz PRO es una mejora con límite de plazo de $15.00 / 365 días: Log Analysis, Trae tu propio proveedor de IA y el AI harness hoy, con el gestor de archivos comprimidos, VNC y RDP llegando a medida que estén listos. Es un plazo independiente de 1 año que se combina con cualquier plan Guardian Angel — o va solo.',
     },
     {
       q: '¿Rootz usa IA?',

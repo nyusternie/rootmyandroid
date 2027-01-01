@@ -124,7 +124,7 @@ const home: typeof en = {
     },
     {
       q: 'Rootz는 무엇인가요?',
-      a: 'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz PRO는 현재 로그 분석과 AI harness를 제공하며, 아카이브 관리자, VNC, RDP가 곧 추가될 예정입니다.',
+      a: 'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz PRO는 현재 로그 분석, 내 AI 제공자 연결, AI harness를 제공하며, 아카이브 관리자, VNC, RDP가 곧 추가될 예정입니다.',
     },
     {
       q: 'Guardian Angel은 무엇인가요?',

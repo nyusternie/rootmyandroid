@@ -48,7 +48,7 @@ const rootz: typeof en = {
 
   proH2: 'Rootz PRO — $15.00 / 365일',
   proPBefore: 'Pro는 전문가용 도구를 잠금 해제합니다: ',
-  proPStrong: '로그 분석',
+  proPStrong: '로그 분석 + 내 AI 제공자 연결',
   proPMid:
     '을 오늘 제공하며, 아카이브 관리자, VNC, RDP 등이 준비되는 대로 출시됩니다. 모든 Guardian Angel 요금제와 결합하거나 단독으로 사용할 수 있는 독립적인 1년 기한입니다. 여기의 모든 요금제와 마찬가지로 기한이 있는 업그레이드입니다: 원할 때마다 시간을 추가하세요 — 자동 갱신 없음, 저장된 카드 없음. 기능 패키지는 최종 조정 중입니다 — 저희 ',
   proPLink: '가격 페이지',
@@ -149,11 +149,11 @@ const rootz: typeof en = {
   faqs: [
     {
       q: 'Rootz는 무엇인가요?',
-      a: 'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 Android 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz PRO는 전문가용 도구 — 로그 분석, 아카이브 관리자, VNC, RDP 등 — 를 추가하며, AI harness는 Rootz LITE와 Rootz PRO에 모두 포함됩니다.',
+      a: 'Rootz는 먼저 the Android AI Harness입니다 — 개방형 모델, 기기 내 AI — 그리고 내 Android 기기를 위한 파워 유저 툴킷입니다. 무료 버전에는 시스템 프로파일러, 작업 관리자 및 자동화, logcat 리더, 방화벽 관리자, 배터리 모니터, 터미널 편집기, 파일 탐색기 및 관리자, APK 설치 도구, 키 매퍼가 포함됩니다. Rootz PRO는 전문가용 도구 — 로그 분석, 내 AI 제공자 연결, 아카이브 관리자, VNC, RDP 등 — 를 추가하며, AI harness는 Rootz LITE와 Rootz PRO에 모두 포함됩니다.',
     },
     {
       q: 'Rootz PRO에는 무엇이 포함되나요?',
-      a: 'Rootz PRO는 $15.00 / 365일 기한이 있는 업그레이드입니다: 오늘은 로그 분석과 AI harness를 제공하며, 아카이브 관리자, VNC, RDP는 준비되는 대로 출시됩니다. 모든 Guardian Angel 요금제와 결합하거나 단독으로 사용할 수 있는 독립적인 1년 기한입니다.',
+      a: 'Rootz PRO는 $15.00 / 365일 기한이 있는 업그레이드입니다: 오늘은 로그 분석, 내 AI 제공자 연결, AI harness를 제공하며, 아카이브 관리자, VNC, RDP는 준비되는 대로 출시됩니다. 모든 Guardian Angel 요금제와 결합하거나 단독으로 사용할 수 있는 독립적인 1년 기한입니다.',
     },
     {
       q: 'Rootz는 AI를 사용하나요?',

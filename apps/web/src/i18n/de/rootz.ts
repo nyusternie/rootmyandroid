@@ -54,7 +54,7 @@ const rootz: typeof en = {
 
   proH2: 'Rootz PRO — $15.00 / 365 Tage',
   proPBefore: 'PRO schaltet das Profi-Instrument frei: ',
-  proPStrong: 'Log-Analyse',
+  proPStrong: 'Log-Analyse + Eigenen KI-Anbieter mitbringen',
   proPMid:
     ' heute; Archiv-Manager, VNC, RDP und mehr folgen, sobald sie fertig sind. Es ist ein eigenständiger 1-Jahres-Term, der mit jedem Guardian-Angel-Plan kombinierbar ist — oder eigenständig steht. Wie jeder Plan hier ist es ein befristetes Upgrade: füge jederzeit Zeit hinzu — keine automatische Verlängerung, keine hinterlegte Karte. Die Funktionspakete werden gerade finalisiert — die Palette auf unserer ',
   proPLink: 'Preis-Seite',
@@ -161,11 +161,11 @@ const rootz: typeof en = {
   faqs: [
     {
       q: 'Was ist Rootz?',
-      a: 'Rootz ist unser Profi-Werkzeugset für dein eigenes Android-Gerät. Die kostenlose Stufe umfasst einen System-Profiler, einen Task-Manager mit Automatisierung, einen Logcat-Reader, einen Firewall-Manager, einen Akku-Monitor, einen Terminal-Editor, einen Datei-Explorer und -Manager, einen APK-Installer und einen Key-Mapper. Rootz PRO ergänzt die Profi-Instrumente — Log-Analyse, Archiv-Manager, VNC, RDP und mehr — und der KI-Harness ist in Rootz LITE und Rootz PRO enthalten.',
+      a: 'Rootz ist unser Profi-Werkzeugset für dein eigenes Android-Gerät. Die kostenlose Stufe umfasst einen System-Profiler, einen Task-Manager mit Automatisierung, einen Logcat-Reader, einen Firewall-Manager, einen Akku-Monitor, einen Terminal-Editor, einen Datei-Explorer und -Manager, einen APK-Installer und einen Key-Mapper. Rootz PRO ergänzt die Profi-Instrumente — Log-Analyse, Eigenen KI-Anbieter mitbringen, Archiv-Manager, VNC, RDP und mehr — und der KI-Harness ist in Rootz LITE und Rootz PRO enthalten.',
     },
     {
       q: 'Was umfasst Rootz PRO?',
-      a: 'Rootz PRO ist ein befristetes Upgrade über $15.00 / 365 Tage: heute die Log-Analyse und der KI-Harness; Archiv-Manager, VNC und RDP folgen, sobald sie fertig sind. Es ist ein eigenständiger 1-Jahres-Term, der mit jedem Guardian-Angel-Plan kombinierbar ist — oder eigenständig steht.',
+      a: 'Rootz PRO ist ein befristetes Upgrade über $15.00 / 365 Tage: heute die Log-Analyse, Eigenen KI-Anbieter mitbringen und der KI-Harness; Archiv-Manager, VNC und RDP folgen, sobald sie fertig sind. Es ist ein eigenständiger 1-Jahres-Term, der mit jedem Guardian-Angel-Plan kombinierbar ist — oder eigenständig steht.',
     },
     {
       q: 'Nutzt Rootz KI?',

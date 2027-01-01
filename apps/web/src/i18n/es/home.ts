@@ -129,7 +129,7 @@ const home: typeof en = {
     },
     {
       q: '¿Qué es Rootz?',
-      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega Log Analysis y el AI harness hoy, con gestor de archivos comprimidos, VNC y RDP en camino.',
+      a: 'Rootz es nuestro conjunto de herramientas para usuarios avanzados de tu propio dispositivo. El nivel gratis incluye un perfilador del sistema, gestor de tareas y automatización, lector de logcat, gestor de firewall, monitor de batería, editor de terminal, explorador y gestor de archivos, instalador de APK y mapeador de teclas. Rootz PRO agrega Log Analysis, Trae tu propio proveedor de IA y el AI harness hoy, con gestor de archivos comprimidos, VNC y RDP en camino.',
     },
     {
       q: '¿Qué es Guardian Angel?',
