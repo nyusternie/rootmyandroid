@@ -23,7 +23,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Linking, Modal, NativeModules, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { M3Colors } from 'rootmyandroid-shared';
 import { cyberColors, consoleInk } from './cyber-theme';
@@ -338,7 +338,17 @@ export function TabButton({ label, icon, active, onPress, featured }: { label: s
     <Pressable
       className={featured ? 'items-center py-1.5' : 'flex-1 items-center py-1.5'}
       style={featured ? tabStyles.featuredCell : undefined}
-      onPress={onPress}
+      onPress={() => {
+        // Owner order 2027-01-01: "the phone should give a light vibration
+        // when the Concierge button is pressed (we may activate the others
+        // later)" — the featured (Concierge) tab only, 10 ms.
+        if (featured) {
+          try {
+            Vibration.vibrate(10);
+          } catch {}
+        }
+        onPress();
+      }}
       accessibilityLabel={label}
     >
       {({ pressed }) => (
