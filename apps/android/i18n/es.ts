@@ -1220,6 +1220,8 @@ export const es: typeof en = {
   harness_too_long: 'Conversación demasiado larga — limpia el chat e inténtalo de nuevo.',
   harness_empty_reply: 'El modelo devolvió una respuesta vacía.',
   agent_no_answer: 'El agente se detuvo sin una respuesta — prueba con una pregunta más simple.',
+  agent_approve_title: '¿Ejecutar este comando?',
+  agent_approve_run: 'Ejecutar',
   harness_chat_error: 'No se pudo contactar el servidor del modelo en el dispositivo.',
   hub_panel_harness: 'IA y automatización',
   hub_harness_name: 'Agent Harness',

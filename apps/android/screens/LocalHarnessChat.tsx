@@ -16,7 +16,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AuditModule, useM3 } from '../shared';
+import { AuditModule, ConfirmSheet, useM3 } from '../shared';
 import {
   elapsedSeconds,
   evidenceBlock,
@@ -28,7 +28,7 @@ import {
   type HarnessProps,
 } from '../harness';
 import { formatAgentStep, runAgentLoop, type AgentStep } from '../agent';
-import { AGENT_TOOL_SPECS, runAgentTool } from '../agent-tools';
+import { AGENT_TOOL_SPECS, runAgentTool, setAgentApprovalHandler } from '../agent-tools';
 import {
   probeLlama,
   requestCompletion,
@@ -119,6 +119,15 @@ export function LocalHarnessChat({
   // The OPTIONS sheet (owner order 2027-01-01): the persistent notes +
   // Clear Chat live behind an OPTIONS button next to Send.
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // The guarded-shell approval (owner order 2027-01-01: CAUTION /
+  // DANGEROUS shell commands need the holder's ConfirmSheet tap; the
+  // agent loop awaits this promise).
+  const [approval, setApproval] = useState<{
+    cmd: string;
+    reason: string;
+    risk: 'caution' | 'dangerous';
+  } | null>(null);
+  const approvalResolver = useRef<((ok: boolean) => void) | null>(null);
   const [status, setStatus] = useState<'checking' | 'running' | 'stopped'>('checking');
   const [props, setProps] = useState<HarnessProps | null>(null);
   const [startBusy, setStartBusy] = useState(false);
@@ -141,6 +150,32 @@ export function LocalHarnessChat({
       alive.current = false;
     };
   }, []);
+
+  // The guarded-shell approval hook: the agent-tools shell tool calls
+  // this for CAUTION/DANGEROUS lines; a pending approval is denied when
+  // the lane unmounts (fail-closed).
+  useEffect(() => {
+    setAgentApprovalHandler(
+      (cmd, reason, risk) =>
+        new Promise<boolean>((resolve) => {
+          approvalResolver.current = resolve;
+          setApproval({ cmd, reason, risk });
+        }),
+    );
+    return () => {
+      setAgentApprovalHandler(null);
+      const pending = approvalResolver.current;
+      approvalResolver.current = null;
+      pending?.(false);
+    };
+  }, []);
+
+  const decideApproval = (ok: boolean) => {
+    const resolve = approvalResolver.current;
+    approvalResolver.current = null;
+    setApproval(null);
+    resolve?.(ok);
+  };
 
   // One-second ticker while a wait is visible (the NEVER-FAIL timer
   // pattern): the start progress + the thinking row count up.
@@ -472,6 +507,15 @@ export function LocalHarnessChat({
 
       {/* THE OPTIONS SHEET (owner order 2027-01-01): the non-essential
           notes + Clear Chat live here instead of persisting on the chat. */}
+      {approval ? (
+        <ConfirmSheet
+          title={t('agent_approve_title')}
+          message={`${approval.cmd}\n\n${approval.reason}`}
+          confirmLabel={t('agent_approve_run')}
+          onCancel={() => decideApproval(false)}
+          onConfirm={() => decideApproval(true)}
+        />
+      ) : null}
       {optionsOpen ? (
         <Modal visible transparent animationType="slide" onRequestClose={() => setOptionsOpen(false)}>
           <View className="flex-1 justify-end bg-black/60">

@@ -1219,6 +1219,8 @@ export const ar: typeof en = {
   harness_too_long: 'المحادثة طويلة جدًا — امسح الدردشة وأعد المحاولة.',
   harness_empty_reply: 'أعاد النموذج ردًا فارغًا.',
   agent_no_answer: 'توقف الوكيل دون إجابة — جرّب سؤالاً أبسط.',
+  agent_approve_title: 'تشغيل هذا الأمر؟',
+  agent_approve_run: 'تشغيل',
   harness_chat_error: 'تعذر الوصول إلى خادم النموذج على الجهاز.',
   hub_panel_harness: 'الذكاء الاصطناعي والأتمتة',
   hub_harness_name: 'Agent Harness',

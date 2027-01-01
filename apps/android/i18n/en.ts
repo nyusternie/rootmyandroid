@@ -1239,6 +1239,8 @@ export const en = {
   harness_too_long: 'Conversation too long — clear the chat and retry.',
   harness_empty_reply: 'The model returned an empty reply.',
   agent_no_answer: 'The agent stopped without an answer — try a simpler question.',
+  agent_approve_title: 'Run this command?',
+  agent_approve_run: 'Run',
   harness_chat_error: 'Could not reach the on-device model server.',
   hub_panel_harness: 'AI & Automation',
   hub_harness_name: 'Agent Harness',

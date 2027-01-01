@@ -291,4 +291,33 @@ class RootzdLaneModule(reactContext: ReactApplicationContext) :
       }
     }.start()
   }
+
+  /**
+   * The agent's guarded shell (owner order 2027-01-01: "if you want to
+   * know disk size, you can run `bash`"): runs ONE command line via
+   * `su -c` with a 15 s cap and returns stdout+stderr merged. The JS
+   * side classifies the line through the CommandGuard mirror
+   * (command-guard.ts) BEFORE calling — only SAFE lines, or the lines
+   * the holder approved in the ConfirmSheet, reach here. This method
+   * itself is a dumb executor: it never parses or rewrites the line.
+   */
+  @ReactMethod
+  fun runShell(cmd: String, promise: Promise) {
+    if (cmd.isBlank() || cmd.length > 4000) {
+      promise.reject("SHELL_INVALID", "command must be 1-4000 chars")
+      return
+    }
+    Thread {
+      try {
+        val out = runSu("$cmd 2>&1", 15_000L)
+        if (out.timedOut) {
+          promise.reject("SHELL_TIMEOUT", "command timed out after 15 s")
+        } else {
+          promise.resolve(out.stdout)
+        }
+      } catch (e: Exception) {
+        promise.reject("SHELL_UNAVAILABLE", "su unavailable (is root enabled?)", e)
+      }
+    }.start()
+  }
 }

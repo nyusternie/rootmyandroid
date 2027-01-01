@@ -1175,6 +1175,8 @@ export const ru: typeof en = {
   harness_too_long: 'Слишком длинный разговор — очистите чат и повторите.',
   harness_empty_reply: 'Модель вернула пустой ответ.',
   agent_no_answer: 'Агент остановился без ответа — попробуйте более простой вопрос.',
+  agent_approve_title: 'Выполнить эту команду?',
+  agent_approve_run: 'Выполнить',
   harness_chat_error: 'Не удалось связаться с сервером модели на устройстве.',
   hub_panel_harness: 'ИИ и автоматизация',
   hub_harness_name: 'Agent Harness',
