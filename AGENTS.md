@@ -3239,6 +3239,58 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Rootz app paired over wireless debugging) and the relay-shell tools
   live (needs a paired relay device + the approved client ceremony).
   Record: docs/HANDOFF-2027-01-01-rootz-thin-client-setup-gauges.md.
+- **THE THIN-CLIENT WAVE — RESOLUTION + LOCAL MODEL VERIFIED (2027-01-01
+  evening, branch `concierge-guru-lock` @ `e70e83c8`):** the Rootz-app
+  setup + the local model now work end-to-end on the Pixel 3 (non-root).
+  (a) THE SETUP + GAUGES VERIFIED LIVE: Rootz app paired over wireless
+  debugging (`pairing: SUCCESS`, guid `adb-8CHX1PEQ1-BfBEAt`); the setup
+  ran (tarball 89.5 MB → extract → 18 files pushed to
+  /data/local/tmp/llama at ~25 MB/s; the model in the Rootz app's
+  external files dir) and the Agent Harness SETUP gauges filled live —
+  Wireless ADB `Connected · 172.20.6.144:42079`, binary 100%, Model
+  100%, Install 100%, `Installed · installed`. Fixes found on the way:
+  the Rootz `LlamaSetup` progress broadcast self-targeted
+  (`setPackage(context.packageName)`) → `com.rootmyandroid` (`ea0e8d9e`);
+  the Rootz `AdbKey.restore` `RSAPrivateCrtKey` ClassCastException → cast
+  removed (`d4ba1526`); the mDNS discovery quirk — the Rootz app finds
+  the `_adb-tls-connect._tcp` endpoint only after a Wireless-debugging
+  off/on toggle (the device's mDNS announcement rides state changes; the
+  Rootz discovery watchdog restarts every 10 s ×6 — broadcast SETUP_STATUS
+  first to start the discovery, THEN toggle, THEN act).
+  (b) THE LLAMA-SERVER START FIX (`7a86c98a` + `b28db33e`): llama-server
+  started, loaded the model, listened on 8399 — then exited (`cleaning
+  up before exit…`) when the ADB shell stream closed. Root cause: the
+  Rootz `AdbConnection` opened the old `shell:<cmd>` service (pty) — the
+  pty SIGHUP on stream close killed the backgrounded server. `setsid`
+  (`0be9df26`) did not help; advertising shell_v2 in the CNXN banner
+  alone did not switch the daemon (the SERVICE NAME selects shell_v2).
+  FIX: `AdbConnection` advertises `host::shell_v2,cmd` AND opens
+  `shell,v2,raw:<cmd>` — raw = pipes, no pty — and parses the shell_v2
+  packet stream (1-byte id + 4-byte LE length + payload; stdout/stderr
+  collected). VERIFIED: START LLAMA-SERVER via the Rootz app →
+  llama-server alive (pid 9631), model loaded, `/health` → `{"status":"ok"}`;
+  the Agent Harness screen shows RUNNING (Qwen3-4B-Instruct-2507
+  (Q4_K_M), llama.cpp b13895-af9545a50, ctx 4096, threads 8).
+  (c) THE LOCAL AGENT LOOP (`f246de0b`, `b34c87ef`): the model emitted
+  `{"tool":"device_facts()"}` (mimicking the catalog's `name(args)`
+  form) → `unknown tool`; `parseAgentAction` now strips a trailing call
+  suffix. VERIFIED: the loop ran the storage tool → the result row
+  `← {"total_gib":"51.58","free_gib":"34.73","used_gib":"16.85"}`. The
+  Pixel 3 CPU runs Qwen3-4B at ~4 tok/s (466 tokens in 121.8 s) — the
+  180 s completion cap cancelled a live step → `LLAMA_COMPLETION_TIMEOUT_MS`
+  bumped to 300 s (Android build `53248267066` for the timeout was IN
+  PROGRESS at the session pause; the prior build `53246813320` carries
+  the parseAgentAction fix).
+  (d) THE RELAY-SHELL TOOLS (read/bash/edit/write over the shared relay
+  rail): code shipped (relay-shell.ts + agent-tools) — LIVE TEST
+  DEFERRED by the owner ("let's NOT test the relay right now"): the
+  Pixel 3 account (tail 6491) has NO active plan (`rootz_lite_days=0`,
+  `rootz_pro_days=0`, `guru_balance=0`) → `POST /v1/relay/devices/list`
+  answers `plan_required` (the relay lane is plan-gated); needs an
+  active Rootz LITE/PRO plan + the client-approval ceremony tap.
+  Gates at `e70e83c8`: jest 29 suites / 498 tests, tsc only the
+  pre-existing usb-host.ts(264,47), eslint 0 errors, gate-10 251/0.
+  Record: docs/HANDOFF-2027-01-01-rootz-thin-client-setup-gauges.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
   `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
