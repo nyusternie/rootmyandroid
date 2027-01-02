@@ -293,6 +293,10 @@ import {
   writeUsageConsent,
 } from './telemetry';
 
+function navKey(s: NavSnapshot): string {
+  return `${s.tab}:${s.deviceScreen}`;
+}
+
 function App() {
   // M3 scheme (owner ruling 2026-12-01): the shell follows the OS light/
   // dark setting; useM3 gives the JS-side role values (status bar tint,
@@ -416,6 +420,18 @@ function App() {
   const navHistory = useRef<NavSnapshot[]>([]);
   const navCurrent = useRef<NavSnapshot>({ tab, deviceScreen });
   const navRestoring = useRef(false);
+  // Scroll positions per screen (owner order 2027-01-01: "WHEN CHANGING
+  // TABS, THE SCROLL DOESN'T RESET — PLEASE RESET TO-THE-TOP FOR ALL
+  // FORWARD TAB CHANGES; WHEN GOING BACKWARDS, IT WOULD BE NICE TO
+  // RESTORE THEIR SCROLL POSITION"): the shared ScrollView stays mounted
+  // across tab switches, so its offset survived the children swap —
+  // forward changes scroll to the top, back-restores return to the saved
+  // offset (pendingScroll survives the unmount/remount when the
+  // Concierge / Discover lanes swap in).
+  const contentScrollRef = useRef<ScrollView | null>(null);
+  const scrollY = useRef(0);
+  const scrollPositions = useRef<Record<string, number>>({});
+  const pendingScroll = useRef<number | null>(null);
   useEffect(() => {
     const prev = navCurrent.current;
     const next = { tab, deviceScreen };
@@ -424,6 +440,19 @@ function App() {
     const restoring = navRestoring.current;
     navRestoring.current = false;
     navHistory.current = recordNav(navHistory.current, prev, next, restoring);
+    // the scroll positions: save the screen being left; forward = top;
+    // back-restore = the saved offset.
+    scrollPositions.current[navKey(prev)] = scrollY.current;
+    const targetY = restoring ? (scrollPositions.current[navKey(next)] ?? 0) : 0;
+    scrollY.current = targetY;
+    pendingScroll.current = targetY;
+    requestAnimationFrame(() => {
+      try {
+        contentScrollRef.current?.scrollTo?.({ y: targetY, animated: false });
+      } catch {
+        // not laid out yet — onContentSizeChange retries
+      }
+    });
   }, [tab, deviceScreen]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -1127,7 +1156,26 @@ function App() {
           ) : tab === 'explore' && deviceScreen === 'hub' ? (
             <DiscoverScreen />
           ) : (
-          <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}>
+          <ScrollView
+            ref={contentScrollRef}
+            className="flex-1"
+            keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+            }}
+            onContentSizeChange={() => {
+              if (pendingScroll.current == null) return;
+              const y = pendingScroll.current;
+              pendingScroll.current = null;
+              try {
+                contentScrollRef.current?.scrollTo?.({ y, animated: false });
+              } catch {
+                // not laid out yet
+              }
+            }}
+            contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 32 }}
+          >
           {tab === 'scan' && (
             <ScanScreen
               accountNumber={accountNumber}
