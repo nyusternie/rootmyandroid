@@ -44,6 +44,23 @@ them through its own `agent-tools.ts` registry):
 **NOT exposed to the GURUs:** `write`, `edit`, `bash` (no shell, no
 writes from a cloud turn). `read` rides the relay (plan-gated).
 
+## 2b. LIVE VERIFICATION (Pixel 3, 2027-01-02)
+
+Asked in the Concierge composer (the free Hazel lane, composer-lane
+message → the Hazel auto-respond): **"How much storage is free on my
+phone?"**
+
+- The turn parked the `storage` device tool on the pending row
+  (`pending_guru.tool_call`).
+- The app's Concierge poll ran the tool through its own `agent-tools.ts`
+  registry and POSTed the result to `/guru/tool-result`.
+- Hazel answered: **"You've got 34.68 GiB free out of 51.58 GiB total —
+  about 16.90 GiB in use. Something else worth knowing: …"** — matching
+  the device's real storage tool output (total 51.58 GiB, free ~34.7 GiB,
+  used ~16.9 GiB).
+- The app must stay open on the Concierge tab while the turn waits (the
+  poll is every 4 s; the server waits 45 s for the device's answer).
+
 ## 3. How the device-tool bridge works (for the KB answers)
 
 1. The turn PARKS the call on the pending `support_guru_turns` row
