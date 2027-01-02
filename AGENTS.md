@@ -1197,7 +1197,7 @@ order, footer column, downloads cards. New surfaces obey the same law.
   the owner's word", live 2026-12-27).
   Round ledger (round detail: docs/AGENTS-ARCHIVE-2026-12-26.md for
   2026-11-21 → 2026-12-18; docs/ROUNDS-2026-12-27-tiwee-and-ccc.md for
-  2026-12-27):
+  2026-12-27; docs/ROUNDS-2027-01-02-hifz.md for 2027-01-02):
   !53737 Counting Edge 4324021185 (merged 2026-11-25); !58486 ours,
   test-request 4390431010 (merged 2026-12-03; live 2026-12-07); !57505
   DropSauce 4343511730; !59902 Sikka 4390351902; !60386 Misty Cube
@@ -1206,7 +1206,8 @@ order, footer column, downloads cards. New surfaces obey the same law.
   Radio 4523581741 (2026-12-18, first run from the Droid Skills source);
   !64322 Tiwee 4583011857 (2026-12-27, 0 of 68 engines); !60913 CCC
   EventVault & Planner 4583110627 (2026-12-27, 0 of 67 engines); !64188
-  XHermes 4583407251 (2026-12-27, 0 of 68 engines).
+  XHermes 4583407251 (2026-12-27, 0 of 68 engines); !62757 Hifz
+  4620235801 (2027-01-02, VT pending — web upload).
   A control missing from the accessibility dump is NOT absent — check the
   upstream source before writing it as not exercised (2026-12-27: the
   download button sat in the talk detail's bottom row; the 19.7 MB audio
