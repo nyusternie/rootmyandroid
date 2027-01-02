@@ -130,10 +130,21 @@ export interface ConciergeMessage {
   choices?: ConciergeChoice[];
 }
 
+/** AGENT TOOLS (Phase c, 2027-01-01): the device tool call parked on the
+ *  pending turn — the app runs it through its own agent-tools registry and
+ *  POSTs the result to /guru/tool-result (the app-executor bridge). */
+export interface PendingGuruToolCall {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+}
+
 export interface PendingGuru {
-  guru: 'sage' | 'elder';
-  name: 'Sage' | 'The Elder';
+  guru: 'sage' | 'elder' | 'hazel';
+  name: 'Sage' | 'The Elder' | 'Hazel';
   submitted_ts: number;
+  partial?: string | null;
+  tool_call?: PendingGuruToolCall | null;
 }
 
 export interface ConciergeSession {
@@ -591,6 +602,17 @@ export function guruTurn(opts: { conversationId: string; token: string; guru: 's
     method: 'POST',
     headers: { 'x-support-token': opts.token },
     body: { guru: opts.guru, account_number: opts.accountNumber },
+  });
+}
+
+/** POST /support/conversations/{id}/guru/tool-result — the app-executor
+ *  bridge (AGENT TOOLS, 2027-01-01): the app posts the result of the
+ *  device tool call parked on the pending turn (pending_guru.tool_call). */
+export function postGuruToolResult(opts: { conversationId: string; token: string; callId: string; result: string }) {
+  return request(`/support/conversations/${encodeURIComponent(opts.conversationId)}/guru/tool-result`, {
+    method: 'POST',
+    headers: { 'x-support-token': opts.token },
+    body: { id: opts.callId, result: opts.result },
   });
 }
 
