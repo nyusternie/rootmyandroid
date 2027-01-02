@@ -381,8 +381,6 @@ export const ru: typeof en = {
 
   rootrom_title: 'Root и ROM',
   rootrom_intro: 'Продвинутые функции. Инструментам PRO нужно время на счёте аккаунта.',
-  rootrom_scan_name: 'Аудит целостности',
-  rootrom_scan_desc: 'Проверка состояния загрузчика, наличия root и выведенной оценки целостности.',
   rootrom_rooting_name: 'Руководство по рутингу',
   rootrom_rooting_desc: 'Что делает рутинг и чего он вам стоит.',
   rootrom_boot_name: 'Руководство по загрузчику',

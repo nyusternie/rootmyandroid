@@ -35,7 +35,7 @@ import {
   parseDiscoverFeed,
   type DiscoverFeedItem,
 } from '../discover';
-import { WebBrowserModal } from './WebBrowser';
+import { openInAppBrowser } from '../in-app-browser';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
 
@@ -60,7 +60,6 @@ export function DiscoverScreen() {
   const [error, setError] = useState(false);
   const [rows, setRows] = useState<FeedRow[]>([]);
   const cursorRef = useRef(0);
-  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setError(false);
@@ -169,7 +168,7 @@ export function DiscoverScreen() {
               <View className="mt-3 flex-row gap-2">
                 <TouchableOpacity
                   className="flex-1 items-center rounded-m3xs border border-cyberCyan bg-consoleInset py-2.5"
-                  onPress={() => setBrowserUrl(item.url)}
+                  onPress={() => openInAppBrowser(item.url)}
                   accessibilityLabel={`${t('discover_open')} ${item.title}`}
                 >
                   <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{t('discover_open')}</Text>
@@ -188,9 +187,6 @@ export function DiscoverScreen() {
           );
         }}
       />
-      {browserUrl ? (
-        <WebBrowserModal url={browserUrl} onClose={() => setBrowserUrl(null)} />
-      ) : null}
     </View>
   );
 }

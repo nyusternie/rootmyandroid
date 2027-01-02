@@ -407,8 +407,6 @@ export const de: typeof en = {
   // Root & ROM
   rootrom_title: 'Root & ROM',
   rootrom_intro: 'Erweiterte Funktionen. PRO-Werkzeuge brauchen Zeitguthaben auf deinem Konto.',
-  rootrom_scan_name: 'Integritäts-Audit',
-  rootrom_scan_desc: 'Bootloader-Zustand, Root-Vorhandensein und die abgeleitete Integritätsnote prüfen.',
   rootrom_rooting_name: 'Rooting-Anleitung',
   rootrom_rooting_desc: 'Was Rooting bewirkt und was es dich kostet.',
   rootrom_boot_name: 'Bootloader-Anleitung',

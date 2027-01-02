@@ -379,8 +379,6 @@ export const ko: typeof en = {
 
   rootrom_title: '루트 & ROM',
   rootrom_intro: '고급 기능입니다. PRO 도구에는 계정의 시간 크레딧이 필요합니다.',
-  rootrom_scan_name: '무결성 점검',
-  rootrom_scan_desc: '부트로더 상태, 루트 존재 여부, 도출된 무결성 등급 점검.',
   rootrom_rooting_name: '루팅 가이드',
   rootrom_rooting_desc: '루팅이란 무엇이며 무엇을 잃게 되는지.',
   rootrom_boot_name: '부트로더 가이드',

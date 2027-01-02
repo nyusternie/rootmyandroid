@@ -380,8 +380,6 @@ export const zh: typeof en = {
 
   rootrom_title: 'Root 与 ROM',
   rootrom_intro: '进阶功能。PRO 工具需要账户上的时间余额。',
-  rootrom_scan_name: '完整性审计',
-  rootrom_scan_desc: '审计引导加载器状态、Root 存在与推导出的完整性等级。',
   rootrom_rooting_name: 'Rooting 指南',
   rootrom_rooting_desc: 'Root 是什么，以及它的代价。',
   rootrom_boot_name: '引导加载器指南',

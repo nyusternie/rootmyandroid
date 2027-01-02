@@ -84,11 +84,9 @@ function formatSeen(iso: string | null): string {
 
 export function DeviceHubScreen({
   onOpen,
-  openTab,
   accountNumber,
 }: {
   onOpen: (s: DeviceScreen) => void;
-  openTab: (t: 'scan' | 'account') => void;
   accountNumber: string;
 }) {
   // Inventory (read-only PackageManager listing — no su needed): the app
@@ -473,14 +471,14 @@ export function DeviceHubScreen({
       {/* Root & ROM (owner order 2027-01-01: "UNDER DEVICES, 'ROOT & ROM'
           SHOULD NOT BE IT'S OWN SCREEN — MAKE IT INTO ITS OWN SECTION WITH
           THE LINKS IT HAS ON THE SCREEN"): the old RootRomScreen's links
-          live here — Integrity Auditor + the three guides. The old Device
-          Health panel is removed (the hero panel carries the device facts). */}
+          live here — the three guides. The old Device Health panel is
+          removed (the hero panel carries the device facts). AMENDED
+          2027-01-02 (owner order: "UNDER ROOT & ROM, 'Integrity Auditor'
+          just opens 'Health Scan' PLEASE FIX OR REMOVE"): the Integrity
+          Auditor row was REMOVED — it only opened the Health Scan tab,
+          which IS the integrity audit (bootloader state, root presence,
+          the integrity grade) and lives in the primary dock tab. */}
       <Panel title={t('rootrom_title')}>
-        <ToolRow
-          name={t('rootrom_scan_name')}
-          desc={t('rootrom_scan_desc')}
-          onPress={() => openTab('scan')}
-        />
         <ToolRow
           name={t('rootrom_rooting_name')}
           desc={t('rootrom_rooting_desc')}

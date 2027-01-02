@@ -232,6 +232,8 @@ import { VoiceSheet } from './screens/VoiceSheet';
 import { RootDeviceScreen } from './screens/RootDeviceScreen';
 import { FilesScreen } from './screens/FilesScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
+import { WebBrowserModal } from './screens/WebBrowser';
+import { openInAppBrowser, setInAppBrowserHost } from './in-app-browser';
 import { ConciergeScreen } from './screens/ConciergeScreen';
 import { GuruTopUpScreen } from './screens/GuruTopUpScreen';
 import { AccountPanels, BackupsPanels, CreateTopUpBlock, DevicesPanels, InvitePanel } from './screens/AccountScreens';
@@ -341,6 +343,14 @@ function App() {
     AuditModule?.setPref?.(PREF_LAST_TAB, tab).catch(() => {});
   }, [tab, lastTabLoaded]);
   const [accountOpen, setAccountOpen] = useState(false);
+  // The app-wide in-app browser host (owner order 2027-01-02: ALL links
+  // open in our own embedded browser — the Explore WebBrowserModal).
+  // Every screen's link helper routes here via openInAppBrowser.
+  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
+  useEffect(() => {
+    setInAppBrowserHost((url) => setBrowserUrl(url));
+    return () => setInAppBrowserHost(null);
+  }, []);
   // The scan-report funnel (owner rulings 2026-12-30): the Pricing screen
   // (full-screen modal — the Account / GURU History modal pattern) + the
   // install-source gate (F-Droid + direct APK get the tappable funnel;
@@ -1238,7 +1248,6 @@ function App() {
           {tab === 'device' && deviceScreen === 'hub' && (
             <DeviceHubScreen
               onOpen={(s) => setDeviceScreen(s)}
-              openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }}
               accountNumber={accountNumber}
             />
           )}
@@ -1449,12 +1458,12 @@ function App() {
                 <ToolRow
                   name={t('about_opensource')}
                   desc="github.com/nyusternie/rootmyandroid"
-                  onPress={() => { try { Linking.openURL('https://github.com/nyusternie/rootmyandroid'); } catch {} }}
+                  onPress={() => openInAppBrowser('https://github.com/nyusternie/rootmyandroid')}
                 />
                 <ToolRow
                   name={t('about_website')}
                   desc="rootmyandroid.com"
-                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com'); } catch {} }}
+                  onPress={() => openInAppBrowser('https://rootmyandroid.com')}
                 />
                 {/* Owner order 2026-12-31: the /why gallery of solutions
                     (the web's Why Root? resource) linked from the About
@@ -1462,17 +1471,17 @@ function App() {
                 <ToolRow
                   name={t('about_why')}
                   desc="rootmyandroid.com/why"
-                  onPress={() => { try { Linking.openURL('https://rootmyandroid.com/why'); } catch {} }}
+                  onPress={() => openInAppBrowser('https://rootmyandroid.com/why')}
                 />
                 <ToolRow
                   name={t('about_community')}
                   desc="Discord · discord.gg/deMmHtTJ8t"
-                  onPress={() => { try { Linking.openURL('https://discord.gg/deMmHtTJ8t'); } catch {} }}
+                  onPress={() => openInAppBrowser('https://discord.gg/deMmHtTJ8t')}
                 />
                 <ToolRow
                   name={t('about_community')}
                   desc="X · x.com/RootMyAndroid_"
-                  onPress={() => { try { Linking.openURL('https://x.com/RootMyAndroid_'); } catch {} }}
+                  onPress={() => openInAppBrowser('https://x.com/RootMyAndroid_')}
                 />
               </Panel>
               {/* Owner order 2026-12-27: with an account signed in, the
@@ -1727,6 +1736,15 @@ function App() {
             </View>
           </SafeAreaView>
         </Modal>
+
+        {/* The app-wide in-app browser (owner order 2027-01-02: ALL
+            links open in our own embedded browser — the Explore
+            WebBrowserModal host). Every screen routes here via
+            openInAppBrowser (the guides, /why, privacy, About rows,
+            app pages). Payment surfaces stay on the system browser. */}
+        {browserUrl ? (
+          <WebBrowserModal url={browserUrl} onClose={() => setBrowserUrl(null)} />
+        ) : null}
 
         {/* First-crash telemetry consent sheet (posture A — rendered
             ONLY after an abnormal close with consent still off; both

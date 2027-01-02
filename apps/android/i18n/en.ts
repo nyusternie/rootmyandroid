@@ -429,8 +429,6 @@ export const en = {
   // Root & ROM (RootRomScreen)
   rootrom_title: 'Root & ROM',
   rootrom_intro: 'Advanced features. PRO tools require time credit on your account.',
-  rootrom_scan_name: 'Integrity Auditor',
-  rootrom_scan_desc: 'Audit bootloader state, root presence, and the derived integrity grade.',
   rootrom_rooting_name: 'Rooting Guide',
   rootrom_rooting_desc: 'What rooting does, and what it costs you.',
   rootrom_boot_name: 'Bootloader Guide',
