@@ -79,7 +79,7 @@ internal class AdbConnection(
 
     private fun connect(socket: SSLSocket, input: DataInputStream, output: DataOutputStream): String {
         Log.i(TAG, "adb: TLS ${socket.session.protocol} to $host:$port; sending CNXN")
-        write(output, A_CNXN, A_VERSION, MAX_PAYLOAD, "host::rootz\u0000".toByteArray())
+        write(output, A_CNXN, A_VERSION, MAX_PAYLOAD, "host::shell_v2,cmd\u0000".toByteArray())
         var sentPublicKey = false
         while (true) {
             val msg = read(input)
@@ -130,14 +130,43 @@ internal class AdbConnection(
         write(output, A_OPEN, localId, 0, "shell:$command\u0000".toByteArray())
         val out = StringBuilder()
         var remoteId = -1
+        // shell_v2 (advertised in CNXN): the stream carries packets —
+        // 1-byte id (1 stdout, 2 stderr, 3 exit, 4 close-stdin) + 4-byte
+        // LE length + payload. shell_v2 uses pipes (the old shell service
+        // uses a pty: the backgrounded llama-server died on stream close).
+        var acc = ByteArray(0)
+        var raw = false
         while (true) {
             val msg = read(input)
             when (msg.command) {
                 A_OKAY -> if (remoteId < 0) remoteId = msg.arg0
                 A_WRTE -> {
-                    out.append(String(msg.data))
-                    Log.i(TAG, "adb: WRTE ${msg.data.size}B")
                     write(output, A_OKAY, localId, msg.arg0, byteArrayOf())
+                    if (raw) {
+                        out.append(String(msg.data))
+                    } else {
+                        acc += msg.data
+                        var off = 0
+                        while (acc.size - off >= 5) {
+                            val id = acc[off].toInt() and 0xff
+                            if (id > 4) {
+                                raw = true
+                                out.append(String(acc, off, acc.size - off))
+                                off = acc.size
+                                break
+                            }
+                            val len = (acc[off + 1].toInt() and 0xff) or
+                                ((acc[off + 2].toInt() and 0xff) shl 8) or
+                                ((acc[off + 3].toInt() and 0xff) shl 16) or
+                                ((acc[off + 4].toInt() and 0xff) shl 24)
+                            if (len < 0 || acc.size - off < 5 + len) break
+                            if (id == 1 || id == 2) {
+                                out.append(String(acc, off + 5, len, Charsets.UTF_8))
+                            }
+                            off += 5 + len
+                        }
+                        if (off > 0) acc = acc.copyOfRange(off, acc.size)
+                    }
                 }
                 A_CLSE -> {
                     Log.i(TAG, "adb: CLSE — stream produced ${out.length} chars")
