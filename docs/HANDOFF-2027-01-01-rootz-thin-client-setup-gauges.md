@@ -142,6 +142,32 @@ is GONE from the main app. The Rootz app owns the wireless-ADB stack.
 - Gates at e222a8c0: jest 29 suites / 497 tests, tsc only the
   pre-existing usb-host.ts(264,47), eslint 0 errors, gate-10 251/0.
 
+## The local model — RESOLVED (2027-01-01)
+
+- **The Rootz app's wireless-ADB llama-server start was killing the
+  process.** llama-server started, loaded the model, listened on 8399 —
+  then exited (`cleaning up before exit…`) when the ADB shell stream
+  closed. Root cause: the ADB connection opened the old `shell:<cmd>`
+  service (pty) — the pty SIGHUP on stream close killed the backgrounded
+  server. `setsid` did not help. **Fix:** `AdbConnection` advertises
+  `shell_v2,cmd` in the CNXN banner AND opens the shell_v2 raw service
+  (`shell,v2,raw:<cmd>`) — the daemon selects shell_v2 from the SERVICE
+  NAME, and `raw` = pipes, no pty. The shell_v2 packet stream (1-byte id
+  + 4-byte LE length + payload; stdout/stderr collected) is parsed.
+  **Verified:** START LLAMA-SERVER via the Rootz app → llama-server
+  alive (pid 9631), model loaded, `/health` → `{"status":"ok"}`, the
+  Agent Harness screen shows RUNNING (Qwen3-4B-Instruct-2507 (Q4_K_M),
+  llama.cpp b13895-af9545a50, ctx 4096, threads 8).
+- **The local agent loop tool parsing:** the model emitted
+  `{"tool":"device_facts()"}` (mimicking the catalog's `name(args)`
+  form) → `unknown tool` error. Fix: `parseAgentAction` strips a
+  trailing call suffix (`(...)`) from the tool name. **Verified:** the
+  loop ran `storage()` → the result row
+  `← {"total_gib":"51.58","free_gib":"34.73","used_gib":"16.85"}`.
+- **The completion timeout:** the Pixel 3 CPU runs Qwen3-4B at ~4 tok/s
+  (measured: 466 tokens in 121.8 s) — the 180 s completion cap cancelled
+  a live step. Bumped to 300 s (`LLAMA_COMPLETION_TIMEOUT_MS`).
+
 ## Not yet verified on device
 
 - The full Rootz-app setup run (the Rootz app paired over wireless
