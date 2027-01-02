@@ -3291,6 +3291,51 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Gates at `e70e83c8`: jest 29 suites / 498 tests, tsc only the
   pre-existing usb-host.ts(264,47), eslint 0 errors, gate-10 251/0.
   Record: docs/HANDOFF-2027-01-01-rootz-thin-client-setup-gauges.md.
+- **THE CONCIERGE LANE + SCROLL FIXES (2027-01-01 late, branch
+  `concierge-guru-lock` @ `d08dbd4a`):** (1) THE LANE TITLE — the Qwen
+  lane's header now reads CONCIERGE (same as Hazel / the Gurus), the
+  model line below stays (`Qwen · RUNNING`), the old `‹ CONCIERGE` back
+  button is gone (the persona row switches back to a Guru). (2) CANCEL —
+  while a local (Qwen) or BYO-provider request is in flight the Send slot
+  becomes a magenta CANCEL button: `AbortController` → `fetchWithTimeout`
+  external signal → the fetch aborts → llama-server cancels the task
+  (`stop: cancel task` in the log); the user message stays, no error row.
+  The cloud GURU lane has NO cancel (the turn runs server-side and is
+  billed when it completes). (3) THE TAB-SWITCH LOSS FIX — the reply now
+  persists BEFORE the unmount guard (a tab switch unmounts the Concierge
+  — App.tsx renders `{tab === 'concierge' ? ... : ...}` — and the old
+  `if (!alive.current) return;` dropped the reply before `persist(done)`);
+  the lane selection persists too (`concierge_lane` pref: 'local' |
+  'cloud') so returning to the tab reopens the Qwen lane. The local chat
+  persists in app prefs (`concierge_local_chat`, cap 40) across restarts.
+  (4) TAB SCROLL POSITIONS (owner order: "WHEN CHANGING TABS, THE SCROLL
+  DOESN'T RESET — PLEASE RESET TO-THE-TOP FOR ALL FORWARD TAB CHANGES;
+  WHEN GOING BACKWARDS, IT WOULD BE NICE TO RESTORE THEIR SCROLL
+  POSITION"): the shared ScrollView (App.tsx) stays mounted across tab
+  switches, so its offset survived the children swap — now a forward
+  change scrolls to the top (0) and a back-restore (navRestoring) returns
+  to the saved offset, keyed per `tab:deviceScreen` (`scrollPositions`
+  ref; `pendingScroll` + `onContentSizeChange` retry for the
+  unmount/remount when the Concierge / Discover lanes swap in).
+  (5) THE ROOTZ LAUNCHER-LESS FACT (owner question: "I DO NOT SEE ROOTZ
+  IN THE APP DRAWER"): the Rootz app has NO launcher icon BY DESIGN
+  (owner order 2026-11-25, option B — the manifest comment at
+  apps/rootz/app/src/main/AndroidManifest.xml:29-33; `cmd package
+  resolve-activity com.rootmyandroid.rootz` → "No activity found"); it
+  is opened from the main app's **Devices → Rootz → Rootz App (rootz)**
+  row (`RootzInstallerModule.openRootz` → `am start -n
+  com.rootmyandroid.rootz/.MainActivity`) or its notification
+  (RootzNotifier "Rootz — Tap to open", posted by MainActivity /
+  RelayService / BootReceiver — NOT by the setup broadcasts, so the
+  broadcast-started setup leaves no notification). It runs because its
+  receivers/process start from the explicit broadcasts (SETUP_STATUS /
+  SETUP_LLAMA / START_LLAMA) regardless of a launcher entry.
+  (6) THE ADMIN KB HANDOFF — docs/HANDOFF-2027-01-01-admin-kb-wireless-adb-rootz-llama.md
+  (the wireless ADB + Rootz → llama-server flow, the UI path, the exact
+  error strings, the KB answer templates, the must-not-get-wrong facts).
+  Gates at `d08dbd4a`: jest 500 tests (incl. the new
+  harness-client.test.ts for the cancel signal), tsc pre-existing only,
+  eslint 0 errors, gate-10 251/0.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
   `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
