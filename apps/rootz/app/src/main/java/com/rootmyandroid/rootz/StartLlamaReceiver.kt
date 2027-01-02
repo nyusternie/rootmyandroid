@@ -35,7 +35,7 @@ class StartLlamaReceiver : BroadcastReceiver() {
                         if (it.exists()) it.absolutePath else RelayDaemon.LLAMA_MODEL
                     }
                     AdbConnection(endpoint.first, endpoint.second, AdbKeyStore.get(context)).runShell(
-                        "LD_LIBRARY_PATH=/data/local/tmp/llama nohup taskset ff ${RelayDaemon.LLAMA_BIN} -m $model -t 8 -c 4096 --host 127.0.0.1 --port 8399 >${RelayDaemon.LLAMA_LOG} 2>&1 </dev/null &",
+                        "LD_LIBRARY_PATH=/data/local/tmp/llama setsid nohup taskset ff ${RelayDaemon.LLAMA_BIN} -m $model -t 8 -c 4096 --host 127.0.0.1 --port 8399 >${RelayDaemon.LLAMA_LOG} 2>&1 </dev/null &",
                     )
                 }
             } catch (_: Exception) {
