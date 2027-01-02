@@ -1233,6 +1233,7 @@ export const en = {
   harness_thinking: 'Rootz Agent is thinking… {s}s',
   harness_chat_ph: 'Ask about this device…',
   harness_send: 'Send',
+  harness_cancel: 'Cancel',
   harness_clear: 'Clear Chat',
   harness_chat_note: 'The model runs on this phone\'s own llama-server. Nothing leaves the device.',
   provider_title: 'Bring Your Own AI Provider',

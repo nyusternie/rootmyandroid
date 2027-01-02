@@ -81,7 +81,6 @@ function MarkdownReply({
 }
 
 export function LocalHarnessChat({
-  onExit,
   onPickPersona,
   onOpenHarness,
   signedIn,
@@ -92,7 +91,6 @@ export function LocalHarnessChat({
   gurusLocked,
   textStyle,
 }: {
-  onExit: () => void;
   /** Navigate to the Agent Harness screen (Apps → Agent Harness) — the
    *  owner order 2027-01-01: the OPTIONS sheet's SET UP WIRELESS ADB
    *  just sends the user there (that screen will carry the wireless-ADB
@@ -150,6 +148,10 @@ export function LocalHarnessChat({
   const [now, setNow] = useState(() => Date.now());
   const [chatError, setChatError] = useState<string | null>(null);
   const listRef = useRef<FlatList<HarnessMessage> | null>(null);
+  // The in-flight request's abort controller (owner order 2027-01-01:
+  // "can we have a way to CANCEL a request/prompt?") — the CANCEL button
+  // aborts the fetch; llama-server cancels the task.
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
@@ -276,6 +278,8 @@ export function LocalHarnessChat({
     persist(next);
     setBusy(true);
     setBusyStartedAt(Date.now());
+    const ctl = new AbortController();
+    abortRef.current = ctl;
     try {
       const history = next.slice(-8);
       const evidence = device ? evidenceBlock(device, props, true) : '';
@@ -287,6 +291,7 @@ export function LocalHarnessChat({
         content = await requestProviderCompletion(
           activeProvider,
           providerMessages(evidence, history),
+          ctl.signal,
         );
       } else {
         // THE AGENT LOOP (owner order 2027-01-01: "enable TOOLS for our AI
@@ -298,40 +303,58 @@ export function LocalHarnessChat({
         const outcome = await runAgentLoop(text, {
           specs: AGENT_TOOL_SPECS,
           history: prior,
-          complete: (prompt) => requestCompletion(prompt),
+          complete: (prompt) => requestCompletion(prompt, ctl.signal),
           runTool: runAgentTool,
           onStep: (step) => {
             if (alive.current) setAgentSteps((prev) => [...prev, step]);
           },
         });
+        if (ctl.signal.aborted) return; // cancelled by the holder — no error, the user message stays
         if (!outcome.ok) {
-          setChatError(
-            outcome.reason === 'prompt_too_long'
-              ? t('harness_too_long')
-              : outcome.reason === 'complete_failed'
-                ? t('harness_chat_error')
-                : t('agent_no_answer'),
-          );
+          if (alive.current) {
+            setChatError(
+              outcome.reason === 'prompt_too_long'
+                ? t('harness_too_long')
+                : outcome.reason === 'complete_failed'
+                  ? t('harness_chat_error')
+                  : t('agent_no_answer'),
+            );
+          }
           return;
         }
         content = outcome.summary;
       }
+      if (ctl.signal.aborted) return; // cancelled by the holder
       if (!content) {
-        setChatError(t('harness_empty_reply'));
+        if (alive.current) setChatError(t('harness_empty_reply'));
         return;
       }
-      if (!alive.current) return;
+      // Persist BEFORE the alive guard: a tab switch unmounts the lane
+      // mid-run — the reply must still reach the stored chat (owner
+      // report 2027-01-01: "my Qwen response is gone now, after
+      // switching tabs").
       const done: HarnessMessage[] = [...next, { role: 'assistant', content }];
-      setMessages(done);
       persist(done);
+      if (!alive.current) return;
+      setMessages(done);
       onBeacon?.('concierge_local_harness', 'reply');
     } catch {
+      if (ctl.signal.aborted) return; // cancelled — no error row
       if (alive.current) setChatError(t('harness_chat_error'));
     } finally {
+      if (abortRef.current === ctl) abortRef.current = null;
       if (alive.current) {
         setBusy(false);
         setBusyStartedAt(null);
       }
+    }
+  };
+
+  const cancelRun = () => {
+    try {
+      abortRef.current?.abort();
+    } catch {
+      // already settled
     }
   };
 
@@ -356,20 +379,15 @@ export function LocalHarnessChat({
     <View className="flex-1 pb-3">
       <View className="flex-row items-center justify-between px-1">
         <View className="flex-1">
-          <Text className="font-display text-titleLarge uppercase text-pInk">{t('concierge_local_title')}</Text>
+          {/* Owner order 2027-01-01: the title reads CONCIERGE on every
+              lane (Hazel / Gurus / Qwen) — the model rides below. */}
+          <Text className="font-display text-titleLarge uppercase text-pInk">{t('tab_concierge')}</Text>
           <Text className="text-bodySmall text-pBody">
             {activeProvider
               ? `${activeProvider.model} · ${t('provider_active')}`
               : `${t('concierge_local_model')} · ${statusLabel}`}
           </Text>
         </View>
-        <TouchableOpacity
-          className="mx-1 h-8 flex-row items-center justify-center rounded-m3xs border border-cyberCyan bg-consoleInset px-2.5"
-          onPress={onExit}
-          accessibilityLabel={t('tab_concierge')}
-        >
-          <Text className="font-mono text-labelLarge font-bold uppercase text-cyberCyan">{`‹ ${t('tab_concierge')}`}</Text>
-        </TouchableOpacity>
       </View>
 
       {messages.length === 0 && !busy ? (
@@ -500,15 +518,27 @@ export function LocalHarnessChat({
         >
           <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_options')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          className="items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4"
-          style={sendDisabled ? { opacity: 0.5 } : null}
-          disabled={sendDisabled}
-          onPress={() => void send()}
-          accessibilityLabel={t('harness_send')}
-        >
-          <SendIcon color={m3.onPrimary} size={20} />
-        </TouchableOpacity>
+        {busy ? (
+          <TouchableOpacity
+            className="items-center justify-center rounded-m3xs border border-cyberMagenta bg-cyberMagenta px-3"
+            onPress={cancelRun}
+            accessibilityLabel={t('harness_cancel')}
+          >
+            <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+              {t('harness_cancel')}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            className="items-center justify-center rounded-m3xs border border-cyberYellow bg-cyberYellow px-4"
+            style={sendDisabled ? { opacity: 0.5 } : null}
+            disabled={sendDisabled}
+            onPress={() => void send()}
+            accessibilityLabel={t('harness_send')}
+          >
+            <SendIcon color={m3.onPrimary} size={20} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* THE OPTIONS SHEET (owner order 2027-01-01): the non-essential

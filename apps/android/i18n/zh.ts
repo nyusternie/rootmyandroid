@@ -1164,6 +1164,7 @@ export const zh: typeof en = {
   harness_thinking: 'Rootz 智能体思考中… {s}秒',
   harness_chat_ph: '询问有关此设备的问题…',
   harness_send: '发送',
+  harness_cancel: '取消',
   harness_clear: '清空聊天',
   harness_chat_note: '模型在这部手机自己的 llama-server 上运行。不会离开设备。',
   provider_title: '自带 AI 提供商',

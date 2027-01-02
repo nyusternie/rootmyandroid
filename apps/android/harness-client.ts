@@ -36,13 +36,23 @@ export async function fetchWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // The caller's cancel signal (the CANCEL button) aborts the same
+  // controller — the fetch rejects with AbortError and llama-server
+  // cancels the running task (measured: "stop: cancel task" in the log).
+  const onAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', onAbort);
+  }
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
 }
 
@@ -117,7 +127,7 @@ export async function waitForLlamaHealthy(
 }
 
 /** POST /completion (daemon-parity body) → the trimmed reply content. */
-export async function requestCompletion(prompt: string): Promise<string> {
+export async function requestCompletion(prompt: string, signal?: AbortSignal): Promise<string> {
   const res = await fetchWithTimeout(
     `${HARNESS_LLAMA_URL}/completion`,
     {
@@ -126,6 +136,7 @@ export async function requestCompletion(prompt: string): Promise<string> {
       body: JSON.stringify(completionBody(prompt)),
     },
     LLAMA_COMPLETION_TIMEOUT_MS,
+    signal,
   );
   const json = (await res.json()) as { content?: string };
   return String(json?.content ?? '').trim();
@@ -137,6 +148,7 @@ export async function requestCompletion(prompt: string): Promise<string> {
 export async function requestProviderCompletion(
   cfg: ProviderConfig,
   messages: ProviderMessage[],
+  signal?: AbortSignal,
 ): Promise<string | null> {
   try {
     const res = await fetchWithTimeout(
@@ -150,6 +162,7 @@ export async function requestProviderCompletion(
         body: JSON.stringify(providerRequestBody(cfg, messages)),
       },
       PROVIDER_COMPLETION_TIMEOUT_MS,
+      signal,
     );
     if (!res.ok) return null;
     const body = await res.json().catch(() => null);
