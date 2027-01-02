@@ -11,7 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { DeviceEventEmitter, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import {
   AuditModule,
   BackRow,
@@ -44,6 +44,12 @@ import {
 } from '../harness-client';
 import toolsTitle from '../assets/tools-title.json';
 import { t } from '../i18n';
+import {
+  RootzSetupModule,
+  gaugePct,
+  setupPhaseKey,
+  type RootzSetupProgress,
+} from '../rootz-setup';
 
 export default function HarnessScreen({
   onBack,
@@ -73,11 +79,28 @@ export default function HarnessScreen({
   const [provModel, setProvModel] = useState('');
   const [provError, setProvError] = useState<string | null>(null);
   const [provSaved, setProvSaved] = useState(false);
+  // The Rootz app's llama-server setup progress (owner order 2027-01-01:
+  // gauges for the setup — the Rootz app owns the download/install; the
+  // main app renders the progress broadcast).
+  const [setup, setSetup] = useState<RootzSetupProgress>({
+    phase: 'idle',
+    pct: 0,
+    detail: '',
+    wireless: '',
+  });
 
   useEffect(() => {
     return () => {
       alive.current = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('rootzSetupProgress', (e: RootzSetupProgress) => {
+      if (e) setSetup(e);
+    });
+    Promise.resolve(RootzSetupModule?.requestStatus?.()).catch(() => {});
+    return () => sub.remove();
   }, []);
 
   // One-second ticker while a wait is visible (the NEVER-FAIL timer
@@ -269,6 +292,93 @@ export default function HarnessScreen({
           <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text>
         ) : null}
         <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
+      </Panel>
+
+      {/* The setup gauges (owner order 2027-01-01: "we should have gauges
+          to track and show the progress of all these setups"): the Rootz
+          app owns the setup; this screen shows the progress broadcast +
+          triggers it. */}
+      <Panel title={t('setup_gauges_title')}>
+        <View className="mb-2">
+          <View className="flex-row justify-between">
+            <Text className="text-bodySmall text-pBody">{t('setup_gauge_wireless')}</Text>
+            <Text className="text-bodySmall text-pDim">
+              {setup.wireless ? `${t('setup_wireless_ready')} · ${setup.wireless}` : t('setup_wireless_none')}
+            </Text>
+          </View>
+          <View className="mt-1 h-2 overflow-hidden rounded-full bg-consoleInset">
+            <View
+              style={{ width: setup.wireless ? '100%' : '0%' }}
+              className="h-2 rounded-full bg-cyberCyan"
+            />
+          </View>
+        </View>
+        <View className="mb-2">
+          <View className="flex-row justify-between">
+            <Text className="text-bodySmall text-pBody">{t('setup_gauge_binary')}</Text>
+            <Text className="text-bodySmall text-pDim">{`${gaugePct(setup.phase, setup.pct, 'download-binary')}%`}</Text>
+          </View>
+          <View className="mt-1 h-2 overflow-hidden rounded-full bg-consoleInset">
+            <View
+              style={{ width: `${gaugePct(setup.phase, setup.pct, 'download-binary')}%` }}
+              className="h-2 rounded-full bg-cyberCyan"
+            />
+          </View>
+        </View>
+        <View className="mb-2">
+          <View className="flex-row justify-between">
+            <Text className="text-bodySmall text-pBody">{t('setup_gauge_model')}</Text>
+            <Text className="text-bodySmall text-pDim">{`${gaugePct(setup.phase, setup.pct, 'download-model')}%`}</Text>
+          </View>
+          <View className="mt-1 h-2 overflow-hidden rounded-full bg-consoleInset">
+            <View
+              style={{ width: `${gaugePct(setup.phase, setup.pct, 'download-model')}%` }}
+              className="h-2 rounded-full bg-cyberCyan"
+            />
+          </View>
+        </View>
+        <View className="mb-2">
+          <View className="flex-row justify-between">
+            <Text className="text-bodySmall text-pBody">{t('setup_gauge_install')}</Text>
+            <Text className="text-bodySmall text-pDim">{`${gaugePct(setup.phase, setup.pct, 'push')}%`}</Text>
+          </View>
+          <View className="mt-1 h-2 overflow-hidden rounded-full bg-consoleInset">
+            <View
+              style={{ width: `${gaugePct(setup.phase, setup.pct, 'push')}%` }}
+              className="h-2 rounded-full bg-cyberCyan"
+            />
+          </View>
+        </View>
+        <View className="mb-2">
+          <View className="flex-row justify-between">
+            <Text className="text-bodySmall text-pBody">{t('setup_gauge_server')}</Text>
+            <Text className="text-bodySmall text-pDim">
+              {status === 'running' ? t('harness_status_running') : t('harness_status_stopped')}
+            </Text>
+          </View>
+          <View className="mt-1 h-2 overflow-hidden rounded-full bg-consoleInset">
+            <View
+              style={{ width: status === 'running' ? '100%' : '0%' }}
+              className="h-2 rounded-full bg-cyberCyan"
+            />
+          </View>
+        </View>
+        <Text className="mb-1 text-bodySmall text-pDim">
+          {t(setupPhaseKey(setup.phase))}
+          {setup.detail ? ` · ${setup.detail}` : ''}
+        </Text>
+        <Text className="mb-2 text-bodySmall text-pDim">{t('setup_size_note')}</Text>
+        <TouchableOpacity
+          className="items-center rounded-m3xs border border-cyberYellow bg-cyberYellow py-2.5"
+          onPress={() => {
+            Promise.resolve(RootzSetupModule?.startSetup?.()).catch(() => {});
+          }}
+          accessibilityLabel={t('setup_start')}
+        >
+          <Text className="font-displayBold text-labelLarge uppercase text-consolePage">
+            {t('setup_start')}
+          </Text>
+        </TouchableOpacity>
       </Panel>
 
       {/* Bring Your Own AI Provider (Rootz PRO, owner order 2027-01-01):
