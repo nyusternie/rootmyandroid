@@ -83,7 +83,6 @@ export type DeviceScreen =
   | 'corpses'
   | 'components'
   | 'privacy'
-  | 'rootrom'
   | 'files'
   | 'trackers'
   | 'clients'

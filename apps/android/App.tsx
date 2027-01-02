@@ -219,7 +219,6 @@ import { TrackersScreen } from './screens/TrackersScreen';
 import { PrivacyLockdownScreen } from './screens/PrivacyLockdownScreen';
 import { CleanupScreen } from './screens/CleanupScreen';
 import { CorpseFinderScreen } from './screens/CorpseFinderScreen';
-import { RootRomScreen } from './screens/RootRomScreen';
 import SyncClientsScreen from './screens/SyncClientsScreen';
 import HarnessScreen from './screens/HarnessScreen';
 import TerminalScreen from './screens/TerminalScreen';
@@ -1227,9 +1226,6 @@ function App() {
           )}
           {tab === 'apps' && deviceScreen === 'guardian_setup' && (
             <GuardianSetupScreen onBack={() => setDeviceScreen('hub')} />
-          )}
-          {tab === 'device' && deviceScreen === 'rootrom' && (
-            <RootRomScreen onBack={() => setDeviceScreen('hub')} openTab={(tab) => { if (tab === 'account') setAccountOpen(true); else setTab(tab); }} />
           )}
           </ScrollView>
           )}

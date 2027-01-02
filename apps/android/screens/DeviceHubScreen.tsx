@@ -55,6 +55,7 @@ import {
   useHealth,
   useRootzInstaller,
   useStorage,
+  openSite,
   type DeviceScreen,
   InfoRow,
 } from '../shared';
@@ -453,18 +454,6 @@ export function DeviceHubScreen({
           2027-01-01 (owner order): Root & ROM moved BACK here — its own
           custom screen UI/UX belongs with the device tools. */}
       <Panel title={t('hub_panel_toolkit')}>
-        <ToolRow
-          name={t('hub_scan_name')}
-          desc={t('hub_scan_desc')}
-          onPress={() => openTab('scan')}
-        />
-        {/* Root & ROM — its own custom screen (root/ROM guides, device
-            health, storage, the Rootz installer). */}
-        <ToolRow
-          name={t('hub_rootrom_name')}
-          desc={t('hub_rootrom_desc')}
-          onPress={() => onOpen('rootrom')}
-        />
         {/* The two-device flow entry (owner order 2026-12-29: moved to the
             END of the hub's selection list). */}
         <ToolRow
@@ -479,6 +468,33 @@ export function DeviceHubScreen({
           name={t('hub_masterkey_name')}
           desc={t('hub_masterkey_desc')}
           onPress={() => onOpen('masterkey')}
+        />
+      </Panel>
+      {/* Root & ROM (owner order 2027-01-01: "UNDER DEVICES, 'ROOT & ROM'
+          SHOULD NOT BE IT'S OWN SCREEN — MAKE IT INTO ITS OWN SECTION WITH
+          THE LINKS IT HAS ON THE SCREEN"): the old RootRomScreen's links
+          live here — Integrity Auditor + the three guides. The old Device
+          Health panel is removed (the hero panel carries the device facts). */}
+      <Panel title={t('rootrom_title')}>
+        <ToolRow
+          name={t('rootrom_scan_name')}
+          desc={t('rootrom_scan_desc')}
+          onPress={() => openTab('scan')}
+        />
+        <ToolRow
+          name={t('rootrom_rooting_name')}
+          desc={t('rootrom_rooting_desc')}
+          onPress={openSite('/guides/what-is-rooting')}
+        />
+        <ToolRow
+          name={t('rootrom_boot_name')}
+          desc={t('rootrom_boot_desc')}
+          onPress={openSite('/guides/check-bootloader-status')}
+        />
+        <ToolRow
+          name={t('rootrom_logcat_name')}
+          desc={t('rootrom_logcat_desc')}
+          onPress={openSite('/guides/what-is-logcat')}
         />
       </Panel>
       {/* The Rootz section (owner order 2027-01-01): the two Rootz
