@@ -26,7 +26,10 @@ import {
 
 export const LLAMA_FETCH_TIMEOUT_MS = 4000;
 export const LLAMA_START_TIMEOUT_MS = 180_000;
-export const LLAMA_COMPLETION_TIMEOUT_MS = 180_000;
+// 5 min: the Pixel 3 CPU runs Qwen3-4B at ~4 tok/s and the agent prompt
+// (evidence + tool catalog + history) adds prompt-eval time — a 3-min cap
+// cancelled a live step (measured 2027-01-01).
+export const LLAMA_COMPLETION_TIMEOUT_MS = 300_000;
 export const PROVIDER_COMPLETION_TIMEOUT_MS = 120_000;
 
 export async function fetchWithTimeout(
