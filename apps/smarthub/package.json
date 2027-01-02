@@ -3,7 +3,7 @@
   "version": "27.1.0",
   "private": true,
   "type": "module",
-  "description": "Smarthub — the Root My Android smarthub splash (a centered 'Coming Soon' in the brand's Orbitron display face) + the session connect (the CONNECT button → QR → the Root My Android app's scanner → the masked account + synced devices). Vue 3 + Vite + Tailwind CSS v4. Served at smarthub.rootmyandroid.com (alias: hub.rootmyandroid.com).",
+  "description": "SmartHub — the Root My Android smarthub splash (a centered 'Coming Soon' in the brand's Orbitron display face) + the session connect (the CONNECT button → QR → the Root My Android app's scanner → the masked account + synced devices). Vue 3 + Vite + Tailwind CSS v4. Served at smarthub.rootmyandroid.com (alias: hub.rootmyandroid.com).",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

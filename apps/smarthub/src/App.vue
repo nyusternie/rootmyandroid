@@ -1,5 +1,5 @@
 <script setup>
-// apps/smarthub/src/App.vue — the Smarthub splash + the session connect.
+// apps/smarthub/src/App.vue — the SmartHub splash + the session connect.
 // Default view: the centered "COMING SOON" in Orbitron. The CONNECT button
 // (top-right) opens a connect challenge and shows its QR code; the Root My
 // Android app's scanner claims it; the page receives the session token and
@@ -211,7 +211,7 @@ onBeforeUnmount(stopPolling)
       </h1>
 
       <p class="max-w-md text-pretty text-base text-white/70 sm:text-lg">
-        Smarthub is being built. Check back soon.
+        SmartHub is being built. Check back soon.
       </p>
 
       <a
@@ -229,7 +229,7 @@ onBeforeUnmount(stopPolling)
       <p
         class="font-display text-[0.65rem] font-bold tracking-[0.55em] text-cyber-cyan uppercase sm:text-xs"
       >
-        Connect Smarthub
+        Connect SmartHub
       </p>
 
       <div
@@ -266,7 +266,7 @@ onBeforeUnmount(stopPolling)
       <p
         class="font-display text-[0.65rem] font-bold tracking-[0.55em] text-cyber-cyan uppercase sm:text-xs"
       >
-        Smarthub — Connected
+        SmartHub — Connected
       </p>
 
       <div class="flex flex-col items-center gap-3">

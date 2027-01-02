@@ -1,4 +1,4 @@
-// apps/smarthub/src/main.js — the Smarthub Vue entry.
+// apps/smarthub/src/main.js — the SmartHub Vue entry.
 import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'

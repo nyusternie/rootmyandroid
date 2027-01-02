@@ -1,4 +1,4 @@
-# Smarthub
+# SmartHub
 
 The Root My Android smarthub splash — a single centered "Coming Soon" in the
 brand's Orbitron display face — plus the **session connect**: the top-right
