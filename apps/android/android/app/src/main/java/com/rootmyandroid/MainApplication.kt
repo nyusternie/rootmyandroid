@@ -32,7 +32,6 @@ class MainApplication : Application(), ReactApplication {
           add(WebViewPackage())
           add(MasterKeyPackage())
           add(VoicePackage())
-          add(AdbWifiPackage())
         },
     )
   }
