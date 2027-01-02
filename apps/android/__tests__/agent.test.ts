@@ -67,6 +67,19 @@ describe('parseAgentAction', () => {
     });
   });
 
+  it('strips a trailing call suffix from the tool name', () => {
+    expect(parseAgentAction('{"tool":"device_facts()","args":{}}')).toEqual({
+      kind: 'tool',
+      tool: 'device_facts',
+      args: {},
+    });
+    expect(parseAgentAction('{"tool":"read(path)","args":{}}')).toEqual({
+      kind: 'tool',
+      tool: 'read',
+      args: {},
+    });
+  });
+
   it('parses a done action', () => {
     expect(parseAgentAction('{"done":"55 GB total"}')).toEqual({
       kind: 'done',

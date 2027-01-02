@@ -126,7 +126,12 @@ export function parseAgentAction(text: string): AgentAction | null {
       rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)
         ? (rawArgs as Record<string, unknown>)
         : {};
-    return { kind: 'tool', tool: obj.tool.trim(), args };
+    // Models mimic the catalog's `name(args)` form and emit
+    // "device_facts()" — strip a trailing call suffix so the lookup
+    // finds the real tool (measured on the Pixel 3, 2027-01-01).
+    const tool = obj.tool.trim().replace(/\(.*\)$/, '').trim();
+    if (!tool) return null;
+    return { kind: 'tool', tool, args };
   }
   return null;
 }
