@@ -3367,10 +3367,16 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   green on the apecsdev VM); api gate + deploy green. The Android
   executor: `concierge.ts` (`PendingGuru.tool_call` +
   `postGuruToolResult`) + `ConciergeScreen.tsx` (the poll runs each call
-  id once; a failed POST re-arms the retry). Admin handoff:
+  id once; a failed POST re-arms the retry). **LIVE-VERIFIED on the
+  Pixel 3 (2027-01-02):** asked in the Concierge composer → Hazel: "How
+  much storage is free on my phone?" → the turn parked the `storage`
+  device tool → the app's poll ran it and posted the result → Hazel
+  replied "You've got **34.68 GiB free** out of 51.58 GiB total — about
+  16.90 GiB in use." (matching the device's real storage tool output).
+  Admin handoff:
   `docs/HANDOFF-2027-01-02-admin-guru-tools-live.md` (the catalog, the
   45 s app-open rule, KB entry #58's "only the Qwen lane runs tools" line
-  is now STALE — the GURUs have tools too).
+  is now STALE — the GURUs have tools too; the admin lane asked to update it).
   (2) **THE ADMIN WAVE — `48fce7a0` (branch `concierge-guru-lock`):
   "Integrity Auditor" removed from ROOT & ROM (it only opened the Health
   Scan tab — which IS the integrity audit) + its i18n keys ×7 +
@@ -3409,25 +3415,15 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   read-only registry + web_fetch + guarded shell behind ConfirmSheet
   approval) + the HEALTH SCAN rebrand start + the LAST TAB persistence;
   build_only `53211745420` green, APK `5683c97d…` (16,565,707 B) on the
-  Pixel 3 — AWAITS REVIEW/MERGE + the next release cut. Open on the branch: the local agent live run needs llama-server
-  (none on the Pixel 3; the Pixel 5 not attached) and the shell needs
-  root (the app has no KernelSU grant); (c) the GURU server-side tools +
-  the app-executor bridge is the next build — STARTED, PAUSED MID-WORK
-  in the api repo (UNCOMMITTED, not gated, not pushed:
-  `rootmyandroid-api/src/lib/agent-tools.js` NEW — the server tool
-  registry: web_fetch (SSRF wall + htmlToText), kb_search (the
-  kbTerms/kbScoreEntry moved there from agents.js), GURU_TOOL_SPECS (2
-  server + 12 read-only device tools), runDeviceToolBridge (the
-  tool_call_json/tool_result_json parking on support_guru_turns) +
-  `src/lib/agents.js` providerChat rewritten with the tools loop: `tools`
-  in the body, delta.tool_calls SSE accumulation, MAX_TOOL_ROUNDS 3,
-  role:'tool' feedback, summed usage, the 400/422 tools-rejected retry
-  without tools. STILL TO DO: the support.js columns/migration +
-  pending_guru.tool_call + postGuruToolResult, the index.js tool-result
-  route, the runAgentTurnLadder toolOpts wiring, the api tests, and the
-  Android Concierge poll/execute/post half. NOTE: another lane's
-  uncommitted SmartHub sessions work sits in the same api repo and was
-  NOT touched).
+  Pixel 3 — AWAITS REVIEW/MERGE + the next release cut. (c) THE GURU SERVER-SIDE
+  TOOLS + THE APP-EXECUTOR BRIDGE SHIPPED (2027-01-02): api `6114d09`
+  (CI `53255070083` green + deployed) + the Android executor `4380642f`
+  — LIVE-VERIFIED on the Pixel 3: Hazel answered "How much storage is
+  free on my phone?" with the `storage` tool result ("34.68 GiB free out
+  of 51.58 GiB total — about 16.90 GiB in use"). The local agent live run
+  is verified too (llama-server via the Rootz app — see the thin-client
+  wave block); the relay-shell tools' live test stays deferred (the
+  Pixel 3 account has no plan).
   The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
