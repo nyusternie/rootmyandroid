@@ -46,7 +46,8 @@ export const AdbWifiModule = NativeModules.AdbWifiModule as
 export const LlamaSetupModule = NativeModules.LlamaSetupModule as
   | {
       getInstallStatus(): Promise<LlamaInstallStatus>;
-      install(): Promise<{ ok: boolean; files: number }>;
+      getModelPath(): Promise<string>;
+      install(): Promise<{ ok: boolean; files: number; modelPath: string }>;
     }
   | undefined;
 
@@ -65,10 +66,13 @@ export const LLAMA_LOG_PATH = `${LLAMA_DIR}/llama-server.log`;
  * loader fails "library libllama-server-impl.so not found"; measured on
  * the Pixel 3 2027-01-01).
  */
-export function llamaStartCommand(): string {
+export function llamaStartCommand(modelPath?: string): string {
+  // The model lives in the app's external files dir (LlamaSetupModule
+  // getModelPath) — the shell-run llama-server reads it from there.
+  const model = String(modelPath ?? '').trim() || './Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf';
   return (
     `cd ${LLAMA_DIR} && LD_LIBRARY_PATH=${LLAMA_DIR} nohup taskset ff ./llama-server ` +
-    `-m ./Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf -t 8 -c 4096 ` +
+    `-m ${model} -t 8 -c 4096 ` +
     `--host 127.0.0.1 --port 8399 >${LLAMA_LOG_PATH} 2>&1 </dev/null &`
   );
 }

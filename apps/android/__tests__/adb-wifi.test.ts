@@ -48,6 +48,9 @@ describe('llamaStartCommand', () => {
     expect(cmd).toContain(`LD_LIBRARY_PATH=${LLAMA_DIR}`);
     expect(cmd).toContain('./llama-server');
     expect(cmd).toContain('-m ./Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf');
+    expect(llamaStartCommand('/sdcard/Android/data/com.rootmyandroid/files/llama/m.gguf')).toContain(
+      '-m /sdcard/Android/data/com.rootmyandroid/files/llama/m.gguf',
+    );
     expect(cmd).toContain('--host 127.0.0.1 --port 8399');
   });
 });
