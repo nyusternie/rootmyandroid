@@ -1210,6 +1210,7 @@ export const es: typeof en = {
   harness_thinking: 'El Agente Rootz está pensando… {s}s',
   harness_chat_ph: 'Pregunta sobre este dispositivo…',
   harness_send: 'Enviar',
+  harness_cancel: 'Cancelar',
   harness_clear: 'Limpiar Chat',
   harness_chat_note: 'El modelo se ejecuta en el llama-server de este teléfono. Nada sale del dispositivo.',
   provider_title: 'Trae tu propio proveedor de IA',

@@ -1209,6 +1209,7 @@ export const ar: typeof en = {
   harness_thinking: 'وكيل Rootz يفكر… {s} ث',
   harness_chat_ph: 'اسأل عن هذا الجهاز…',
   harness_send: 'إرسال',
+  harness_cancel: 'إلغاء',
   harness_clear: 'مسح الدردشة',
   harness_chat_note: 'يعمل النموذج على llama-server الخاص بهذا الهاتف. لا شيء يغادر الجهاز.',
   provider_title: 'أحضر مزوّد الذكاء الاصطناعي الخاص بك',

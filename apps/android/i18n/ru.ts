@@ -1165,6 +1165,7 @@ export const ru: typeof en = {
   harness_thinking: 'Агент Rootz думает… {s} с',
   harness_chat_ph: 'Спросите об этом устройстве…',
   harness_send: 'Отправить',
+  harness_cancel: 'Отмена',
   harness_clear: 'Очистить Чат',
   harness_chat_note: 'Модель работает на llama-server этого телефона. Ничего не покидает устройство.',
   provider_title: 'Свой AI-провайдер',

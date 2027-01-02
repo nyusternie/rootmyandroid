@@ -128,6 +128,7 @@ import {
 // credential (the web's rma-support / rma-support-threads pair).
 const PREF_CONCIERGE_SESSION = 'concierge_session';
 const PREF_CONCIERGE_THREADS = 'concierge_threads';
+const PREF_CONCIERGE_LANE = 'concierge_lane';
 // The Pushy registration bookkeeping (owner order 2026-12-30): the Pushy
 // token of record + the conversation ids that already POSTed — see
 // support-push.ts (pure) + pushy.ts (the native bridge).
@@ -540,6 +541,13 @@ export function ConciergeScreen({
   // composer + picker
   const [input, setInput] = useState('');
   const [localMode, setLocalMode] = useState(false); // the Local AI Harness lane (owner order 2026-12-31)
+  // The lane persists across tab switches + restarts (owner report
+  // 2027-01-01: "my Qwen response is gone now, after switching tabs") —
+  // a tab switch unmounts the Concierge, so the lane rides a pref.
+  const setLane = useCallback((local: boolean) => {
+    setLocalMode(local);
+    void AuditModule?.setPref?.(PREF_CONCIERGE_LANE, local ? 'local' : 'cloud');
+  }, []);
   const [agentPicked, setAgentPicked] = useState<Pick | null>(null); // sticky across switches/new chats (web fix 2026-12-23)
   const [hintVisible, setHintVisible] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
@@ -659,6 +667,13 @@ export function ConciergeScreen({
         setThreads(parseThreads(rawThreads));
       } catch {
         // unreadable — empty registry
+      }
+      try {
+        const lane = await AuditModule?.getPref?.(PREF_CONCIERGE_LANE);
+        if (!alive) return;
+        if (lane === 'local') setLocalMode(true);
+      } catch {
+        // unreadable — the cloud lane (default)
       }
     })();
     return () => {
@@ -1647,12 +1662,11 @@ export function ConciergeScreen({
     return (
       <>
         <LocalHarnessChat
-          onExit={() => setLocalMode(false)}
           onOpenHarness={onOpenHarness}
           onPickPersona={(p: Persona) => {
             if (p === 'qwen') return;
             if (pickLockedGuru(p)) return;
-            setLocalMode(false);
+            setLane(false);
             selectAgent(p);
             onBeacon('concierge_persona_switch', p);
           }}
@@ -1880,7 +1894,7 @@ export function ConciergeScreen({
         onPick={p => {
           if (p === 'qwen') {
             onBeacon('concierge_local_harness', 'open');
-            setLocalMode(true);
+            setLane(true);
             return;
           }
           if (pickLockedGuru(p)) return;

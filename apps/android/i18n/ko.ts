@@ -1161,6 +1161,7 @@ export const ko: typeof en = {
   harness_thinking: 'Rootz 에이전트가 생각 중… {s}초',
   harness_chat_ph: '이 기기에 대해 질문하세요…',
   harness_send: '보내기',
+  harness_cancel: '취소',
   harness_clear: '채팅 지우기',
   harness_chat_note: '모델은 이 휴대폰의 llama-server에서 실행됩니다. 아무것도 기기를 떠나지 않습니다.',
   provider_title: '내 AI 제공자 연결',

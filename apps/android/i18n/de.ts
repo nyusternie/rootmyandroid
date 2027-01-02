@@ -1203,6 +1203,7 @@ export const de: typeof en = {
   harness_thinking: 'Rootz Agent denkt nach… {s}s',
   harness_chat_ph: 'Frag zu diesem Gerät…',
   harness_send: 'Senden',
+  harness_cancel: 'Abbrechen',
   harness_clear: 'Chat Leeren',
   harness_chat_note: 'Das Modell läuft auf dem llama-server dieses Telefons. Nichts verlässt das Gerät.',
   provider_title: 'Eigenen KI-Anbieter mitbringen',
