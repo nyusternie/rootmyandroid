@@ -127,7 +127,7 @@ internal class AdbConnection(
 
     private fun runShellStream(input: DataInputStream, output: DataOutputStream, command: String): String {
         val localId = 1
-        write(output, A_OPEN, localId, 0, "shell:$command\u0000".toByteArray())
+        write(output, A_OPEN, localId, 0, "shell,v2,raw:$command\u0000".toByteArray())
         val out = StringBuilder()
         var remoteId = -1
         // shell_v2 (advertised in CNXN): the stream carries packets —
