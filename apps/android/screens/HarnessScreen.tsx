@@ -43,6 +43,7 @@ import {
   waitForLlamaHealthy,
 } from '../harness-client';
 import toolsTitle from '../assets/tools-title.json';
+import WirelessAdbSetup from './WirelessAdbSetup';
 import { t } from '../i18n';
 
 export default function HarnessScreen({
@@ -269,6 +270,14 @@ export default function HarnessScreen({
           <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text>
         ) : null}
         <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
+      </Panel>
+
+      {/* Wireless ADB (owner order 2027-01-01): the non-root lane — pair
+          over wireless debugging, then the agent + llama-server run as
+          the shell user (uid 2000). Manages Rootz / rootzd wireless ADB
+          from here too. */}
+      <Panel title={t('adb_setup_title')}>
+        <WirelessAdbSetup />
       </Panel>
 
       {/* Bring Your Own AI Provider (Rootz PRO, owner order 2027-01-01):
