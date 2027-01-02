@@ -1,0 +1,17 @@
+Novedades:
+- Herramientas IA: leer, escribir, editar, bash
+- GURU también usa herramientas
+- Medidores: ADB + modelo
+- Recarga GURU Energy en la app
+- Botón CANCELAR para la IA
+- Navegador para todos los enlaces
+
+Mejorado:
+- Concierge guarda el chat entre pestañas
+- Atrás restaura tu posición de scroll
+- Tamaño texto Concierge
+
+Corregido:
+- El modelo local inicia bien
+- Herramientas de IA corregidas
+- Master Key corregido

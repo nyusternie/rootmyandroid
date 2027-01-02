@@ -1,0 +1,17 @@
+Hinzugefügt:
+- KI-Tools: lesen, schreiben, editieren, bash
+- GURU kann Geräte-Tools nutzen
+- Anzeigen: WLAN-ADB + Modell
+- GURU Energy in der App laden
+- Abbrechen für KI-Antworten
+- In-App-Browser für alle Links
+
+Verbessert:
+- Concierge behält Chat über Tabs
+- Zurück stellt Scroll-Position her
+- Concierge-Textgröße
+
+Behoben:
+- Lokales Modell startet zuverlässig
+- KI-Tool-Aufrufe behoben
+- Master-Key-Protokoll behoben

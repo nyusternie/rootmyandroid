@@ -1,0 +1,17 @@
+Added:
+- AI agent tools: read, write, edit, bash
+- GURUs can run device tools
+- Setup gauges: wireless ADB + model
+- In-app GURU Energy top-up
+- CANCEL button for local AI replies
+- In-app browser for all links
+
+Improved:
+- Concierge keeps chat across tabs
+- Back restores scroll position
+- Concierge text size setting
+
+Fixed:
+- On-device model starts reliably
+- Local AI tool calls fixed
+- Master Key protocol fixed
