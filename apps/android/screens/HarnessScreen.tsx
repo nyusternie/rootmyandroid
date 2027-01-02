@@ -20,9 +20,7 @@ import {
   Panel,
   Row,
   ScreenTitle,
-  ToolRow,
   useM3,
-  useRootzInstaller,
 } from '../shared';
 import {
   PROVIDER_PREF,
@@ -59,7 +57,6 @@ export default function HarnessScreen({
   onOpenPricing: () => void;
 }) {
   const m3 = useM3();
-  const rootz = useRootzInstaller();
   const alive = useRef(true);
   const [device, setDevice] = useState<HarnessDeviceInfo | null>(null);
   const [status, setStatus] = useState<'checking' | 'running' | 'stopped'>('checking');
@@ -272,39 +269,6 @@ export default function HarnessScreen({
           <Text className="mt-2 text-bodySmall text-pDanger">{startError}</Text>
         ) : null}
         <Text className="mt-2 text-bodySmall text-pDim">{t('harness_unrooted_note')}</Text>
-      </Panel>
-
-      {/* The Rootz app (owner order 2027-01-01: "Root My Android should
-          install Rootz for the user"): Rootz owns the wireless-ADB stack
-          + the on-demand llama-server start; install it from here when
-          it is missing, open it to pair. */}
-      <Panel title={t('rootrom_rootz_panel')}>
-        <ToolRow
-          name={rootz.status?.installed ? t('rootrom_rootz_installed_name') : t('rootrom_rootz_install_name')}
-          desc={
-            rootz.status?.installed
-              ? t('rootrom_rootz_installed_desc', { version: rootz.status.versionName ?? t('rootrom_rootz_unknown') })
-              : t('rootrom_rootz_install_desc')
-          }
-          note={
-            rootz.busy
-              ? t('rootrom_rootz_downloading')
-              : rootz.message ||
-                (rootz.status?.canInstall === false ? t('rootrom_rootz_allow') : undefined)
-          }
-          onPress={() => {
-            void rootz.install();
-          }}
-        />
-        {rootz.status?.installed ? (
-          <ToolRow
-            name={t('rootrom_rootz_open_name')}
-            desc={t('rootrom_rootz_open_desc')}
-            onPress={() => {
-              void rootz.open();
-            }}
-          />
-        ) : null}
       </Panel>
 
       {/* Bring Your Own AI Provider (Rootz PRO, owner order 2027-01-01):
