@@ -119,12 +119,15 @@ export function DeviceHubScreen({
   // App Manager owns the sizes.
   const rootz = useRootzInstaller();
   const [rootOk, setRootOk] = useState(false);
-  useEffect(() => {
+  const probeRootzd = () => {
     Promise.resolve(AppsModule?.rootzdApps?.())
       .then((out) => {
         if (parseRootzdAppsJson(String(out ?? ''))) setRootOk(true);
       })
       .catch(() => {});
+  };
+  useEffect(() => {
+    probeRootzd();
   }, []);
 
   // VPN tier probe (no root needed): is the non-root firewall enforcing?
@@ -502,6 +505,7 @@ export function DeviceHubScreen({
         <ToolRow
           name={t('hub_rootz_daemon_name')}
           desc={rootOk ? t('hub_rootz_daemon_ok') : t('hub_rootz_daemon_missing')}
+          onPress={probeRootzd}
         />
       </Panel>
       {/* The Remote panel (owner order 2027-01-01): Terminal and the
