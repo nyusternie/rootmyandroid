@@ -3165,6 +3165,80 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   is NOT done (the remaining surfaces are listed in the /scan mission
   section above). Record:
   docs/HANDOFF-2027-01-01-health-scan-rebrand-and-last-tab.md.
+- **THE THIN-CLIENT + ROOTZ SETUP + SETUP GAUGES + SHARED RELAY TOOLS WAVE
+  (2027-01-01, branch `concierge-guru-lock`):** owner orders: "WHY ARE
+  YOU RECOMMENDING **DUPLICATING CODE** ... KEEP THE CLIENT MINIMAL ...
+  WE HAVE THE WEB CLIENT TOO" + "i just want to use the Rootz app,
+  which has already solved this, instead of 'forking' all the code over"
+  + "Why not just send them to the Agent Harness screen? YES!" + "we
+  should have gadges to track and show the progress of all these
+  setups" + "Root My Android should install Rootz for the user" + "NO!
+  i want ALL rooting-related tools on DEVICES screen" + "UNDER THE
+  DEVICES SCREEN add a NEW section 'Rootz': Rootz App (rootz) + Rootz
+  Daemon (rootzd)" + "UNDER DEVICES, 'ROOT & ROM' SHOULD NOT BE IT'S
+  OWN SCREEN — MAKE IT INTO ITS OWN SECTION WITH THE LINKS IT HAS ON
+  THE SCREEN; 'DEVICE HEALTH' SECTION EITHER GETS MOVED TO SCAN SCREEN
+  OR REMOVED; AND MOVE THE 'ROOTZ' SECTION UP TO IT'S PARENT" + "we are
+  NOT using `su` until we get non-root working 100%" + the shell/fs
+  tools ride the shared relay rail ("the same one the web /terminal
+  uses" → GO!).
+  (1) THE FORK REVERTED (`3e83c33a`): the ported wireless-ADB stack
+  (AdbKey/AdbKeyStore/AdbTls/AdbConnection/PairingSession/PairingCipher/
+  Spake2/SpakeTables/Hkdf/Ed25519/AdbWifiDiscovery/AdbWifi +
+  AdbWifiModule + PairingNotifier/PairingReplyReceiver +
+  LlamaSetupModule + conscrypt + R8 rules + the manifest receiver +
+  adb-wifi.ts + WirelessAdbSetup + the 24 i18n keys) is GONE from the
+  main app — the Rootz app owns the wireless-ADB stack (the device-side
+  agent, shared with the web client via the relay). (2) THE ROOTZ APP
+  (the single implementation): `StartLlamaReceiver` + `RelayDaemon` gain
+  `LD_LIBRARY_PATH=/data/local/tmp/llama`; `AdbConnection.pushFile`
+  (ADB sync protocol) + `MAX_PAYLOAD 262144`; NEW `LlamaSetup.kt` (the
+  in-app llama-server + model setup: llama.cpp b13895 android-arm64
+  tarball 89.5 MB + Qwen3-4B-Instruct-2507 Q4_K_M GGUF 2.5 GB → the
+  external files dir → extract llama-server + *.so → push to
+  /data/local/tmp/llama over the wireless-ADB sync connection; the
+  model stays in the external files dir; progress prefs `llama_setup` +
+  broadcast `com.rootmyandroid.rootz.SETUP_PROGRESS` with the
+  `wireless` endpoint) + NEW `SetupReceiver.kt` (exported: SETUP_LLAMA /
+  SETUP_STATUS) + the model path follows `LlamaSetup.modelFile` in
+  StartLlamaReceiver/RelayDaemon. (3) THE MAIN APP (thin client):
+  Concierge OPTIONS sheet → SET UP WIRELESS ADB → navigates to the
+  Agent Harness screen; `requestStartLlama` = the Rootz broadcast only
+  (no su); NEW `RootzSetupModule.kt` (broadcast bridge →
+  `rootzSetupProgress` JS events; startSetup / requestStatus) +
+  `RootzSetupPackage`; `rootz-setup.ts` (`phaseIndex`, `gaugePct`,
+  `setupPhaseKey`); the Agent Harness **SETUP** panel gauges (Wireless
+  ADB / llama-server binary / Model (Qwen3-4B) / Install / llama-server
+  + the phase label + the ~2.6 GB Wi-Fi note + the Download + install
+  button); 17 new i18n keys ×7 (`setup_*`); the DEVICES hub: the
+  **ROOTZ** section (Rootz App (rootz) — the existing
+  `useRootzInstaller` install/open flow — + Rootz Daemon (rootzd)
+  status), the **Root & ROM** section (its own screen removed:
+  Integrity Auditor + Rooting / Bootloader / Logcat guides),
+  `RootRomScreen.tsx` deleted, Device Health panel removed,
+  `DeviceScreen` loses `'rootrom'`. (4) THE PI.DEV-STYLE TOOLS ON THE
+  SHARED RELAY RAIL: NEW `relay-shell.ts` (dialKeyMode → E2E session →
+  stdin line → stdout/stderr frames; sentinel `printf '\n__RMA_DONE__\n'`
+  + `cleanShellOutput`); `agent-tools.ts` tools = device_facts, storage,
+  health, apps_list, app_detail, components, firewall_state,
+  cleanup_list, corpses, **read** (path, offset?, limit?), **write**
+  (path, content — full-file overwrite, approval-gated), **edit**
+  (path, old, new — exact snippet replacement, approval-gated),
+  privacy_status, web_fetch, **bash** (cmd — relay shell; the device-side
+  CommandGuard gates risky lines); the su-based shell/fs_list/fs_read
+  removed. Tests: `relay-shell.test.ts`, `rootz-setup.test.ts`,
+  agent-tools.test.ts updated. Receipts: gates at `e222a8c0` — jest 29
+  suites / 497 tests, tsc only the pre-existing usb-host.ts(264,47),
+  eslint 0 errors, gate-10 251/0; Rootz build `53239907575` SUCCESS
+  (rootz.apk `072e759c…` 13,286,413 B), Android build `53240755139`
+  SUCCESS (APK `778926c4…` 16,575,443 B), both installed on the Pixel 3;
+  Pixel 3 verified live: the DEVICES hub Root & ROM + ROOTZ sections;
+  the Concierge OPTIONS → SET UP WIRELESS ADB → the Agent Harness SETUP
+  panel (all 5 gauges, the phase label, the ~2.6 GB note, the button).
+  NOT YET verified on device: the full Rootz-app setup run (needs the
+  Rootz app paired over wireless debugging) and the relay-shell tools
+  live (needs a paired relay device + the approved client ceremony).
+  Record: docs/HANDOFF-2027-01-01-rootz-thin-client-setup-gauges.md.
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
   `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
