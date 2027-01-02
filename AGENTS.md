@@ -3336,6 +3336,67 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   Gates at `d08dbd4a`: jest 500 tests (incl. the new
   harness-client.test.ts for the cancel signal), tsc pre-existing only,
   eslint 0 errors, gate-10 251/0.
+- **THE GURU AGENT TOOLS + THE ADMIN IN-APP-BROWSER WAVE (2027-01-02):**
+  (1) **GURU AGENT TOOLS SHIPPED (Phase c) — api `6114d09` (deployed via
+  CI `53255070083`: Test & coverage 12m13s + Deploy to Cloudflare 3m59s,
+  SUCCESS) + the Android app-executor bridge `4380642f`:** the
+  `providerChat` tool loop (rootmyandroid-api `src/lib/agents.js`) now
+  carries the OpenAI `tools` catalog on the answering calls — **Hazel**
+  (free lane), the **assisted** agent (Sage/Elder) and the **automated**
+  Sage execution leg; `MAX_TOOL_ROUNDS=3` (the last round drops the tools
+  so the model must answer in text); a provider 400/422 on the tool
+  schema retries once WITHOUT tools (the pre-tools baseline); usage sums
+  across every provider call of the turn. The catalog
+  (`src/lib/agent-tools.js`): **server tools** `web_fetch` (SSRF-guarded,
+  8 s, 4000 chars) + `kb_search` (the guru_knowledge table); **device
+  tools** via the app-executor bridge: device_facts, storage, health,
+  apps_list, app_detail, components, firewall_state, cleanup_list,
+  corpses, read, privacy_status (read-only; `write`/`edit`/`bash` NOT
+  exposed to the GURUs). The bridge: the turn parks the call on the
+  pending `support_guru_turns` row (`tool_call_json`), the poll exposes
+  `pending_guru.tool_call` `{id,name,args}`, the app runs it through its
+  own `agent-tools.ts` registry and POSTs the result to
+  `POST /v1/support/conversations/{id}/guru/tool-result` (`{id,result}`,
+  visitor bearer; 400 missing_call_id / 409 no_pending_turn /
+  tool_call_mismatch), the waiting turn feeds it back as a `role:'tool'`
+  message (45 s wait; `onActivity` keeps the turn watchdog's movement
+  clock alive while a device tool waits). support.js gains the
+  `tool_call_json`/`tool_result_json` columns + PRAGMA migration; the
+  poll exposes `tool_call` (null when none). New api test file
+  `test/agent-tools.test.js` (7 tests; full suite 34 files / 697 tests
+  green on the apecsdev VM); api gate + deploy green. The Android
+  executor: `concierge.ts` (`PendingGuru.tool_call` +
+  `postGuruToolResult`) + `ConciergeScreen.tsx` (the poll runs each call
+  id once; a failed POST re-arms the retry). Admin handoff:
+  `docs/HANDOFF-2027-01-02-admin-guru-tools-live.md` (the catalog, the
+  45 s app-open rule, KB entry #58's "only the Qwen lane runs tools" line
+  is now STALE — the GURUs have tools too).
+  (2) **THE ADMIN WAVE — `48fce7a0` (branch `concierge-guru-lock`):
+  "Integrity Auditor" removed from ROOT & ROM (it only opened the Health
+  Scan tab — which IS the integrity audit) + its i18n keys ×7 +
+  DeviceHubScreen's openTab prop dropped; ALL links → the app's embedded
+  browser: new `in-app-browser.ts` (`openInAppBrowser` /
+  `setInAppBrowserHost`), the `WebBrowserModal` host mounted ONCE at the
+  App root (App.tsx), routed: `openSite` (the guides, /why), the privacy
+  links, the About rows (GitHub, rootmyandroid.com, /why, Discord, X),
+  GuardianApps app pages, the Discover feed (its local modal removed).
+  Payment surfaces stay on the system browser by design (the PayPal
+  approve URL + crypto wallet deep-links via Linking.openURL).**
+  (3) **MY REVIEW FIXES — `ffa2b76d`:** tsc — the scroll ref types
+  `ScrollViewInstance` (RN 0.88's ScrollView is a function component; the
+  ref object type has `scrollTo`) + the harness-client test uses
+  `globalThis` (no `@types/node` global). Gates at `ffa2b76d`: jest 31
+  suites / 503 tests, tsc only the pre-existing usb-host.ts(264,47),
+  eslint 1 pre-existing error (RootDeviceScreen hook) + warnings,
+  gate-10 250 controls / 0 dead (was 251 — the removed Integrity Auditor
+  row). The admin's claimed AGENTS commit `14b13ed` was NOT in the repo
+  (never pushed) — this block is the bank.
+  (4) **THE ADMIN KB TRAINED (2027-01-02):** 2 entries minted from
+  `docs/HANDOFF-2027-01-01-admin-kb-wireless-adb-rootz-llama.md` —
+  #58 "The on-device AI model (Qwen) — running it without root"
+  (product_truth, 2,032 B) + #59 "On-device model troubleshooting — the
+  Agent Harness error strings" (procedures, 1,433 B); library 59 entries /
+  43,473 bytes; banked by the admin lane (9f82866).
 - **Standing queue:** the `concierge-guru-lock` branch (off master; commits
   `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
   The Elder grey out when NO GURU + NO active plan; the bottom sheet with
