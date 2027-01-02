@@ -120,9 +120,9 @@
              notification's RemoteInput reply (or a host-script broadcast
              with a pair_code extra) pairs headless while Settings keeps
              the pairing server alive. exported=true: the host-script
-             hook `am broadcast -n com.rootmyandroid/.PairingReplyReceiver
-             --es pair_code NNNNNN` mirrors the Rootz app's receiver; the
-             receiver validates the 6-digit code and touches no data. -->
+             hook (am broadcast with the pair_code extra to this receiver)
+             mirrors the Rootz app's receiver; the receiver validates the
+             6-digit code and touches no data. -->
         <receiver
             android:name=".PairingReplyReceiver"
             android:exported="true" />
