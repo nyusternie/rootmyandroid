@@ -6,7 +6,6 @@ import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.security.interfaces.RSAPrivateCrtKey
 import java.security.interfaces.RSAPublicKey
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -220,8 +219,12 @@ internal class AdbKey private constructor(val keyPair: KeyPair) {
         /** Rebuild from persisted key material (PKCS#8 private + X.509 public). */
         internal fun restore(pkcs8: ByteArray, x509Public: ByteArray): AdbKey {
             val kf = java.security.KeyFactory.getInstance("RSA")
+            // No RSAPrivateCrtKey cast: the platform's OpenSSLRSAPrivateKey
+            // (Android 12, com.android.org.conscrypt) implements RSAPrivateKey
+            // only — the cast threw ClassCastException on the Pixel 3
+            // (measured 2027-01-01). Signature.initSign accepts any
+            // RSA private key.
             val priv = kf.generatePrivate(java.security.spec.PKCS8EncodedKeySpec(pkcs8))
-                as RSAPrivateCrtKey
             val pub = kf.generatePublic(java.security.spec.X509EncodedKeySpec(x509Public))
             return AdbKey(KeyPair(pub, priv))
         }
