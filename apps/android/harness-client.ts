@@ -10,7 +10,7 @@
  */
 
 import { RootzdLaneModule } from './shared';
-import { AdbWifiModule, llamaStartCommand } from './adb-wifi';
+import { AdbWifiModule, LlamaSetupModule, llamaStartCommand } from './adb-wifi';
 import {
   completionBody,
   HARNESS_LLAMA_URL,
@@ -96,7 +96,13 @@ export async function requestStartLlama(): Promise<void> {
   try {
     const ep = await AdbWifiModule?.getEndpoints?.();
     if (ep?.connectEndpoint && AdbWifiModule?.runShell) {
-      await AdbWifiModule.runShell(llamaStartCommand());
+      let modelPath: string | undefined;
+      try {
+        modelPath = await LlamaSetupModule?.getModelPath?.();
+      } catch {
+        modelPath = undefined;
+      }
+      await AdbWifiModule.runShell(llamaStartCommand(modelPath));
       return;
     }
   } catch {

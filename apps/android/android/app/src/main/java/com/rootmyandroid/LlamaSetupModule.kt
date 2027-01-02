@@ -87,6 +87,17 @@ class LlamaSetupModule(reactContext: ReactApplicationContext) :
     }.start()
   }
 
+  /** The absolute path of the downloaded model file (external files
+   *  dir — readable by the shell-run llama-server). */
+  @ReactMethod
+  fun getModelPath(promise: Promise) {
+    try {
+      promise.resolve(File(dir, MODEL_NAME).absolutePath)
+    } catch (e: Exception) {
+      promise.reject("LLAMA_MODEL_PATH", e.message, e)
+    }
+  }
+
   /** Download (if missing) + extract + push everything, then resolve
    *  { ok: true }. Emits progress events throughout. */
   @ReactMethod
@@ -118,27 +129,32 @@ class LlamaSetupModule(reactContext: ReactApplicationContext) :
         }
         emit("download-model", 100, "ready")
 
-        // 4. push over wireless ADB (sync protocol, shell user)
+        // 4. push the binary + libs over wireless ADB (sync protocol,
+        //    shell user — /data/local/tmp is shell-writable + executable).
+        //    The MODEL stays in the app's external files dir (the shell
+        //    reads it from there) — pushing 2.5 GB through the 4 KB ADB
+        //    transport would take minutes; the app's own HTTPS download
+        //    already put it here.
         val ep = AdbWifi.get(reactApplicationContext).connectEndpoint
           ?: throw RuntimeException("no wireless-ADB connect endpoint — pair Wireless debugging first")
         val key = AdbKeyStore.get(reactApplicationContext)
         val conn = AdbConnection(ep.first, ep.second, key)
         conn.runShell("mkdir -p ${targetDir()}")
-        val all = files + model
         var done = 0
-        for (f in all) {
+        for (f in files) {
           val remote = "${targetDir()}/${f.name}"
           val mode = if (f.name.endsWith(".so") || f.name == "llama-server") 493 else 420
           AdbConnection(ep.first, ep.second, key).pushFile(remote, f, mode)
           done += 1
-          val pct = (done * 100) / all.size
+          val pct = (done * 100) / files.size
           emit("push", pct, f.name)
         }
         emit("done", 100, "installed")
         promise.resolve(
           Arguments.createMap().apply {
             putBoolean("ok", true)
-            putInt("files", all.size)
+            putInt("files", files.size)
+            putString("modelPath", model.absolutePath)
           },
         )
       } catch (e: Exception) {
