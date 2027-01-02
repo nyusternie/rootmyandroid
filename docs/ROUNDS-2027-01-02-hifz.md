@@ -79,4 +79,4 @@ with the pending line.
 ## Note
 
 Note `4620235801` (2027-01-02T15:33:28Z), read-back identical, 5,318
-bytes. All four limiting lines were approved by the owner ("post it").
+bytes. Every limiting line (companion, recitation check, test modes, network, VT) was approved by the owner ("post it").
