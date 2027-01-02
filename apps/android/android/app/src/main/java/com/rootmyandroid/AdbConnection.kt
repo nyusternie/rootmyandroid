@@ -182,7 +182,7 @@ internal class AdbConnection(
         syncSend(input, output, localId, remoteId, send, status)
         // DATA chunks (each A_WRTE payload must stay under the 4096-byte
         // MAX_PAYLOAD we advertised in CNXN)
-        val buf = ByteArray(3900)
+        val buf = ByteArray(MAX_PAYLOAD - 8)
         source.inputStream().use { ins ->
             while (true) {
                 val n = ins.read(buf)
@@ -346,7 +346,7 @@ internal class AdbConnection(
         private const val AUTH_RSAPUBLICKEY = 3
 
         private const val A_VERSION = 0x01000000
-        private const val MAX_PAYLOAD = 4096
+        private const val MAX_PAYLOAD = 262144
 
         // adb sync protocol ids (file_sync_protocol.h)
         private const val SYNC_SEND = "SEND"
