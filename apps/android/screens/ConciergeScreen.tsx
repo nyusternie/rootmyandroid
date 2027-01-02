@@ -81,6 +81,7 @@ import {
   parseResumeToken,
   parseThreads,
   parseVerifyCode,
+  postGuruToolResult,
   postMessage,
   quoteInfoOf,
   recoveryInputValid,
@@ -100,6 +101,7 @@ import {
   POLL_OPEN_MS,
 } from '../concierge';
 import { t } from '../i18n';
+import { runAgentTool } from '../agent-tools';
 import { AuditModule, ConfirmSheet, PREF_PENDING_ORDER, planCatalog, useM3 } from '../shared';
 import { apiPlanIdOf, serializePendingOrder, startPaypalCheckout } from '../funnel';
 import { SendIcon } from '../icons';
@@ -526,6 +528,10 @@ export function ConciergeScreen({
   const [messages, setMessages] = useState<ConciergeMessage[]>([]);
   const [status, setStatus] = useState<'open' | 'closed'>('open');
   const [pendingGuru, setPendingGuru] = useState<PendingGuru | null>(null);
+  // AGENT TOOLS (Phase c, 2027-01-01): the last device tool call this
+  // screen executed for the app-executor bridge — one run per call id
+  // (the poll repeats while the turn waits on the device's answer).
+  const toolCallDoneRef = useRef<string | null>(null);
   const [saveCodeFor, setSaveCodeFor] = useState<string | null>(null); // A0 creation-moment card
   const [localNote, setLocalNote] = useState<string | null>(null); // email-confirmed row
   const [pollTick, setPollTick] = useState(0); // time-derived re-render cadence (the nudge/slow-hint driver)
@@ -893,6 +899,33 @@ export function ConciergeScreen({
           setMessages(prev => [...prev, ...fresh]);
         }
         setPendingGuru(data?.pending_guru ?? null);
+        // AGENT TOOLS (Phase c, 2027-01-01): the pending turn parked a
+        // device tool call — run it through the app's own agent-tools
+        // registry and POST the result back (the app-executor bridge).
+        // One run per call id; a failed POST re-arms the retry.
+        const toolCall = data?.pending_guru?.tool_call;
+        if (toolCall && toolCall.id && toolCall.id !== toolCallDoneRef.current) {
+          toolCallDoneRef.current = toolCall.id;
+          void (async () => {
+            let result: string;
+            try {
+              result = await runAgentTool(String(toolCall.name ?? ''), (toolCall.args ?? {}) as Record<string, unknown>);
+            } catch (err) {
+              result = `error: ${(err as { message?: string })?.message || String(err)}`;
+            }
+            try {
+              await postGuruToolResult({
+                conversationId: s.id,
+                token: s.token,
+                callId: toolCall.id,
+                result: String(result ?? ''),
+              });
+            } catch {
+              // the bridge window may have closed — let the next poll retry
+              toolCallDoneRef.current = null;
+            }
+          })();
+        }
         if (fresh.some(m2 => authorOf(m2) === 'team')) {
           setNudgeShownOnce(false); // team is here — the nudge is moot
         }
