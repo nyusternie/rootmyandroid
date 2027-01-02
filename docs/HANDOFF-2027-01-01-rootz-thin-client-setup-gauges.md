@@ -168,6 +168,26 @@ is GONE from the main app. The Rootz app owns the wireless-ADB stack.
   (measured: 466 tokens in 121.8 s) — the 180 s completion cap cancelled
   a live step. Bumped to 300 s (`LLAMA_COMPLETION_TIMEOUT_MS`).
 
+## Session state at pause (2027-01-01 evening)
+
+- Branch `concierge-guru-lock` @ `e70e83c8` (gates green: jest 29/498,
+  tsc pre-existing only, eslint 0 errors, gate-10 251/0).
+- Android build `53248267066` (the 300 s completion timeout, commit
+  `b34c87ef`) was IN PROGRESS at the pause; the prior build
+  `53246813320` carries the `parseAgentAction` fix (APK `4fe1f783…` on
+  the Pixel 3).
+- Rootz build `53245678685` carries the shell_v2 raw service fix (APK
+  `b700c073…` on the Pixel 3) — llama-server RUNNING.
+- The relay-shell live test: DEFERRED by the owner ("let's NOT test the
+  relay right now") — the account (tail 6491) has no active plan
+  (`rootz_lite_days=0`, `rootz_pro_days=0`, `guru_balance=0`);
+  `POST /v1/relay/devices/list` → `plan_required`. Needs an active Rootz
+  LITE/PRO plan + the client-approval ceremony tap.
+- The mDNS quirk (must know): the Rootz app's discovery finds the
+  `_adb-tls-connect._tcp` endpoint only after a Wireless-debugging
+  off/on toggle; start the Rootz app's discovery FIRST (broadcast
+  SETUP_STATUS), THEN toggle, THEN act (SETUP_LLAMA / START_LLAMA).
+
 ## Not yet verified on device
 
 - The full Rootz-app setup run (the Rootz app paired over wireless
