@@ -3432,33 +3432,36 @@ docs/HANDOFF-2027-01-01-v27.1.2-release-cut.md.**
   (product_truth, 2,032 B) + #59 "On-device model troubleshooting — the
   Agent Harness error strings" (procedures, 1,433 B); library 59 entries /
   43,473 bytes; banked by the admin lane (9f82866).
-- **Standing queue:** the `concierge-guru-lock` branch (off master; commits
-  `32cc2d58`..`f8d686d5`, NOT merged) — the Concierge GURU lock (Sage /
-  The Elder grey out when NO GURU + NO active plan; the bottom sheet with
-  SEE PLANS), the Terminal 402 fix (`listFailureKey`), Hazel's GUEST
-  SERVICES label, the in-app GURU Energy top-up screen (crypto only), the
-  Concierge text size (default medium 16px, Account settings), the Master
-  Key Android wire fix (F1–F6), the floating Concierge nav button (bar
-  back to normal, solid yellow pill, icon 44, top 10) + the GURU History
-  top-up path, the Concierge agent tools Phase 1 + 2 (agent loop +
-  read-only registry + web_fetch + guarded shell behind ConfirmSheet
-  approval) + the HEALTH SCAN rebrand start + the LAST TAB persistence;
-  build_only `53211745420` green, APK `5683c97d…` (16,565,707 B) on the
-  Pixel 3 — AWAITS REVIEW/MERGE + the next release cut. (c) THE GURU SERVER-SIDE
-  TOOLS + THE APP-EXECUTOR BRIDGE SHIPPED (2027-01-02): api `6114d09`
-  (CI `53255070083` green + deployed) + the Android executor `4380642f`
-  — LIVE-VERIFIED on the Pixel 3: Hazel answered "How much storage is
-  free on my phone?" with the `storage` tool result ("34.68 GiB free out
-  of 51.58 GiB total — about 16.90 GiB in use"). The local agent live run
-  is verified too (llama-server via the Rootz app — see the thin-client
-  wave block); the relay-shell tools' live test stays deferred (the
-  Pixel 3 account has no plan).
+- **Standing queue:** v27.1.4 IS CUT + LIVE (2027-01-02) — the
+  `concierge-guru-lock` branch was rebased onto master and
+  fast-forwarded (`46332f73`, the release-cut prep commit; tag `v27.1.4`);
+  it carried the Concierge GURU lock (Sage / The Elder grey out when NO
+  GURU + NO active plan; the bottom sheet with SEE PLANS), the Terminal
+  402 fix (`listFailureKey`), Hazel's GUEST SERVICES label, the in-app
+  GURU Energy top-up screen (crypto only), the Concierge text size
+  (default medium 16px, Account settings), the Master Key Android wire
+  fix (F1–F6), the floating Concierge nav button (bar back to normal,
+  solid yellow pill, icon 44, top 10) + the GURU History top-up path,
+  the Concierge agent tools Phase 1 + 2 (agent loop + read-only registry
+  + web_fetch + guarded shell behind ConfirmSheet approval) + the HEALTH
+  SCAN rebrand start + the LAST TAB persistence + (c) the GURU
+  server-side tools + the app-executor bridge (api `6114d09` deployed +
+  the Android executor `4380642f` — LIVE-VERIFIED on the Pixel 3: Hazel
+  answered "How much storage is free on my phone?" with the `storage`
+  tool result "34.68 GiB free out of 51.58 GiB total — about 16.90 GiB in
+  use") + the thin-client Rootz setup + gauges + the in-app browser +
+  the Integrity Auditor removal + the tab scroll positions + the
+  Concierge lane fixes (CONCIERGE title, CANCEL, persist-before-unmount,
+  `concierge_lane`). The local agent live run is verified too
+  (llama-server via the Rootz app — see the thin-client wave block); the
+  relay-shell tools' live test stays deferred (the Pixel 3 account has no
+  plan).
   The web Master Key wire fix is LIVE on master `67d805be` (Web CI
   `53197563488` green + deployed). Master Key BETA stays — the wire now
   matches the reference protocol facts; the first
   real Samsung device in download mode flips it. F-Droid: the live index
   serves 26.12.25; the checkupdates-bot MR !64435 (26.12.26) is OPEN since
-  2026-12-27 with failed pipelines; the v27.1.3 tag is pushed — the bot
+  2026-12-27 with failed pipelines; the v27.1.4 tag is pushed — the bot
   appends on its cycle (NO MR from us); the push reply-row mystery (the
   admin lane's which-URL question — the Pushy lane shipped in v27.1.2,
   the doze fix wired);
