@@ -23,8 +23,8 @@ import com.facebook.react.modules.core.DeviceEventManagerModule
  *   event "rootzSetupProgress" { phase, pct, detail, wireless }
  *                    <- broadcast com.rootmyandroid.rootz.SETUP_PROGRESS
  */
-class RootzSetupModule(reactContext: ReactApplicationContext) :
-  ReactContextBaseJavaModule(reactContext) {
+class RootzSetupModule(reactApplicationContext: ReactApplicationContext) :
+  ReactContextBaseJavaModule(reactApplicationContext) {
 
   private val receiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -42,9 +42,9 @@ class RootzSetupModule(reactContext: ReactApplicationContext) :
     try {
       val filter = IntentFilter("com.rootmyandroid.rootz.SETUP_PROGRESS")
       if (Build.VERSION.SDK_INT >= 33) {
-        reactContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        reactApplicationContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
       } else {
-        reactContext.registerReceiver(receiver, filter)
+        reactApplicationContext.registerReceiver(receiver, filter)
       }
     } catch (_: Exception) {
     }
@@ -60,7 +60,7 @@ class RootzSetupModule(reactContext: ReactApplicationContext) :
         putString("detail", detail)
         putString("wireless", wireless)
       }
-      reactContext
+      reactApplicationContext
         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
         .emit("rootzSetupProgress", map)
     } catch (_: Exception) {
