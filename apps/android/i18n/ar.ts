@@ -1213,6 +1213,8 @@ export const ar: typeof en = {
   adb_setup_install_failed: 'فشل التثبيت',
   adb_setup_installed: 'llama-server مثبت',
   adb_setup_not_installed: 'llama-server غير مثبت',
+  adb_setup_notify: 'الاقتران عبر الإشعار (موصى به)',
+  adb_setup_notify_hint: 'افتح الإعدادات → تصحيح الأخطاء اللاسلكي → اقتران الجهاز برمز، ثم رد على الإشعار بالرمز المكون من 6 أرقام — دون مغادرة الإعدادات.',
   provider_title: 'أحضر مزوّد الذكاء الاصطناعي الخاص بك',
   provider_intro: 'استخدم نقطة نهاية متوافقة مع OpenAI خاصة بك لدردشة الـ harness. يبقى مفتاحك على هذا الجهاز ولا يُرسل إلا إلى المزوّد الذي تحدده.',
   provider_pro_required: 'إحضار مزوّد الذكاء الاصطناعي الخاص بك ميزة في Rootz PRO.',

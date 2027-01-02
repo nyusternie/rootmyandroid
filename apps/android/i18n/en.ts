@@ -1233,6 +1233,8 @@ export const en = {
   adb_setup_install_failed: 'Install failed',
   adb_setup_installed: 'llama-server installed',
   adb_setup_not_installed: 'llama-server not installed',
+  adb_setup_notify: 'Pair via notification (recommended)',
+  adb_setup_notify_hint: 'Open Settings → Wireless debugging → Pair device with pairing code, then reply to the notification with the 6-digit code — without leaving Settings.',
   provider_title: 'Bring Your Own AI Provider',
   provider_intro: 'Use your own OpenAI-compatible endpoint for the harness chat. Your key stays on this device and is only sent to the provider you name.',
   provider_pro_required: 'Bring Your Own AI Provider is a Rootz PRO feature.',

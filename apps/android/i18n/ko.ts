@@ -1165,6 +1165,8 @@ export const ko: typeof en = {
   adb_setup_install_failed: '설치 실패',
   adb_setup_installed: 'llama-server 설치됨',
   adb_setup_not_installed: 'llama-server 미설치',
+  adb_setup_notify: '알림으로 페어링 (권장)',
+  adb_setup_notify_hint: '설정 → 무선 디버깅 → 페어링 코드로 기기 페어링을 연 뒤 알림에 6자리 코드로 답장하세요 — 설정을 떠나지 않고.',
   provider_title: '내 AI 제공자 연결',
   provider_intro: 'harness 채팅에 자신의 OpenAI 호환 엔드포인트를 사용하세요. 키는 이 기기에 남아 있으며 지정한 제공자에게만 전송됩니다.',
   provider_pro_required: '내 AI 제공자 연결은 Rootz PRO 기능입니다.',

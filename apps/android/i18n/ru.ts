@@ -1169,6 +1169,8 @@ export const ru: typeof en = {
   adb_setup_install_failed: 'Ошибка установки',
   adb_setup_installed: 'llama-server установлен',
   adb_setup_not_installed: 'llama-server не установлен',
+  adb_setup_notify: 'Сопрячь через уведомление (рекомендуется)',
+  adb_setup_notify_hint: 'Откройте Настройки → Беспроводная отладка → Сопряжение с кодом и ответьте на уведомление 6-значным кодом — не покидая Настройки.',
   provider_title: 'Свой AI-провайдер',
   provider_intro: 'Используйте свой OpenAI-совместимый эндпоинт для чата harness. Ключ остаётся на этом устройстве и отправляется только указанному вами провайдеру.',
   provider_pro_required: 'Свой AI-провайдер — функция Rootz PRO.',
