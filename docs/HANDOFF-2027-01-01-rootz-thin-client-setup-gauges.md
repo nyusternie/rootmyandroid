@@ -118,7 +118,35 @@ is GONE from the main app. The Rootz app owns the wireless-ADB stack.
 - eslint: 0 errors.
 - gate-10: 251 controls / 0 dead.
 
-## Verification
+## Receipts
 
-- [pending: the Rootz build + the Android build of the branch tip; the
-  Pixel 3 run of the setup + the gauges + the relay tools]
+- Rootz MVP build `53239907575` — SUCCESS (commit 82f2ef32; the Rootz
+  app's LlamaSetup / SetupReceiver / AdbConnection.pushFile compile) →
+  rolling prerelease `rootz-preview-apk` rootz.apk sha256 `072e759c…`
+  (13,286,413 B) installed on the Pixel 3.
+- Android app build `53240755139` — SUCCESS (commit 5fd061bf; the
+  RootzSetupModule reactApplicationContext fix) → APK sha256
+  `778926c4…` (16,575,443 B) installed on the Pixel 3.
+- Pixel 3 verified live (the DEVICES hub): the **Root & ROM** section
+  renders the 4 links (Integrity Auditor / Rooting Guide / Bootloader
+  Guide / Logcat Guide); the **ROOTZ** section renders Rootz App (rootz)
+  — "Version 26.12.21 is installed on this phone." — + Rootz Daemon
+  (rootzd) — "Not installed (root module required)".
+- Pixel 3 verified live (the Concierge OPTIONS sheet → SET UP WIRELESS
+  ADB → the Agent Harness screen): the **SETUP** panel renders all five
+  gauges — Wireless ADB ("Not connected — pair wireless debugging in
+  Rootz"), llama-server binary 0%, Model (Qwen3-4B) 0%, Install 0%,
+  llama-server STOPPED — the phase label ("Not started"), the
+  "~2.6 GB download — Wi-Fi recommended (llama-server 89 MB + model
+  2.5 GB)." note and the DOWNLOAD + INSTALL LLAMA-SERVER button.
+- Gates at e222a8c0: jest 29 suites / 497 tests, tsc only the
+  pre-existing usb-host.ts(264,47), eslint 0 errors, gate-10 251/0.
+
+## Not yet verified on device
+
+- The full Rootz-app setup run (the Rootz app paired over wireless
+  debugging → SETUP_LLAMA → download/extract/push → the progress
+  broadcasts filling the gauges). The Rootz app must be paired (its own
+  pairing UI) first — the gauge shows "Not connected" until then.
+- The relay-shell tools live (needs a paired relay device + the
+  approved relay client ceremony — the Terminal screen's flow).
