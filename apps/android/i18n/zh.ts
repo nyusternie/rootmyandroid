@@ -1168,6 +1168,8 @@ export const zh: typeof en = {
   adb_setup_install_failed: '安装失败',
   adb_setup_installed: 'llama-server 已安装',
   adb_setup_not_installed: 'llama-server 未安装',
+  adb_setup_notify: '通过通知配对（推荐）',
+  adb_setup_notify_hint: '打开设置 → 无线调试 → 使用配对码配对设备，然后在通知中用 6 位配对码回复——无需离开设置。',
   provider_title: '自带 AI 提供商',
   provider_intro: '在 harness 聊天中使用你自己的 OpenAI 兼容端点。你的密钥留在本设备上，只会发送给你指定的提供商。',
   provider_pro_required: '自带 AI 提供商是 Rootz PRO 功能。',

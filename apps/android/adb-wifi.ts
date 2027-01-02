@@ -35,6 +35,7 @@ export const AdbWifiModule = NativeModules.AdbWifiModule as
       refreshDiscovery(): Promise<boolean>;
       getEndpoints(): Promise<AdbWifiEndpoints>;
       pair(code: string): Promise<{ guid: string }>;
+      postPairingPrompt(): Promise<boolean>;
       connect(): Promise<string>;
       runShell(cmd: string): Promise<string>;
       pushFile(remotePath: string, localPath: string): Promise<string>;

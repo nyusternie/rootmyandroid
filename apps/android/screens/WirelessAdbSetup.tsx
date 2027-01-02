@@ -85,6 +85,15 @@ export default function WirelessAdbSetup({ onDone }: { onDone?: () => void }) {
     }
   };
 
+  const doNotify = async () => {
+    try {
+      await AdbWifiModule?.postPairingPrompt?.();
+      setMessage(t('adb_setup_notify_hint'));
+    } catch {
+      setMessage(t('adb_setup_pair_failed'));
+    }
+  };
+
   const doTest = async () => {
     setBusy('test');
     setMessage(null);
@@ -117,6 +126,13 @@ export default function WirelessAdbSetup({ onDone }: { onDone?: () => void }) {
     <View>
       <Text className="mb-2 text-bodySmall text-consoleDim">{t('adb_setup_lede')}</Text>
       <Text className="mb-2 text-bodySmall text-consoleDim">{t('adb_setup_steps')}</Text>
+      <TouchableOpacity
+        className="mb-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+        onPress={() => void doNotify()}
+        accessibilityLabel={t('adb_setup_notify')}
+      >
+        <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('adb_setup_notify')}</Text>
+      </TouchableOpacity>
       <Text className="mb-2 text-bodySmall text-consoleInk">
         {status?.paired ? t('adb_setup_paired') : t('adb_setup_not_paired')}
         {status?.connectEndpoint ? ` · ${status.connectEndpoint}` : ` · ${t('adb_setup_no_endpoint')}`}

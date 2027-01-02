@@ -1211,6 +1211,8 @@ export const de: typeof en = {
   adb_setup_install_failed: 'Installation fehlgeschlagen',
   adb_setup_installed: 'llama-server installiert',
   adb_setup_not_installed: 'llama-server nicht installiert',
+  adb_setup_notify: 'Per Benachrichtigung koppeln (empfohlen)',
+  adb_setup_notify_hint: 'Einstellungen → Kabellose Fehlersuche → Gerät mit Kopplungscode koppeln öffnen und in der Benachrichtigung den 6-stelligen Code antworten — ohne Einstellungen zu verlassen.',
   provider_title: 'Eigenen KI-Anbieter mitbringen',
   provider_intro: 'Nutze deinen eigenen OpenAI-kompatiblen Endpunkt für den Harness-Chat. Dein Schlüssel bleibt auf diesem Gerät und wird nur an den genannten Anbieter gesendet.',
   provider_pro_required: 'Einen eigenen KI-Anbieter mitbringen ist eine Rootz-PRO-Funktion.',

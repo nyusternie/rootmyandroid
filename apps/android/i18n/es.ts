@@ -1218,6 +1218,8 @@ export const es: typeof en = {
   adb_setup_install_failed: 'Error de instalación',
   adb_setup_installed: 'llama-server instalado',
   adb_setup_not_installed: 'llama-server no instalado',
+  adb_setup_notify: 'Emparejar por notificación (recomendado)',
+  adb_setup_notify_hint: 'Abre Ajustes → Depuración inalámbrica → Emparejar dispositivo con código y responde a la notificación con el código de 6 dígitos — sin salir de Ajustes.',
   provider_title: 'Trae tu propio proveedor de IA',
   provider_intro: 'Usa tu propio endpoint compatible con OpenAI para el chat del harness. Tu clave se queda en este dispositivo y solo se envía al proveedor que indiques.',
   provider_pro_required: 'Traer tu propio proveedor de IA es una función de Rootz PRO.',

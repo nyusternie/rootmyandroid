@@ -88,6 +88,22 @@ class AdbWifiModule(reactContext: ReactApplicationContext) :
   }
 
   /**
+   * Post the pairing notification with the inline code-entry field
+   * (the Shizuku pattern: the Settings pairing dialog dies the instant
+   * it loses the foreground, so the user replies from the shade while
+   * Settings stays in front).
+   */
+  @ReactMethod
+  fun postPairingPrompt(promise: Promise) {
+    try {
+      PairingNotifier.postPairingPrompt(reactApplicationContext)
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.reject("ADB_PAIR_PROMPT", e.message, e)
+    }
+  }
+
+  /**
    * Pair with the 6-digit code from Android's "Pair device with pairing
    * code" dialog. Fast path: the already-resolved pairing endpoint; a
    * dead server fails the TLS connect within ms. Fallback: refresh
