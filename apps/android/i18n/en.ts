@@ -1210,6 +1210,7 @@ export const en = {
   harness_start_timeout: 'llama-server did not become healthy within 180 s — check the llama log.',
   harness_start_no_root: 'No root — the Rootz app starts llama-server on demand over wireless ADB. Open Rootz, pair this phone, then connect from rootmyandroid.com/harness.',
   harness_unrooted_note: 'Non-rooted phones: the Rootz app starts llama-server on demand over wireless ADB.',
+  harness_wireless_adb: 'Set Up Wireless ADB',
   harness_panel_chat: 'Chat With the Rootz Agent',
   harness_chat_empty: 'Ask the on-device model about this phone.',
   harness_thinking: 'Rootz Agent is thinking… {s}s',

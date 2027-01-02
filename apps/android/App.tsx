@@ -1158,6 +1158,10 @@ function App() {
             <ConciergeScreen
               accountNumber={accountNumber}
               openTab={(dest) => { if (dest === 'account') setAccountOpen(true); else setTab(dest); }}
+              onOpenHarness={() => {
+                setTab('apps');
+                setDeviceScreen('harness');
+              }}
               onBeacon={recordBeacon}
               openPricing={openPricing}
               funnelEnabled={funnelEnabled}

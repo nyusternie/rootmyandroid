@@ -461,6 +461,7 @@ function RowTime({ ts }: { ts: number }) {
 export function ConciergeScreen({
   accountNumber,
   openTab,
+  onOpenHarness,
   onBeacon,
   openPricing,
   funnelEnabled,
@@ -476,6 +477,9 @@ export function ConciergeScreen({
   /** In-app routing for nav choices + the sign-in card: 'scan' opens the
    *  Scan tab, 'account' opens the account modal (App.tsx openTab). */
   openTab: (tab: 'scan' | 'account') => void;
+  /** Navigate to the Agent Harness screen (Apps → Agent Harness) —
+   *  the Concierge OPTIONS sheet's SET UP WIRELESS ADB destination. */
+  onOpenHarness?: () => void;
   onBeacon: (name: string, detail?: string) => void;
   /** Opens the in-app Pricing screen (the scan-report funnel — non-Play
    *  installs only; the nav-choice routing table uses funnelEnabled). */
@@ -1644,6 +1648,7 @@ export function ConciergeScreen({
       <>
         <LocalHarnessChat
           onExit={() => setLocalMode(false)}
+          onOpenHarness={onOpenHarness}
           onPickPersona={(p: Persona) => {
             if (p === 'qwen') return;
             if (pickLockedGuru(p)) return;

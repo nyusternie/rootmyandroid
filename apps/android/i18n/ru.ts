@@ -1146,6 +1146,7 @@ export const ru: typeof en = {
   harness_start_timeout: 'llama-server не стал готов за 180 с — проверьте лог llama.',
   harness_start_no_root: 'Нет root — приложение Rootz запускает llama-server по запросу через беспроводной ADB. Откройте Rootz, спарьте этот телефон и подключитесь с rootmyandroid.com/harness.',
   harness_unrooted_note: 'Телефоны без root: приложение Rootz запускает llama-server по запросу через беспроводной ADB.',
+  harness_wireless_adb: 'Настройка беспроводного ADB',
   harness_panel_chat: 'Чат С Агентом Rootz',
   harness_chat_empty: 'Спросите модель на устройстве об этом телефоне.',
   harness_thinking: 'Агент Rootz думает… {s} с',

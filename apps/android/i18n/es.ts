@@ -1191,6 +1191,7 @@ export const es: typeof en = {
   harness_start_timeout: 'llama-server no respondió en 180 s — revisa el log de llama.',
   harness_start_no_root: 'Sin root — la app Rootz inicia llama-server a demanda por ADB inalámbrico. Abre Rootz, empareja este teléfono y conecta desde rootmyandroid.com/harness.',
   harness_unrooted_note: 'Teléfonos sin root: la app Rootz inicia llama-server a demanda por ADB inalámbrico.',
+  harness_wireless_adb: 'Configurar ADB inalámbrico',
   harness_panel_chat: 'Chatear Con el Agente Rootz',
   harness_chat_empty: 'Pregunta al modelo del dispositivo sobre este teléfono.',
   harness_thinking: 'El Agente Rootz está pensando… {s}s',

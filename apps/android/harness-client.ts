@@ -84,19 +84,12 @@ export async function probeLlama(): Promise<{ running: boolean; props: HarnessPr
   return { running: true, props: await fetchLlamaProps() };
 }
 
-/** Fire the on-demand start: the rooted su spawn first; a non-zero su
- *  exit (KernelSU denial / timeout) or a missing module falls through to
- *  the Rootz app's wireless-ADB broadcast. Rejects when neither path is
- *  available — the caller renders the honest no-root line. */
+/** Fire the on-demand start via the Rootz app's wireless-ADB broadcast
+ *  (owner order 2027-01-01: "we are NOT using `su` until we get non-root
+ *  working 100%" — the Rootz app owns the wireless-ADB stack and starts
+ *  llama-server on demand). Rejects when the broadcast is unavailable —
+ *  the caller renders the honest line. */
 export async function requestStartLlama(): Promise<void> {
-  try {
-    if (RootzdLaneModule?.startLlamaServer) {
-      await Promise.resolve(RootzdLaneModule.startLlamaServer());
-      return;
-    }
-  } catch {
-    // su denied / timed out — fall through to the Rootz app path
-  }
   if (RootzdLaneModule?.requestRootzStartLlama) {
     await Promise.resolve(RootzdLaneModule.requestRootzStartLlama());
     return;

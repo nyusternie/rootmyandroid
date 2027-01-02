@@ -1141,6 +1141,7 @@ export const zh: typeof en = {
   harness_start_timeout: 'llama-server 未在 180 秒内就绪——请检查 llama 日志。',
   harness_start_no_root: '无 root——Rootz 应用会通过无线 ADB 按需启动 llama-server。打开 Rootz，配对此手机，然后从 rootmyandroid.com/harness 连接。',
   harness_unrooted_note: '非 root 手机：Rootz 应用会通过无线 ADB 按需启动 llama-server。',
+  harness_wireless_adb: '设置无线 ADB',
   harness_panel_chat: '与 Rootz 智能体聊天',
   harness_chat_empty: '向设备端模型询问这部手机的情况。',
   harness_thinking: 'Rootz 智能体思考中… {s}秒',

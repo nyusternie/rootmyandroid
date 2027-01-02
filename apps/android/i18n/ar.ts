@@ -1190,6 +1190,7 @@ export const ar: typeof en = {
   harness_start_timeout: 'لم يصبح llama-server جاهزًا خلال 180 ث — تحقق من سجل llama.',
   harness_start_no_root: 'بدون root — يبدأ تطبيق Rootz خدمة llama-server عند الطلب عبر ADB اللاسلكي. افتح Rootz، واقترن بهذا الهاتف، ثم اتصل من rootmyandroid.com/harness.',
   harness_unrooted_note: 'الهواتف بدون root: يبدأ تطبيق Rootz خدمة llama-server عند الطلب عبر ADB اللاسلكي.',
+  harness_wireless_adb: 'إعداد ADB اللاسلكي',
   harness_panel_chat: 'الدردشة مع وكيل Rootz',
   harness_chat_empty: 'اسأل نموذج الجهاز عن هذا الهاتف.',
   harness_thinking: 'وكيل Rootz يفكر… {s} ث',
