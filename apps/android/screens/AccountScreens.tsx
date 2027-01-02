@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Modal, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   API_BASE,
@@ -32,6 +32,7 @@ import {
 } from '../shared';
 // The app's string lookup (localization scaffold, owner order 2026-12-21).
 import { chevronFor, t } from '../i18n';
+import { openInAppBrowser } from '../in-app-browser';
 import { TelemetryModule } from '../shared';
 import {
   PREF_TELEMETRY_CRASH,
@@ -461,7 +462,7 @@ export function AccountPanels({
           {t('diag_note_a')}
           <Text
             className="text-bodySmall font-medium text-cyberCyan"
-            onPress={() => { try { Linking.openURL('https://rootmyandroid.com/privacy'); } catch {} }}
+            onPress={() => openInAppBrowser('https://rootmyandroid.com/privacy')}
           >
             {t('diag_privacy_link')}
           </Text>

@@ -11,13 +11,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Linking,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { AuditModule, BackRow, GhostButton, InfoRow, Panel, ScreenTitle, useM3 } from '../shared';
+import { openInAppBrowser } from '../in-app-browser';
 import toolsTitle from '../assets/tools-title.json';
 import { t, type I18nKey } from '../i18n';
 import {
@@ -299,7 +299,7 @@ export default function GuardianAppsScreen({
                 onPress={
                   linked
                     ? () => {
-                        Linking.openURL(`${SITE_BASE}/app/${encodeURIComponent(app.package)}`).catch(() => {});
+                        openInAppBrowser(`${SITE_BASE}/app/${encodeURIComponent(app.package)}`);
                       }
                     : undefined
                 }

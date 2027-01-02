@@ -411,8 +411,6 @@ export const es: typeof en = {
   // ── Root & ROM (RootRomScreen) ────────────────────────────────────
   rootrom_title: 'Root y ROM',
   rootrom_intro: 'Funciones avanzadas. Las herramientas PRO requieren tiempo de crédito en tu cuenta.',
-  rootrom_scan_name: 'Auditor de integridad',
-  rootrom_scan_desc: 'Audita el estado del bootloader, la presencia de root y la calificación de integridad derivada.',
   rootrom_rooting_name: 'Guía de rooteo',
   rootrom_rooting_desc: 'Qué hace el root y qué te cuesta.',
   rootrom_boot_name: 'Guía del bootloader',

@@ -413,8 +413,6 @@ export const ar: typeof en = {
   // ── Root & ROM (RootRomScreen) ────────────────────────────────────
   rootrom_title: 'Root وROM',
   rootrom_intro: 'ميزات متقدمة. أدوات PRO تتطلب رصيد وقت في حسابك.',
-  rootrom_scan_name: 'مدقّق السلامة',
-  rootrom_scan_desc: 'تدقيق حالة الـ bootloader، ووجود الـ root، ودرجة السلامة المشتقة.',
   rootrom_rooting_name: 'دليل الروت',
   rootrom_rooting_desc: 'ماذا يفعل الـ root، وماذا يكلّفك.',
   rootrom_boot_name: 'دليل الـ Bootloader',

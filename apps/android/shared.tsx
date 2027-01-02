@@ -23,7 +23,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { I18nManager, Linking, Modal, NativeModules, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
+import { I18nManager, Modal, NativeModules, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { M3Colors } from 'rootmyandroid-shared';
 import { cyberColors, consoleInk } from './cyber-theme';
@@ -33,6 +33,7 @@ import { NavIcon, type NavIconName } from './icons';
 // every user-facing literal in this file resolves through the typed
 // dictionary — future locale files are typed `typeof en` (tsc parity).
 import { backMarkFor, chevronFor, t } from './i18n';
+import { openInAppBrowser } from './in-app-browser';
 // FLAVOR CONVERGENCE (owner ruling 2026-12-20 late — AGENTS.md payments
 // section): both builds are feature-identical; this module no longer
 // gates anything by flavor (telemetry keeps only the analytics label).
@@ -594,9 +595,7 @@ export function TelemetryConsentSheet({
           <TouchableOpacity
             className="mt-3 self-start"
             onPress={() => {
-              try {
-                Linking.openURL('https://rootmyandroid.com/privacy');
-              } catch {}
+              openInAppBrowser('https://rootmyandroid.com/privacy');
             }}
             accessibilityLabel={t('consent_a11y_privacy')}
           >
@@ -1326,11 +1325,11 @@ export const ScanModule = NativeModules.ScanModule as {
 export const API_BASE = 'https://rootmyandroid.com/v1';
 
 /** Opens a public page on rootmyandroid.com (guides are real pages in
- * apps/web/src/content/guides). */
+ * apps/web/src/content/guides) in the app's embedded browser (owner
+ * order 2027-01-02: all links open in our own browser, never the
+ * external one — the Explore WebBrowserModal host). */
 export const openSite = (path: string) => () => {
-  Linking.openURL(`https://rootmyandroid.com${path}`).catch(() => {
-    // No browser available — the row stays inert.
-  });
+  openInAppBrowser(`https://rootmyandroid.com${path}`);
 };
 
 /**
