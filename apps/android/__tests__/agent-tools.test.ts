@@ -27,24 +27,13 @@ jest.mock('../shared', () => ({
   RootzdLaneModule: { runShell: jest.fn() },
 }));
 
-jest.mock('../adb-wifi', () => ({
-  AdbWifiModule: {
-    getEndpoints: jest.fn(),
-    runShell: jest.fn(),
-    pushText: jest.fn(),
-  },
-  llamaStartCommand: () => 'start-llama',
-}));
-
 import { AGENT_TOOL_SPECS, runAgentTool, setAgentApprovalHandler } from '../agent-tools';
 import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from '../shared';
-import { AdbWifiModule } from '../adb-wifi';
 
 const audit = AuditModule as unknown as Record<string, jest.Mock>;
 const apps = AppsModule as unknown as Record<string, jest.Mock>;
 const privacy = PrivacyModule as unknown as Record<string, jest.Mock>;
 const lane = RootzdLaneModule as unknown as Record<string, jest.Mock>;
-const adb = AdbWifiModule as unknown as Record<string, jest.Mock>;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -65,8 +54,6 @@ describe('AGENT_TOOL_SPECS', () => {
       'corpses',
       'fs_list',
       'fs_read',
-      'fs_write',
-      'fs_edit',
       'privacy_status',
       'web_fetch',
       'shell',
@@ -262,84 +249,6 @@ describe('runAgentTool', () => {
         'error: refused by the user',
       );
       expect(lane.runShell).not.toHaveBeenCalled();
-    } finally {
-      setAgentApprovalHandler(null);
-    }
-  });
-});
-
-describe('wireless-ADB lane (non-root — owner order 2027-01-01)', () => {
-  beforeEach(() => {
-    adb.getEndpoints.mockResolvedValue({ pairingEndpoint: null, connectEndpoint: '127.0.0.1:5555' });
-    adb.runShell.mockResolvedValue('out');
-    adb.pushText.mockResolvedValue('OKAY');
-  });
-
-  it('shell runs through the wireless-ADB shell when connected', async () => {
-    setAgentApprovalHandler(null);
-    expect(await runAgentTool('shell', { cmd: 'df -h /data' })).toBe('out');
-    expect(adb.runShell).toHaveBeenCalledWith('df -h /data');
-    expect(lane.runShell).not.toHaveBeenCalled();
-  });
-
-  it('fs_read reads through the wireless-ADB shell', async () => {
-    adb.runShell.mockResolvedValue('hello world');
-    expect(await runAgentTool('fs_read', { path: '/data/local/tmp/a.txt' })).toBe('hello world');
-    expect(adb.runShell).toHaveBeenCalledWith("cat '/data/local/tmp/a.txt'");
-  });
-
-  it('fs_write asks the holder and pushes the text', async () => {
-    const approve = jest.fn(async () => true);
-    setAgentApprovalHandler(approve);
-    try {
-      const out = await runAgentTool('fs_write', { path: '/data/local/tmp/a.txt', content: 'hi' });
-      expect(out).toContain('wrote 2 bytes');
-      expect(approve).toHaveBeenCalledWith(
-        'write /data/local/tmp/a.txt (2 bytes)',
-        expect.any(String),
-        'caution',
-      );
-      expect(adb.pushText).toHaveBeenCalledWith('/data/local/tmp/a.txt', 'hi', 420);
-    } finally {
-      setAgentApprovalHandler(null);
-    }
-  });
-
-  it('fs_write is refused without an approval handler', async () => {
-    setAgentApprovalHandler(null);
-    expect(await runAgentTool('fs_write', { path: '/data/local/tmp/a.txt', content: 'hi' })).toContain(
-      'error: refused',
-    );
-    expect(adb.pushText).not.toHaveBeenCalled();
-  });
-
-  it('fs_edit replaces an exact snippet and pushes the result', async () => {
-    adb.runShell.mockResolvedValue('alpha beta gamma');
-    setAgentApprovalHandler(async () => true);
-    try {
-      const out = await runAgentTool('fs_edit', {
-        path: '/data/local/tmp/a.txt',
-        old: 'beta',
-        new: 'BETA',
-      });
-      expect(out).toContain('edited');
-      expect(adb.pushText).toHaveBeenCalledWith('/data/local/tmp/a.txt', 'alpha BETA gamma', 420);
-    } finally {
-      setAgentApprovalHandler(null);
-    }
-  });
-
-  it('fs_edit reports a missing snippet', async () => {
-    adb.runShell.mockResolvedValue('alpha beta');
-    setAgentApprovalHandler(async () => true);
-    try {
-      const out = await runAgentTool('fs_edit', {
-        path: '/data/local/tmp/a.txt',
-        old: 'zzz',
-        new: 'y',
-      });
-      expect(out).toContain('old text not found');
-      expect(adb.pushText).not.toHaveBeenCalled();
     } finally {
       setAgentApprovalHandler(null);
     }

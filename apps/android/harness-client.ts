@@ -10,7 +10,6 @@
  */
 
 import { RootzdLaneModule } from './shared';
-import { AdbWifiModule, LlamaSetupModule, llamaStartCommand } from './adb-wifi';
 import {
   completionBody,
   HARNESS_LLAMA_URL,
@@ -85,30 +84,11 @@ export async function probeLlama(): Promise<{ running: boolean; props: HarnessPr
   return { running: true, props: await fetchLlamaProps() };
 }
 
-/** Fire the on-demand start. Owner order 2027-01-01: it must work
- *  BEFORE users root — the wireless-ADB shell (shell user, uid 2000) is
- *  the primary path; the rooted su spawn and the Rootz app's broadcast
- *  stay as fallbacks. Rejects when no path is available — the caller
- *  renders the honest line. */
+/** Fire the on-demand start: the rooted su spawn first; a non-zero su
+ *  exit (KernelSU denial / timeout) or a missing module falls through to
+ *  the Rootz app's wireless-ADB broadcast. Rejects when neither path is
+ *  available — the caller renders the honest no-root line. */
 export async function requestStartLlama(): Promise<void> {
-  // 1. wireless ADB (non-root — the paired ADB connection runs the
-  //    command as the shell user; no su involved)
-  try {
-    const ep = await AdbWifiModule?.getEndpoints?.();
-    if (ep?.connectEndpoint && AdbWifiModule?.runShell) {
-      let modelPath: string | undefined;
-      try {
-        modelPath = await LlamaSetupModule?.getModelPath?.();
-      } catch {
-        modelPath = undefined;
-      }
-      await AdbWifiModule.runShell(llamaStartCommand(modelPath));
-      return;
-    }
-  } catch {
-    // no wireless-ADB connection — fall through
-  }
-  // 2. rooted su spawn (existing path — rooted devices only)
   try {
     if (RootzdLaneModule?.startLlamaServer) {
       await Promise.resolve(RootzdLaneModule.startLlamaServer());
@@ -117,7 +97,6 @@ export async function requestStartLlama(): Promise<void> {
   } catch {
     // su denied / timed out — fall through to the Rootz app path
   }
-  // 3. the Rootz app's wireless-ADB broadcast (existing path)
   if (RootzdLaneModule?.requestRootzStartLlama) {
     await Promise.resolve(RootzdLaneModule.requestRootzStartLlama());
     return;

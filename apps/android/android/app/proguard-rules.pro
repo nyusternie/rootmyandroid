@@ -8,9 +8,3 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
-
-# Wireless-ADB pairing (2027-01-01): the bundled Conscrypt references its
-# legacy platform adapters (Android 4.x era classes that do not exist on
-# modern devices) — R8 missing-class warnings, safe to ignore.
--dontwarn com.android.org.conscrypt.**
--dontwarn org.apache.harmony.xnet.provider.jsse.**

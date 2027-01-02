@@ -28,7 +28,6 @@ import {
   type HarnessProps,
 } from '../harness';
 import { formatAgentStep, runAgentLoop, type AgentStep } from '../agent';
-import WirelessAdbSetup from './WirelessAdbSetup';
 import { AGENT_TOOL_SPECS, runAgentTool, setAgentApprovalHandler } from '../agent-tools';
 import {
   probeLlama,
@@ -139,7 +138,6 @@ export function LocalHarnessChat({
   // call the read-only tools — the task-view rows of the current/last
   // run; transient, the final answer is what persists in the chat).
   const [agentSteps, setAgentSteps] = useState<AgentStep[]>([]);
-  const [adbSetupOpen, setAdbSetupOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [busyStartedAt, setBusyStartedAt] = useState<number | null>(null);
@@ -531,16 +529,6 @@ export function LocalHarnessChat({
               <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('concierge_options')}</Text>
               <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_chat_note')}</Text>
               <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_unrooted_note')}</Text>
-              <TouchableOpacity
-                className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
-                onPress={() => {
-                  setOptionsOpen(false);
-                  setAdbSetupOpen(true);
-                }}
-                accessibilityLabel={t('adb_setup_title')}
-              >
-                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('adb_setup_title')}</Text>
-              </TouchableOpacity>
               {messages.length > 0 ? (
                 <TouchableOpacity
                   className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
@@ -560,22 +548,6 @@ export function LocalHarnessChat({
               >
                 <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('concierge_web_close')}</Text>
               </TouchableOpacity>
-            </SafeAreaView>
-          </View>
-        </Modal>
-      ) : null}
-      {adbSetupOpen ? (
-        <Modal visible transparent animationType="slide" onRequestClose={() => setAdbSetupOpen(false)}>
-          <View className="flex-1 justify-end bg-black/60">
-            <TouchableOpacity
-              className="flex-1"
-              onPress={() => setAdbSetupOpen(false)}
-              accessibilityLabel={t('confirm_a11y_dismiss')}
-            />
-            <SafeAreaView className="rounded-t-m3xl border-t border-cyberCyan bg-surfaceContainerLow px-5 pb-6 pt-4" edges={['bottom']}>
-              <View className="mx-auto mb-4 h-1 w-8 rounded-full bg-consoleLine" />
-              <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('adb_setup_title')}</Text>
-              <WirelessAdbSetup onDone={() => setAdbSetupOpen(false)} />
             </SafeAreaView>
           </View>
         </Modal>

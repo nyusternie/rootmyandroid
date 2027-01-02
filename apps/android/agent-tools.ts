@@ -15,7 +15,6 @@
  */
 
 import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from './shared';
-import { AdbWifiModule } from './adb-wifi';
 import type { AgentToolSpec } from './agent';
 import { formatFetchResult, isFetchableUrl, WEB_FETCH_TIMEOUT_MS } from './webfetch';
 import { decideCommand } from './command-guard';
@@ -46,23 +45,6 @@ function giB(bytes: number): string {
 function requireModule<T>(mod: T | undefined, name: string): T {
   if (!mod) throw new Error(`${name} is unavailable on this build`);
   return mod;
-}
-
-/** True when a wireless-ADB connection is available (the non-root lane,
- *  owner order 2027-01-01: "i need this working BEFORE USERS ROOT"). */
-async function adbConnected(): Promise<boolean> {
-  try {
-    if (!AdbWifiModule?.getEndpoints || !AdbWifiModule?.runShell) return false;
-    const ep = await AdbWifiModule.getEndpoints();
-    return !!ep?.connectEndpoint;
-  } catch {
-    return false;
-  }
-}
-
-/** Shell-quote a single path argument (single quotes, ' → '\''). */
-function shQuote(value: string): string {
-  return "'" + value.replace(/'/g, "'\\''") + "'";
 }
 
 /** The Phase 1 read-only tools (the catalog the model sees + the
@@ -193,13 +175,10 @@ export const AGENT_TOOLS: AgentTool[] = [
   {
     name: 'fs_list',
     args: 'path',
-    description: 'list a directory (wireless ADB shell; falls back to rootzd when rooted)',
+    description: 'rootzd file list for a path (root only)',
     run: async (args) => {
       const path = String(args.path ?? '').trim();
       if (!path) throw new Error('path is required');
-      if (await adbConnected()) {
-        return String(await AdbWifiModule!.runShell(`ls -la ${shQuote(path)}`));
-      }
       const apps = requireModule(AppsModule, 'AppsModule');
       return String(await apps.rootzdFsList(path));
     },
@@ -207,66 +186,12 @@ export const AGENT_TOOLS: AgentTool[] = [
   {
     name: 'fs_read',
     args: 'path',
-    description: 'read a text file (wireless ADB shell; falls back to rootzd when rooted)',
+    description: 'rootzd file read for a path (root only, <= 256 KiB)',
     run: async (args) => {
       const path = String(args.path ?? '').trim();
       if (!path) throw new Error('path is required');
-      if (await adbConnected()) {
-        return String(await AdbWifiModule!.runShell(`cat ${shQuote(path)}`));
-      }
       const apps = requireModule(AppsModule, 'AppsModule');
       return String(await apps.rootzdFsRead(path));
-    },
-  },
-  {
-    name: 'fs_write',
-    args: 'path, content',
-    description: 'write a text file (wireless ADB; asks the holder to approve)',
-    run: async (args) => {
-      const path = String(args.path ?? '').trim();
-      const content = String(args.content ?? '');
-      if (!path) throw new Error('path is required');
-      if (!(await adbConnected())) throw new Error('wireless ADB is not connected — set it up first');
-      if (approvalHandler) {
-        const ok = await approvalHandler(
-          `write ${path} (${content.length} bytes)`,
-          'writes a file on the device',
-          'caution',
-        );
-        if (!ok) throw new Error('refused by the user');
-      } else {
-        throw new Error('refused: needs approval (no approval handler)');
-      }
-      await AdbWifiModule!.pushText(path, content, 420);
-      return `wrote ${content.length} bytes to ${path}`;
-    },
-  },
-  {
-    name: 'fs_edit',
-    args: 'path, old, new',
-    description: 'replace an exact text snippet in a file (wireless ADB; asks the holder to approve)',
-    run: async (args) => {
-      const path = String(args.path ?? '').trim();
-      const oldText = String(args.old ?? '');
-      const newText = String(args.new ?? '');
-      if (!path) throw new Error('path is required');
-      if (!oldText) throw new Error('old is required');
-      if (!(await adbConnected())) throw new Error('wireless ADB is not connected — set it up first');
-      const current = String(await AdbWifiModule!.runShell(`cat ${shQuote(path)}`));
-      if (!current.includes(oldText)) throw new Error('old text not found in the file');
-      if (approvalHandler) {
-        const ok = await approvalHandler(
-          `edit ${path} (${oldText.length} -> ${newText.length} chars)`,
-          'edits a file on the device',
-          'caution',
-        );
-        if (!ok) throw new Error('refused by the user');
-      } else {
-        throw new Error('refused: needs approval (no approval handler)');
-      }
-      const next = current.replace(oldText, newText);
-      await AdbWifiModule!.pushText(path, next, 420);
-      return `edited ${path}`;
     },
   },
   {
@@ -303,7 +228,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   {
     name: 'shell',
     args: 'cmd',
-    description: 'run one shell command (wireless ADB shell, no root needed; risky commands need the user\'s approval)',
+    description: 'run one shell command as root (read-only commands run; risky ones need the user\'s approval)',
     run: async (args) => {
       const cmd = String(args.cmd ?? '').trim();
       if (!cmd) throw new Error('cmd is required');
@@ -317,9 +242,6 @@ export const AGENT_TOOLS: AgentTool[] = [
         if (!approvalHandler) throw new Error(`refused: needs approval — ${reason}`);
         const ok = await approvalHandler(cmd, reason, decision.risk as 'caution' | 'dangerous');
         if (!ok) throw new Error('refused by the user');
-      }
-      if (await adbConnected()) {
-        return String(await AdbWifiModule!.runShell(cmd));
       }
       const lane = requireModule(RootzdLaneModule, 'RootzdLaneModule');
       const out = await lane.runShell(cmd);
