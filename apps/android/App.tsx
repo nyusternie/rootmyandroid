@@ -145,6 +145,7 @@ import {
   TouchableOpacity,
   useColorScheme,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 // The app's string lookup (localization scaffold, owner order 2026-12-21):
 // the device locale wires ONCE here at module scope — every screen's t()
@@ -438,7 +439,7 @@ function App() {
   // forward changes scroll to the top, back-restores return to the saved
   // offset (pendingScroll survives the unmount/remount when the
   // Concierge / Discover lanes swap in).
-  const contentScrollRef = useRef<ScrollView | null>(null);
+  const contentScrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollY = useRef(0);
   const scrollPositions = useRef<Record<string, number>>({});
   const pendingScroll = useRef<number | null>(null);

@@ -9,16 +9,16 @@
 import { fetchWithTimeout } from '../harness-client';
 
 describe('fetchWithTimeout', () => {
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
   });
 
   it('aborts the fetch when the caller signal aborts', async () => {
     const ctl = new AbortController();
     let seen: AbortSignal | undefined;
-    global.fetch = jest.fn((_url: string, init?: RequestInit) => {
+    globalThis.fetch = jest.fn((_url: string, init?: RequestInit) => {
       seen = init?.signal ?? undefined;
       return new Promise((_resolve, reject) => {
         init?.signal?.addEventListener('abort', () => {
@@ -40,7 +40,7 @@ describe('fetchWithTimeout', () => {
   });
 
   it('resolves normally without a caller signal', async () => {
-    global.fetch = jest.fn(async () => ({ ok: true })) as unknown as typeof fetch;
+    globalThis.fetch = jest.fn(async () => ({ ok: true })) as unknown as typeof fetch;
     const res = await fetchWithTimeout('http://127.0.0.1:8399/health', { method: 'GET' }, 5000);
     expect(res.ok).toBe(true);
   });
