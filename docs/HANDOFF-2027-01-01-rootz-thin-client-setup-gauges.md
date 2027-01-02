@@ -1,0 +1,124 @@
+# HANDOFF — the thin client, the Rootz-app setup, the setup gauges, the shared relay tools (2027-01-01)
+
+Branch: `concierge-guru-lock` (off master).
+
+## Owner orders (verbatim)
+
+- "NO! NO! NO! WHY ARE YOU RECOMMENDING **DUPLICATING CODE** THE WHOLE
+  POINT IS TO KEEP THE CLIENT MINIMAL **REMEMBER, WE HAVE THE WEB
+  CLIENT TOO, SO WE CAN'T JUST FORK EVERYTING**"
+- "i just want to use the Rootz app, which has already solved this,
+  instead of 'forking' all the code over"
+- "Why not just send them to the Agent Harness screen? YES! and we plan
+  to further expand that screen"
+- "we should have gadges to track and show the progress of all these
+  setups"
+- "Root My Android should install Rootz for the user"
+- "NO! i want ALL rooting-related tools on DEVICES screen"
+- "UNDER THE DEVICES SCREEN add a NEW section 'Rootz': - Rootz App
+  (rootz) - Rootz Daemon (rootzd)"
+- "UNDER DEVICES, 'ROOT & ROM' SHOULD NOT BE IT'S OWN SCREEN — MAKE IT
+  INTO ITS OWN SECTION WITH THE LINKS IT HAS ON THE SCREEN; 'DEVICE
+  HEALTH' SECTION EITHER GETS MOVED TO SCAN SCREEN OR REMOVED; AND MOVE
+  THE 'ROOTZ' SECTION UP TO IT'S PARENT"
+- "we are NOT using `su` until we get non-root working 100%"
+- "for the shell/fs tools: confirm they should ride the existing relay
+  command rail — the same one the web /terminal uses — so both clients
+  share one implementation" → "GO!"
+- "okay, PERFECT!" (write = full file overwrite; edit = exact snippet
+  replacement, approval-gated via the ConfirmSheet handler)
+
+## What shipped
+
+### 1. The fork reverted (3e83c33a)
+
+The ported wireless-ADB stack (AdbKey/AdbKeyStore/AdbTls/AdbConnection/
+PairingSession/PairingCipher/Spake2/SpakeTables/Hkdf/Ed25519/
+AdbWifiDiscovery/AdbWifi + AdbWifiModule + PairingNotifier/
+PairingReplyReceiver + LlamaSetupModule + conscrypt + R8 rules + the
+manifest receiver + adb-wifi.ts + WirelessAdbSetup + the 24 i18n keys)
+is GONE from the main app. The Rootz app owns the wireless-ADB stack.
+
+### 2. The Rootz app (the single implementation)
+
+- `StartLlamaReceiver.kt` + `RelayDaemon.kt`: the llama-server start
+  command gains `LD_LIBRARY_PATH=/data/local/tmp/llama` (the b13895
+  android-arm64 `llama-server` is a 7 KB wrapper that loads
+  `libllama-server-impl.so`; without it the loader fails).
+- `AdbConnection.kt`: `pushFile` (the ADB sync protocol SEND/DATA/DONE)
+  + `MAX_PAYLOAD 4096 → 262144` + chunk = `MAX_PAYLOAD - 8`.
+- `LlamaSetup.kt` (NEW): the in-app llama-server + model setup —
+  downloads the llama.cpp b13895 android-arm64 tarball (89.5 MB) + the
+  Qwen3-4B-Instruct-2507 Q4_K_M GGUF (2.5 GB) into the app's external
+  files dir, extracts `llama-server` + `*.so`, pushes the binary + libs
+  to `/data/local/tmp/llama` over the wireless-ADB sync connection
+  (shell user — no root). The model stays in the external files dir
+  (shell-readable). Progress persisted in the `llama_setup` prefs
+  (`phase` / `pct` / `detail`) + broadcast
+  `com.rootmyandroid.rootz.SETUP_PROGRESS` (with the `wireless`
+  connect endpoint).
+- `SetupReceiver.kt` (NEW, exported): `SETUP_LLAMA` → start the setup;
+  `SETUP_STATUS` → broadcast the current state.
+- `StartLlamaReceiver` / `RelayDaemon`: the model path follows
+  `LlamaSetup.modelFile(context)` when it exists (the
+  `/data/local/tmp/llama` path stays the fallback).
+
+### 3. The main app (thin client)
+
+- Concierge OPTIONS sheet → **SET UP WIRELESS ADB** → navigates to the
+  **Agent Harness** screen (Apps → Agent Harness).
+- `harness-client.ts` `requestStartLlama`: the Rootz app's wireless-ADB
+  broadcast only (no su).
+- `RootzSetupModule.kt` (NEW) + `RootzSetupPackage`: the broadcast
+  bridge — `startSetup()` / `requestStatus()` send the Rootz broadcasts;
+  a receiver emits the `rootzSetupProgress` JS event.
+- `rootz-setup.ts` (NEW): the gauge helpers (`phaseIndex`, `gaugePct`,
+  `setupPhaseKey`) + the module cast.
+- `screens/HarnessScreen.tsx`: the **SETUP** panel with the gauges —
+  Wireless ADB / llama-server binary / Model (Qwen3-4B) / Install /
+  llama-server + the phase label + the `~2.6 GB — Wi-Fi recommended`
+  note + the Download + install button.
+- 17 new i18n keys ×7 (`setup_*`).
+- `screens/DeviceHubScreen.tsx` (the DEVICES hub):
+  - the **Rootz** section: Rootz App (rootz) — install (the existing
+    `useRootzInstaller` flow: rolling rootz.apk + pinned signer +
+    system installer) or open when installed — + Rootz Daemon (rootzd)
+    status (re-probes rootzd on press).
+  - the **Root & ROM** section (its own screen removed): Integrity
+    Auditor + the Rooting / Bootloader / Logcat guides (the links the
+    old screen had).
+  - the old Device Health panel removed (the hero carries the device
+    facts).
+  - `RootRomScreen.tsx` deleted; `DeviceScreen` loses `'rootrom'`.
+
+### 4. The pi.dev-style tools ride the shared relay rail
+
+- `relay-shell.ts` (NEW): runs ONE shell command line through the same
+  relay tunnel the web `/terminal` uses (`dialKeyMode` → E2E session →
+  `{kind:'stdin'}` line → stdout/stderr frames). Sentinel boundary:
+  `printf '\n__RMA_DONE__\n'` after the command; `cleanShellOutput`
+  slices at `\n__RMA_DONE__`. The device side is the Rootz app's
+  RelayDaemon (wireless ADB + CommandGuard) or rootzd.
+- `agent-tools.ts`: the tool list is now `device_facts`, `storage`,
+  `health`, `apps_list`, `app_detail`, `components`, `firewall_state`,
+  `cleanup_list`, `corpses`, **`read`** (path, offset?, limit?),
+  **`write`** (path, content — full-file overwrite, approval-gated),
+  **`edit`** (path, old, new — exact snippet replacement, approval-
+  gated), `privacy_status`, `web_fetch`, **`bash`** (cmd — relay shell;
+  the device-side CommandGuard gates risky lines). The su-based
+  `shell` / `fs_list` / `fs_read` are removed.
+- Tests: `__tests__/relay-shell.test.ts` (NEW), `__tests__/
+  agent-tools.test.ts` updated (relay-shell mock), `__tests__/
+  rootz-setup.test.ts` (NEW).
+
+## Gates (apecsdev-namecheap VM, branch tip e222a8c0)
+
+- jest: 29 suites / 497 tests pass.
+- tsc: only the pre-existing `usb-host.ts(264,47)` TS2345.
+- eslint: 0 errors.
+- gate-10: 251 controls / 0 dead.
+
+## Verification
+
+- [pending: the Rootz build + the Android build of the branch tip; the
+  Pixel 3 run of the setup + the gauges + the relay tools]
