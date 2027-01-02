@@ -37,6 +37,9 @@ object LlamaSetup {
     const val ACTION_STATUS = "com.rootmyandroid.rootz.SETUP_STATUS"
     const val ACTION_PROGRESS = "com.rootmyandroid.rootz.SETUP_PROGRESS"
     const val PREFS = "llama_setup"
+    /** The progress broadcasts target the Root My Android app (the Agent
+     *  Harness screen's RootzSetupModule listens there) — NOT ourselves. */
+    const val MAIN_APP_PACKAGE = "com.rootmyandroid"
     const val TARGET_DIR = "/data/local/tmp/llama"
     const val MODEL_NAME = "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
     private const val TAG = "LlamaSetup"
@@ -72,7 +75,7 @@ object LlamaSetup {
     private fun emit(context: Context, phase: String, pct: Int, detail: String = "") {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         p.edit().putString("phase", phase).putInt("pct", pct).putString("detail", detail).apply()
-        val i = Intent(ACTION_PROGRESS).setPackage(context.packageName)
+        val i = Intent(ACTION_PROGRESS).setPackage(MAIN_APP_PACKAGE)
             .putExtra("phase", phase).putExtra("pct", pct).putExtra("detail", detail)
             .putExtra("wireless", wirelessEndpoint(context))
         context.sendBroadcast(i)
@@ -81,7 +84,7 @@ object LlamaSetup {
     /** Broadcast the current state (the Agent Harness screen asks on open). */
     fun broadcastStatus(context: Context) {
         val (phase, pct, detail) = state(context)
-        val i = Intent(ACTION_PROGRESS).setPackage(context.packageName)
+        val i = Intent(ACTION_PROGRESS).setPackage(MAIN_APP_PACKAGE)
             .putExtra("phase", phase).putExtra("pct", pct).putExtra("detail", detail)
             .putExtra("wireless", wirelessEndpoint(context))
         context.sendBroadcast(i)
