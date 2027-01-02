@@ -14,10 +14,11 @@
  * @format
  */
 
-import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from './shared';
+import { AppsModule, AuditModule, PrivacyModule } from './shared';
 import type { AgentToolSpec } from './agent';
 import { formatFetchResult, isFetchableUrl, WEB_FETCH_TIMEOUT_MS } from './webfetch';
-import { decideCommand } from './command-guard';
+import { runRelayShell } from './relay-shell';
+import { b64e, utf8Encode } from './e2e';
 
 /** The holder-approval hook for guarded shell commands (CAUTION /
  *  DANGEROUS): the chat screen registers a ConfirmSheet-backed handler;
@@ -45,6 +46,31 @@ function giB(bytes: number): string {
 function requireModule<T>(mod: T | undefined, name: string): T {
   if (!mod) throw new Error(`${name} is unavailable on this build`);
   return mod;
+}
+
+/** Shell-quote one argument (single quotes, ' → '\''). */
+function shQuote(value: string): string {
+  return "'" + value.replace(/'/g, "'\\''") + "'";
+}
+
+const WRITE_CHUNK_B64 = 2000;
+
+/** Write a file's content over the relay shell: base64 chunks appended
+ *  to the target (the first chunk truncates the file). */
+async function relayWriteFile(path: string, content: string): Promise<void> {
+  const b64 = b64e(utf8Encode(content));
+  const q = shQuote(path);
+  if (b64.length === 0) {
+    const res = await runRelayShell({ line: `: > ${q}` });
+    if (!res.ok) throw new Error(res.error);
+    return;
+  }
+  for (let i = 0; i < b64.length; i += WRITE_CHUNK_B64) {
+    const chunk = b64.slice(i, i + WRITE_CHUNK_B64);
+    const op = i === 0 ? '>' : '>>';
+    const res = await runRelayShell({ line: `printf '%s' '${chunk}' | base64 -d ${op} ${q}` });
+    if (!res.ok) throw new Error(res.error);
+  }
 }
 
 /** The Phase 1 read-only tools (the catalog the model sees + the
@@ -173,25 +199,65 @@ export const AGENT_TOOLS: AgentTool[] = [
     },
   },
   {
-    name: 'fs_list',
-    args: 'path',
-    description: 'rootzd file list for a path (root only)',
+    name: 'read',
+    args: 'path, offset?, limit?',
+    description: 'read a text file (optional 1-based line offset + line limit)',
     run: async (args) => {
       const path = String(args.path ?? '').trim();
       if (!path) throw new Error('path is required');
-      const apps = requireModule(AppsModule, 'AppsModule');
-      return String(await apps.rootzdFsList(path));
+      const offset = Number(args.offset ?? 0);
+      const limit = Number(args.limit ?? 0);
+      const q = shQuote(path);
+      const line =
+        Number.isFinite(offset) && offset > 0 && Number.isFinite(limit) && limit > 0
+          ? `sed -n '${Math.floor(offset)},${Math.floor(offset + limit - 1)}p' ${q}`
+          : `cat ${q}`;
+      const res = await runRelayShell({ line });
+      if (!res.ok) throw new Error(res.error);
+      return res.output;
     },
   },
   {
-    name: 'fs_read',
-    args: 'path',
-    description: 'rootzd file read for a path (root only, <= 256 KiB)',
+    name: 'write',
+    args: 'path, content',
+    description: 'write a file (creates or overwrites the whole file; asks the holder to approve)',
     run: async (args) => {
       const path = String(args.path ?? '').trim();
+      const content = String(args.content ?? '');
       if (!path) throw new Error('path is required');
-      const apps = requireModule(AppsModule, 'AppsModule');
-      return String(await apps.rootzdFsRead(path));
+      if (!approvalHandler) throw new Error('refused: needs approval (no approval handler)');
+      const ok = await approvalHandler(
+        `write ${path} (${content.length} bytes)`,
+        'writes a file on the device',
+        'caution',
+      );
+      if (!ok) throw new Error('refused by the user');
+      await relayWriteFile(path, content);
+      return `wrote ${content.length} bytes to ${path}`;
+    },
+  },
+  {
+    name: 'edit',
+    args: 'path, old, new',
+    description: 'replace an exact text snippet in a file (asks the holder to approve)',
+    run: async (args) => {
+      const path = String(args.path ?? '').trim();
+      const oldText = String(args.old ?? '');
+      const newText = String(args.new ?? '');
+      if (!path) throw new Error('path is required');
+      if (!oldText) throw new Error('old is required');
+      if (!approvalHandler) throw new Error('refused: needs approval (no approval handler)');
+      const readRes = await runRelayShell({ line: `cat ${shQuote(path)}` });
+      if (!readRes.ok) throw new Error(readRes.error);
+      if (!readRes.output.includes(oldText)) throw new Error('old text not found in the file');
+      const ok = await approvalHandler(
+        `edit ${path} (${oldText.length} -> ${newText.length} chars)`,
+        'edits a file on the device',
+        'caution',
+      );
+      if (!ok) throw new Error('refused by the user');
+      await relayWriteFile(path, readRes.output.replace(oldText, newText));
+      return `edited ${path}`;
     },
   },
   {
@@ -226,26 +292,15 @@ export const AGENT_TOOLS: AgentTool[] = [
     },
   },
   {
-    name: 'shell',
+    name: 'bash',
     args: 'cmd',
-    description: 'run one shell command as root (read-only commands run; risky ones need the user\'s approval)',
+    description: 'run one shell command on the device over the relay tunnel (the device-side CommandGuard gates risky lines)',
     run: async (args) => {
       const cmd = String(args.cmd ?? '').trim();
       if (!cmd) throw new Error('cmd is required');
-      const decision = decideCommand(cmd);
-      if (decision.risk === 'destructive') {
-        const reason = decision.findings.map((f) => f.reason).join(' ');
-        throw new Error(`refused (destructive): ${reason}`);
-      }
-      if (decision.needsApproval) {
-        const reason = decision.findings.map((f) => f.reason).join(' ');
-        if (!approvalHandler) throw new Error(`refused: needs approval — ${reason}`);
-        const ok = await approvalHandler(cmd, reason, decision.risk as 'caution' | 'dangerous');
-        if (!ok) throw new Error('refused by the user');
-      }
-      const lane = requireModule(RootzdLaneModule, 'RootzdLaneModule');
-      const out = await lane.runShell(cmd);
-      return String(out ?? '');
+      const res = await runRelayShell({ line: cmd });
+      if (!res.ok) throw new Error(res.error);
+      return res.output;
     },
   },
 ];

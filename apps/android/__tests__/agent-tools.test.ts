@@ -20,20 +20,22 @@ jest.mock('../shared', () => ({
     rootzdFirewallList: jest.fn(),
     rootzdCleanupList: jest.fn(),
     rootzdCorpses: jest.fn(),
-    rootzdFsList: jest.fn(),
-    rootzdFsRead: jest.fn(),
   },
   PrivacyModule: { status: jest.fn() },
-  RootzdLaneModule: { runShell: jest.fn() },
+}));
+
+jest.mock('../relay-shell', () => ({
+  runRelayShell: jest.fn(),
 }));
 
 import { AGENT_TOOL_SPECS, runAgentTool, setAgentApprovalHandler } from '../agent-tools';
-import { AppsModule, AuditModule, PrivacyModule, RootzdLaneModule } from '../shared';
+import { AppsModule, AuditModule, PrivacyModule } from '../shared';
+import { runRelayShell } from '../relay-shell';
 
 const audit = AuditModule as unknown as Record<string, jest.Mock>;
 const apps = AppsModule as unknown as Record<string, jest.Mock>;
 const privacy = PrivacyModule as unknown as Record<string, jest.Mock>;
-const lane = RootzdLaneModule as unknown as Record<string, jest.Mock>;
+const relay = runRelayShell as unknown as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -52,11 +54,12 @@ describe('AGENT_TOOL_SPECS', () => {
       'firewall_state',
       'cleanup_list',
       'corpses',
-      'fs_list',
-      'fs_read',
+      'read',
+      'write',
+      'edit',
       'privacy_status',
       'web_fetch',
-      'shell',
+      'bash',
     ]);
     expect(AGENT_TOOL_SPECS.every((s) => s.description.length > 0)).toBe(true);
   });
@@ -159,15 +162,9 @@ describe('runAgentTool', () => {
     apps.rootzdFirewallList.mockResolvedValue('{"blocked":[]}');
     apps.rootzdCleanupList.mockResolvedValue('[]');
     apps.rootzdCorpses.mockResolvedValue('[]');
-    apps.rootzdFsList.mockResolvedValue('["/a"]');
-    apps.rootzdFsRead.mockResolvedValue('hello');
     expect(await runAgentTool('firewall_state', {})).toBe('{"blocked":[]}');
     expect(await runAgentTool('cleanup_list', {})).toBe('[]');
     expect(await runAgentTool('corpses', {})).toBe('[]');
-    expect(await runAgentTool('fs_list', { path: '/a' })).toBe('["/a"]');
-    expect(await runAgentTool('fs_read', { path: '/a' })).toBe('hello');
-    expect(await runAgentTool('fs_list', {})).toContain('error: path is required');
-    expect(await runAgentTool('fs_read', {})).toContain('error: path is required');
   });
 
   it('privacy_status returns the module string', async () => {
@@ -213,42 +210,87 @@ describe('runAgentTool', () => {
     }
   });
 
-  it('shell runs a SAFE command through RootzdLaneModule.runShell', async () => {
-    lane.runShell.mockResolvedValue('Filesystem  Size  Used\n/data  55G  34G');
-    const out = await runAgentTool('shell', { cmd: 'df -h /data' });
+  it('bash runs the command over the relay shell', async () => {
+    relay.mockResolvedValue({ ok: true, output: 'Filesystem  Size  Used\n/data  55G  34G' });
+    const out = await runAgentTool('bash', { cmd: 'df -h /data' });
     expect(out).toContain('/data');
-    expect(lane.runShell).toHaveBeenCalledWith('df -h /data');
+    expect(relay).toHaveBeenCalledWith({ line: 'df -h /data' });
   });
 
-  it('shell refuses a destructive command before anything runs', async () => {
-    const out = await runAgentTool('shell', { cmd: 'pm clear com.a' });
-    expect(out).toContain('error: refused (destructive)');
-    expect(lane.runShell).not.toHaveBeenCalled();
+  it('bash reports a relay error as an error string', async () => {
+    relay.mockResolvedValue({ ok: false, error: 'relay dial failed: offline' });
+    expect(await runAgentTool('bash', { cmd: 'ls' })).toBe('error: relay dial failed: offline');
   });
 
-  it('shell refuses a caution command without an approval handler', async () => {
-    const out = await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' });
-    expect(out).toContain('error: refused: needs approval');
-    expect(lane.runShell).not.toHaveBeenCalled();
+  it('bash requires a command', async () => {
+    expect(await runAgentTool('bash', {})).toContain('error: cmd is required');
   });
 
-  it('shell runs an approved caution command and refuses a denied one', async () => {
+  it('read cats the file and supports offset/limit', async () => {
+    relay.mockResolvedValue({ ok: true, output: 'hello' });
+    expect(await runAgentTool('read', { path: '/data/local/tmp/a.txt' })).toBe('hello');
+    expect(relay).toHaveBeenCalledWith({ line: "cat '/data/local/tmp/a.txt'" });
+    relay.mockClear();
+    relay.mockResolvedValue({ ok: true, output: 'line2' });
+    await runAgentTool('read', { path: '/a', offset: 2, limit: 3 });
+    expect(relay).toHaveBeenCalledWith({ line: "sed -n '2,4p' '/a'" });
+  });
+
+  it('write asks the holder and writes the content in base64 chunks', async () => {
     const approve = jest.fn(async () => true);
     setAgentApprovalHandler(approve);
+    relay.mockResolvedValue({ ok: true, output: '' });
     try {
-      lane.runShell.mockResolvedValue('ok');
-      expect(await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' })).toBe('ok');
+      const out = await runAgentTool('write', { path: '/data/local/tmp/a.txt', content: 'hi' });
+      expect(out).toContain('wrote 2 bytes');
       expect(approve).toHaveBeenCalledWith(
-        'settings put global adb_enabled 1',
-        expect.stringContaining('CHANGES a system setting'),
+        'write /data/local/tmp/a.txt (2 bytes)',
+        expect.any(String),
         'caution',
       );
-      setAgentApprovalHandler(async () => false);
-      lane.runShell.mockClear();
-      expect(await runAgentTool('shell', { cmd: 'settings put global adb_enabled 1' })).toContain(
+      expect(relay).toHaveBeenCalledWith({
+        line: "printf '%s' 'aGk=' | base64 -d > '/data/local/tmp/a.txt'",
+      });
+    } finally {
+      setAgentApprovalHandler(null);
+    }
+  });
+
+  it('write is refused without an approval handler or when denied', async () => {
+    setAgentApprovalHandler(null);
+    expect(await runAgentTool('write', { path: '/a', content: 'x' })).toContain('error: refused');
+    expect(relay).not.toHaveBeenCalled();
+    setAgentApprovalHandler(async () => false);
+    try {
+      expect(await runAgentTool('write', { path: '/a', content: 'x' })).toContain(
         'error: refused by the user',
       );
-      expect(lane.runShell).not.toHaveBeenCalled();
+    } finally {
+      setAgentApprovalHandler(null);
+    }
+  });
+
+  it('edit replaces an exact snippet and writes the result back', async () => {
+    setAgentApprovalHandler(async () => true);
+    relay.mockResolvedValueOnce({ ok: true, output: 'alpha beta gamma' });
+    relay.mockResolvedValue({ ok: true, output: '' });
+    try {
+      const out = await runAgentTool('edit', { path: '/a.txt', old: 'beta', new: 'BETA' });
+      expect(out).toContain('edited');
+      expect(relay).toHaveBeenCalledWith({ line: "cat '/a.txt'" });
+      const last = relay.mock.calls[relay.mock.calls.length - 1][0].line as string;
+      expect(last).toContain("base64 -d > '/a.txt'");
+    } finally {
+      setAgentApprovalHandler(null);
+    }
+  });
+
+  it('edit reports a missing snippet', async () => {
+    setAgentApprovalHandler(async () => true);
+    relay.mockResolvedValue({ ok: true, output: 'alpha beta' });
+    try {
+      const out = await runAgentTool('edit', { path: '/a.txt', old: 'zzz', new: 'y' });
+      expect(out).toContain('old text not found');
     } finally {
       setAgentApprovalHandler(null);
     }
