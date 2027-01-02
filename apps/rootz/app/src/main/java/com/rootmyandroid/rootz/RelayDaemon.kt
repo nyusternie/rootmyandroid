@@ -667,7 +667,7 @@ internal class RelayDaemon(
         onReceipt("llama-server: starting on demand (wireless adb)")
         try {
             AdbConnection(endpoint.first, endpoint.second, AdbKeyStore.get(context)).runShell(
-                "nohup taskset ff $LLAMA_BIN -m $LLAMA_MODEL -t 8 -c 4096 --host 127.0.0.1 --port 8399 >$LLAMA_LOG 2>&1 </dev/null &",
+                "LD_LIBRARY_PATH=/data/local/tmp/llama nohup taskset ff $LLAMA_BIN -m $LLAMA_MODEL -t 8 -c 4096 --host 127.0.0.1 --port 8399 >$LLAMA_LOG 2>&1 </dev/null &",
             )
         } catch (e: Exception) {
             enqueueInner(

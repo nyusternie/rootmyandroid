@@ -83,6 +83,7 @@ function MarkdownReply({
 export function LocalHarnessChat({
   onExit,
   onPickPersona,
+  onOpenHarness,
   signedIn,
   guruSupported,
   automated,
@@ -92,6 +93,11 @@ export function LocalHarnessChat({
   textStyle,
 }: {
   onExit: () => void;
+  /** Navigate to the Agent Harness screen (Apps → Agent Harness) — the
+   *  owner order 2027-01-01: the OPTIONS sheet's SET UP WIRELESS ADB
+   *  just sends the user there (that screen will carry the wireless-ADB
+   *  controls; the Rootz app owns the wireless-ADB stack). */
+  onOpenHarness?: () => void;
   /** The persona row (owner order 2026-12-31: "it should be easy to
    *  switch between Personas") — tapping a Guru returns to the cloud
    *  lane with that pick; Qwen is this lane. */
@@ -529,6 +535,16 @@ export function LocalHarnessChat({
               <Text className="mb-3 font-display text-titleLarge uppercase text-consoleInk">{t('concierge_options')}</Text>
               <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_chat_note')}</Text>
               <Text className="mb-2 text-bodySmall text-consoleDim">{t('harness_unrooted_note')}</Text>
+              <TouchableOpacity
+                className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"
+                onPress={() => {
+                  setOptionsOpen(false);
+                  onOpenHarness?.();
+                }}
+                accessibilityLabel={t('harness_wireless_adb')}
+              >
+                <Text className="font-displayBold text-labelLarge uppercase text-consolePage">{t('harness_wireless_adb')}</Text>
+              </TouchableOpacity>
               {messages.length > 0 ? (
                 <TouchableOpacity
                   className="mt-2 items-center rounded-m3xs border border-cyberCyan bg-cyberCyan py-2.5"

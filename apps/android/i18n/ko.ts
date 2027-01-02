@@ -1138,6 +1138,7 @@ export const ko: typeof en = {
   harness_start_timeout: 'llama-server가 180초 안에 준비되지 않았습니다 — llama 로그를 확인하세요.',
   harness_start_no_root: '루트 없음 — Rootz 앱이 무선 ADB로 llama-server를 필요할 때 시작합니다. Rootz를 열고 이 휴대폰을 페어링한 뒤 rootmyandroid.com/harness에서 연결하세요.',
   harness_unrooted_note: '루트 없는 휴대폰: Rootz 앱이 무선 ADB로 llama-server를 필요할 때 시작합니다.',
+  harness_wireless_adb: '무선 ADB 설정',
   harness_panel_chat: 'Rootz 에이전트와 채팅',
   harness_chat_empty: '이 휴대폰에 대해 기기 내 모델에게 물어보세요.',
   harness_thinking: 'Rootz 에이전트가 생각 중… {s}초',
