@@ -1861,6 +1861,35 @@ bot appends v27.1.1 on its cycle — watch check-fdroid-public.mjs + the
 repo-APK sha). Full record:
 docs/HANDOFF-2027-01-01-v27.1.1-release-cut.md.**
 
+**v27.1.4 IS CUT + LIVE (2027-01-02, owner GO + changelog sign-off in the
+same session): tag `v27.1.4` @ `46332f73` (the release-cut prep commit on
+master after the `concierge-guru-lock` rebase + fast-forward; versionCode
+`20270104` / versionName `27.1.4`), both APKs on the release
+(app-appstore-release.apk 16,592,331 B sha256 `17393027…`,
+app-fdroid-release.apk 16,592,275 B sha256 `8a37743f…`), android tag CI
+`53258783934` green (7m25s — full tests, both APKs, the cert gate,
+release published 2027-01-02T06:21:04Z), F-Droid recipe gate `53258783994`
+green (7m53s), web CI `53258341680` green (3m33s). Pre-cut gates on the
+VM (`/tmp/gate-harness` @ `46332f73`): jest 32 suites / 511 tests, tsc
+only the pre-existing `usb-host.ts(264,47)` TS2345, eslint 1 pre-existing
+error (RootDeviceScreen hook) + 180 warnings, gate-10 250 controls / 0
+dead. THE RELEASE CARRIES (since v27.1.3): the AI agent tools (local
+Phase 1 + web_fetch + guarded shell + the pi.dev-style relay tools; the
+GURU tools Phase c — api `6114d09` deployed + the Android executor
+`4380642f`, live-verified on the Pixel 3), the thin-client Rootz setup +
+the 5 setup gauges (the Rootz app's shell_v2 raw fix), the in-app browser
++ the Integrity Auditor removal (`48fce7a0`), the Concierge lane fixes
+(CONCIERGE title, CANCEL, persist-before-unmount, `concierge_lane`), the
+tab scroll positions, the in-app GURU Energy top-up + text size, the
+floating Concierge nav button, the HEALTH SCAN rebrand start, the LAST
+TAB persistence, the Master Key wire fix (F1–F6 both twins), the SmartHub
+QR connect, and the Rootz app fixes. THE CHANGELOGS ×7 (20270104) were
+owner-edited (2 bullets removed ×7: Health Scan title + GURU tags);
+en-US 417 chars / max line 41; es 426 / de 422 / ko 263 / ru 427 / zh
+220 / ar 418. F-DROID STATE: the live API serves 20261225; the
+checkupdates-bot MR !64435 is OPEN; the tag is the trigger (NO MR from
+us). Record: docs/HANDOFF-2027-01-02-v27.1.4-release-cut.md.
+
 **v27.1.3 IS CUT + LIVE (2027-01-01, owner GO + changelog sign-off in the
 same session): tag `v27.1.3` @ `690a9030` (the release-cut prep commit,
 rebased onto master `78412eb7` and fast-forwarded; versionCode `20270103`
