@@ -83,6 +83,18 @@
                 <action android:name="com.rootmyandroid.rootz.START_LLAMA" />
             </intent-filter>
         </receiver>
+        <!-- llama-server setup trigger + status hook (owner order
+             2027-01-01): the Root My Android Agent Harness screen starts
+             the download/extract/push flow here and asks for the current
+             progress state. -->
+        <receiver
+            android:name=".SetupReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.rootmyandroid.rootz.SETUP_LLAMA" />
+                <action android:name="com.rootmyandroid.rootz.SETUP_STATUS" />
+            </intent-filter>
+        </receiver>
         <!-- Shares exported scrollback .txt files from cacheDir/exports
              (Terminal Editor export) — no storage permission needed. -->
         <provider

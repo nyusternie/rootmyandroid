@@ -53,6 +53,7 @@ import {
   VpnFirewallModule,
   fmtBytes,
   useHealth,
+  useRootzInstaller,
   useStorage,
   type DeviceScreen,
   InfoRow,
@@ -116,6 +117,7 @@ export function DeviceHubScreen({
   // Magisk-prompt cadence the old Apps tab had). Parse success = rootzd
   // answered = root tier available; the map itself is not rendered here —
   // App Manager owns the sizes.
+  const rootz = useRootzInstaller();
   const [rootOk, setRootOk] = useState(false);
   useEffect(() => {
     Promise.resolve(AppsModule?.rootzdApps?.())
@@ -474,6 +476,32 @@ export function DeviceHubScreen({
           name={t('hub_masterkey_name')}
           desc={t('hub_masterkey_desc')}
           onPress={() => onOpen('masterkey')}
+        />
+      </Panel>
+      {/* The Rootz section (owner order 2027-01-01): the two Rootz
+          pieces — the Rootz app (wireless-ADB pairing, relay daemon,
+          llama-server start) and the rootzd daemon (the rooted module). */}
+      <Panel title={t('hub_rootz_panel')}>
+        <ToolRow
+          name={t('hub_rootz_app_name')}
+          desc={
+            rootz.status?.installed
+              ? t('rootrom_rootz_installed_desc', { version: rootz.status.versionName ?? t('rootrom_rootz_unknown') })
+              : t('rootrom_rootz_install_desc')
+          }
+          note={
+            rootz.busy
+              ? t('rootrom_rootz_downloading')
+              : rootz.message || undefined
+          }
+          onPress={() => {
+            if (rootz.status?.installed) void rootz.open();
+            else void rootz.install();
+          }}
+        />
+        <ToolRow
+          name={t('hub_rootz_daemon_name')}
+          desc={rootOk ? t('hub_rootz_daemon_ok') : t('hub_rootz_daemon_missing')}
         />
       </Panel>
       {/* The Remote panel (owner order 2027-01-01): Terminal and the

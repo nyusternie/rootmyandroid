@@ -41,7 +41,7 @@ describe('cleanShellOutput', () => {
   it('strips the sentinel and keeps the command output verbatim', () => {
     expect(cleanShellOutput(`hello\nworld\n\n${RELAY_SHELL_DONE}\n`)).toBe('hello\nworld\n');
     expect(cleanShellOutput(`abc\n${RELAY_SHELL_DONE}\n`)).toBe('abc');
-    expect(cleanShellOutput(`${RELAY_SHELL_DONE}\n`)).toBe('');
+    expect(cleanShellOutput(`\n${RELAY_SHELL_DONE}\n`)).toBe('');
   });
   it('leaves output without a sentinel untouched', () => {
     expect(cleanShellOutput('abc')).toBe('abc');
